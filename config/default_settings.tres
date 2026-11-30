@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://config/game_settings.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+farm_width = 20
+farm_height = 12
+bed_size = Vector2i(3, 3)
+tile_size = 32
+tiles_per_second = 5.0

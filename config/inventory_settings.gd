@@ -1,0 +1,7 @@
+extends Resource
+
+@export var items: Array[Resource] = []
+@export var initial_quantities: Dictionary = {"lettuce_seed": 5, "watering_can": 1}
+@export var initial_slots: Array[String] = ["", "", "lettuce_seed", "watering_can"]
+@export_range(0, 3) var initial_selected_slot: int = 0
+@export_range(0, 99999999) var initial_money: int = 0

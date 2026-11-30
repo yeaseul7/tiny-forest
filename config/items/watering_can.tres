@@ -1,0 +1,19 @@
+[gd_resource type="Resource" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://config/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/items/watering_can.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/items/held_items.png" id="3"]
+
+[sub_resource type="AtlasTexture" id="Held"]
+atlas = ExtResource("3")
+region = Rect2(0, 32, 64, 16)
+
+[resource]
+script = ExtResource("1")
+id = "watering_can"
+display_name = "물뿌리개"
+kind = 0
+icon = ExtResource("2")
+held_texture = SubResource("Held")
+max_quantity = 1
+consumable = false

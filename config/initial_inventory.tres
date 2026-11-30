@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://config/inventory_settings.gd" id="1"]
+[ext_resource type="Resource" path="res://config/items/lettuce_seed.tres" id="2"]
+[ext_resource type="Resource" path="res://config/items/watering_can.tres" id="3"]
+[ext_resource type="Resource" path="res://config/items/hoe.tres" id="4"]
+
+[resource]
+script = ExtResource("1")
+items = Array[Resource]([ExtResource("2"), ExtResource("3"), ExtResource("4")])
+initial_quantities = {"lettuce_seed": 5, "watering_can": 1}
+initial_slots = Array[String](["", "", "lettuce_seed", "watering_can"])
+initial_selected_slot = 0
+initial_money = 0

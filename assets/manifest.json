@@ -1,0 +1,221 @@
+{
+  "tile_size": 32,
+  "light": "upper_left",
+  "palette": {
+    "outline": "#3d4941",
+    "shadow": "#5f714c",
+    "grass_dark": "#6b844e",
+    "grass_shade": "#7b9258",
+    "grass": "#899f62",
+    "grass_light": "#9fb171",
+    "grass_tip": "#b7c183",
+    "soil_dark": "#986e4e",
+    "soil_shade": "#b0845c",
+    "soil": "#bf956a",
+    "soil_light": "#cea67b",
+    "stone": "#dfbd90",
+    "furrow": "#644b3a",
+    "furrow_edge": "#79563d",
+    "tilled": "#906749",
+    "ridge": "#a67a50",
+    "ridge_light": "#ba8b5a",
+    "hat_dark": "#9c733e",
+    "hat_shade": "#bb914f",
+    "hat": "#dcba72",
+    "hat_light": "#f0d797",
+    "ribbon": "#a86448",
+    "hair_dark": "#5a4236",
+    "hair": "#79533c",
+    "hair_light": "#986d48",
+    "skin_shade": "#c68961",
+    "skin": "#e8b383",
+    "skin_light": "#f5cba0",
+    "cheek": "#d98c70",
+    "shirt_shade": "#c7be98",
+    "shirt": "#e6dfbb",
+    "shirt_light": "#f7efd4",
+    "denim_dark": "#365c58",
+    "denim": "#4d7c71",
+    "denim_light": "#71998a",
+    "button": "#e4bf76",
+    "boot": "#72523e",
+    "boot_light": "#a17c53",
+    "tool_metal": "#9daaa1",
+    "tool_metal_light": "#d2d8bd"
+  },
+  "terrain_rows": {
+    "grass": 0,
+    "soil": 1,
+    "tilled": 2
+  },
+  "tilled_variants": {
+    "count": 8,
+    "columns": 8,
+    "rows": 1
+  },
+  "tilled_connected": {
+    "columns": 8,
+    "rows": 16,
+    "neighbor_bits": {
+      "up": 1,
+      "right": 2,
+      "down": 4,
+      "left": 8
+    }
+  },
+  "transitions": {
+    "0": 0,
+    "1": 1,
+    "2": 2,
+    "3": 3,
+    "4": 4,
+    "5": 5,
+    "6": 6,
+    "7": 7,
+    "8": 8,
+    "9": 9,
+    "10": 10,
+    "11": 11,
+    "12": 12,
+    "13": 13,
+    "14": 14,
+    "15": 15,
+    "19": 16,
+    "23": 17,
+    "27": 18,
+    "31": 19,
+    "38": 20,
+    "39": 21,
+    "46": 22,
+    "47": 23,
+    "55": 24,
+    "63": 25,
+    "76": 26,
+    "77": 27,
+    "78": 28,
+    "79": 29,
+    "95": 30,
+    "110": 31,
+    "111": 32,
+    "127": 33,
+    "137": 34,
+    "139": 35,
+    "141": 36,
+    "143": 37,
+    "155": 38,
+    "159": 39,
+    "175": 40,
+    "191": 41,
+    "205": 42,
+    "207": 43,
+    "223": 44,
+    "239": 45,
+    "255": 46
+  },
+  "neighbors": [
+    [
+      0,
+      -1,
+      1
+    ],
+    [
+      1,
+      0,
+      2
+    ],
+    [
+      0,
+      1,
+      4
+    ],
+    [
+      -1,
+      0,
+      8
+    ],
+    [
+      1,
+      -1,
+      16
+    ],
+    [
+      1,
+      1,
+      32
+    ],
+    [
+      -1,
+      1,
+      64
+    ],
+    [
+      -1,
+      -1,
+      128
+    ]
+  ],
+  "player_rows": [
+    "down",
+    "left",
+    "right",
+    "up"
+  ],
+  "player_columns": {
+    "idle": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "walk": [
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "hoe": {
+    "frame_size": 48,
+    "columns": 6,
+    "rows": [
+      "down",
+      "left",
+      "right",
+      "up"
+    ],
+    "fps": 8
+  },
+  "hands": {
+    "frame_size": 48,
+    "columns": 6,
+    "rows": [
+      "down",
+      "left",
+      "right",
+      "up"
+    ],
+    "fps": 8
+  },
+  "items": {
+    "icon_size": 32,
+    "held_frame_size": 16,
+    "held_rows": [
+      "hoe",
+      "lettuce_seed",
+      "watering_can"
+    ],
+    "directions": [
+      "down",
+      "left",
+      "right",
+      "up"
+    ]
+  },
+  "hoe_dust": {
+    "frame_size": 32,
+    "frames": 6,
+    "fps": 14,
+    "loop": false,
+    "impact_frame": 3
+  }
+}
