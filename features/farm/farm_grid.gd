@@ -1,6 +1,7 @@
 extends RefCounted
 
 signal tile_updated(cell: Vector2i)
+signal crop_sprouted(cell: Vector2i)
 
 enum Surface { GRASS, SOIL, TILLED }
 
@@ -118,8 +119,12 @@ func advance_growth(delta: float) -> void:
 		var rate := FERTILIZED_GROWTH_RATE if is_fertilized(cell) else 1.0
 		var next := minf(elapsed + delta * rate, crop.growth_seconds)
 		_growth_elapsed[cell] = next
-		if crop.stage_at(next) != crop.stage_at(elapsed):
+		var previous_stage: int = crop.stage_at(elapsed)
+		var next_stage: int = crop.stage_at(next)
+		if next_stage != previous_stage:
 			tile_updated.emit(cell)
+			if previous_stage < crop.Stage.SPROUT and next_stage >= crop.Stage.SPROUT and next_stage < crop.Stage.MATURE:
+				crop_sprouted.emit(cell)
 
 func can_harvest(cell: Vector2i) -> bool:
 	var crop := planted_crop(cell)

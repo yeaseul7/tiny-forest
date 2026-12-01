@@ -1,0 +1,126 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://features/pests/pest_game.gd" id="game"]
+[ext_resource type="Texture2D" path="res://assets/ui/bag_frame.png" id="frame"]
+[ext_resource type="Texture2D" path="res://assets/ui/nameplate.png" id="plaque"]
+[ext_resource type="Texture2D" path="res://assets/terrain/soil.png" id="soil"]
+[ext_resource type="Texture2D" path="res://assets/pests/leaf_beetle.png" id="beetle"]
+
+[sub_resource type="StyleBoxTexture" id="wood"]
+texture = ExtResource("plaque")
+texture_margin_left = 8.0
+texture_margin_right = 8.0
+texture_margin_top = 6.0
+texture_margin_bottom = 6.0
+
+[node name="PestGame" type="ColorRect"]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.09, 0.065, 0.042, 0.52)
+texture_filter = 1
+mouse_force_pass_scroll_events = false
+script = ExtResource("game")
+beetle_texture = ExtResource("beetle")
+
+[node name="Panel" type="NinePatchRect" parent="."]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -241.0
+offset_right = 241.0
+offset_top = -157.0
+offset_bottom = 157.0
+texture = ExtResource("frame")
+patch_margin_left = 12
+patch_margin_right = 12
+patch_margin_top = 12
+patch_margin_bottom = 12
+
+[node name="Header" type="NinePatchRect" parent="Panel"]
+offset_left = 11
+offset_right = 471
+offset_top = 10
+offset_bottom = 49
+texture = ExtResource("plaque")
+patch_margin_left = 8
+patch_margin_right = 8
+patch_margin_top = 6
+patch_margin_bottom = 6
+
+[node name="Title" type="Label" parent="Panel/Header"]
+unique_name_in_owner = true
+offset_left = 13
+offset_right = 376
+anchor_bottom = 1
+vertical_alignment = 1
+theme_override_colors/font_color = Color(1, 0.93, 0.74, 1)
+theme_override_font_sizes/font_size = 18
+
+[node name="Clock" type="Label" parent="Panel/Header"]
+unique_name_in_owner = true
+offset_left = 385
+offset_right = 446
+anchor_bottom = 1
+vertical_alignment = 1
+horizontal_alignment = 2
+theme_override_colors/font_color = Color(1, 0.81, 0.45, 1)
+
+[node name="Hint" type="Label" parent="Panel"]
+unique_name_in_owner = true
+offset_left = 19
+offset_right = 465
+offset_top = 52
+offset_bottom = 81
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.27, 0.15, 0.07, 1)
+theme_override_font_sizes/font_size = 14
+
+[node name="Plot" type="NinePatchRect" parent="Panel"]
+offset_left = 12
+offset_right = 470
+offset_top = 83
+offset_bottom = 265
+texture = ExtResource("plaque")
+patch_margin_left = 7
+patch_margin_right = 7
+patch_margin_top = 5
+patch_margin_bottom = 5
+
+[node name="Field" type="TextureRect" parent="Panel/Plot"]
+unique_name_in_owner = true
+anchor_right = 1
+anchor_bottom = 1
+offset_left = 4
+offset_right = -4
+offset_top = 4
+offset_bottom = -4
+texture = ExtResource("soil")
+texture_repeat = 2
+expand_mode = 1
+stretch_mode = 1
+clip_contents = true
+
+[node name="Count" type="Label" parent="Panel"]
+unique_name_in_owner = true
+offset_left = 19
+offset_right = 228
+offset_top = 270
+offset_bottom = 302
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.26, 0.15, 0.07, 1)
+theme_override_font_sizes/font_size = 15
+
+[node name="Dismiss" type="Button" parent="Panel"]
+unique_name_in_owner = true
+offset_left = 354
+offset_right = 467
+offset_top = 271
+offset_bottom = 302
+text = "건너뛰기"
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(1, 0.93, 0.74, 1)
+theme_override_styles/normal = SubResource("wood")
+theme_override_styles/hover = SubResource("wood")
+theme_override_styles/pressed = SubResource("wood")

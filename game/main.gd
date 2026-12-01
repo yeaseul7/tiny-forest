@@ -20,6 +20,7 @@ func _ready() -> void:
 	$Farm/Player.bind_inventory(inventory, settings.bare_hands)
 	$HUD/Inventory.configure(inventory, $Farm/Player)
 	$HUD/SeedShop.configure(inventory, $Farm/Player)
+	$HUD/PestGame.configure(grid, $Farm/Player)
 	get_viewport().size_changed.connect(_frame_bed)
 	_frame_bed()
 
@@ -27,7 +28,7 @@ func _refresh_balance() -> void:
 	%Balance.text = "%d원" % inventory.money
 
 func _unhandled_input(event: InputEvent) -> void:
-	if $Farm/Player.shop_open:
+	if $Farm/Player.shop_open or $Farm/Player.pest_game_open:
 		return
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
@@ -83,7 +84,7 @@ func _process(delta: float) -> void:
 		if grid.is_fertilized(cell):
 			$HUD/Position.text += " · 비료 완료"
 	var work = $Farm/Player/Tilling
-	if $Farm/Player.shop_open:
+	if $Farm/Player.shop_open or $Farm/Player.pest_game_open:
 		$HUD/WorkStatus.text = ""
 	elif not $Farm/Player.inventory_open and grid.at_shop_door($Farm/Player.position):
 		$HUD/WorkStatus.text = "Space · 농장 상점 열기"

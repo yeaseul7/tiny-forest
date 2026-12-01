@@ -874,6 +874,20 @@
       "license": "대화 내 이미지 생성 도구로 제작한 원본.",
       "status": "소지금과 거래 효과",
       "approval": "사용자가 농장 상점 시트 적용을 승인함"
+    },
+    {
+      "path": "assets/pests/leaf_beetle.png",
+      "category": "pests",
+      "size": [
+        32,
+        26
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/pests/leaf_beetle.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 원본.",
+      "status": "잎 위를 기어 다니는 포획 대상",
+      "approval": "사용자가 주황색 줄무늬 딱정벌레 적용을 승인함"
     }
   ]
 }

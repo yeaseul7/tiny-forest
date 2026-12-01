@@ -13,8 +13,9 @@ var facing := Vector2i.DOWN
 var diagonal_aim := Vector2i.ZERO
 var inventory_open := false
 var shop_open := false
+var pest_game_open := false
 var interaction_blocked: bool:
-	get: return inventory_open or shop_open
+	get: return inventory_open or shop_open or pest_game_open
 var inventory: RefCounted
 var bare_hands_tool: Resource = preload("res://config/bare_hands.tres")
 var _equipped_id: String = ""

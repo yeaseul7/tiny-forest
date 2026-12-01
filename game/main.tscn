@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://game/main.gd" id="1"]
 [ext_resource type="Script" path="res://features/farm/farm_view.gd" id="2"]
@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://features/inventory/inventory_ui.tscn" id="4"]
 
 [ext_resource type="PackedScene" path="res://features/shop/seed_shop.tscn" id="shop"]
+[ext_resource type="PackedScene" path="res://features/pests/pest_game.tscn" id="pests"]
 [ext_resource type="Texture2D" path="res://assets/ui/nameplate.png" id="plaque"]
 [ext_resource type="Texture2D" path="res://assets/ui/shop_coin.png" id="coin"]
 
@@ -52,6 +53,8 @@ theme_override_font_sizes/font_size = 12
 [node name="Inventory" parent="HUD" instance=ExtResource("4")]
 
 [node name="SeedShop" parent="HUD" instance=ExtResource("shop")]
+
+[node name="PestGame" parent="HUD" instance=ExtResource("pests")]
 
 [node name="Wallet" type="PanelContainer" parent="HUD"]
 anchor_left = 1.0
