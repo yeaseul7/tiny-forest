@@ -1,4 +1,4 @@
-# tools/generate_assets.py가 생성한다. 직접 편집하지 않는다.
+# 기존 연결 시트의 이웃 인덱스 매핑. PNG 교체에서도 이 연결 규격을 유지한다.
 extends RefCounted
 
 const INDEX_BY_MASK = [

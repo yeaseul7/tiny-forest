@@ -1,0 +1,166 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://features/inventory/inventory_ui.gd" id="ui"]
+[ext_resource type="Texture2D" path="res://assets/ui/bag_frame.png" id="bag"]
+[ext_resource type="Texture2D" path="res://assets/ui/nameplate.png" id="plaque"]
+[ext_resource type="Texture2D" path="res://assets/ui/slot_gold.png" id="gold"]
+[sub_resource type="StyleBoxTexture" id="close"]
+texture = ExtResource("gold")
+texture_margin_left = 7.0
+texture_margin_right = 7.0
+texture_margin_top = 7.0
+texture_margin_bottom = 7.0
+content_margin_left = 0.0
+content_margin_right = 0.0
+content_margin_top = 0.0
+content_margin_bottom = 0.0
+
+[node name="Inventory" type="Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture_filter = 1
+mouse_filter = 2
+script = ExtResource("ui")
+
+[node name="QuickSlotFrame" type="NinePatchRect" parent="."]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -110.0
+offset_right = 110.0
+offset_top = -66.0
+offset_bottom = -6.0
+texture = ExtResource("plaque")
+patch_margin_left = 8
+patch_margin_right = 8
+patch_margin_top = 6
+patch_margin_bottom = 6
+mouse_filter = 2
+
+[node name="QuickSlots" type="HBoxContainer" parent="."]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -102.0
+offset_right = 102.0
+offset_top = -60.0
+offset_bottom = -12.0
+theme_override_constants/separation = 4
+
+[node name="Dimmer" type="ColorRect" parent="."]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 0
+mouse_force_pass_scroll_events = false
+color = Color(0.09, 0.065, 0.042, 0.46)
+
+[node name="InventoryPanel" type="NinePatchRect" parent="."]
+visible = false
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -134.0
+offset_right = 134.0
+offset_top = -169.0
+offset_bottom = 169.0
+mouse_filter = 0
+mouse_force_pass_scroll_events = false
+texture = ExtResource("bag")
+patch_margin_left = 13
+patch_margin_right = 13
+patch_margin_top = 13
+patch_margin_bottom = 13
+
+[node name="Header" type="NinePatchRect" parent="InventoryPanel"]
+offset_left = 16.0
+offset_right = 252.0
+offset_top = 15.0
+offset_bottom = 51.0
+mouse_filter = 2
+texture = ExtResource("plaque")
+patch_margin_left = 8
+patch_margin_right = 8
+patch_margin_top = 7
+patch_margin_bottom = 7
+
+[node name="Title" type="Label" parent="InventoryPanel/Header"]
+offset_left = 12.0
+offset_right = 89.0
+anchor_bottom = 1.0
+text = "가방"
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(1, 0.91, 0.72, 1)
+vertical_alignment = 1
+
+[node name="Money" type="Label" parent="InventoryPanel/Header"]
+unique_name_in_owner = true
+offset_left = 90.0
+offset_right = 192.0
+anchor_bottom = 1.0
+text = "0원"
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(1, 0.81, 0.4, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Close" type="Button" parent="InventoryPanel/Header"]
+unique_name_in_owner = true
+offset_left = 201.0
+offset_right = 225.0
+offset_top = 6.0
+offset_bottom = 30.0
+text = "×"
+tooltip_text = "가방 닫기 (Esc)"
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.32, 0.17, 0.09, 1)
+theme_override_colors/font_hover_color = Color(0.52, 0.23, 0.10, 1)
+theme_override_colors/font_pressed_color = Color(0.32, 0.17, 0.09, 1)
+theme_override_styles/normal = SubResource("close")
+theme_override_styles/hover = SubResource("close")
+theme_override_styles/pressed = SubResource("close")
+
+[node name="EquipmentTitle" type="Label" parent="InventoryPanel"]
+offset_left = 29.0
+offset_top = 56.0
+offset_right = 200.0
+offset_bottom = 76.0
+text = "빠른 슬롯"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.32, 0.19, 0.11, 1)
+
+[node name="EquipMount" type="Control" parent="InventoryPanel"]
+unique_name_in_owner = true
+offset_left = 29.0
+offset_right = 239.0
+offset_top = 80.0
+offset_bottom = 128.0
+mouse_filter = 2
+
+[node name="BagTitle" type="Label" parent="InventoryPanel"]
+offset_left = 29.0
+offset_top = 136.0
+offset_right = 180.0
+offset_bottom = 156.0
+text = "소지품"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.32, 0.19, 0.11, 1)
+
+[node name="BagScroll" type="ScrollContainer" parent="InventoryPanel"]
+offset_left = 29.0
+offset_right = 252.0
+offset_top = 160.0
+offset_bottom = 316.0
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="BagGrid" type="GridContainer" parent="InventoryPanel/BagScroll"]
+unique_name_in_owner = true
+columns = 4
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6

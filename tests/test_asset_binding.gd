@@ -1,0 +1,62 @@
+extends SceneTree
+
+var failures := 0
+var checks := 0
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func check(condition: bool, message: String) -> void:
+	checks += 1
+	if not condition:
+		failures += 1
+		push_error(message)
+
+func run() -> void:
+	var scene = load("res://game/main.tscn").instantiate()
+	root.add_child(scene)
+	var player = scene.get_node("Farm/Player")
+	player.set_physics_process(false)
+	var view = scene.get_node("Farm/FarmView")
+	var visual = player.get_node("Visual")
+	var cell: Vector2i = player.current_cell
+	var bounds: Rect2 = scene.grid.fence_rect()
+	scene.grid.till(cell)
+	scene.grid.water(cell)
+	scene.grid.fertilize(cell)
+	scene.grid.plant(cell, "lettuce_seed")
+	# 새 이미지를 생성하지 않고 표시 메타데이터만 독립 교체한다.
+	var original_art: Resource = visual.art
+	var original_scale: Vector2 = visual.scale
+	var original_offset: Vector2 = visual.offset
+	visual.art = original_art.duplicate()
+	visual.art.density = 2.0
+	visual.art.idle_foot *= 2.0
+	visual.art.work_foot *= 2.0
+	visual.configure_display(scene.grid.tile_size)
+	check(visual.scale == Vector2(0.5, 0.5), "원본 밀도 2는 표시 배율 1/2")
+	check(player.current_cell == cell and player.position == scene.grid.cell_center(cell), "표시 크기와 이동 좌표는 독립")
+	visual.art = original_art
+	visual.configure_display(scene.grid.tile_size)
+	check(visual.scale.is_equal_approx(original_scale) and visual.offset.is_equal_approx(original_offset), "기존 본체 규격 복구")
+	var original_farm: Resource = view.art
+	view.art = original_farm.duplicate()
+	view.art.terrain_density = 2.0
+	view.art.structure_density = 3.0
+	var region := Rect2(32, 64, 32, 32)
+	check(view.art.source_region(view.TILLED, region) == Rect2(64, 128, 64, 64), "지형의 원본 영역만 배율 변환")
+	check(view.art.source_region(view.FENCE, Rect2(16, 18, 16, 24)) == Rect2(48, 54, 48, 72), "구조물은 지형과 독립 밀도")
+	check(view.art.source_region(view.PLANTED, region) == region, "파종 표시 밀도 독립")
+	view.art = original_farm
+	check(scene.grid.fence_rect() == bounds, "PNG 표시 설정은 충돌 경계를 변경하지 않음")
+	check(scene.grid.is_watered(cell) and scene.grid.is_fertilized(cell) and scene.grid.planted_seed(cell) == "lettuce_seed", "표시 설정 교체는 물·비료·파종 상태를 보존")
+	for id in ["hoe", "lettuce_seed", "watering_can", "fertilizer"]:
+		var item = load("res://config/items/%s.tres" % id)
+		check(item.sprite_frames != null, "아이템별 SpriteFrames: " + id)
+		for direction in ["down", "left", "right", "up"]:
+			for state in ["idle", "walk", "work"]:
+				var name := StringName(state + "_" + direction)
+				check(item.sprite_frames.has_animation(name), "방향·상태 납품: " + String(name))
+				check(item.sprite_frames.get_frame_count(name) == (6 if state == "work" else 4), "본체와 도구 프레임 동기화")
+	print("Asset binding checks: %d, failures: %d" % [checks, failures])
+	quit(1 if failures else 0)

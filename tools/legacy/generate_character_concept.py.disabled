@@ -1,0 +1,147 @@
+"""정면 디자인 검토용 원본. 게임용 애니메이션과 분리해 생성한다."""
+from pathlib import Path
+from PIL import Image, ImageDraw
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "assets" / "concepts"
+# 원본 한 픽셀에 직접 그린다. 반투명은 바닥 그림자에만 사용한다.
+COLORS = {
+    "edge": "#51483f", "hair_deep": "#654335", "hair": "#89523a",
+    "hair_mid": "#aa7047", "hair_light": "#cc9258", "hair_glint": "#e1ae72",
+    "skin_dark": "#c28b6c", "skin": "#edbc91", "skin_light": "#ffdab1",
+    "cheek": "#dc9a7d", "eye": "#4f463f", "mouth": "#b97f65",
+    "shirt_dark": "#527369", "shirt": "#77998a", "shirt_light": "#a3b7a0",
+    "shirt_glint": "#c3ceb4", "apron_dark": "#b89b75", "apron": "#dfc59b",
+    "apron_light": "#f4dfb6", "apron_glint": "#fff0ca", "seam": "#c4a67d",
+    "pants_dark": "#3e5759", "pants": "#587378", "pants_light": "#799092",
+    "boot_dark": "#664c3e", "boot": "#8d6547", "boot_light": "#b68a5b",
+    "scarf_dark": "#a65c4d", "scarf": "#ca8063", "scarf_light": "#e8a27a",
+}
+
+
+def front():
+    im = Image.new("RGBA", (32, 48))
+    d = ImageDraw.Draw(im)
+
+    def poly(points, color):
+        d.polygon(points, fill=COLORS[color])
+
+    def rect(box, color):
+        d.rectangle(box, fill=COLORS[color])
+
+    def line(points, color):
+        d.line(points, fill=COLORS[color])
+
+    # 발은 y44. 그림자만 반투명이며 가장자리는 픽셀 경계 그대로 유지한다.
+    d.ellipse((6, 42, 26, 46), fill=(69, 63, 48, 65))
+    d.ellipse((10, 43, 23, 45), fill=(69, 63, 48, 90))
+
+    # 바지와 발은 서로 분리된 실루엣이다.
+    poly([(10, 30), (22, 30), (22, 36), (21, 41), (18, 42),
+          (17, 35), (15, 35), (14, 42), (10, 41)], "pants_dark")
+    poly([(11, 32), (15, 33), (14, 40), (11, 40)], "pants")
+    poly([(18, 33), (21, 32), (20, 40), (18, 40)], "pants")
+    line([(11, 34), (11, 38)], "pants_light")
+    line([(19, 35), (19, 38)], "pants_light")
+    rect((11, 40, 13, 41), "pants_light")
+    rect((18, 40, 20, 41), "pants_dark")
+    poly([(10, 41), (14, 41), (14, 44), (9, 44), (8, 43)], "boot_dark")
+    poly([(18, 41), (21, 41), (23, 43), (22, 44), (18, 44)], "boot_dark")
+    rect((10, 41, 13, 42), "boot")
+    rect((18, 41, 20, 42), "boot")
+    line([(9, 43), (12, 43)], "boot_light")
+    line([(19, 43), (21, 43)], "boot_light")
+
+    # 좁은 어깨, 팔꿈치, 소매 끝과 손을 분리해 읽히게 한다.
+    poly([(12, 20), (19, 20), (23, 22), (24, 26), (23, 30), (21, 31),
+          (21, 33), (10, 33), (10, 30), (8, 29), (7, 25), (9, 22)], "shirt_dark")
+    poly([(12, 21), (19, 21), (21, 23), (21, 31), (11, 31), (10, 24)], "shirt")
+    poly([(9, 23), (11, 22), (11, 26), (10, 28), (8, 27)], "shirt")
+    line([(9, 23), (10, 23), (10, 25)], "shirt_light")
+    poly([(21, 23), (22, 24), (23, 27), (21, 28)], "shirt")
+    rect((8, 28, 10, 29), "shirt_light")
+    rect((21, 28, 23, 29), "shirt_light")
+    poly([(8, 30), (10, 30), (10, 33), (9, 34), (7, 32)], "skin_dark")
+    rect((8, 30, 9, 32), "skin")
+    rect((8, 30, 8, 31), "skin_light")
+    poly([(21, 30), (23, 30), (24, 32), (22, 34), (21, 33)], "skin_dark")
+    rect((21, 30, 22, 32), "skin")
+    d.point((21, 30), fill=COLORS["skin_light"])
+
+    # 앞치마 끈·가슴받이·허리·둥근 밑단, 한쪽 주머니와 작은 접힘.
+    line([(12, 21), (12, 25)], "apron_light")
+    line([(19, 21), (19, 25)], "apron")
+    poly([(13, 23), (18, 23), (19, 28), (21, 32), (20, 35), (12, 35),
+          (10, 33), (12, 28)], "apron_dark")
+    poly([(13, 24), (18, 24), (18, 28), (20, 32), (19, 34), (12, 34),
+          (11, 32), (13, 28)], "apron")
+    rect((13, 24, 14, 27), "apron_light")
+    line([(12, 29), (11, 32), (12, 33), (16, 33)], "apron_light")
+    d.point((13, 24), fill=COLORS["apron_glint"])
+    rect((16, 29, 18, 31), "apron_dark")
+    rect((16, 29, 18, 30), "apron_light")
+    line([(17, 32), (18, 33)], "seam")
+    line([(12, 28), (19, 28)], "seam")
+    d.point((12, 28), fill=COLORS["apron_light"])
+
+    # 목과 살구색 작은 목수건이 따뜻한 포인트를 만든다.
+    rect((14, 18, 18, 21), "skin_dark")
+    rect((14, 19, 16, 20), "skin")
+    poly([(12, 20), (15, 22), (19, 20), (18, 23), (15, 24), (13, 22)], "scarf_dark")
+    line([(13, 21), (15, 22), (18, 21)], "scarf")
+    d.point((14, 21), fill=COLORS["scarf_light"])
+    line([(16, 23), (17, 25)], "scarf")
+
+    # 머리 높이 약 13px, 전체 인체 높이 37px로 약 2.8등신.
+    poly([(11, 8), (14, 7), (19, 7), (22, 9), (23, 12), (22, 17),
+          (20, 20), (18, 21), (12, 20), (9, 18), (8, 13), (9, 10)], "hair_deep")
+    poly([(11, 9), (14, 8), (19, 8), (21, 10), (22, 13), (21, 17),
+          (19, 19), (12, 19), (10, 17), (9, 13)], "hair")
+    # 얼굴: 작은 1px 눈, 밝은 피부 면과 오른쪽 볼의 그늘.
+    poly([(12, 11), (19, 11), (21, 13), (20, 17), (18, 19),
+          (14, 19), (11, 17), (10, 14)], "skin_dark")
+    poly([(12, 12), (18, 11), (20, 13), (19, 17), (17, 18),
+          (14, 18), (12, 16), (11, 14)], "skin")
+    line([(12, 13), (12, 15)], "skin_light")
+    d.point((14, 12), fill=COLORS["skin_light"])
+    d.point((13, 14), fill=COLORS["eye"])
+    d.point((18, 14), fill=COLORS["eye"])
+    d.point((12, 16), fill=COLORS["cheek"])
+    d.point((19, 16), fill=COLORS["cheek"])
+    d.point((16, 16), fill=COLORS["skin_dark"])
+    line([(15, 18), (16, 18)], "mouth")
+    # 가르마에서 흐르는 덩어리와 가는 픽셀 결. 외곽선은 머리색에 섞는다.
+    poly([(11, 9), (14, 8), (19, 8), (21, 10), (20, 12), (17, 10),
+          (15, 11), (13, 13), (11, 13), (10, 16), (9, 13)], "hair_mid")
+    poly([(12, 9), (15, 8), (18, 8), (16, 10), (13, 11), (11, 12)], "hair_light")
+    line([(12, 9), (14, 9), (15, 8)], "hair_glint")
+    line([(18, 9), (20, 10), (21, 12)], "hair_light")
+    line([(11, 12), (10, 14), (10, 17)], "hair_light")
+    poly([(20, 12), (22, 13), (21, 17), (20, 19), (19, 18), (20, 16)], "hair")
+    line([(21, 14), (20, 17)], "hair_mid")
+    poly([(11, 16), (12, 18), (13, 20), (11, 19), (10, 17)], "hair_mid")
+    d.point((11, 17), fill=COLORS["hair_light"])
+    return im
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    sprite = front()
+    sprite.save(OUT / "farmer_front.png")
+    # 검토용 정수 Nearest 확대. 게임 타일과 같은 픽셀 크기를 사용한다.
+    preview = Image.new("RGBA", (80, 64), "#f6edda")
+    preview.alpha_composite(sprite, (24, 8))
+    preview.resize((640, 512), Image.Resampling.NEAREST).save(OUT / "farmer_front_preview.png")
+    # 실제 지형과의 색·밀도 비교는 한 칸 32px를 유지한 상태에서 본다.
+    ground = Image.new("RGBA", (96, 80))
+    soil = Image.open(ROOT / "assets/terrain/soil.png")
+    for y in range(0, 80, 32):
+        for x in range(0, 96, 32):
+            ground.paste(soil, (x, y))
+    ground.alpha_composite(sprite, (32, 18))
+    ground.resize((576, 480), Image.Resampling.NEAREST).save(OUT / "farmer_front_on_soil.png")
+    print("정면 후보 생성: 32×48px, 게임 적용 전 디자인 검토용")
+
+
+if __name__ == "__main__":
+    main()

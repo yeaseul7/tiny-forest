@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://config/tool_settings.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+tool_name = "씨앗 심기"
+work_duration = 1.0
+work_range = Vector2i(1, 1)
+animation_prefix = &"plant"
+supported_actions = PackedStringArray("plant")

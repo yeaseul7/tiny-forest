@@ -1,0 +1,47 @@
+[gd_resource type="Resource" load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://config/art/farm_art.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/terrain/terrain.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/terrain/tilled_natural.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/terrain/wet_natural.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/crops/planted_overlay.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/crops/wet_planted_overlay.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/terrain/fertilizer_overlay.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/terrain/untilled.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/terrain/grass_soil.png" id="9"]
+[ext_resource type="Texture2D" path="res://assets/terrain/grass_corners.png" id="10"]
+[ext_resource type="Texture2D" path="res://assets/structures/woodland_trees.png" id="11"]
+[ext_resource type="Texture2D" path="res://assets/structures/wooden_fence.png" id="12"]
+
+[ext_resource type="Texture2D" path="res://assets/terrain/meadow_details.png" id="13"]
+
+[ext_resource type="Texture2D" path="res://assets/terrain/bed_rim.png" id="rim"]
+[ext_resource type="Texture2D" path="res://assets/terrain/footpath.png" id="path"]
+
+[ext_resource type="SpriteFrames" path="res://assets/effects/ripe_glint_frames.tres" id="glint"]
+
+[ext_resource type="Texture2D" path="res://assets/structures/farm_shop.png" id="shop"]
+[ext_resource type="Texture2D" path="res://assets/npcs/shopkeeper.png" id="owner"]
+
+[resource]
+script = ExtResource("1")
+seed_shop = ExtResource("shop")
+shopkeeper = ExtResource("owner")
+shopkeeper_density = 1.5
+background_tint = Color(0.90, 0.92, 0.88, 1)
+tree_tint = Color(0.63, 0.77, 0.71, 1)
+ripe_glint = ExtResource("glint")
+bed_rim = ExtResource("rim")
+footpath = ExtResource("path")
+terrain = ExtResource("2")
+meadow_details = ExtResource("13")
+tilled = ExtResource("3")
+wet_tilled = ExtResource("4")
+planted = ExtResource("5")
+wet_planted = ExtResource("6")
+fertilizer = ExtResource("7")
+untilled = ExtResource("8")
+boundaries = ExtResource("9")
+grass_corners = ExtResource("10")
+trees = ExtResource("11")
+fence = ExtResource("12")

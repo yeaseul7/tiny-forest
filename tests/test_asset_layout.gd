@@ -1,0 +1,51 @@
+extends SceneTree
+
+var checks := 0
+var failures := 0
+
+func check(condition: bool, message: String) -> void:
+	checks += 1
+	if not condition:
+		failures += 1
+		push_error(message)
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func run() -> void:
+	var scene = load("res://game/main.tscn").instantiate()
+	root.add_child(scene)
+	var player = scene.get_node("Farm/Player")
+	player.set_physics_process(false)
+	var visual: AnimatedSprite2D = player.get_node("Visual")
+	var cell: Vector2i = player.current_cell
+	for id in ["hoe", "lettuce_seed", "watering_can", "fertilizer"]:
+		var item = scene.inventory.catalog[id]
+		check(item.sprite_frames != null, "아이템은 외부 SpriteFrames를 참조한다")
+		for working in [false, true]:
+			visual.animation = &"hoe_down" if working else &"idle_down"
+			visual.frame = 0
+			var held = player.get_node("HeldItem")
+			held.sync_visual(item, Vector2i.DOWN, false, working, visual)
+			var texture: Texture2D = held.sprite_frames.get_frame_texture(held.animation, 0)
+			var foot: Vector2 = item.work_foot if working else item.held_foot
+			check(foot.x >= 0 and foot.y >= 0 and foot.x <= texture.get_width() and foot.y <= texture.get_height(), "손 아이템 기준점이 원본 프레임 안에 있다")
+			check((held.offset - texture.get_size() / 2.0 + foot).is_zero_approx(), "원본 크기와 관계없이 도구 접지점은 플레이어 원점이다")
+	var art = scene.get_node("Farm/FarmView").art.duplicate()
+	art.terrain_density = 2.0
+	check(art.source_region(art.terrain, Rect2(32, 64, 32, 32)) == Rect2(64, 128, 64, 64), "지형의 2배 원본 좌표와 논리 타일을 분리한다")
+	art.structure_density = 3.0
+	check(art.source_region(art.fence, Rect2(12, 18, 16, 24)) == Rect2(36, 54, 48, 72), "울타리 원본 크기는 충돌 좌표와 독립적이다")
+	check(player.current_cell == cell and not player.is_moving, "그래픽 설정 검증으로 이동 상태가 바뀌지 않는다")
+	var ui = scene.get_node("HUD/Inventory")
+	var skin := Theme.new()
+	var png_style := StyleBoxTexture.new()
+	# 기존 PNG 참조로 연결 경로만 검증한다. 새 그림을 만들거나 게임 스킨으로 저장하지 않는다.
+	png_style.texture = scene.inventory.catalog["lettuce_seed"].icon
+	skin.set_stylebox(&"slot_normal", &"FarmUI", png_style)
+	ui.png_skin = skin
+	check(ui.quick_slots[1].get_node("Socket").texture == png_style.texture, "UI 스킨에서 PNG StyleBoxTexture를 선택한다")
+	check(ui.quick_slots[0].get_node("Socket").texture == ui.quick_slots[0].GOLD, "미지정 스킨은 기존 표시를 유지한다")
+	scene.free()
+	print("에셋 교체·접지 검증: %d개, 실패: %d" % [checks, failures])
+	quit(1 if failures else 0)

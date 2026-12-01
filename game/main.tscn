@@ -1,9 +1,20 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://game/main.gd" id="1"]
 [ext_resource type="Script" path="res://features/farm/farm_view.gd" id="2"]
 [ext_resource type="PackedScene" path="res://features/player/player.tscn" id="3"]
-[ext_resource type="Script" path="res://features/inventory/inventory_ui.gd" id="4"]
+[ext_resource type="PackedScene" path="res://features/inventory/inventory_ui.tscn" id="4"]
+
+[ext_resource type="PackedScene" path="res://features/shop/seed_shop.tscn" id="shop"]
+[ext_resource type="Texture2D" path="res://assets/ui/nameplate.png" id="plaque"]
+[ext_resource type="Texture2D" path="res://assets/ui/shop_coin.png" id="coin"]
+
+[sub_resource type="StyleBoxTexture" id="wallet_frame"]
+texture = ExtResource("plaque")
+texture_margin_left = 8.0
+texture_margin_right = 8.0
+texture_margin_top = 5.0
+texture_margin_bottom = 5.0
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1")
@@ -24,7 +35,7 @@ position = Vector2(320, 192)
 offset_left = 8.0
 offset_top = 4.0
 theme_override_font_sizes/font_size = 12
-text = "WASD 이동 · Space 작업 · ESC 취소 · 1–4 선택 · I 가방"
+text = "WASD/방향키 이동 · 클릭 대상 선택 · Space 작업 · Esc 취소 · 1–4 장비 · Tab/I 가방 · 휠 확대/축소"
 
 [node name="Position" type="Label" parent="HUD"]
 anchor_top = 1.0
@@ -33,10 +44,40 @@ offset_left = 8.0
 offset_top = -24.0
 theme_override_font_sizes/font_size = 12
 
-[node name="Inventory" type="Control" parent="HUD"]
-script = ExtResource("4")
-
 [node name="WorkStatus" type="Label" parent="HUD"]
 offset_left = 8.0
 offset_top = 20.0
 theme_override_font_sizes/font_size = 12
+
+[node name="Inventory" parent="HUD" instance=ExtResource("4")]
+
+[node name="SeedShop" parent="HUD" instance=ExtResource("shop")]
+
+[node name="Wallet" type="PanelContainer" parent="HUD"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -88.0
+offset_top = 6.0
+offset_right = -8.0
+offset_bottom = 34.0
+grow_horizontal = 0
+mouse_filter = 2
+texture_filter = 1
+theme_override_styles/panel = SubResource("wallet_frame")
+
+[node name="Row" type="HBoxContainer" parent="HUD/Wallet"]
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Coin" type="TextureRect" parent="HUD/Wallet/Row"]
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("coin")
+
+[node name="Balance" type="Label" parent="HUD/Wallet/Row"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.91, 0.64, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 2

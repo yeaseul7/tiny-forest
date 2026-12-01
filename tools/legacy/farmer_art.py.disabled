@@ -1,0 +1,260 @@
+"""확정한 농부 디자인의 방향별 프레임 원화. 정수 픽셀에 직접 그린다."""
+from PIL import Image, ImageDraw
+
+# 원본 한 픽셀에 직접 그린다. 반투명은 바닥 그림자에만 사용한다.
+COLORS = {
+    "edge": "#47352f", "hair_deep": "#39282c", "hair": "#513633",
+    "hair_mid": "#70483d", "hair_light": "#92604b", "hair_glint": "#b67e5b",
+    "skin_dark": "#c28b6c", "skin": "#edbc91", "skin_light": "#ffdab1",
+    "cheek": "#dc9a7d", "eye": "#4f463f", "mouth": "#b97f65",
+    "shirt_dark": "#b6a283", "shirt": "#efe0bf", "shirt_light": "#fff0d3",
+    "shirt_glint": "#fff6e2", "apron_dark": "#3f5541", "apron": "#65764c",
+    "apron_light": "#8b995f", "apron_glint": "#acb97c", "seam": "#4d6044",
+    "pants_dark": "#364938", "pants": "#5d704b", "pants_light": "#81935c",
+    "boot_dark": "#664c3e", "boot": "#8d6547", "boot_light": "#b68a5b",
+    "scarf_dark": "#8e363c", "scarf": "#cf4e4d", "scarf_light": "#f07865",
+}
+
+
+def shadow():
+    im = Image.new("RGBA", (32, 48))
+    d = ImageDraw.Draw(im)
+    d.ellipse((6, 42, 26, 46), fill=(69, 63, 48, 65))
+    d.ellipse((10, 43, 23, 45), fill=(69, 63, 48, 90))
+    return im
+
+
+def lean_for(action, frame):
+    return {"hoe": (0, -1, -2, 4, 3, 0), "hands": (0, 1, 3, 5, 3, 0),
+            "plant": (0, 1, 3, 4, 2, 0), "water": (0, -1, 0, 1, 1, 0)}[action][frame]
+
+
+def character(direction="down", state="idle", frame=0, working=False, action="hoe"):
+    side = direction in ("left", "right")
+    back = direction == "up"
+    stride = (0, 1, 0, -1)[frame] if state == "walk" else 0
+    bob = -abs(stride) if state == "walk" else 1 if state == "idle" and frame == 2 else 0
+    lean = lean_for(action, frame) if working else 0
+    dx = (1 if direction == "right" else -1 if direction == "left" else 0) * max(0, lean)
+    phase = "feet"
+
+    im = Image.new("RGBA", (32, 48))
+    d = ImageDraw.Draw(im)
+
+    def point(x, y):
+        if phase == "head":
+            x = round(16 + (x - 16) * 1.08)
+        if side and phase != "head":
+            x = round(16 + (x - 16) * 0.72)
+        if phase == "feet":
+            step = stride if x < 16 else -stride
+            # 발목으로 갈수록 보폭을 크게 그린다. 신발의 높이는 1px만 달라진다.
+            x += round(step * max(0, (y - 31) / 9))
+            y += step if y >= 40 else 0
+            if working and frame in (2, 3, 4):
+                x += -1 if x < 16 else 1
+        else:
+            weight = 1.0 if phase == "head" else max(0, min(1, (40 - y) / 18))
+            x += round(dx * weight)
+            y += round(lean * weight) + bob
+        return x, y
+
+    def poly(points, color):
+        d.polygon([point(x, y) for x, y in points], fill=COLORS[color])
+
+    def rect(box, color):
+        a, b = point(box[0], box[1]), point(box[2], box[3])
+        d.rectangle((min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1])), fill=COLORS[color])
+
+    def line(points, color):
+        d.line([point(x, y) for x, y in points], fill=COLORS[color])
+
+    def dot(p, fill):
+        d.point(point(*p), fill=fill)
+
+    # 바지와 발은 서로 분리된 실루엣이다.
+    poly([(10, 30), (22, 30), (22, 36), (21, 41), (18, 42),
+          (17, 35), (15, 35), (14, 42), (10, 41)], "pants_dark")
+    poly([(11, 32), (15, 33), (14, 40), (11, 40)], "pants")
+    poly([(18, 33), (21, 32), (20, 40), (18, 40)], "pants")
+    line([(11, 34), (11, 38)], "pants_light")
+    line([(19, 35), (19, 38)], "pants_light")
+    rect((11, 40, 13, 41), "pants_light")
+    rect((18, 40, 20, 41), "pants_dark")
+    poly([(10, 41), (14, 41), (14, 44), (9, 44), (8, 43)], "boot_dark")
+    poly([(18, 41), (21, 41), (23, 43), (22, 44), (18, 44)], "boot_dark")
+    rect((10, 41, 13, 42), "boot")
+    rect((18, 41, 20, 42), "boot")
+    line([(9, 43), (12, 43)], "boot_light")
+    line([(19, 43), (21, 43)], "boot_light")
+
+    phase = "body"
+    # 좁은 어깨, 팔꿈치, 소매 끝과 손을 분리해 읽히게 한다.
+    if working:
+        poly([(12, 20), (19, 20), (21, 23), (21, 33), (10, 33), (10, 24)], "shirt_dark")
+        poly([(12, 21), (19, 21), (20, 24), (20, 31), (11, 31), (11, 24)], "shirt")
+        line([(12, 22), (12, 26)], "shirt_light")
+    else:
+        poly([(12, 20), (19, 20), (23, 22), (24, 26), (23, 30), (21, 31),
+              (21, 33), (10, 33), (10, 30), (8, 29), (7, 25), (9, 22)], "shirt_dark")
+        poly([(12, 21), (19, 21), (21, 23), (21, 31), (11, 31), (10, 24)], "shirt")
+        poly([(9, 23), (11, 22), (11, 26), (10, 28), (8, 27)], "shirt")
+        line([(9, 23), (10, 23), (10, 25)], "shirt_light")
+        poly([(21, 23), (22, 24), (23, 27), (21, 28)], "shirt")
+        rect((8, 28, 10, 29), "shirt_light")
+        rect((21, 28, 23, 29), "shirt_light")
+        poly([(8, 30), (10, 30), (10, 33), (9, 34), (7, 32)], "skin_dark")
+        rect((8, 30, 9, 32), "skin")
+        rect((8, 30, 8, 31), "skin_light")
+        poly([(21, 30), (23, 30), (24, 32), (22, 34), (21, 33)], "skin_dark")
+        rect((21, 30, 22, 32), "skin")
+        dot((21, 30), fill=COLORS["skin_light"])
+    if back:
+        line([(12, 21), (14, 27), (19, 30)], "apron_dark")
+        line([(19, 21), (17, 27), (12, 30)], "apron_light")
+        rect((11, 29, 20, 33), "pants")
+        line([(12, 30), (13, 30)], "pants_light")
+        line([(18, 30), (19, 30)], "pants_light")
+    elif side:
+        x = 10 if direction == "left" else 19
+        line([(x + 1, 21), (x + 1, 28)], "apron_dark")
+        line([(x + 2, 22), (x + 2, 27)], "apron_light")
+        poly([(x, 25), (x + 3, 25), (x + 3, 33), (x, 34)], "apron")
+        line([(x, 28), (x + 2, 28), (x + 2, 30)], "apron_dark")
+        dot((x + 1, 24), fill=COLORS["boot_light"])
+    else:
+        line([(12, 21), (12, 26)], "apron_dark")
+        line([(13, 21), (13, 26)], "apron_light")
+        line([(19, 21), (19, 26)], "apron_dark")
+        line([(18, 21), (18, 26)], "apron_light")
+        poly([(12, 24), (19, 24), (20, 31), (21, 33), (11, 33), (11, 28)], "apron_dark")
+        rect((13, 25, 18, 31), "apron")
+        rect((12, 30, 19, 33), "pants")
+        line([(13, 26), (13, 28)], "apron_light")
+        poly([(14, 27), (18, 27), (18, 29), (16, 30), (14, 29)], "apron_dark")
+        line([(14, 27), (17, 27)], "apron_light")
+        for x in (12, 19):
+            rect((x, 24, x, 25), "boot_light")
+            dot((x, 24), fill=COLORS["apron_glint"])
+    rect((14, 18, 18, 21), "skin_dark")
+    rect((14, 19, 16, 20), "skin")
+    phase = "head"
+    # 머리 높이 약 13px, 전체 인체 높이 37px로 약 2.8등신.
+    poly([(11, 8), (14, 7), (19, 7), (22, 9), (23, 12), (22, 17),
+          (20, 20), (18, 21), (12, 20), (9, 18), (8, 13), (9, 10)], "hair_deep")
+    poly([(11, 9), (14, 8), (19, 8), (21, 10), (22, 13), (21, 17),
+          (19, 19), (12, 19), (10, 17), (9, 13)], "hair")
+    if back:
+        poly([(11, 9), (15, 8), (19, 8), (22, 11), (22, 15), (20, 19), (18, 20), (12, 19), (10, 17), (9, 13)], "hair_mid")
+        poly([(12, 9), (15, 8), (18, 8), (19, 10), (16, 12), (12, 12), (10, 14), (10, 11)], "hair_light")
+        line([(12, 9), (14, 9), (15, 8)], "hair_glint")
+        line([(11, 13), (12, 16), (13, 17)], "hair_light")
+        line([(16, 13), (16, 17), (15, 19)], "hair")
+        line([(20, 12), (20, 16), (19, 18)], "hair")
+        line([(12, 18), (15, 20), (18, 19)], "hair_deep")
+    elif side:
+        right = direction == "right"
+        poly([(12, 9), (19, 9), (21, 12), (21, 16), (18, 19), (13, 19), (11, 16)], "hair")
+        if right:
+            poly([(16, 11), (20, 11), (22, 13), (23, 14), (21, 15), (20, 18), (16, 19), (14, 17), (14, 13)], "skin_dark")
+            poly([(16, 12), (20, 12), (21, 14), (22, 14), (20, 15), (19, 17), (16, 18), (15, 16)], "skin")
+            line([(16, 12), (16, 14)], "skin_light")
+            dot((20, 14), fill=COLORS["eye"])
+            dot((20, 16), fill=COLORS["cheek"])
+            dot((19, 18), fill=COLORS["mouth"])
+            poly([(11, 9), (15, 8), (19, 8), (21, 10), (19, 12), (16, 11), (14, 14), (14, 18), (12, 19), (10, 17), (9, 13)], "hair_mid")
+            line([(11, 11), (13, 9), (16, 9)], "hair_glint")
+            line([(11, 12), (11, 15), (12, 17)], "hair_light")
+            rect((13, 15, 14, 16), "skin_dark")
+            dot((13, 15), fill=COLORS["skin"])
+        else:
+            poly([(11, 11), (16, 11), (18, 14), (17, 18), (14, 19), (11, 17), (10, 15), (8, 14), (10, 13)], "skin_dark")
+            poly([(11, 12), (15, 12), (16, 14), (16, 17), (14, 18), (12, 17), (11, 15), (9, 14)], "skin")
+            line([(11, 12), (11, 13)], "skin_light")
+            dot((11, 14), fill=COLORS["eye"])
+            dot((11, 16), fill=COLORS["cheek"])
+            dot((12, 18), fill=COLORS["mouth"])
+            poly([(11, 9), (15, 8), (19, 8), (22, 11), (22, 16), (20, 19), (18, 18), (17, 14), (15, 11), (12, 12)], "hair_mid")
+            line([(12, 9), (15, 9), (17, 10)], "hair_glint")
+            line([(19, 11), (20, 13), (20, 16)], "hair_light")
+            rect((17, 15, 18, 16), "skin_dark")
+            dot((17, 15), fill=COLORS["skin"])
+        if state == "idle" and frame == 1:
+            dot((20, 14) if right else (11, 14), fill=COLORS["skin"])
+            dot((20, 15) if right else (11, 15), fill=COLORS["eye"])
+    else:
+        # 얼굴: 작은 1px 눈, 밝은 피부 면과 오른쪽 볼의 그늘.
+        poly([(12, 11), (19, 11), (21, 13), (20, 17), (18, 19),
+              (14, 19), (11, 17), (10, 14)], "skin_dark")
+        poly([(12, 12), (18, 11), (20, 13), (19, 17), (17, 18),
+              (14, 18), (12, 16), (11, 14)], "skin")
+        line([(12, 13), (12, 15)], "skin_light")
+        dot((14, 12), fill=COLORS["skin_light"])
+        dot((13, 14), fill=COLORS["eye"])
+        dot((18, 14), fill=COLORS["eye"])
+        dot((12, 16), fill=COLORS["cheek"])
+        dot((19, 16), fill=COLORS["cheek"])
+        dot((16, 16), fill=COLORS["skin_dark"])
+        line([(15, 18), (16, 18)], "mouth")
+        # 가르마에서 흐르는 덩어리와 가는 픽셀 결. 외곽선은 머리색에 섞는다.
+        poly([(11, 9), (14, 8), (19, 8), (21, 10), (20, 12), (17, 10),
+              (15, 11), (13, 13), (11, 13), (10, 16), (9, 13)], "hair_mid")
+        poly([(12, 9), (15, 8), (18, 8), (16, 10), (13, 11), (11, 12)], "hair_light")
+        line([(12, 9), (14, 9), (15, 8)], "hair_glint")
+        line([(18, 9), (20, 10), (21, 12)], "hair_light")
+        line([(11, 12), (10, 14), (10, 17)], "hair_light")
+        poly([(20, 12), (22, 13), (21, 17), (20, 19), (19, 18), (20, 16)], "hair")
+        line([(21, 14), (20, 17)], "hair_mid")
+        poly([(11, 16), (12, 18), (13, 20), (11, 19), (10, 17)], "hair_mid")
+        dot((11, 17), fill=COLORS["hair_light"])
+        if state == "idle" and frame == 1:
+            dot((13, 14), fill=COLORS["skin"])
+            dot((18, 14), fill=COLORS["skin"])
+            dot((13, 15), fill=COLORS["eye"])
+            dot((18, 15), fill=COLORS["eye"])
+    # 머릿수건의 넓은 윗면, 접힌 가장자리와 후면 매듭.
+    poly([(8, 10), (9, 7), (12, 4), (18, 3), (22, 5), (25, 8),
+          (24, 11), (21, 9), (18, 7), (13, 8), (10, 11)], "scarf_dark")
+    poly([(9, 9), (11, 6), (14, 5), (18, 4), (22, 6), (24, 8),
+          (23, 10), (19, 7), (15, 7), (12, 8)], "scarf")
+    line([(11, 7), (14, 5), (18, 5), (20, 6)], "scarf_light")
+    line([(19, 6), (22, 8), (23, 9)], "scarf_dark")
+    if back:
+        poly([(9, 10), (12, 8), (20, 8), (23, 10), (21, 15), (17, 19), (12, 16)], "scarf_dark")
+        poly([(10, 10), (13, 9), (20, 9), (22, 10), (20, 14), (17, 17), (13, 15)], "scarf")
+        line([(13, 10), (14, 13), (17, 16)], "scarf_light")
+        line([(20, 10), (19, 14), (17, 17)], "scarf_dark")
+        braid_x = 16
+    elif side:
+        right = direction == "right"
+        if right:
+            poly([(9, 9), (13, 8), (12, 12), (10, 16), (8, 14)], "scarf_dark")
+            poly([(9, 10), (12, 9), (11, 12), (9, 14)], "scarf")
+        else:
+            poly([(20, 8), (24, 10), (23, 15), (21, 17), (20, 13)], "scarf_dark")
+            poly([(21, 9), (23, 10), (22, 14), (21, 15)], "scarf")
+        braid_x = 11 if right else 21
+    else:
+        braid_x = 9
+    # 땋은 머리의 번갈아 겹친 덩어리와 끈. 팔 작업 영역은 가리지 않는다.
+    for i in range(4):
+        bx = braid_x + (i % 2)
+        by = 19 + i * 3
+        poly([(bx - 2, by), (bx, by - 1), (bx + 2, by),
+              (bx + 2, by + 2), (bx, by + 3), (bx - 2, by + 2)], "hair_deep")
+        line([(bx - 1, by), (bx + 1, by + 1), (bx, by + 2)], "hair_mid")
+        dot((bx - 1, by), fill=COLORS["hair_light"])
+    rect((braid_x - 1, 30, braid_x + 2, 31), "scarf_dark")
+    line([(braid_x, 30), (braid_x + 1, 30)], "scarf")
+    if back or side:
+        knot_x = 17 if back else 10 if direction == "right" else 22
+        poly([(knot_x, 17), (knot_x - 4, 16), (knot_x - 3, 20), (knot_x, 18),
+              (knot_x + 3, 21), (knot_x + 4, 18)], "scarf_dark")
+        line([(knot_x - 2, 17), (knot_x, 18), (knot_x + 2, 19)], "scarf_light")
+    if not back and not (state == "idle" and frame == 1):
+        eyes = (20,) if direction == "right" else (11,) if direction == "left" else (13, 18)
+        for eye in eyes:
+            rect((eye, 13, eye, 15), "eye")
+            dot((eye, 13), fill=COLORS["shirt_glint"])
+    return im
+

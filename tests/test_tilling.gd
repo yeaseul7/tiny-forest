@@ -1,5 +1,7 @@
 extends SceneTree
 
+const Fixture = preload("res://tests/work_fixture.gd")
+
 const MainScene = preload("res://game/main.tscn")
 const Tilling = preload("res://features/tools/tilling.gd")
 const FarmGrid = preload("res://features/farm/farm_grid.gd")
@@ -34,8 +36,12 @@ func run() -> void:
 	var visual: AnimatedSprite2D = player.get_node("Visual")
 	var grid = scene.grid
 	player.set_physics_process(false)
+	# 작업 검증의 이동 시간은 초당 5칸 fixture로 고정한다.
+	player.configure(scene.grid, 5.0, player.current_cell)
 	grid.tile_updated.connect(func(cell: Vector2i): updates.append(cell))
 	var start: Vector2i = player.current_cell
+	Fixture.stand_by(player, start)
+	var stance: Vector2 = player.position
 	check(work.state == Tilling.State.IDLE and work.progress == 0.0, "Initial idle and zero progress")
 	check(work.tool.tool_name == "호미" and work.tool.work_duration == 1.5, "Default hoe and duration")
 	check(grid.bed_rect.size == Vector2i(3, 3), "Preserve 3 by 3 bed")
@@ -52,14 +58,13 @@ func run() -> void:
 	Input.parse_input_event(key_event(KEY_SPACE, false))
 	Input.flush_buffered_events()
 	check(work.state == Tilling.State.WORKING, "One Space press starts work")
-	check(work.work_cell == start, "Only occupied cell is targeted")
+	check(work.work_cell == start, "선택된 인접 칸을 고정한다")
 	check(visual.animation == &"hoe_down" and visual.is_playing(), "Hoe animation starts")
 	var previous_frame := visual.frame
 	await create_timer(0.16).timeout
 	check(visual.frame != previous_frame, "Engine advances hoe animation")
-	Input.action_press("move_right")
 	player._physics_process(0.6)
-	check(player.position == grid.cell_center(start) and not player.is_moving, "Movement is locked during work")
+	check(player.position == stance and not player.is_moving, "Movement is locked during work")
 	check(is_equal_approx(work.progress, 0.4), "Progress follows work duration")
 	check(grid.surface_at(start) == FarmGrid.Surface.SOIL and updates.is_empty(), "Partial work does not change soil")
 	for press in range(30):
@@ -72,16 +77,18 @@ func run() -> void:
 	check(work.state == Tilling.State.COMPLETED and work.progress == 1.0, "Completion state at duration")
 	check(grid.surface_at(start) == FarmGrid.Surface.TILLED, "Complete work commits soil state")
 	check(updates == [start], "Exactly one tile update")
-	check(player.current_cell == start and visual.animation == &"idle_down", "No same-tick movement after completion")
+	check(player.position == stance and visual.animation == &"idle_down", "No same-tick movement after completion")
 	check(not work.try_start(), "Already tilled cell rejects duplicate work")
 	work.advance(100.0)
 	check(updates.size() == 1, "Completed operation cannot commit again")
+	Input.action_press("move_right")
 	player._physics_process(0.2)
 	Input.action_release("move_right")
-	check(player.current_cell == start + Vector2i.RIGHT, "Movement resumes after completion")
+	player._physics_process(0.0)
+	check(player.position == stance + Vector2.RIGHT * grid.tile_size, "작업 완료 후 자유 이동한다")
 
-	# 작업 중간 취소 후 시간이 지나도 이전 작업은 완료되지 않는다.
-	var cancelled_cell: Vector2i = player.current_cell
+	var cancelled_cell := start + Vector2i.RIGHT
+	Fixture.stand_by(player, cancelled_cell, Vector2i.RIGHT)
 	check(work.try_start(), "Start second cell")
 	player._physics_process(0.75)
 	check(is_equal_approx(work.progress, 0.5), "Halfway progress")
@@ -100,8 +107,9 @@ func run() -> void:
 	Input.action_press("move_up")
 	player._physics_process(0.2)
 	Input.action_release("move_up")
-	check(player.current_cell == cancelled_cell + Vector2i.UP, "Cancel releases movement lock")
-	var restarted_cell: Vector2i = player.current_cell
+	check(not player.position.is_equal_approx(stance), "취소 후 이동할 수 있다")
+	var restarted_cell := cancelled_cell + Vector2i.UP
+	Fixture.stand_by(player, restarted_cell)
 	check(work.try_start() and work.progress == 0.0, "New cell starts from zero")
 	player._physics_process(1.5)
 	check(grid.surface_at(restarted_cell) == FarmGrid.Surface.TILLED and grid.can_till(cancelled_cell), "Restart commits only new cell")
@@ -114,7 +122,7 @@ func run() -> void:
 	Input.action_release("move_left")
 	check(not work.try_start(), "Cannot start between tile centers")
 	player._physics_process(0.15)
-	check(player.current_cell == Vector2i(9, 5), "Movement still finishes on tile center")
+	check(player.current_cell == Vector2i(10, 5) and not player.is_moving, "타일 중앙에 도착할 필요 없이 멈춘다")
 	for cell in [Vector2i.ZERO, Vector2i(4, 4)]:
 		player.configure(grid, 5.0, cell)
 		check(not work.try_start() and work.state == Tilling.State.IDLE, "Reject non-farmland")
@@ -128,6 +136,7 @@ func run() -> void:
 	var equipment = work.tool.duplicate()
 	equipment.work_duration = 0.4
 	player.configure(grid, 5.0, Vector2i(9, 5), equipment)
+	Fixture.stand_by(player, Vector2i(9, 5))
 	check(work.try_start(), "Equipment duration is configurable")
 	player._physics_process(0.2)
 	check(is_equal_approx(work.progress, 0.5), "Configured duration controls progress")
@@ -137,13 +146,14 @@ func run() -> void:
 	player._physics_process(0.4)
 	check(work.state == Tilling.State.COMPLETED, "Duration is captured when operation starts")
 	player.configure(grid, 5.0, Vector2i(9, 6))
+	Fixture.stand_by(player, Vector2i(9, 6))
 	check(work.try_start(), "Start before forced displacement")
 	player.position = grid.cell_center(Vector2i(9, 7))
 	player._physics_process(2.0)
 	check(work.state == Tilling.State.CANCELLED and grid.can_till(Vector2i(9, 6)), "Displacement cancels original target")
 	for entry in [[Vector2i.LEFT, "left"], [Vector2i.RIGHT, "right"], [Vector2i.UP, "up"], [Vector2i.DOWN, "down"]]:
 		player.configure(grid, 5.0, Vector2i(9, 6))
-		player.facing = entry[0]
+		Fixture.stand_by(player, Vector2i(9, 6), entry[0])
 		check(work.try_start(), "Start in every direction")
 		check(visual.animation == StringName("hoe_" + entry[1]), "Directional hoe animation")
 		check(visual.sprite_frames.get_frame_count(visual.animation) == 6, "Six hoe frames")

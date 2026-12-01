@@ -1,19 +1,29 @@
-[gd_resource type="Resource" load_steps=5 format=3]
+[gd_resource type="Resource" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://config/item_definition.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/items/watering_can.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/items/held_items.png" id="3"]
 
+[ext_resource type="Resource" path="res://config/watering_can_tool.tres" id="4"]
+[ext_resource type="Texture2D" path="res://assets/items/watering_can_work.png" id="5"]
+
+[ext_resource type="SpriteFrames" path="res://assets/items/watering_can_frames.tres" id="frames"]
+
 [sub_resource type="AtlasTexture" id="Held"]
 atlas = ExtResource("3")
 region = Rect2(0, 32, 64, 16)
+
 
 [resource]
 script = ExtResource("1")
 id = "watering_can"
 display_name = "물뿌리개"
+description = "경작한 땅 한 칸에 물을 줍니다."
 kind = 0
 icon = ExtResource("2")
 held_texture = SubResource("Held")
 max_quantity = 1
 consumable = false
+tilling_tool = ExtResource("4")
+work_texture = ExtResource("5")
+sprite_frames = ExtResource("frames")

@@ -1,28 +1,36 @@
 extends Node2D
 
-var _perimeter := make_perimeter()
+# 정수 픽셀 8점의 밝기만 바꿔 회전시킨다. 작업 진행률과는 독립적인 표시다.
+const DOTS := [Vector2(0, -4), Vector2(3, -3), Vector2(4, 0), Vector2(3, 3),
+	Vector2(0, 4), Vector2(-3, 3), Vector2(-4, 0), Vector2(-3, -3)]
+const STEP_SECONDS := 0.10
+var _elapsed := 0.0
+var spin_frame: int = 0
 
-func make_perimeter() -> PackedVector2Array:
-	var points := PackedVector2Array()
-	for x in range(0, 15):
-		points.append(Vector2(x, -16))
-	for y in range(-15, 15):
-		points.append(Vector2(14, y))
-	for x in range(13, -17, -1):
-		points.append(Vector2(x, 14))
-	for y in range(13, -17, -1):
-		points.append(Vector2(-16, y))
-	for x in range(-15, 0):
-		points.append(Vector2(x, -16))
-	return points
+func _ready() -> void:
+	position = Vector2(0, -46)
+	z_index = 5
+	sync_working()
 
-func progress_outline(progress: float) -> PackedVector2Array:
-	return _perimeter.slice(0, roundi(clampf(progress, 0.0, 1.0) * _perimeter.size()))
+func sync_working() -> void:
+	var working: bool = get_parent().get_node("Tilling").is_working()
+	if not working:
+		_elapsed = 0.0
+		spin_frame = 0
+	visible = working
+	set_process(working)
+	queue_redraw()
+
+func _process(delta: float) -> void:
+	_elapsed += maxf(delta, 0.0)
+	spin_frame = floori(_elapsed / STEP_SECONDS) % DOTS.size()
+	queue_redraw()
 
 func _draw() -> void:
-	var work = get_parent().get_node("Tilling")
-	if not work.is_working():
+	if not visible:
 		return
-	draw_rect(Rect2(-16, -16, 32, 32), Color("986e4e"), false, 1.0)
-	for point in progress_outline(work.progress):
-		draw_rect(Rect2(point, Vector2(2, 2)), Color("f0d797"))
+	for index in range(DOTS.size()):
+		var age := posmod(spin_frame - index, DOTS.size())
+		var color := Color("f0d797") if age == 0 else Color("dcba72") if age <= 2 else Color("79563d")
+		draw_rect(Rect2(DOTS[index], Vector2(2, 2)), Color("3d4941"))
+		draw_rect(Rect2(DOTS[index], Vector2.ONE), color)

@@ -1,0 +1,7 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://config/shop/shop_catalog.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+buy_categories = Dictionary[int, String]({1: "씨앗", 3: "비료"})

@@ -1,35 +1,39 @@
-extends Node2D
+extends AnimatedSprite2D
+
+var _work_frame: int:
+	get: return frame
+var _working: bool:
+	get: return String(animation).begins_with("work_")
+var _direction: int:
+	get: return ["down", "left", "right", "up"].find(String(animation).get_slice("_", 1))
 
 var _item: Resource
-var _direction: int = 0
-var _work_frame: int = 0
-var _working: bool = false
 
 func sync_visual(item: Resource, direction: Vector2i, moving: bool, working: bool, body: AnimatedSprite2D) -> void:
 	_item = item
 	visible = item != null
 	if not visible:
+		stop()
 		return
-	_direction = [Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP].find(direction)
-	_direction = maxi(0, _direction)
-	_working = working
-	_work_frame = body.frame
+	sprite_frames = item.sprite_frames
+	if sprite_frames == null:
+		hide()
+		return
+	var facing := "down"
+	match direction:
+		Vector2i.LEFT: facing = "left"
+		Vector2i.RIGHT: facing = "right"
+		Vector2i.UP: facing = "up"
+	var state := "work" if working else "walk" if moving else "idle"
+	animation = StringName(state + "_" + facing)
+	# 본체만 재생 시간을 관리하고 도구는 같은 프레임을 표시한다.
+	pause()
+	set_frame_and_progress(body.frame, body.frame_progress)
 	var pixel_scale: float = get_parent().grid.tile_size / 32.0
-	scale = Vector2.ONE * pixel_scale
+	scale = Vector2.ONE * pixel_scale / item.art_density
+	position = body.position
+	var texture := sprite_frames.get_frame_texture(animation, frame)
+	offset = texture.get_size() / 2.0 - (item.work_foot if working else item.held_foot)
 	z_index = 0 if direction == Vector2i.UP else 2
 	if working:
 		visible = item.work_texture != null
-		position = Vector2.ZERO
-	else:
-		var hand: Vector2 = [Vector2(7, -5), Vector2(-7, -5), Vector2(7, -5), Vector2(7, -10)][_direction]
-		var bob := -1 if moving and body.frame % 2 == 1 else (1 if not moving and body.frame == 2 else 0)
-		position = (hand + Vector2(0, bob)) * pixel_scale
-	queue_redraw()
-
-func _draw() -> void:
-	if _item == null:
-		return
-	if _working and _item.work_texture != null:
-		draw_texture_rect_region(_item.work_texture, Rect2(-24, -36, 48, 48), Rect2(_work_frame * 48, _direction * 48, 48, 48))
-	elif not _working and _item.held_texture != null:
-		draw_texture_rect_region(_item.held_texture, Rect2(-8, -8, 16, 16), Rect2(_direction * 16, 0, 16, 16))

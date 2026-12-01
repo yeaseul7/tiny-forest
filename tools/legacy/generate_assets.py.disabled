@@ -1,0 +1,1087 @@
+"""32px 원본에서 직접 그린다. 리샘플링은 미리보기의 정수 Nearest 확대뿐이다."""
+
+import json
+import importlib.util
+import math
+import random
+from functools import lru_cache
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageColor
+
+ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / "assets"
+TILE = 32
+PALETTE = {
+    "outline": "#3d4941", "shadow": "#547533",
+    "grass_dark": "#638b32", "grass_shade": "#7fa43b",
+    "grass": "#95b844", "grass_light": "#aecb58", "grass_tip": "#d0df7b",
+    "soil_dark": "#b07a42", "soil_shade": "#cc9856", "soil": "#e0b574",
+    "soil_light": "#edc98a", "stone": "#f5dba3",
+    "furrow": "#795032", "furrow_edge": "#94633c", "tilled": "#ab7748",
+    "ridge": "#c18b51", "ridge_light": "#d5a365",
+    "hat_dark": "#9c733e", "hat_shade": "#bb914f", "hat": "#dcba72",
+    "hat_light": "#f0d797", "ribbon": "#a86448",
+    "hair_dark": "#5a4236", "hair": "#79533c", "hair_light": "#986d48",
+    "skin_shade": "#c68961", "skin": "#e8b383", "skin_light": "#f5cba0",
+    "cheek": "#d98c70", "shirt_shade": "#c7be98", "shirt": "#e6dfbb",
+    "shirt_light": "#f7efd4", "denim_dark": "#365c58", "denim": "#4d7c71",
+    "denim_light": "#71998a", "button": "#e4bf76", "boot": "#72523e",
+    "boot_light": "#a17c53",
+    "cape_dark": "#922b35", "cape": "#d83239", "cape_light": "#f05a4f",
+    "sleeve": "#9984b3", "sleeve_dark": "#6b607e",
+    "apron": "#ebcba7", "apron_shade": "#c7a484",
+    "tool_metal": "#9daaa1", "tool_metal_light": "#d2d8bd",
+}
+_farmer_spec = importlib.util.spec_from_file_location("farmer_art", ROOT / "tools/farmer_art.py")
+FARMER = importlib.util.module_from_spec(_farmer_spec)
+_farmer_spec.loader.exec_module(FARMER)
+PALETTE.update({"farmer_" + name: value for name, value in FARMER.COLORS.items()})
+PALETTE.update({"item_teal_dark": "#2d6269", "item_teal": "#4d9a9e", "item_teal_light": "#85c6bc"})
+C = {name: color for name, color in PALETTE.items()}
+BODY_SIZE = (32, 48)
+WORK_SIZE = (48, 64)
+DIRECTIONS = ("down", "left", "right", "up")
+NEIGHBORS = ((0, -1, 1), (1, 0, 2), (0, 1, 4), (-1, 0, 8),
+             (1, -1, 16), (1, 1, 32), (-1, 1, 64), (-1, -1, 128))
+
+
+def canvas(color=None, size=(32, 32)):
+    return Image.new("RGBA", size, color or (0, 0, 0, 0))
+
+
+def grass_tuft(draw, x, y, width=7):
+    # 작은 풀잎을 1px 단차로 그린다. 짙은 얼룩 대신 밝고 가벼운 군락이다.
+    for dx, height in ((-3, 3), (-1, 5), (1, 4), (3, 2)):
+        draw.line([(x + dx, y), (x + dx - 1, y - height)], fill=C["grass_dark"])
+        draw.point((x + dx - 1, y - height), fill=C["grass_tip"])
+    draw.line((x - 3, y + 1, x + 3, y + 1), fill=C["grass_shade"])
+
+
+def terrain(kind, variant):
+    rng = random.Random(1701 + variant * 101 + (0 if kind == "grass" else 1000))
+    image = canvas(C["grass"] if kind == "grass" else C["soil"] if kind == "ridge" else C[kind])
+    d = ImageDraw.Draw(image)
+    if kind == "grass":
+        for _ in range(28):
+            x, y = rng.randint(2, 28), rng.randint(2, 28)
+            color = C[rng.choice(("grass_shade", "grass_light", "grass_light"))]
+            d.line((x, y, x + rng.randrange(2), y), fill=color)
+        for x, y in ((8, 12), (23, 25)):
+            d.line([(x - 1, y - 1), (x, y + 1), (x + 2, y - 2)], fill=C["grass_shade"])
+            d.point((x + 2, y - 2), fill=C["grass_tip"])
+        if variant in (1, 3):
+            grass_tuft(d, 17, 21, 4)
+        if variant == 2:
+            for x, y in ((10, 13), (22, 22)):
+                d.line((x, y, x, y + 3), fill=C["grass_dark"])
+                for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                    d.point((x + dx, y + dy), fill=C["shirt_light"])
+                d.point((x, y), fill=C["button"])
+    elif kind in ("soil", "ridge"):
+        # 밝은 모래흙의 작은 점무늬. 큰 균열과 바위 같은 덩어리는 없앤다.
+        for _ in range(20 if kind == "soil" else 26):
+            x, y = rng.randint(3, 27), rng.randint(3, 27)
+            d.line((x, y, x + rng.randrange(2), y), fill=C[rng.choice(("soil_light", "soil_shade"))])
+        for _ in range(3):
+            x, y = rng.randint(5, 25), rng.randint(5, 25)
+            d.line((x, y, x + 1, y), fill=C["soil_shade"])
+            d.point((x, y - 1), fill=C["stone"])
+        if kind == "ridge":
+            for _ in range(4):
+                x, y = rng.randint(4, 25), rng.randint(4, 25)
+                d.line((x, y, x + 2, y), fill=C["soil_dark"])
+    else:
+        # 긴 띠나 행/열 배치 없이 흙덩이의 왼쪽 위만 짧게 밝힌다.
+        # 모든 변형의 끝 픽셀은 같은 저대비 입자로 이어져 타일 이음선이 생기지 않는다.
+        for y in range(32):
+            for x in range(32):
+                grain = ((x % 31) * 92821 ^ (y % 31) * 68917) % 47
+                if grain == 0:
+                    d.point((x, y), fill=C["furrow_edge"])
+        border = image.copy()
+        centers = []
+        for _ in range(120):
+            x, y = rng.randint(4, 26), rng.randint(4, 26)
+            if any((x - px) ** 2 + (y - py) ** 2 < 36 for px, py in centers):
+                continue
+            centers.append((x, y))
+            width, height = rng.randint(3, 5), rng.randint(2, 3)
+            d.polygon([(x - 1, y), (x + 1, y - 1), (x + width - 2, y),
+                       (x + width, y + height - 1), (x + 1, y + height)], fill=C["furrow_edge"])
+            d.polygon([(x - 1, y), (x + 1, y - 1), (x + width - 2, y),
+                       (x + width - 1, y + 1), (x + 1, y + 1)], fill=C["ridge"])
+            if rng.random() < 0.4:
+                d.point((x, y), fill=C["ridge_light"])
+            if len(centers) == 9:
+                break
+        for _ in range(3):
+            x, y = rng.randint(5, 24), rng.randint(4, 26)
+            length = rng.randint(2, 4)
+            d.line([(x, y), (x + 1, y + 1), (x + length, y)], fill=C["furrow_edge"])
+            d.point((x + 1, y + 1), fill=C["furrow"])
+        # 2px 폭의 가장자리 입자는 좌우/상하 및 변형 사이에 공통이다.
+        for bounds in [(0, 0, 32, 2), (0, 30, 32, 32), (0, 0, 2, 32), (30, 0, 32, 32)]:
+            image.paste(border.crop(bounds), bounds[:2])
+    return image
+
+
+def tilled_tile(variant, neighbors, wet=False):
+    # 기존 16행 시트 규격은 보존한다. 대각선이 열린 안쪽 모서리는 47종 시트에서 처리한다.
+    mask = neighbors
+    for diagonal, sides in [(16, 3), (32, 6), (64, 12), (128, 9)]:
+        if neighbors & sides == sides:
+            mask |= diagonal
+    return natural_tilled_tile(variant, mask, wet)
+
+
+@lru_cache(maxsize=47)
+def cultivated_mask(neighbors):
+    """주변 실제 경작 영역을 원형 표본으로 읽어 불투명 픽셀 윤곽을 만든다."""
+    cells = {(0, 0)}
+    cells.update((dx, dy) for dx, dy, bit in NEIGHBORS if normalize(neighbors) & bit)
+    kernel = [(dx, dy) for dy in range(-4, 5) for dx in range(-4, 5) if dx * dx + dy * dy <= 16]
+    mask = Image.new("L", (32, 32))
+    for y in range(32):
+        for x in range(32):
+            count = sum(((x + dx) // 32, (y + dy) // 32) in cells for dx, dy in kernel)
+            threshold = 43 + round(1.6 * math.sin((x % 31) * math.tau / 31) + 1.2 * math.cos((y % 31) * math.tau / 31))
+            mask.putpixel((x, y), 255 if count >= threshold else 0)
+    return mask
+
+
+def cultivated_surface(variant, wet=False):
+    surface = terrain("tilled", variant)
+    if wet:
+        colors = {"tilled": "furrow_edge", "furrow_edge": "furrow",
+                  "furrow": "hair_dark", "ridge": "tilled", "ridge_light": "ridge"}
+        replacement = {ImageColor.getrgb(C[a]) + (255,): ImageColor.getrgb(C[b]) + (255,) for a, b in colors.items()}
+        surface.putdata([replacement.get(pixel, pixel) for pixel in surface.getdata()])
+    return surface
+
+
+def natural_tilled_tile(variant, neighbors, wet=False):
+    # 미경작 표면을 바탕에 남겨 자연스러운 가장자리를 만들되 검은 외곽선은 그리지 않는다.
+    result = terrain("ridge", variant % 4)
+    result.paste(cultivated_surface(variant, wet), (0, 0), cultivated_mask(normalize(neighbors)))
+    return result
+
+
+def wet_overlay_tile(variant, neighbors):
+    result = canvas()
+    result.paste(cultivated_surface(variant, True), (0, 0), cultivated_mask(normalize(neighbors)))
+    return result
+
+
+def normalize(mask):
+    for diagonal, sides in [(16, 3), (32, 6), (64, 12), (128, 9)]:
+        if mask & sides != sides:
+            mask &= ~diagonal
+    return mask
+
+
+def corner_cut(x, y):
+    return x + y + min(x, y) // 2 < 16
+
+
+def grass_mask(mask):
+    image = Image.new("L", (32, 32))
+    for y in range(32):
+        for x in range(32):
+            # 반 칸 길이로 사선을 이어 계단 모양을 줄인다.
+            cx, cy = min(x, 31 - x), min(y, 31 - y)
+            horizontal = 8 if x < 16 else 2
+            vertical = 1 if y < 16 else 4
+            inside = mask & (horizontal | vertical) or not corner_cut(cx, cy)
+            image.putpixel((x, y), 255 if inside else 0)
+    return image
+
+
+def grass_corner_tips():
+    image = canvas()
+    d = ImageDraw.Draw(image)
+    for y in range(32):
+        for x in range(32):
+            if corner_cut(min(x, 31 - x), min(y, 31 - y)):
+                d.point((x, y), fill=C["grass_dark"])
+    return image
+
+
+def transition(mask):
+    image = terrain("soil", 0)
+    grass = terrain("grass", 0)
+    coverage = grass_mask(mask)
+    d = ImageDraw.Draw(image)
+    for y in range(32):
+        for x in range(32):
+            if coverage.getpixel((x, y)):
+                color = grass.getpixel((x, y))
+                # 좌상단은 하이라이트, 우하단은 풀뿌리와 흙에 드리운 그림자다.
+                above = y > 0 and not coverage.getpixel((x, y - 1))
+                left = x > 0 and not coverage.getpixel((x - 1, y))
+                below = y < 31 and not coverage.getpixel((x, y + 1))
+                right = x < 31 and not coverage.getpixel((x + 1, y))
+                if above or left:
+                    color = C["grass_light"]
+                if below or right:
+                    color = C["grass_dark"]
+                d.point((x, y), fill=color)
+            elif y > 0 and coverage.getpixel((x, y - 1)):
+                d.point((x, y), fill=C["soil_dark"])
+    # 뿌리가 경계에서 조금 안쪽에 붙은 곳에만 풀과 작은 꽃을 모은다.
+    rng = random.Random(734 + mask)
+    def near_soil(x, y):
+        for dx, dy, bit in NEIGHBORS[:4]:
+            px, py = x + 8 * dx, y + 8 * dy
+            if 0 <= px < 32 and 0 <= py < 32:
+                if not coverage.getpixel((px, py)):
+                    return True
+            elif not mask & bit:
+                return True
+        return False
+
+    roots = [(x, y) for y in range(7, 30) for x in range(6, 27)
+             if coverage.getpixel((x, y)) and near_soil(x, y)]
+    rng.shuffle(roots)
+    for _ in range(1 + rng.randrange(2)):
+        if not roots:
+            break
+        x, y = roots.pop()
+        grass_tuft(d, x, y, rng.randint(4, 6))
+        if rng.randrange(6) == 0:
+            d.line((x + 1, y - 2, x + 1, y - 6), fill=C["shadow"])
+            d.line((x, y - 6, x + 2, y - 6), fill=C["button"])
+            d.point((x + 1, y - 7), fill=C["hat_light"])
+        roots = [(px, py) for px, py in roots if abs(px - x) + abs(py - y) > 9]
+    return image
+
+
+def wooden_fence():
+    """64px 시트: 가로대 48×16, 측면 8×48, 기둥 16×24 세 변형.
+
+    목재는 기존 팔레트의 7색만 사용한다. 기둥은 픽셀 원화의 색인으로
+    정의해 둥근 마구리·갈라진 결·옹이가 큰 면 안에서도 이어지게 한다.
+    """
+    sheet = canvas(size=(64, 64))
+    wood = [C[name] for name in ("hair_dark", "boot", "hair_light",
+                                 "hat_dark", "boot_light", "hat_shade", "hat")]
+    d = ImageDraw.Draw(sheet)
+    # 두 가로대의 위쪽 좁은 빛과 밑면. 결은 끊어지고 휘어지며 반복을 피한다.
+    for rail, y in enumerate((5, 11)):
+        for x in range(48):
+            notch = int(x in ((15, 34) if rail == 0 else (8, 27)))
+            for dy, shade in enumerate((5, 3, 2, 0)):
+                d.point((x, y + dy), fill=wood[shade if not (dy == 0 and notch) else 3])
+        for x, length in ((3, 5), (13, 3), (23, 6), (37, 4)):
+            d.line((x + rail, y + 1, x + length, y + 1), fill=wood[4])
+            d.point((x + length + 1, y + 2), fill=wood[1])
+        # 기둥 뒤 접촉 그림자는 끝과 접합부에만 짙게 넣는다.
+        for x in (0, 1, 38, 39, 40, 41):
+            d.point((x, y + 1), fill=wood[1])
+            d.point((x, y + 2), fill=wood[0])
+    d.point((19, 7), fill=wood[0])
+    d.point((20, 6), fill=wood[2])
+    d.point((32, 13), fill=wood[0])
+    # 위에서 본 옆면: 두 개의 좁은 목재 면과 사이의 틈을 유지한다.
+    for y in range(16, 64):
+        for x, shade in ((0, 5), (1, 3), (2, 0), (5, 3), (6, 2), (7, 0)):
+            color = shade
+            if x in (1, 6) and y % 13 in (3, 4, 5):
+                color = 4 if x == 1 else 1
+            d.point((x, y), fill=wood[color])
+    # 10×19 원화. 점은 투명, 숫자는 어두운 갈색부터 황갈색까지의 색인.
+    post = [
+        "...455....",
+        "..566530..",
+        ".56534530.",
+        ".45323520.",
+        ".45342210.",
+        ".54342110.",
+        ".54342210.",
+        ".54243210.",
+        ".54243210.",
+        ".54323210.",
+        ".54301210.",
+        ".54210210.",
+        ".54321210.",
+        ".54342210.",
+        ".45342210.",
+        ".45342110.",
+        ".45232110.",
+        ".34221100.",
+        "..211100..",
+    ]
+    for variant in range(3):
+        ox, oy = 16 + variant * 16, 18
+        # 하드 알파의 드문 흙색 픽셀: 검은 타원 대신 오른쪽으로 짧은 접지 그림자.
+        for x, y in ((5, 20), (6, 20), (7, 20), (8, 20), (9, 20),
+                     (4, 21), (5, 21), (6, 21), (7, 21), (8, 21), (10, 20)):
+            d.point((ox + x, oy + y), fill=C["soil_dark"])
+        top = 1 if variant == 1 else 2
+        for y, row in enumerate(post):
+            for x, value in enumerate(row):
+                if value == ".":
+                    continue
+                shade = int(value)
+                # 옹이 높이와 결의 길이를 바꿔 세 기둥의 표정이 다르도록 한다.
+                if variant and y in (9, 10, 11, 12):
+                    shade = int(post[6 + variant][x]) if post[6 + variant][x] != "." else shade
+                d.point((ox + x + 2, oy + y + top), fill=wood[shade])
+        if variant:
+            knot_y = oy + (8 if variant == 1 else 15)
+            for dx, dy, shade in ((0, -1, 2), (-1, 0, 1), (0, 0, 0),
+                                  (1, 0, 3), (0, 1, 2), (-1, 2, 4)):
+                d.point((ox + 6 + dx, knot_y + dy), fill=wood[shade])
+        if variant == 2:
+            d.point((ox + 4, oy + 3), fill=wood[4])
+            d.point((ox + 3, oy + 5), fill=(0, 0, 0, 0))
+    return sheet
+
+
+def woodland_tree(variant):
+    image = canvas(size=(96, 112))
+    d = ImageDraw.Draw(image)
+    rng = random.Random(912 + variant)
+    d.ellipse((21, 94, 85, 106), fill=C["shadow"])
+    d.ellipse((34, 95, 69, 103), fill=C["outline"])
+    # 줄기 밑둥은 넓게 갈라지고 왼쪽으로 드러난 나무껍질만 밝게 받는다.
+    trunk = [(33, 64), (44, 72), (53, 59), (61, 61), (55, 78), (56, 91),
+             (60, 98), (65, 101), (61, 103), (52, 100), (47, 106), (44, 105),
+             (44, 101), (34, 104), (30, 103), (36, 97), (40, 89), (40, 78), (31, 69)]
+    d.polygon(trunk, fill=C["outline"])
+    d.polygon([(35, 67), (45, 74), (56, 62), (52, 79), (54, 93), (60, 100),
+               (51, 97), (46, 103), (46, 98), (34, 102), (41, 93), (42, 76)], fill=C["boot"])
+    d.polygon([(43, 77), (49, 74), (46, 89), (46, 95), (37, 100), (42, 92)], fill=C["boot_light"])
+    d.line([(45, 79), (44, 87), (44, 91), (40, 96)], fill=C["soil_light"])
+    d.line([(51, 78), (49, 86), (51, 93)], fill=C["hair_dark"], width=2)
+    # 불규칙한 잎 덩어리를 겹쳐 수관 바깥은 짙게, 위·왼쪽 면은 따뜻하게 잡는다.
+    masses = [(25, 52, 20, 17), (70, 52, 21, 18), (47, 62, 26, 16),
+              (18, 43, 15, 16), (74, 38, 16, 16), (57, 49, 21, 17),
+              (34, 46, 21, 18), (26, 29, 16, 14), (61, 25, 19, 15),
+              (44, 30, 18, 15), (45, 16, 17, 12)]
+    lobe = [(-9, -2), (-7, -6), (-4, -7), (-2, -10), (2, -10), (4, -8),
+            (7, -7), (8, -4), (10, -1), (9, 3), (7, 4), (7, 6), (4, 8),
+            (2, 7), (0, 10), (-3, 9), (-4, 7), (-7, 7), (-9, 4), (-8, 2), (-10, 1)]
+    for i, (cx, cy, rx, ry) in enumerate(masses):
+        cx += rng.randint(-2, 2)
+        cy += rng.randint(-2, 2)
+        rx += rng.randint(-2, 1)
+        shape = [(x + rng.choice((0, 0, 1)), y) for x, y in lobe]
+
+        def patch(dx, dy, width, height, color):
+            d.polygon([(cx + dx + round(x * width / 10), cy + dy + round(y * height / 10))
+                       for x, y in shape], fill=C[color])
+
+        patch(0, 0, rx, ry, "outline")
+        patch(0, -1, rx - 1, ry - 1, "denim_dark")
+        patch(-1, -3, rx - 2, ry - 3, "denim" if i < 5 else "shadow")
+        patch(-3, -4, rx - 5, ry - 5, "grass_dark" if i < 5 else "grass_shade")
+        for j in range(4):
+            lx = cx + (j - 2) * (rx - 4) // 3 + rng.randint(-1, 1)
+            ly = cy - ry // 3 + rng.randint(-3, 2)
+            d.polygon([(lx - 3, ly + 1), (lx - 2, ly - 1), (lx, ly - 2),
+                       (lx + 3, ly - 2), (lx + 1, ly), (lx, ly + 1)],
+                      fill=C["grass" if i < 5 else "grass_light"])
+            d.line([(lx + 2, ly + 5), (lx + 4, ly + 4), (lx + 5, ly + 2)], fill=C["grass_dark"])
+    grass_tuft(d, 32, 103, 6)
+    grass_tuft(d, 61, 105, 4)
+    return image
+
+
+def character(direction, state, frame, working=False, action="hoe"):
+    return FARMER.character(direction, state, frame, working, action)
+
+
+def hoe_pose(direction, frame):
+    poses = {
+        "down": [((30, 37), (39, 26)), ((29, 29), (27, 12)), ((29, 28), (25, 10)),
+                 ((29, 44), (35, 57)), ((29, 43), (35, 57)), ((30, 37), (40, 34))],
+        "left": [((18, 37), (7, 27)), ((19, 29), (21, 12)), ((19, 28), (23, 10)),
+                 ((18, 43), (12, 57)), ((18, 42), (12, 57)), ((18, 37), (7, 32))],
+        "right": [((30, 37), (41, 27)), ((29, 29), (27, 12)), ((29, 28), (25, 10)),
+                  ((30, 43), (38, 52)), ((30, 42), (38, 52)), ((30, 37), (41, 32))],
+        "up": [((30, 32), (39, 21)), ((29, 26), (27, 11)), ((29, 25), (25, 10)),
+               ((29, 34), (35, 44)), ((29, 33), (35, 44)), ((30, 32), (40, 26))],
+    }
+    return poses[direction][frame]
+
+
+def draw_hoe(image, grip, tip):
+    d = ImageDraw.Draw(image)
+    d.line([grip, tip], fill=C["hair_dark"], width=3)
+    d.line([(grip[0] - 1, grip[1]), (tip[0] - 1, tip[1])], fill=C["hat_shade"])
+    dx, dy = tip[0] - grip[0], tip[1] - grip[1]
+    length = math.hypot(dx, dy)
+    nx, ny = -dy / length, dx / length
+    blade = [(round(tip[0] + nx * n + dx / length * h), round(tip[1] + ny * n + dy / length * h))
+             for n, h in [(-4, -1), (4, -1), (4, 2), (-4, 2)]]
+    d.polygon(blade, fill=C["outline"])
+    ends = [(round(tip[0] + nx * n), round(tip[1] + ny * n)) for n in (-3, 3)]
+    d.line(ends, fill=C["tool_metal"], width=2)
+    d.line([(x, y - 1) for x, y in ends], fill=C["tool_metal_light"])
+
+
+def hoe_tool_frame(direction, frame):
+    image = canvas(size=WORK_SIZE)
+    draw_hoe(image, *hoe_pose(direction, frame))
+    d = ImageDraw.Draw(image)
+    for x, y in hoe_hands(direction, frame):
+        d.rectangle((x, y, x + 1, y + 1), fill=(0, 0, 0, 0))
+    return image
+
+
+def arm_layer(direction, frame, action, hands):
+    body = character(direction, "work" if action == "hoe" else "pose", frame,
+                     working=True, action=action)
+    arms = canvas(size=WORK_SIZE)
+    d = ImageDraw.Draw(arms)
+    lean = FARMER.lean_for(action, frame)
+    dx = (1 if direction == "right" else -1 if direction == "left" else 0) * max(0, lean)
+    shoulders = [(19 + dx, 31 + lean), (29 + dx, 31 + lean)]
+    if direction == "left":
+        shoulders = [(21 + dx, 31 + lean), (26 + dx, 31 + lean)]
+    elif direction == "right":
+        shoulders = [(22 + dx, 31 + lean), (27 + dx, 31 + lean)]
+    if action == "plant" and direction == "down":
+        shoulders.reverse()
+    for shoulder, hand in zip(shoulders, hands):
+        elbow = (round((shoulder[0] + hand[0]) / 2), round((shoulder[1] + hand[1]) / 2) + 1)
+        d.line([shoulder, elbow, hand], fill=C["farmer_shirt_dark"], width=3)
+        d.line([shoulder, elbow, hand], fill=C["farmer_shirt"], width=2)
+    # 양팔을 먼저 그리고 손을 마지막에 그려 반대쪽 소매가 손을 덮지 않게 한다.
+    for hand in hands:
+        d.rectangle((hand[0] - 1, hand[1], hand[0] + 1, hand[1] + 1), fill=C["farmer_skin"])
+        d.point(hand, fill=C["farmer_skin_light"])
+    image = canvas(size=WORK_SIZE)
+    if direction == "up":
+        image.alpha_composite(arms)
+        image.alpha_composite(body, (8, 8))
+    else:
+        image.alpha_composite(body, (8, 8))
+        image.alpha_composite(arms)
+    return image
+
+
+def hoe_hands(direction, frame):
+    grip, tip = hoe_pose(direction, frame)
+    # 두 번째 손도 자루 선분 위에 둔다.
+    return [grip, (round(grip[0] * 0.65 + tip[0] * 0.35), round(grip[1] * 0.65 + tip[1] * 0.35))]
+
+
+def hoe_frame(direction, frame):
+    return arm_layer(direction, frame, "hoe", hoe_hands(direction, frame))
+
+
+def planting_hands(direction, frame):
+    bag = {"down": (31, 37), "left": (25, 37), "right": (23, 37), "up": (29, 33)}[direction]
+    bag = (bag[0], bag[1] + (0, -1, -1, 0, 1, 0)[frame])
+    reach = {"down": ((29, 37), (29, 36), (25, 42), (22, 49), (25, 46), (27, 37)),
+             "left": ((24, 37), (24, 36), (18, 42), (12, 48), (16, 46), (22, 37)),
+             "right": ((24, 37), (24, 36), (30, 42), (36, 48), (32, 46), (26, 37)),
+             "up": ((28, 34), (28, 33), (25, 30), (23, 27), (25, 30), (26, 34))}[direction][frame]
+    return [bag, reach]
+
+
+def planting_frame(direction, frame):
+    return arm_layer(direction, frame, "plant", planting_hands(direction, frame))
+
+
+def hands_frame(direction, frame):
+    reach = (38, 40, 45, 51, 46, 38)[frame]
+    center_x = 19 if direction == "left" else 29 if direction == "right" else 24
+    if direction == "up":
+        reach -= 16
+    return arm_layer(direction, frame, "hands", [(center_x - 3, reach), (center_x + 3, reach)])
+
+
+def write_sprite_frames():
+    lines = ['[gd_resource type="SpriteFrames" load_steps=134 format=3]', '',
+             '[ext_resource type="Texture2D" path="res://assets/player/farmer.png" id="1"]',
+             '[ext_resource type="Texture2D" path="res://assets/player/farmer_hoe.png" id="2"]',
+             '[ext_resource type="Texture2D" path="res://assets/player/farmer_hands.png" id="3"]',
+             '[ext_resource type="Texture2D" path="res://assets/player/farmer_water.png" id="4"]',
+             '[ext_resource type="Texture2D" path="res://assets/player/farmer_plant.png" id="5"]']
+    for row in range(4):
+        for col in range(8):
+            index = row * 8 + col
+            lines.extend(['', f'[sub_resource type="AtlasTexture" id="Frame_{index}"]',
+                          'atlas = ExtResource("1")', f'region = Rect2({col * 32}, {row * 48}, 32, 48)'])
+    for row in range(4):
+        for col in range(6):
+            lines.extend(['', f'[sub_resource type="AtlasTexture" id="Hoe_{row * 6 + col}"]',
+                          'atlas = ExtResource("2")', f'region = Rect2({col * 48}, {row * 64}, 48, 64)'])
+    for row in range(4):
+        for col in range(6):
+            lines.extend(['', f'[sub_resource type="AtlasTexture" id="Plant_{row * 6 + col}"]',
+                          'atlas = ExtResource("5")', f'region = Rect2({col * 48}, {row * 64}, 48, 64)'])
+    animations = []
+    for row in range(4):
+        for col in range(6):
+            lines.extend(['', f'[sub_resource type="AtlasTexture" id="Hands_{row * 6 + col}"]',
+                          'atlas = ExtResource("3")', f'region = Rect2({col * 48}, {row * 64}, 48, 64)'])
+    for row, direction in enumerate(DIRECTIONS):
+        for col in range(6):
+            lines.extend(['', f'[sub_resource type="AtlasTexture" id="Water_{row * 6 + col}"]',
+                          'atlas = ExtResource("4")', f'region = Rect2({col * 48}, {row * 64}, 48, 64)'])
+        for state in ("idle", "walk"):
+            offset = 0 if state == "idle" else 4
+            durations = [1.6, 0.12, 0.8, 0.8] if state == "idle" else [1.0] * 4
+            frames = ', '.join('{"duration": %s, "texture": SubResource("Frame_%d")}' % (duration, row * 8 + offset + i)
+                               for i, duration in enumerate(durations))
+            animations.append('{"frames": [%s], "loop": true, "name": &"%s_%s", "speed": %s}' %
+                              (frames, state, direction, 1.0 if state == "idle" else 10.0))
+        frames = ', '.join('{"duration": 1.0, "texture": SubResource("Hoe_%d")}' % (row * 6 + i) for i in range(6))
+        animations.append('{"frames": [%s], "loop": true, "name": &"hoe_%s", "speed": 8.0}' % (frames, direction))
+        frames = ', '.join('{"duration": 1.0, "texture": SubResource("Hands_%d")}' % (row * 6 + i) for i in range(6))
+        animations.append('{"frames": [%s], "loop": true, "name": &"hands_%s", "speed": 8.0}' % (frames, direction))
+        frames = ', '.join('{"duration": 1.0, "texture": SubResource("Water_%d")}' % (row * 6 + i) for i in range(6))
+        animations.append('{"frames": [%s], "loop": false, "name": &"water_%s", "speed": 6.0}' % (frames, direction))
+    for row, direction in enumerate(DIRECTIONS):
+        frames = ', '.join('{"duration": 1.0, "texture": SubResource("Plant_%d")}' % (row * 6 + i) for i in range(6))
+        animations.append('{"frames": [%s], "loop": false, "name": &"plant_%s", "speed": 6.0}' % (frames, direction))
+    lines.extend(['', '[resource]', 'animations = [%s]' % ',\n'.join(animations), ''])
+    (ASSETS / "player/farmer_frames.tres").write_text('\n'.join(lines))
+
+
+def write_item_frames(id):
+    """손 위치까지 프레임에 그려 넣어 런타임 부위 이동 없이 재생한다."""
+    sheet = canvas(size=(384, 256))
+    hands = ((30, 39), (19, 39), (29, 39), (30, 39))
+    for row, direction in enumerate(DIRECTIONS):
+        for state, start in (("idle", 0), ("walk", 4)):
+            for frame in range(4):
+                pose = canvas(size=WORK_SIZE)
+                bob = (-1 if frame % 2 else 0) if state == "walk" else (1 if frame == 2 else 0)
+                x, y = hands[row]
+                pose.paste(held_icon(id, direction), (x - 8, y + bob - 5))
+                sheet.paste(pose, ((start + frame) * 48, row * 64))
+    sheet.save(ASSETS / f"items/{id}_held.png")
+    lines = ['[gd_resource type="SpriteFrames" load_steps=59 format=3]', '',
+             f'[ext_resource type="Texture2D" path="res://assets/items/{id}_held.png" id="1"]',
+             f'[ext_resource type="Texture2D" path="res://assets/items/{id}_work.png" id="2"]']
+    animations = []
+    for row, direction in enumerate(DIRECTIONS):
+        for state, start, count, source in (("idle", 0, 4, 1), ("walk", 4, 4, 1), ("work", 0, 6, 2)):
+            refs = []
+            for frame in range(count):
+                name = f"{state}_{direction}_{frame}"
+                lines.extend(['', f'[sub_resource type="AtlasTexture" id="{name}"]',
+                              f'atlas = ExtResource("{source}")',
+                              f'region = Rect2({(start + frame) * 48}, {row * 64}, 48, 64)'])
+                duration = (1.6, 0.12, 0.8, 0.8)[frame] if state == "idle" else 1.0
+                refs.append('{"duration": %s, "texture": SubResource("%s")}' % (duration, name))
+            speed = 1.0 if state == "idle" else 10.0 if state == "walk" else 8.0 if id == "hoe" else 6.0
+            animations.append('{"frames": [%s], "loop": %s, "name": &"%s_%s", "speed": %s}' %
+                              (', '.join(refs), 'false' if state == "work" and id != "hoe" else 'true', state, direction, speed))
+    lines.extend(['', '[resource]', 'animations = [%s]' % ',\n'.join(animations), ''])
+    (ASSETS / f"items/{id}_frames.tres").write_text('\n'.join(lines))
+
+
+
+def write_all_animation_preview():
+    directions = canvas(C["shirt_light"], size=(192, 64))
+    for col, direction in enumerate(DIRECTIONS):
+        origin = (col * 48 + 8, 8)
+        directions.alpha_composite(FARMER.shadow(), origin)
+        directions.alpha_composite(character(direction, "idle", 0), origin)
+    directions.resize((768, 256), Image.Resampling.NEAREST).save(ASSETS / "previews/farmer_directions.png")
+    overview = canvas(C["shirt_light"], size=(192, 112))
+    overview.alpha_composite(directions)
+    for col, id in enumerate(("hoe", "watering_can", "lettuce_seed", "fertilizer")):
+        overview.alpha_composite(item_icon(id), (col * 48 + 8, 76))
+    overview.resize((768, 448), Image.Resampling.NEAREST).save(ASSETS / "previews/character_items.png")
+    frames = []
+    for tick in range(12):
+        image = canvas(C["soil"], size=(192, 448))
+        for row, action in enumerate(("idle", "walk", "hands", "hoe", "lettuce_seed", "watering_can", "fertilizer")):
+            for col, direction in enumerate(DIRECTIONS):
+                frame = tick % (4 if action in ("idle", "walk") else 6)
+                if action in ("idle", "walk"):
+                    pose = canvas(size=WORK_SIZE)
+                    pose.paste(character(direction, action, frame), (8, 8))
+                elif action == "hoe":
+                    pose = hoe_frame(direction, frame)
+                elif action == "watering_can":
+                    pose = watering_body_frame(direction, frame)
+                elif action in ("lettuce_seed", "fertilizer"):
+                    pose = planting_frame(direction, frame)
+                else:
+                    pose = hands_frame(direction, frame)
+                if action in ("hoe", "lettuce_seed", "watering_can", "fertilizer"):
+                    tool = hoe_tool_frame(direction, frame) if action == "hoe" else care_tool_frame(action, direction, frame)
+                    pose = Image.alpha_composite(tool, pose) if direction == "up" else Image.alpha_composite(pose, tool)
+                image.alpha_composite(FARMER.shadow(), (col * 48 + 8, row * 64 + 8))
+                image.alpha_composite(pose, (col * 48, row * 64))
+        frames.append(image.resize((576, 1344), Image.Resampling.NEAREST))
+    frames[3].save(ASSETS / "previews/work_actions.png")
+    frames[0].save(ASSETS / "previews/all_animations.gif", save_all=True, append_images=frames[1:], duration=150, loop=0, disposal=2)
+
+
+def dust_frame(frame):
+    image = canvas()
+    if frame == 5:
+        return image
+    d = ImageDraw.Draw(image)
+    # 뭉게구름 모양이 퍼진 뒤 작은 덩어리로 흩어진다. 반투명 대신 크기를 줄인다.
+    puffs = [((15, 22, 2), (19, 22, 2)),
+             ((12, 20, 4), (18, 17, 5), (23, 21, 3)),
+             ((9, 17, 5), (17, 14, 6), (24, 18, 4)),
+             ((7, 13, 3), (17, 10, 4), (26, 15, 3)),
+             ((5, 10, 1), (16, 7, 2), (28, 13, 1))][frame]
+    for x, y, radius in puffs:
+        d.ellipse((x - radius, y - radius + 1, x + radius, y + radius), fill=C["soil_shade"])
+        d.ellipse((x - radius, y - radius, x + radius - 1, y + radius - 2), fill=C["soil_light"])
+        if radius >= 3:
+            d.line([(x - radius + 2, y - radius + 1), (x, y - radius + 1)], fill=C["stone"])
+    for x, y, vx, vy in [(14, 22, -2, -3), (19, 23, 2, -4), (17, 23, 1, -3)]:
+        px = x + vx * frame
+        py = round(y + vy * frame + 0.55 * frame * frame)
+        d.rectangle((px, py, px + 1, py + 1), fill=C["soil_dark"])
+        d.point((px, py), fill=C["ridge_light"])
+    return image
+
+
+def write_dust_frames():
+    lines = ['[gd_resource type="SpriteFrames" load_steps=8 format=3]', '',
+             '[ext_resource type="Texture2D" path="res://assets/effects/hoe_dust.png" id="1"]']
+    for frame in range(6):
+        lines.extend(['', f'[sub_resource type="AtlasTexture" id="Dust_{frame}"]',
+                      'atlas = ExtResource("1")', f'region = Rect2({frame * 32}, 0, 32, 32)'])
+    frames = ', '.join('{"duration": 1.0, "texture": SubResource("Dust_%d")}' % i for i in range(6))
+    lines.extend(['', '[resource]', 'animations = [{"frames": [%s], "loop": false, "name": &"puff", "speed": 14.0}]' % frames, ''])
+    (ASSETS / "effects/hoe_dust_frames.tres").write_text('\n'.join(lines))
+
+
+def item_icon(id):
+    # 참고 시트처럼 16px 원본에 그린 뒤 UI용 32px로 정수 확대한다.
+    image = canvas(size=(16, 16))
+    d = ImageDraw.Draw(image)
+    if id == "hoe":
+        d.line([(3, 13), (10, 5)], fill=C["hair_dark"], width=3)
+        d.line([(3, 12), (9, 5)], fill=C["hat_shade"])
+        d.polygon([(9, 1), (11, 1), (15, 5), (15, 7), (13, 9), (8, 4)], fill=C["farmer_hair_deep"])
+        d.polygon([(10, 2), (14, 5), (14, 7), (13, 8), (9, 4)], fill=C["tool_metal"])
+        d.line([(10, 2), (14, 5)], fill=C["tool_metal_light"])
+    elif id == "watering_can":
+        d.line([(5, 6), (5, 2), (9, 1), (11, 3), (11, 6)], fill=C["item_teal_dark"], width=2)
+        d.line([(6, 4), (6, 2), (9, 2)], fill=C["item_teal_light"])
+        d.line([(11, 7), (14, 7), (14, 11), (11, 11)], fill=C["item_teal_dark"], width=2)
+        d.line([(4, 10), (1, 6)], fill=C["item_teal_dark"], width=3)
+        d.point((1, 6), fill=C["item_teal_light"])
+        d.polygon([(5, 5), (10, 5), (12, 7), (12, 13), (10, 14), (4, 14), (3, 12), (3, 7)], fill=C["item_teal_dark"])
+        d.rectangle((5, 6, 10, 12), fill=C["item_teal"])
+        d.line([(5, 7), (5, 11), (7, 11)], fill=C["item_teal_light"])
+        d.line([(6, 6), (9, 6)], fill=C["tool_metal_light"])
+    else:
+        seed = id == "lettuce_seed"
+        points = [(3, 2), (12, 2), (13, 4), (12, 6), (14, 13), (13, 15), (2, 15), (1, 13), (3, 6), (2, 4)]
+        d.polygon(points, fill=C["hat_dark"])
+        d.polygon([(4, 3), (11, 3), (11, 6), (13, 13), (12, 14), (3, 14), (2, 13), (4, 6)], fill=C["soil_light"])
+        d.line([(4, 4), (11, 4)], fill=C["shirt_light"])
+        d.line([(4, 6), (3, 12), (4, 13), (10, 13)], fill=C["stone"])
+        d.line([(4, 5), (11, 5)], fill=C["hat_shade"])
+        if seed:
+            d.line([(7, 11), (7, 8)], fill=C["grass_dark"], width=2)
+            d.polygon([(7, 9), (4, 7), (5, 6), (7, 7), (8, 8), (9, 6), (11, 6), (10, 9)], fill=C["grass_dark"])
+            d.point((5, 7), fill=C["grass_light"])
+            d.point((9, 7), fill=C["grass_tip"])
+        else:
+            d.polygon([(7, 7), (8, 9), (11, 9), (9, 11), (9, 13), (7, 12), (5, 13), (5, 11), (3, 9), (6, 9)], fill=C["hair_light"])
+    return image.resize((32, 32), Image.Resampling.NEAREST)
+
+
+def held_icon(id, direction):
+    image = canvas(size=(16, 16))
+    d = ImageDraw.Draw(image)
+    if id in ("lettuce_seed", "fertilizer"):
+        d.rectangle((5, 5, 10, 12), fill=C["hair_dark"])
+        d.rectangle((6, 6, 9, 11), fill=C["shirt_shade"])
+        d.line((6, 6, 9, 6), fill=C["shirt_light"])
+        d.rectangle((7, 8, 8, 9), fill=C["grass_dark"] if id == "lettuce_seed" else C["soil_dark"])
+        return image
+    if id == "watering_can":
+        d.line([(6, 7), (6, 3), (9, 3), (10, 7)], fill=C["item_teal_dark"], width=2)
+        nozzle_x = 2 if direction == "left" else 13
+        d.line([(8, 9), (nozzle_x, 6)], fill=C["item_teal_dark"], width=2)
+        d.rectangle((4, 7, 10, 12), fill=C["item_teal_dark"])
+        d.rectangle((5, 8, 9, 11), fill=C["item_teal"])
+        d.line((5, 8, 5, 10), fill=C["item_teal_light"])
+        return image
+    if id == "hoe":
+        tip = (5, 3) if direction == "left" else (10, 3)
+        draw_hoe(image, (7, 13), tip)
+    elif id in ("lettuce_seed", "fertilizer"):
+        d.polygon([(4, 2), (11, 2), (12, 3), (12, 14), (3, 14), (3, 3)], fill=C["hat_dark"])
+        d.rectangle((4, 3, 11, 12), fill=C["shirt"])
+        d.rectangle((4, 3, 11, 4), fill=C["ribbon"])
+        if direction == "up":
+            d.line([(6, 7), (9, 7)], fill=C["hat_shade"])
+            d.line([(6, 9), (9, 9)], fill=C["hat_shade"])
+        else:
+            d.ellipse((5, 6, 9, 10), fill=C["grass_dark"])
+            d.ellipse((8, 6, 10, 9), fill=C["grass_light"])
+    else:
+        left = direction == "left"
+        d.line([(4, 7), (4, 3), (8, 2), (11, 5), (11, 8)], fill=C["item_teal_dark"], width=2)
+        d.line([(9 if left else 11, 9), (1 if left else 14, 6)], fill=C["item_teal_dark"], width=3)
+        d.polygon([(4, 6), (10, 6), (12, 8), (12, 12), (10, 14), (4, 14), (2, 12), (2, 8)], fill=C["item_teal_dark"])
+        d.rectangle((3, 8, 10, 12), fill=C["item_teal"])
+        d.line([(4, 8), (4, 11)], fill=C["item_teal_light"])
+        d.line([(5, 6), (9, 6)], fill=C["tool_metal_light"])
+    if id == "fertilizer":
+        d.rectangle((5, 6, 10, 11), fill=C["soil_shade"])
+        for point in [(6, 7), (9, 8), (7, 10)]:
+            d.point(point, fill=C["stone"])
+    return image
+
+
+def watering_pose(direction, frame):
+    # 손잡이를 회전 중심으로 올림 → 기울임 → 따름 → 세움의 여섯 자세를 그린다.
+    anchors = {"down": (31, 36), "left": (18, 36), "right": (30, 36), "up": (30, 29)}
+    x, y = anchors[direction]
+    y += (2, 0, 0, 0, 0, 2)[frame]
+    angle = math.radians((0, 20, 58, 65, 58, 0)[frame])
+    sign = -1 if direction == "left" else 1
+
+    def point(px, py):
+        px, py = px * 0.65, py * 0.65
+        return (round(x + sign * (px * math.cos(angle) - py * math.sin(angle))),
+                round(y + px * math.sin(angle) + py * math.cos(angle)))
+
+    return point
+
+
+def watering_hands(direction, frame):
+    point = watering_pose(direction, frame)
+    return [point(-2, -3), point(-5, 6)]
+
+
+def watering_body_frame(direction, frame):
+    return arm_layer(direction, frame, "water", watering_hands(direction, frame))
+
+
+def watering_tool_frame(direction, frame):
+    image = canvas(size=WORK_SIZE)
+    d = ImageDraw.Draw(image)
+    point = watering_pose(direction, frame)
+
+    def polygon(points, color):
+        d.polygon([point(x, y) for x, y in points], fill=C[color])
+
+    # 보간 회전 없이 원본 픽셀 좌표에 기울어진 몸통·손잡이·주둥이를 직접 그린다.
+    d.line([point(x, y) for x, y in [(-4, 4), (-4, -2), (0, -4), (4, -2), (4, 4)]], fill=C["item_teal_dark"], width=2)
+    d.line([point(-3, 0), point(-3, -2), point(0, -3)], fill=C["item_teal_light"])
+    polygon([(3, 6), (10, 0), (12, -1), (13, 1), (6, 10)], "item_teal_dark")
+    d.line([point(5, 5), point(11, 0)], fill=C["item_teal_light"], width=2)
+    polygon([(-6, 3), (-4, 1), (4, 1), (6, 4), (6, 10), (3, 12), (-4, 12), (-6, 10)], "item_teal_dark")
+    polygon([(-4, 4), (3, 3), (4, 5), (4, 10), (-4, 10)], "item_teal")
+    d.line([point(-4, 4), point(-4, 9)], fill=C["item_teal_light"], width=2)
+    d.line([point(-3, 2), point(2, 2)], fill=C["tool_metal_light"])
+    nozzle = point(13, 0)
+    d.line([point(12, -1), point(13, 1)], fill=C["tool_metal"], width=2)
+    if frame in (2, 3, 4):
+        landing = {"down": (36, 60), "left": (10, 58), "right": (38, 58), "up": (38, 49)}[direction]
+        # 주둥이 끝에서 흙까지 끊김 없는 물줄기와 짧은 가지 물줄기를 연결한다.
+        bend = (round((nozzle[0] + landing[0]) / 2), nozzle[1] + 4)
+        d.line([nozzle, bend, landing], fill=C["item_teal_light"], width=2)
+        d.line([nozzle, (bend[0] - 1, bend[1]), (landing[0] - 2, landing[1] - 1)], fill=C["tool_metal_light"])
+        x, y = landing
+        spread = 2 + frame % 2
+        d.line((x - spread, y, x + spread, y), fill=C["item_teal_light"])
+        for dx, dy in [(-spread, -2), (spread, -1), (0, -3)]:
+            d.point((x + dx, y + dy), fill=C["tool_metal_light"])
+    for hx, hy in watering_hands(direction, frame):
+        d.point((hx, hy), fill=(0, 0, 0, 0))
+    return image
+
+
+def care_tool_frame(id, direction, frame):
+    if id == "watering_can":
+        return watering_tool_frame(direction, frame)
+    image = canvas(size=WORK_SIZE)
+    d = ImageDraw.Draw(image)
+    bag, hand = planting_hands(direction, frame)
+    x, y = bag
+    # 몸통을 가리지 않는 6×8px 봉투. 위쪽 손가락 위치는 비워 둔다.
+    d.rectangle((x - 3, y + 1, x + 2, y + 8), fill=C["hair_dark"])
+    d.rectangle((x - 2, y + 2, x + 1, y + 7), fill=C["soil_light"])
+    d.line((x - 2, y + 2, x + 1, y + 2), fill=C["stone"])
+    d.rectangle((x - 1, y + 4, x, y + 5), fill=C["grass_dark"] if id == "lettuce_seed" else C["soil_dark"])
+    if frame in (2, 3, 4):
+        for i in range(3):
+            px = hand[0] + (i - 1) * 2
+            py = hand[1] + 3 + i * 2
+            d.point((px, py), fill=C["hat_light"] if id == "lettuce_seed" else C["stone"])
+    return image
+
+
+def fertilizer_overlay(variant):
+    image = canvas()
+    d = ImageDraw.Draw(image)
+    rng = random.Random(7291 + variant)
+    for _ in range(7):
+        x, y = rng.randint(4, 26), rng.randint(4, 26)
+        d.point((x + 1, y + 1), fill=C["furrow_edge"])
+        d.point((x, y), fill=C["stone"])
+    return image
+
+
+def planted_overlay(variant, wet=False):
+    image = canvas()
+    d = ImageDraw.Draw(image)
+    # 작은 심은 흔적은 작물을 압도하지 않도록 간격과 높이를 조금씩 바꾼다.
+    rng = random.Random(3617 + variant * 73)
+    for x, y in ((8, 8), (24, 9), (8, 24), (24, 23)):
+        x, y = x + rng.randint(-1, 1), y + rng.randint(-2, 1)
+        d.polygon([(x - 3, y), (x - 1, y - 1), (x + 2, y), (x + 3, y + 2),
+                   (x, y + 3), (x - 2, y + 2)], fill=C["furrow"] if wet else C["furrow_edge"])
+        d.line((x - 2, y - 1, x, y - 1), fill=C["tilled"] if wet else C["ridge"])
+        d.line((x, y, x + 1, y + 1), fill=C["hat_shade"])
+        d.point((x, y), fill=C["hat_light"])
+    return image
+
+
+
+def write_terrain_set_preview():
+    # 실제 게임용 PNG만 모아 세트의 색·경계·상태 일관성을 검수한다.
+    board = canvas(C["shirt_light"], size=(304, 400))
+    d = ImageDraw.Draw(board)
+    d.text((8, 5), "01", fill=C["outline"])
+    atlas = Image.open(ASSETS / "terrain/terrain.png")
+    for index in range(8):
+        tile = atlas.crop(((index % 4) * 32, (index // 4) * 32, (index % 4 + 1) * 32, (index // 4 + 1) * 32))
+        board.alpha_composite(tile, (8 + index * 36, 20))
+    d.text((8, 61), "02", fill=C["outline"])
+    edges = Image.open(ASSETS / "terrain/grass_soil.png")
+    for index in range(47):
+        x, y = index % 8, index // 8
+        board.alpha_composite(edges.crop((x * 32, y * 32, x * 32 + 32, y * 32 + 32)), (8 + x * 36, 76 + y * 36))
+    d.text((8, 296), "03", fill=C["outline"])
+    states = Image.open(ASSETS / "previews/soil_all_states_6x.png")
+    states = states.resize((104, 104), Image.Resampling.NEAREST)
+    for index in range(9):
+        x, y = index % 3, index // 3
+        board.alpha_composite(states.crop((x * 36, y * 36, x * 36 + 32, y * 36 + 32)),
+                              (8 + (index % 8) * 36, 312 + (index // 8) * 36))
+    fence = Image.open(ASSETS / "terrain/wooden_fence.png")
+    board.alpha_composite(fence.crop((0, 0, 48, 16)), (56, 356))
+    for variant, x in enumerate((56, 80, 104)):
+        ox = 16 + variant * 16
+        board.alpha_composite(fence.crop((ox, 18, ox + 16, 42)), (x, 345))
+    board.resize((912, 1200), Image.Resampling.NEAREST).save(ASSETS / "previews/terrain_set.png")
+
+
+def main():
+    for folder in ("terrain", "player", "effects", "items", "previews"):
+        (ASSETS / folder).mkdir(parents=True, exist_ok=True)
+    terrain_atlas = canvas(size=(128, 96))
+    for row, kind in enumerate(("grass", "soil", "tilled")):
+        for variant in range(4):
+            tile = terrain(kind, variant)
+            terrain_atlas.paste(tile, (variant * 32, row * 32))
+            if variant == 0:
+                tile.save(ASSETS / f"terrain/{kind}.png")
+    terrain_atlas.save(ASSETS / "terrain/terrain.png")
+    trees = canvas(size=(192, 112))
+    for variant in range(2):
+        trees.paste(woodland_tree(variant), (variant * 96, 0))
+    trees.save(ASSETS / "terrain/woodland_trees.png")
+    wooden_fence().save(ASSETS / "terrain/wooden_fence.png")
+    # 경작 전 농지는 일반 길과 명도가 다른 흙으로 표시하되 고랑은 넣지 않는다.
+    untilled_atlas = canvas(size=(128, 32))
+    for variant in range(4):
+        untilled_atlas.paste(terrain("ridge", variant), (variant * 32, 0))
+    untilled_atlas.save(ASSETS / "terrain/untilled.png")
+    tilled_atlas = canvas(size=(256, 32))
+    for variant in range(8):
+        tilled_atlas.paste(terrain("tilled", variant), (variant * 32, 0))
+    tilled_atlas.save(ASSETS / "terrain/tilled_variants.png")
+    tilled_connected = canvas(size=(256, 512))
+    wet = canvas(size=(256, 512))
+    for neighbors in range(16):
+        for variant in range(8):
+            tilled_connected.paste(tilled_tile(variant, neighbors), (variant * 32, neighbors * 32))
+            wet.paste(tilled_tile(variant, neighbors, True), (variant * 32, neighbors * 32))
+    tilled_connected.save(ASSETS / "terrain/tilled_connected.png")
+    wet.save(ASSETS / "terrain/wet_tilled_connected.png")
+    masks = sorted({normalize(mask) for mask in range(256)})
+    natural = canvas(C["soil"], size=(256, 1536))
+    wet_natural = canvas(size=(256, 1536))
+    for index, mask in enumerate(masks):
+        for variant in range(8):
+            natural.paste(natural_tilled_tile(variant, mask), (variant * 32, index * 32))
+            wet_natural.paste(wet_overlay_tile(variant, mask), (variant * 32, index * 32))
+    natural.save(ASSETS / "terrain/tilled_natural.png")
+    wet_natural.save(ASSETS / "terrain/wet_natural.png")
+    for is_wet, name in [(False, "planted_overlay"), (True, "wet_planted_overlay")]:
+        planted = canvas(size=(128, 32))
+        for variant in range(4):
+            planted.paste(planted_overlay(variant, is_wet), (variant * 32, 0))
+        planted.save(ASSETS / f"terrain/{name}.png")
+    fertilizer = canvas(size=(128, 32))
+    for variant in range(4):
+        fertilizer.paste(fertilizer_overlay(variant), (variant * 32, 0))
+    fertilizer.save(ASSETS / "terrain/fertilizer_overlay.png")
+    boundaries = canvas(size=(256, 192))
+    for index, mask in enumerate(masks):
+        boundaries.paste(transition(mask), ((index % 8) * 32, (index // 8) * 32))
+    boundaries.save(ASSETS / "terrain/grass_soil.png")
+    grass_corner_tips().save(ASSETS / "terrain/grass_corners.png")
+    indices = [masks.index(normalize(mask)) for mask in range(256)]
+    (ASSETS / "terrain/transition_layout.gd").write_text(
+        '# tools/generate_assets.py가 생성한다. 직접 편집하지 않는다.\n'
+        'extends RefCounted\n\nconst INDEX_BY_MASK = [\n' +
+        ''.join('    ' + ', '.join(map(str, indices[i:i + 16])) + ',\n' for i in range(0, 256, 16)) + ']\n')
+    sheet = canvas(size=(256, 192))
+    for row, direction in enumerate(DIRECTIONS):
+        for state, offset in (("idle", 0), ("walk", 4)):
+            for frame in range(4):
+                sheet.paste(character(direction, state, frame), ((offset + frame) * 32, row * 48))
+    sheet.save(ASSETS / "player/farmer.png")
+    FARMER.shadow().save(ASSETS / "player/shadow.png")
+    hoe_sheet = canvas(size=(288, 256))
+    for row, direction in enumerate(DIRECTIONS):
+        for frame in range(6):
+            hoe_sheet.paste(hoe_frame(direction, frame), (frame * 48, row * 64))
+    hoe_sheet.save(ASSETS / "player/farmer_hoe.png")
+    hands_sheet = canvas(size=(288, 256))
+    hoe_tools = canvas(size=(288, 256))
+    for row, direction in enumerate(DIRECTIONS):
+        for frame in range(6):
+            hands_sheet.paste(hands_frame(direction, frame), (frame * 48, row * 64))
+            hoe_tools.paste(hoe_tool_frame(direction, frame), (frame * 48, row * 64))
+    hands_sheet.save(ASSETS / "player/farmer_hands.png")
+    water_sheet = canvas(size=(288, 256))
+    for row, direction in enumerate(DIRECTIONS):
+        for frame in range(6):
+            water_sheet.paste(watering_body_frame(direction, frame), (frame * 48, row * 64))
+    water_sheet.save(ASSETS / "player/farmer_water.png")
+    plant_sheet = canvas(size=(288, 256))
+    for row, direction in enumerate(DIRECTIONS):
+        for frame in range(6):
+            plant_sheet.paste(planting_frame(direction, frame), (frame * 48, row * 64))
+    plant_sheet.save(ASSETS / "player/farmer_plant.png")
+    hoe_tools.save(ASSETS / "items/hoe_work.png")
+    held_sheet = canvas(size=(64, 64))
+    for row, id in enumerate(("hoe", "lettuce_seed", "watering_can", "fertilizer")):
+        item_icon(id).save(ASSETS / f"items/{id}.png")
+        for col, direction in enumerate(DIRECTIONS):
+            held_sheet.paste(held_icon(id, direction), (col * 16, row * 16))
+    held_sheet.save(ASSETS / "items/held_items.png")
+    for id in ("watering_can", "fertilizer", "lettuce_seed"):
+        work_sheet = canvas(size=(288, 256))
+        for row, direction in enumerate(DIRECTIONS):
+            for frame in range(6):
+                work_sheet.paste(care_tool_frame(id, direction, frame), (frame * 48, row * 64))
+        work_sheet.save(ASSETS / f"items/{id}_work.png")
+    for id in ("hoe", "lettuce_seed", "watering_can", "fertilizer"):
+        write_item_frames(id)
+    dust_sheet = canvas(size=(192, 32))
+    for frame in range(6):
+        dust_sheet.paste(dust_frame(frame), (frame * 32, 0))
+    dust_sheet.save(ASSETS / "effects/hoe_dust.png")
+    write_dust_frames()
+    write_sprite_frames()
+    write_all_animation_preview()
+    manifest = {"tile_size": 32, "light": "upper_left", "palette": PALETTE,
+                "terrain_rows": {"grass": 0, "soil": 1, "tilled": 2},
+                "tilled_variants": {"count": 8, "columns": 8, "rows": 1},
+                "tilled_connected": {"columns": 8, "rows": 16, "neighbor_bits": {"up": 1, "right": 2, "down": 4, "left": 8}},
+                "cultivated_natural": {"columns": 8, "rows": 48, "used_rows": 47,
+                                       "layout": "transitions", "wet_overlay": "terrain/wet_natural.png"},
+                "transitions": {str(mask): i for i, mask in enumerate(masks)},
+                "neighbors": [list(n) for n in NEIGHBORS], "player_rows": list(DIRECTIONS),
+                "player_columns": {"idle": [0, 1, 2, 3], "walk": [4, 5, 6, 7]}}
+    manifest["player_frame_size"] = [32, 48]
+    manifest["player_foot"] = [16, 44]
+    manifest["work_foot"] = [24, 52]
+    manifest["player_shadow"] = {"separate": True, "alpha": [65, 90]}
+    manifest["planting"] = {"overlay_columns": 4, "seed_id": "lettuce_seed", "growth": False}
+    manifest["hoe"] = {"frame_size": [48, 64], "columns": 6, "rows": list(DIRECTIONS), "fps": 8}
+    manifest["hands"] = {"frame_size": [48, 64], "columns": 6, "rows": list(DIRECTIONS), "fps": 8}
+    manifest["water"] = {"frame_size": [48, 64], "columns": 6, "rows": list(DIRECTIONS), "fps": 6, "pour_frames": [2, 3, 4]}
+    manifest["items"] = {"icon_size": 32, "held_frame_size": 16, "held_rows": ["hoe", "lettuce_seed", "watering_can", "fertilizer"], "directions": list(DIRECTIONS)}
+    manifest["care"] = {"work_frame_size": [48, 64], "frames": 6, "directions": list(DIRECTIONS), "items": ["watering_can", "fertilizer", "lettuce_seed"]}
+    manifest["hoe_dust"] = {"frame_size": 32, "frames": 6, "fps": 14, "loop": False, "impact_frame": 3}
+    (ASSETS / "manifest.json").write_text(json.dumps(manifest, indent=2) + '\n')
+    # 원본 셀을 정수 배율로 확대해 검수용 시트도 함께 보관한다.
+    sheet.resize((1024, 768), Image.Resampling.NEAREST).save(ASSETS / "previews/farmer_4x.png")
+    hoe_sheet.resize((864, 768), Image.Resampling.NEAREST).save(ASSETS / "previews/hoe_3x.png")
+    held_sheet.resize((384, 384), Image.Resampling.NEAREST).save(ASSETS / "previews/held_items_6x.png")
+    dust_sheet.resize((768, 128), Image.Resampling.NEAREST).save(ASSETS / "previews/dust_4x.png")
+    terrain_atlas.resize((512, 384), Image.Resampling.NEAREST).save(ASSETS / "previews/terrain_4x.png")
+    tilled_atlas.resize((1024, 128), Image.Resampling.NEAREST).save(ASSETS / "previews/tilled_4x.png")
+    boundaries.resize((768, 576), Image.Resampling.NEAREST).save(ASSETS / "previews/boundaries_3x.png")
+    states = canvas(size=(160, 32))
+    dry = terrain("ridge", 0)
+    tilled = tilled_tile(0, 15)
+    watered = wet.crop((0, 15 * 32, 32, 16 * 32))
+    planted = tilled.copy()
+    planted.alpha_composite(planted_overlay(0))
+    wet_planted = watered.copy()
+    wet_planted.alpha_composite(planted_overlay(0, True))
+    for col, tile in enumerate((dry, tilled, watered, planted, wet_planted)):
+        states.paste(tile, (col * 32, 0))
+    states.resize((960, 192), Image.Resampling.NEAREST).save(ASSETS / "previews/soil_states_6x.png")
+    # 미경작 1종과 경작 후 물·파종·비료의 모든 조합을 비교한다.
+    all_states = [dry, tilled, watered]
+    for base, add_seed, add_fertilizer, is_wet in (
+            (tilled, False, True, False), (watered, False, True, True),
+            (tilled, True, False, False), (watered, True, False, True),
+            (tilled, True, True, False), (watered, True, True, True)):
+        tile = base.copy()
+        if add_seed:
+            tile.alpha_composite(planted_overlay(0, is_wet))
+        if add_fertilizer:
+            tile.alpha_composite(fertilizer_overlay(0))
+        all_states.append(tile)
+    comparison = canvas(C["outline"], size=(104, 104))
+    for index, tile in enumerate(all_states):
+        comparison.alpha_composite(tile, ((index % 3) * 36, (index // 3) * 36))
+    comparison.resize((624, 624), Image.Resampling.NEAREST).save(ASSETS / "previews/soil_all_states_6x.png")
+    write_terrain_set_preview()
+    animation = []
+    for tick in range(32):
+        board = canvas(C["grass"], (128, 96))
+        for row, state in enumerate(("idle", "walk")):
+            frame = tick % 4 if state == "walk" else (1 if tick == 16 else (2 if tick > 20 else 0))
+            for col, direction in enumerate(DIRECTIONS):
+                board.alpha_composite(character(direction, state, frame), (col * 32, row * 48))
+        animation.append(board.convert("RGB").resize((512, 384), Image.Resampling.NEAREST))
+    animation[0].save(ASSETS / "previews/animations.gif", save_all=True, append_images=animation[1:],
+                      duration=100, loop=0, optimize=False, disposal=2)
+    hoe_animation = []
+    for frame in range(6):
+        board = canvas(C["soil"], (256, 80))
+        for index, direction in enumerate(DIRECTIONS):
+            origin = (index * 64 + 8, 8)
+            if direction == "up":
+                board.alpha_composite(hoe_tool_frame(direction, frame), origin)
+            board.alpha_composite(hoe_frame(direction, frame), origin)
+            if direction != "up":
+                board.alpha_composite(hoe_tool_frame(direction, frame), origin)
+            if frame >= 3:
+                contact = {"down": (35, 41), "left": (12, 41), "right": (38, 36), "up": (35, 28)}[direction]
+                board.alpha_composite(dust_frame((frame - 3) * 2), (index * 64 + 8 + contact[0] - 16, 8 + contact[1] - 24))
+        hoe_animation.append(board.convert("RGB").resize((768, 240), Image.Resampling.NEAREST))
+    hoe_animation[0].save(ASSETS / "previews/hoeing.gif", save_all=True, append_images=hoe_animation[1:],
+                          duration=125, loop=0, optimize=False, disposal=2)
+    water_animation = []
+    for frame in range(6):
+        board = canvas(C["soil"], (256, 80))
+        for index, direction in enumerate(DIRECTIONS):
+            origin = (index * 64 + 8, 8)
+            if direction == "up":
+                board.alpha_composite(watering_tool_frame(direction, frame), origin)
+            board.alpha_composite(watering_body_frame(direction, frame), origin)
+            if direction != "up":
+                board.alpha_composite(watering_tool_frame(direction, frame), origin)
+        water_animation.append(board.convert("RGB").resize((768, 240), Image.Resampling.NEAREST))
+    water_animation[0].save(ASSETS / "previews/watering.gif", save_all=True, append_images=water_animation[1:],
+                            duration=167, loop=0, optimize=False, disposal=2)
+    water_animation[3].save(ASSETS / "previews/watering_poses.png")
+    print("Generated: terrain, 32 movement + 96 work body frames, separate item sprites and dust")
+
+
+if __name__ == "__main__":
+    main()

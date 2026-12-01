@@ -1,5 +1,7 @@
 extends SceneTree
 
+const Fixture = preload("res://tests/work_fixture.gd")
+
 const Inventory = preload("res://features/inventory/inventory.gd")
 const Setup = preload("res://config/initial_inventory.tres")
 const Tilling = preload("res://features/tools/tilling.gd")
@@ -23,10 +25,50 @@ func send_key(code: Key, pressed: bool = true, echo: bool = false) -> void:
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
 
+func click_button(button: Button) -> void:
+	var event := InputEventMouseButton.new()
+	event.position = button.get_global_rect().get_center()
+	event.global_position = event.position
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT
+	event.pressed = true
+	root.push_input(event, true)
+	event = event.duplicate()
+	event.pressed = false
+	event.button_mask = 0
+	root.push_input(event, true)
+
+func drag_slot(source: Control, target: Control) -> void:
+	var start := source.get_global_rect().get_center()
+	var finish := target.get_global_rect().get_center()
+	var press := InputEventMouseButton.new()
+	press.position = start
+	press.global_position = start
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.button_mask = MOUSE_BUTTON_MASK_LEFT
+	press.pressed = true
+	root.push_input(press, true)
+	var previous := start
+	for point in [start + Vector2(14, 0), finish]:
+		var motion := InputEventMouseMotion.new()
+		motion.position = point
+		motion.global_position = point
+		motion.relative = point - previous
+		motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+		root.push_input(motion, true)
+		previous = point
+		await process_frame
+	press.position = finish
+	press.global_position = finish
+	press.button_mask = 0
+	press.pressed = false
+	root.push_input(press, true)
+	await process_frame
+
 func run() -> void:
 	var model = Inventory.new(Setup)
 	var other = Inventory.new(Setup)
-	check(model.money == 0 and model.selected_slot == 0, "Zero funds and slot one selected")
+	check(model.money == 0 and model.selected_slot == 0, "초기 자금 0원과 첫 슬롯 선택")
 	check(model.slot_item(0) == "" and model.slot_item(1) == "", "First two slots are empty")
 	check(model.slot_item(2) == "lettuce_seed" and model.slot_item(3) == "watering_can", "Configured initial layout")
 	check(model.quantity("lettuce_seed") == 5 and model.quantity("watering_can") == 1, "Configured item quantities")
@@ -76,24 +118,47 @@ func run() -> void:
 		send_key(KEY_1 + slot, false)
 		check(inventory.selected_slot == slot, "Physical number key selects matching slot")
 		check(held.visible == (slot >= 2), "Held layer matches selected item")
-		check(ui.get_node("QuickSlots/Slot%d" % (slot + 1)).get_theme_stylebox("normal") == ui._highlight, "Selected slot is highlighted")
+		check(ui.quick_slots[slot].get_node("Socket").texture == ui.quick_slots[slot].GOLD, "Selected slot is highlighted")
 	send_key(KEY_1, true, true)
 	check(inventory.selected_slot == 3, "Number key echo is ignored")
 	ui.get_node("QuickSlots/Slot1").pressed.emit()
 	check(inventory.selected_slot == 0 and not held.visible, "Mouse slot selection also equips hands")
+	check(ui.quick_slots[0].get_node("Socket") is NinePatchRect, "슬롯은 픽셀 PNG를 9분할해 표시한다")
+	check(not ui.has_node("QuickSlotTitle"), "슬롯 위에는 제목을 표시하지 않는다")
+	check(inventory.add_item("lettuce_seed", 94), "수량 표시 최대 두 자릿수 준비")
+	await process_frame
+	await process_frame
+	check(ui.quick_slots[2].get_node("Count").text == "99", "퀵슬롯은 실제 보유 수량을 표시한다")
+	for slot in range(4):
+		var button: Button = ui.quick_slots[slot]
+		check(Rect2(Vector2.ZERO, button.size).encloses(ui.quick_slots[slot].get_node("Count").get_rect()), "수량은 슬롯 바깥으로 튀어나오지 않는다")
+		check(ui.quick_slots[slot].get_node("Icon").get_rect().encloses(ui.quick_slots[slot].get_node("Count").get_rect()), "수량은 아이템 이미지 영역 안에서 우하단에 겹쳐 표시한다")
+		check(ui.quick_slots[slot].get_node("Icon").get_rect().get_center().is_equal_approx(button.size * 0.5 + Vector2(1, 0)), "아이템은 슬롯 중앙보다 오른쪽 1px에 표시한다")
+		check(Rect2(Vector2.ZERO, button.size).encloses(ui.quick_slots[slot].get_node("Key").get_rect()), "키 번호는 슬롯 밖으로 올라가지 않는다")
+		var badge_rect: Rect2 = ui.quick_slots[slot].get_node("Key").get_rect()
+		check(badge_rect.position == Vector2(6, 3), "키 번호는 슬롯 왼쪽에서 6px, 위에서 3px 떨어진다")
+		for item in inventory.catalog.values():
+			var icon: TextureRect = ui.quick_slots[slot].get_node("Icon")
+			var pixels: Image = item.icon.get_image()
+			pixels.resize(int(icon.size.x), int(icon.size.y), Image.INTERPOLATE_NEAREST)
+			var overlap := Rect2i(icon.get_rect().intersection(badge_rect))
+			if overlap.has_area():
+				overlap.position -= Vector2i(icon.position)
+				check(not pixels.get_region(overlap).get_used_rect().has_area(), "키 번호와 %s 아이콘의 불투명 픽셀이 겹치지 않는다" % item.display_name)
+	check(inventory.consume("lettuce_seed", 94), "수량 표시 테스트 후 초기 보유량 복원")
 
 	check(work.try_start(), "Bare hands can till")
 	check(visual.animation == &"hands_down", "Bare hand work animation")
 	player._physics_process(1.5)
 	check(work.is_working() and is_equal_approx(work.progress, 0.5), "Bare hands require three seconds")
-	var original_cell: Vector2i = player.current_cell
+	var original_cell: Vector2i = work.work_cell
 	inventory.select_slot(2)
 	check(work.state == Tilling.State.CANCELLED and work.progress == 0.0, "Changing equipment cancels old work")
 	work.advance(100.0)
 	check(scene.grid.can_till(original_cell), "Changed item cannot complete old work later")
-	check(not work.try_start() and work.tool == null, "Seeds cannot till")
+	check(not work.try_start() and work.tool.supported_actions.has("plant"), "씨앗은 미경작 흙에 심을 수 없다")
 	inventory.select_slot(3)
-	check(not work.try_start() and work.tool == null, "Watering can cannot till")
+	check(not work.try_start() and work.tool.supported_actions.has("water"), "물뿌리개는 미경작 흙에서 작업할 수 없다")
 	inventory.select_slot(0)
 	check(work.try_start(), "Return to bare hands")
 	player._physics_process(2.999)
@@ -107,13 +172,14 @@ func run() -> void:
 	inventory.assign_slot(1, "hoe")
 	inventory.select_slot(1)
 	player.configure(scene.grid, 5.0, original_cell + Vector2i.LEFT)
+	Fixture.stand_by(player, original_cell + Vector2i.LEFT)
 	check(work.tool.work_duration == 1.5 and work.try_start(), "Selected owned hoe halves work time")
 	check(visual.animation == &"hoe_down" and held.visible, "Hoe work uses separate held layer")
 	visual.pause()
 	visual.frame = 3
 	check(held._work_frame == 3 and held._working, "Tool pose follows body frame immediately")
 	check(held._item.work_texture != visual.sprite_frames.get_frame_texture(visual.animation, 3), "Body and tool sprites are separate")
-	var hoe_cell: Vector2i = player.current_cell
+	var hoe_cell: Vector2i = work.work_cell
 	player._physics_process(0.75)
 	check(is_equal_approx(work.progress, 0.5), "Hoe halfway at 0.75 seconds")
 	inventory.select_slot(0)
@@ -130,11 +196,20 @@ func run() -> void:
 	player.configure(scene.grid, 5.0, original_cell + Vector2i.UP, unsupported)
 	check(not work.try_start(), "Unsupported action is rejected from tool data")
 	player.configure(scene.grid, 5.0, original_cell + Vector2i.UP)
+	Fixture.stand_by(player, original_cell + Vector2i.UP)
 	check(work.try_start(), "Start before opening bag")
 	send_key(KEY_I)
 	await process_frame
 	send_key(KEY_I, false)
 	check(ui.panel.visible and player.inventory_open and not work.is_working(), "Opening inventory cancels current work")
+	await process_frame
+	var seed_slot = ui.bag_slots[inventory.bag_index("lettuce_seed")]
+	var grid = ui.panel.find_child("BagGrid", true, false)
+	check(grid.columns == 4 and grid.get_child_count() == 12, "소지품 열두 칸을 네 열로 배치한다")
+	check(ui.panel.get_global_rect().get_center().is_equal_approx(root.get_visible_rect().get_center()), "가방을 화면 중앙에 표시한다")
+	check(ui.get_node("Dimmer").visible and ui.panel.is_ancestor_of(ui.quick_bar), "배경을 어둡게 하고 장착 슬롯을 가방 안에 표시한다")
+	check(seed_slot.tooltip_text.contains("상추") and seed_slot.tooltip_text.contains("60초"), "씨앗 설명과 성장 기간을 표시한다")
+	check(seed_slot.get_node("Count").text == "5", "가방 수량을 아이콘에 겹쳐 표시한다")
 	check(not work.try_start(), "Bag blocks world work")
 	send_key(KEY_SPACE)
 	await process_frame
@@ -145,25 +220,65 @@ func run() -> void:
 	player._physics_process(0.2)
 	Input.action_release("move_right")
 	check(player.position == before, "Bag prevents starting movement")
-	var rows = ui.panel.find_child("Row_lettuce_seed", true, false)
-	rows.get_node("Assign2").pressed.emit()
-	check(inventory.slot_item(1) == "lettuce_seed" and inventory.slot_item(2) == "", "Bag registration moves item reference")
-	check(inventory.quantity("lettuce_seed") == 5 and inventory.quantity("hoe") == 1, "Replacing slot loses no inventory items")
-	ui.panel.find_child("Row_lettuce_seed", true, false).get_node("Unregister").pressed.emit()
-	check(inventory.slot_item(1) == "" and inventory.quantity("lettuce_seed") == 5, "Bag unregister keeps quantity")
+	click_button(seed_slot)
+	send_key(KEY_2)
+	send_key(KEY_2, false)
+	check(inventory.slot_item(1) == "lettuce_seed" and inventory.slot_item(2) == "", "숫자키로 선택한 씨앗을 재등록한다")
+	await drag_slot(seed_slot, ui.bag_slots[9])
+	check(inventory.bag_item(9) == "lettuce_seed" and seed_slot.item_id == "", "드래그해서 빈 가방 칸으로 이동한다")
+	var water_index: int = inventory.bag_index("watering_can")
+	await drag_slot(ui.bag_slots[9], ui.bag_slots[water_index])
+	check(inventory.bag_item(9) == "watering_can" and inventory.bag_item(water_index) == "lettuce_seed", "가방의 두 아이템 위치를 교환한다")
+	await drag_slot(ui.bag_slots[water_index], ui.quick_slots[3])
+	check(inventory.slot_item(3) == "lettuce_seed" and inventory.slot_item(1) == "", "가방에서 장착 슬롯으로 끌어 등록한다")
+	await drag_slot(ui.quick_slots[3], ui.quick_slots[1])
+	check(inventory.slot_item(1) == "lettuce_seed" and inventory.slot_item(3) == "", "장착 슬롯 간 끌기로 참조를 옮긴다")
+	await drag_slot(ui.quick_slots[1], ui.bag_slots[7])
+	check(inventory.slot_item(1) == "" and inventory.bag_item(7) == "lettuce_seed", "장착 아이템을 가방에 놓으면 해제한다")
+	check(inventory.quantity("lettuce_seed") == 5 and inventory.quantity("watering_can") == 1, "이동과 등록 중 보유 수량을 보존한다")
+	send_key(KEY_LEFT)
+	send_key(KEY_LEFT, false)
+	check(ui.bag_slots[6].get_node("Socket").texture == ui.bag_slots[6].GOLD, "방향키로 가방 선택 칸을 옮긴다")
+	send_key(KEY_RIGHT)
+	send_key(KEY_RIGHT, false)
+	send_key(KEY_4)
+	send_key(KEY_4, false)
+	check(inventory.slot_item(3) == "lettuce_seed", "방향키로 고른 소지품을 숫자키로 등록한다")
+	var unassign := InputEventMouseButton.new()
+	unassign.position = ui.quick_slots[3].get_global_rect().get_center()
+	unassign.global_position = unassign.position
+	unassign.button_index = MOUSE_BUTTON_RIGHT
+	unassign.pressed = true
+	root.push_input(unassign, true)
+	unassign.pressed = false
+	root.push_input(unassign, true)
+	check(inventory.slot_item(3).is_empty() and inventory.quantity("lettuce_seed") == 5, "우클릭으로 등록만 해제한다")
 	send_key(KEY_ESCAPE)
 	await process_frame
 	send_key(KEY_ESCAPE, false)
 	check(not ui.panel.visible and not player.inventory_open, "Escape closes bag")
-	var move_start: Vector2i = player.current_cell
+	# Tab은 UI 기본 포커스 이동보다 먼저 가방 토글로 처리되어야 한다.
+	send_key(KEY_TAB)
+	await process_frame
+	send_key(KEY_TAB, false)
+	check(ui.panel.visible and player.inventory_open, "Tab으로 가방을 연다")
+	send_key(KEY_TAB, true, true)
+	check(ui.panel.visible, "Tab 길게 누르기는 재토글하지 않는다")
+	send_key(KEY_TAB)
+	await process_frame
+	send_key(KEY_TAB, false)
+	check(not ui.panel.visible and not player.inventory_open, "Tab으로 가방을 닫는다")
+	var move_start: Vector2 = player.position
 	Input.action_press("move_right")
 	player._physics_process(0.05)
+	var bag_position: Vector2 = player.position
 	ui.set_inventory_open(true)
 	player._physics_process(1.0)
 	Input.action_release("move_right")
-	check(player.current_cell == move_start + Vector2i.RIGHT and not player.is_moving, "Opening bag finishes only the current tile step")
-	check(player.position == scene.grid.cell_center(player.current_cell), "Bag does not strand player between tiles")
+	check(bag_position.x > move_start.x and not player.is_moving, "가방을 열면 자유 이동이 멈춘다")
+	check(player.position == bag_position, "가방을 연 위치에 그대로 선다")
 	ui.set_inventory_open(false)
+	player.configure(scene.grid, 5.0, Vector2i(4, 4))
 	for id in ["lettuce_seed", "watering_can"]:
 		inventory.assign_slot(2, id)
 		inventory.select_slot(2)
@@ -172,15 +287,16 @@ func run() -> void:
 			Input.action_press(entry[0])
 			player._physics_process(0.2)
 			Input.action_release(entry[0])
+			player._physics_process(0.0)
 			check(held.visible and held._direction == entry[1], "Walking preserves directional held item")
 			check(visual.animation == StringName("idle_" + String(entry[0]).trim_prefix("move_")), "Rest animation after held-item movement")
 	inventory.assign_slot(2, "lettuce_seed")
 	inventory.select_slot(2)
 	check(inventory.consume("lettuce_seed", 2), "Quantity changes through one inventory source")
-	check(ui._counts[2].text == "3", "Quick slot displays remaining shared count")
+	check(ui.quick_slots[2].get_node("Count").text == "3", "Quick slot displays remaining shared count")
 	check(inventory.consume("lettuce_seed", 3), "Consume final seed")
 	check(inventory.slot_item(2) == "" and not held.visible and work.tool.tool_name == "맨손", "Exhaustion clears slot and held item and equips hands")
-	check(ui._counts[2].text == "" and ui._icons[2].texture == null, "Empty slot UI matches inventory")
+	check(ui.quick_slots[2].get_node("Count").text == "" and ui.quick_slots[2].get_node("Icon").texture == null, "Empty slot UI matches inventory")
 	scene.free()
 	print("Inventory and tool checks: %d, failures: %d" % [checks, failures])
 	quit(1 if failures else 0)

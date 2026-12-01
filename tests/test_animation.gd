@@ -24,7 +24,9 @@ func run() -> void:
 	var north_rails := 0
 	var south_rails := 0
 	var gate_open := true
-	for sprite: Sprite2D in farm_view.get_children():
+	for sprite in farm_view.get_children():
+		if not sprite is Sprite2D:
+			continue
 		if sprite.texture != farm_view.FENCE or sprite.region_rect.position != Vector2.ZERO:
 			continue
 		if sprite.position.y < player.position.y:
@@ -34,7 +36,7 @@ func run() -> void:
 			if sprite.position.x <= bed_center_x and bed_center_x < sprite.position.x + sprite.region_rect.size.x:
 				gate_open = false
 	check(north_rails > 0 and south_rails > 0 and gate_open, "낮은 울타리가 밭을 두르고 남쪽 중앙이 열려 있다")
-	var path_exit := Vector2i(15, -1)
+	var path_exit := Vector2i(farm_view.bed_rect.get_center().x - 2, scene.grid.size.y)
 	check(farm_view.surface_at(path_exit) == 1 and not scene.grid.contains(path_exit), "화면 밖으로 이어지는 흙길은 이동 범위를 넓히지 않는다")
 	var bed_count := 0
 	for y in range(scene.grid.size.y):
@@ -47,12 +49,15 @@ func run() -> void:
 	for y in range(farm_view.bed_rect.position.y, farm_view.bed_rect.end.y):
 		for x in range(farm_view.bed_rect.position.x, farm_view.bed_rect.end.x):
 			scene.grid.till(Vector2i(x, y))
-	check(farm_view.tilled_neighbor_mask(farm_view.bed_rect.position) == 6, "Outer corner connects right and down")
-	check(farm_view.tilled_neighbor_mask(farm_view.bed_rect.position + Vector2i.ONE) == 15, "Center connects on all four sides")
+	check(farm_view.bed_neighbor_mask(farm_view.bed_rect.position) == 6, "Outer corner connects right and down")
+	check(farm_view.bed_neighbor_mask(farm_view.bed_rect.position + Vector2i.ONE) == 15, "Center connects on all four sides")
 	check(visual.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "Player nearest filter")
 	check(scene.get_node("Farm/FarmView").texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "Terrain nearest filter")
-	check(visual.scale == Vector2.ONE, "32px native scale")
+	check(visual.scale.is_equal_approx(Vector2.ONE / visual.art.density), "32px native scale")
 	check(visual.animation == &"idle_down", "Initial idle animation")
+	check((visual.offset / visual.art.density).is_equal_approx(Vector2(0, -20)), "대기·작업은 같은 발 기준점을 사용한다")
+	check(player.get_node("Shadow").texture.get_size() / visual.art.shadow_density == Vector2(32, 48), "반투명 발밑 그림자를 별도 스프라이트로 표시한다")
+	check((player.get_node("Shadow").offset / visual.art.shadow_density).is_equal_approx(visual.offset / visual.art.density), "그림자와 본체의 발 기준점이 같다")
 	for entry in [["move_down", "down", Vector2i.DOWN], ["move_left", "left", Vector2i.LEFT],
 		["move_right", "right", Vector2i.RIGHT], ["move_up", "up", Vector2i.UP]]:
 		player.configure(scene.grid, 5.0, Vector2i(10, 6))
@@ -61,7 +66,7 @@ func run() -> void:
 		check(visual.animation == StringName("walk_" + entry[1]), "Directional walk animation")
 		check(player.facing == entry[2], "Facing matches movement")
 		check(visual.sprite_frames.get_frame_count(visual.animation) == 4, "Four walking frames")
-		check(visual.sprite_frames.get_frame_texture(visual.animation, 0).get_size() == Vector2(32, 32), "Frame size")
+		check(visual.sprite_frames.get_frame_texture(visual.animation, 0).get_size() / visual.art.density == Vector2(32, 48), "Frame size")
 		check(visual.is_playing(), "Animation is playing")
 		var previous := visual.frame
 		await create_timer(0.14).timeout
@@ -69,10 +74,10 @@ func run() -> void:
 		Input.action_release(entry[0])
 		player._physics_process(0.19)
 		check(visual.animation == StringName("idle_" + entry[1]), "Stop preserves facing in idle")
-		visual.set_frame_and_progress(2, 0.4)
-		visual.update_state(player.facing, false, 5.0)
-		check(visual.frame == 2 and is_equal_approx(visual.frame_progress, 0.4), "Idle is not restarted each tick")
-		check(visual.sprite_frames.get_frame_count(visual.animation) == 4, "Four idle frames")
+		var last_pose := visual.sprite_frames.get_frame_count(visual.animation) - 1
+		check(visual.frame == last_pose and not visual.is_playing(), "멈추면 해당 방향의 마지막 대기 자세를 표시한다")
+		player._physics_process(4.0)
+		check(visual.frame == last_pose and not visual.is_playing(), "대기 상태 갱신 후에도 마지막 자세를 유지한다")
 	player.configure(scene.grid, 2.5, Vector2i.ZERO)
 	Input.action_press("move_left")
 	player._physics_process(0.01)
@@ -82,6 +87,20 @@ func run() -> void:
 	player._physics_process(0.01)
 	Input.action_release("move_right")
 	check(is_equal_approx(visual.speed_scale, 0.5), "Walking tempo follows movement speed")
+	var held: AnimatedSprite2D = player.get_node("HeldItem")
+	for id in ["hoe", "lettuce_seed", "watering_can", "fertilizer"]:
+		var item = load("res://config/items/%s.tres" % id)
+		for entry in [[Vector2i.DOWN, "down"], [Vector2i.LEFT, "left"], [Vector2i.RIGHT, "right"], [Vector2i.UP, "up"]]:
+			for state in ["idle", "walk", "work"]:
+				var prefix := "water" if id == "watering_can" else "hoe" if id == "hoe" else "plant"
+				var body_state: String = prefix if state == "work" else state
+				visual.animation = StringName(body_state + "_" + entry[1])
+				visual.set_frame_and_progress(3, 0.5)
+				held.sync_visual(item, entry[0], state == "walk", state == "work", visual)
+				check(held.animation == StringName(state + "_" + entry[1]), "아이템별 방향·동작 시트를 선택한다")
+				check(held.frame == 3 and is_equal_approx(held.frame_progress, 0.5), "도구가 본체 프레임과 진행률을 따른다")
+				check(held.position == visual.position and held.rotation == 0.0, "도구 포즈는 노드 이동·회전 대신 프레임에 들어 있다")
+				check(held.sprite_frames.get_frame_texture(held.animation, 3).get_size() == Vector2(48, 64), "도구는 48×64px 프레임을 표시한다")
 	scene.free()
 	print("Animation checks: %d, failures: %d" % [checks, failures])
 	quit(1 if failures else 0)

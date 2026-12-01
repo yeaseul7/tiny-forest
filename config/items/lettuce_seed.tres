@@ -1,15 +1,24 @@
-[gd_resource type="Resource" load_steps=5 format=3]
+[gd_resource type="Resource" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://config/item_definition.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/items/lettuce_seed.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/items/spring/lettuce_seed.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/items/held_items.png" id="3"]
+
+[ext_resource type="Resource" path="res://config/planting_tool.tres" id="4"]
+[ext_resource type="Texture2D" path="res://assets/items/lettuce_seed_work.png" id="5"]
+
+[ext_resource type="SpriteFrames" path="res://assets/items/lettuce_seed_frames.tres" id="frames"]
+
+[ext_resource type="Resource" path="res://config/crops/lettuce.tres" id="crop"]
 
 [sub_resource type="AtlasTexture" id="Held"]
 atlas = ExtResource("3")
 region = Rect2(0, 16, 64, 16)
 
+
 [resource]
 script = ExtResource("1")
+crop = ExtResource("crop")
 id = "lettuce_seed"
 display_name = "상추 씨앗"
 kind = 1
@@ -17,3 +26,7 @@ icon = ExtResource("2")
 held_texture = SubResource("Held")
 max_quantity = 99
 consumable = true
+tilling_tool = ExtResource("4")
+work_texture = ExtResource("5")
+sprite_frames = ExtResource("frames")
+buy_price = 10

@@ -3,22 +3,22 @@
   "light": "upper_left",
   "palette": {
     "outline": "#3d4941",
-    "shadow": "#5f714c",
-    "grass_dark": "#6b844e",
-    "grass_shade": "#7b9258",
-    "grass": "#899f62",
-    "grass_light": "#9fb171",
-    "grass_tip": "#b7c183",
-    "soil_dark": "#986e4e",
-    "soil_shade": "#b0845c",
-    "soil": "#bf956a",
-    "soil_light": "#cea67b",
-    "stone": "#dfbd90",
-    "furrow": "#644b3a",
-    "furrow_edge": "#79563d",
-    "tilled": "#906749",
-    "ridge": "#a67a50",
-    "ridge_light": "#ba8b5a",
+    "shadow": "#547533",
+    "grass_dark": "#638b32",
+    "grass_shade": "#7fa43b",
+    "grass": "#95b844",
+    "grass_light": "#aecb58",
+    "grass_tip": "#d0df7b",
+    "soil_dark": "#b07a42",
+    "soil_shade": "#cc9856",
+    "soil": "#e0b574",
+    "soil_light": "#edc98a",
+    "stone": "#f5dba3",
+    "furrow": "#795032",
+    "furrow_edge": "#94633c",
+    "tilled": "#ab7748",
+    "ridge": "#c18b51",
+    "ridge_light": "#d5a365",
     "hat_dark": "#9c733e",
     "hat_shade": "#bb914f",
     "hat": "#dcba72",
@@ -40,8 +40,48 @@
     "button": "#e4bf76",
     "boot": "#72523e",
     "boot_light": "#a17c53",
+    "cape_dark": "#922b35",
+    "cape": "#d83239",
+    "cape_light": "#f05a4f",
+    "sleeve": "#9984b3",
+    "sleeve_dark": "#6b607e",
+    "apron": "#ebcba7",
+    "apron_shade": "#c7a484",
     "tool_metal": "#9daaa1",
-    "tool_metal_light": "#d2d8bd"
+    "tool_metal_light": "#d2d8bd",
+    "farmer_edge": "#47352f",
+    "farmer_hair_deep": "#39282c",
+    "farmer_hair": "#513633",
+    "farmer_hair_mid": "#70483d",
+    "farmer_hair_light": "#92604b",
+    "farmer_hair_glint": "#b67e5b",
+    "farmer_skin_dark": "#c28b6c",
+    "farmer_skin": "#edbc91",
+    "farmer_skin_light": "#ffdab1",
+    "farmer_cheek": "#dc9a7d",
+    "farmer_eye": "#4f463f",
+    "farmer_mouth": "#b97f65",
+    "farmer_shirt_dark": "#b6a283",
+    "farmer_shirt": "#efe0bf",
+    "farmer_shirt_light": "#fff0d3",
+    "farmer_shirt_glint": "#fff6e2",
+    "farmer_apron_dark": "#3f5541",
+    "farmer_apron": "#65764c",
+    "farmer_apron_light": "#8b995f",
+    "farmer_apron_glint": "#acb97c",
+    "farmer_seam": "#4d6044",
+    "farmer_pants_dark": "#364938",
+    "farmer_pants": "#5d704b",
+    "farmer_pants_light": "#81935c",
+    "farmer_boot_dark": "#664c3e",
+    "farmer_boot": "#8d6547",
+    "farmer_boot_light": "#b68a5b",
+    "farmer_scarf_dark": "#8e363c",
+    "farmer_scarf": "#cf4e4d",
+    "farmer_scarf_light": "#f07865",
+    "item_teal_dark": "#2d6269",
+    "item_teal": "#4d9a9e",
+    "item_teal_light": "#85c6bc"
   },
   "terrain_rows": {
     "grass": 0,
@@ -62,6 +102,13 @@
       "down": 4,
       "left": 8
     }
+  },
+  "cultivated_natural": {
+    "columns": 8,
+    "rows": 48,
+    "used_rows": 47,
+    "layout": "transitions",
+    "wet_overlay": "terrain/wet_natural.png"
   },
   "transitions": {
     "0": 0,
@@ -174,8 +221,35 @@
       7
     ]
   },
+  "player_frame_size": [
+    32,
+    48
+  ],
+  "player_foot": [
+    16,
+    44
+  ],
+  "work_foot": [
+    24,
+    52
+  ],
+  "player_shadow": {
+    "separate": true,
+    "alpha": [
+      65,
+      90
+    ]
+  },
+  "planting": {
+    "overlay_columns": 4,
+    "seed_id": "lettuce_seed",
+    "growth": false
+  },
   "hoe": {
-    "frame_size": 48,
+    "frame_size": [
+      48,
+      64
+    ],
     "columns": 6,
     "rows": [
       "down",
@@ -186,7 +260,10 @@
     "fps": 8
   },
   "hands": {
-    "frame_size": 48,
+    "frame_size": [
+      48,
+      64
+    ],
     "columns": 6,
     "rows": [
       "down",
@@ -196,19 +273,57 @@
     ],
     "fps": 8
   },
+  "water": {
+    "frame_size": [
+      48,
+      64
+    ],
+    "columns": 6,
+    "rows": [
+      "down",
+      "left",
+      "right",
+      "up"
+    ],
+    "fps": 6,
+    "pour_frames": [
+      2,
+      3,
+      4
+    ]
+  },
   "items": {
     "icon_size": 32,
     "held_frame_size": 16,
     "held_rows": [
       "hoe",
       "lettuce_seed",
-      "watering_can"
+      "watering_can",
+      "fertilizer"
     ],
     "directions": [
       "down",
       "left",
       "right",
       "up"
+    ]
+  },
+  "care": {
+    "work_frame_size": [
+      48,
+      64
+    ],
+    "frames": 6,
+    "directions": [
+      "down",
+      "left",
+      "right",
+      "up"
+    ],
+    "items": [
+      "watering_can",
+      "fertilizer",
+      "lettuce_seed"
     ]
   },
   "hoe_dust": {

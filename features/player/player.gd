@@ -2,15 +2,21 @@ extends Node2D
 
 signal tile_changed(cell: Vector2i)
 
-var current_cell := Vector2i.ZERO
-var target_cell := Vector2i.ZERO
+var current_cell: Vector2i:
+	get: return occupied_cell()
 var is_moving := false
+var displayed_foot: Vector2:
+	get: return position
 var grid: RefCounted
 var tiles_per_second: float
 var facing := Vector2i.DOWN
+var diagonal_aim := Vector2i.ZERO
 var inventory_open := false
+var shop_open := false
+var interaction_blocked: bool:
+	get: return inventory_open or shop_open
 var inventory: RefCounted
-var _bare_hands: Resource = preload("res://config/bare_hands.tres")
+var bare_hands_tool: Resource = preload("res://config/bare_hands.tres")
 var _equipped_id: String = ""
 
 func _ready() -> void:
@@ -20,90 +26,84 @@ func configure(farm_grid: RefCounted, speed: float, start_cell: Vector2i, equipm
 	assert(speed > 0.0 and farm_grid.contains(start_cell))
 	grid = farm_grid
 	tiles_per_second = speed
-	current_cell = start_cell
-	target_cell = start_cell
 	is_moving = false
 	position = grid.cell_center(start_cell)
+	diagonal_aim = Vector2i.ZERO
 	facing = Vector2i.DOWN
 	$Tilling.configure(self, grid, equipment if equipment != null else selected_equipment())
-	$Visual.scale = Vector2.ONE * grid.tile_size / 32.0
-	$WorkIndicator.scale = $Visual.scale
+	$Visual.configure_display(grid.tile_size)
+	$WorkIndicator.scale = Vector2.ONE * grid.tile_size / 32.0
 	refresh_visual()
 	tile_changed.emit(current_cell)
 
 func bind_inventory(model: RefCounted, bare_hands: Resource) -> void:
 	inventory = model
-	_bare_hands = bare_hands
+	bare_hands_tool = bare_hands
 	inventory.changed.connect(_sync_equipment)
 	_sync_equipment()
 
 func selected_equipment() -> Resource:
 	if inventory == null or inventory.selected_id().is_empty():
-		return _bare_hands
+		return bare_hands_tool
 	return inventory.selected_item().tilling_tool
 
 func _sync_equipment() -> void:
 	var id: String = inventory.selected_id()
 	if id != _equipped_id or $Tilling.tool != selected_equipment():
+		if id != _equipped_id:
+			$Tilling.cancel()
 		$Tilling.set_tool(selected_equipment())
 		_equipped_id = id
 	refresh_visual()
 
 func input_direction() -> Vector2i:
-	if inventory_open:
+	if interaction_blocked:
 		return Vector2i.ZERO
 	var horizontal := int(Input.is_action_pressed("move_right")) - int(Input.is_action_pressed("move_left"))
 	var vertical := int(Input.is_action_pressed("move_down")) - int(Input.is_action_pressed("move_up"))
-	if horizontal != 0:
-		return Vector2i(horizontal, 0)
-	return Vector2i(0, vertical)
+	return Vector2i(horizontal, vertical)
 
 func _physics_process(delta: float) -> void:
+	if grid == null:
+		return
+	var direction := input_direction()
+	if direction != Vector2i.ZERO:
+		$Tilling.cancel()
+		$Tilling.clear_mouse_target()
+		diagonal_aim = direction if direction.x != 0 and direction.y != 0 else Vector2i.ZERO
+		if diagonal_aim == Vector2i.ZERO:
+			facing = direction
+		elif Vector2i(direction.x, 0) != facing and Vector2i(0, direction.y) != facing:
+			facing = Vector2i(direction.x, 0)
+	var before := position
+	var previous_cell := occupied_cell()
+	position = grid.walk_to(position, position + Vector2(direction).normalized() * tiles_per_second * grid.tile_size * delta)
+	is_moving = not position.is_equal_approx(before)
+	if occupied_cell() != previous_cell:
+		tile_changed.emit(occupied_cell())
 	if $Tilling.is_working():
 		$Tilling.advance(delta)
-	else:
-		_advance_movement(delta)
 	refresh_visual()
 
 func refresh_visual() -> void:
+	if grid == null:
+		return
+	$Tilling.update_target()
+	$WorkIndicator.position = $Visual.position + Vector2(0, -46) * $WorkIndicator.scale
 	var work = $Tilling
 	var prefix: StringName = work.work_animation if work.is_working() else &"hands"
 	$Visual.update_state(facing, is_moving, tiles_per_second, work.is_working(), prefix)
 	_sync_held_item()
 	$HoeDust.sync_working()
-	$WorkIndicator.queue_redraw()
+	$WorkIndicator.sync_working()
 
 func _sync_held_item() -> void:
 	if grid == null:
 		return
-	$HeldItem.sync_visual(inventory.selected_item() if inventory != null else null, facing, is_moving, $Tilling.is_working(), $Visual)
-
-func _advance_movement(delta: float) -> void:
-	if grid == null:
-		return
-	# Carry remaining time across tiles so movement speed is independent of frame rate.
-	var remaining_distance: float = tiles_per_second * grid.tile_size * delta
-	while remaining_distance > 0.0:
-		if not is_moving:
-			var direction := input_direction()
-			var next_cell := current_cell + direction
-			if direction == Vector2i.ZERO:
-				return
-			facing = direction
-			if not grid.contains(next_cell):
-				return
-			target_cell = next_cell
-			is_moving = true
-		var destination: Vector2 = grid.cell_center(target_cell)
-		var distance := position.distance_to(destination)
-		if remaining_distance < distance:
-			position = position.move_toward(destination, remaining_distance)
-			return
-		position = destination
-		remaining_distance -= distance
-		current_cell = target_cell
-		is_moving = false
-		tile_changed.emit(current_cell)
+	var item: Resource = inventory.selected_item() if inventory != null else null
+	if $Tilling.is_working() and $Tilling.active_action == "harvest":
+		item = null
+	$HeldItem.sync_visual(item, facing, is_moving, $Tilling.is_working(), $Visual)
 
 func occupied_cell() -> Vector2i:
 	return grid.cell_at(position)

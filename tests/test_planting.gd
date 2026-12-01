@@ -1,0 +1,172 @@
+extends SceneTree
+
+class FrameErrorLog extends Logger:
+	var saw_error := false
+
+	func _log_error(_function: String, _file: String, _line: int, _code: String, _rationale: String,
+			_editor_notify: bool, _error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		saw_error = true
+
+const Fixture = preload("res://tests/work_fixture.gd")
+
+const Work = preload("res://features/tools/tilling.gd")
+const Grid = preload("res://features/farm/farm_grid.gd")
+var checks := 0
+var failures := 0
+var updates: Array[Vector2i] = []
+
+func check(condition: bool, message: String) -> void:
+	checks += 1
+	if not condition:
+		failures += 1
+		push_error(message)
+
+func key(code: Key, pressed: bool = true) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = code
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+func tap(code: Key) -> void:
+	key(code)
+	key(code, false)
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func run() -> void:
+	var scene = load("res://game/main.tscn").instantiate()
+	root.add_child(scene)
+	scene.set_process(false)
+	var player = scene.get_node("Farm/Player")
+	player.set_physics_process(false)
+	# 작업 검증의 이동 시간은 초당 5칸 fixture로 고정한다.
+	player.configure(scene.grid, 5.0, player.current_cell)
+	var work = player.get_node("Tilling")
+	var grid = scene.grid
+	var inventory = scene.inventory
+	var ui = scene.get_node("HUD/Inventory")
+	var body = player.get_node("Visual")
+	var held = player.get_node("HeldItem")
+	var dust = player.get_node("HoeDust")
+	var cell: Vector2i = player.current_cell
+	Fixture.stand_by(player, cell)
+	grid.tile_updated.connect(func(target: Vector2i): updates.append(target))
+	check(inventory.quantity("lettuce_seed") == 5, "초기 씨앗 수량 보존")
+	check(not grid.plant(cell, "lettuce_seed") and grid.planted_seed(cell).is_empty(), "미경작 흙에는 심지 않는다")
+	check(not grid.plant(Vector2i.ZERO, "lettuce_seed") and not grid.plant(Vector2i(-1, -1), "lettuce_seed"), "밭 밖 파종 거절")
+	tap(KEY_3)
+	tap(KEY_SPACE)
+	check(not work.is_working() and inventory.quantity("lettuce_seed") == 5, "미경작 칸의 실제 파종 입력은 소비하지 않는다")
+	check(work.action_hint().contains("먼저 경작"), "씨앗이 안 심어지는 이유를 안내한다")
+	tap(KEY_4)
+	tap(KEY_SPACE)
+	check(not work.is_working() and not grid.is_watered(cell), "미경작 물 주기 거절")
+	check(work.action_hint().contains("먼저 경작"), "물 주기의 선행 조건을 안내한다")
+	tap(KEY_1)
+	tap(KEY_SPACE)
+	player._physics_process(3.0)
+	check(grid.surface_at(cell) == Grid.Surface.TILLED and not grid.is_watered(cell), "실제 입력으로 맨손 경작 완료")
+	check(scene.get_node("Farm/FarmView").bed_neighbor_mask(cell) == 15, "가운데 한 칸만 경작해도 밭 전체 외곽에만 강한 윤곽을 그린다")
+	check(work.selected_cell == work.NO_CELL, "경작이 끝난 칸은 맨손 대상에서 빠진다")
+	updates.clear()
+	tap(KEY_3)
+	tap(KEY_SPACE)
+	check(work.is_working() and work.active_action == "plant", "3번 씨앗과 Space로 파종 시작")
+	check(body.animation == &"plant_down" and body.sprite_frames.get_frame_count(body.animation) == 6, "파종은 봉투 잡기·몸 숙이기·뿌리기의 전용 본체를 사용한다")
+	check(body.sprite_frames.get_animation_speed(body.animation) == 6.0 and not body.sprite_frames.get_animation_loop(body.animation), "파종 여섯 프레임은 1초간 한 번 재생한다")
+	body.pause()
+	body.frame = 3
+	check(held.visible and held._working and held._work_frame == 3 and not dust.visible, "씨앗 봉투는 본체와 동기화하고 흙먼지를 만들지 않는다")
+	player._physics_process(0.5)
+	check(work.progress == 0.5 and grid.planted_seed(cell).is_empty() and inventory.quantity("lettuce_seed") == 5, "반쯤 작업해도 미리 파종하거나 소비하지 않는다")
+	for i in range(10):
+		tap(KEY_SPACE)
+	check(work.progress == 0.5, "Space 중복 입력은 진행률을 초기화하지 않는다")
+	tap(KEY_ESCAPE)
+	work.advance(100.0)
+	check(work.state == Work.State.CANCELLED and grid.planted_seed(cell).is_empty() and inventory.quantity("lettuce_seed") == 5, "취소는 씨앗과 지형 보존")
+	check(updates.is_empty(), "취소 시 모델 변경 신호 없음")
+	tap(KEY_SPACE)
+	player._physics_process(0.999)
+	check(work.is_working() and grid.planted_seed(cell).is_empty(), "1초 전에 파종하지 않는다")
+	player._physics_process(0.0011)
+	check(work.state == Work.State.COMPLETED and grid.planted_seed(cell) == "lettuce_seed", "1초 파종 완료")
+	check(inventory.quantity("lettuce_seed") == 4 and ui.quick_slots[2].get_node("Count").text == "4", "완료 시 씨앗 하나만 소비하고 UI 갱신")
+	check(updates == [cell] and not grid.is_watered(cell), "파종은 수분과 독립적이며 한 번만 반영")
+	work.advance(100.0)
+	tap(KEY_SPACE)
+	check(not work.is_working() and inventory.quantity("lettuce_seed") == 4 and updates.size() == 1, "중복 파종·재소비 방지")
+	tap(KEY_4)
+	tap(KEY_SPACE)
+	check(work.is_working() and work.active_action == "water", "파종한 칸에 실제 입력으로 물 주기")
+	player._physics_process(1.0)
+	check(grid.is_watered(cell) and grid.planted_seed(cell) == "lettuce_seed", "파종 후 물을 줘도 씨앗 상태를 유지한다")
+	check(inventory.quantity("watering_can") == 1 and inventory.quantity("lettuce_seed") == 4, "물 주기는 아이템을 소비하지 않는다")
+	key(KEY_RIGHT)
+	player._physics_process(0.2)
+	key(KEY_RIGHT, false)
+	player._physics_process(0.15)
+	var next: Vector2i = cell + Vector2i.RIGHT
+	check(player.current_cell == next + Vector2i.UP, "다음 농지 옆으로 이동한다")
+	work.select_cell(next)
+	tap(KEY_1)
+	tap(KEY_SPACE)
+	player._physics_process(3.0)
+	tap(KEY_4)
+	tap(KEY_SPACE)
+	player._physics_process(1.0)
+	check(grid.is_watered(next) and grid.can_plant(next), "물을 먼저 준 칸에도 파종 가능")
+	tap(KEY_3)
+	tap(KEY_SPACE)
+	player._physics_process(0.5)
+	tap(KEY_TAB)
+	check(ui.panel.visible and work.state == Work.State.CANCELLED, "가방 열기는 파종 취소")
+	check(not work.try_start() and grid.planted_seed(next).is_empty(), "가방이 열리면 파종 불가")
+	tap(KEY_TAB)
+	tap(KEY_SPACE)
+	tap(KEY_4)
+	work.advance(100.0)
+	check(grid.planted_seed(next).is_empty() and inventory.quantity("lettuce_seed") == 4, "장비 변경은 파종과 소비 취소")
+	tap(KEY_3)
+	check(work.try_start(), "소진 직전 씨앗 작업 시작")
+	inventory.consume("lettuce_seed", 3)
+	body.frame = body.sprite_frames.get_frame_count(body.animation) - 1
+	var frame_errors := FrameErrorLog.new()
+	OS.add_logger(frame_errors)
+	player._physics_process(1.0)
+	OS.remove_logger(frame_errors)
+	check(not frame_errors.saw_error, "마지막 파종 프레임에서 씨앗이 소진돼도 대기 전환 중 오류가 없다")
+	check(body.animation == &"idle_down" and body.frame == 3 and not body.is_playing(), "파종 후 같은 방향의 마지막 대기 자세에 멈춘다")
+	check(work.state == Work.State.COMPLETED and grid.planted_seed(next) == "lettuce_seed", "마지막 씨앗도 정상 완료")
+	check(grid.is_watered(next), "물 먼저 주고 파종해도 수분 유지")
+	check(inventory.quantity("lettuce_seed") == 0 and inventory.slot_item(2).is_empty(), "마지막 씨앗 소비 시 슬롯 해제")
+	check(not held.visible and work.tool.tool_name == "맨손", "소진 후 맨손 표시")
+	check(not grid.plant(next, "lettuce_seed") and not grid.plant(cell, "unknown_seed"), "모델도 중복·알 수 없는 씨앗을 거절한다")
+	var other: Vector2i = cell + Vector2i.UP
+	grid.till(other)
+	grid.fertilize(other)
+	Fixture.stand_by(player, other)
+	inventory.add_item("lettuce_seed", 1)
+	inventory.assign_slot(2, "lettuce_seed")
+	inventory.select_slot(2)
+	check(work.try_start(), "비료가 있는 칸에도 파종 시작")
+	inventory.consume("lettuce_seed")
+	work.advance(100.0)
+	check(work.state == Work.State.CANCELLED and grid.planted_seed(other).is_empty(), "작업 중 씨앗이 없어진 경우 늦은 파종 방지")
+	inventory.add_item("lettuce_seed", 1)
+	inventory.assign_slot(2, "lettuce_seed")
+	check(work.try_start(), "재획득한 씨앗으로 재시작")
+	player.position = grid.cell_center(cell)
+	work.advance(1.0)
+	check(work.state == Work.State.CANCELLED and inventory.quantity("lettuce_seed") == 1, "위치 변경 시 대상·수량 보존")
+	Fixture.stand_by(player, other)
+	check(work.try_start(), "원래 칸 재시작")
+	player._physics_process(1.0)
+	check(grid.planted_seed(other) == "lettuce_seed" and grid.is_fertilized(other), "파종 후 비료 상태 보존")
+	var independent = Grid.new(Vector2i(20, 12), 32)
+	check(independent.planted_seed(cell).is_empty() and not independent.is_watered(cell), "새 밭의 상태는 독립적이다")
+	scene.free()
+	print("파종·물 주기 검증: %d개, 실패: %d" % [checks, failures])
+	quit(1 if failures else 0)

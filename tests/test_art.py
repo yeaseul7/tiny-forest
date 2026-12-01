@@ -1,143 +1,80 @@
-"""PNG 납품 규격과 타일 연결·재생성 검증. 표준 unittest만 사용한다."""
-
-import importlib.util
+"""외부 제작 PNG와 AtlasTexture의 읽기 전용 규격 검증. 원화를 생성하지 않는다."""
 import json
-import tempfile
+import re
 import unittest
 from pathlib import Path
-
-from PIL import Image, ImageColor
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location("generate_assets", ROOT / "tools/generate_assets.py")
-art = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(art)
+CONTRACT = json.loads((ROOT / 'assets/asset_contract.json').read_text())
 
 
 class ArtTests(unittest.TestCase):
-    def test_dimensions(self):
-        sizes = {"terrain/grass.png": (32, 32), "terrain/soil.png": (32, 32),
-                 "terrain/tilled.png": (32, 32), "terrain/terrain.png": (128, 96),
-                 "terrain/grass_soil.png": (256, 192), "terrain/tilled_variants.png": (256, 32),
-                 "terrain/tilled_connected.png": (256, 512),
-                 "terrain/untilled.png": (128, 32), "terrain/woodland_trees.png": (192, 112),
-                 "terrain/grass_corners.png": (32, 32), "terrain/wooden_fence.png": (64, 64),
-                 "effects/hoe_dust.png": (192, 32),
-                 "player/farmer.png": (256, 128), "player/farmer_hoe.png": (288, 192)}
-        sizes.update({"player/farmer_hands.png": (288, 192), "items/hoe_work.png": (288, 192),
-                      "items/held_items.png": (64, 48), "items/hoe.png": (32, 32),
-                      "items/lettuce_seed.png": (32, 32), "items/watering_can.png": (32, 32)})
-        for name, size in sizes.items():
-            with Image.open(art.ASSETS / name) as image:
-                self.assertEqual(image.size, size, name)
-                self.assertEqual(image.mode, "RGBA", name)
+    def test_png_contract(self):
+        for spec in CONTRACT['assets']:
+            with self.subTest(path=spec['path']), Image.open(ROOT / spec['path']) as image:
+                self.assertEqual(image.format, 'PNG')
+                self.assertEqual(list(image.size), spec['size'])
+                self.assertEqual(image.mode, 'RGBA')
+                allowed = {0, 65, 90, 255} if spec['alpha'] == 'shadow' else {0, 255}
+                self.assertLessEqual(set(image.getchannel('A').getdata()), allowed)
 
-    def test_palette_and_no_antialiasing(self):
-        manifest = json.loads((art.ASSETS / "manifest.json").read_text())
-        colors = {ImageColor.getrgb(c) + (255,) for c in manifest["palette"].values()}
-        colors.add((0, 0, 0, 0))
-        for folder in ("terrain", "player", "effects", "items"):
-            for path in (art.ASSETS / folder).glob("*.png"):
-                with Image.open(path) as image:
-                    self.assertLessEqual(set(image.getdata()), colors, path.name)
+    def test_atlas_regions_fit_source(self):
+        resources = list((ROOT / 'assets/player').rglob('*.tres')) + list((ROOT / 'assets/items').glob('*_frames.tres')) + list((ROOT / 'assets/effects').glob('*.tres'))
+        for path in resources:
+            text = path.read_text()
+            textures = dict((id, target) for target, id in re.findall(r'\[ext_resource type="Texture2D" path="res://([^"]+)" id="([^"]+)"\]', text))
+            for source, coords in re.findall(r'atlas = ExtResource\("([^"]+)"\)\s+region = Rect2\(([^)]+)\)', text):
+                x, y, w, h = map(float, coords.split(','))
+                with self.subTest(resource=str(path), region=coords), Image.open(ROOT / textures[source]) as image:
+                    self.assertGreater(w, 0)
+                    self.assertGreater(h, 0)
+                    self.assertGreaterEqual(x, 0)
+                    self.assertGreaterEqual(y, 0)
+                    self.assertLessEqual(x + w, image.width)
+                    self.assertLessEqual(y + h, image.height)
+                    self.assertTrue(all(value.is_integer() for value in (x, y, w, h)))
 
-    def test_character_frames_stay_inside_cells(self):
-        with Image.open(art.ASSETS / "player/farmer.png") as sheet:
-            for row in range(4):
-                for col in range(8):
-                    cell = sheet.crop((col * 32, row * 32, col * 32 + 32, row * 32 + 32))
-                    box = cell.getbbox()
-                    self.assertIsNotNone(box)
-                    self.assertTrue(box[0] > 0 and box[1] > 0 and box[2] < 32 and box[3] < 32, (row, col, box))
+    def test_category_paths_and_resource_references(self):
+        for directory in ('player', 'terrain', 'structures', 'crops', 'items', 'ui'):
+            self.assertTrue((ROOT / 'assets' / directory).is_dir())
+        resources = list((ROOT / 'config/art').glob('*.tres')) + list((ROOT / 'config/items').glob('*.tres'))
+        for path in resources:
+            for target in re.findall(r'path="res://([^"]+)"', path.read_text()):
+                self.assertTrue((ROOT / target).is_file(), (path, target))
 
-    def test_directions_and_animation_frames_are_distinct(self):
-        with Image.open(art.ASSETS / "player/farmer.png") as sheet:
-            rows = []
-            for row in range(4):
-                cells = [sheet.crop((col * 32, row * 32, col * 32 + 32, row * 32 + 32)).tobytes() for col in range(8)]
-                rows.append(cells[0])
-                self.assertGreaterEqual(len(set(cells[:4])), 2, "Idle breathing or blinking")
-                self.assertGreaterEqual(len(set(cells[4:])), 3, "Walk poses")
-            self.assertEqual(len(set(rows)), 4, "Four separately drawn directions")
+    def test_png_import_is_lossless_without_mipmaps(self):
+        for spec in CONTRACT['assets']:
+            path = ROOT / (spec['path'] + '.import')
+            with self.subTest(path=spec['path']):
+                self.assertTrue(path.exists())
+                text = path.read_text()
+                self.assertIn('compress/mode=0', text)
+                self.assertIn('mipmaps/generate=false', text)
 
-    def test_hoe_animation_has_six_poses_per_direction(self):
-        with Image.open(art.ASSETS / "player/farmer_hoe.png") as sheet:
-            for row in range(4):
-                cells = [sheet.crop((col * 48, row * 48, col * 48 + 48, row * 48 + 48)) for col in range(6)]
-                self.assertGreaterEqual(len({cell.tobytes() for cell in cells}), 4)
-                for cell in cells:
-                    box = cell.getbbox()
-                    self.assertTrue(box[0] > 0 and box[1] > 0 and box[2] < 48 and box[3] < 48, (row, box))
+    def test_shadow_is_separate_and_grounded(self):
+        with Image.open(ROOT / 'assets/player/shadow.png') as shadow:
+            box = shadow.getbbox()
+            self.assertIsNotNone(box)
+            self.assertGreaterEqual(box[1], 42)
+            self.assertTrue(any(0 < a < 255 for a in shadow.getchannel('A').getdata()))
 
-    def test_tools_are_separate_from_body_sprites(self):
-        metal = {ImageColor.getrgb(art.C[name]) + (255,) for name in ("tool_metal", "tool_metal_light")}
-        for name in ("farmer_hoe.png", "farmer_hands.png"):
-            with Image.open(art.ASSETS / "player" / name) as body:
-                self.assertFalse(set(body.getdata()) & metal, "Body sprite must not include equipment")
-        with Image.open(art.ASSETS / "items/hoe_work.png") as tool:
-            self.assertTrue(set(tool.getdata()) & metal)
+    def test_soil_connections_and_texture_variants(self):
+        terrain = ROOT / 'assets/terrain'
+        with Image.open(terrain / 'tilled_natural.png') as dry, Image.open(terrain / 'wet_natural.png') as wet:
+            for atlas in (dry, wet):
+                rows = [atlas.crop((0, y * 32, 32, (y + 1) * 32)) for y in range(47)]
+                self.assertEqual(len({row.tobytes() for row in rows}), 47)
+                variants = [atlas.crop((x * 32, 46 * 32, (x + 1) * 32, 47 * 32)) for x in range(8)]
+                self.assertEqual(len({tile.tobytes() for tile in variants}), 8)
+            alpha = wet.getchannel('A')
+            self.assertEqual(alpha.crop((0, 46 * 32, 32, 47 * 32)).getextrema(), (255, 255))
+            self.assertEqual(alpha.crop((0, 0, 32, 32)).getextrema(), (0, 255))
 
-    def test_dust_burst_dissipates_without_clipping(self):
-        with Image.open(art.ASSETS / "effects/hoe_dust.png") as sheet:
-            cells = [sheet.crop((i * 32, 0, (i + 1) * 32, 32)) for i in range(6)]
-            self.assertIsNone(cells[-1].getbbox())
-            self.assertGreater(cells[2].getchannel("A").histogram()[255], cells[0].getchannel("A").histogram()[255])
-            self.assertEqual(len({cell.tobytes() for cell in cells}), 6)
-            for cell in cells[:-1]:
-                box = cell.getbbox()
-                self.assertTrue(box[0] > 0 and box[1] > 0 and box[2] < 32 and box[3] < 32)
-
-    def test_grass_edges_connect_in_every_neighborhood(self):
-        masks = {mask: art.grass_mask(mask) for mask in {art.normalize(i) for i in range(256)}}
-        self.assertEqual(len(masks), 47)
-        # 인접한 두 잔디 칸 주변 10개 칸의 모든 조합을 가로·세로로 검증한다.
-        for vertical in (False, True):
-            width, height = (3, 4) if vertical else (4, 3)
-            centers = [(1, 1), (1, 2) if vertical else (2, 1)]
-            slots = [(x, y) for y in range(height) for x in range(width) if (x, y) not in centers]
-            for combination in range(1 << len(slots)):
-                cells = set(centers)
-                cells.update(slot for index, slot in enumerate(slots) if combination & (1 << index))
-                images = []
-                for cx, cy in centers:
-                    mask = sum(bit for dx, dy, bit in art.NEIGHBORS if (cx + dx, cy + dy) in cells)
-                    images.append(masks[art.normalize(mask)])
-                edge_a = [images[0].getpixel((p, 31) if vertical else (31, p)) for p in range(32)]
-                edge_b = [images[1].getpixel((p, 0) if vertical else (0, p)) for p in range(32)]
-                self.assertEqual(edge_a, edge_b, (vertical, combination))
-
-    def test_variants_share_the_same_edges(self):
-        for kind in ("grass", "soil", "tilled"):
-            images = [art.terrain(kind, variant) for variant in range(4)]
-            for x, y in [(x, y) for y in range(32) for x in range(32) if x in (0, 31) or y in (0, 31)]:
-                self.assertEqual(len({image.getpixel((x, y)) for image in images}), 1, (kind, x, y))
-
-    def test_tilled_cells_connect_without_gaps(self):
-        with Image.open(art.ASSETS / "terrain/tilled_variants.png") as atlas:
-            tiles = [atlas.crop((i * 32, 0, (i + 1) * 32, 32)) for i in range(8)]
-            self.assertEqual(len({tile.tobytes() for tile in tiles}), 8)
-            for tile in tiles:
-                # 내부 타일은 가장자리까지 경작된 흙이 차 있어야 한다.
-                for x, y in [(x, y) for y in range(32) for x in range(32) if x in (0, 1, 31) or y in (0, 1, 31)]:
-                    self.assertIn(tile.getpixel((x, y)), {ImageColor.getrgb(art.C[name]) + (255,) for name in ("tilled", "furrow_edge")})
-        for variant in range(8):
-            connected = art.tilled_tile(variant, 15)
-            isolated = art.tilled_tile(variant, 0)
-            self.assertEqual(connected.getpixel((31, 16)), ImageColor.getrgb(art.C["tilled"]) + (255,))
-            self.assertEqual(isolated.getpixel((31, 16)), ImageColor.getrgb(art.C["furrow"]) + (255,))
-
-    def test_reproducible_outputs(self):
-        original = art.ASSETS
-        try:
-            with tempfile.TemporaryDirectory() as directory:
-                art.ASSETS = Path(directory)
-                art.main()
-                for path in art.ASSETS.rglob("*"):
-                    if path.is_file():
-                        self.assertEqual(path.read_bytes(), (original / path.relative_to(art.ASSETS)).read_bytes(), path.name)
-        finally:
-            art.ASSETS = original
+    def test_validation_does_not_import_legacy_generator(self):
+        self.assertNotIn('ImageDraw', Path(__file__).read_text().split('class ArtTests')[0])
+        self.assertEqual(CONTRACT['selected_front_design'], 'C')
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     unittest.main()

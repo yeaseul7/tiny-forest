@@ -1,0 +1,29 @@
+[gd_resource type="Resource" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://config/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/items/fertilizer.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/items/held_items.png" id="3"]
+[ext_resource type="Resource" path="res://config/fertilizer_tool.tres" id="4"]
+[ext_resource type="Texture2D" path="res://assets/items/fertilizer_work.png" id="5"]
+
+[ext_resource type="SpriteFrames" path="res://assets/items/fertilizer_frames.tres" id="frames"]
+
+[sub_resource type="AtlasTexture" id="Held"]
+atlas = ExtResource("3")
+region = Rect2(0, 48, 64, 16)
+
+
+[resource]
+script = ExtResource("1")
+id = "fertilizer"
+display_name = "비료"
+description = "물을 준 작물의 성장 속도가 1.5배가 됩니다."
+kind = 3
+icon = ExtResource("2")
+held_texture = SubResource("Held")
+work_texture = ExtResource("5")
+max_quantity = 99
+consumable = true
+tilling_tool = ExtResource("4")
+sprite_frames = ExtResource("frames")
+buy_price = 20

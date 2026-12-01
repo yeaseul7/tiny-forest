@@ -1,0 +1,247 @@
+extends SceneTree
+
+var failures := 0
+var checks := 0
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func check(ok: bool, description: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error(description)
+
+func click_cell(scene: Node2D, cell: Vector2i) -> void:
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.position = scene.get_node("Farm").get_global_transform_with_canvas() * scene.grid.cell_center(cell)
+	for pressed in [true, false]:
+		click.pressed = pressed
+		root.push_input(click, true)
+
+func check_coordinate_selection(scene: Node2D, player: Node2D, work: Node) -> void:
+	var grid = scene.grid
+	var view = scene.get_node("Farm/FarmView")
+	var bed: Rect2i = grid.bed_rect
+	for y in range(bed.position.y, bed.end.y):
+		for x in range(bed.position.x, bed.end.x):
+			var origin := Vector2i(x, y)
+			for direction: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN, Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
+				var target := origin + direction
+				if not bed.has_point(target):
+					continue
+				var forward := Vector2(direction).normalized()
+				var diagonal := direction.x != 0 and direction.y != 0
+				var boundary: Vector2 = Vector2(direction) * grid.tile_size * 0.5
+				var offsets := [Vector2.ZERO, forward.orthogonal(), -forward.orthogonal(), -forward,
+					boundary - Vector2(direction), boundary, boundary + Vector2(direction)]
+				for offset: Vector2 in offsets:
+					player.position = grid.cell_center(origin) + offset
+					player.facing = Vector2i(direction.x, 0) if diagonal else direction
+					player.diagonal_aim = direction if diagonal else Vector2i.ZERO
+					work.clear_mouse_target()
+					player.refresh_visual()
+					check(view.work_target == target, "방향 선택 %s → %s, 발 오프셋 %s" % [origin, target, offset])
+					click_cell(scene, target)
+					check(view.work_target == target and work.selected_cell == target, "같은 위치에서 클릭한 칸을 표시한다")
+	player.configure(grid, 3.0, bed.get_center())
+
+func run() -> void:
+	var scene = load("res://game/main.tscn").instantiate()
+	root.add_child(scene)
+	await process_frame
+	scene.set_process(false)
+	var player = scene.get_node("Farm/Player")
+	player.set_physics_process(false)
+	var grid = scene.grid
+	var inv = scene.inventory
+	var work = player.get_node("Tilling")
+	var view = scene.get_node("Farm/FarmView")
+	check_coordinate_selection(scene, player, work)
+	var center: Vector2i = grid.bed_rect.get_center()
+	var corner := Vector2(center) * float(grid.tile_size)
+	player.position = corner
+	player.facing = Vector2i.DOWN
+	player.refresh_visual()
+	Input.action_press("move_down")
+	Input.action_press("move_right")
+	player._physics_process(0.005)
+	Input.action_release("move_down")
+	Input.action_release("move_right")
+	player._physics_process(0.0)
+	check(work.selected_cell == center, "대각선 이동 후에는 그 방향의 두둑을 선택한다")
+	player.configure(grid, 3.0, center)
+	player.position = corner
+	player.refresh_visual()
+	var first: Vector2i = work.selected_cell
+	check(first == center + Vector2i.LEFT or first == center, "모서리에서는 바라보는 쪽 두 칸 중 하나를 선택한다")
+	for offset in [-0.25, 0.25, -0.1, 0.1]:
+		player.position = corner + Vector2(offset, 0)
+		player.refresh_visual()
+		check(work.selected_cell == first, "동률에 가까운 대각선 후보는 미세한 흔들림에도 유지한다")
+	player.position = corner
+	click_cell(scene, center)
+	view._process(view.TARGET_FADE_IN)
+	check(view._target_opacity.size() == 1 and view._target_opacity[center] == 1 and not view.is_processing(), "선택이 자리 잡으면 효과 갱신을 멈춘다")
+	var above := center + Vector2i.UP
+	click_cell(scene, above)
+	view._process(0.05)
+	var old_alpha: float = view._target_opacity[center]
+	var new_alpha: float = view._target_opacity[above]
+	check(view.work_target == above and old_alpha > 0 and old_alpha < 1 and new_alpha > 0 and new_alpha < 1, "새 대상이 즉시 정해지고 두 칸의 표시가 자연스럽게 교차한다")
+	click_cell(scene, center)
+	check(view._target_opacity[center] == old_alpha and view._target_opacity[above] == new_alpha, "빠르게 되돌려도 밝기가 튀지 않는다")
+	view._process(view.TARGET_FADE_IN)
+	for cell in [center, center + Vector2i.UP, center - Vector2i.ONE, center + Vector2i.LEFT]:
+		click_cell(scene, cell)
+		check(work.selected_cell == cell and view.work_target == cell, "마우스로 고랑 주변 네 칸을 각각 선택한다")
+	click_cell(scene, center + Vector2i.ONE)
+	check(view.work_target == work.NO_CELL and not work.try_start(), "범위 밖 클릭은 표시와 작업을 모두 막는다")
+	view._process(view.TARGET_FADE_OUT)
+	check(view._target_opacity.is_empty() and not view.is_processing(), "범위를 벗어나면 남은 표시가 한 번 사라지고 멈춘다")
+	player.position = grid.cell_center(center)
+	click_cell(scene, center)
+	check(view.work_target == work.NO_CELL, "발밑 두둑 중심은 작업 대상에서 제외한다")
+	var left := center + Vector2i.LEFT
+	click_cell(scene, left)
+	check(work.try_start() and work.work_cell == left and player.facing == Vector2i.LEFT, "선택된 왼쪽 칸을 향해 작업한다")
+	click_cell(scene, center + Vector2i.RIGHT)
+	check(work.work_cell == left and work.selected_cell == left and view.work_target == left, "작업 중 다시 클릭해도 표시와 실제 대상이 함께 고정된다")
+	work.advance(0.5)
+	Input.action_press("move_up")
+	player._physics_process(0.05)
+	Input.action_release("move_up")
+	check(work.state == work.State.CANCELLED and work.progress == 0 and grid.can_till(left) and view.work_target == work.NO_CELL, "이동 입력은 즉시 작업을 취소하고 모서리 표시를 숨긴다")
+	work.advance(100)
+	check(grid.can_till(left), "취소된 작업은 뒤늦게 완료되지 않는다")
+	player._physics_process(0)
+	player.position = grid.cell_center(center)
+	player.refresh_visual()
+	var right := center + Vector2i.RIGHT
+	grid.till(left)
+	grid.till(right)
+	inv.select_slot(2)
+	click_cell(scene, right)
+	var seed_count: int = inv.quantity("lettuce_seed")
+	check(work.try_start(), "표시한 칸에 씨앗 심기 시작")
+	work.advance(0.5)
+	click_cell(scene, left)
+	work.advance(0.5)
+	check(grid.planted_seed(right) == "lettuce_seed" and grid.planted_seed(left).is_empty() and inv.quantity("lettuce_seed") == seed_count - 1, "오른쪽 대상에만 파종하고 한 개 소비한다")
+	inv.select_slot(3)
+	inv.assign_slot(1, "fertilizer")
+	inv.select_slot(1)
+	check(view.work_target == right and work.try_start(), "비료 대상과 모서리 표시가 일치한다")
+	click_cell(scene, left)
+	work.advance(1.0)
+	check(grid.is_fertilized(right) and not grid.is_fertilized(left) and inv.quantity("fertilizer") == 8, "표시된 칸에만 비료 한 개를 사용한다")
+	inv.select_slot(3)
+	check(view.work_target == right and work.try_start(), "물 주기도 같은 표시 칸에서 시작한다")
+	work.advance(1.0)
+	check(grid.is_watered(right) and not grid.is_watered(left), "선택된 칸에만 물을 준다")
+	inv.select_slot(0)
+	check(view.work_target == work.NO_CELL, "성숙 전 작물에는 맨손 모서리 표시가 없다")
+	grid.advance_growth(120)
+	check(view.work_target == right, "자라서 수확 가능해지는 즉시 모서리 표시가 나타난다")
+	if "--capture" in OS.get_cmdline_user_args():
+		scene._process(0.0)
+		await create_timer(view.TARGET_FADE_IN + 0.05).timeout
+		await process_frame
+		await RenderingServer.frame_post_draw
+		check(root.get_texture().get_image().save_png("res://assets/previews/work_target.png") == OK, "성숙한 작물 선택 화면 저장")
+	check(work.try_start() and work.active_action == "harvest", "빈 슬롯으로 성숙한 작물 수확")
+	work.advance(0.5)
+	work.cancel()
+	check(grid.can_harvest(right) and grid.is_watered(right) and grid.is_fertilized(right) and inv.quantity("lettuce") == 0, "수확 취소는 작물과 물·비료, 수량을 보존한다")
+	inv.add_item("lettuce", 99)
+	check(view.work_target == work.NO_CELL and not work.try_start() and grid.can_harvest(right), "가방 수량 한도에서는 작물을 보존한다")
+	# 다른 성숙한 작물로 정상 수확과 보상 종류를 검증한다.
+	grid.water(left)
+	grid.fertilize(left)
+	grid.plant(left, "pea_seed")
+	grid.advance_growth(120)
+	click_cell(scene, left)
+	check(view.work_target == left and work.try_start(), "완두콩 수확 시작")
+	work.advance(3.0)
+	work.advance(3.0)
+	check(inv.quantity("pea") == 1 and inv.bag_index("pea") >= 0 and grid.planted_crop(left) == null, "선택된 완두콩만 한 번 수확해 가방에 넣는다")
+	check(inv.slot_item(0) == "pea" and inv.selected_slot == 0, "수확물은 첫 빈 퀵슬롯에 등록된다")
+	var ui = scene.get_node("HUD/Inventory")
+	check(ui.quick_slots[0].get_node("Count").text == "1", "퀵슬롯에 수확 수량이 표시된다")
+	check(grid.can_harvest(right) and grid.is_watered(right) and grid.is_fertilized(right), "옆 칸의 작물과 물·비료를 유지한다")
+	check(grid.can_plant(left) and grid.can_water(left) and grid.can_fertilize(left), "수확한 경작지에는 다시 파종하고 물과 비료를 줄 수 있다")
+	check(view.work_target == work.NO_CELL and not scene.get_node("Farm/FarmView")._ripe_glints.has(left), "수확한 칸의 모서리 표시와 반짝임을 제거한다")
+	var fence: Rect2 = grid.fence_rect()
+	player.position = Vector2(fence.position.x - 1, grid.cell_center(left).y)
+	inv.select_slot(2)
+	click_cell(scene, left)
+	check(view.work_target == work.NO_CELL and not work.try_start(), "울타리 건너편에 있는 농지는 선택할 수 없다")
+	player.position = grid.cell_center(center)
+	click_cell(scene, left)
+	check(work.try_start(), "수확 후 마른 경작지에 다시 심을 수 있다")
+	work.advance(1.0)
+	grid.advance_growth(120)
+	check(grid.planted_seed(left) == "lettuce_seed" and grid.growth_stage(left) == 0, "새 작물은 물을 다시 주기 전까지 파종 단계에 머문다")
+	inv.select_slot(3)
+	check(work.try_start(), "수확한 칸에 물뿌리개를 다시 사용할 수 있다")
+	work.advance(1.0)
+	grid.advance_growth(30)
+	check(grid.growth_stage(left) == 2, "물만 다시 준 상추는 기본 속도로 자란다")
+	inv.select_slot(1)
+	check(work.try_start() and work.active_action == "fertilize", "새 작물에 비료 주기")
+	work.advance(1.0)
+	check(grid.is_fertilized(left) and inv.quantity("fertilizer") == 7, "비료를 다시 주면 한 개를 소비한다")
+	grid.advance_growth(20)
+	check(grid.can_harvest(left), "새로 준 비료가 남은 성장 시간을 단축한다")
+	inv.select_slot(3)
+	# 네 칸이 모두 찬 채 물뿌리개를 들고 새 종류를 수확한다.
+	var above_crop := center + Vector2i.UP
+	grid.till(above_crop)
+	grid.plant(above_crop, "spinach_seed")
+	grid.water(above_crop)
+	grid.advance_growth(120)
+	click_cell(scene, above_crop)
+	check(work.try_start() and work.active_action == "harvest" and work.work_animation == &"hands", "빈 슬롯 없이도 맨손 자세로 수확한다")
+	check(not player.get_node("HeldItem").visible, "수확하는 동안 장비를 내려놓는다")
+	work.advance(3.0)
+	check(inv.quantity("spinach") == 1 and inv.bag_index("spinach") >= 0, "가득 찬 상태의 새 수확물은 가방에 보관된다")
+	check([inv.slot_item(0), inv.slot_item(1), inv.slot_item(2), inv.slot_item(3)] == ["pea", "fertilizer", "lettuce_seed", "watering_can"], "가득 찬 퀵슬롯의 기존 배치를 보존한다")
+	check(inv.selected_slot == 3 and player.get_node("HeldItem").visible, "수확 후 원래 도구를 다시 표시한다")
+	inv.assign_slot(1, "")
+	inv.select_slot(0)
+	grid.plant(above_crop, "pea_seed")
+	grid.water(above_crop)
+	grid.advance_growth(120)
+	click_cell(scene, above_crop)
+	check(work.try_start(), "이전에 수확한 작물을 든 채로 다음 작물을 딴다")
+	work.advance(3.0)
+	check(inv.quantity("pea") == 2 and inv.slot_item(1) == "" and ui.quick_slots[0].get_node("Count").text == "2", "이미 등록된 작물은 첫 슬롯에 쌓이고 빈칸을 차지하지 않는다")
+	scene.free()
+	var wide = load("res://game/main.tscn").instantiate()
+	wide.settings = load("res://config/default_settings.tres").duplicate()
+	wide.settings.bed_size = Vector2i(5, 3)
+	root.add_child(wide)
+	var outer: Vector2i = wide.grid.bed_rect.end - Vector2i.ONE
+	var worker = wide.get_node("Farm/Player")
+	var extended_work = worker.get_node("Tilling")
+	worker.configure(wide.grid, 3.0, outer + Vector2i.LEFT)
+	extended_work.select_cell(outer)
+	check(extended_work.selected_cell == outer and extended_work.try_start(), "5×3 설정에서도 늘어난 바깥쪽 칸에 작업한다")
+	extended_work.advance(3.0)
+	check(not wide.grid.can_till(outer), "농지 크기를 바꿔도 표시한 바깥 칸에만 경작을 반영한다")
+	worker.configure(wide.grid, 3.0, center)
+	wide.inventory.select_slot(2)
+	wide.grid.till(right)
+	worker.diagonal_aim = Vector2i(1, 1)
+	worker.refresh_visual()
+	check(extended_work.selected_cell == extended_work.NO_CELL, "대각선 앞칸에 심을 수 없을 때 옆줄의 경작지로 튀지 않는다")
+	wide.grid.till(center + Vector2i.ONE)
+	worker.diagonal_aim = Vector2i.ZERO
+	worker.refresh_visual()
+	check(extended_work.selected_cell == extended_work.NO_CELL, "정면에 심을 수 없을 때 옆줄을 자동 선택하지 않는다")
+	click_cell(wide, right)
+	check(extended_work.selected_cell == right, "옆줄도 손이 닿으면 클릭으로 직접 지정할 수 있다")
+	wide.free()
+	print("작업 대상 검증 %d개, 실패 %d개" % [checks, failures])
+	quit(1 if failures else 0)
