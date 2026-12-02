@@ -20,7 +20,7 @@
 
 [ext_resource type="SpriteFrames" path="res://assets/effects/ripe_glint_frames.tres" id="glint"]
 
-[ext_resource type="Texture2D" path="res://assets/structures/farm_shop.png" id="shop"]
+[ext_resource type="Texture2D" path="res://assets/structures/seed_shop.png" id="shop"]
 [ext_resource type="Texture2D" path="res://assets/npcs/shopkeeper.png" id="owner"]
 
 [resource]
@@ -29,7 +29,6 @@ seed_shop = ExtResource("shop")
 shopkeeper = ExtResource("owner")
 shopkeeper_density = 1.5
 background_tint = Color(0.90, 0.92, 0.88, 1)
-tree_tint = Color(0.63, 0.77, 0.71, 1)
 ripe_glint = ExtResource("glint")
 bed_rim = ExtResource("rim")
 footpath = ExtResource("path")

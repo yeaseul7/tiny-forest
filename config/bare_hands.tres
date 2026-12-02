@@ -5,7 +5,10 @@
 [resource]
 script = ExtResource("1")
 tool_name = "맨손"
+harvest_tool_id = &"bare_hands"
+purpose = "경작 · 모든 작물 수확"
 work_duration = 3.0
+work_method = 0
 work_range = Vector2i(1, 1)
 animation_prefix = &"hands"
 supported_actions = PackedStringArray("till", "harvest")

@@ -14,6 +14,8 @@ func capture(name: String) -> void:
 		push_error("Inventory preview failed: %s" % name)
 
 func run() -> void:
+	# 방향 시트는 논리 픽셀 기준의 64×64 영역을 잘라 사용한다.
+	root.size = root.content_scale_size
 	var scene = load("res://game/main.tscn").instantiate()
 	root.add_child(scene)
 	var player = scene.get_node("Farm/Player")

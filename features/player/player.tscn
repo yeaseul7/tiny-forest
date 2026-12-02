@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://features/player/player.gd" id="1"]
 [ext_resource type="Script" path="res://features/player/player_visual.gd" id="2"]
 [ext_resource type="Script" path="res://features/tools/tilling.gd" id="4"]
-[ext_resource type="Script" path="res://features/tools/work_indicator.gd" id="5"]
+[ext_resource type="PackedScene" path="res://features/ui/work_gauge.tscn" id="5"]
 [ext_resource type="Script" path="res://features/tools/hoe_dust.gd" id="6"]
 [ext_resource type="SpriteFrames" path="res://assets/effects/hoe_dust_frames.tres" id="7"]
 [ext_resource type="Script" path="res://features/player/held_item.gd" id="8"]
@@ -25,8 +25,7 @@ script = ExtResource("2")
 [node name="Tilling" type="Node" parent="."]
 script = ExtResource("4")
 
-[node name="WorkIndicator" type="Node2D" parent="."]
-script = ExtResource("5")
+[node name="WorkIndicator" parent="." instance=ExtResource("5")]
 
 [node name="HoeDust" type="AnimatedSprite2D" parent="."]
 visible = false

@@ -1,28 +1,51 @@
 extends RefCounted
 
 signal tile_updated(cell: Vector2i)
+signal tree_felled(cell: Vector2i, direction: float)
 signal crop_sprouted(cell: Vector2i)
 
 enum Surface { GRASS, SOIL, TILLED }
 
-const FERTILIZED_GROWTH_RATE := 1.5
+const Fertilizer := preload("res://config/fertilizer_definition.gd")
+const COW_MANURE := preload("res://config/items/fertilizer.tres")
 
+const WorldLayout := preload("res://config/world_layout.gd")
+var layout: WorldLayout
+var woodland_noise := FastNoiseLite.new()
+var world_seed: int
+var trail_exit_x: float
+var home: Rect2i
+var felled_cells: Dictionary[Vector2i, Vector2] = {}
 var size: Vector2i
 var tile_size: int
 var bed_rect: Rect2i
 var shop_bounds := Rect2()
 var shop_door := Vector2.ZERO
+const TREE_FEET := [Vector2i(559, 104), Vector2i(68, 109), Vector2i(204, 159), Vector2i(507, 232)]
+# 96×112 원화의 발 기준점 (48, 102). 그림자와 가느다란 옆뿌리는 통행할 수 있다.
+const TRUNK_OUTLINE := [
+	Vector2(-7, -10), Vector2(7, -10), Vector2(7, -7), Vector2(9, -7),
+	Vector2(9, -4), Vector2(2, -4), Vector2(2, -2), Vector2(0, -2),
+	Vector2(0, 2), Vector2(-2, 2), Vector2(-2, -4), Vector2(-9, -4),
+	Vector2(-9, -7), Vector2(-7, -7)]
+var tree_feet: Dictionary[Vector2i, Vector2] = {}
+var tree_variants: Dictionary[Vector2i, int] = {}
+var _trunk_walls: Dictionary[Vector2i, Array] = {}
 var _shop_walls: Array[PackedVector2Array] = []
 var _tilled_cells: Dictionary[Vector2i, bool] = {}
 var _watered_cells: Dictionary[Vector2i, bool] = {}
 var _crops_by_seed: Dictionary[String, Resource] = {}
 var _planted_cells: Dictionary[Vector2i, String] = {}
 var _growth_elapsed: Dictionary[Vector2i, float] = {}
-var _fertilized_cells: Dictionary[Vector2i, bool] = {}
+var _fertilized_cells: Dictionary[Vector2i, Fertilizer] = {}
+var _rare_cells: Dictionary[Vector2i, bool] = {}
+var rarity_rules: Resource
+var rarity_rng := RandomNumberGenerator.new()
 
-func _init(dimensions: Vector2i, cell_size: int, bed_size: Vector2i = Vector2i(3, 3), inventory_settings: Resource = preload("res://config/initial_inventory.tres")) -> void:
+func _init(dimensions: Vector2i, cell_size: int, bed_size: Vector2i = Vector2i(3, 3), inventory_settings: Resource = preload("res://config/initial_inventory.tres"), seed_value: int = 57319, world_layout: WorldLayout = preload("res://config/default_world_layout.tres")) -> void:
 	assert(dimensions.x > 0 and dimensions.y > 0 and cell_size > 0)
 	assert(bed_size.x > 0 and bed_size.y > 0)
+	rarity_rules = inventory_settings.rarity
 	for item in inventory_settings.items:
 		if item.crop != null:
 			_crops_by_seed[item.id] = item.crop
@@ -31,9 +54,18 @@ func _init(dimensions: Vector2i, cell_size: int, bed_size: Vector2i = Vector2i(3
 	var actual_bed := bed_size.min(size)
 	var center: Vector2i = size / 2
 	bed_rect = Rect2i(center - actual_bed / 2, actual_bed)
+	layout = world_layout
+	var home_size := size.min(layout.home_size)
+	home = Rect2i(center - home_size / 2, home_size)
+	world_seed = seed_value
+	woodland_noise.seed = seed_value
+	woodland_noise.frequency = layout.grove_frequency
+	woodland_noise.fractal_octaves = 2
+	var south := home.end.y - 1 - bed_rect.end.y
+	trail_exit_x = bed_rect.get_center().x - mini(3, (south + 1) / 2) + (0.5 if south == 0 else 1.0)
 	var pixel := cell_size / 32.0
-	var world := Rect2(Vector2.ZERO, Vector2(size) * cell_size)
-	var site := Rect2(Vector2(26 * pixel, world.end.y - 166 * pixel), Vector2(144, 130) * pixel)
+	var world := Rect2(Vector2(home.position) * cell_size, Vector2(home.size) * cell_size)
+	var site := Rect2(Vector2(world.position.x + 26 * pixel, world.end.y - 166 * pixel), Vector2(144, 130) * pixel)
 	if world.encloses(site.grow(12 * pixel)) and not site.grow(cell_size).intersects(fence_rect()):
 		shop_bounds = site
 		shop_door = site.position + Vector2(50, 127) * pixel
@@ -41,6 +73,51 @@ func _init(dimensions: Vector2i, cell_size: int, bed_size: Vector2i = Vector2i(3
 		var corners := [base.position, Vector2(base.end.x, base.position.y), base.end, Vector2(base.position.x, base.end.y)]
 		for i in range(4):
 			_shop_walls.append(PackedVector2Array([corners[i], corners[(i + 1) % 4]]))
+
+	set_home_trees_loaded(true)
+
+func set_home_trees_loaded(loaded: bool) -> void:
+	var pixel := tile_size / 32.0
+	var world := Rect2(Vector2(home.position) * tile_size, Vector2(home.size) * tile_size)
+	var bed := Rect2(Vector2(bed_rect.position) * tile_size, Vector2(bed_rect.size) * tile_size)
+	for i in TREE_FEET.size():
+		var foot := world.position + (Vector2(TREE_FEET[i]) * world.size / Vector2(640, 384)).round()
+		var bounds := Rect2(foot - Vector2(48, 102) * pixel, Vector2(96, 112) * pixel)
+		if bounds.intersects(bed) or bounds.intersects(shop_bounds) or not world.encloses(bounds):
+			continue
+		if loaded:
+			register_tree(foot, i % 2)
+		else:
+			unload_tree(cell_at(foot))
+
+func register_tree(foot: Vector2, variant: int) -> bool:
+	var cell := cell_at(foot)
+	if felled_cells.has(cell):
+		return false
+	tree_feet[cell] = foot
+	tree_variants[cell] = variant
+	var pixel := tile_size / 32.0
+	var walls: Array[PackedVector2Array] = []
+	for i in TRUNK_OUTLINE.size():
+		var a: Vector2 = foot + TRUNK_OUTLINE[i - 1] * pixel
+		var b: Vector2 = foot + TRUNK_OUTLINE[i] * pixel
+		walls.append(PackedVector2Array([a, b]))
+	_trunk_walls[cell] = walls
+	return true
+
+func unload_tree(cell: Vector2i) -> void:
+	tree_feet.erase(cell)
+	tree_variants.erase(cell)
+	_trunk_walls.erase(cell)
+
+func fell_tree(cell: Vector2i, player_foot: Vector2) -> bool:
+	if not tree_feet.has(cell):
+		return false
+	var direction := 1.0 if tree_feet[cell].x >= player_foot.x else -1.0
+	felled_cells[cell] = tree_feet[cell]
+	unload_tree(cell)
+	tree_felled.emit(cell, direction)
+	return true
 
 func at_shop_door(foot: Vector2) -> bool:
 	var pixel := tile_size / 32.0
@@ -78,10 +155,10 @@ func water(cell: Vector2i) -> bool:
 	tile_updated.emit(cell)
 	return true
 
-func fertilize(cell: Vector2i) -> bool:
-	if not can_fertilize(cell):
+func fertilize(cell: Vector2i, item: Fertilizer = COW_MANURE) -> bool:
+	if not can_fertilize(cell) or item == null or item.time_reduction_percent <= 0 or item.time_reduction_percent >= 100:
 		return false
-	_fertilized_cells[cell] = true
+	_fertilized_cells[cell] = item
 	tile_updated.emit(cell)
 	return true
 
@@ -90,6 +167,19 @@ func planted_seed(cell: Vector2i) -> String:
 
 func planted_crop(cell: Vector2i) -> Resource:
 	return _crops_by_seed.get(planted_seed(cell))
+
+func is_rare(cell: Vector2i) -> bool:
+	return _rare_cells.has(cell)
+
+func harvest_id(cell: Vector2i) -> String:
+	var crop := planted_crop(cell)
+	if crop == null:
+		return ""
+	return String(crop.rare_id if is_rare(cell) else crop.id)
+
+func rare_chance_percent(cell: Vector2i) -> int:
+	var feed: Fertilizer = _fertilized_cells.get(cell)
+	return feed.rare_percent if feed != null else rarity_rules.unfertilized_percent
 
 func can_plant(cell: Vector2i) -> bool:
 	return is_farmland(cell) and _tilled_cells.has(cell) and planted_seed(cell).is_empty()
@@ -116,12 +206,16 @@ func advance_growth(delta: float) -> void:
 		var elapsed := _growth_elapsed[cell]
 		if elapsed >= crop.growth_seconds:
 			continue
-		var rate := FERTILIZED_GROWTH_RATE if is_fertilized(cell) else 1.0
-		var next := minf(elapsed + delta * rate, crop.growth_seconds)
+		var feed: Fertilizer = _fertilized_cells.get(cell)
+		var reduction := feed.time_reduction_percent if feed != null else 0
+		var next := minf(elapsed + delta * 100.0 / (100 - reduction), crop.growth_seconds)
 		_growth_elapsed[cell] = next
 		var previous_stage: int = crop.stage_at(elapsed)
 		var next_stage: int = crop.stage_at(next)
 		if next_stage != previous_stage:
+			if next_stage == crop.Stage.MATURE and not crop.rare_id.is_empty():
+				if rarity_rng.randi_range(1, 100) <= rare_chance_percent(cell):
+					_rare_cells[cell] = true
 			tile_updated.emit(cell)
 			if previous_stage < crop.Stage.SPROUT and next_stage >= crop.Stage.SPROUT and next_stage < crop.Stage.MATURE:
 				crop_sprouted.emit(cell)
@@ -133,21 +227,44 @@ func can_harvest(cell: Vector2i) -> bool:
 func harvest(cell: Vector2i) -> bool:
 	if not can_harvest(cell):
 		return false
-	_planted_cells.erase(cell)
-	_growth_elapsed.erase(cell)
 	_watered_cells.erase(cell)
 	_fertilized_cells.erase(cell)
+	return remove_crop(cell)
+
+func remove_crop(cell: Vector2i) -> bool:
+	if not _planted_cells.erase(cell):
+		return false
+	_growth_elapsed.erase(cell)
+	_rare_cells.erase(cell)
 	tile_updated.emit(cell)
 	return true
+
+# 세 곡선은 전역 좌표에서 샘플링한다. 연결점과 방향이 청크 생성 순서와 무관하다.
+func trail_point(route: int, step: float) -> Vector2:
+	var home_end: Vector2i = home.end
+	var space := Vector2(size - home_end)
+	var width := minf(size.x, size.y) * layout.trail_bend
+	var offset := woodland_noise.get_noise_1d(step * 0.76 + route * 921.0) * width
+	match route:
+		0: return Vector2(trail_exit_x + offset * smoothstep(0.0, maxf(1.0, space.y * 0.35), step - home_end.y), step)
+		1: return Vector2(step, home_end.y + space.y * layout.trail_offsets.y + offset)
+		_: return Vector2(home_end.x + space.x * layout.trail_offsets.x + offset, step)
+
+func near_trail(point: Vector2, radius: float) -> bool:
+	return (point.y >= home.end.y and absf(point.x - trail_point(0, point.y).x) < radius
+		or absf(point.y - trail_point(1, point.x).y) < radius
+		or absf(point.x - trail_point(2, point.y).x) < radius)
 
 func surface_at(cell: Vector2i) -> Surface:
 	if not contains(cell):
 		return Surface.GRASS
 	if is_farmland(cell):
 		return Surface.TILLED if _tilled_cells.has(cell) else Surface.SOIL
+	if size != home.size and not home.has_point(cell):
+		return Surface.SOIL if near_trail(Vector2(cell) + Vector2(0.5, 0.5), 0.45) else Surface.GRASS
 	# 남쪽 출입구에서 시작해 두 칸 폭으로 완만하게 왼쪽으로 굽는 오솔길.
 	var south := cell.y - bed_rect.end.y
-	if south < 0:
+	if south < 0 or cell.y >= home.end.y:
 		return Surface.GRASS
 	var gate_x := bed_rect.get_center().x
 	var bend := mini(3, (south + 1) / 2)
@@ -215,6 +332,13 @@ func walk_to(start: Vector2, destination: Vector2) -> Vector2:
 	var wall_tangent := Vector2.ZERO
 	var walls := fence_segments()
 	walls.append_array(_shop_walls)
+	var first := cell_at(start.min(end)) - Vector2i.ONE
+	var last := cell_at(start.max(end)) + Vector2i.ONE
+	for y in range(first.y, last.y + 1):
+		for x in range(first.x, last.x + 1):
+			var cell := Vector2i(x, y)
+			if _trunk_walls.has(cell):
+				walls.append_array(_trunk_walls[cell])
 	for segment in walls:
 		var hit = Geometry2D.segment_intersects_segment(start, end, segment[0], segment[1])
 		if hit != null and start.distance_to(hit) <= travel:

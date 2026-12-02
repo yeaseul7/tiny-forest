@@ -1,0 +1,627 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/Galmuri11.ttf" id="regular"]
+[ext_resource type="FontFile" path="res://assets/fonts/Galmuri11-Bold.ttf" id="bold"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Regular.ttf" id="digits"]
+[ext_resource type="Texture2D" path="res://assets/ui/button_wood.png" id="wood"]
+[ext_resource type="Texture2D" path="res://assets/ui/button_leaf.png" id="leaf"]
+[ext_resource type="Texture2D" path="res://assets/ui/button_birch.png" id="birch"]
+[ext_resource type="Texture2D" path="res://assets/ui/button_gold.png" id="gold"]
+[ext_resource type="Texture2D" path="res://assets/ui/nameplate.png" id="plaque"]
+[ext_resource type="Texture2D" path="res://assets/ui/shop_bubble.png" id="bubble"]
+[ext_resource type="Texture2D" path="res://assets/ui/bag_frame.png" id="bag"]
+[ext_resource type="Texture2D" path="res://assets/ui/slot.png" id="socket"]
+[ext_resource type="Texture2D" path="res://assets/ui/slot_gold.png" id="socket_gold"]
+
+[sub_resource type="StyleBoxTexture" id="speech"]
+texture = ExtResource("bubble")
+texture_margin_left = 23
+texture_margin_top = 15
+texture_margin_right = 10
+texture_margin_bottom = 7
+content_margin_left = 18
+content_margin_right = 10
+content_margin_top = 9
+content_margin_bottom = 8
+
+[sub_resource type="StyleBoxFlat" id="track"]
+bg_color = Color(0.62, 0.47, 0.30, 1)
+border_width_top = 2
+border_width_bottom = 1
+border_color = Color(0.49, 0.34, 0.2, 1)
+content_margin_top = 0
+content_margin_bottom = 0
+
+[sub_resource type="Gradient" id="leaf_bands"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.12, 0.33, 0.75)
+colors = PackedColorArray(0.42,0.51,0.24,1, 0.72,0.80,0.43,1, 0.50,0.65,0.29,1, 0.32,0.45,0.22,1)
+
+[sub_resource type="GradientTexture2D" id="meter_texture"]
+gradient = SubResource("leaf_bands")
+width = 2
+height = 10
+fill_to = Vector2(0, 1)
+
+[sub_resource type="StyleBoxTexture" id="fill"]
+texture = SubResource("meter_texture")
+
+[sub_resource type="Gradient" id="gold_bands"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.25, 0.75)
+colors = PackedColorArray(1,0.84,0.51,1, 0.92,0.60,0.20,1, 0.67,0.35,0.10,1)
+
+[sub_resource type="GradientTexture2D" id="gold_texture"]
+gradient = SubResource("gold_bands")
+width = 2
+height = 8
+fill_to = Vector2(0, 1)
+
+[sub_resource type="StyleBoxTexture" id="sand"]
+texture = SubResource("gold_texture")
+
+[sub_resource type="StyleBoxFlat" id="focus"]
+draw_center = false
+anti_aliasing = false
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.86, 0.52, 1)
+
+[sub_resource type="StyleBoxEmpty" id="empty"]
+
+[sub_resource type="StyleBoxFlat" id="work_frame"]
+bg_color = Color(0.80, 0.65, 0.44, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.26, 0.16, 0.08, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxTexture" id="Button_normal"]
+texture = ExtResource("wood")
+texture_margin_left = 6
+content_margin_left = 4
+texture_margin_top = 5
+content_margin_top = 1
+texture_margin_right = 6
+content_margin_right = 4
+texture_margin_bottom = 5
+content_margin_bottom = 1
+
+[sub_resource type="StyleBoxTexture" id="Button_hover"]
+texture = ExtResource("wood")
+texture_margin_left = 6
+content_margin_left = 4
+texture_margin_top = 5
+content_margin_top = 1
+texture_margin_right = 6
+content_margin_right = 4
+texture_margin_bottom = 5
+content_margin_bottom = 1
+modulate_color = Color(1.13, 1.11, 1.06, 1)
+
+[sub_resource type="StyleBoxTexture" id="Button_pressed"]
+texture = ExtResource("wood")
+texture_margin_left = 6
+content_margin_left = 4
+texture_margin_top = 5
+content_margin_top = 2
+texture_margin_right = 6
+content_margin_right = 4
+texture_margin_bottom = 5
+content_margin_bottom = 0
+modulate_color = Color(0.80, 0.79, 0.76, 1)
+
+[sub_resource type="StyleBoxTexture" id="Button_disabled"]
+texture = ExtResource("birch")
+texture_margin_left = 6
+content_margin_left = 4
+texture_margin_top = 5
+content_margin_top = 1
+texture_margin_right = 6
+content_margin_right = 4
+texture_margin_bottom = 5
+content_margin_bottom = 1
+modulate_color = Color(0.77, 0.76, 0.74, 1)
+
+[sub_resource type="StyleBoxTexture" id="TradeButton_normal"]
+texture = ExtResource("leaf")
+texture_margin_left = 6
+content_margin_left = 4
+texture_margin_top = 5
+content_margin_top = 1
+texture_margin_right = 6
+content_margin_right = 4
+texture_margin_bottom = 5
+content_margin_bottom = 1
+
+[sub_resource type="StyleBoxTexture" id="TradeButton_hover"]
+texture = ExtResource("leaf")
+texture_margin_left = 6
+content_margin_left = 4
+texture_margin_top = 5
+content_margin_top = 1
+texture_margin_right = 6
+content_margin_right = 4
+texture_margin_bottom = 5
+content_margin_bottom = 1
+modulate_color = Color(1.13, 1.11, 1.06, 1)
+
+[sub_resource type="StyleBoxTexture" id="TradeButton_pressed"]
+texture = ExtResource("leaf")
+texture_margin_left = 6
+content_margin_left = 4
+texture_margin_top = 5
+content_margin_top = 2
+texture_margin_right = 6
+content_margin_right = 4
+texture_margin_bottom = 5
+content_margin_bottom = 0
+modulate_color = Color(0.80, 0.79, 0.76, 1)
+
+[sub_resource type="StyleBoxTexture" id="QuantityButton_normal"]
+texture = ExtResource("birch")
+texture_margin_left = 6
+content_margin_left = 4
+texture_margin_top = 5
+content_margin_top = 1
+texture_margin_right = 6
+content_margin_right = 4
+texture_margin_bottom = 5
+content_margin_bottom = 1
+
+[sub_resource type="StyleBoxTexture" id="QuantityButton_hover"]
+texture = ExtResource("birch")
+texture_margin_left = 6
+content_margin_left = 4
+texture_margin_top = 5
+content_margin_top = 1
+texture_margin_right = 6
+content_margin_right = 4
+texture_margin_bottom = 5
+content_margin_bottom = 1
+modulate_color = Color(1.13, 1.11, 1.06, 1)
+
+[sub_resource type="StyleBoxTexture" id="QuantityButton_pressed"]
+texture = ExtResource("birch")
+texture_margin_left = 6
+content_margin_left = 4
+texture_margin_top = 5
+content_margin_top = 2
+texture_margin_right = 6
+content_margin_right = 4
+texture_margin_bottom = 5
+content_margin_bottom = 0
+modulate_color = Color(0.80, 0.79, 0.76, 1)
+
+[sub_resource type="StyleBoxTexture" id="CategoryTab_pressed"]
+texture = ExtResource("gold")
+texture_margin_left = 6
+content_margin_left = 4
+texture_margin_top = 5
+content_margin_top = 2
+texture_margin_right = 6
+content_margin_right = 4
+texture_margin_bottom = 5
+content_margin_bottom = 0
+modulate_color = Color(1, 1, 1, 1)
+
+[sub_resource type="StyleBoxTexture" id="TradeLeft_normal"]
+texture = ExtResource("wood")
+region_rect = Rect2(0, 0, 40, 24)
+texture_margin_left = 6
+content_margin_left = 4
+texture_margin_top = 5
+content_margin_top = 1
+texture_margin_right = 0
+content_margin_right = 4
+texture_margin_bottom = 5
+content_margin_bottom = 1
+
+[sub_resource type="StyleBoxTexture" id="TradeLeft_hover"]
+texture = ExtResource("wood")
+region_rect = Rect2(0, 0, 40, 24)
+texture_margin_left = 6
+content_margin_left = 4
+texture_margin_top = 5
+content_margin_top = 1
+texture_margin_right = 0
+content_margin_right = 4
+texture_margin_bottom = 5
+content_margin_bottom = 1
+modulate_color = Color(1.13, 1.11, 1.06, 1)
+
+[sub_resource type="StyleBoxTexture" id="TradeLeft_pressed"]
+texture = ExtResource("gold")
+region_rect = Rect2(0, 0, 40, 24)
+texture_margin_left = 6
+content_margin_left = 4
+texture_margin_top = 5
+content_margin_top = 2
+texture_margin_right = 0
+content_margin_right = 4
+texture_margin_bottom = 5
+content_margin_bottom = 0
+modulate_color = Color(1, 1, 1, 1)
+
+[sub_resource type="StyleBoxTexture" id="TradeLeft_disabled"]
+texture = ExtResource("birch")
+region_rect = Rect2(0, 0, 40, 24)
+texture_margin_left = 6
+content_margin_left = 4
+texture_margin_top = 5
+content_margin_top = 1
+texture_margin_right = 0
+content_margin_right = 4
+texture_margin_bottom = 5
+content_margin_bottom = 1
+modulate_color = Color(0.77, 0.76, 0.74, 1)
+
+[sub_resource type="StyleBoxTexture" id="TradeRight_normal"]
+texture = ExtResource("wood")
+region_rect = Rect2(8, 0, 40, 24)
+texture_margin_left = 0
+content_margin_left = 4
+texture_margin_top = 5
+content_margin_top = 1
+texture_margin_right = 6
+content_margin_right = 4
+texture_margin_bottom = 5
+content_margin_bottom = 1
+
+[sub_resource type="StyleBoxTexture" id="TradeRight_hover"]
+texture = ExtResource("wood")
+region_rect = Rect2(8, 0, 40, 24)
+texture_margin_left = 0
+content_margin_left = 4
+texture_margin_top = 5
+content_margin_top = 1
+texture_margin_right = 6
+content_margin_right = 4
+texture_margin_bottom = 5
+content_margin_bottom = 1
+modulate_color = Color(1.13, 1.11, 1.06, 1)
+
+[sub_resource type="StyleBoxTexture" id="TradeRight_pressed"]
+texture = ExtResource("gold")
+region_rect = Rect2(8, 0, 40, 24)
+texture_margin_left = 0
+content_margin_left = 4
+texture_margin_top = 5
+content_margin_top = 2
+texture_margin_right = 6
+content_margin_right = 4
+texture_margin_bottom = 5
+content_margin_bottom = 0
+modulate_color = Color(1, 1, 1, 1)
+
+[sub_resource type="StyleBoxTexture" id="TradeRight_disabled"]
+texture = ExtResource("birch")
+region_rect = Rect2(8, 0, 40, 24)
+texture_margin_left = 0
+content_margin_left = 4
+texture_margin_top = 5
+content_margin_top = 1
+texture_margin_right = 6
+content_margin_right = 4
+texture_margin_bottom = 5
+content_margin_bottom = 1
+modulate_color = Color(0.77, 0.76, 0.74, 1)
+
+[sub_resource type="StyleBoxTexture" id="ShopClose_normal"]
+texture = ExtResource("plaque")
+texture_margin_left = 7
+content_margin_left = 0
+texture_margin_top = 7
+content_margin_top = 0
+texture_margin_right = 7
+content_margin_right = 0
+texture_margin_bottom = 7
+content_margin_bottom = 0
+
+[sub_resource type="StyleBoxTexture" id="ShopClose_hover"]
+texture = ExtResource("plaque")
+texture_margin_left = 7
+content_margin_left = 0
+texture_margin_top = 7
+content_margin_top = 0
+texture_margin_right = 7
+content_margin_right = 0
+texture_margin_bottom = 7
+content_margin_bottom = 0
+modulate_color = Color(1.13, 1.11, 1.06, 1)
+
+[sub_resource type="StyleBoxTexture" id="ShopClose_pressed"]
+texture = ExtResource("plaque")
+texture_margin_left = 7
+content_margin_left = 0
+texture_margin_top = 7
+content_margin_top = 0
+texture_margin_right = 7
+content_margin_right = 0
+texture_margin_bottom = 7
+content_margin_bottom = 0
+modulate_color = Color(0.80, 0.79, 0.76, 1)
+
+[sub_resource type="StyleBoxTexture" id="ShopClose_disabled"]
+texture = ExtResource("birch")
+texture_margin_left = 7
+content_margin_left = 0
+texture_margin_top = 7
+content_margin_top = 0
+texture_margin_right = 7
+content_margin_right = 0
+texture_margin_bottom = 7
+content_margin_bottom = 0
+modulate_color = Color(0.77, 0.76, 0.74, 1)
+
+[sub_resource type="StyleBoxTexture" id="choice_wood"]
+texture = ExtResource("plaque")
+axis_stretch_horizontal = 1
+texture_margin_left = 7
+texture_margin_top = 7
+texture_margin_right = 7
+texture_margin_bottom = 7
+content_margin_left = 8
+content_margin_right = 8
+content_margin_top = 3
+content_margin_bottom = 5
+modulate_color = Color(1.22, 1.12, 1.02, 1)
+
+[sub_resource type="StyleBoxTexture" id="choice_hover"]
+texture = ExtResource("plaque")
+axis_stretch_horizontal = 1
+texture_margin_left = 7
+texture_margin_top = 7
+texture_margin_right = 7
+texture_margin_bottom = 7
+content_margin_left = 8
+content_margin_right = 8
+content_margin_top = 3
+content_margin_bottom = 5
+modulate_color = Color(1.42, 1.32, 1.16, 1)
+
+[sub_resource type="StyleBoxTexture" id="choice_pressed"]
+texture = ExtResource("plaque")
+axis_stretch_horizontal = 1
+texture_margin_left = 7
+texture_margin_top = 7
+texture_margin_right = 7
+texture_margin_bottom = 7
+content_margin_left = 8
+content_margin_right = 8
+content_margin_top = 5
+content_margin_bottom = 3
+modulate_color = Color(0.92, 0.89, 0.85, 1)
+
+[sub_resource type="StyleBoxTexture" id="choice_focus"]
+texture = ExtResource("plaque")
+texture_margin_left = 7
+texture_margin_top = 7
+texture_margin_right = 7
+texture_margin_bottom = 7
+axis_stretch_horizontal = 1
+draw_center = false
+modulate_color = Color(1.65, 1.45, 1.15, 1)
+
+[sub_resource type="StyleBoxTexture" id="offer_gold"]
+texture = ExtResource("gold")
+texture_margin_left = 5
+content_margin_left = 4
+texture_margin_top = 5
+content_margin_top = 1
+texture_margin_right = 5
+content_margin_right = 4
+texture_margin_bottom = 5
+content_margin_bottom = 1
+
+[sub_resource type="StyleBoxTexture" id="inventory_panel"]
+texture = ExtResource("bag")
+texture_margin_left = 12
+content_margin_left = 0
+texture_margin_top = 12
+content_margin_top = 0
+texture_margin_right = 12
+content_margin_right = 0
+texture_margin_bottom = 12
+content_margin_bottom = 0
+
+[sub_resource type="StyleBoxTexture" id="quickslot_frame"]
+texture = ExtResource("plaque")
+texture_margin_left = 6
+content_margin_left = 0
+texture_margin_top = 6
+content_margin_top = 0
+texture_margin_right = 6
+content_margin_right = 0
+texture_margin_bottom = 6
+content_margin_bottom = 0
+
+[sub_resource type="StyleBoxTexture" id="slot_normal"]
+texture = ExtResource("socket")
+texture_margin_left = 8
+content_margin_left = 0
+texture_margin_top = 8
+content_margin_top = 0
+texture_margin_right = 8
+content_margin_right = 0
+texture_margin_bottom = 8
+content_margin_bottom = 0
+
+[sub_resource type="StyleBoxTexture" id="slot_selected"]
+texture = ExtResource("socket_gold")
+texture_margin_left = 8
+content_margin_left = 0
+texture_margin_top = 8
+content_margin_top = 0
+texture_margin_right = 8
+content_margin_right = 0
+texture_margin_bottom = 8
+content_margin_bottom = 0
+
+[sub_resource type="StyleBoxTexture" id="tooltip"]
+texture = ExtResource("plaque")
+texture_margin_left = 7
+content_margin_left = 9
+texture_margin_top = 7
+content_margin_top = 9
+texture_margin_right = 7
+content_margin_right = 9
+texture_margin_bottom = 7
+content_margin_bottom = 9
+
+[sub_resource type="StyleBoxTexture" id="offer_birch"]
+texture = ExtResource("birch")
+region_rect = Rect2(9, 7, 30, 10)
+texture_margin_left = 3
+content_margin_left = 0
+texture_margin_top = 3
+content_margin_top = 0
+texture_margin_right = 3
+content_margin_right = 0
+texture_margin_bottom = 3
+content_margin_bottom = 0
+
+[sub_resource type="StyleBoxTexture" id="offer_hover"]
+texture = ExtResource("birch")
+region_rect = Rect2(1, 1, 46, 22)
+texture_margin_left = 3
+content_margin_left = 0
+texture_margin_top = 3
+content_margin_top = 0
+texture_margin_right = 3
+content_margin_right = 0
+texture_margin_bottom = 3
+content_margin_bottom = 0
+
+[sub_resource type="StyleBoxTexture" id="choice_disabled"]
+texture = ExtResource("birch")
+axis_stretch_horizontal = 1
+texture_margin_left = 7
+texture_margin_top = 7
+texture_margin_right = 7
+texture_margin_bottom = 7
+content_margin_left = 8
+content_margin_right = 8
+content_margin_top = 3
+content_margin_bottom = 5
+modulate_color = Color(0.77, 0.76, 0.74, 1)
+
+[resource]
+default_font = ExtResource("regular")
+default_font_size = 12
+Button/colors/font_color = Color(1.000, 0.941, 0.773, 1)
+Button/colors/font_disabled_color = Color(0.341, 0.275, 0.208, 1)
+Button/colors/font_focus_color = Color(1.000, 0.941, 0.773, 1)
+Button/colors/font_hover_color = Color(1.000, 0.941, 0.773, 1)
+Button/colors/font_hover_pressed_color = Color(1.000, 0.941, 0.773, 1)
+Button/colors/font_pressed_color = Color(1.000, 0.941, 0.773, 1)
+Button/styles/disabled = SubResource("Button_disabled")
+Button/styles/focus = SubResource("focus")
+Button/styles/hover = SubResource("Button_hover")
+Button/styles/hover_pressed = SubResource("Button_pressed")
+Button/styles/normal = SubResource("Button_normal")
+Button/styles/pressed = SubResource("Button_pressed")
+CategoryTab/base_type = &"Button"
+CategoryTab/colors/font_hover_pressed_color = Color(0.263, 0.157, 0.082, 1)
+CategoryTab/colors/font_pressed_color = Color(0.263, 0.157, 0.082, 1)
+CategoryTab/styles/hover_pressed = SubResource("CategoryTab_pressed")
+CategoryTab/styles/pressed = SubResource("CategoryTab_pressed")
+DialogueChoice/base_type = &"Button"
+DialogueChoice/styles/disabled = SubResource("choice_disabled")
+DialogueChoice/styles/focus = SubResource("choice_focus")
+DialogueChoice/styles/hover = SubResource("choice_hover")
+DialogueChoice/styles/hover_pressed = SubResource("choice_pressed")
+DialogueChoice/styles/normal = SubResource("choice_wood")
+DialogueChoice/styles/pressed = SubResource("choice_pressed")
+FarmUI/styles/inventory_panel = SubResource("inventory_panel")
+FarmUI/styles/quickslot_frame = SubResource("quickslot_frame")
+FarmUI/styles/slot_normal = SubResource("slot_normal")
+FarmUI/styles/slot_selected = SubResource("slot_selected")
+HudText/base_type = &"Label"
+HudText/colors/font_color = Color(1.000, 0.941, 0.773, 1)
+HudText/colors/font_outline_color = Color(0.220, 0.157, 0.098, 1)
+HudText/constants/outline_size = 2
+Label/colors/font_color = Color(0.263, 0.157, 0.082, 1)
+OfferSlot/base_type = &"QuantityButton"
+OfferSlot/styles/normal = SubResource("offer_birch")
+OfferSlot/styles/hover = SubResource("offer_hover")
+OfferSlot/styles/hover_pressed = SubResource("offer_gold")
+OfferSlot/styles/pressed = SubResource("offer_gold")
+ProgressBar/styles/background = SubResource("track")
+ProgressBar/styles/fill = SubResource("fill")
+QuantityButton/base_type = &"Button"
+QuantityButton/colors/font_color = Color(0.263, 0.157, 0.082, 1)
+QuantityButton/colors/font_focus_color = Color(0.263, 0.157, 0.082, 1)
+QuantityButton/colors/font_hover_color = Color(0.263, 0.157, 0.082, 1)
+QuantityButton/colors/font_hover_pressed_color = Color(0.263, 0.157, 0.082, 1)
+QuantityButton/colors/font_pressed_color = Color(0.263, 0.157, 0.082, 1)
+QuantityButton/styles/hover = SubResource("QuantityButton_hover")
+QuantityButton/styles/hover_pressed = SubResource("QuantityButton_pressed")
+QuantityButton/styles/normal = SubResource("QuantityButton_normal")
+QuantityButton/styles/pressed = SubResource("QuantityButton_pressed")
+ShopClose/base_type = &"Button"
+ShopClose/fonts/font = ExtResource("bold")
+ShopClose/styles/disabled = SubResource("ShopClose_disabled")
+ShopClose/styles/hover = SubResource("ShopClose_hover")
+ShopClose/styles/hover_pressed = SubResource("ShopClose_pressed")
+ShopClose/styles/normal = SubResource("ShopClose_normal")
+ShopClose/styles/pressed = SubResource("ShopClose_pressed")
+SlotNumber/base_type = &"Label"
+SlotNumber/font_sizes/font_size = 8
+SlotNumber/fonts/font = ExtResource("digits")
+SocketButton/base_type = &"Button"
+SocketButton/styles/disabled = SubResource("empty")
+SocketButton/styles/focus = SubResource("empty")
+SocketButton/styles/hover = SubResource("empty")
+SocketButton/styles/hover_pressed = SubResource("empty")
+SocketButton/styles/normal = SubResource("empty")
+SocketButton/styles/pressed = SubResource("empty")
+SpeechBubble/base_type = &"PanelContainer"
+SpeechBubble/styles/panel = SubResource("speech")
+TimeGauge/base_type = &"ProgressBar"
+TimeGauge/styles/fill = SubResource("sand")
+WorkGaugeFrame/base_type = &"Panel"
+WorkGaugeFrame/styles/panel = SubResource("work_frame")
+WorkGauge/base_type = &"ProgressBar"
+WorkGauge/styles/background = SubResource("track")
+WorkGauge/styles/fill = SubResource("fill")
+WorkGaugeComplete/base_type = &"WorkGauge"
+WorkGaugeComplete/styles/fill = SubResource("sand")
+TooltipLabel/colors/font_color = Color(0.980, 0.910, 0.773, 1)
+TooltipPanel/styles/panel = SubResource("tooltip")
+TooltipTitle/base_type = &"Label"
+TooltipTitle/colors/font_color = Color(1.000, 0.878, 0.608, 1)
+TooltipTitle/fonts/font = ExtResource("bold")
+TradeButton/base_type = &"Button"
+TradeButton/styles/hover = SubResource("TradeButton_hover")
+TradeButton/styles/hover_pressed = SubResource("TradeButton_pressed")
+TradeButton/styles/normal = SubResource("TradeButton_normal")
+TradeButton/styles/pressed = SubResource("TradeButton_pressed")
+TradeLeft/base_type = &"Button"
+TradeLeft/colors/font_hover_pressed_color = Color(0.263, 0.157, 0.082, 1)
+TradeLeft/colors/font_pressed_color = Color(0.263, 0.157, 0.082, 1)
+TradeLeft/styles/disabled = SubResource("TradeLeft_disabled")
+TradeLeft/styles/hover = SubResource("TradeLeft_hover")
+TradeLeft/styles/hover_pressed = SubResource("TradeLeft_pressed")
+TradeLeft/styles/normal = SubResource("TradeLeft_normal")
+TradeLeft/styles/pressed = SubResource("TradeLeft_pressed")
+TradeRight/base_type = &"Button"
+TradeRight/colors/font_hover_pressed_color = Color(0.263, 0.157, 0.082, 1)
+TradeRight/colors/font_pressed_color = Color(0.263, 0.157, 0.082, 1)
+TradeRight/styles/disabled = SubResource("TradeRight_disabled")
+TradeRight/styles/hover = SubResource("TradeRight_hover")
+TradeRight/styles/hover_pressed = SubResource("TradeRight_pressed")
+TradeRight/styles/normal = SubResource("TradeRight_normal")
+TradeRight/styles/pressed = SubResource("TradeRight_pressed")
+VScrollBar/styles/grabber = SubResource("QuantityButton_normal")
+VScrollBar/styles/grabber_highlight = SubResource("QuantityButton_hover")
+VScrollBar/styles/grabber_pressed = SubResource("QuantityButton_pressed")
+VScrollBar/styles/scroll = SubResource("ShopClose_normal")
+WoodTitle/base_type = &"Label"
+WoodTitle/colors/font_color = Color(1.000, 0.902, 0.675, 1)
+WoodTitle/font_sizes/font_size = 12
+WoodTitle/fonts/font = ExtResource("bold")

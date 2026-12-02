@@ -1,14 +1,20 @@
 extends RefCounted
 
 signal changed
+signal produce_spoiled(counts: Dictionary[String, int])
 
 const SHOP = preload("res://config/shop/farm_shop.tres")
 const SLOT_COUNT := 4
 var catalog: Dictionary[String, Resource] = {}
 var _quantities: Dictionary[String, int] = {}
+# 보유 한도에 걸린 보상은 해당 품목을 사용할 때 가방 수량으로 옮긴다.
+var _waiting_rewards: Dictionary[String, int] = {}
 var _slots: Array[String] = ["", "", "", ""]
 # 가방 칸에는 아이템 ID만 보관하고 수량은 _quantities에서 공유한다.
 var _bag: Array[String] = []
+# 수확물 한 개당 만료 시각 한 개를 입고순으로 기록한다. 슬롯 이동은 이를 건드리지 않는다.
+var _expires_at: Dictionary[String, Array] = {}
+var _storage_clock := 0.0
 var selected_slot: int = 0
 var money: int = 0
 
@@ -17,18 +23,15 @@ func _init(settings: Resource) -> void:
 		assert(not item.id.is_empty() and not catalog.has(item.id))
 		catalog[item.id] = item
 		if item.crop != null:
-			var produce := preload("res://config/item_definition.gd").new()
-			produce.id = String(item.crop.id)
-			produce.display_name = item.crop.display_name
-			produce.icon = item.crop.produce_icon
-			produce.sell_price = item.crop.produce_sell_price
-			produce.kind = produce.Kind.CROP
-			produce.max_quantity = 99
-			catalog[produce.id] = produce
+			var crop = item.crop
+			_register_produce(crop.id, crop.display_name, crop.produce_icon, crop.produce_sell_price, crop.shelf_life_seconds)
+			if not crop.rare_id.is_empty():
+				_register_produce(crop.rare_id, crop.rare_display_name, crop.rare_art, crop.produce_sell_price * settings.rarity.sell_multiplier, crop.shelf_life_seconds, true)
 	for id in settings.initial_quantities:
 		var count: int = settings.initial_quantities[id]
 		assert(catalog.has(id) and count > 0 and count <= catalog[id].max_quantity)
 		_quantities[id] = count
+		_date_units(id, count)
 	_bag.resize(12)
 	for id in catalog:
 		if quantity(id) > 0:
@@ -40,6 +43,54 @@ func _init(settings: Resource) -> void:
 	assert(settings.initial_selected_slot >= 0 and settings.initial_selected_slot < SLOT_COUNT)
 	selected_slot = settings.initial_selected_slot
 	money = settings.initial_money
+
+func _register_produce(id: String, title: String, icon: Texture2D, price: int, shelf_life: int, rare := false) -> void:
+	assert(not catalog.has(id))
+	var produce := preload("res://config/item_definition.gd").new()
+	produce.id = id
+	produce.display_name = title
+	produce.icon = icon
+	produce.sell_price = price
+	produce.kind = produce.Kind.CROP
+	produce.max_quantity = 99
+	produce.is_rare_produce = rare
+	produce.shelf_life_seconds = shelf_life
+	catalog[id] = produce
+
+func _date_units(id: String, count: int) -> void:
+	var life: int = catalog[id].shelf_life_seconds
+	if life <= 0:
+		return
+	if not _expires_at.has(id):
+		_expires_at[id] = []
+	var deadlines := _expires_at[id]
+	for i in count:
+		deadlines.append(_storage_clock + life)
+
+func remaining_fresh_seconds(id: String) -> int:
+	if not _expires_at.has(id):
+		return 0
+	return maxi(0, ceili(float(_expires_at[id][0]) - _storage_clock))
+
+func advance_storage(delta: float) -> void:
+	if delta <= 0 or _expires_at.is_empty():
+		return
+	_storage_clock += delta
+	var expired: Dictionary[String, int] = {}
+	for id in _expires_at:
+		var deadlines := _expires_at[id]
+		if deadlines[0] > _storage_clock:
+			continue
+		var count := 0
+		while count < deadlines.size() and deadlines[count] <= _storage_clock:
+			count += 1
+		expired[id] = count
+	if expired.is_empty():
+		return
+	for id in expired:
+		_remove_units(id, expired[id])
+	changed.emit()
+	produce_spoiled.emit(expired)
 
 func bag_size() -> int:
 	return _bag.size()
@@ -116,12 +167,17 @@ func assign_slot(slot: int, id: String) -> bool:
 func first_empty_quick_slot() -> int:
 	return _slots.find("")
 
+func can_store(id: String, amount: int) -> bool:
+	var item: Resource = catalog.get(id)
+	return item != null and amount > 0 and amount <= item.max_quantity - quantity(id) and (quantity(id) > 0 or _bag.has(""))
+
 func add_item(id: String, amount: int = 1, register_if_empty: bool = false) -> bool:
 	if not catalog.has(id) or amount <= 0 or amount > catalog[id].max_quantity - quantity(id):
 		return false
 	if quantity(id) == 0:
 		_place_in_bag(id)
 	_quantities[id] = quantity(id) + amount
+	_date_units(id, amount)
 	if register_if_empty and not _slots.has(id):
 		var empty := first_empty_quick_slot()
 		if empty >= 0:
@@ -129,11 +185,23 @@ func add_item(id: String, amount: int = 1, register_if_empty: bool = false) -> b
 	changed.emit()
 	return true
 
+func grant_reward(id: String, amount: int) -> int:
+	assert(catalog.has(id) and amount > 0)
+	var now := mini(amount, catalog[id].max_quantity - quantity(id))
+	var waiting := amount - now
+	if waiting > 0:
+		_waiting_rewards[id] = _waiting_rewards.get(id, 0) + waiting
+	if now > 0:
+		add_item(id, now)
+	return waiting
+
 func purchase_error(id: String, amount: int = 1) -> String:
 	var item: Resource = catalog.get(id)
 	if not SHOP.offers(item) or amount <= 0:
 		return "구매할 수 없는 품목 또는 수량입니다."
-	if amount > item.max_quantity - quantity(id) or (quantity(id) == 0 and not _bag.has("")):
+	if item.kind == item.Kind.TOOL and quantity(id) >= item.max_quantity:
+		return "이미 가지고 있는 농기구야."
+	if not can_store(id, amount):
 		return "가방에 담을 공간이 부족해."
 	if money < item.buy_price * amount:
 		return "돈이 조금 부족한 것 같은데?"
@@ -178,7 +246,22 @@ func consume(id: String, amount: int = 1) -> bool:
 	return true
 
 func _remove_units(id: String, amount: int) -> void:
+	if _expires_at.has(id):
+		var deadlines := _expires_at[id]
+		if deadlines.size() == amount:
+			_expires_at.erase(id)
+		else:
+			_expires_at[id] = deadlines.slice(amount)
 	var remaining := quantity(id) - amount
+	var waiting: int = _waiting_rewards.get(id, 0)
+	if waiting > 0:
+		var received := mini(waiting, catalog[id].max_quantity - remaining)
+		remaining += received
+		_date_units(id, received)
+		if waiting == received:
+			_waiting_rewards.erase(id)
+		else:
+			_waiting_rewards[id] = waiting - received
 	if remaining > 0:
 		_quantities[id] = remaining
 	else:

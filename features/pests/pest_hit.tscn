@@ -1,0 +1,43 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Regular.ttf" id="font"]
+[ext_resource type="SpriteFrames" path="res://assets/effects/ripe_glint_frames.tres" id="glint"]
+
+[node name="Hit" type="Node2D"]
+
+[node name="Beetle" type="Sprite2D" parent="."]
+
+[node name="Flecks" type="CPUParticles2D" parent="."]
+emitting = false
+amount = 9
+lifetime = 0.28
+one_shot = true
+explosiveness = 1.0
+direction = Vector2(0, -1)
+spread = 95.0
+gravity = Vector2(0, 195)
+initial_velocity_min = 45.0
+initial_velocity_max = 95.0
+scale_amount_min = 2.0
+scale_amount_max = 3.0
+color = Color(1, 0.83, 0.43, 1)
+
+[node name="Point" type="Label" parent="."]
+offset_left = -70
+offset_right = 70
+offset_top = -27
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("font")
+theme_override_colors/font_color = Color(1, 0.94, 0.66, 1)
+theme_override_colors/font_outline_color = Color(0.24, 0.12, 0.05, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+text = "+1"
+
+[node name="Glint" type="AnimatedSprite2D" parent="."]
+visible = false
+position = Vector2(20, -13)
+sprite_frames = ExtResource("glint")
+animation = &"twinkle"
+speed_scale = 2

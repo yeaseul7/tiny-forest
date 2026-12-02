@@ -20,8 +20,13 @@ var TREES: Texture2D:
 	get: return art.trees
 var FENCE: Texture2D:
 	get: return art.fence
-# 20×12 기준 원화의 줄기 밑 좌표. 먼 나무부터 그린다.
-const TREE_FEET := [Vector2i(559, 104), Vector2i(68, 109), Vector2i(204, 159), Vector2i(507, 232)]
+const TREE_FALL := preload("res://features/farm/falling_tree.tscn")
+const FallingTree := preload("res://features/farm/falling_tree.gd")
+var _falling: Dictionary[Vector2i, Node2D] = {}
+const WOOD_HIT := preload("res://features/tools/wood_hit.tscn")
+var forest_trees: Dictionary[Vector2i, Sprite2D] = {}
+var _trees: Dictionary[Vector2i, Sprite2D] = {}
+var _shakes: Dictionary[Vector2i, Tween] = {}
 const BUSH_FEET := [Vector2i(232, 184), Vector2i(207, 201), Vector2i(434, 123),
 	Vector2i(466, 145), Vector2i(423, 275), Vector2i(108, 296), Vector2i(596, 238)]
 const MEADOW_SEED := 57319
@@ -38,6 +43,7 @@ const NEIGHBORS = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT,
 var grid: RefCounted
 var _scenery: Array[Sprite2D] = []
 var _ripe_glints: Dictionary[Vector2i, AnimatedSprite2D] = {}
+var tillable_cells: Array[Vector2i] = []
 var work_target := Vector2i(-1, -1)
 var _target_opacity: Dictionary[Vector2i, float] = {}
 const TARGET_FADE_IN := 0.14
@@ -52,11 +58,16 @@ func _ready() -> void:
 func configure(farm_grid: RefCounted) -> void:
 	if grid != null:
 		grid.tile_updated.disconnect(_on_tile_updated)
+		grid.tree_felled.disconnect(_on_tree_felled)
 	grid = farm_grid
 	work_target = Vector2i(-1, -1)
+	tillable_cells = []
 	_target_opacity.clear()
 	set_process(false)
 	grid.tile_updated.connect(_on_tile_updated)
+	grid.tree_felled.connect(_on_tree_felled)
+	_trees.clear()
+	_shakes.clear()
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	for sprite in _scenery:
 		sprite.free()
@@ -70,17 +81,25 @@ func configure(farm_grid: RefCounted) -> void:
 	_build_footpath()
 	_build_shop_path()
 	_scatter_ground_details()
-	var world_size: Vector2 = Vector2(grid.size) * grid.tile_size
+	var world_size: Vector2 = Vector2(grid.home.size) * grid.tile_size
 	var bed := Rect2(Vector2(bed_rect.position) * grid.tile_size, Vector2(bed_rect.size) * grid.tile_size)
 	var pixel_scale: float = grid.tile_size / 32.0
-	for i in range(TREE_FEET.size()):
-		var foot := (Vector2(TREE_FEET[i]) * world_size / Vector2(640, 384)).round()
-		var bounds := Rect2(foot - Vector2(48, 102) * pixel_scale, Vector2(96, 112) * pixel_scale)
-		if bounds.intersects(bed) or bounds.intersects(grid.shop_bounds) or not Rect2(Vector2.ZERO, world_size).encloses(bounds):
+	for cell: Vector2i in grid.tree_feet:
+		if not grid.home.has_point(cell):
 			continue
-		_add_scenery(TREES, Rect2(96 * (i % 2), 0, 96, 112), foot / pixel_scale, Vector2(-48, -102))
+		var foot: Vector2 = grid.tree_feet[cell]
+		var variant: int = grid.tree_variants[cell]
+		_trees[cell] = _add_scenery(TREES, Rect2(96 * variant, 0, 96, 112), foot / pixel_scale, Vector2(-48, -102))
+	for cell: Vector2i in grid.felled_cells:
+		if grid.home.has_point(cell):
+			var stump := Sprite2D.new()
+			stump.position = grid.felled_cells[cell]
+			stump.self_modulate = art.tree_tint * art.background_tint
+			FallingTree.set_stump(stump, pixel_scale)
+			add_child(stump)
+			_scenery.append(stump)
 	for i in range(BUSH_FEET.size()):
-		var foot := (Vector2(BUSH_FEET[i]) * world_size / Vector2(640, 384)).round()
+		var foot: Vector2 = Vector2(grid.home.position) * grid.tile_size + (Vector2(BUSH_FEET[i]) * world_size / Vector2(640, 384)).round()
 		var box := Rect2(foot - Vector2(16, 32) * pixel_scale, Vector2(32, 32) * pixel_scale)
 		if box.intersects(grid.shop_bounds) or box.intersects(grid.fence_rect()) or grid.surface_at(grid.cell_at(foot)) != 0:
 			continue
@@ -107,13 +126,30 @@ func configure(farm_grid: RefCounted) -> void:
 			_sync_ripe_glint(Vector2i(x, y))
 	queue_redraw()
 
+func set_home_loaded(loaded: bool) -> void:
+	if visible == loaded:
+		return
+	visible = loaded
+	if loaded:
+		configure(grid)
+		return
+	for sprite in _scenery:
+		sprite.free()
+	_scenery.clear()
+	_trees.clear()
+	for detail in ground_details.get_children():
+		detail.free()
+	for glint in _ripe_glints.values():
+		glint.free()
+	_ripe_glints.clear()
+
 func _scatter_ground_details() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = MEADOW_SEED
 	var scale_factor: float = grid.tile_size / 32.0
 	var fence: Rect2 = grid.fence_rect().grow(4 * scale_factor)
-	for y in range(grid.size.y):
-		for x in range(grid.size.x):
+	for y in range(grid.home.position.y, grid.home.end.y):
+		for x in range(grid.home.position.x, grid.home.end.x):
 			var cell := Vector2i(x, y)
 			if grid.surface_at(cell) != 0 or rng.randf() > 0.33:
 				continue
@@ -131,7 +167,7 @@ func _scatter_ground_details() -> void:
 			sprite.position = foot
 			ground_details.add_child(sprite)
 
-func _add_scenery(texture: Texture2D, region: Rect2, foot: Vector2, offset: Vector2) -> void:
+func _add_scenery(texture: Texture2D, region: Rect2, foot: Vector2, offset: Vector2) -> Sprite2D:
 	var sprite := Sprite2D.new()
 	sprite.self_modulate = art.background_tint
 	if texture == TREES:
@@ -147,6 +183,49 @@ func _add_scenery(texture: Texture2D, region: Rect2, foot: Vector2, offset: Vect
 	_scenery.append(sprite)
 	if texture == FENCE:
 		fence_bounds = fence_bounds.merge(sprite.transform * sprite.get_rect())
+	return sprite
+
+func show_axe_hit(cell: Vector2i, player_foot: Vector2) -> void:
+	var tree: Sprite2D = _trees.get(cell, forest_trees.get(cell))
+	if tree == null:
+		return
+	var crown := FallingTree.standing_body(tree)
+	var side := 1.0 if player_foot.x <= tree.position.x else -1.0
+	if _shakes.has(cell):
+		_shakes[cell].kill()
+	var shake := tree.create_tween()
+	_shakes[cell] = shake
+	shake.tween_property(crown, "rotation", side * 0.045, 0.05)
+	shake.tween_property(crown, "rotation", -side * 0.018, 0.06)
+	shake.tween_property(crown, "rotation", 0.0, 0.08)
+	var chips := WOOD_HIT.instantiate() as CPUParticles2D
+	var pixel: float = grid.tile_size / 32.0
+	chips.position = tree.position + Vector2(-side * 5, -12) * pixel
+	chips.scale = Vector2.ONE * pixel
+	chips.direction = Vector2(-side, -1).normalized()
+	tree.get_parent().add_child(chips)
+	chips.finished.connect(chips.queue_free)
+	chips.emitting = true
+
+func forget_forest_tree(cell: Vector2i) -> void:
+	forest_trees.erase(cell)
+	if _shakes.has(cell):
+		_shakes[cell].kill()
+		_shakes.erase(cell)
+
+func _on_tree_felled(cell: Vector2i, direction: float) -> void:
+	var tree: Sprite2D = _trees.get(cell, forest_trees.get(cell))
+	if not is_instance_valid(tree):
+		return
+	_trees.erase(cell)
+	forest_trees.erase(cell)
+	if _shakes.has(cell):
+		_shakes[cell].kill()
+		_shakes.erase(cell)
+	var fall := TREE_FALL.instantiate() as FallingTree
+	_falling[cell] = fall
+	fall.tree_exiting.connect(func(): _falling.erase(cell), CONNECT_ONE_SHOT)
+	fall.start(tree, direction, grid.tile_size / 32.0)
 
 func _add_fence() -> void:
 	var outline: Rect2 = grid.fence_rect()
@@ -165,16 +244,21 @@ func _add_fence() -> void:
 			# 남쪽 중앙의 두 기둥 사이는 출입구로 비워 둔다.
 			if end and col < columns and not (row == rows and col == columns / 2):
 				var width := roundf(start.x + (col + 1) * step.x) - p.x
-				_add_scenery(FENCE, Rect2(0, 0, width, 16), p, Vector2(0, -16))
+				_add_scenery(FENCE, Rect2(0, 0, width, 20), p, Vector2(0, -18))
 			if side and row < rows:
 				var height := roundf(start.y + (row + 1) * step.y) - p.y
-				_add_scenery(FENCE, Rect2(0, 16, 8, height), p, Vector2(-3, -7))
-			var variant := (col + row * 2) % 3
-			_add_scenery(FENCE, Rect2(16 + variant * 16, 18, 16, 24), p, Vector2(-6, -20))
+				_add_scenery(FENCE, Rect2(0, 20, 8, height), p, Vector2(-4, -14))
+			var gate_post := row == rows and (col == columns / 2 or col == columns / 2 + 1)
+			var variant := 2 if gate_post else int(side and end)
+			_add_scenery(FENCE, Rect2(16 + variant * 16, 20, 16, 24), p, Vector2(-7, -22))
 
 func update_scenery_depth(player_y: float) -> void:
 	for sprite in _scenery:
 		sprite.z_index = 4 if player_y < sprite.position.y else 0
+
+func show_tillable_cells(cells: Array[Vector2i]) -> void:
+	tillable_cells = cells
+	queue_redraw()
 
 func show_work_target(cell: Vector2i) -> void:
 	if cell == work_target:
@@ -203,6 +287,8 @@ func _process(delta: float) -> void:
 # 흙 위, 작물 아래에 그리는 선택 UI. 기본 32px 타일에서 모서리 한 팔은 4px이다.
 func _draw_work_target(cell: Vector2i, tile: Rect2) -> void:
 	var strength := smoothstep(0.0, 1.0, _target_opacity.get(cell, 0.0))
+	if cell in tillable_cells:
+		strength = maxf(strength, 0.42)
 	if strength <= 0.0:
 		return
 	draw_rect(tile, Color(1.0, 0.86, 0.60, 0.075 * strength))
@@ -216,6 +302,8 @@ func _draw_work_target(cell: Vector2i, tile: Rect2) -> void:
 			draw_rect(Rect2(tile.position + vertical * pixel, Vector2(1, 3) * pixel), ink)
 
 func _on_tile_updated(cell: Vector2i) -> void:
+	if not visible:
+		return
 	_sync_ripe_glint(cell)
 	queue_redraw()
 
@@ -236,8 +324,58 @@ func _sync_ripe_glint(cell: Vector2i) -> void:
 	glint.position = grid.cell_center(cell) + Vector2(7 if variant % 2 else -7, -15) * pixel_scale
 	add_child(glint)
 	_ripe_glints[cell] = glint
+	if grid.is_rare(cell):
+		var companion := AnimatedSprite2D.new()
+		companion.sprite_frames = art.ripe_glint
+		companion.position = Vector2(-2 * (glint.position.x - grid.cell_center(cell).x) / pixel_scale, 4)
+		companion.scale = Vector2.ONE * 0.75
+		companion.modulate = Color("fff1c3")
+		glint.add_child(companion)
+		companion.play(&"twinkle")
+		companion.frame = (variant + 3) % art.ripe_glint.get_frame_count(&"twinkle")
 	glint.play(&"twinkle")
 	glint.frame = variant % art.ripe_glint.get_frame_count(&"twinkle")
+
+func show_rare_harvest(cell: Vector2i, icon: Texture2D) -> void:
+	var pickup := _show_pickup(self, grid.cell_center(cell), icon)
+	var chime := AudioStreamPlayer.new()
+	chime.stream = preload("res://assets/audio/rare_harvest.wav")
+	pickup.add_child(chime)
+	chime.play()
+
+func show_wood_pickup(cell: Vector2i, icon: Texture2D, amount: int) -> void:
+	var fall: FallingTree = _falling.get(cell)
+	if fall:
+		fall.converted.connect(_display_wood.bind(icon, amount), CONNECT_ONE_SHOT)
+	else:
+		_display_wood(to_global(grid.cell_center(cell)), icon, amount)
+
+func _display_wood(world_position: Vector2, icon: Texture2D, amount: int) -> void:
+	# 숲 청크에서는 농장 뷰가 숨겨져 있으므로 공통 월드 부모에 보상을 띄운다.
+	var world := get_parent() as Node2D
+	var pickup := _show_pickup(world, world.to_local(world_position), icon)
+	pickup.name = "WoodPickup"
+	var count := Label.new()
+	count.theme_type_variation = &"HudText"
+	count.text = "+%d" % amount
+	count.position = Vector2(14, -8)
+	pickup.add_child(count)
+
+func _show_pickup(layer: Node2D, at: Vector2, icon: Texture2D) -> Sprite2D:
+	var pickup := Sprite2D.new()
+	pickup.texture = icon
+	pickup.z_index = 100
+	pickup.position = at
+	var pixel: float = grid.tile_size / 32.0
+	pickup.scale = Vector2.ONE * pixel * 0.75
+	layer.add_child(pickup)
+	var tween := pickup.create_tween()
+	tween.tween_property(pickup, "position:y", pickup.position.y - 25 * pixel, 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(pickup, "scale", Vector2.ONE * pixel, 0.22)
+	tween.tween_interval(0.22)
+	tween.tween_property(pickup, "modulate:a", 0.0, 0.26)
+	tween.tween_callback(pickup.queue_free)
+	return pickup
 
 func surface_at(cell: Vector2i) -> int:
 	if grid.contains(cell):
@@ -259,7 +397,7 @@ func _build_footpath() -> void:
 		add_child(_footpath)
 		move_child(_footpath, 0)
 	_footpath.clear_points()
-	if bed_rect.end.y >= grid.size.y:
+	if bed_rect.end.y >= grid.home.end.y:
 		return
 	_footpath.texture = art.footpath
 	_footpath.self_modulate = art.background_tint
@@ -270,22 +408,23 @@ func _build_footpath() -> void:
 	var fence: Rect2 = grid.fence_rect()
 	var columns: int = grid.fence_columns()
 	var gate_x := fence.position.x + fence.size.x * (floori(columns / 2.0) + 0.5) / columns
-	var exit_y: int = grid.size.y - 1
+	var exit_y: int = grid.home.end.y - 1
 	var ends := PackedInt32Array()
-	for x in range(grid.size.x):
+	for x in range(grid.home.position.x, grid.home.end.x):
 		if grid.surface_at(Vector2i(x, exit_y)) == grid.Surface.SOIL:
 			ends.append(x)
 	if ends.is_empty():
 		return
 	var exit_x: float = (ends[0] + ends[-1] + 1) * 0.5 * grid.tile_size
-	var bottom: float = grid.size.y * grid.tile_size
+	var bottom: float = grid.home.end.y * grid.tile_size
 	_footpath.add_point(Vector2(gate_x, bed_rect.end.y * grid.tile_size))
 	# 기둥 사이는 곧게 통과하고, 굽이의 시작과 끝은 남북 방향으로 이어진다.
 	var steps := maxi(2, ceili((bottom - fence.end.y) / (grid.tile_size * 0.25)))
 	for i in range(steps + 1):
 		var t := float(i) / steps
 		_footpath.add_point(Vector2(lerpf(gate_x, exit_x, smoothstep(0.0, 1.0, t)), lerpf(fence.end.y, bottom, t)))
-	_footpath.add_point(Vector2(exit_x, bottom + grid.tile_size))
+	if grid.size == grid.home.size:
+		_footpath.add_point(Vector2(exit_x, bottom + grid.tile_size))
 
 func _build_shop_path() -> void:
 	if _shop_path.get_parent() == null:
@@ -337,6 +476,9 @@ func _draw() -> void:
 	var to_local_space := get_global_transform_with_canvas().affine_inverse()
 	var first: Vector2i = grid.cell_at(to_local_space * Vector2.ZERO)
 	var last: Vector2i = grid.cell_at(to_local_space * get_viewport_rect().end)
+	if grid.size != grid.home.size:
+		first = first.max(bed_rect.position)
+		last = last.min(bed_rect.end - Vector2i.ONE)
 	for y in range(first.y, last.y + 1):
 		for x in range(first.x, last.x + 1):
 			var cell := Vector2i(x, y)
@@ -357,7 +499,10 @@ func _draw() -> void:
 					var side: int = crop.stages.get_height()
 					var stage: int = grid.growth_stage(cell)
 					var crop_rect := tile.grow(-tile.size.x / 8.0)
-					draw_texture_rect_region(crop.stages, crop_rect, Rect2(stage * side, 0, side, side))
+					if grid.is_rare(cell):
+						draw_texture_rect(crop.rare_art, crop_rect, false)
+					else:
+						draw_texture_rect_region(crop.stages, crop_rect, Rect2(stage * side, 0, side, side))
 				continue
 			if grid.is_farmland(cell):
 				_draw_art_region(UNTILLED, tile, Rect2((variant % 4) * 32, 0, 32, 32))
@@ -368,7 +513,7 @@ func _draw() -> void:
 	draw_set_transform(Vector2(bed_rect.position) * grid.tile_size, 0, Vector2.ONE * rim_scale)
 	draw_style_box(_bed_rim, Rect2(Vector2.ZERO, Vector2(bed_rect.size) * grid.tile_size / rim_scale))
 	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
-	if _footpath.get_point_count() > 0:
+	if grid.size == grid.home.size and _footpath.get_point_count() > 0:
 		var end_index := _footpath.get_point_count() - 1
 		var end := _footpath.get_point_position(end_index)
 		end.y = maxi(grid.size.y + 1, last.y + 1) * grid.tile_size

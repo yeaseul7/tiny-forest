@@ -1,0 +1,7 @@
+[gd_resource type="AtlasTexture" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/crops/spring/lettuce_stages.png" id="stages"]
+
+[resource]
+atlas = ExtResource("stages")
+region = Rect2(70, 7, 18, 18)

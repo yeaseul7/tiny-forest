@@ -1,0 +1,14 @@
+extends Resource
+
+@export_range(4, 64) var chunk_size: int = 16
+@export var home_size := Vector2i(20, 12)
+@export_range(3, 10) var canopy_spacing: int = 3
+@export_range(0.01, 0.3) var grove_frequency: float = 0.075
+# 공터 중심과 반지름은 각각 월드 너비·높이에 대한 비율이다.
+@export var clearings: PackedVector2Array
+@export var clearing_radius := Vector2(0.075, 0.06)
+# 농장 동쪽·남쪽에 남은 거리 중 오솔길이 지나는 비율.
+@export var trail_offsets := Vector2(0.47, 0.42)
+@export_range(0.0, 0.2) var trail_bend: float = 0.055
+@export_range(0.05, 0.5) var edge_fade_width: float = 0.23
+@export_range(0.0, 0.75) var edge_darkness: float = 0.34

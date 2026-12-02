@@ -48,6 +48,7 @@ func run() -> void:
 	check(work.try_start(), "비료 작업 시작")
 	player._physics_process(0.5)
 	check(work.is_working() and is_equal_approx(work.progress, 0.5), "비료는 1초 작업이다")
+	check(player.get_node("WorkIndicator/%Meter").value == 0.5, "비료 반초에 게이지 절반")
 	check(not grid.is_fertilized(cell) and inventory.quantity("fertilizer") == 9, "완료 전 지형과 수량 유지")
 	for i in range(10):
 		check(not work.try_start(), "중복 입력은 기존 작업을 유지한다")
@@ -81,7 +82,9 @@ func run() -> void:
 	event.pressed = false
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
-	player._physics_process(1.0)
+	player._physics_process(0.5)
+	check(player.get_node("WorkIndicator/%Meter").value == 0.5, "급수 반초에 게이지 절반")
+	player._physics_process(0.5)
 	check(work.state == Work.State.COMPLETED and grid.is_watered(cell), "물 주기 완료")
 	check(inventory.quantity("watering_can") == 1 and not grid.is_fertilized(cell), "물뿌리개는 유지되고 비료 상태와 독립적이다")
 	check(not work.try_start() and updates == [cell], "이미 젖은 흙은 중복 작업하지 않는다")
@@ -141,6 +144,50 @@ func run() -> void:
 	check(not work.try_start(), "이동 중 물 주기 거절")
 	player.is_moving = false
 	check(not grid.is_watered(cell + Vector2i.RIGHT) and grid.can_till(cell + Vector2i.RIGHT), "주변 칸은 변경하지 않는다")
+	check_grades(scene, cell + Vector2i.RIGHT)
 	scene.free()
 	print("물·비료 검증: %d개, 실패: %d" % [checks, failures])
 	quit(1 if failures else 0)
+
+func check_grades(scene: Node, cell: Vector2i) -> void:
+	var grid = scene.grid
+	var inv = scene.inventory
+	var player = scene.get_node("Farm/Player")
+	var work = player.get_node("Tilling")
+	Fixture.stand_by(player, cell)
+	grid.till(cell)
+	inv.money = 210
+	for id in ["fertilizer", "bone_meal", "bat_guano"]:
+		check(inv.purchase(id, 2), "%s 두 개 구매" % id)
+	for sample in [["fertilizer", "bone_meal", 48.0], ["bone_meal", "bat_guano", 39.0], ["bat_guano", "fertilizer", 30.0]]:
+		var id: String = sample[0]
+		var other: String = sample[1]
+		grid.plant(cell, "lettuce_seed")
+		inv.assign_slot(1, id)
+		inv.select_slot(1)
+		var stock: int = inv.quantity(id)
+		check(work.try_start(), "%s 비료 작업 시작" % id)
+		work.advance(0.5)
+		inv.assign_slot(1, other)
+		work.advance(1.0)
+		check(not grid.is_fertilized(cell) and inv.quantity(id) == stock, "작업 중 비료 교체는 효과와 소비를 취소")
+		inv.assign_slot(1, id)
+		check(work.try_start(), "%s 비료 작업 재시작" % id)
+		work.advance(1.0)
+		check(grid.is_fertilized(cell) and inv.quantity(id) == stock - 1, "완료 시 선택한 비료만 한 개 소비")
+		inv.assign_slot(1, other)
+		var other_stock: int = inv.quantity(other)
+		check(not work.try_start() and inv.quantity(other) == other_stock, "다른 등급도 중복 시비 불가")
+		grid.advance_growth(120)
+		check(grid.growth_stage(cell) == 0, "마른 땅에서는 비료와 무관하게 성장 정지")
+		grid.water(cell)
+		grid.advance_growth(sample[2] - 0.25)
+		check(not grid.can_harvest(cell), "%s 성숙 직전" % id)
+		grid.advance_growth(0.25)
+		check(grid.harvest(cell) and grid.can_fertilize(cell) and grid.can_water(cell), "%s 지정 시간에 성숙하고 수확하면 비료와 물 초기화" % id)
+	grid.plant(cell, "lettuce_seed")
+	grid.water(cell)
+	grid.advance_growth(59.75)
+	check(not grid.can_harvest(cell), "다음 작물에 이전 비료 효과가 남지 않는다")
+	grid.advance_growth(0.25)
+	check(grid.can_harvest(cell), "무비료 상추는 60초에 성숙한다")

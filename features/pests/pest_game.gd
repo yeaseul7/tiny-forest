@@ -2,51 +2,62 @@ extends ColorRect
 
 @export_range(0.0, 1.0) var encounter_chance := 0.35
 @export_range(1.0, 300.0) var cooldown_seconds := 60.0
-@export_range(3.0, 30.0) var round_seconds := 10.0
 @export var beetle_texture: Texture2D
 
+const ResultRules = preload("res://config/pests/result_rules.gd")
+@export var rules: ResultRules = preload("res://config/pests/default_result_rules.tres")
+
 const NO_CELL := Vector2i(-1, -1)
-const BUG_COUNT := 3
+const ROUND_SECONDS := 10.0
+enum Cue { NONE, READY, START, TIME_UP }
+const CUE_SECONDS := {Cue.READY: 1.0, Cue.START: 0.5, Cue.TIME_UP: 0.65}
+const CUE_WORDS := {Cue.READY: "READY!", Cue.START: "START!", Cue.TIME_UP: "TIME UP!"}
+const CLOCK_GOLD := Color("#ffcf73")
+const CLOCK_URGENT := Color("#ff987e")
+const Site = preload("res://features/pests/pest_site.gd")
+const SITE_SCENE := preload("res://features/pests/pest_site.tscn")
+const HIT_SCENE := preload("res://features/pests/pest_hit.tscn")
 const SITES := [Vector2(85, 45), Vector2(225, 45), Vector2(365, 45),
 		Vector2(85, 131), Vector2(225, 131), Vector2(365, 131)]
 
 var grid: RefCounted
+var inventory: RefCounted
 var player: Node2D
 var pending_cell := NO_CELL
+var active_cell := NO_CELL
 var cooldown := 0.0
 var remaining := 0.0
 var caught := 0
+var missed := 0
+var combo := 0
+var max_combo := 0
+var next_warning := 0.0
 var showing_result := false
 var rng := RandomNumberGenerator.new()
-var leaves: Array[TextureRect] = []
-var bugs: Array[TextureButton] = []
-var sites: Array[Vector2] = []
+var sites: Array[Site] = []
+var cue := Cue.NONE
+var cue_left := 0.0
+var seen_intro := false
+var last_second := 10
+var count_bounce := 0.0
 
-func configure(farm_grid: RefCounted, actor: Node2D) -> void:
+func configure(farm_grid: RefCounted, actor: Node2D, bag: RefCounted) -> void:
+	inventory = bag
 	grid = farm_grid
 	player = actor
 	grid.crop_sprouted.connect(_roll_encounter)
 	grid.tile_updated.connect(_check_pending)
-	%Dismiss.pressed.connect(_close)
-	for site: Vector2 in SITES:
-		var leaves_at_site := TextureRect.new()
-		leaves_at_site.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		leaves_at_site.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		leaves_at_site.size = Vector2(96, 96)
-		leaves_at_site.position = site - leaves_at_site.size / 2
-		%Field.add_child(leaves_at_site)
-		leaves.append(leaves_at_site)
-	for i in range(BUG_COUNT):
-		var bug := TextureButton.new()
-		bug.texture_normal = beetle_texture
-		bug.ignore_texture_size = true
-		bug.stretch_mode = TextureButton.STRETCH_KEEP_CENTERED
-		bug.size = Vector2(46, 40)
-		bug.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		bug.focus_mode = Control.FOCUS_NONE
-		bug.pressed.connect(_catch.bind(bug))
-		%Field.add_child(bug)
-		bugs.append(bug)
+	%Dismiss.pressed.connect(_ask_quit)
+	%Continue.pressed.connect(_resume_round)
+	%Quit.pressed.connect(_close)
+	%Result.return_requested.connect(_close)
+	for center: Vector2 in SITES:
+		var site: Site = SITE_SCENE.instantiate()
+		site.position = center - site.size / 2
+		%Field.add_child(site)
+		site.bug.texture_normal = beetle_texture
+		site.bug.pressed.connect(_catch.bind(site))
+		sites.append(site)
 
 func _roll_encounter(cell: Vector2i) -> void:
 	if beetle_texture == null or visible or pending_cell != NO_CELL or cooldown > 0 or encounter_chance <= 0:
@@ -65,81 +76,222 @@ func _process(delta: float) -> void:
 			if player.position.distance_to(grid.cell_center(pending_cell)) <= grid.tile_size * 3:
 				_open(pending_cell)
 		return
-	if showing_result:
-		remaining -= delta
-		if remaining <= 0:
-			_close()
+	if showing_result or %Confirm.visible:
 		return
+	while cue != Cue.NONE:
+		var step := minf(cue_left, delta)
+		cue_left -= step
+		delta -= step
+		var age: float = CUE_SECONDS[cue] - cue_left
+		var lift := roundi(6 * sin(PI * clampf(age / 0.22, 0, 1)))
+		%CueText.offset_top = -30 - lift
+		%CueText.offset_bottom = 30 - lift
+		if cue_left > 0.000001:
+			return
+		match cue:
+			Cue.READY: _set_cue(Cue.START)
+			Cue.START: _set_cue(Cue.NONE)
+			Cue.TIME_UP:
+				_finish()
+				return
+	count_bounce = maxf(0, count_bounce - delta)
+	%Count.position.y = 248 - roundi(4 * sin(PI * count_bounce / 0.18))
 	remaining = maxf(remaining - delta, 0)
+	var elapsed := ROUND_SECONDS - remaining
+	while next_warning <= elapsed:
+		_advance_sites(next_warning)
+		_schedule_bug(next_warning)
+		var pace := next_warning / ROUND_SECONDS
+		next_warning += lerpf(0.92, 0.39, pace) * rng.randf_range(0.85, 1.15)
+	_advance_sites(elapsed)
+	%Gauge.value = remaining
+	var second := ceili(remaining)
+	if second != last_second:
+		last_second = second
+		%Clock.text = str(second)
+		if second <= 3:
+			%Clock.add_theme_color_override("font_color", CLOCK_URGENT)
+			%Gauge.self_modulate = Color("#ff9678")
+			if second > 0:
+				%Tick.pitch_scale = 1.1 + (3 - second) * 0.18
+				%Tick.play()
 	if remaining <= 0:
-		_finish(false)
+		_set_cue(Cue.TIME_UP)
+
+func _set_cue(next: Cue) -> void:
+	cue = next
+	%CueLayer.visible = cue != Cue.NONE
+	%FirstHint.visible = cue == Cue.READY and not seen_intro
+	%Dismiss.disabled = cue == Cue.TIME_UP
+	if cue == Cue.NONE:
 		return
-	%Clock.text = "%d초" % ceili(remaining)
-	_move_bugs(round_seconds - remaining)
+	cue_left = CUE_SECONDS[cue]
+	%CueText.text = CUE_WORDS[cue]
+	%CueText.offset_top = -30
+	%CueText.offset_bottom = 30
+	%CueText.add_theme_color_override("font_color", CLOCK_GOLD if cue == Cue.READY else Color("#fff4ca"))
+	%CueSound.pitch_scale = 1.32 if cue == Cue.START else (0.75 if cue == Cue.TIME_UP else 1.0)
+	%CueSound.play()
+
+func _schedule_bug(at: float) -> void:
+	var free_sites := sites.filter(func(site: Site) -> bool: return site.escape_at == INF)
+	if free_sites.is_empty():
+		return
+	var exposure := rng.randf_range(0.95, 1.35) * lerpf(1.0, 0.74, at / ROUND_SECONDS)
+	if at + Site.WARNING_SECONDS + exposure > ROUND_SECONDS:
+		return
+	var site: Site = free_sites[rng.randi_range(0, free_sites.size() - 1)]
+	site.warn(at, exposure, rng.randf() < 0.5)
+
+func _advance_sites(at: float) -> void:
+	for site in sites:
+		if site.advance(at):
+			missed += 1
+			combo = 0
+			_update_score()
 
 func _open(cell: Vector2i) -> void:
 	var crop: Resource = grid.planted_crop(cell)
 	pending_cell = NO_CELL
+	active_cell = cell
 	player.pest_game_open = true
 	player.refresh_visual()
 	caught = 0
-	remaining = round_seconds
+	missed = 0
+	combo = 0
+	max_combo = 0
+	remaining = ROUND_SECONDS
+	next_warning = rng.randf_range(0.3, 0.55)
 	showing_result = false
-	%Title.text = "%s에 해충이 나타났어요!" % crop.display_name
-	%Hint.text = "잎 위를 기어가는 벌레 세 마리를 클릭하세요."
-	%Clock.text = "%d초" % ceili(remaining)
-	%Count.text = "잡은 벌레  0 / %d" % BUG_COUNT
-	%Dismiss.text = "건너뛰기"
+	%Title.text = "%s 해충 잡기" % crop.display_name
+	%Hint.text = "통과 기준 %d%%" % rules.good_percent
+	last_second = ceili(ROUND_SECONDS)
+	%Clock.text = str(last_second)
+	%Clock.add_theme_color_override("font_color", CLOCK_GOLD)
+	%Gauge.self_modulate = Color.WHITE
+	%Gauge.value = ROUND_SECONDS
+	$Panel.show()
+	%Result.hide()
+	_update_score()
+	count_bounce = 0
+	%Count.position.y = 248
 	var foliage := AtlasTexture.new()
 	foliage.atlas = crop.stages
 	var side := foliage.atlas.get_height()
 	foliage.region = Rect2(crop.Stage.GROWING * side, 0, side, side)
-	for leaf in leaves:
-		leaf.texture = foliage
-	var available := SITES.duplicate()
-	sites.clear()
-	for bug in bugs:
-		sites.append(available.pop_at(rng.randi_range(0, available.size() - 1)))
-		bug.show()
-	_move_bugs(0.0)
+	for site in sites:
+		site.texture = foliage
+		site.reset()
 	show()
+	_set_cue(Cue.READY)
+	seen_intro = true
 
-func _move_bugs(elapsed: float) -> void:
-	for i in range(bugs.size()):
-		var phase := elapsed * (1.6 + i * 0.15) + sites[i].x
-		var drift := Vector2(16 * sin(phase), 5 * cos(phase * 1.4))
-		bugs[i].position = (sites[i] + drift - bugs[i].size / 2).round()
-		bugs[i].flip_h = cos(phase) < 0
-
-func _catch(bug: TextureButton) -> void:
-	if not visible or showing_result or not bug.visible:
+func _catch(site: Site) -> void:
+	if not visible or showing_result or cue != Cue.NONE or %Confirm.visible or not site.bug.visible:
 		return
-	bug.hide()
+	site.reset()
 	caught += 1
-	%Count.text = "잡은 벌레  %d / %d" % [caught, BUG_COUNT]
-	if caught == BUG_COUNT:
-		_finish(true)
+	combo += 1
+	max_combo = maxi(max_combo, combo)
+	_update_score()
+	count_bounce = 0.18
+	%Pop.pitch_scale = 1.0 + 0.045 * mini(combo - 1, 6)
+	%Pop.play()
+	var hit := HIT_SCENE.instantiate() as Node2D
+	%Effects.add_child(hit)
+	hit.position = site.home + site.size / 2
+	var beetle: Sprite2D = hit.get_node("Beetle")
+	beetle.texture = beetle_texture
+	beetle.flip_h = site.bug.flip_h
+	beetle.scale = Vector2(1.2, 0.68)
+	var point: Label = hit.get_node("Point")
+	var flecks: CPUParticles2D = hit.get_node("Flecks")
+	if combo >= 2:
+		point.text = "COMBO %d!" % combo
+		point.add_theme_font_size_override("font_size", 16 if combo < 5 else 24)
+		point.add_theme_color_override("font_color", CLOCK_GOLD if combo < 5 else Color("#ffac72"))
+		flecks.amount += mini(combo, 10)
+		if combo >= 5:
+			hit.get_node("Glint").show()
+			hit.get_node("Glint").play("twinkle")
+	flecks.emitting = true
+	var tween := hit.create_tween().set_parallel()
+	tween.tween_property(beetle, "scale", Vector2.ZERO, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	tween.tween_property(point, "position:y", -43.0, 0.40).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(point, "modulate:a", 0.0, 0.18).set_delay(0.22)
+	tween.chain().tween_callback(hit.queue_free)
 
-func _finish(won: bool) -> void:
+func _update_score() -> void:
+	%Count.text = str(caught)
+
+func _finish() -> void:
+	if not visible or showing_result or active_cell == NO_CELL:
+		return
 	showing_result = true
-	remaining = 1.6
-	for bug in bugs:
-		bug.hide()
-	%Title.text = "해충을 모두 잡았어요!" if won else "남은 벌레가 도망갔어요!"
-	%Hint.text = "잠시 후 밭으로 돌아갑니다."
-	%Clock.text = ""
-	%Dismiss.text = "밭으로"
+	_set_cue(Cue.NONE)
+	var total := caught + missed
+	var grade := rules.grade(caught, total)
+	var waiting := 0
+	if grade == "FAIL":
+		grid.remove_crop(active_cell)
+	elif grade == "PERFECT":
+		waiting = inventory.grant_reward(rules.reward_item.id, rules.reward_quantity)
+	$Panel.hide()
+	%Result.present(grade, caught, total, max_combo, rules, waiting)
 
 func _input(event: InputEvent) -> void:
-	if visible and event is InputEventKey:
+	if not visible:
+		return
+	if %Confirm.visible:
+		if event.is_action_pressed("cancel_work"):
+			get_viewport().set_input_as_handled()
+			_resume_round()
+		return
+	if showing_result:
+		var click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed
+		if (click or event.is_action_pressed("use_tool")) and %Result.skip_intro():
+			get_viewport().set_input_as_handled()
+			return
+	if event is InputEventKey:
 		get_viewport().set_input_as_handled()
 		if event.is_action_pressed("cancel_work"):
-			_close()
+			if showing_result:
+				_close()
+			else:
+				_ask_quit()
+
+func _ask_quit() -> void:
+	if showing_result or cue == Cue.TIME_UP or %Confirm.visible:
+		return
+	%Effects.process_mode = Node.PROCESS_MODE_DISABLED
+	%Dismiss.disabled = true
+	%Confirm.show()
+	%Continue.grab_focus()
+
+func _resume_round() -> void:
+	%Confirm.hide()
+	%Effects.process_mode = Node.PROCESS_MODE_INHERIT
+	%Dismiss.disabled = false
+	%Dismiss.release_focus()
 
 func _close() -> void:
 	if not visible:
 		return
+	_resume_round()
+	_set_cue(Cue.NONE)
+	%CueSound.stop()
+	%Tick.stop()
+	if not showing_result:
+		grid.remove_crop(active_cell)
+	for site in sites:
+		site.reset()
+	for hit in %Effects.get_children():
+		hit.hide()
+		hit.queue_free()
+	%Result.hide()
+	%Pop.stop()
 	hide()
+	active_cell = NO_CELL
 	showing_result = false
 	cooldown = cooldown_seconds
 	player.pest_game_open = false

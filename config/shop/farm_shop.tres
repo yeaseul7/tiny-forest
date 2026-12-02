@@ -4,4 +4,4 @@
 
 [resource]
 script = ExtResource("1")
-buy_categories = Dictionary[int, String]({1: "씨앗", 3: "비료"})
+buy_categories = Dictionary[int, String]({1: "씨앗", 3: "비료", 0: "농기구"})

@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Tiny Forest"
 run/main_scene="res://game/main.tscn"
-config/features=PackedStringArray("4.7", "GL Compatibility")
+config/features=PackedStringArray("4.6", "GL Compatibility")
 
 [display]
 
@@ -20,9 +20,14 @@ window/size/viewport_width=704
 window/size/viewport_height=448
 window/size/window_width_override=1408
 window/size/window_height_override=896
-window/stretch/mode="viewport"
+window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/stretch/scale_mode="integer"
+mouse_cursor/tooltip_position_offset=Vector2(20, 24)
+
+[gui]
+
+theme/custom="res://assets/ui/farm_theme.tres"
 
 [input]
 

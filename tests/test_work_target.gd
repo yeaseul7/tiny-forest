@@ -47,6 +47,28 @@ func check_coordinate_selection(scene: Node2D, player: Node2D, work: Node) -> vo
 					check(view.work_target == target and work.selected_cell == target, "같은 위치에서 클릭한 칸을 표시한다")
 	player.configure(grid, 3.0, bed.get_center())
 
+func check_equipment_range(scene: Node, player: Node2D, work: Node) -> void:
+	var grid = scene.grid
+	var view = scene.get_node("Farm/FarmView")
+	var left: Vector2i = grid.bed_rect.position + Vector2i.DOWN
+	var far := left + 2 * Vector2i.RIGHT
+	var original: Resource = player.selected_equipment()
+	player.configure(grid, 3.0, left, original)
+	check(not view.tillable_cells.has(far), "기본 한 칸 거리 바깥에는 경작 표시가 없다")
+	work.select_cell(far)
+	check(work.selected_cell == work.NO_CELL, "표시 범위 밖의 클릭을 거절한다")
+	var longer: Resource = original.duplicate()
+	longer.work_range = Vector2i(2, 1)
+	work.set_tool(longer)
+	player.refresh_visual()
+	check(view.tillable_cells.has(far) and not view.tillable_cells.has(left), "장비 거리 설정을 바꾸면 새 후보가 보이고 발 중앙은 제외된다")
+	work.select_cell(far)
+	check(work.selected_cell == far and work.try_start() and work.work_cell == far, "늘어난 거리에 표시한 칸에서 개별 작업을 시작한다")
+	work.cancel()
+	work.set_tool(original)
+	player.refresh_visual()
+	check(not view.tillable_cells.has(far) and work.selected_cell == work.NO_CELL and grid.can_till(far), "취소 후 기본 거리와 미경작 상태 복구")
+
 func run() -> void:
 	var scene = load("res://game/main.tscn").instantiate()
 	root.add_child(scene)
@@ -55,9 +77,11 @@ func run() -> void:
 	var player = scene.get_node("Farm/Player")
 	player.set_physics_process(false)
 	var grid = scene.grid
+	grid.rarity_rng.seed = 42
 	var inv = scene.inventory
 	var work = player.get_node("Tilling")
 	var view = scene.get_node("Farm/FarmView")
+	check_equipment_range(scene, player, work)
 	check_coordinate_selection(scene, player, work)
 	var center: Vector2i = grid.bed_rect.get_center()
 	var corner := Vector2(center) * float(grid.tile_size)
@@ -192,22 +216,25 @@ func run() -> void:
 	check(work.try_start() and work.active_action == "fertilize", "새 작물에 비료 주기")
 	work.advance(1.0)
 	check(grid.is_fertilized(left) and inv.quantity("fertilizer") == 7, "비료를 다시 주면 한 개를 소비한다")
-	grid.advance_growth(20)
+	grid.advance_growth(24)
 	check(grid.can_harvest(left), "새로 준 비료가 남은 성장 시간을 단축한다")
 	inv.select_slot(3)
-	# 네 칸이 모두 찬 채 물뿌리개를 들고 새 종류를 수확한다.
+	# 슬롯이 모두 찬 경우에도 물뿌리개는 수확할 수 없고, 수확물을 선택하면 맨손을 쓴다.
 	var above_crop := center + Vector2i.UP
 	grid.till(above_crop)
 	grid.plant(above_crop, "spinach_seed")
 	grid.water(above_crop)
 	grid.advance_growth(120)
 	click_cell(scene, above_crop)
-	check(work.try_start() and work.active_action == "harvest" and work.work_animation == &"hands", "빈 슬롯 없이도 맨손 자세로 수확한다")
+	check(not work.try_start(), "모든 슬롯이 찼어도 물뿌리개로 수확 불가")
+	inv.select_slot(0)
+	click_cell(scene, above_crop)
+	check(work.try_start() and work.active_action == "harvest" and work.work_animation == &"hands", "수확물을 내려놓고 손으로 수확")
 	check(not player.get_node("HeldItem").visible, "수확하는 동안 장비를 내려놓는다")
 	work.advance(3.0)
 	check(inv.quantity("spinach") == 1 and inv.bag_index("spinach") >= 0, "가득 찬 상태의 새 수확물은 가방에 보관된다")
 	check([inv.slot_item(0), inv.slot_item(1), inv.slot_item(2), inv.slot_item(3)] == ["pea", "fertilizer", "lettuce_seed", "watering_can"], "가득 찬 퀵슬롯의 기존 배치를 보존한다")
-	check(inv.selected_slot == 3 and player.get_node("HeldItem").visible, "수확 후 원래 도구를 다시 표시한다")
+	check(inv.selected_slot == 0, "수확 후 원래 슬롯 유지")
 	inv.assign_slot(1, "")
 	inv.select_slot(0)
 	grid.plant(above_crop, "pea_seed")
@@ -215,7 +242,7 @@ func run() -> void:
 	grid.advance_growth(120)
 	click_cell(scene, above_crop)
 	check(work.try_start(), "이전에 수확한 작물을 든 채로 다음 작물을 딴다")
-	work.advance(3.0)
+	work.advance(5.0)
 	check(inv.quantity("pea") == 2 and inv.slot_item(1) == "" and ui.quick_slots[0].get_node("Count").text == "2", "이미 등록된 작물은 첫 슬롯에 쌓이고 빈칸을 차지하지 않는다")
 	scene.free()
 	var wide = load("res://game/main.tscn").instantiate()

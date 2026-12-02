@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://config/pests/result_rules.gd" id="rules"]
+[ext_resource type="Resource" path="res://config/items/fertilizer.tres" id="item"]
+
+[resource]
+script = ExtResource("rules")
+good_percent = 50
+great_percent = 80
+perfect_percent = 100
+reward_item = ExtResource("item")
+reward_quantity = 1

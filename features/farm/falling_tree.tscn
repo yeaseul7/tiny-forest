@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/farm/falling_tree.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/player/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://assets/structures/woodland_trees.png" id="trees"]
+[ext_resource type="Texture2D" path="res://assets/items/wood.png" id="wood"]
+[ext_resource type="SpriteFrames" path="res://assets/effects/hoe_dust_frames.tres" id="dust"]
+[ext_resource type="AudioStream" path="res://assets/audio/tree_land.wav" id="sound"]
+
+[sub_resource type="AtlasTexture" id="leaf"]
+atlas = ExtResource("trees")
+region = Rect2(39, 4, 6, 3)
+
+[sub_resource type="AtlasTexture" id="chip"]
+atlas = ExtResource("wood")
+region = Rect2(15, 15, 4, 2)
+
+[node name="FallingTree" type="Node2D"]
+texture_filter = 1
+script = ExtResource("script")
+
+[node name="GroundShadow" type="Sprite2D" parent="."]
+texture = ExtResource("shadow")
+region_enabled = true
+region_rect = Rect2(6, 42, 21, 5)
+
+[node name="Projection" type="Node2D" parent="."]
+
+[node name="Leaves" type="CPUParticles2D" parent="."]
+texture = SubResource("leaf")
+emitting = false
+one_shot = true
+amount = 11
+lifetime = 0.73
+explosiveness = 0.87
+emission_shape = 3
+emission_rect_extents = Vector2(16, 5)
+spread = 80.0
+gravity = Vector2(0, 72)
+initial_velocity_min = 12.0
+initial_velocity_max = 40.0
+angular_velocity_min = -195.0
+angular_velocity_max = 245.0
+
+[node name="Splinters" type="CPUParticles2D" parent="."]
+texture = SubResource("chip")
+emitting = false
+one_shot = true
+amount = 5
+lifetime = 0.37
+explosiveness = 1.0
+spread = 48.0
+gravity = Vector2(0, 210)
+initial_velocity_min = 25.0
+initial_velocity_max = 61.0
+angular_velocity_min = -280.0
+angular_velocity_max = 250.0
+
+[node name="Dust" type="AnimatedSprite2D" parent="."]
+visible = false
+sprite_frames = ExtResource("dust")
+animation = &"puff"
+
+[node name="Thud" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("sound")
+volume_db = -8.0

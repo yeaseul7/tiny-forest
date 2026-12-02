@@ -24,10 +24,18 @@ func run() -> void:
 	var north_rails := 0
 	var south_rails := 0
 	var gate_open := true
+	var corners := 0
+	var gate_posts := 0
 	for sprite in farm_view.get_children():
 		if not sprite is Sprite2D:
 			continue
-		if sprite.texture != farm_view.FENCE or sprite.region_rect.position != Vector2.ZERO:
+		if sprite.texture != farm_view.FENCE:
+			continue
+		if sprite.region_rect.position == Vector2(32, 20):
+			corners += 1
+		if sprite.region_rect.position == Vector2(48, 20):
+			gate_posts += 1
+		if sprite.region_rect.position != Vector2.ZERO:
 			continue
 		if sprite.position.y < player.position.y:
 			north_rails += 1
@@ -35,9 +43,10 @@ func run() -> void:
 			south_rails += 1
 			if sprite.position.x <= bed_center_x and bed_center_x < sprite.position.x + sprite.region_rect.size.x:
 				gate_open = false
+	check(corners == 4 and gate_posts == 2, "네 모서리와 입구 양끝에 전용 기둥을 사용한다")
 	check(north_rails > 0 and south_rails > 0 and gate_open, "낮은 울타리가 밭을 두르고 남쪽 중앙이 열려 있다")
-	var path_exit := Vector2i(farm_view.bed_rect.get_center().x - 2, scene.grid.size.y)
-	check(farm_view.surface_at(path_exit) == 1 and not scene.grid.contains(path_exit), "화면 밖으로 이어지는 흙길은 이동 범위를 넓히지 않는다")
+	var path_exit: Vector2 = farm_view.get_node("Footpath").points[-1] / scene.grid.tile_size
+	check(scene.grid.near_trail(path_exit, 0.1) and scene.grid.contains(Vector2i(path_exit)), "농장 남쪽 오솔길이 탐험 월드의 길로 연결된다")
 	var bed_count := 0
 	for y in range(scene.grid.size.y):
 		for x in range(scene.grid.size.x):
@@ -60,7 +69,7 @@ func run() -> void:
 	check((player.get_node("Shadow").offset / visual.art.shadow_density).is_equal_approx(visual.offset / visual.art.density), "그림자와 본체의 발 기준점이 같다")
 	for entry in [["move_down", "down", Vector2i.DOWN], ["move_left", "left", Vector2i.LEFT],
 		["move_right", "right", Vector2i.RIGHT], ["move_up", "up", Vector2i.UP]]:
-		player.configure(scene.grid, 5.0, Vector2i(10, 6))
+		player.configure(scene.grid, 5.0, scene.grid.bed_rect.get_center())
 		Input.action_press(entry[0])
 		player._physics_process(0.01)
 		check(visual.animation == StringName("walk_" + entry[1]), "Directional walk animation")

@@ -116,13 +116,13 @@ func run() -> void:
 	check(updates == [start, restarted_cell], "Cancelled target never emits update")
 
 	# 이동 중·잔디·농지 밖 흙·맵 밖은 작업할 수 없다.
-	player.configure(grid, 5.0, Vector2i(10, 5))
+	player.configure(grid, 5.0, (grid.home.position + Vector2i(10, 5)))
 	Input.action_press("move_left")
 	player._physics_process(0.05)
 	Input.action_release("move_left")
 	check(not work.try_start(), "Cannot start between tile centers")
 	player._physics_process(0.15)
-	check(player.current_cell == Vector2i(10, 5) and not player.is_moving, "타일 중앙에 도착할 필요 없이 멈춘다")
+	check(player.current_cell == (grid.home.position + Vector2i(10, 5)) and not player.is_moving, "타일 중앙에 도착할 필요 없이 멈춘다")
 	for cell in [Vector2i.ZERO, Vector2i(4, 4)]:
 		player.configure(grid, 5.0, cell)
 		check(not work.try_start() and work.state == Tilling.State.IDLE, "Reject non-farmland")
@@ -135,8 +135,8 @@ func run() -> void:
 	# 취소 직후 같은 칸 재시작·장비별 시간·외부 위치 변경도 검증한다.
 	var equipment = work.tool.duplicate()
 	equipment.work_duration = 0.4
-	player.configure(grid, 5.0, Vector2i(9, 5), equipment)
-	Fixture.stand_by(player, Vector2i(9, 5))
+	player.configure(grid, 5.0, (grid.home.position + Vector2i(9, 5)), equipment)
+	Fixture.stand_by(player, (grid.home.position + Vector2i(9, 5)))
 	check(work.try_start(), "Equipment duration is configurable")
 	player._physics_process(0.2)
 	check(is_equal_approx(work.progress, 0.5), "Configured duration controls progress")
@@ -145,15 +145,15 @@ func run() -> void:
 	equipment.work_duration = 5.0
 	player._physics_process(0.4)
 	check(work.state == Tilling.State.COMPLETED, "Duration is captured when operation starts")
-	player.configure(grid, 5.0, Vector2i(9, 6))
-	Fixture.stand_by(player, Vector2i(9, 6))
+	player.configure(grid, 5.0, (grid.home.position + Vector2i(9, 6)))
+	Fixture.stand_by(player, (grid.home.position + Vector2i(9, 6)))
 	check(work.try_start(), "Start before forced displacement")
-	player.position = grid.cell_center(Vector2i(9, 7))
+	player.position = grid.cell_center((grid.home.position + Vector2i(9, 7)))
 	player._physics_process(2.0)
-	check(work.state == Tilling.State.CANCELLED and grid.can_till(Vector2i(9, 6)), "Displacement cancels original target")
+	check(work.state == Tilling.State.CANCELLED and grid.can_till((grid.home.position + Vector2i(9, 6))), "Displacement cancels original target")
 	for entry in [[Vector2i.LEFT, "left"], [Vector2i.RIGHT, "right"], [Vector2i.UP, "up"], [Vector2i.DOWN, "down"]]:
-		player.configure(grid, 5.0, Vector2i(9, 6))
-		Fixture.stand_by(player, Vector2i(9, 6), entry[0])
+		player.configure(grid, 5.0, (grid.home.position + Vector2i(9, 6)))
+		Fixture.stand_by(player, (grid.home.position + Vector2i(9, 6)), entry[0])
 		check(work.try_start(), "Start in every direction")
 		check(visual.animation == StringName("hoe_" + entry[1]), "Directional hoe animation")
 		check(visual.sprite_frames.get_frame_count(visual.animation) == 6, "Six hoe frames")

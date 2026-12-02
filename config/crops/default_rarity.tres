@@ -1,0 +1,8 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://config/crops/rarity_rules.gd" id="rules"]
+
+[resource]
+script = ExtResource("rules")
+unfertilized_percent = 1
+sell_multiplier = 5

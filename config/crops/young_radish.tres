@@ -1,14 +1,22 @@
-[gd_resource type="Resource" load_steps=4 format=3]
+[gd_resource type="Resource" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://config/crops/crop_definition.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/crops/spring/young_radish_stages.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/items/spring/young_radish_produce.png" id="3"]
+
+[ext_resource type="Texture2D" path="res://assets/crops/rare/twin_radish.png" id="rare"]
 
 [resource]
 script = ExtResource("1")
 id = &"young_radish"
 display_name = "열무"
 growth_seconds = 90
+harvest_seconds = 4.0
+harvest_tools = PackedStringArray("bare_hands", "hoe")
 stages = ExtResource("2")
 produce_icon = ExtResource("3")
+shelf_life_seconds = 420
 produce_sell_price = 30
+rare_id = &"twin_radish"
+rare_display_name = "쌍둥이 열무"
+rare_art = ExtResource("rare")

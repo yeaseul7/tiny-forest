@@ -5,7 +5,7 @@ const SLOT_SCENE := preload("res://features/inventory/inventory_slot.tscn")
 const FRAME := preload("res://assets/ui/bag_frame.png")
 const PLAQUE := preload("res://assets/ui/nameplate.png")
 
-@export var png_skin: Theme:
+@export var png_skin: Theme = preload("res://assets/ui/farm_theme.tres"):
 	set(value):
 		png_skin = value
 		if is_node_ready():
@@ -92,7 +92,6 @@ func _refresh() -> void:
 	if _last_equipped >= 0 and _last_equipped != inventory.selected_slot:
 		quick_slots[inventory.selected_slot].flash()
 	_last_equipped = inventory.selected_slot
-	%Money.text = "%d원" % inventory.money
 
 func choose(slot: Slot) -> void:
 	if slot.quick:

@@ -12,6 +12,8 @@ func save_detail(center: Vector2, file_name: String) -> Error:
 	return detail.save_png(ProjectSettings.globalize_path("res://assets/previews/" + file_name))
 
 func run() -> void:
+	# 상세 컷의 좌표와 출력 규격을 논리 해상도의 1배로 맞춘다.
+	root.size = root.content_scale_size
 	var scene = load("res://game/main.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
@@ -214,8 +216,7 @@ func capture_soil_states() -> Error:
 	player.configure(scene.grid, scene.settings.tiles_per_second, start + Vector2i(1, 3))
 	scene.inventory.select_slot(0)
 	scene._process(1.0)
-	scene.get_node("HUD/Controls").text = "위: 미경작 / 경작 / 물   ·   가운데: 파종 / 파종+물 / 파종+물+비료"
-	scene.get_node("HUD/WorkStatus").text = "상태 비교용 미리보기 · 실제 시작 시에는 아홉 칸 모두 미경작입니다."
+	scene.get_node("HUD/WorkStatus").text = "위: 미경작 / 경작 / 물   ·   가운데: 파종 / 파종+물 / 파종+물+비료\n상태 비교용 미리보기 · 실제 시작 시에는 아홉 칸 모두 미경작입니다."
 	visual.pause()
 	await process_frame
 	await RenderingServer.frame_post_draw

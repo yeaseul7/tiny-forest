@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/item_definition.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/items/wood.png" id="icon"]
+
+[resource]
+script = ExtResource("item")
+id = "wood"
+display_name = "목재"
+description = "나무를 베어 얻은 목재입니다."
+kind = 5
+icon = ExtResource("icon")
+max_quantity = 99

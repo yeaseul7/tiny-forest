@@ -28,9 +28,9 @@ func run() -> void:
 	check(grid.bed_rect.size == Vector2i(3, 3), "실제 기본 밭은 3×3 그대로다")
 	var gate_cell := Vector2i(center.x, grid.bed_rect.end.y)
 	check(grid.surface_at(gate_cell) == Grid.Surface.SOIL, "오솔길이 남쪽 출입구에 닿는다")
-	for y in range(gate_cell.y, grid.size.y):
+	for y in range(gate_cell.y, grid.home.end.y):
 		var path_width := 0
-		for x in range(grid.size.x):
+		for x in range(grid.home.position.x, grid.home.end.x):
 			if grid.surface_at(Vector2i(x, y)) == Grid.Surface.SOIL:
 				path_width += 1
 		check(path_width in [1, 2], "오솔길 폭은 한두 칸이다")

@@ -1,8 +1,10 @@
-[gd_resource type="Resource" load_steps=4 format=3]
+[gd_resource type="Resource" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://config/crops/crop_definition.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/crops/spring/spinach_stages.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/items/spring/spinach_produce.png" id="3"]
+
+[ext_resource type="Texture2D" path="res://assets/crops/rare/red_spinach.png" id="rare"]
 
 [resource]
 script = ExtResource("1")
@@ -11,4 +13,8 @@ display_name = "시금치"
 growth_seconds = 60
 stages = ExtResource("2")
 produce_icon = ExtResource("3")
+shelf_life_seconds = 180
 produce_sell_price = 20
+rare_id = &"red_spinach"
+rare_display_name = "붉은 시금치"
+rare_art = ExtResource("rare")

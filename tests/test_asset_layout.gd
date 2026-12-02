@@ -35,7 +35,7 @@ func run() -> void:
 	art.terrain_density = 2.0
 	check(art.source_region(art.terrain, Rect2(32, 64, 32, 32)) == Rect2(64, 128, 64, 64), "지형의 2배 원본 좌표와 논리 타일을 분리한다")
 	art.structure_density = 3.0
-	check(art.source_region(art.fence, Rect2(12, 18, 16, 24)) == Rect2(36, 54, 48, 72), "울타리 원본 크기는 충돌 좌표와 독립적이다")
+	check(art.source_region(art.fence, Rect2(48, 20, 16, 24)) == Rect2(144, 60, 48, 72), "울타리 원본 크기는 충돌 좌표와 독립적이다")
 	check(player.current_cell == cell and not player.is_moving, "그래픽 설정 검증으로 이동 상태가 바뀌지 않는다")
 	var ui = scene.get_node("HUD/Inventory")
 	var skin := Theme.new()

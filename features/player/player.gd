@@ -22,6 +22,7 @@ var _equipped_id: String = ""
 
 func _ready() -> void:
 	$Visual.frame_changed.connect(_sync_held_item)
+	$Visual.frame_changed.connect($Tilling.on_work_frame_changed)
 
 func configure(farm_grid: RefCounted, speed: float, start_cell: Vector2i, equipment: Resource = null) -> void:
 	assert(speed > 0.0 and farm_grid.contains(start_cell))
@@ -90,19 +91,19 @@ func refresh_visual() -> void:
 	if grid == null:
 		return
 	$Tilling.update_target()
-	$WorkIndicator.position = $Visual.position + Vector2(0, -46) * $WorkIndicator.scale
+	$WorkIndicator.position = $Visual.position + Vector2(0, -42) * $WorkIndicator.scale
 	var work = $Tilling
 	var prefix: StringName = work.work_animation if work.is_working() else &"hands"
 	$Visual.update_state(facing, is_moving, tiles_per_second, work.is_working(), prefix)
 	_sync_held_item()
 	$HoeDust.sync_working()
-	$WorkIndicator.sync_working()
+	$WorkIndicator.sync_progress(work.is_working(), work.state == work.State.COMPLETED, work.progress)
 
 func _sync_held_item() -> void:
 	if grid == null:
 		return
 	var item: Resource = inventory.selected_item() if inventory != null else null
-	if $Tilling.is_working() and $Tilling.active_action == "harvest":
+	if $Tilling.is_working() and $Tilling.active_tool == bare_hands_tool:
 		item = null
 	$HeldItem.sync_visual(item, facing, is_moving, $Tilling.is_working(), $Visual)
 

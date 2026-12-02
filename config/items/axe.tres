@@ -1,0 +1,20 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/item_definition.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/items/axe.png" id="icon"]
+[ext_resource type="Resource" path="res://config/default_axe.tres" id="tool"]
+[ext_resource type="SpriteFrames" path="res://assets/items/axe_frames.tres" id="frames"]
+[ext_resource type="Texture2D" path="res://assets/items/axe_held.png" id="held"]
+[ext_resource type="Texture2D" path="res://assets/items/axe_work.png" id="work"]
+
+[resource]
+script = ExtResource("item")
+id = "axe"
+display_name = "도끼"
+description = "나무를 베어 목재를 얻습니다."
+icon = ExtResource("icon")
+tilling_tool = ExtResource("tool")
+held_texture = ExtResource("held")
+work_texture = ExtResource("work")
+sprite_frames = ExtResource("frames")
+buy_price = 50

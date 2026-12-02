@@ -17,6 +17,15 @@ func check(condition: bool, message: String) -> void:
 		failures += 1
 		push_error(message)
 
+func check_item_tip(tip: Control, expected: Array) -> void:
+	var words := []
+	for label: Label in tip.find_children("*", "Label", true, false):
+		words.append(label.text)
+	check(words == expected, "아이템 툴팁 속성 %s" % str(words))
+	for row: HBoxContainer in tip.find_children("*", "HBoxContainer", true, false):
+		check(row.get_child(0) is TextureRect and row.get_child(0).texture != null, "속성의 픽셀 아이콘")
+	tip.free()
+
 func send_key(code: Key, pressed: bool = true, echo: bool = false) -> void:
 	var event := InputEventKey.new()
 	event.physical_keycode = code
@@ -65,7 +74,43 @@ func drag_slot(source: Control, target: Control) -> void:
 	root.push_input(press, true)
 	await process_frame
 
+func check_storage() -> void:
+	var inv := Inventory.new(Setup)
+	var reports: Array[Dictionary] = []
+	inv.produce_spoiled.connect(func(loss): reports.append(loss))
+	inv.add_item("lettuce", 3, true)
+	inv.advance_storage(60)
+	inv.add_item("lettuce", 2)
+	inv.assign_slot(1, "lettuce")
+	inv.move_to_bag("lettuce", 8)
+	check(inv.remaining_fresh_seconds("lettuce") == 240, "추가 수확·슬롯 이동은 먼저 캔 상추의 기한을 연장하지 않는다")
+	check(inv.sell({"lettuce": 2}), "오래된 상추 두 개부터 판매")
+	inv.advance_storage(239.75)
+	check(inv.quantity("lettuce") == 3 and reports.is_empty(), "기한 직전에는 정상 수량 보존")
+	inv.advance_storage(0.25)
+	check(inv.quantity("lettuce") == 2 and reports == [{"lettuce": 1}], "먼저 수확한 수량 중 팔고 남은 한 개만 부패")
+	check(inv.slot_item(1) == "lettuce" and inv.remaining_fresh_seconds("lettuce") == 60, "새로 캔 수량과 빠른 슬롯 유지")
+	inv.advance_storage(60)
+	check(inv.quantity("lettuce") == 0 and inv.slot_item(1) == "" and inv.bag_index("lettuce") == -1, "모두 상하면 가방과 퀵슬롯에서 제거")
+	check(not inv.sell({"lettuce": 1}) and inv.money == 40, "상한 수확물 판매 불가")
+	check(inv.add_item("lettuce") and inv.remaining_fresh_seconds("lettuce") == 300, "재수확은 새 기한으로 시작")
+	for sample in [["spinach", "red_spinach", 180], ["lettuce", "giant_lettuce", 300], ["young_radish", "twin_radish", 420], ["pea", "golden_pea", 600]]:
+		var fresh := Inventory.new(Setup)
+		fresh.add_item(sample[0])
+		fresh.add_item(sample[1])
+		fresh.advance_storage(sample[2] - 1)
+		check(fresh.remaining_fresh_seconds(sample[0]) == 1 and fresh.remaining_fresh_seconds(sample[1]) == 1, "작물별 일반·희귀 수확물 기한")
+		fresh.advance_storage(1)
+		check(fresh.quantity(sample[0]) == 0 and fresh.quantity(sample[1]) == 0 and fresh.quantity("lettuce_seed") == 5, "만료된 일반·희귀 수확물만 제거")
+	var setup = Setup.duplicate()
+	setup.initial_quantities = {"pea": 1}
+	setup.initial_slots = ["", "", "", ""] as Array[String]
+	var stocked := Inventory.new(setup)
+	stocked.advance_storage(600)
+	check(stocked.quantity("pea") == 0, "설정으로 지급한 수확물도 보관 기한 적용")
+
 func run() -> void:
+	check_storage()
 	var model = Inventory.new(Setup)
 	var other = Inventory.new(Setup)
 	check(model.money == 0 and model.selected_slot == 0, "초기 자금 0원과 첫 슬롯 선택")
@@ -208,7 +253,13 @@ func run() -> void:
 	check(grid.columns == 4 and grid.get_child_count() == 12, "소지품 열두 칸을 네 열로 배치한다")
 	check(ui.panel.get_global_rect().get_center().is_equal_approx(root.get_visible_rect().get_center()), "가방을 화면 중앙에 표시한다")
 	check(ui.get_node("Dimmer").visible and ui.panel.is_ancestor_of(ui.quick_bar), "배경을 어둡게 하고 장착 슬롯을 가방 안에 표시한다")
-	check(seed_slot.tooltip_text.contains("상추") and seed_slot.tooltip_text.contains("60초"), "씨앗 설명과 성장 기간을 표시한다")
+	check_item_tip(seed_slot._make_custom_tooltip(seed_slot.tooltip_text), ["상추 씨앗", "재배 계절", "봄", "성장", "60초", "구매", "10원"])
+	var tooltip = preload("res://features/inventory/item_tooltip.gd")
+	check_item_tip(tooltip.new("호미", inventory.catalog.hoe), ["호미", "용도", "경작 · 열무 수확", "경작 시간", "1.5초", "수확 시간 단축", "50%", "작업 범위", "1칸 거리", "구매", "%d원" % inventory.catalog.hoe.buy_price])
+	for sample in [["fertilizer", "소똥 비료", "하급", "20%", "20원"], ["bone_meal", "뼛가루 비료", "중급", "35%", "35원"], ["bat_guano", "박쥐똥 비료", "상급", "50%", "50원"]]:
+		var feed = inventory.catalog[sample[0]]
+		check_item_tip(tooltip.new(feed.display_name, feed), [sample[1], "등급", sample[2], "성장 시간 단축", sample[3], "희귀 작물", "%d%%" % feed.rare_percent, "구매", sample[4]])
+	check_item_tip(tooltip.new("상추", inventory.catalog.lettuce), ["상추", "판매", "20원"])
 	check(seed_slot.get_node("Count").text == "5", "가방 수량을 아이콘에 겹쳐 표시한다")
 	check(not work.try_start(), "Bag blocks world work")
 	send_key(KEY_SPACE)

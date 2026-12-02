@@ -88,21 +88,6 @@
     "soil": 1,
     "tilled": 2
   },
-  "tilled_variants": {
-    "count": 8,
-    "columns": 8,
-    "rows": 1
-  },
-  "tilled_connected": {
-    "columns": 8,
-    "rows": 16,
-    "neighbor_bits": {
-      "up": 1,
-      "right": 2,
-      "down": 4,
-      "left": 8
-    }
-  },
   "cultivated_natural": {
     "columns": 8,
     "rows": 48,

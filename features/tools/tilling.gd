@@ -1,6 +1,12 @@
 extends Node
 
+signal wood_collected(cell: Vector2i, icon: Texture2D, amount: int)
+signal axe_struck(cell: Vector2i, player_foot: Vector2)
+signal rare_harvested(cell: Vector2i, icon: Texture2D)
 signal target_changed(cell: Vector2i)
+signal tillable_changed(cells: Array[Vector2i])
+
+var _tillable_cells: Array[Vector2i] = []
 
 const NO_CELL := Vector2i(-1, -1)
 var selected_cell := NO_CELL
@@ -70,20 +76,29 @@ func select_cell(cell: Vector2i) -> void:
 	_mouse_cell = cell if _in_reach(cell) else NO_CELL
 	update_target()
 
-# 수확물이 선택되었거나 빈 슬롯이 없으면, 익은 작물은 잠시 맨손으로 딴다.
+# 손에 든 수확물은 내려놓을 수 있지만, 선택한 도구를 맨손으로 대체하지 않는다.
 func _can_free_hands() -> bool:
 	if _player.inventory == null:
 		return false
 	var item: Resource = _player.inventory.selected_item()
-	return _player.inventory.first_empty_quick_slot() < 0 or (item != null and item.kind == ItemDefinition.Kind.CROP)
+	return item != null and item.kind == ItemDefinition.Kind.CROP
 
 func _tool_at(cell: Vector2i) -> Resource:
 	if _grid.can_harvest(cell) and _can_free_hands():
 		return _player.bare_hands_tool
 	return tool
 
+func _action_duration(action: String, cell: Vector2i, equipment: Resource) -> float:
+	if action == "harvest":
+		return equipment.harvest_seconds(_grid.planted_crop(cell).harvest_seconds)
+	return equipment.work_duration
+
 func _in_reach(cell: Vector2i) -> bool:
 	var target_tool := _tool_at(cell)
+	if _grid.tree_feet.has(cell) and target_tool != null and target_tool.supported_actions.has("chop"):
+		var foot: Vector2 = _grid.tree_feet[cell]
+		var reach: Vector2 = Vector2(target_tool.work_range) * _grid.tile_size
+		return ((_player.position - foot) / reach).length_squared() <= 1.00001 and not _grid.crosses_fence(_player.position, foot)
 	if not _grid.is_farmland(cell) or target_tool == null:
 		return false
 	var center: Vector2 = _grid.cell_center(cell)
@@ -100,7 +115,7 @@ func _in_reach(cell: Vector2i) -> bool:
 
 func _action_at(cell: Vector2i) -> String:
 	var target_tool := _tool_at(cell)
-	if target_tool != null:
+	if target_tool != null and target_tool.work_method == target_tool.WorkMethod.SINGLE_TILE:
 		for action in target_tool.supported_actions:
 			if _can_apply(action, cell):
 				return action
@@ -113,16 +128,25 @@ func update_target() -> void:
 	if _player == null:
 		return
 	var next := NO_CELL
+	var tillable: Array[Vector2i] = []
 	if is_working():
 		next = work_cell
 	elif not _player.interaction_blocked and not _player.is_moving and (tool != null or _can_free_hands()):
+		var candidates := _reachable_targets()
+		if tool != null and tool.supported_actions.has("till"):
+			for cell in candidates:
+				if _grid.can_till(cell):
+					tillable.append(cell)
 		if _mouse_selected:
-			if _in_reach(_mouse_cell) and not _action_at(_mouse_cell).is_empty():
+			if candidates.has(_mouse_cell):
 				next = _mouse_cell
 		else:
-			next = _facing_target()
+			next = _facing_target(candidates)
 			_last_auto_cell = next
 			_last_aim = _aim_direction()
+	if tillable != _tillable_cells:
+		_tillable_cells = tillable
+		tillable_changed.emit(tillable)
 	if next != selected_cell:
 		selected_cell = next
 		target_changed.emit(next)
@@ -130,7 +154,28 @@ func update_target() -> void:
 func _aim_direction() -> Vector2:
 	return Vector2(_player.diagonal_aim if _player.diagonal_aim != Vector2i.ZERO else _player.facing).normalized()
 
-func _facing_target() -> Vector2i:
+func _reachable_targets() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	var origin: Vector2i = _player.occupied_cell()
+	var radius: Vector2i = tool.work_range if tool != null else Vector2i.ZERO
+	if _can_free_hands():
+		radius = radius.max(_player.bare_hands_tool.work_range)
+	if tool != null and tool.supported_actions.has("chop"):
+		for y in range(origin.y - radius.y - 1, origin.y + radius.y + 2):
+			for x in range(origin.x - radius.x - 1, origin.x + radius.x + 2):
+				var cell := Vector2i(x, y)
+				if _grid.tree_feet.has(cell) and _in_reach(cell) and _can_apply("chop", cell):
+					cells.append(cell)
+		return cells
+	var bounds := Rect2i(origin - radius, radius * 2 + Vector2i.ONE).intersection(_grid.bed_rect)
+	for y in range(bounds.position.y, bounds.end.y):
+		for x in range(bounds.position.x, bounds.end.x):
+			var cell := Vector2i(x, y)
+			if _in_reach(cell) and not _action_at(cell).is_empty():
+				cells.append(cell)
+	return cells
+
+func _facing_target(candidates: Array[Vector2i]) -> Vector2i:
 	var foot: Vector2 = _player.position
 	var forward := _aim_direction()
 	# 바로 앞 두둑을 먼저 겨냥한다. 대각선도 두 축에서 같은 칸 비율만큼 내다본다.
@@ -139,26 +184,21 @@ func _facing_target() -> Vector2i:
 	var half_width: float = _grid.tile_size * (0.5 + 1.0 / 32.0)
 	var best := NO_CELL
 	var best_distance := INF
-	var origin: Vector2i = _player.occupied_cell()
-	var radius: Vector2i = tool.work_range if tool != null else Vector2i.ZERO
-	if _can_free_hands():
-		radius = radius.max(_player.bare_hands_tool.work_range)
-	var bounds := Rect2i(origin - radius, radius * 2 + Vector2i.ONE).intersection(_grid.bed_rect)
-	for y in range(bounds.position.y, bounds.end.y):
-		for x in range(bounds.position.x, bounds.end.x):
-			var cell := Vector2i(x, y)
-			var center: Vector2 = _grid.cell_center(cell)
-			if absf(forward.cross(center - foot)) > half_width:
-				continue
-			if forward.dot(foot.direction_to(center)) < 0.5 or not _in_reach(cell) or _action_at(cell).is_empty():
-				continue
-			var distance := aim.distance_to(center)
-			# 모서리에서 거의 같은 두 후보는 직전 선택을 두 픽셀까지 우선한다.
-			if cell == _last_auto_cell and _last_aim == forward:
-				distance -= 2.0 * _grid.tile_size / 32.0
-			if distance < best_distance:
-				best = cell
-				best_distance = distance
+	for cell in candidates:
+		var center: Vector2 = _grid.tree_feet.get(cell, _grid.cell_center(cell))
+		if absf(forward.cross(center - foot)) > half_width:
+			continue
+		if forward.dot(foot.direction_to(center)) < 0.5:
+			continue
+		var distance := aim.distance_to(center)
+		# 모서리에서 거의 같은 두 후보는 직전 선택을 두 픽셀까지 우선한다.
+		if cell == _last_auto_cell and _last_aim == forward:
+			distance -= 2.0 * _grid.tile_size / 32.0
+		if distance < best_distance:
+			best = cell
+			best_distance = distance
+	if best == NO_CELL and candidates.size() == 1 and _grid.tree_feet.has(candidates[0]):
+		return candidates[0]
 	return best
 
 func try_start() -> bool:
@@ -170,19 +210,24 @@ func try_start() -> bool:
 		return false
 	var cell := selected_cell
 	active_action = _action_at(cell)
-	var toward: Vector2 = _grid.cell_center(cell) - _player.position
+	var target: Vector2 = _grid.tree_feet.get(cell, _grid.cell_center(cell))
+	var toward: Vector2 = target - _player.position
 	if not is_equal_approx(absf(toward.x), absf(toward.y)) or toward.dot(Vector2(_player.facing)) <= 0:
 		_player.facing = Vector2i(signi(toward.x), 0) if absf(toward.x) > absf(toward.y) else Vector2i(0, signi(toward.y))
 	_work_origin = _player.position
 	_active_item_id = _player.inventory.selected_id() if _player.inventory != null else ""
 	work_cell = cell
 	active_tool = _tool_at(cell)
-	_duration = active_tool.work_duration
+	_duration = _action_duration(active_action, cell, active_tool)
 	work_animation = active_tool.animation_prefix
+	if active_action == "harvest" and active_tool == _player.bare_hands_tool:
+		work_animation = _grid.planted_crop(cell).hand_harvest_animation
 	assert(_duration > 0.0)
 	_elapsed = 0.0
 	state = State.WORKING
 	message = "수확 중" if active_action == "harvest" else "%s 작업 중" % tool.tool_name
+	if active_action == "chop":
+		message = "벌목 중"
 	_player.refresh_visual()
 	return true
 
@@ -199,19 +244,27 @@ func advance(delta: float) -> void:
 	state = State.COMPLETED
 	var applied := false
 	match active_action:
+		"chop":
+			applied = _grid.fell_tree(work_cell, _player.position)
+			if applied:
+				_player.inventory.add_item(active_tool.product.id, active_tool.yield_quantity)
+				wood_collected.emit(work_cell, active_tool.product.icon, active_tool.yield_quantity)
 		"till": applied = _grid.till(work_cell)
 		"water": applied = _grid.water(work_cell)
-		"fertilize": applied = _grid.fertilize(work_cell)
+		"fertilize": applied = _grid.fertilize(work_cell, _player.inventory.catalog[_active_item_id])
 		"harvest":
-			var produce_id: String = _grid.planted_crop(work_cell).id
+			var produce_id: String = _grid.harvest_id(work_cell)
 			applied = _grid.harvest(work_cell)
 			if applied:
 				_player.inventory.add_item(produce_id, 1, true)
+				var produce: Resource = _player.inventory.catalog[produce_id]
+				if produce.is_rare_produce:
+					rare_harvested.emit(work_cell, produce.icon)
 		"plant": applied = _grid.plant(work_cell, _active_item_id)
 	if applied:
 		if active_action in ["fertilize", "plant"]:
 			_player.inventory.consume(_active_item_id)
-		message = {"till": "경작 완료", "water": "물 주기 완료", "fertilize": "비료 주기 완료", "plant": "씨앗 심기 완료", "harvest": "수확 완료"}[active_action]
+		message = {"chop": "벌목 완료 · 목재 획득", "till": "경작 완료", "water": "물 주기 완료", "fertilize": "비료 주기 완료", "plant": "씨앗 심기 완료", "harvest": "수확 완료"}[active_action]
 		_player.refresh_visual()
 	else:
 		state = State.WORKING
@@ -219,11 +272,16 @@ func advance(delta: float) -> void:
 
 func _can_apply(action: String, cell: Vector2i) -> bool:
 	match action:
+		"chop":
+			var inv = _player.inventory
+			return _grid.tree_feet.has(cell) and inv != null and inv.can_store(tool.product.id, tool.yield_quantity)
 		"till": return _grid.can_till(cell)
 		"harvest":
 			if not _grid.can_harvest(cell) or _player.inventory == null:
 				return false
-			var id: String = _grid.planted_crop(cell).id
+			if not _grid.planted_crop(cell).harvest_tools.has(_tool_at(cell).harvest_tool_id):
+				return false
+			var id: String = _grid.harvest_id(cell)
 			var item: Resource = _player.inventory.catalog.get(id)
 			return item != null and _player.inventory.quantity(id) < item.max_quantity
 		"water": return _grid.can_water(cell)
@@ -251,11 +309,21 @@ func action_hint() -> String:
 	if _player.is_moving:
 		return "이동을 멈추면 작업할 농지가 표시됩니다."
 	if selected_cell == NO_CELL:
+		if tool != null and tool.supported_actions.has("chop"):
+			if not _player.inventory.can_store(tool.product.id, tool.yield_quantity):
+				return "가방에 목재를 담을 공간이 필요합니다."
+			return "나무줄기 가까이에서 Space로 벌목하세요."
 		if tool != null and not tool.supported_actions.has("till"):
 			return "작업 가능한 칸을 향하세요 · 파종·물·비료는 먼저 경작하세요."
 		return "인접한 농지를 향하거나 작업할 칸을 클릭하세요."
-	var label: String = "수확" if _action_at(selected_cell) == "harvest" else tool.tool_name
-	return "Space %s · 대상 (%d, %d) · %.1f초" % [label, selected_cell.x, selected_cell.y, _tool_at(selected_cell).work_duration]
+	var action := _action_at(selected_cell)
+	var equipment := _tool_at(selected_cell)
+	var label: String = "수확" if action == "harvest" else equipment.tool_name
+	return "Space %s · 대상 (%d, %d) · %.1f초" % [label, selected_cell.x, selected_cell.y, _action_duration(action, selected_cell, equipment)]
+
+func on_work_frame_changed() -> void:
+	if is_working() and active_action == "chop" and _player.get_node("Visual").frame == 3:
+		axe_struck.emit(work_cell, _player.position)
 
 func cancel() -> bool:
 	if not is_working():

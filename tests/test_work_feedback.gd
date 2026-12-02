@@ -26,23 +26,22 @@ func run() -> void:
 	check(not dust.visible and not dust.is_playing(), "No dust while idle")
 	check(dust.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "Dust uses nearest filter")
 	check(not dust.sprite_frames.get_animation_loop(&"puff"), "Dust burst is finite")
-	check(not indicator.visible and not indicator.is_processing(), "대기 중에는 스핀이 숨겨지고 재생하지 않는다")
-	check(indicator.position - visual.position == Vector2(0, -46), "작은 스핀은 머리 위에 배치한다")
-	check(indicator.DOTS.size() == 8, "스핀은 작은 8개 점으로 표시한다")
+	check(not indicator.visible and not indicator.is_processing(), "대기 중에는 게이지가 숨겨지고 재생하지 않는다")
+	check(indicator.position - visual.position == Vector2(0, -42), "작업 게이지는 머리 위에 배치한다")
+	var meter: ProgressBar = indicator.get_node("%Meter")
+	check(indicator.get_node("Frame").size == Vector2(22, 6), "머리 위 22×6 논리 픽셀")
 	visual.pause()
 	visual.frame = 3
 	check(not dust.visible, "Idle animation cannot emit dust")
 	for entry in [[Vector2i.DOWN, Vector2(5, 7)], [Vector2i.LEFT, Vector2(-16, 5)],
 		[Vector2i.RIGHT, Vector2(17, 0)], [Vector2i.UP, Vector2(11, -8)]]:
-		player.configure(scene.grid, 5.0, Vector2i(10, 6))
+		player.configure(scene.grid, 5.0, scene.grid.bed_rect.get_center())
 		player.facing = entry[0]
 		check(work.try_start(), "Start work for dust verification")
-		check(indicator.visible and indicator.is_processing(), "작업 시작 시 스핀을 표시한다")
-		indicator._process(0.11)
-		check(indicator.spin_frame == 1, "작업 중 스핀이 시계 방향으로 회전한다")
-		var progress: float = work.progress
-		indicator._process(0.2)
-		check(work.progress == progress, "스핀은 실제 작업 시간을 변경하지 않는다")
+		check(indicator.visible and meter.value == 0.0, "시작하면 빈 게이지 표시")
+		player._physics_process(0.75)
+		check(meter.value == 0.5 and meter.value == work.progress, "호미 0.75초에 절반")
+		check(not indicator.is_processing(), "진행률은 작업의 시간만 사용한다")
 		visual.pause()
 		visual.frame = 2
 		check(not dust.visible, "No burst before ground impact")
@@ -58,7 +57,7 @@ func run() -> void:
 		check(dust.frame == 0 and dust.is_playing(), "Next swing restarts one reusable burst")
 		check(work.cancel(), "Cancel active operation")
 		check(not dust.visible and not dust.is_playing(), "Cancellation clears particles immediately")
-		check(not indicator.visible and not indicator.is_processing() and indicator.spin_frame == 0, "취소하면 스핀을 즉시 숨기고 초기화한다")
+		check(not indicator.visible and not indicator.is_processing() and meter.value == 0.0, "취소하면 게이지를 즉시 숨기고 초기화한다")
 	work.try_start()
 	visual.pause()
 	visual.frame = 3
@@ -75,7 +74,10 @@ func run() -> void:
 	visual.frame = 3
 	player._physics_process(1.5)
 	check(not work.is_working() and not dust.visible and not dust.is_playing(), "Completion also clears dust")
-	check(not indicator.visible and not indicator.is_processing(), "완료하면 스핀을 즉시 숨긴다")
+	check(indicator.visible and meter.value == 1.0 and meter.theme_type_variation == &"WorkGaugeComplete", "완료하면 꽉 찬 금색 게이지 표시")
+	await create_timer(0.3).timeout
+	player.refresh_visual()
+	check(not indicator.visible and not indicator.is_processing(), "완료 효과는 한 번만 재생한다")
 	check(scene.grid.surface_at(work.work_cell) == 2, "Work completion still commits soil")
 	scene.free()
 	print("Work feedback checks: %d, failures: %d" % [checks, failures])

@@ -1,17 +1,13 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://features/inventory/inventory_slot.gd" id="script"]
 [ext_resource type="Texture2D" path="res://assets/ui/slot.png" id="socket"]
-[sub_resource type="StyleBoxEmpty" id="empty"]
 
 [node name="Slot" type="Button"]
+theme_type_variation = &"SocketButton"
 custom_minimum_size = Vector2(48, 48)
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("empty")
-theme_override_styles/hover = SubResource("empty")
-theme_override_styles/pressed = SubResource("empty")
-theme_override_styles/focus = SubResource("empty")
 script = ExtResource("script")
 
 [node name="Socket" type="NinePatchRect" parent="."]
@@ -34,6 +30,7 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="Key" type="Label" parent="."]
+theme_type_variation = &"SlotNumber"
 offset_left = 6.0
 offset_top = 3.0
 offset_right = 11.0
@@ -43,11 +40,11 @@ theme_override_colors/font_color = Color(0.29, 0.17, 0.10, 1)
 theme_override_colors/font_shadow_color = Color(1, 0.82, 0.55, 1)
 theme_override_constants/shadow_offset_x = 0
 theme_override_constants/shadow_offset_y = 1
-theme_override_font_sizes/font_size = 8
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Count" type="Label" parent="."]
+theme_type_variation = &"SlotNumber"
 offset_left = 9.0
 offset_top = 17.0
 offset_right = 40.0
@@ -56,6 +53,5 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.97, 0.86, 1)
 theme_override_colors/font_outline_color = Color(0.25, 0.14, 0.09, 1)
 theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 11
 horizontal_alignment = 2
 vertical_alignment = 2

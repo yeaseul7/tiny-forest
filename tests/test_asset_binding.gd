@@ -45,7 +45,7 @@ func run() -> void:
 	view.art.structure_density = 3.0
 	var region := Rect2(32, 64, 32, 32)
 	check(view.art.source_region(view.TILLED, region) == Rect2(64, 128, 64, 64), "지형의 원본 영역만 배율 변환")
-	check(view.art.source_region(view.FENCE, Rect2(16, 18, 16, 24)) == Rect2(48, 54, 48, 72), "구조물은 지형과 독립 밀도")
+	check(view.art.source_region(view.FENCE, Rect2(16, 20, 16, 24)) == Rect2(48, 60, 48, 72), "구조물은 지형과 독립 밀도")
 	check(view.art.source_region(view.PLANTED, region) == region, "파종 표시 밀도 독립")
 	view.art = original_farm
 	check(scene.grid.fence_rect() == bounds, "PNG 표시 설정은 충돌 경계를 변경하지 않음")

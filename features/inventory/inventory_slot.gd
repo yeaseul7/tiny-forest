@@ -1,8 +1,8 @@
 extends Button
 
+const ItemTooltip := preload("res://features/inventory/item_tooltip.gd")
 const NORMAL := preload("res://assets/ui/slot.png")
 const GOLD := preload("res://assets/ui/slot_gold.png")
-const PLAQUE := preload("res://assets/ui/nameplate.png")
 
 var controller: Control
 var quick := false
@@ -25,7 +25,7 @@ func setup(ui: Control, is_quick: bool, slot_index: int) -> void:
 func refresh(id: String, item: Resource, quantity: int, selected: bool) -> void:
 	item_id = id
 	$Icon.texture = item.icon if item != null else null
-	$Count.text = str(quantity) if item != null and (not quick or item.consumable or item.kind == item.Kind.CROP) else ""
+	$Count.text = str(quantity) if item != null and (not quick or item.consumable or item.kind in [item.Kind.CROP, item.Kind.MATERIAL]) else ""
 	var role := &"slot_selected" if selected else &"slot_normal"
 	$Socket.texture = controller.skin_texture(role, GOLD if selected else NORMAL)
 	if quick:
@@ -34,16 +34,7 @@ func refresh(id: String, item: Resource, quantity: int, selected: bool) -> void:
 	if item == null:
 		tooltip_text = ("%d번 · 맨손" % (index + 1)) if quick else ""
 		return
-	var info: PackedStringArray = [item.display_name]
-	if not item.description.is_empty():
-		info.append(item.description)
-	elif item.crop != null:
-		info.append("경작한 땅에 심는 %s 씨앗입니다." % item.crop.display_name)
-	if item.crop != null:
-		info.append("성장 기간  %d초" % item.crop.growth_seconds)
-	if controller.panel.visible:
-		info.append("우클릭으로 등록 해제" if quick else "1~4 키로 등록")
-	tooltip_text = "\n".join(info)
+	tooltip_text = item.display_name
 
 func flash() -> void:
 	if _pulse:
@@ -85,21 +76,5 @@ func _drop_data(position_in_slot: Vector2, data: Variant) -> void:
 		controller.move_item(data.source, self)
 
 func _make_custom_tooltip(value: String) -> Object:
-	var tip := PanelContainer.new()
-	var style := StyleBoxTexture.new()
-	style.texture = PLAQUE
-	for side in [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM]:
-		style.set_texture_margin(side, 6)
-		style.set_content_margin(side, 9)
-	tip.add_theme_stylebox_override("panel", style)
-	var lines := VBoxContainer.new()
-	lines.add_theme_constant_override("separation", 3)
-	tip.add_child(lines)
-	for line in value.split("\n"):
-		var label := Label.new()
-		var title := lines.get_child_count() == 0
-		label.text = line
-		label.add_theme_font_size_override("font_size", 14 if title else 11)
-		label.add_theme_color_override("font_color", Color("ffe09b") if title else Color("fae8c5"))
-		lines.add_child(label)
-	return tip
+	var hands: Resource = controller.player.bare_hands_tool if quick and item_id.is_empty() else null
+	return ItemTooltip.new(value, controller.inventory.catalog.get(item_id), hands, controller.inventory)

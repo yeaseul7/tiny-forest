@@ -3,61 +3,6 @@
   "selected_front_design": "C",
   "assets": [
     {
-      "path": "assets/player/farmer.png",
-      "category": "player",
-      "size": [
-        256,
-        192
-      ],
-      "mode": "RGBA",
-      "alpha": "hard",
-      "status": "기존 임시 PNG · 승인 에셋으로 교체 대기"
-    },
-    {
-      "path": "assets/player/farmer_hands.png",
-      "category": "player",
-      "size": [
-        288,
-        256
-      ],
-      "mode": "RGBA",
-      "alpha": "hard",
-      "status": "기존 임시 PNG · 승인 에셋으로 교체 대기"
-    },
-    {
-      "path": "assets/player/farmer_hoe.png",
-      "category": "player",
-      "size": [
-        288,
-        256
-      ],
-      "mode": "RGBA",
-      "alpha": "hard",
-      "status": "기존 임시 PNG · 승인 에셋으로 교체 대기"
-    },
-    {
-      "path": "assets/player/farmer_plant.png",
-      "category": "player",
-      "size": [
-        288,
-        256
-      ],
-      "mode": "RGBA",
-      "alpha": "hard",
-      "status": "기존 임시 PNG · 승인 에셋으로 교체 대기"
-    },
-    {
-      "path": "assets/player/farmer_water.png",
-      "category": "player",
-      "size": [
-        288,
-        256
-      ],
-      "mode": "RGBA",
-      "alpha": "hard",
-      "status": "기존 임시 PNG · 승인 에셋으로 교체 대기"
-    },
-    {
       "path": "assets/player/shadow.png",
       "category": "player",
       "size": [
@@ -80,20 +25,6 @@
       "status": "사용자 제공 참고 이미지의 농지 도안을 적용",
       "source": "assets/concepts/soil/reference.png",
       "license": "사용자 제공 이미지. 별도 라이선스 정보 없음."
-    },
-    {
-      "path": "assets/terrain/grass.png",
-      "category": "terrain",
-      "size": [
-        32,
-        32
-      ],
-      "mode": "RGBA",
-      "alpha": "hard",
-      "status": "차분한 녹색 잔디와 다진 황토 원화 적용",
-      "source": "assets/concepts/rested-ground/source.png",
-      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화.",
-      "approval": "2026-12-01 잔디 밀도와 대비 완화 및 평탄한 오솔길로 수정 요청"
     },
     {
       "path": "assets/terrain/grass_corners.png",
@@ -157,33 +88,6 @@
       "approval": "2026-12-01 잔디 밀도와 대비 완화 및 평탄한 오솔길로 수정 요청"
     },
     {
-      "path": "assets/terrain/tilled.png",
-      "category": "terrain",
-      "size": [
-        32,
-        32
-      ],
-      "mode": "RGBA",
-      "alpha": "hard",
-      "status": "원화의 흙덩이와 낮은 명암을 추출해 상태별로 색상 변환",
-      "source": "assets/concepts/terrain-environment-v1.png",
-      "license": "프로젝트 환경 원화의 흙 질감. 별도 라이선스 표기 없음.",
-      "approval": "2026-12-01 기존 환경 원화를 사용한 잔디·길·밭 색감과 질감 수정 요청"
-    },
-    {
-      "path": "assets/terrain/tilled_connected.png",
-      "category": "terrain",
-      "size": [
-        256,
-        512
-      ],
-      "mode": "RGBA",
-      "alpha": "hard",
-      "status": "사용자 제공 참고 이미지의 농지 도안을 적용",
-      "source": "assets/concepts/soil/reference.png",
-      "license": "사용자 제공 이미지. 별도 라이선스 정보 없음."
-    },
-    {
       "path": "assets/terrain/tilled_natural.png",
       "category": "terrain",
       "size": [
@@ -198,20 +102,6 @@
       "approval": "2026-12-01 기존 환경 원화를 사용한 잔디·길·밭 색감과 질감 수정 요청",
       "mound_source": "assets/concepts/planting-mounds/source.png",
       "edge_source": "assets/concepts/soil/reference.png"
-    },
-    {
-      "path": "assets/terrain/tilled_variants.png",
-      "category": "terrain",
-      "size": [
-        256,
-        32
-      ],
-      "mode": "RGBA",
-      "alpha": "hard",
-      "status": "원화의 흙덩이와 낮은 명암을 추출해 상태별로 색상 변환",
-      "source": "assets/concepts/terrain-environment-v1.png",
-      "license": "프로젝트 환경 원화의 흙 질감. 별도 라이선스 표기 없음.",
-      "approval": "2026-12-01 기존 환경 원화를 사용한 잔디·길·밭 색감과 질감 수정 요청"
     },
     {
       "path": "assets/terrain/untilled.png",
@@ -244,31 +134,18 @@
       "edge_source": "assets/concepts/soil/reference.png"
     },
     {
-      "path": "assets/terrain/wet_tilled_connected.png",
-      "category": "terrain",
-      "size": [
-        256,
-        512
-      ],
-      "mode": "RGBA",
-      "alpha": "hard",
-      "status": "사용자 제공 참고 이미지의 농지 도안을 적용",
-      "source": "assets/concepts/soil/reference.png",
-      "license": "사용자 제공 이미지. 별도 라이선스 정보 없음."
-    },
-    {
       "path": "assets/structures/wooden_fence.png",
       "category": "structures",
       "size": [
         64,
-        64
+        72
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "status": "승인된 호두나무 울타리를 접지점 기준으로 축소. 가로대는 원화에서 홈이 없는 구간을 잘라 각각 4px 두께로 배치",
-      "source": "assets/concepts/fence/walnut-approved.png",
+      "status": "두 줄 가로대와 측면 보, 일반·코너·입구 기둥. 접지 그림자는 기둥 원화에 포함.",
+      "source": "assets/concepts/fence/walnut-double-rail.png",
       "license": "대화 내 이미지 생성 도구로 제작한 원화. 별도 라이선스 표기 없음.",
-      "approval": "2026-12-01 짙은 갈색 울타리 시안 적용 요청"
+      "approval": "사용자가 두꺼운 두 줄 울타리와 기둥 그림자를 요청해 교체. 최종 미감 검토 전."
     },
     {
       "path": "assets/structures/woodland_trees.png",
@@ -279,7 +156,10 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "status": "기존 나무 PNG의 명암과 채도를 초지에 맞춰 낮춤"
+      "status": "도끼·통나무·그루터기를 기준으로 새로 제작한 활엽수 2종. 96×112px 프레임, 발 (48,102), 절단선 y=94.",
+      "source": "assets/concepts/woodland/oak-variants.png",
+      "license": "프로젝트용 이미지 생성 원화",
+      "approval": "사용자가 첫 번째 참고 이미지의 스타일과 벌목 아이템 원화를 품질 기준으로 지정하고 기존 나무 교체를 요청함."
     },
     {
       "path": "assets/crops/planted_overlay.png",
@@ -385,17 +265,6 @@
       "size": [
         288,
         256
-      ],
-      "mode": "RGBA",
-      "alpha": "hard",
-      "status": "기존 임시 PNG · 승인 에셋으로 교체 대기"
-    },
-    {
-      "path": "assets/items/lettuce_seed.png",
-      "category": "items",
-      "size": [
-        32,
-        32
       ],
       "mode": "RGBA",
       "alpha": "hard",
@@ -816,22 +685,7 @@
       "source": "assets/concepts/seed-shop-sprite.png",
       "license": "대화 내 이미지 생성 도구로 제작한 원본.",
       "status": "남서쪽 씨앗 가게 건물과 소품",
-      "approval": "사용자가 승인한 남서쪽 시안 assets/concepts/seed-shop-southwest-preview.png"
-    },
-    {
-      "path": "assets/structures/farm_shop.png",
-      "category": "structures",
-      "size": [
-        144,
-        130
-      ],
-      "mode": "RGBA",
-      "alpha": "hard",
-      "source": "assets/concepts/farm-shop/source.png",
-      "license": "대화 내 이미지 생성 도구로 제작한 원본.",
-      "status": "건물과 입구 소품",
-      "approval": "사용자가 농장 상점 외관과 곡선 철제 받침의 타원형 나무 간판을 승인함",
-      "sign_source": "assets/concepts/farm-shop/hanging-sign.png"
+      "approval": "사용자가 2026-12-02 첨부한 144×130 초록 문 씨앗 가게 PNG를 유일한 상점 외관으로 지정함"
     },
     {
       "path": "assets/npcs/shopkeeper.png",
@@ -851,15 +705,15 @@
       "path": "assets/portraits/shopkeeper.png",
       "category": "portraits",
       "size": [
-        384,
-        112
+        576,
+        224
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "assets/concepts/farm-shop/grandfather.png",
+      "source": "assets/concepts/farm-shop/grandfather-counter.png",
       "license": "대화 내 이미지 생성 도구로 제작한 원본.",
-      "status": "기본·웃음·놀람·난처함",
-      "approval": "사용자가 흰 수염과 둥근 안경의 할아버지 시안 적용을 승인함"
+      "status": "거래·대화용 상반신과 표정 4종",
+      "approval": "승인된 할아버지 디자인을 기준으로 요청한 상반신 확대를 적용"
     },
     {
       "path": "assets/ui/shop_coin.png",
@@ -870,7 +724,7 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "assets/concepts/farm-shop/source.png",
+      "source": "assets/concepts/farm-shop/coin-source.png",
       "license": "대화 내 이미지 생성 도구로 제작한 원본.",
       "status": "소지금과 거래 효과",
       "approval": "사용자가 농장 상점 시트 적용을 승인함"
@@ -888,6 +742,404 @@
       "license": "대화 내 이미지 생성 도구로 제작한 원본.",
       "status": "잎 위를 기어 다니는 포획 대상",
       "approval": "사용자가 주황색 줄무늬 딱정벌레 적용을 승인함"
+    },
+    {
+      "path": "assets/ui/empty_basket.png",
+      "category": "ui",
+      "size": [
+        40,
+        40
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/farm-shop/empty-basket.png",
+      "license": "내장 이미지 생성 도구로 제작한 원화.",
+      "status": "판매 가능한 수확물이 없는 상점 화면",
+      "approval": "사용자가 빈 판매 화면용 바구니 픽셀아트를 요청함"
+    },
+    {
+      "path": "assets/ui/shop_clock.png",
+      "category": "ui",
+      "size": [
+        16,
+        18
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/farm-shop/shop-dialogue-art.png",
+      "license": "내장 이미지 생성 도구로 제작한 원화.",
+      "status": "작물 성장 시간",
+      "approval": "사용자가 상점의 꼬리 달린 픽셀 말풍선과 시계 아이콘을 요청함"
+    },
+    {
+      "path": "assets/ui/shop_bubble.png",
+      "category": "ui",
+      "size": [
+        192,
+        48
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/farm-shop/shop-dialogue-art.png",
+      "license": "내장 이미지 생성 도구로 제작한 원화.",
+      "status": "상점 주인 대사",
+      "approval": "사용자가 상점의 꼬리 달린 픽셀 말풍선과 시계 아이콘을 요청함"
+    },
+    {
+      "path": "assets/items/shop/lettuce_seed.png",
+      "category": "items",
+      "size": [
+        192,
+        192
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "2026-12-01 네 작물 디자인 적용 승인",
+      "source": "assets/concepts/spring-crops/source.png",
+      "license": "이 프로젝트용 이미지 생성 원화 · 별도 외부 라이선스 표기 없음"
+    },
+    {
+      "path": "assets/items/shop/lettuce_produce.png",
+      "category": "items",
+      "size": [
+        192,
+        192
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "2026-12-01 네 작물 디자인 적용 승인",
+      "source": "assets/concepts/spring-crops/source.png",
+      "license": "이 프로젝트용 이미지 생성 원화 · 별도 외부 라이선스 표기 없음"
+    },
+    {
+      "path": "assets/items/shop/spinach_seed.png",
+      "category": "items",
+      "size": [
+        192,
+        192
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "2026-12-01 네 작물 디자인 적용 승인",
+      "source": "assets/concepts/spring-crops/source.png",
+      "license": "이 프로젝트용 이미지 생성 원화 · 별도 외부 라이선스 표기 없음"
+    },
+    {
+      "path": "assets/items/shop/spinach_produce.png",
+      "category": "items",
+      "size": [
+        192,
+        192
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "2026-12-01 네 작물 디자인 적용 승인",
+      "source": "assets/concepts/spring-crops/source.png",
+      "license": "이 프로젝트용 이미지 생성 원화 · 별도 외부 라이선스 표기 없음"
+    },
+    {
+      "path": "assets/items/shop/young_radish_seed.png",
+      "category": "items",
+      "size": [
+        192,
+        192
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "2026-12-01 네 작물 디자인 적용 승인",
+      "source": "assets/concepts/spring-crops/source.png",
+      "license": "이 프로젝트용 이미지 생성 원화 · 별도 외부 라이선스 표기 없음"
+    },
+    {
+      "path": "assets/items/shop/young_radish_produce.png",
+      "category": "items",
+      "size": [
+        192,
+        192
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "2026-12-01 네 작물 디자인 적용 승인",
+      "source": "assets/concepts/spring-crops/source.png",
+      "license": "이 프로젝트용 이미지 생성 원화 · 별도 외부 라이선스 표기 없음"
+    },
+    {
+      "path": "assets/items/shop/pea_seed.png",
+      "category": "items",
+      "size": [
+        192,
+        192
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "2026-12-01 네 작물 디자인 적용 승인",
+      "source": "assets/concepts/spring-crops/source.png",
+      "license": "이 프로젝트용 이미지 생성 원화 · 별도 외부 라이선스 표기 없음"
+    },
+    {
+      "path": "assets/items/shop/pea_produce.png",
+      "category": "items",
+      "size": [
+        192,
+        192
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "2026-12-01 네 작물 디자인 적용 승인",
+      "source": "assets/concepts/spring-crops/source.png",
+      "license": "이 프로젝트용 이미지 생성 원화 · 별도 외부 라이선스 표기 없음"
+    },
+    {
+      "path": "assets/portraits/shopkeeper_trade.png",
+      "category": "portraits",
+      "size": [
+        704,
+        276
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/farm-shop/grandfather-counter.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 원본.",
+      "status": "거래·대화용 상반신과 표정 4종",
+      "approval": "승인된 할아버지 디자인을 기준으로 요청한 상반신 확대를 적용"
+    },
+    {
+      "path": "assets/portraits/farmer_pest_reactions.png",
+      "category": "portraits",
+      "size": [
+        144,
+        144
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/pests/farmer_reactions.png",
+      "license": "이 프로젝트용 이미지 생성 원화",
+      "status": "72×72px 초상 4칸. 읽는 순서대로 PERFECT·GREAT·GOOD·FAIL.",
+      "approval": "승인된 C안 농부를 바탕으로 사용자가 지정한 등급별 표정과 자세를 제작함"
+    },
+    {
+      "path": "assets/ui/button_wood.png",
+      "category": "ui",
+      "size": [
+        48,
+        24
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/inventory/button-original.png",
+      "license": "이 프로젝트용 이미지 생성 원화",
+      "status": "목조 버튼 원화를 9분할 런타임 규격으로 후처리",
+      "approval": "기존 명패를 기준으로 요청한 신규 UI 버튼. 최종 미감 검토 전."
+    },
+    {
+      "path": "assets/ui/button_leaf.png",
+      "category": "ui",
+      "size": [
+        48,
+        24
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/inventory/button-original.png",
+      "license": "이 프로젝트용 이미지 생성 원화",
+      "status": "목조 버튼 원화를 9분할 런타임 규격으로 후처리",
+      "approval": "기존 명패를 기준으로 요청한 신규 UI 버튼. 최종 미감 검토 전."
+    },
+    {
+      "path": "assets/ui/button_birch.png",
+      "category": "ui",
+      "size": [
+        48,
+        24
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/inventory/button-original.png",
+      "license": "이 프로젝트용 이미지 생성 원화",
+      "status": "목조 버튼 원화를 9분할 런타임 규격으로 후처리",
+      "approval": "기존 명패를 기준으로 요청한 신규 UI 버튼. 최종 미감 검토 전."
+    },
+    {
+      "path": "assets/ui/button_gold.png",
+      "category": "ui",
+      "size": [
+        48,
+        24
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/inventory/button-original.png",
+      "license": "이 프로젝트용 이미지 생성 원화",
+      "status": "목조 버튼 원화를 9분할 런타임 규격으로 후처리",
+      "approval": "기존 명패를 기준으로 요청한 신규 UI 버튼. 최종 미감 검토 전."
+    },
+    {
+      "path": "assets/items/cow_manure.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/fertilizers/cow_manure.png",
+      "license": "이 프로젝트용 이미지 생성 원화",
+      "status": "비료 종류별 가방·상점 아이콘",
+      "approval": "사용자가 지정한 포대 색상과 소·뼈·박쥐 표식으로 교체한 원화. 최종 미감 검토 전."
+    },
+    {
+      "path": "assets/items/bone_meal.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/fertilizers/bone_meal.png",
+      "license": "이 프로젝트용 이미지 생성 원화",
+      "status": "비료 종류별 가방·상점 아이콘",
+      "approval": "사용자가 지정한 포대 색상과 소·뼈·박쥐 표식으로 교체한 원화. 최종 미감 검토 전."
+    },
+    {
+      "path": "assets/items/bat_guano.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/fertilizers/bat_guano.png",
+      "license": "이 프로젝트용 이미지 생성 원화",
+      "status": "비료 종류별 가방·상점 아이콘",
+      "approval": "사용자가 지정한 포대 색상과 소·뼈·박쥐 표식으로 교체한 원화. 최종 미감 검토 전."
+    },
+    {
+      "path": "assets/crops/rare/giant_lettuce.png",
+      "category": "crops",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/rare_crops/giant_lettuce.png",
+      "license": "이 프로젝트용 이미지 생성 원화",
+      "status": "희귀 성숙 작물 및 수확물 공용 픽셀아트",
+      "approval": "요청한 작물 특징에 따라 제작. 최종 미감 검토 전."
+    },
+    {
+      "path": "assets/crops/rare/red_spinach.png",
+      "category": "crops",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/rare_crops/red_spinach.png",
+      "license": "이 프로젝트용 이미지 생성 원화",
+      "status": "희귀 성숙 작물 및 수확물 공용 픽셀아트",
+      "approval": "요청한 작물 특징에 따라 제작. 최종 미감 검토 전."
+    },
+    {
+      "path": "assets/crops/rare/twin_radish.png",
+      "category": "crops",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/rare_crops/twin_radish.png",
+      "license": "이 프로젝트용 이미지 생성 원화",
+      "status": "희귀 성숙 작물 및 수확물 공용 픽셀아트",
+      "approval": "요청한 작물 특징에 따라 제작. 최종 미감 검토 전."
+    },
+    {
+      "path": "assets/crops/rare/golden_pea.png",
+      "category": "crops",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/rare_crops/golden_pea.png",
+      "license": "이 프로젝트용 이미지 생성 원화",
+      "status": "희귀 성숙 작물 및 수확물 공용 픽셀아트",
+      "approval": "요청한 작물 특징에 따라 제작. 최종 미감 검토 전."
+    },
+    {
+      "path": "assets/items/axe.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "도끼 구매·벌목용 픽셀 에셋",
+      "source": "대화 내 image_gen으로 제작한 투명 픽셀 원화",
+      "license": "프로젝트용 생성 에셋",
+      "approval": "도끼·목재 신규 제작 요청"
+    },
+    {
+      "path": "assets/items/wood.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "도끼 구매·벌목용 픽셀 에셋",
+      "source": "대화 내 image_gen으로 제작한 투명 픽셀 원화",
+      "license": "프로젝트용 생성 에셋",
+      "approval": "도끼·목재 신규 제작 요청"
+    },
+    {
+      "path": "assets/items/axe_held.png",
+      "category": "items",
+      "size": [
+        384,
+        256
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "도끼 구매·벌목용 픽셀 에셋",
+      "source": "도끼 원본의 손 접점 정렬·회전 후처리",
+      "license": "프로젝트용 생성 에셋",
+      "approval": "도끼·목재 신규 제작 요청"
+    },
+    {
+      "path": "assets/items/axe_work.png",
+      "category": "items",
+      "size": [
+        288,
+        256
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "도끼 구매·벌목용 픽셀 에셋",
+      "source": "도끼 원본의 손 접점 정렬·회전 후처리",
+      "license": "프로젝트용 생성 에셋",
+      "approval": "도끼·목재 신규 제작 요청"
+    },
+    {
+      "path": "assets/structures/tree_stump.png",
+      "category": "structures",
+      "size": [
+        34,
+        12
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "벌목 뒤 남는 밑동",
+      "source": "image_gen으로 제작한 투명 픽셀 원화. 여백 제거 및 최근접 축소.",
+      "license": "프로젝트용 생성 에셋",
+      "approval": "그루터기 분리 및 벌목 연출 제작 요청"
     }
   ]
 }

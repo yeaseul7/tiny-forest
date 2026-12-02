@@ -80,6 +80,7 @@ func run() -> void:
 	body.frame = 3
 	check(held.visible and held._working and held._work_frame == 3 and not dust.visible, "씨앗 봉투는 본체와 동기화하고 흙먼지를 만들지 않는다")
 	player._physics_process(0.5)
+	check(player.get_node("WorkIndicator/%Meter").value == 0.5, "파종 반초에 게이지 절반")
 	check(work.progress == 0.5 and grid.planted_seed(cell).is_empty() and inventory.quantity("lettuce_seed") == 5, "반쯤 작업해도 미리 파종하거나 소비하지 않는다")
 	for i in range(10):
 		tap(KEY_SPACE)

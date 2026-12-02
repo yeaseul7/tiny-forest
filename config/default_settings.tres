@@ -4,8 +4,9 @@
 
 [resource]
 script = ExtResource("1")
-farm_width = 20
-farm_height = 12
+farm_width = 64
+farm_height = 64
+world_seed = 57319
 bed_size = Vector2i(3, 3)
 tile_size = 32
 tiles_per_second = 3.0

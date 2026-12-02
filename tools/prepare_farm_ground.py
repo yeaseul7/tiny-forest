@@ -90,11 +90,8 @@ def main():
     for row, tiles in enumerate([grasses, quarters(path), dry[:4]]):
         terrain.paste(sheet(tiles), (0, 32 * row))
     terrain.save(TERRAIN / "terrain.png")
-    grasses[0].save(TERRAIN / "grass.png")
     quarters(path)[0].save(TERRAIN / "soil.png")
     sheet(flat).save(TERRAIN / "untilled.png")
-    dry[0].save(TERRAIN / "tilled.png")
-    sheet(dry).save(TERRAIN / "tilled_variants.png")
 
     masks = list(map(int, re.findall(r"\d+", (TERRAIN / "transition_layout.gd").read_text().split("= [")[1])))
     grown = Image.new("RGBA", (256, 1536))

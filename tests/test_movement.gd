@@ -25,8 +25,8 @@ func run() -> void:
 	var player = scene.get_node("Farm/Player")
 	player.set_physics_process(false)
 	var grid = scene.grid
-	check(grid.size == Vector2i(20, 12), "Default farm dimensions")
-	check(player.current_cell == Vector2i(10, 6), "Spawn at farm center")
+	check(grid.size == Vector2i(64, 64), "기본 월드 크기")
+	check(player.current_cell == grid.bed_rect.get_center(), "Spawn at farm center")
 	check(is_equal_approx(player.tiles_per_second, 3.0), "기본 이동 속도는 초당 3칸이다")
 	check(player.displayed_foot == player.position, "이동 좌표와 화면의 발 위치가 일치한다")
 	# 아래 이동 보간 검증은 초당 5칸의 고정 fixture를 사용한다.
@@ -37,17 +37,17 @@ func run() -> void:
 			check(grid.cell_at(grid.cell_center(cell)) == cell, "Cell center round trip")
 	check(not grid.contains(Vector2i(-1, 0)), "Negative x boundary")
 	check(not grid.contains(Vector2i(0, -1)), "Negative y boundary")
-	check(not grid.contains(Vector2i(20, 0)), "Positive x boundary")
-	check(not grid.contains(Vector2i(0, 12)), "Positive y boundary")
+	check(not grid.contains(Vector2i(grid.size.x, 0)), "Positive x boundary")
+	check(not grid.contains(Vector2i(0, grid.size.y)), "Positive y boundary")
 	check(grid.cell_at(Vector2(-0.1, -0.1)) == Vector2i(-1, -1), "Negative coordinates use floor")
 
 	Input.action_press("move_right")
 	player._physics_process(0.05)
-	check(player.position.is_equal_approx(grid.cell_center(Vector2i(10, 6)) + Vector2(grid.tile_size * 0.25, 0)), "Smooth movement before tile center")
-	check(player.current_cell == Vector2i(10, 6) and player.is_moving, "Committed tile stays until arrival")
+	check(player.position.is_equal_approx(grid.cell_center(grid.bed_rect.get_center()) + Vector2(grid.tile_size * 0.25, 0)), "Smooth movement before tile center")
+	check(player.current_cell == grid.bed_rect.get_center() and player.is_moving, "Committed tile stays until arrival")
 	Input.action_release("move_right")
 	player._physics_process(0.15)
-	var stop: Vector2 = grid.cell_center(Vector2i(10, 6)) + Vector2.RIGHT * grid.tile_size * 0.25
+	var stop: Vector2 = grid.cell_center(grid.bed_rect.get_center()) + Vector2.RIGHT * grid.tile_size * 0.25
 	check(player.position == stop and not player.is_moving, "키를 놓은 정확한 위치에 선다")
 	player._physics_process(1.0)
 	check(player.position == stop, "정지 중 칸 중앙으로 끌리지 않는다")
@@ -59,13 +59,14 @@ func run() -> void:
 		release_input()
 		check(player.current_cell == start + entry[1], "Four directional single tile movement")
 
-	player.configure(grid, 5.0, Vector2i(5, 5))
+	# 대각선 속도는 줄기 충돌이 없는 빈 초지에서 측정한다.
+	player.configure(grid, 5.0, (grid.home.position + Vector2i(5, 4)))
 	check(player.displayed_foot == player.position, "밭을 벗어나면 표시 발 위치가 이동 중심으로 돌아온다")
 	Input.action_press("move_right")
 	Input.action_press("move_up")
 	check(player.input_direction() == Vector2i(1, -1), "두 축의 입력을 함께 받는다")
 	player._physics_process(0.6)
-	var diagonal_end: Vector2 = grid.cell_center(Vector2i(5, 5)) + Vector2(1, -1).normalized() * 3.0 * grid.tile_size
+	var diagonal_end: Vector2 = grid.cell_center((grid.home.position + Vector2i(5, 4))) + Vector2(1, -1).normalized() * 3.0 * grid.tile_size
 	check(player.position.is_equal_approx(diagonal_end), "대각선과 직선의 초당 이동 거리가 같다")
 	Input.action_release("move_right")
 	player._physics_process(0.2)
@@ -74,7 +75,7 @@ func run() -> void:
 	check(player.input_direction() == Vector2i.ZERO, "Opposite keys cancel")
 	release_input()
 
-	for entry in [[Vector2i.ZERO, "move_left"], [Vector2i.ZERO, "move_up"], [Vector2i(19, 11), "move_right"], [Vector2i(19, 11), "move_down"]]:
+	for entry in [[Vector2i.ZERO, "move_left"], [Vector2i.ZERO, "move_up"], [grid.size - Vector2i.ONE, "move_right"], [grid.size - Vector2i.ONE, "move_down"]]:
 		player.configure(grid, 5.0, entry[0])
 		Input.action_press(entry[1])
 		player._physics_process(2.0)
@@ -93,7 +94,7 @@ func run() -> void:
 	# 설정값을 그대로 재입력하지 않고 실제 키 상수로 방향과 좌표를 검증한다.
 	for entry in [[KEY_LEFT, "move_left", Vector2i.LEFT], [KEY_RIGHT, "move_right", Vector2i.RIGHT],
 		[KEY_UP, "move_up", Vector2i.UP], [KEY_DOWN, "move_down", Vector2i.DOWN]]:
-		player.configure(grid, 5.0, Vector2i(10, 6))
+		player.configure(grid, 5.0, grid.bed_rect.get_center())
 		var event := InputEventKey.new()
 		event.physical_keycode = entry[0]
 		event.pressed = true
@@ -102,13 +103,13 @@ func run() -> void:
 		check(Input.is_action_pressed(entry[1]), "실제 방향키가 올바른 이동 액션을 켠다")
 		check(player.input_direction() == entry[2], "실제 방향키의 이동 방향이 일치한다")
 		player._physics_process(0.05)
-		check(player.position.is_equal_approx(grid.cell_center(Vector2i(10, 6)) + Vector2(entry[2]) * grid.tile_size * 0.25), "방향키 입력으로 해당 방향으로 이동을 시작한다")
+		check(player.position.is_equal_approx(grid.cell_center(grid.bed_rect.get_center()) + Vector2(entry[2]) * grid.tile_size * 0.25), "방향키 입력으로 해당 방향으로 이동을 시작한다")
 		event = event.duplicate()
 		event.pressed = false
 		Input.parse_input_event(event)
 		Input.flush_buffered_events()
 		player._physics_process(0.15)
-		check(player.current_cell == Vector2i(10, 6) and not player.is_moving, "방향키를 놓으면 칸 안에서도 멈춘다")
+		check(player.current_cell == grid.bed_rect.get_center() and not player.is_moving, "방향키를 놓으면 칸 안에서도 멈춘다")
 		check(player.input_direction() == Vector2i.ZERO, "방향키를 놓으면 이동 입력이 해제된다")
 	var page_up := InputEventKey.new()
 	page_up.physical_keycode = KEY_PAGEUP
@@ -138,9 +139,9 @@ func run() -> void:
 			check(not Input.is_action_pressed(action), "Physical key release")
 
 	# 안쪽·바깥쪽 양방향, 긴 프레임, 출입구와 모서리에서 울타리를 검증한다.
-	for edge in [[Vector2i(9, 5), Vector2i.UP], [Vector2i(9, 6), Vector2i.LEFT],
-		[Vector2i(11, 6), Vector2i.RIGHT], [Vector2i(9, 8), Vector2i.DOWN],
-		[Vector2i(11, 8), Vector2i.DOWN]]:
+	for edge in [[(grid.home.position + Vector2i(9, 5)), Vector2i.UP], [(grid.home.position + Vector2i(9, 6)), Vector2i.LEFT],
+		[(grid.home.position + Vector2i(11, 6)), Vector2i.RIGHT], [(grid.home.position + Vector2i(9, 8)), Vector2i.DOWN],
+		[(grid.home.position + Vector2i(11, 8)), Vector2i.DOWN]]:
 		for reverse in [false, true]:
 			var direction: Vector2i = -edge[1] if reverse else edge[1]
 			var start: Vector2i = edge[0] + edge[1] if reverse else edge[0]
@@ -153,15 +154,15 @@ func run() -> void:
 			check(player.position.distance_to(grid.cell_center(start)) < grid.tile_size, "긴 프레임에도 울타리를 통과하지 않는다")
 			check(player.facing == direction and not grid.crosses_fence(grid.cell_center(start), player.position), "울타리의 같은 쪽에서 멈춘다")
 	for reverse in [false, true]:
-		var start := Vector2i(10, 9) if reverse else Vector2i(10, 8)
+		var start: Vector2i = (grid.home.position + Vector2i(10, 9)) if reverse else (grid.home.position + Vector2i(10, 8))
 		var action := "move_up" if reverse else "move_down"
-		var destination := Vector2i(10, 8) if reverse else Vector2i(10, 9)
+		var destination: Vector2i = (grid.home.position + Vector2i(10, 8)) if reverse else (grid.home.position + Vector2i(10, 9))
 		player.configure(grid, 5.0, start)
 		Input.action_press(action)
 		player._physics_process(0.2)
 		release_input()
 		check(player.current_cell == destination, "남쪽 중앙 출입구로 양방향 출입한다")
-	player.configure(grid, 5.0, Vector2i(10, 6))
+	player.configure(grid, 5.0, grid.bed_rect.get_center())
 	Input.action_press("move_right")
 	player._physics_process(5.0)
 	release_input()
