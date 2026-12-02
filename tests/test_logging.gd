@@ -145,18 +145,27 @@ func run() -> void:
 	await create_timer(0.29).timeout
 	var early_angle := absf(body.rotation)
 	check(early_angle < 0.2 and not fall.landed, "천천히 기울기 시작")
-	await create_timer(0.48).timeout
+	await create_timer(0.35).timeout
 	check(absf(body.rotation) > early_angle + 0.4 and body.global_position.is_equal_approx(pivot), "고정 회전축에서 낙하 가속")
 	check(is_zero_approx(shadow.global_rotation) and shadow.scale.x > initial_shadow.x and shadow.scale.y < initial_shadow.y, "지면 그림자 길이와 폭 변화")
 	check(not game.has_node("Farm/WoodPickup"), "착지 전 목재 표시 대기")
 	await capture("axe_fall")
 	await create_timer(0.23).timeout
 	check(fall.landed and fall.get_node("Dust").visible, "착지 충격과 흙먼지")
+	check(body.global_position.is_equal_approx(pivot), "착지한 줄기가 밑동에서 미끄러지지 않는다")
 	await capture("axe_land")
 	await fall.converted
 	await process_frame
 	check(game.has_node("Farm/WoodPickup") and inv.quantity("wood") == amount, "착지 후 목재 전환과 중복 지급 방지")
+	var pickup: Node2D = game.get_node("Farm/WoodPickup")
+	var log_icon := pickup.get_child(0) as Sprite2D
+	var count := pickup.get_child(1) as Label
+	check(is_equal_approx(log_icon.texture.get_width() * log_icon.scale.x, 10.0) and count.text == "+%d" % amount, "10px 통나무와 실제 획득 수량")
+	var initial_scale := log_icon.global_scale
+	var start_y := pickup.position.y
 	await capture("axe_wood")
+	await create_timer(0.19).timeout
+	check(pickup.position.y < start_y and log_icon.global_scale.is_equal_approx(initial_scale), "통나무가 확대 없이 위로 떠오른다")
 	await create_timer(0.65).timeout
 	check(is_instance_valid(stump) and not is_instance_valid(fall), "연출 정리 뒤 그루터기 유지")
 	check(not view._trees.has(cell) and not work.try_start(), "제거된 나무 재작업 불가")

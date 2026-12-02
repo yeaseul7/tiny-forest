@@ -1140,6 +1140,129 @@
       "source": "image_gen으로 제작한 투명 픽셀 원화. 여백 제거 및 최근접 축소.",
       "license": "프로젝트용 생성 에셋",
       "approval": "그루터기 분리 및 벌목 연출 제작 요청"
+    },
+    {
+      "path": "assets/effects/oak_leaf.png",
+      "category": "effects",
+      "size": [
+        4,
+        3
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/structures/woodland_trees.png (10, 41)의 4×3px 원본 조각에서 배경 음영 제거",
+      "license": "프로젝트용 생성 원화에서 분리",
+      "approval": "기존 나무와 목재 원화를 사용한 벌목 파티클 개선 요청"
+    },
+    {
+      "path": "assets/effects/wood_chip.png",
+      "category": "effects",
+      "size": [
+        4,
+        3
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/items/wood.png (12, 9)의 4×3px 원본 조각에서 배경 음영 제거",
+      "license": "프로젝트용 생성 원화에서 분리",
+      "approval": "기존 나무와 목재 원화를 사용한 벌목 파티클 개선 요청"
+    },
+    {
+      "path": "assets/effects/cherry_petal.png",
+      "category": "effects",
+      "size": [
+        4,
+        3
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/structures/cherry_blossom_trees.png (13, 25)의 4×3px 꽃잎에서 배경 음영 제거",
+      "license": "프로젝트용 생성 원화에서 분리",
+      "approval": "나무의 색에 맞춘 벌목 파티클 개선 요청"
+    },
+    {
+      "path": "assets/structures/cherry_blossom_trees.png",
+      "category": "structures",
+      "size": [
+        192,
+        112
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "사용자의 봄 장식 추가 요청에 따라 적용",
+      "source": "assets/concepts/spring-sources/trees.png",
+      "license": "내장 image_gen 생성물. 별도 제3자 배포 에셋 사용 없음.",
+      "approval": "2026-12-02 봄 스타일 야생화·벚꽃 추가 요청"
+    },
+    {
+      "path": "assets/terrain/spring_wildflowers.png",
+      "category": "terrain",
+      "size": [
+        128,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "사용자의 봄 장식 추가 요청에 따라 적용",
+      "source": "assets/concepts/spring-sources/flowers.png",
+      "license": "내장 image_gen 생성물. 별도 제3자 배포 에셋 사용 없음.",
+      "approval": "2026-12-02 봄 스타일 야생화·벚꽃 추가 요청"
+    },
+    {
+      "path": "assets/terrain/forage/vine.png",
+      "category": "terrain",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "승인된 자연 채집 원화 적용",
+      "source": "assets/concepts/forage/source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화.",
+      "approval": "2026-12-02 덩굴·나뭇가지 월드 스프라이트 및 인벤토리 아이콘 4종 시안 승인"
+    },
+    {
+      "path": "assets/terrain/forage/twig.png",
+      "category": "terrain",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "승인된 자연 채집 원화 적용",
+      "source": "assets/concepts/forage/source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화.",
+      "approval": "2026-12-02 덩굴·나뭇가지 월드 스프라이트 및 인벤토리 아이콘 4종 시안 승인"
+    },
+    {
+      "path": "assets/items/vine.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "승인된 자연 채집 원화 적용",
+      "source": "assets/concepts/forage/source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화.",
+      "approval": "2026-12-02 덩굴·나뭇가지 월드 스프라이트 및 인벤토리 아이콘 4종 시안 승인"
+    },
+    {
+      "path": "assets/items/twig.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "승인된 자연 채집 원화 적용",
+      "source": "assets/concepts/forage/source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화.",
+      "approval": "2026-12-02 덩굴·나뭇가지 월드 스프라이트 및 인벤토리 아이콘 4종 시안 승인"
     }
   ]
 }

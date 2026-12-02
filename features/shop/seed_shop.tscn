@@ -420,7 +420,7 @@ mouse_filter = 2
 
 [node name="HarvestPriceKey" type="Label" parent="Trade/Content/Details/Body/Facts/HarvestPriceFact"]
 unique_name_in_owner = true
-text = "수확물 판매"
+text = "판매 단가"
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.37, 0.23, 0.13, 1)
 mouse_filter = 2
@@ -540,7 +540,7 @@ anchor_right = 0.5
 unique_name_in_owner = true
 mouse_filter = 2
 vertical_alignment = 1
-text = "판매할 수 있는 작물이 없습니다."
+text = "판매할 수 있는 물건이 없습니다."
 horizontal_alignment = 1
 offset_left = 0
 offset_top = 56

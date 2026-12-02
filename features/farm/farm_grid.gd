@@ -1,6 +1,9 @@
 extends RefCounted
 
 signal tile_updated(cell: Vector2i)
+signal forage_gathered(cell: Vector2i, item: Resource)
+var forage: Dictionary[Vector2i, Resource] = {}
+
 signal tree_felled(cell: Vector2i, direction: float)
 signal crop_sprouted(cell: Vector2i)
 
@@ -117,6 +120,17 @@ func fell_tree(cell: Vector2i, player_foot: Vector2) -> bool:
 	felled_cells[cell] = tree_feet[cell]
 	unload_tree(cell)
 	tree_felled.emit(cell, direction)
+	return true
+
+func gather(cell: Vector2i, inventory: RefCounted) -> bool:
+	var item: Resource = forage.get(cell)
+	if item == null or not inventory.can_store(item.id, 1):
+		return false
+	forage.erase(cell)
+	if not inventory.add_item(item.id):
+		forage[cell] = item
+		return false
+	forage_gathered.emit(cell, item)
 	return true
 
 func at_shop_door(foot: Vector2) -> bool:

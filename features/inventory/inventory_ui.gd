@@ -114,6 +114,7 @@ func move_item(source: Slot, target: Slot) -> void:
 		if source.quick:
 			inventory.swap_quick_slots(source.index, target.index)
 		else:
+			_bag_cursor = -1
 			inventory.assign_slot(target.index, source.item_id)
 	else:
 		_bag_cursor = target.index
@@ -131,6 +132,7 @@ func _shortcut(slot_index: int) -> void:
 	if id.is_empty():
 		inventory.select_slot(slot_index)
 	else:
+		_bag_cursor = -1
 		inventory.assign_slot(slot_index, id)
 		quick_slots[slot_index].flash()
 

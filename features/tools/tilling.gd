@@ -89,6 +89,8 @@ func _tool_at(cell: Vector2i) -> Resource:
 	return tool
 
 func _action_duration(action: String, cell: Vector2i, equipment: Resource) -> float:
+	if action == "gather":
+		return 1.0
 	if action == "harvest":
 		return equipment.harvest_seconds(_grid.planted_crop(cell).harvest_seconds)
 	return equipment.work_duration
@@ -99,6 +101,10 @@ func _in_reach(cell: Vector2i) -> bool:
 		var foot: Vector2 = _grid.tree_feet[cell]
 		var reach: Vector2 = Vector2(target_tool.work_range) * _grid.tile_size
 		return ((_player.position - foot) / reach).length_squared() <= 1.00001 and not _grid.crosses_fence(_player.position, foot)
+	if _grid.forage.has(cell) and target_tool == _player.bare_hands_tool and target_tool != null:
+		var at: Vector2 = _grid.cell_center(cell)
+		var reach: Vector2 = Vector2(target_tool.work_range) * _grid.tile_size
+		return ((_player.position - at) / reach).length_squared() <= 1.00001 and not _grid.crosses_fence(_player.position, at)
 	if not _grid.is_farmland(cell) or target_tool == null:
 		return false
 	var center: Vector2 = _grid.cell_center(cell)
@@ -167,7 +173,9 @@ func _reachable_targets() -> Array[Vector2i]:
 				if _grid.tree_feet.has(cell) and _in_reach(cell) and _can_apply("chop", cell):
 					cells.append(cell)
 		return cells
-	var bounds := Rect2i(origin - radius, radius * 2 + Vector2i.ONE).intersection(_grid.bed_rect)
+	var bounds := Rect2i(origin - radius, radius * 2 + Vector2i.ONE)
+	if tool != _player.bare_hands_tool:
+		bounds = bounds.intersection(_grid.bed_rect)
 	for y in range(bounds.position.y, bounds.end.y):
 		for x in range(bounds.position.x, bounds.end.x):
 			var cell := Vector2i(x, y)
@@ -212,7 +220,7 @@ func try_start() -> bool:
 	active_action = _action_at(cell)
 	var target: Vector2 = _grid.tree_feet.get(cell, _grid.cell_center(cell))
 	var toward: Vector2 = target - _player.position
-	if not is_equal_approx(absf(toward.x), absf(toward.y)) or toward.dot(Vector2(_player.facing)) <= 0:
+	if not toward.is_zero_approx() and (not is_equal_approx(absf(toward.x), absf(toward.y)) or toward.dot(Vector2(_player.facing)) <= 0):
 		_player.facing = Vector2i(signi(toward.x), 0) if absf(toward.x) > absf(toward.y) else Vector2i(0, signi(toward.y))
 	_work_origin = _player.position
 	_active_item_id = _player.inventory.selected_id() if _player.inventory != null else ""
@@ -220,6 +228,8 @@ func try_start() -> bool:
 	active_tool = _tool_at(cell)
 	_duration = _action_duration(active_action, cell, active_tool)
 	work_animation = active_tool.animation_prefix
+	if active_action == "gather":
+		work_animation = &"plant"
 	if active_action == "harvest" and active_tool == _player.bare_hands_tool:
 		work_animation = _grid.planted_crop(cell).hand_harvest_animation
 	assert(_duration > 0.0)
@@ -228,6 +238,8 @@ func try_start() -> bool:
 	message = "수확 중" if active_action == "harvest" else "%s 작업 중" % tool.tool_name
 	if active_action == "chop":
 		message = "벌목 중"
+	elif active_action == "gather":
+		message = "%s 채집 중" % _grid.forage[cell].display_name
 	_player.refresh_visual()
 	return true
 
@@ -244,6 +256,7 @@ func advance(delta: float) -> void:
 	state = State.COMPLETED
 	var applied := false
 	match active_action:
+		"gather": applied = _grid.gather(work_cell, _player.inventory)
 		"chop":
 			applied = _grid.fell_tree(work_cell, _player.position)
 			if applied:
@@ -256,7 +269,7 @@ func advance(delta: float) -> void:
 			var produce_id: String = _grid.harvest_id(work_cell)
 			applied = _grid.harvest(work_cell)
 			if applied:
-				_player.inventory.add_item(produce_id, 1, true)
+				_player.inventory.add_item(produce_id)
 				var produce: Resource = _player.inventory.catalog[produce_id]
 				if produce.is_rare_produce:
 					rare_harvested.emit(work_cell, produce.icon)
@@ -264,7 +277,7 @@ func advance(delta: float) -> void:
 	if applied:
 		if active_action in ["fertilize", "plant"]:
 			_player.inventory.consume(_active_item_id)
-		message = {"chop": "벌목 완료 · 목재 획득", "till": "경작 완료", "water": "물 주기 완료", "fertilize": "비료 주기 완료", "plant": "씨앗 심기 완료", "harvest": "수확 완료"}[active_action]
+		message = {"gather": "채집 완료", "chop": "벌목 완료 · 목재 획득", "till": "경작 완료", "water": "물 주기 완료", "fertilize": "비료 주기 완료", "plant": "씨앗 심기 완료", "harvest": "수확 완료"}[active_action]
 		_player.refresh_visual()
 	else:
 		state = State.WORKING
@@ -272,6 +285,10 @@ func advance(delta: float) -> void:
 
 func _can_apply(action: String, cell: Vector2i) -> bool:
 	match action:
+		"gather":
+			var item: Resource = _grid.forage.get(cell)
+			var inv = _player.inventory
+			return item != null and inv != null and inv.selected_id().is_empty() and tool == _player.bare_hands_tool and inv.can_store(item.id, 1)
 		"chop":
 			var inv = _player.inventory
 			return _grid.tree_feet.has(cell) and inv != null and inv.can_store(tool.product.id, tool.yield_quantity)
@@ -319,6 +336,8 @@ func action_hint() -> String:
 	var action := _action_at(selected_cell)
 	var equipment := _tool_at(selected_cell)
 	var label: String = "수확" if action == "harvest" else equipment.tool_name
+	if action == "gather":
+		label = "%s 채집" % _grid.forage[selected_cell].display_name
 	return "Space %s · 대상 (%d, %d) · %.1f초" % [label, selected_cell.x, selected_cell.y, _action_duration(action, selected_cell, equipment)]
 
 func on_work_frame_changed() -> void:

@@ -1,6 +1,8 @@
 extends Resource
 
 @export_range(4, 64) var chunk_size: int = 16
+@export_range(0, 100) var forage_limit: int = 12
+@export_range(1, 3600) var forage_respawn_seconds: int = 60
 @export var home_size := Vector2i(20, 12)
 @export_range(3, 10) var canopy_spacing: int = 3
 @export_range(0.01, 0.3) var grove_frequency: float = 0.075
@@ -10,5 +12,4 @@ extends Resource
 # 농장 동쪽·남쪽에 남은 거리 중 오솔길이 지나는 비율.
 @export var trail_offsets := Vector2(0.47, 0.42)
 @export_range(0.0, 0.2) var trail_bend: float = 0.055
-@export_range(0.05, 0.5) var edge_fade_width: float = 0.23
-@export_range(0.0, 0.75) var edge_darkness: float = 0.34
+@export_range(0.05, 0.5) var forest_edge_width: float = 0.23

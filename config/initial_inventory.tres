@@ -1,4 +1,4 @@
-[gd_resource type="Resource" load_steps=13 format=3]
+[gd_resource type="Resource" load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://config/inventory_settings.gd" id="1"]
 [ext_resource type="Resource" path="res://config/items/lettuce_seed.tres" id="2"]
@@ -17,9 +17,12 @@
 [ext_resource type="Resource" path="res://config/items/axe.tres" id="axe"]
 [ext_resource type="Resource" path="res://config/items/wood.tres" id="wood"]
 
+[ext_resource type="Resource" path="res://config/items/vine.tres" id="vine"]
+[ext_resource type="Resource" path="res://config/items/twig.tres" id="twig"]
+
 [resource]
 script = ExtResource("1")
-items = Array[Resource]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("axe"), ExtResource("wood"), ExtResource("5"), ExtResource("bone_meal"), ExtResource("bat_guano"), ExtResource("spinach"), ExtResource("young_radish"), ExtResource("pea")])
+items = Array[Resource]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("axe"), ExtResource("wood"), ExtResource("vine"), ExtResource("twig"), ExtResource("5"), ExtResource("bone_meal"), ExtResource("bat_guano"), ExtResource("spinach"), ExtResource("young_radish"), ExtResource("pea")])
 initial_quantities = {"lettuce_seed": 5, "watering_can": 1, "fertilizer": 9}
 initial_slots = Array[String](["", "", "lettuce_seed", "watering_can"])
 initial_selected_slot = 0

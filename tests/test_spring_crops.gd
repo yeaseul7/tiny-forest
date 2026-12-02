@@ -30,6 +30,8 @@ func run() -> void:
 		check(inv.quantity(seed) == (5 if i == 0 else 0), seed + " 기본 수량")
 		if i > 0:
 			inv.add_item(seed, 5)
+		else:
+			inv.assign_slot(2, "")
 		ui.set_inventory_open(true)
 		ui.bag_slots[inv.bag_index(seed)].pressed.emit()
 		ui._shortcut(i)

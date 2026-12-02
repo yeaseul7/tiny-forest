@@ -33,13 +33,13 @@ func _init(settings: Resource) -> void:
 		_quantities[id] = count
 		_date_units(id, count)
 	_bag.resize(12)
-	for id in catalog:
-		if quantity(id) > 0:
-			_place_in_bag(id)
 	assert(settings.initial_slots.size() == SLOT_COUNT)
 	for slot in range(SLOT_COUNT):
 		var assigned := assign_slot(slot, settings.initial_slots[slot])
 		assert(assigned)
+	for id in catalog:
+		if quantity(id) > 0 and not _slots.has(id):
+			_place_in_bag(id)
 	assert(settings.initial_selected_slot >= 0 and settings.initial_selected_slot < SLOT_COUNT)
 	selected_slot = settings.initial_selected_slot
 	money = settings.initial_money
@@ -109,14 +109,17 @@ func _place_in_bag(id: String) -> void:
 	_bag[index] = id
 
 func move_to_bag(id: String, target: int, from_quick: int = -1) -> bool:
-	var source := bag_index(id)
-	if id.is_empty() or source < 0 or target < 0 or target >= bag_size():
+	if id.is_empty() or target < 0 or target >= bag_size():
 		return false
 	if from_quick != -1:
 		if slot_item(from_quick) != id:
 			return false
-		_slots[from_quick] = ""
-	_bag[source] = _bag[target]
+		_slots[from_quick] = _bag[target]
+	else:
+		var source := bag_index(id)
+		if source < 0:
+			return false
+		_bag[source] = _bag[target]
 	_bag[target] = id
 	changed.emit()
 	return true
@@ -155,33 +158,35 @@ func assign_slot(slot: int, id: String) -> bool:
 		return false
 	if _slots[slot] == id:
 		return true
-	# 슬롯은 수량을 가지지 않는 참조다. 같은 아이템 등록은 기존 슬롯에서 옮긴다.
-	if not id.is_empty():
-		var previous := _slots.find(id)
-		if previous >= 0:
-			_slots[previous] = ""
-	_slots[slot] = id
+	_equip_stack(slot, id)
 	changed.emit()
 	return true
 
-func first_empty_quick_slot() -> int:
-	return _slots.find("")
+func _equip_stack(slot: int, id: String) -> void:
+	var displaced := _slots[slot]
+	var source := -1
+	if not id.is_empty():
+		source = bag_index(id)
+		var previous := _slots.find(id)
+		if previous >= 0:
+			_slots[previous] = ""
+	if source >= 0:
+		_bag[source] = displaced
+	elif not displaced.is_empty():
+		_place_in_bag(displaced)
+	_slots[slot] = id
 
 func can_store(id: String, amount: int) -> bool:
 	var item: Resource = catalog.get(id)
 	return item != null and amount > 0 and amount <= item.max_quantity - quantity(id) and (quantity(id) > 0 or _bag.has(""))
 
-func add_item(id: String, amount: int = 1, register_if_empty: bool = false) -> bool:
+func add_item(id: String, amount: int = 1) -> bool:
 	if not catalog.has(id) or amount <= 0 or amount > catalog[id].max_quantity - quantity(id):
 		return false
 	if quantity(id) == 0:
 		_place_in_bag(id)
 	_quantities[id] = quantity(id) + amount
 	_date_units(id, amount)
-	if register_if_empty and not _slots.has(id):
-		var empty := first_empty_quick_slot()
-		if empty >= 0:
-			_slots[empty] = id
 	changed.emit()
 	return true
 
@@ -220,7 +225,7 @@ func sale_quote(order: Dictionary) -> int:
 	var total := 0
 	for id in order:
 		var item: Resource = catalog.get(id)
-		if not SHOP.buys_produce(item) or typeof(order[id]) != TYPE_INT:
+		if not SHOP.accepts_sale(item) or typeof(order[id]) != TYPE_INT:
 			return 0
 		var count: int = order[id]
 		if count <= 0 or count > quantity(id):
@@ -266,7 +271,9 @@ func _remove_units(id: String, amount: int) -> void:
 		_quantities[id] = remaining
 	else:
 		_quantities.erase(id)
-		_bag[bag_index(id)] = ""
+		var bag_slot := bag_index(id)
+		if bag_slot >= 0:
+			_bag[bag_slot] = ""
 		for slot in range(SLOT_COUNT):
 			if _slots[slot] == id:
 				_slots[slot] = ""

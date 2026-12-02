@@ -167,8 +167,6 @@ func run() -> void:
 	check(grid.at_shop_door(player.position), "건물 앞까지 걸어서 접근할 수 있다")
 	var blocked: Vector2 = grid.walk_to(player.position, player.position + Vector2.UP * 180)
 	check(blocked.y > grid.shop_bounds.position.y + 110, "문 앞에서 건물을 가로지르지 않는다")
-	for i in range(100):
-		scene._frame_bed(1.0 / 60.0)
 	scene._process(0.0)
 	check(scene.get_node("HUD/WorkStatus").text.contains("농장 상점"), "문 앞 조작 안내")
 	await capture("seed_shop_map")
@@ -208,7 +206,7 @@ func run() -> void:
 	check(player.position == foot and not bag.panel.visible and inv.selected_slot == 0, "상점 입력 잠금")
 	click(shop.get_node("%SellMenu"))
 	check(shop.get_node("%Empty").visible, "빈 판매 목록")
-	check(shop.get_node("%Status").text == "수확한 작물이 있다면 가져오렴." and shop.get_node("%EmptyIcon").is_visible_in_tree(), "빈 판매 화면의 대사와 픽셀아트")
+	check(shop.get_node("%Status").text == "작물이나 숲에서 모은 재료를 가져오렴." and shop.get_node("%EmptyIcon").is_visible_in_tree(), "빈 판매 화면의 대사와 픽셀아트")
 	await process_frame
 	check_speech_layout(shop.get_node("%Mood"), shop.get_node("%TradeBubble"), shop.get_node("%Status"))
 	var long_bubble_size: Vector2 = shop.get_node("%TradeBubble").size
@@ -328,7 +326,7 @@ func run() -> void:
 	check(inv.money == 100 and inv.quantity("spinach") == 0 and inv.slot_item(1) == "", "일괄 정산과 빈 슬롯")
 	check(balance.text == "100원", "판매 직후 상단 잔액 갱신")
 	check(shop.get_node("%Empty").visible, "마지막 수확물 판매 후 빈 목록")
-	check(shop.get_node("%Status").text == "수확한 작물이 있다면 가져오렴." and not shop.get_node("%Submit").is_visible_in_tree(), "마지막 정산 직후 빈 상태 복구")
+	check(shop.get_node("%Status").text == "작물이나 숲에서 모은 재료를 가져오렴." and not shop.get_node("%Submit").is_visible_in_tree(), "마지막 정산 직후 빈 상태 복구")
 	tap(KEY_ESCAPE)
 	tap(KEY_ESCAPE)
 	await create_timer(0.9).timeout

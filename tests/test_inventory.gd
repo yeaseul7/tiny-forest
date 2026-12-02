@@ -78,11 +78,14 @@ func check_storage() -> void:
 	var inv := Inventory.new(Setup)
 	var reports: Array[Dictionary] = []
 	inv.produce_spoiled.connect(func(loss): reports.append(loss))
-	inv.add_item("lettuce", 3, true)
+	inv.add_item("lettuce", 3)
+	var first_stack := inv.bag_index("lettuce")
 	inv.advance_storage(60)
 	inv.add_item("lettuce", 2)
+	check(first_stack >= 0 and inv.bag_index("lettuce") == first_stack and inv.quantity("lettuce") == 5, "가방에서 재획득한 상추는 같은 칸에 합산한다")
 	inv.assign_slot(1, "lettuce")
-	inv.move_to_bag("lettuce", 8)
+	check(inv.move_to_bag("lettuce", 8, 1) and inv.bag_item(8) == "lettuce", "등록한 수확물을 가방으로 옮긴다")
+	inv.assign_slot(1, "lettuce")
 	check(inv.remaining_fresh_seconds("lettuce") == 240, "추가 수확·슬롯 이동은 먼저 캔 상추의 기한을 연장하지 않는다")
 	check(inv.sell({"lettuce": 2}), "오래된 상추 두 개부터 판매")
 	inv.advance_storage(239.75)
@@ -248,7 +251,9 @@ func run() -> void:
 	send_key(KEY_I, false)
 	check(ui.panel.visible and player.inventory_open and not work.is_working(), "Opening inventory cancels current work")
 	await process_frame
-	var seed_slot = ui.bag_slots[inventory.bag_index("lettuce_seed")]
+	check(inventory.bag_index("lettuce_seed") == -1 and inventory.bag_index("watering_can") == -1, "퀵슬롯의 초기 씨앗과 물뿌리개는 가방 칸을 차지하지 않는다")
+	await drag_slot(ui.quick_slots[2], ui.bag_slots[8])
+	var seed_slot = ui.bag_slots[8]
 	var grid = ui.panel.find_child("BagGrid", true, false)
 	check(grid.columns == 4 and grid.get_child_count() == 12, "소지품 열두 칸을 네 열로 배치한다")
 	check(ui.panel.get_global_rect().get_center().is_equal_approx(root.get_visible_rect().get_center()), "가방을 화면 중앙에 표시한다")
@@ -275,8 +280,11 @@ func run() -> void:
 	send_key(KEY_2)
 	send_key(KEY_2, false)
 	check(inventory.slot_item(1) == "lettuce_seed" and inventory.slot_item(2) == "", "숫자키로 선택한 씨앗을 재등록한다")
-	await drag_slot(seed_slot, ui.bag_slots[9])
-	check(inventory.bag_item(9) == "lettuce_seed" and seed_slot.item_id == "", "드래그해서 빈 가방 칸으로 이동한다")
+	check(seed_slot.item_id == "hoe" and inventory.bag_index("lettuce_seed") == -1, "장착 교체 시 호미는 씨앗이 있던 가방 칸으로 돌아간다")
+	await drag_slot(ui.quick_slots[1], ui.bag_slots[9])
+	check(inventory.bag_item(9) == "lettuce_seed" and ui.quick_slots[1].item_id == "", "드래그해서 빈 가방 칸으로 이동한다")
+	await drag_slot(ui.quick_slots[3], seed_slot)
+	check(ui.quick_slots[3].item_id == "hoe" and seed_slot.item_id == "watering_can", "퀵슬롯 아이템을 점유된 가방 칸에 놓으면 서로 교환한다")
 	var water_index: int = inventory.bag_index("watering_can")
 	await drag_slot(ui.bag_slots[9], ui.bag_slots[water_index])
 	check(inventory.bag_item(9) == "watering_can" and inventory.bag_item(water_index) == "lettuce_seed", "가방의 두 아이템 위치를 교환한다")
@@ -303,7 +311,7 @@ func run() -> void:
 	root.push_input(unassign, true)
 	unassign.pressed = false
 	root.push_input(unassign, true)
-	check(inventory.slot_item(3).is_empty() and inventory.quantity("lettuce_seed") == 5, "우클릭으로 등록만 해제한다")
+	check(inventory.slot_item(3).is_empty() and inventory.bag_index("lettuce_seed") >= 0 and inventory.quantity("lettuce_seed") == 5, "우클릭으로 해제하면 씨앗 다섯 개가 가방으로 돌아간다")
 	send_key(KEY_ESCAPE)
 	await process_frame
 	send_key(KEY_ESCAPE, false)

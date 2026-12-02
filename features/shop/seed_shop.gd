@@ -174,7 +174,7 @@ func _choose_category(kind: int) -> void:
 	selected = ""
 	amount = 1
 	bulk_order.clear()
-	_say("필요한 걸 골라 보렴." if page == Page.BUY else "팔고 싶은 작물을 골라 보렴.", Mood.NEUTRAL)
+	_say("필요한 걸 골라 보렴." if page == Page.BUY else "팔고 싶은 물건을 골라 보렴.", Mood.NEUTRAL)
 	for tab: Button in %Tabs.get_children():
 		tab.set_pressed_no_signal(tab.get_meta("kind") == kind)
 	_refresh()
@@ -191,7 +191,7 @@ func _refresh() -> void:
 		var item: Resource = inventory.catalog[id]
 		if page == Page.BUY and item.kind == category and CATALOG.offers(item):
 			available.append(id)
-		elif page == Page.SELL and inventory.quantity(id) > 0 and CATALOG.buys_produce(item):
+		elif page == Page.SELL and inventory.quantity(id) > 0 and CATALOG.accepts_sale(item):
 			available.append(id)
 	if selected not in available:
 		selected = available[0] if not available.is_empty() else ""
@@ -207,12 +207,12 @@ func _refresh() -> void:
 	%Actions.visible = not %Empty.visible
 	%SellAll.visible = page == Page.SELL and not %Empty.visible
 	%ReturnToBuy.visible = page == Page.SELL
-	%EmptyHint.text = "판매할 수 있는 작물이 없습니다." if page == Page.SELL else "구매할 수 있는 품목이 없습니다."
+	%EmptyHint.text = "판매할 수 있는 물건이 없습니다." if page == Page.SELL else "구매할 수 있는 품목이 없습니다."
 	if page == Page.SELL:
 		if %Empty.visible:
-			_say("수확한 작물이 있다면 가져오렴.", Mood.NEUTRAL)
+			_say("작물이나 숲에서 모은 재료를 가져오렴.", Mood.NEUTRAL)
 		elif was_empty:
-			_say("팔고 싶은 작물을 골라 보렴.", Mood.NEUTRAL)
+			_say("팔고 싶은 물건을 골라 보렴.", Mood.NEUTRAL)
 	_show_details()
 
 func _add_slot(id: String) -> void:
@@ -271,6 +271,9 @@ func _show_item(item: Resource) -> void:
 			if candidate.crop != null and item.id in [candidate.crop.id, candidate.crop.rare_id]:
 				seed = candidate
 				break
+	elif item.kind == item.Kind.MATERIAL:
+		produce = item
+		seed = null
 	elif item.crop != null:
 		produce = inventory.catalog.get(String(item.crop.id))
 
@@ -303,7 +306,7 @@ func _show_item(item: Resource) -> void:
 		if equipment != null:
 			%SeedPriceKey.text = "가격"
 		%SeedPrice.text = "%d원" % seed.buy_price
-	%HarvestPriceFact.visible = CATALOG.buys_produce(produce)
+	%HarvestPriceFact.visible = CATALOG.accepts_sale(produce)
 	if %HarvestPriceFact.visible:
 		%HarvestPrice.text = "%d원" % produce.sell_price
 
@@ -339,12 +342,13 @@ func _prepare_bulk() -> void:
 		units += int(bulk_order[id])
 	_show_details()
 	%Count.text = "%d개" % units
-	_say("수확물 %d개를 전부 팔겠니?" % units, Mood.SURPRISED)
+	_say("모두 %d개를 팔겠니?" % units, Mood.SURPRISED)
 
 func _submit() -> void:
 	if page not in [Page.BUY, Page.SELL] or selected.is_empty() or Time.get_ticks_msec() < next_trade_ms:
 		return
 	var buying := page == Page.BUY
+	var sold_material := false
 	var success := false
 	if buying:
 		success = inventory.purchase(selected, amount)
@@ -352,6 +356,9 @@ func _submit() -> void:
 		var order := bulk_order.duplicate()
 		if order.is_empty():
 			order[selected] = amount
+		for id in order:
+			if inventory.catalog[id].kind == CATALOG.Item.Kind.MATERIAL:
+				sold_material = true
 		success = inventory.sell(order)
 	if not success:
 		_show_details()
@@ -359,6 +366,8 @@ func _submit() -> void:
 	next_trade_ms = Time.get_ticks_msec() + 300
 	if buying and inventory.catalog[selected].kind == CATALOG.Item.Kind.TOOL:
 		_say("튼튼한 농기구란다. 잘 쓰거라!", Mood.HAPPY)
+	elif sold_material and not selected.is_empty():
+		_say("잘 모아 왔구나. 고맙다!", Mood.HAPPY)
 	elif not selected.is_empty():
 		_say("정성껏 키워 보렴!" if buying else "싱싱한 작물이네! 잘 키웠구나.", Mood.HAPPY)
 	elif page == Page.SELL:

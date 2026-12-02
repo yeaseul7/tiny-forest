@@ -1,0 +1,55 @@
+extends SceneTree
+
+var checks := 0
+var failures := 0
+
+func check(ok: bool, message: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error(message)
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func run() -> void:
+	var scene = load("res://game/main.tscn").instantiate()
+	root.add_child(scene)
+	var view = scene.get_node("Farm/FarmView")
+	var grid = scene.grid
+	scene.set_process(false)
+	scene.get_node("Farm/Player").set_physics_process(false)
+	var before: Dictionary = grid.tree_feet.duplicate()
+	var cherries := 0
+	var flowers := 0
+	var layout := []
+	for cell: Vector2i in view._trees:
+		var tree: Sprite2D = view._trees[cell]
+		if tree.texture == view.art.cherry_trees:
+			cherries += 1
+			check(tree.position == grid.tree_feet[cell], "벚꽃의 줄기 위치가 기존 충돌 기준점과 같다")
+			check(tree.region_rect.size == Vector2(96, 112), "벚꽃도 기존 벌목 시트 규격을 사용한다")
+	check(cherries > 0, "농장 주변에 벚꽃나무가 표시된다")
+	for sprite: Sprite2D in view.ground_details.get_children():
+		layout.append([sprite.position, sprite.texture, sprite.region_rect])
+		if sprite.texture == view.art.spring_flowers:
+			flowers += 1
+			check(grid.surface_at(grid.cell_at(sprite.position)) == grid.Surface.GRASS, "야생화는 잔디에만 배치한다")
+			check(not grid.fence_rect().has_point(sprite.position) and not grid.shop_bounds.has_point(sprite.position), "야생화가 밭과 상점을 침범하지 않는다")
+			check(not view._on_shop_path(sprite.position), "상점 통로를 비운다")
+	check(flowers > 0, "봄 야생화가 농장 주변에 표시된다")
+	view.configure(grid)
+	var next := []
+	for sprite: Sprite2D in view.ground_details.get_children():
+		next.append([sprite.position, sprite.texture, sprite.region_rect])
+	check(layout == next, "다시 구성해도 꽃 위치와 종류가 유지된다")
+	check(grid.tree_feet == before, "봄 그래픽으로 나무의 수와 충돌 위치를 바꾸지 않는다")
+	check(grid.bed_rect.size == Vector2i(3, 3), "기존 3×3 밭을 유지한다")
+	for y in range(grid.bed_rect.position.y, grid.bed_rect.end.y):
+		for x in range(grid.bed_rect.position.x, grid.bed_rect.end.x):
+			check(grid.can_till(Vector2i(x, y)), "초기 농사 상태를 바꾸지 않는다")
+	var stream = scene.get_node("Farm/WorldStream")
+	check(stream._tiles.get_source_count() == 3, "스트리밍 숲에도 별도 야생화 PNG 아틀라스를 등록한다")
+	scene.free()
+	print("봄 장식 검증: %d개, 실패: %d" % [checks, failures])
+	quit(1 if failures else 0)

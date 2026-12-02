@@ -21,6 +21,8 @@ extends Resource
 @export var bed_rim: Texture2D
 @export var footpath: Texture2D
 @export var meadow_details: Texture2D
+@export var cherry_trees: Texture2D
+@export var spring_flowers: Texture2D
 @export var trees: Texture2D
 @export var fence: Texture2D
 @export var seed_shop: Texture2D
@@ -29,7 +31,7 @@ extends Resource
 func density(texture: Texture2D) -> float:
 	if texture == shopkeeper:
 		return shopkeeper_density
-	if texture == fence or texture == trees or texture == seed_shop:
+	if texture == fence or texture == trees or texture == cherry_trees or texture == seed_shop:
 		return structure_density
 	if texture == planted or texture == wet_planted:
 		return crop_density
@@ -38,3 +40,9 @@ func density(texture: Texture2D) -> float:
 func source_region(texture: Texture2D, logical_region: Rect2) -> Rect2:
 	var factor := density(texture)
 	return Rect2(logical_region.position * factor, logical_region.size * factor)
+
+# 계절 상태가 아닌 현재 봄 외형의 고정 배치다. 충돌·벌목 모델은 바꾸지 않는다.
+func tree_texture(cell: Vector2i) -> Texture2D:
+	if cherry_trees != null and posmod(cell.x * 17 + cell.y * 31, 5) == 1:
+		return cherry_trees
+	return trees

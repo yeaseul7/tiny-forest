@@ -1,0 +1,16 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/forage_item.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/items/vine.png" id="icon"]
+[ext_resource type="Texture2D" path="res://assets/terrain/forage/vine.png" id="world"]
+
+[resource]
+script = ExtResource("item")
+id = "vine"
+display_name = "덩굴"
+description = "잎이 달린 질긴 덩굴줄기입니다."
+kind = 5
+icon = ExtResource("icon")
+world_texture = ExtResource("world")
+max_quantity = 99
+sell_price = 5

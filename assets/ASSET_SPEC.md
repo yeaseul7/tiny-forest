@@ -99,3 +99,9 @@ Godot의 draw_texture_rect_region은 외부 PNG를 화면에 배치하는 표시
 ## 희귀 작물
 
 성숙한 모습과 수확물 아이콘은 `assets/crops/rare/`의 32×32px 투명 PNG를 공유한다. 거대 상추의 겹잎, 붉은 시금치의 가지와 잎맥, 쌍둥이 열무의 갈라진 흰 뿌리, 황금 완두콩의 열린 꼬투리로 구분한다. 파종부터 성장 중까지는 기존 단계 시트를 사용한다.
+
+## 봄 고정 장식
+
+`cherry_blossom_trees.png`는 structures/의 192×112px 시트(96×112 셀 2개, 발 48,102), `spring_wildflowers.png`는 terrain/의 128×32px 시트(32×32 셀 4개)다. FarmArt의 cherry_trees/spring_flowers에서 참조하며 나무는 structure_density, 꽃은 terrain_density를 따른다. 기존 나무 후보·충돌 위치 중 좌표 해시로 일부만 벚꽃 외형을 사용한다. 꽃은 잔디 바닥에 배치하고 밭·상점·통로를 피한다. 월드 청크에도 같은 외형 선택과 별도 꽃 아틀라스를 사용해 재방문 순서와 무관하게 유지한다. 자원 획득이나 계절 상태는 추가하지 않는다.
+
+출처·라이선스·요청 기록은 asset_contract.json, 제작 원본·프롬프트와 검수 조건은 concepts/spring-sources/README.md에 있다. tests/test_spring_scenery.gd로 밭·충돌·배치 유지, tests/render_spring_preview.gd로 농장·숲을 검수한다.

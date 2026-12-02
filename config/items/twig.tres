@@ -1,0 +1,16 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/forage_item.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/items/twig.png" id="icon"]
+[ext_resource type="Texture2D" path="res://assets/terrain/forage/twig.png" id="world"]
+
+[resource]
+script = ExtResource("item")
+id = "twig"
+display_name = "나뭇가지"
+description = "땅에 떨어진 단단한 나뭇가지입니다."
+kind = 5
+icon = ExtResource("icon")
+world_texture = ExtResource("world")
+max_quantity = 99
+sell_price = 3

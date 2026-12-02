@@ -18,7 +18,7 @@ func check(ok: bool, message: String) -> void:
 
 func visit(cell: Vector2i) -> void:
 	player.position = grid.cell_center(cell)
-	game._frame_bed(10.0)
+	game._follow_player()
 	stream.update_focus(player.position, Vector2.ZERO)
 	while not stream._queue.is_empty():
 		stream._build_rows(stream._queue.front(), stream.chunk_size)
@@ -67,12 +67,6 @@ func check_forest_layout() -> void:
 			if not grid.shop_bounds.has_point(grid.cell_center(cell)):
 				missed.append(cell)
 	check(missed.is_empty(), "농장에서 실제 장애물 외 전역으로 통행 " + str(missed))
-	var middle: Vector2 = Vector2(grid.size) / 2
-	var previous := -1.0
-	for x in range(int(middle.x), -1, -1):
-		var darkness: float = stream._edge_at(Vector2(x + 0.5, middle.y))
-		check(darkness >= previous and (x != 0 or is_equal_approx(darkness, 1)), "바깥으로 갈수록 점진적인 명암")
-		previous = darkness
 	print("전체 나무 %d그루, 가장 가까운 두 나무 %.2fpx" % [feet.size(), nearest])
 
 func check_tree_activation() -> void:
@@ -80,9 +74,11 @@ func check_tree_activation() -> void:
 	stream._queue.push_front(key)
 	stream._build_rows(key, stream.chunk_size / 2)
 	var chunk = stream.chunks[key]
+	check(chunk.ground.get_cell_alternative_tile(Vector2i.ZERO) == 0, "월드 모서리에도 원래 밝기의 지형을 표시")
 	var tree: Sprite2D = chunk.props.front()
 	var cell: Vector2i = grid.cell_at(tree.position)
 	var view = game.get_node("Farm/FarmView")
+	check(tree.self_modulate.is_equal_approx(view.art.tree_tint * view.art.background_tint), "월드 외곽의 나무도 같은 팔레트를 사용")
 	check(not tree.is_inside_tree() and not grid.tree_feet.has(cell) and not view.forest_trees.has(cell), "생성 중인 나무의 충돌과 벌목 대상 비활성")
 	stream._build_rows(key, stream.chunk_size / 2)
 	check(tree.is_visible_in_tree() and grid.tree_feet.has(cell) and view.forest_trees[cell] == tree, "표시 프레임에 줄기 충돌과 벌목 대상 활성")

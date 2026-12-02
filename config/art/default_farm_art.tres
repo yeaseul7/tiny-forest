@@ -1,4 +1,4 @@
-[gd_resource type="Resource" load_steps=20 format=3]
+[gd_resource type="Resource" load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://config/art/farm_art.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/terrain/terrain.png" id="2"]
@@ -23,6 +23,9 @@
 [ext_resource type="Texture2D" path="res://assets/structures/seed_shop.png" id="shop"]
 [ext_resource type="Texture2D" path="res://assets/npcs/shopkeeper.png" id="owner"]
 
+[ext_resource type="Texture2D" path="res://assets/structures/cherry_blossom_trees.png" id="cherry"]
+[ext_resource type="Texture2D" path="res://assets/terrain/spring_wildflowers.png" id="flowers"]
+
 [resource]
 script = ExtResource("1")
 seed_shop = ExtResource("shop")
@@ -44,3 +47,6 @@ boundaries = ExtResource("9")
 grass_corners = ExtResource("10")
 trees = ExtResource("11")
 fence = ExtResource("12")
+
+cherry_trees = ExtResource("cherry")
+spring_flowers = ExtResource("flowers")

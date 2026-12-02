@@ -1,0 +1,4 @@
+[mcp_servers.godot-runtime]
+command = "npx"
+args = ["--yes", "--ignore-scripts", "godot-mcp-runtime@4.0.1"]
+startup_timeout_sec = 60

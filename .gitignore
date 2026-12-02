@@ -1,4 +1,5 @@
 .godot/
+.mcp/
 build/
 *.tmp
 .DS_Store

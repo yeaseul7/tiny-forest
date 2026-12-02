@@ -3,7 +3,6 @@ extends Node2D
 var chunk_size: int
 var tree_spacing: int
 const BUILD_BUDGET_USEC := 1400
-const SHADE_STEPS := 16
 const UNSET := Vector2i(-100, -100)
 
 class Chunk extends Node2D:
@@ -34,6 +33,8 @@ func configure(grid: RefCounted, view: Node2D) -> void:
 	_tiles.tile_size = Vector2i.ONE * roundi(32 * art.terrain_density)
 	_add_atlas(art.terrain, 4)
 	_add_atlas(art.meadow_details, 6)
+	if art.spring_flowers != null:
+		_add_atlas(art.spring_flowers, 4)
 	update_focus(grid.cell_center(grid.bed_rect.get_center()), Vector2.ZERO)
 
 func _add_atlas(texture: Texture2D, columns: int) -> void:
@@ -44,13 +45,6 @@ func _add_atlas(texture: Texture2D, columns: int) -> void:
 	for x in columns:
 		var coords := Vector2i(x, 0)
 		atlas.create_tile(coords)
-		for shade in range(1, SHADE_STEPS):
-			atlas.create_alternative_tile(coords, shade)
-			atlas.get_tile_data(coords, shade).modulate = _shade_color(shade)
-
-func _shade_color(shade: int) -> Color:
-	var light: float = 1.0 - _grid.layout.edge_darkness * shade / (SHADE_STEPS - 1)
-	return Color(light, light, light, 1)
 
 func update_focus(foot: Vector2, direction: Vector2) -> void:
 	var cell: Vector2i = _grid.cell_at(foot)
@@ -155,9 +149,9 @@ func _build_rows(key: Vector2i, count: int) -> void:
 		_sort_props(chunk, _last_depth)
 		_queue.pop_front()
 
-func _edge_at(point: Vector2) -> float:
+func _forest_edge_weight(point: Vector2) -> float:
 	var rim := point.min(Vector2(_grid.size) - point)
-	return 1.0 - smoothstep(0.5, minf(_grid.size.x, _grid.size.y) * _grid.layout.edge_fade_width, minf(rim.x, rim.y))
+	return 1.0 - smoothstep(0.5, minf(_grid.size.x, _grid.size.y) * _grid.layout.forest_edge_width, minf(rim.x, rim.y))
 
 func _grove_at(point: Vector2, edge: float) -> float:
 	var noise: float = _grid.woodland_noise.get_noise_2d(point.x, point.y)
@@ -190,17 +184,16 @@ func _has_canopy_space(cell: Vector2i, foot: Vector2, priority: int) -> bool:
 			if foot.distance_squared_to(_tree_foot(other, bits)) >= distance_squared:
 				continue
 			var point := Vector2(other) + Vector2(0.5, 0.5)
-			var edge := _edge_at(point)
+			var edge := _forest_edge_weight(point)
 			if _has_tree_candidate(_tree_chance(bits), _grove_at(point, edge), edge):
 				if not _grid.home.grow(2).has_point(other) and not _grid.near_trail(point, 1.65):
 					return false
 	return true
 
 func _fill_cell(chunk: Chunk, cell: Vector2i) -> void:
-	var edge := _edge_at(Vector2(cell) + Vector2(0.5, 0.5))
-	var shade := roundi(edge * (SHADE_STEPS - 1))
+	var edge := _forest_edge_weight(Vector2(cell) + Vector2(0.5, 0.5))
 	var bits := hash(Vector3i(cell.x, cell.y, _grid.world_seed))
-	chunk.ground.set_cell(cell, 0, Vector2i(bits % 4, 0), shade)
+	chunk.ground.set_cell(cell, 0, Vector2i(bits % 4, 0))
 	if _grid.home.has_point(cell):
 		return
 	var point := Vector2(cell) + Vector2(0.5, 0.5)
@@ -213,13 +206,13 @@ func _fill_cell(chunk: Chunk, cell: Vector2i) -> void:
 		if _grid.home.grow(2).has_point(cell) or not _has_canopy_space(cell, foot, bits):
 			return
 		var sprite := Sprite2D.new()
-		sprite.texture = _view.art.trees
+		sprite.texture = _view.art.tree_texture(cell - _grid.home.position)
 		sprite.region_enabled = true
 		sprite.region_rect = _view.art.source_region(sprite.texture, Rect2(96 * ((bits >> 23) & 1), 0, 96, 112))
 		sprite.centered = false
 		sprite.offset = Vector2(-48, -102) * _view.art.structure_density
 		sprite.scale = Vector2.ONE * _grid.tile_size / (32 * _view.art.structure_density)
-		sprite.self_modulate = _view.art.tree_tint * _view.art.background_tint * _shade_color(shade)
+		sprite.self_modulate = _view.art.tree_tint * _view.art.background_tint
 		sprite.position = foot
 		chunk.add_child(sprite)
 		chunk.props.append(sprite)
@@ -227,7 +220,10 @@ func _fill_cell(chunk: Chunk, cell: Vector2i) -> void:
 		var kind := (bits >> 24) % 4
 		if chance < grove * 0.48:
 			kind = 4 + (kind % 2)
-		chunk.details.set_cell(cell, 1, Vector2i(kind, 0), shade)
+		var source := 1
+		if kind < 4 and _view.art.spring_flowers != null and ((bits >> 10) & 3) == 0:
+			source = 2
+		chunk.details.set_cell(cell, source, Vector2i(kind, 0))
 
 func _add_trails(chunk: Chunk, key: Vector2i) -> void:
 	for route in 3:
@@ -257,12 +253,7 @@ func _add_trail_line(chunk: Chunk, points: PackedVector2Array) -> void:
 	line.texture_mode = Line2D.LINE_TEXTURE_TILE
 	line.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	line.width = _grid.tile_size * 0.9
-	var gradient := Gradient.new()
-	for idx in 2:
-		var pos: Vector2 = points[0 if idx == 0 else -1] / _grid.tile_size
-		var darkness := _edge_at(pos)
-		gradient.set_color(idx, _view.art.background_tint * _shade_color(roundi(darkness * (SHADE_STEPS - 1))))
-	line.gradient = gradient
+	line.default_color = _view.art.background_tint
 	line.z_index = -3
 	chunk.add_child(line)
 
@@ -284,3 +275,11 @@ func _exit_tree() -> void:
 	for chunk: Chunk in chunks.values():
 		if chunk.get_parent() == null:
 			chunk.free()
+
+func is_open_grass(cell: Vector2i) -> bool:
+	var point := Vector2(cell) + Vector2(0.5, 0.5)
+	if _grid.near_trail(point, 1.4):
+		return false
+	var edge := _forest_edge_weight(point)
+	var bits := hash(Vector3i(cell.x, cell.y, _grid.world_seed))
+	return not _has_tree_candidate(_tree_chance(bits), _grove_at(point, edge), edge)

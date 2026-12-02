@@ -89,7 +89,7 @@ func configure(farm_grid: RefCounted) -> void:
 			continue
 		var foot: Vector2 = grid.tree_feet[cell]
 		var variant: int = grid.tree_variants[cell]
-		_trees[cell] = _add_scenery(TREES, Rect2(96 * variant, 0, 96, 112), foot / pixel_scale, Vector2(-48, -102))
+		_trees[cell] = _add_scenery(art.tree_texture(cell - grid.home.position), Rect2(96 * variant, 0, 96, 112), foot / pixel_scale, Vector2(-48, -102))
 	for cell: Vector2i in grid.felled_cells:
 		if grid.home.has_point(cell):
 			var stump := Sprite2D.new()
@@ -160,6 +160,9 @@ func _scatter_ground_details() -> void:
 			sprite.texture = art.meadow_details
 			sprite.region_enabled = true
 			var kind := 0 if rng.randf() < 0.55 else rng.randi_range(1, 3)
+			if art.spring_flowers != null and rng.randf() < 0.48:
+				sprite.texture = art.spring_flowers
+				kind = rng.randi_range(0, 3)
 			sprite.region_rect = art.source_region(sprite.texture, Rect2(kind * 32, 0, 32, 32))
 			sprite.centered = false
 			sprite.offset = Vector2(-16, -32) * art.density(sprite.texture)
@@ -170,7 +173,7 @@ func _scatter_ground_details() -> void:
 func _add_scenery(texture: Texture2D, region: Rect2, foot: Vector2, offset: Vector2) -> Sprite2D:
 	var sprite := Sprite2D.new()
 	sprite.self_modulate = art.background_tint
-	if texture == TREES:
+	if texture == TREES or texture == art.cherry_trees:
 		sprite.self_modulate *= art.tree_tint
 	sprite.texture = texture
 	sprite.region_enabled = true
@@ -223,6 +226,8 @@ func _on_tree_felled(cell: Vector2i, direction: float) -> void:
 		_shakes[cell].kill()
 		_shakes.erase(cell)
 	var fall := TREE_FALL.instantiate() as FallingTree
+	if tree.texture == art.cherry_trees:
+		fall.get_node("Leaves").texture = preload("res://assets/effects/cherry_petal.png")
 	_falling[cell] = fall
 	fall.tree_exiting.connect(func(): _falling.erase(cell), CONNECT_ONE_SHOT)
 	fall.start(tree, direction, grid.tile_size / 32.0)
@@ -353,13 +358,28 @@ func show_wood_pickup(cell: Vector2i, icon: Texture2D, amount: int) -> void:
 func _display_wood(world_position: Vector2, icon: Texture2D, amount: int) -> void:
 	# 숲 청크에서는 농장 뷰가 숨겨져 있으므로 공통 월드 부모에 보상을 띄운다.
 	var world := get_parent() as Node2D
-	var pickup := _show_pickup(world, world.to_local(world_position), icon)
+	var pickup := Node2D.new()
 	pickup.name = "WoodPickup"
+	pickup.position = world.to_local(world_position).round()
+	var pixel: float = grid.tile_size / 32.0
+	pickup.scale = Vector2.ONE * pixel
+	pickup.z_index = 100
+	world.add_child(pickup)
+	var log_icon := Sprite2D.new()
+	log_icon.texture = icon
+	log_icon.scale = Vector2.ONE * 10.0 / icon.get_width()
+	log_icon.position.x = -7
+	pickup.add_child(log_icon)
 	var count := Label.new()
-	count.theme_type_variation = &"HudText"
+	count.theme_type_variation = &"WoodPickupCount"
 	count.text = "+%d" % amount
-	count.position = Vector2(14, -8)
+	count.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pickup.add_child(count)
+	count.position = Vector2(0, -roundf(count.get_minimum_size().y * 0.5))
+	var rise := pickup.create_tween().set_parallel(true)
+	rise.tween_property(pickup, "position:y", pickup.position.y - 12 * pixel, 0.76).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	rise.tween_property(pickup, "modulate:a", 0.0, 0.30).set_delay(0.46)
+	rise.chain().tween_callback(pickup.queue_free)
 
 func _show_pickup(layer: Node2D, at: Vector2, icon: Texture2D) -> Sprite2D:
 	var pickup := Sprite2D.new()
@@ -523,3 +543,21 @@ func _draw() -> void:
 # PNG에서 지정 영역을 표시할 뿐 픽셀·도형으로 그래픽을 생성하지 않는다.
 func _draw_art_region(texture: Texture2D, target: Rect2, logical_source: Rect2) -> void:
 	draw_texture_rect_region(texture, target, art.source_region(texture, logical_source), art.background_tint)
+
+# 최초 배치 때 실제 길과 구조물의 영역으로 농장 주변 채집 후보를 정한다.
+func is_open_meadow(cell: Vector2i) -> bool:
+	var foot: Vector2 = grid.cell_center(cell)
+	var clearance: float = grid.tile_size * 0.45
+	if grid.surface_at(cell) != grid.Surface.GRASS or grid.fence_rect().grow(clearance).has_point(foot):
+		return false
+	if grid.shop_bounds.has_area() and (grid.shop_bounds.grow(clearance).has_point(foot) or grid.at_shop_door(foot)):
+		return false
+	for path in [_footpath, _shop_path]:
+		for i in range(1, path.points.size()):
+			var nearest := Geometry2D.get_closest_point_to_segment(foot, path.points[i - 1], path.points[i])
+			if foot.distance_to(nearest) < path.width * 0.5 + clearance:
+				return false
+	for sprite in _scenery:
+		if (sprite.transform * sprite.get_rect()).grow(clearance).has_point(foot):
+			return false
+	return true
