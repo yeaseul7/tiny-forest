@@ -57,7 +57,7 @@ func run() -> void:
 	work = player.get_node("Tilling")
 	bench = game.get_node("HUD/Workbench")
 	shop = game.get_node("HUD/SeedShop")
-	check(inv.progression.learned.keys() == ["recipe_hoe","recipe_axe"], "기본 두 제작법")
+	check(inv.progression.learned.keys() == ["recipe_hoe","recipe_axe","recipe_wooden_chest"], "기본 도구와 나무 상자 제작법")
 	var bag_ui = game.get_node("HUD/Inventory")
 	tap(KEY_I)
 	check(bag_ui.get_node("%InventoryTab").button_pressed and not bag_ui.get_node("%Skills").visible, "기본 인벤토리 책갈피")
@@ -218,6 +218,8 @@ func check_rules() -> void:
 	var progress = inv.progression
 	for r in progress.recipes.values():
 		var materials := {"twig": 2, "vine": 1} if r.initial else {"wood": 5, "vine": 2}
+		if r.id == "recipe_wooden_chest":
+			materials = {"wood": 6, "vine": 2}
 		check(r.materials == materials, r.id + " 등급별 재료와 수량")
 		var fresh := Inventory.new(INITIAL)
 		if not r.initial:
@@ -230,7 +232,10 @@ func check_rules() -> void:
 		var cost: int = r.price
 		for id: String in r.materials:
 			cost += r.materials[id] * inv.catalog[id].sell_price
-		check(cost == (11 if r.initial else 160) and cost < r.product.buy_price, r.id+" 경제성")
+		var expected_cost := 11 if r.initial else 160
+		if r.id == "recipe_wooden_chest":
+			expected_cost = 70
+		check(cost == expected_cost and cost < r.product.buy_price, r.id+" 경제성")
 	inv.money = 1500
 	check(not inv.purchase("mattock") and not inv.purchase("bone_meal") and not inv.purchase("recipe_felling_axe"),"숙련도 미달 구매 거절")
 	check(not inv.purchase("bat_guano") and inv.catalog.has("bat_guano"), "박쥐똥 데이터만 유지")
@@ -261,6 +266,7 @@ func check_shop() -> void:
 	tap(KEY_SPACE)
 	await create_timer(0.8).timeout
 	click(shop.get_node("%BuyMenu"))
+	await process_frame
 	click(shop.get_node("%Tabs").get_child(3))
 	check(shop.slots.size() == 5 and not shop.get_node("%Submit").visible,"기본 제작법 습득 표시")
 	await process_frame
