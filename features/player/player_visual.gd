@@ -48,3 +48,18 @@ func update_state(direction: Vector2i, moving: bool, tiles_per_second: float, wo
 		return
 	if animation != next_animation or not is_playing():
 		play(next_animation)
+
+# 발을 줄기 옆에 맞춘 뒤 상체만 기울인다. 손과 수관은 같은 두 자세의 위상을 사용한다.
+func pose_tree_grip(direction: Vector2i, tree_foot: Vector2) -> float:
+	var stance := Vector2(-direction.x * 16, 3)
+	if direction == Vector2i.UP:
+		stance = Vector2(0, 11)
+	elif direction == Vector2i.DOWN:
+		# 뒤에서 잡을 때는 줄기 옆으로 어깨가 보이는 쪽에 선다.
+		stance = Vector2(-9 if tree_foot.x > 0 else 9, -2)
+	position = (tree_foot + stance * _display_scale).round()
+	var lean := sin((float(frame) + frame_progress) * PI)
+	if direction == Vector2i.LEFT:
+		lean = -lean
+	skew = lean * 0.035
+	return lean

@@ -10,7 +10,7 @@
 [resource]
 script = ExtResource("item")
 id = "axe"
-display_name = "도끼"
+display_name = "손도끼"
 description = "나무를 베어 목재를 얻습니다."
 icon = ExtResource("icon")
 tilling_tool = ExtResource("tool")

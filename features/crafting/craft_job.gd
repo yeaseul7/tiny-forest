@@ -1,0 +1,37 @@
+extends RefCounted
+
+signal finished(item: Resource, amount: int)
+
+var inventory: RefCounted
+var recipe_id := ""
+var batches := 0
+var elapsed := 0.0
+var duration := 0.0
+
+func start(id: String, count: int) -> bool:
+	if not recipe_id.is_empty() or not inventory.craft_error(id, count).is_empty():
+		return false
+	recipe_id = id
+	batches = count
+	duration = inventory.progression.recipes[id].seconds * count
+	elapsed = 0.0
+	return true
+
+func cancel() -> void:
+	recipe_id = ""
+	batches = 0
+	elapsed = 0.0
+	duration = 0.0
+
+func advance(delta: float) -> void:
+	if recipe_id.is_empty():
+		return
+	elapsed = minf(duration, elapsed + maxf(0.0, delta))
+	if elapsed < duration:
+		return
+	var id := recipe_id
+	var count := batches
+	var recipe: Resource = inventory.progression.recipes[id]
+	cancel()
+	if inventory.craft(id, count):
+		finished.emit(recipe.product, count * recipe.output_count)

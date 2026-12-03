@@ -23,7 +23,10 @@ func tap(key: Key) -> void:
 func capture(name: String) -> void:
 	if "--capture" in OS.get_cmdline_user_args():
 		RenderingServer.force_draw(false)
-		check(root.get_texture().get_image().save_png("res://assets/previews/" + name + ".png") == OK, "실행 화면 캡처")
+		var directory := OS.get_environment("TF_LOGGING_PREVIEWS")
+		if directory.is_empty():
+			directory = "res://assets/previews"
+		check(root.get_texture().get_image().save_png(directory.path_join(name + ".png")) == OK, "실행 화면 캡처")
 
 func capture_sequence(tree: Node2D) -> void:
 	if "--sequence" not in OS.get_cmdline_user_args():
@@ -45,7 +48,7 @@ func capture_sequence(tree: Node2D) -> void:
 func check_tooltip(slot: Button) -> void:
 	var tip: Control = slot._make_custom_tooltip(slot.tooltip_text)
 	var words := tip.find_children("*", "Label", true, false).map(func(label): return label.text)
-	for word in ["도끼", "인접한 나무 벌목", "5초", "1칸 거리"]:
+	for word in ["손도끼", "인접한 나무 벌목", "5초", "1칸 거리"]:
 		check(word in words, "도끼 툴팁 " + word)
 	tip.free()
 
@@ -61,7 +64,8 @@ func run() -> void:
 	var shop = game.get_node("HUD/SeedShop")
 	var bag = game.get_node("HUD/Inventory")
 	var tool = inv.catalog.axe.tilling_tool
-	var amount: int = tool.yield_quantity
+	var amount: int = grid.tree_definition.yield_quantity
+	check(amount == 3, "나무 한 그루의 목재 수량은 3개")
 	var cell: Vector2i = grid.tree_feet.keys()[0]
 	var bed_center: Vector2 = grid.cell_center(grid.bed_rect.get_center())
 	for candidate: Vector2i in grid.tree_feet:
@@ -97,7 +101,45 @@ func run() -> void:
 	player.position = approach
 	player.refresh_visual()
 	await create_timer(0.8).timeout
-	check(not work.try_start() and grid.tree_feet.has(cell), "빈손으로 벌목 불가")
+	player.facing = Vector2i.RIGHT
+	work.select_cell(cell)
+	tap(KEY_SPACE)
+	check(work.is_working() and work.active_action == "chop" and work.work_cell == cell, "빈손으로 나무 선택·벌목 시작")
+	work.advance(7.5)
+	player.refresh_visual()
+	check(is_equal_approx(work.progress, 0.5) and is_equal_approx(player.get_node("WorkIndicator/%Meter").value, 0.5), "맨손 15초의 중간 진행률")
+	var visual: AnimatedSprite2D = player.get_node("Visual")
+	var tree: Sprite2D = view._trees.get(cell, view.forest_trees.get(cell))
+	var crown: Sprite2D = tree.get_node("StandingBody")
+	for direction: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]:
+		var name_dir: String = {Vector2i.RIGHT: "right", Vector2i.LEFT: "left", Vector2i.UP: "up", Vector2i.DOWN: "down"}[direction]
+		if direction != Vector2i.RIGHT:
+			player.position = foot - Vector2(direction) * grid.tile_size * 0.8
+			work.select_cell(cell)
+			tap(KEY_SPACE)
+		check(visual.animation == StringName("shake_" + name_dir) and not player.get_node("HeldItem").visible, name_dir + " 두 손으로 줄기 잡기")
+		var origin: Vector2 = player.position
+		var angles: Array[float] = []
+		var stance: Vector2 = player.displayed_foot
+		for pose in 2:
+			visual.set_frame_and_progress(pose, 0.5)
+			player.refresh_visual()
+			angles.append(crown.rotation)
+			check(signf(visual.skew) == signf(crown.rotation) and not is_zero_approx(crown.rotation), "상체와 줄기가 같은 쪽으로 움직인다")
+			if "--capture" in OS.get_cmdline_user_args():
+				player.set_physics_process(false)
+				visual.speed_scale = 0.0
+				await process_frame
+				await process_frame
+				await capture("hands_chop_%s_%s" % [name_dir, pose])
+				player.set_physics_process(true)
+		check(angles[0] * angles[1] < 0 and tree.position == foot and player.position == origin and player.displayed_foot == stance, "밀고 당기는 동안 나무와 캐릭터의 실제 발 위치 보존")
+		tap(KEY_ESCAPE)
+		check(is_zero_approx(crown.rotation) and visual.position == Vector2.ZERO and is_zero_approx(visual.skew), "취소 즉시 줄기와 캐릭터 자세 복원")
+	check(impacts == 0, "맨손은 도끼 타격 효과를 내지 않는다")
+	work.advance(20)
+	check(not work.is_working() and work.progress == 0 and grid.tree_feet.has(cell) and inv.quantity("wood") == 0, "맨손 취소 후 나무·수량 보존")
+	work.clear_mouse_target()
 	tap(KEY_I)
 	await process_frame
 	var slot: Button = bag.bag_slots[inv.bag_index("axe")]
@@ -115,7 +157,7 @@ func run() -> void:
 	player.refresh_visual()
 	check(not grid.walk_to(approach, foot).is_equal_approx(foot), "벌목 전 줄기 충돌")
 	tap(KEY_SPACE)
-	check(work.is_working() and work.active_action == "chop", "인접한 나무에서 Space 시작")
+	check(work.is_working() and work.active_action == "chop" and player.get_node("Visual").animation == &"hoe_right", "인접한 나무에서 도끼 자세로 벌목 시작")
 	work.advance(2.5)
 	player.refresh_visual()
 	check(is_equal_approx(player.get_node("WorkIndicator/%Meter").value, 0.5) and is_equal_approx(work.progress, 0.5), "5초 작업의 중간 진행률")
@@ -132,6 +174,7 @@ func run() -> void:
 	work.advance(0.02)
 	work.advance(5)
 	check(not grid.tree_feet.has(cell) and inv.quantity("wood") == amount and inv.quantity("axe") == 1, "목재 한 번 획득·도끼 보존")
+	check(inv.progression.totals.logging == 8 and inv.progression.totals.foraging == 0, "손도끼 성공 8 XP")
 	check(grid.walk_to(approach, foot).is_equal_approx(foot), "벌목한 위치 통행")
 	var fall = view._falling[cell]
 	var stump: Sprite2D = fall.get_parent()
@@ -179,7 +222,23 @@ func run() -> void:
 	check(work.is_working(), "다른 나무 벌목 시작")
 	tap(KEY_1)
 	check(not work.is_working() and grid.tree_feet.has(next_cell), "장비 교체 취소")
+	check(inv.assign_slot(2, "wood"), "기존 목재 묶음을 퀵슬롯에 등록")
+	work.select_cell(next_cell)
+	tap(KEY_SPACE)
+	work.advance(14.99)
+	check(work.is_working() and grid.tree_feet.has(next_cell) and inv.quantity("wood") == 3, "맨손 15초 직전에는 나무·수량 보존")
+	work.advance(0.01)
+	work.advance(20)
+	check(not grid.tree_feet.has(next_cell) and grid.felled_cells.has(next_cell) and view._falling.has(next_cell), "맨손 완료 시 공통 쓰러짐·그루터기 생성")
+	check(inv.progression.totals.logging == 16 and inv.progression.totals.foraging == 0, "맨손 성공도 8 XP")
+	check(inv.quantity("wood") == 6 and bag.quick_slots[2].get_node("Count").text == "6" and inv.bag_index("wood") < 0, "퀵슬롯 목재에 3개 즉시 합산·중복 지급 방지")
+	next_cell = grid.tree_feet.keys()[0]
+	player.position = grid.tree_feet[next_cell] + Vector2.LEFT * grid.tile_size * 0.8
+	work.select_cell(next_cell)
+	check(work.try_start(), "빈손으로 다음 나무 시작")
 	inv.add_item("wood", inv.catalog.wood.max_quantity - inv.quantity("wood"))
+	work.advance(15)
+	check(work.state == work.State.CANCELLED and grid.tree_feet.has(next_cell) and not work.try_start(), "맨손 작업 도중 목재 한도에 닿으면 취소·재시작 방지")
 	tap(KEY_2)
 	check(not work.try_start() and grid.tree_feet.has(next_cell), "목재 포화 시 나무 보존")
 	game.free()

@@ -1,15 +1,19 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://game/main.gd" id="1"]
 [ext_resource type="Script" path="res://features/farm/farm_view.gd" id="2"]
 [ext_resource type="PackedScene" path="res://features/player/player.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://features/inventory/inventory_ui.tscn" id="4"]
 
+[ext_resource type="PackedScene" path="res://features/ui/controls_help.tscn" id="help"]
 [ext_resource type="PackedScene" path="res://features/shop/seed_shop.tscn" id="shop"]
 [ext_resource type="PackedScene" path="res://features/pests/pest_game.tscn" id="pests"]
 [ext_resource type="Script" path="res://features/world/forage.gd" id="forage"]
 [ext_resource type="Script" path="res://features/world/world_stream.gd" id="world"]
 [ext_resource type="AudioStream" path="res://assets/audio/sunlight_on_the_furrows.mp3" id="spring_music"]
+
+[ext_resource type="PackedScene" path="res://features/crafting/workbench.tscn" id="bench"]
+[ext_resource type="AudioStream" path="res://assets/audio/result_perfect.wav" id="level_sound"]
 
 [sub_resource type="Shader" id="viewport_rim_shader"]
 code = "shader_type canvas_item;
@@ -60,24 +64,6 @@ grow_vertical = 2
 mouse_filter = 2
 z_index = -1
 
-[node name="Controls" type="Label" parent="HUD"]
-theme_type_variation = &"HudText"
-anchor_left = 1
-anchor_right = 1
-offset_left = -56
-offset_right = -8
-offset_top = 5
-offset_bottom = 26
-horizontal_alignment = 2
-text = "조작법 ?"
-tooltip_text = "WASD · 방향키   이동
-클릭   대상 선택
-Space   작업 · 상점 열기
-Esc   취소
-1–4   장비 선택
-Tab · I   가방"
-mouse_filter = 0
-
 [node name="Position" type="Label" parent="HUD"]
 theme_type_variation = &"HudText"
 anchor_top = 1.0
@@ -91,6 +77,8 @@ offset_left = 8.0
 offset_top = 20.0
 
 [node name="Inventory" parent="HUD" instance=ExtResource("4")]
+
+[node name="Controls" parent="HUD" instance=ExtResource("help")]
 
 [node name="SeedShop" parent="HUD" instance=ExtResource("shop")]
 
@@ -111,3 +99,29 @@ mouse_filter = 2
 [node name="Timer" type="Timer" parent="HUD/Spoilage"]
 wait_time = 3.5
 one_shot = true
+
+[node name="Workbench" parent="HUD" instance=ExtResource("bench")]
+
+[node name="LevelNotice" type="HBoxContainer" parent="HUD"]
+visible = false
+offset_left = 16
+offset_top = 38
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="HUD/LevelNotice"]
+custom_minimum_size = Vector2(26,26)
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="Text" type="Label" parent="HUD/LevelNotice"]
+theme_type_variation = &"HudText"
+mouse_filter = 2
+
+[node name="Chime" type="AudioStreamPlayer" parent="HUD/LevelNotice"]
+stream = ExtResource("level_sound")
+volume_db = -10
+
+[node name="Timer" type="Timer" parent="HUD/LevelNotice"]
+one_shot = true
+wait_time = 3.0

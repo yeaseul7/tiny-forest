@@ -1,10 +1,11 @@
-[gd_resource type="SpriteFrames" load_steps=134 format=3]
+[gd_resource type="SpriteFrames" load_steps=143 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/player/c_farmer/movement.png" id="1"]
 [ext_resource type="Texture2D" path="res://assets/player/c_farmer/hoe.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/player/c_farmer/hands.png" id="3"]
 [ext_resource type="Texture2D" path="res://assets/player/c_farmer/water.png" id="4"]
 [ext_resource type="Texture2D" path="res://assets/player/c_farmer/plant.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/player/c_farmer/shake.png" id="6"]
 
 [sub_resource type="AtlasTexture" id="idle_down_0"]
 atlas = ExtResource("1")
@@ -134,6 +135,14 @@ region = Rect2(288, 0, 72, 96)
 atlas = ExtResource("5")
 region = Rect2(360, 0, 72, 96)
 
+[sub_resource type="AtlasTexture" id="shake_down_0"]
+atlas = ExtResource("6")
+region = Rect2(0, 0, 72, 96)
+
+[sub_resource type="AtlasTexture" id="shake_down_1"]
+atlas = ExtResource("6")
+region = Rect2(72, 0, 72, 96)
+
 [sub_resource type="AtlasTexture" id="idle_left_0"]
 atlas = ExtResource("1")
 region = Rect2(0, 72, 48, 72)
@@ -261,6 +270,14 @@ region = Rect2(288, 96, 72, 96)
 [sub_resource type="AtlasTexture" id="plant_left_5"]
 atlas = ExtResource("5")
 region = Rect2(360, 96, 72, 96)
+
+[sub_resource type="AtlasTexture" id="shake_left_0"]
+atlas = ExtResource("6")
+region = Rect2(0, 96, 72, 96)
+
+[sub_resource type="AtlasTexture" id="shake_left_1"]
+atlas = ExtResource("6")
+region = Rect2(72, 96, 72, 96)
 
 [sub_resource type="AtlasTexture" id="idle_right_0"]
 atlas = ExtResource("1")
@@ -390,6 +407,14 @@ region = Rect2(288, 192, 72, 96)
 atlas = ExtResource("5")
 region = Rect2(360, 192, 72, 96)
 
+[sub_resource type="AtlasTexture" id="shake_right_0"]
+atlas = ExtResource("6")
+region = Rect2(0, 192, 72, 96)
+
+[sub_resource type="AtlasTexture" id="shake_right_1"]
+atlas = ExtResource("6")
+region = Rect2(72, 192, 72, 96)
+
 [sub_resource type="AtlasTexture" id="idle_up_0"]
 atlas = ExtResource("1")
 region = Rect2(0, 216, 48, 72)
@@ -518,6 +543,14 @@ region = Rect2(288, 288, 72, 96)
 atlas = ExtResource("5")
 region = Rect2(360, 288, 72, 96)
 
+[sub_resource type="AtlasTexture" id="shake_up_0"]
+atlas = ExtResource("6")
+region = Rect2(0, 288, 72, 96)
+
+[sub_resource type="AtlasTexture" id="shake_up_1"]
+atlas = ExtResource("6")
+region = Rect2(72, 288, 72, 96)
+
 [resource]
 animations = [{"frames": [{"duration": 1.6, "texture": SubResource("idle_down_0")}, {"duration": 0.12, "texture": SubResource("idle_down_1")}, {"duration": 0.8, "texture": SubResource("idle_down_2")}, {"duration": 0.8, "texture": SubResource("idle_down_3")}], "loop": true, "name": &"idle_down", "speed": 1},
 {"frames": [{"duration": 1.0, "texture": SubResource("walk_down_0")}, {"duration": 1.0, "texture": SubResource("walk_down_1")}, {"duration": 1.0, "texture": SubResource("walk_down_2")}, {"duration": 1.0, "texture": SubResource("walk_down_3")}], "loop": true, "name": &"walk_down", "speed": 10},
@@ -525,21 +558,25 @@ animations = [{"frames": [{"duration": 1.6, "texture": SubResource("idle_down_0"
 {"frames": [{"duration": 1.0, "texture": SubResource("hands_down_0")}, {"duration": 1.0, "texture": SubResource("hands_down_1")}, {"duration": 1.0, "texture": SubResource("hands_down_2")}, {"duration": 1.0, "texture": SubResource("hands_down_3")}, {"duration": 1.0, "texture": SubResource("hands_down_4")}, {"duration": 1.0, "texture": SubResource("hands_down_5")}], "loop": true, "name": &"hands_down", "speed": 8},
 {"frames": [{"duration": 1.0, "texture": SubResource("water_down_0")}, {"duration": 1.0, "texture": SubResource("water_down_1")}, {"duration": 1.0, "texture": SubResource("water_down_2")}, {"duration": 1.0, "texture": SubResource("water_down_3")}, {"duration": 1.0, "texture": SubResource("water_down_4")}, {"duration": 1.0, "texture": SubResource("water_down_5")}], "loop": false, "name": &"water_down", "speed": 6},
 {"frames": [{"duration": 1.0, "texture": SubResource("plant_down_0")}, {"duration": 1.0, "texture": SubResource("plant_down_1")}, {"duration": 1.0, "texture": SubResource("plant_down_2")}, {"duration": 1.0, "texture": SubResource("plant_down_3")}, {"duration": 1.0, "texture": SubResource("plant_down_4")}, {"duration": 1.0, "texture": SubResource("plant_down_5")}], "loop": false, "name": &"plant_down", "speed": 6},
+{"frames": [{"duration": 1.0, "texture": SubResource("shake_down_0")}, {"duration": 1.0, "texture": SubResource("shake_down_1")}], "loop": true, "name": &"shake_down", "speed": 4},
 {"frames": [{"duration": 1.6, "texture": SubResource("idle_left_0")}, {"duration": 0.12, "texture": SubResource("idle_left_1")}, {"duration": 0.8, "texture": SubResource("idle_left_2")}, {"duration": 0.8, "texture": SubResource("idle_left_3")}], "loop": true, "name": &"idle_left", "speed": 1},
 {"frames": [{"duration": 1.0, "texture": SubResource("walk_left_0")}, {"duration": 1.0, "texture": SubResource("walk_left_1")}, {"duration": 1.0, "texture": SubResource("walk_left_2")}, {"duration": 1.0, "texture": SubResource("walk_left_3")}], "loop": true, "name": &"walk_left", "speed": 10},
 {"frames": [{"duration": 1.0, "texture": SubResource("hoe_left_0")}, {"duration": 1.0, "texture": SubResource("hoe_left_1")}, {"duration": 1.0, "texture": SubResource("hoe_left_2")}, {"duration": 1.0, "texture": SubResource("hoe_left_3")}, {"duration": 1.0, "texture": SubResource("hoe_left_4")}, {"duration": 1.0, "texture": SubResource("hoe_left_5")}], "loop": true, "name": &"hoe_left", "speed": 8},
 {"frames": [{"duration": 1.0, "texture": SubResource("hands_left_0")}, {"duration": 1.0, "texture": SubResource("hands_left_1")}, {"duration": 1.0, "texture": SubResource("hands_left_2")}, {"duration": 1.0, "texture": SubResource("hands_left_3")}, {"duration": 1.0, "texture": SubResource("hands_left_4")}, {"duration": 1.0, "texture": SubResource("hands_left_5")}], "loop": true, "name": &"hands_left", "speed": 8},
 {"frames": [{"duration": 1.0, "texture": SubResource("water_left_0")}, {"duration": 1.0, "texture": SubResource("water_left_1")}, {"duration": 1.0, "texture": SubResource("water_left_2")}, {"duration": 1.0, "texture": SubResource("water_left_3")}, {"duration": 1.0, "texture": SubResource("water_left_4")}, {"duration": 1.0, "texture": SubResource("water_left_5")}], "loop": false, "name": &"water_left", "speed": 6},
 {"frames": [{"duration": 1.0, "texture": SubResource("plant_left_0")}, {"duration": 1.0, "texture": SubResource("plant_left_1")}, {"duration": 1.0, "texture": SubResource("plant_left_2")}, {"duration": 1.0, "texture": SubResource("plant_left_3")}, {"duration": 1.0, "texture": SubResource("plant_left_4")}, {"duration": 1.0, "texture": SubResource("plant_left_5")}], "loop": false, "name": &"plant_left", "speed": 6},
+{"frames": [{"duration": 1.0, "texture": SubResource("shake_left_0")}, {"duration": 1.0, "texture": SubResource("shake_left_1")}], "loop": true, "name": &"shake_left", "speed": 4},
 {"frames": [{"duration": 1.6, "texture": SubResource("idle_right_0")}, {"duration": 0.12, "texture": SubResource("idle_right_1")}, {"duration": 0.8, "texture": SubResource("idle_right_2")}, {"duration": 0.8, "texture": SubResource("idle_right_3")}], "loop": true, "name": &"idle_right", "speed": 1},
 {"frames": [{"duration": 1.0, "texture": SubResource("walk_right_0")}, {"duration": 1.0, "texture": SubResource("walk_right_1")}, {"duration": 1.0, "texture": SubResource("walk_right_2")}, {"duration": 1.0, "texture": SubResource("walk_right_3")}], "loop": true, "name": &"walk_right", "speed": 10},
 {"frames": [{"duration": 1.0, "texture": SubResource("hoe_right_0")}, {"duration": 1.0, "texture": SubResource("hoe_right_1")}, {"duration": 1.0, "texture": SubResource("hoe_right_2")}, {"duration": 1.0, "texture": SubResource("hoe_right_3")}, {"duration": 1.0, "texture": SubResource("hoe_right_4")}, {"duration": 1.0, "texture": SubResource("hoe_right_5")}], "loop": true, "name": &"hoe_right", "speed": 8},
 {"frames": [{"duration": 1.0, "texture": SubResource("hands_right_0")}, {"duration": 1.0, "texture": SubResource("hands_right_1")}, {"duration": 1.0, "texture": SubResource("hands_right_2")}, {"duration": 1.0, "texture": SubResource("hands_right_3")}, {"duration": 1.0, "texture": SubResource("hands_right_4")}, {"duration": 1.0, "texture": SubResource("hands_right_5")}], "loop": true, "name": &"hands_right", "speed": 8},
 {"frames": [{"duration": 1.0, "texture": SubResource("water_right_0")}, {"duration": 1.0, "texture": SubResource("water_right_1")}, {"duration": 1.0, "texture": SubResource("water_right_2")}, {"duration": 1.0, "texture": SubResource("water_right_3")}, {"duration": 1.0, "texture": SubResource("water_right_4")}, {"duration": 1.0, "texture": SubResource("water_right_5")}], "loop": false, "name": &"water_right", "speed": 6},
 {"frames": [{"duration": 1.0, "texture": SubResource("plant_right_0")}, {"duration": 1.0, "texture": SubResource("plant_right_1")}, {"duration": 1.0, "texture": SubResource("plant_right_2")}, {"duration": 1.0, "texture": SubResource("plant_right_3")}, {"duration": 1.0, "texture": SubResource("plant_right_4")}, {"duration": 1.0, "texture": SubResource("plant_right_5")}], "loop": false, "name": &"plant_right", "speed": 6},
+{"frames": [{"duration": 1.0, "texture": SubResource("shake_right_0")}, {"duration": 1.0, "texture": SubResource("shake_right_1")}], "loop": true, "name": &"shake_right", "speed": 4},
 {"frames": [{"duration": 1.6, "texture": SubResource("idle_up_0")}, {"duration": 0.12, "texture": SubResource("idle_up_1")}, {"duration": 0.8, "texture": SubResource("idle_up_2")}, {"duration": 0.8, "texture": SubResource("idle_up_3")}], "loop": true, "name": &"idle_up", "speed": 1},
 {"frames": [{"duration": 1.0, "texture": SubResource("walk_up_0")}, {"duration": 1.0, "texture": SubResource("walk_up_1")}, {"duration": 1.0, "texture": SubResource("walk_up_2")}, {"duration": 1.0, "texture": SubResource("walk_up_3")}], "loop": true, "name": &"walk_up", "speed": 10},
 {"frames": [{"duration": 1.0, "texture": SubResource("hoe_up_0")}, {"duration": 1.0, "texture": SubResource("hoe_up_1")}, {"duration": 1.0, "texture": SubResource("hoe_up_2")}, {"duration": 1.0, "texture": SubResource("hoe_up_3")}, {"duration": 1.0, "texture": SubResource("hoe_up_4")}, {"duration": 1.0, "texture": SubResource("hoe_up_5")}], "loop": true, "name": &"hoe_up", "speed": 8},
 {"frames": [{"duration": 1.0, "texture": SubResource("hands_up_0")}, {"duration": 1.0, "texture": SubResource("hands_up_1")}, {"duration": 1.0, "texture": SubResource("hands_up_2")}, {"duration": 1.0, "texture": SubResource("hands_up_3")}, {"duration": 1.0, "texture": SubResource("hands_up_4")}, {"duration": 1.0, "texture": SubResource("hands_up_5")}], "loop": true, "name": &"hands_up", "speed": 8},
 {"frames": [{"duration": 1.0, "texture": SubResource("water_up_0")}, {"duration": 1.0, "texture": SubResource("water_up_1")}, {"duration": 1.0, "texture": SubResource("water_up_2")}, {"duration": 1.0, "texture": SubResource("water_up_3")}, {"duration": 1.0, "texture": SubResource("water_up_4")}, {"duration": 1.0, "texture": SubResource("water_up_5")}], "loop": false, "name": &"water_up", "speed": 6},
-{"frames": [{"duration": 1.0, "texture": SubResource("plant_up_0")}, {"duration": 1.0, "texture": SubResource("plant_up_1")}, {"duration": 1.0, "texture": SubResource("plant_up_2")}, {"duration": 1.0, "texture": SubResource("plant_up_3")}, {"duration": 1.0, "texture": SubResource("plant_up_4")}, {"duration": 1.0, "texture": SubResource("plant_up_5")}], "loop": false, "name": &"plant_up", "speed": 6}]
+{"frames": [{"duration": 1.0, "texture": SubResource("plant_up_0")}, {"duration": 1.0, "texture": SubResource("plant_up_1")}, {"duration": 1.0, "texture": SubResource("plant_up_2")}, {"duration": 1.0, "texture": SubResource("plant_up_3")}, {"duration": 1.0, "texture": SubResource("plant_up_4")}, {"duration": 1.0, "texture": SubResource("plant_up_5")}], "loop": false, "name": &"plant_up", "speed": 6},
+{"frames": [{"duration": 1.0, "texture": SubResource("shake_up_0")}, {"duration": 1.0, "texture": SubResource("shake_up_1")}], "loop": true, "name": &"shake_up", "speed": 4}]

@@ -1,0 +1,9 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/tree_definition.gd" id="tree"]
+[ext_resource type="Resource" path="res://config/items/wood.tres" id="wood"]
+
+[resource]
+script = ExtResource("tree")
+product = ExtResource("wood")
+yield_quantity = 3

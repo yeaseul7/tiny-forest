@@ -13,7 +13,9 @@ func _ready() -> void:
 	inventory = Inventory.new(settings.inventory_settings)
 	inventory.produce_spoiled.connect(_show_spoilage)
 	$HUD/Spoilage/Timer.timeout.connect($HUD/Spoilage.hide)
+	grid.forage_gathered.connect($Farm/FarmView.show_forage_pickup)
 	$Farm/Player/Tilling.wood_collected.connect($Farm/FarmView.show_wood_pickup)
+	$Farm/Player.tree_grip_changed.connect($Farm/FarmView.show_tree_grip)
 	$Farm/Player/Tilling.axe_struck.connect($Farm/FarmView.show_axe_hit)
 	$Farm/Player/Tilling.tillable_changed.connect($Farm/FarmView.show_tillable_cells)
 	$Farm/Player/Tilling.rare_harvested.connect($Farm/FarmView.show_rare_harvest)
@@ -21,6 +23,10 @@ func _ready() -> void:
 	$Farm/Player.configure(grid, settings.tiles_per_second, grid.size / 2, settings.bare_hands)
 	$Farm/Player.bind_inventory(inventory, settings.bare_hands)
 	$HUD/Inventory.configure(inventory, $Farm/Player)
+	$HUD/Workbench.configure(inventory, $Farm/Player)
+	$HUD/Workbench.visibility_changed.connect(_update_farm_hud)
+	inventory.progression.level_up.connect(_show_level)
+	$HUD/LevelNotice/Timer.timeout.connect($HUD/LevelNotice.hide)
 	$HUD/SeedShop.configure(inventory, $Farm/Player)
 	$HUD/SeedShop.visibility_changed.connect(_update_farm_hud)
 	$HUD/PestGame.configure(grid, $Farm/Player, inventory)
@@ -46,10 +52,10 @@ func _show_spoilage(counts: Dictionary[String, int]) -> void:
 
 func _update_farm_hud() -> void:
 	for control in [$HUD/Controls, $HUD/Position, $HUD/WorkStatus, $HUD/Inventory]:
-		control.visible = not ($HUD/SeedShop.visible or $HUD/PestGame.visible)
+		control.visible = not ($HUD/SeedShop.visible or $HUD/PestGame.visible or $HUD/Workbench.visible)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if $Farm/Player.shop_open or $Farm/Player.pest_game_open:
+	if $Farm/Player.interaction_blocked:
 		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var local := $Farm.make_input_local(event) as InputEventMouseButton
@@ -68,7 +74,7 @@ func _set_starting_zoom() -> void:
 func _follow_player() -> void:
 	var camera: Camera2D = $Farm/Camera2D
 	# 걸음이나 작업 프레임에 따라 흔들리지 않도록 발에서 반 칸 위의 몸통을 따라간다.
-	var center: Vector2 = $Farm/Player.displayed_foot + Vector2.UP * grid.tile_size * 0.5
+	var center: Vector2 = $Farm/Player.position + Vector2.UP * grid.tile_size * 0.5
 	if grid.size != grid.home.size:
 		var half_view := get_viewport_rect().size / (2.0 * camera.zoom)
 		var world_size: Vector2 = Vector2(grid.size) * grid.tile_size
@@ -84,7 +90,7 @@ func _process(delta: float) -> void:
 	grid.advance_growth(delta)
 	_follow_player()
 	if grid.size != grid.home.size:
-		$Farm/WorldStream.update_focus($Farm/Player.position, $Farm/Player.input_direction())
+		$Farm/WorldStream.update_focus($Farm/Player.displayed_foot, $Farm/Player.input_direction())
 	$Farm/FarmView.update_scenery_depth($Farm/Player.displayed_foot.y)
 	var cell: Vector2i = $Farm/Player/Tilling.selected_cell
 	$HUD/Position.text = ""
@@ -98,10 +104,25 @@ func _process(delta: float) -> void:
 		if grid.is_fertilized(cell):
 			$HUD/Position.text += " · 비료 완료"
 	var work = $Farm/Player/Tilling
-	if $Farm/Player.shop_open or $Farm/Player.pest_game_open:
-		$HUD/WorkStatus.text = ""
-	elif not $Farm/Player.inventory_open and grid.at_shop_door($Farm/Player.position):
-		$HUD/WorkStatus.text = "Space · 농장 상점 열기"
-	else:
-		$HUD/WorkStatus.text = work.message if work.is_working() else work.action_hint()
+	var player = $Farm/Player
+	var prompt := ""
+	if not player.interaction_blocked and not player.is_moving and not work.is_working():
+		if grid.at_workbench(player.position):
+			prompt = "Space · 제작대"
+		elif grid.at_shop_door(player.position):
+			prompt = "Space · 농장 상점 열기"
+		elif grid.forage.has(cell) or (cell == work.NO_CELL and grid.forage.has(player.occupied_cell())):
+			prompt = work.action_hint()
+	$HUD/WorkStatus.text = prompt
 
+func _show_level(id: String, level: int) -> void:
+	var skill: Resource = inventory.progression.skills[id]
+	var names: PackedStringArray = inventory.unlock_names(id, level)
+	var line := "%s 숙련도 Lv.%d 달성!" % [skill.title, level]
+	if not names.is_empty():
+		line += "\n상점 구매 해금 · " + " · ".join(names)
+	$HUD/LevelNotice/Text.text = line
+	$HUD/LevelNotice/Icon.texture = skill.icon
+	$HUD/LevelNotice.show()
+	$HUD/LevelNotice/Chime.play()
+	$HUD/LevelNotice/Timer.start()

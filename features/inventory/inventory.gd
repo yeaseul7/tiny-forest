@@ -5,6 +5,7 @@ signal produce_spoiled(counts: Dictionary[String, int])
 
 const SHOP = preload("res://config/shop/farm_shop.tres")
 const SLOT_COUNT := 4
+var progression := preload("res://features/progression/progression.gd").new()
 var catalog: Dictionary[String, Resource] = {}
 var _quantities: Dictionary[String, int] = {}
 # 보유 한도에 걸린 보상은 해당 품목을 사용할 때 가방 수량으로 옮긴다.
@@ -200,7 +201,42 @@ func grant_reward(id: String, amount: int) -> int:
 		add_item(id, now)
 	return waiting
 
+func required_skill(id: String) -> String:
+	var recipe: Resource = progression.recipes.get(id, progression.product_recipes.get(id))
+	return recipe.skill if recipe else SHOP.required_skills.get(id, "")
+
+func required_level(id: String) -> int:
+	var recipe: Resource = progression.recipes.get(id, progression.product_recipes.get(id))
+	return recipe.required_level if recipe else SHOP.required_levels.get(id, 1)
+
+func unlock_ids(skill: String, at_level: int) -> Array[String]:
+	var ids: Array[String] = []
+	for id in catalog:
+		if SHOP.offers(catalog[id]) and required_skill(id) == skill and required_level(id) == at_level:
+			ids.append(id)
+			if progression.product_recipes.has(id):
+				ids.append(progression.product_recipes[id].id)
+	return ids
+
+func unlock_names(skill: String, at_level: int) -> PackedStringArray:
+	var names := PackedStringArray()
+	for id in unlock_ids(skill, at_level):
+		var recipe: Resource = progression.recipes.get(id)
+		names.append(recipe.product.display_name + " 제작법" if recipe else catalog[id].display_name)
+	return names
+
 func purchase_error(id: String, amount: int = 1) -> String:
+	var skill := required_skill(id)
+	if not skill.is_empty() and progression.level(skill) < required_level(id):
+		return "%s Lv.%d 필요" % [progression.skills[skill].title, required_level(id)]
+	if progression.recipes.has(id):
+		if progression.learned.has(id):
+			return "이미 습득한 제작법이야."
+		if amount != 1:
+			return "제작법은 한 번만 살 수 있어."
+		if money < progression.recipes[id].price:
+			return "돈이 조금 부족한 것 같은데?"
+		return ""
 	var item: Resource = catalog.get(id)
 	if not SHOP.offers(item) or amount <= 0:
 		return "구매할 수 없는 품목 또는 수량입니다."
@@ -218,6 +254,12 @@ func can_purchase(id: String, amount: int = 1) -> bool:
 func purchase(id: String, amount: int = 1) -> bool:
 	if not can_purchase(id, amount):
 		return false
+	if progression.recipes.has(id):
+		money -= progression.recipes[id].price
+		progression.learned[id] = true
+		progression.changed.emit()
+		changed.emit()
+		return true
 	money -= catalog[id].buy_price * amount
 	return add_item(id, amount)
 
@@ -277,3 +319,27 @@ func _remove_units(id: String, amount: int) -> void:
 		for slot in range(SLOT_COUNT):
 			if _slots[slot] == id:
 				_slots[slot] = ""
+
+func craft_error(id: String, batches: int) -> String:
+	if batches < 1 or not progression.learned.has(id) or not progression.recipes.has(id):
+		return "습득한 제작법을 선택하세요."
+	var recipe: Resource = progression.recipes[id]
+	var product: Resource = recipe.product
+	if batches > (product.max_quantity - quantity(product.id)) / recipe.output_count:
+		return "완성품 보유 한도를 넘습니다."
+	var space := quantity(product.id) > 0 or _bag.has("")
+	for material: String in recipe.materials:
+		var needed: int = recipe.materials[material] * batches
+		if quantity(material) < needed:
+			return "%s %d개 부족" % [catalog[material].display_name, needed - quantity(material)]
+		if quantity(material) == needed and bag_index(material) >= 0 and not _waiting_rewards.has(material):
+			space = true
+	return "" if space else "가방에 빈칸이 필요합니다."
+
+func craft(id: String, batches: int) -> bool:
+	if not craft_error(id, batches).is_empty():
+		return false
+	var recipe: Resource = progression.recipes[id]
+	for material: String in recipe.materials:
+		_remove_units(material, recipe.materials[material] * batches)
+	return add_item(recipe.product.id, recipe.output_count * batches)

@@ -1,0 +1,63 @@
+extends RefCounted
+
+signal changed
+signal level_up(skill: String, level: int)
+
+const RULES := preload("res://config/progression/default.tres")
+var skills: Dictionary[String, Resource] = {}
+var recipes: Dictionary[String, Resource] = {}
+var product_recipes: Dictionary[String, Resource] = {}
+var totals: Dictionary[String, int] = {}
+var learned: Dictionary[String, bool] = {}
+
+func _init() -> void:
+	for skill in RULES.skills:
+		skills[skill.id] = skill
+		totals[skill.id] = 0
+	for recipe in RULES.recipes:
+		recipes[recipe.id] = recipe
+		product_recipes[recipe.product.id] = recipe
+		if recipe.initial:
+			learned[recipe.id] = true
+
+func level(id: String) -> int:
+	var remaining := totals[id]
+	var current := 1
+	for required: int in skills[id].requirements:
+		if current >= RULES.level_cap or remaining < required:
+			break
+		remaining -= required
+		current += 1
+	return current
+
+func current_xp(id: String) -> int:
+	var xp := totals[id]
+	for i in level(id) - 1:
+		xp -= int(skills[id].requirements[i])
+	return xp
+
+func complete_action(action: String) -> void:
+	for skill in skills.values():
+		var xp: int = skill.action_xp.get(action, 0)
+		if xp <= 0:
+			continue
+		var before := level(skill.id)
+		totals[skill.id] += xp
+		var after := level(skill.id)
+		changed.emit()
+		if after > before:
+			level_up.emit(skill.id, after)
+
+func snapshot() -> Dictionary:
+	return {"xp": totals.duplicate(), "recipes": learned.keys()}
+
+func restore(data: Dictionary) -> void:
+	var saved: Dictionary = data.get("xp", {})
+	var known: Array = data.get("recipes", [])
+	for id in skills:
+		totals[id] = maxi(0, int(saved.get(id, 0)))
+	learned.clear()
+	for recipe in recipes.values():
+		if recipe.initial or recipe.id in known:
+			learned[recipe.id] = true
+	changed.emit()

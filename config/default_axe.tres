@@ -1,15 +1,12 @@
 [gd_resource type="Resource" format=3]
 
-[ext_resource type="Script" path="res://config/logging_tool.gd" id="settings"]
-[ext_resource type="Resource" path="res://config/items/wood.tres" id="wood"]
+[ext_resource type="Script" path="res://config/tool_settings.gd" id="settings"]
 
 [resource]
 script = ExtResource("settings")
-tool_name = "도끼"
+tool_name = "손도끼"
 purpose = "인접한 나무 벌목"
 work_duration = 5.0
 work_range = Vector2i(1, 1)
 animation_prefix = &"hoe"
 supported_actions = PackedStringArray("chop")
-product = ExtResource("wood")
-yield_quantity = 3

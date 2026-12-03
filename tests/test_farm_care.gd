@@ -32,7 +32,9 @@ func run() -> void:
 	var cell: Vector2i = player.current_cell
 	Fixture.stand_by(player, cell)
 	grid.tile_updated.connect(func(changed_cell: Vector2i): updates.append(changed_cell))
-	check(inventory.quantity("fertilizer") == 9 and inventory.slot_item(1).is_empty(), "비료는 가방에만 초기 지급한다")
+	for id in ["fertilizer", "bone_meal", "bat_guano"]:
+		check(inventory.quantity(id) == 0 and inventory.bag_index(id) == -1, "비료 초기 보유량 0 · " + id)
+	inventory.add_item("fertilizer", 9)
 	for action in ["water", "fertilize"]:
 		check(not grid.call(action, Vector2i(-1, -1)), "맵 밖 작업 거절")
 		check(not grid.call(action, Vector2i(4, 4)), "밭 밖 흙 작업 거절")
@@ -158,8 +160,8 @@ func check_grades(scene: Node, cell: Vector2i) -> void:
 	grid.till(cell)
 	inv.money = 210
 	for id in ["fertilizer", "bone_meal", "bat_guano"]:
-		check(inv.purchase(id, 2), "%s 두 개 구매" % id)
-	for sample in [["fertilizer", "bone_meal", 48.0], ["bone_meal", "bat_guano", 39.0], ["bat_guano", "fertilizer", 30.0]]:
+		check(inv.add_item(id, 2), "%s 두 개 준비" % id)
+	for sample in [["fertilizer", "bone_meal", 54.0], ["bone_meal", "bat_guano", 51.0], ["bat_guano", "fertilizer", 48.0]]:
 		var id: String = sample[0]
 		var other: String = sample[1]
 		grid.plant(cell, "lettuce_seed")

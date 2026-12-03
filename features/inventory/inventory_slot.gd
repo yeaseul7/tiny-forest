@@ -25,7 +25,7 @@ func setup(ui: Control, is_quick: bool, slot_index: int) -> void:
 func refresh(id: String, item: Resource, quantity: int, selected: bool) -> void:
 	item_id = id
 	$Icon.texture = item.icon if item != null else null
-	$Count.text = str(quantity) if item != null and (not quick or item.consumable or item.kind in [item.Kind.CROP, item.Kind.MATERIAL]) else ""
+	$Count.text = str(quantity) if item != null and (not quick or quantity > 1 or item.consumable or item.kind in [item.Kind.CROP, item.Kind.MATERIAL]) else ""
 	var role := &"slot_selected" if selected else &"slot_normal"
 	$Socket.texture = controller.skin_texture(role, GOLD if selected else NORMAL)
 	if quick:
@@ -76,5 +76,7 @@ func _drop_data(position_in_slot: Vector2, data: Variant) -> void:
 		controller.move_item(data.source, self)
 
 func _make_custom_tooltip(value: String) -> Object:
+	if value.is_empty():
+		return null
 	var hands: Resource = controller.player.bare_hands_tool if quick and item_id.is_empty() else null
 	return ItemTooltip.new(value, controller.inventory.catalog.get(item_id), hands, controller.inventory)

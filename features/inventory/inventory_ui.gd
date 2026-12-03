@@ -23,6 +23,7 @@ var _last_equipped := -1
 func _ready() -> void:
 	for index in range(4):
 		quick_slots.append(_add_slot(quick_bar, true, index))
+	%SkillsTab.toggled.connect(_show_skills)
 	%Close.pressed.connect(set_inventory_open.bind(false))
 	_apply_skin()
 
@@ -49,9 +50,11 @@ func _add_slot(parent: Container, quick: bool, index: int) -> Slot:
 func configure(model: RefCounted, actor: Node2D) -> void:
 	if inventory != null:
 		inventory.changed.disconnect(_refresh)
+		inventory.progression.changed.disconnect(_refresh_skills)
 	inventory = model
 	player = actor
 	inventory.changed.connect(_refresh)
+	inventory.progression.changed.connect(_refresh_skills)
 	_refresh()
 
 func set_inventory_open(open: bool) -> void:
@@ -66,6 +69,8 @@ func set_inventory_open(open: bool) -> void:
 	player.get_node("Tilling").update_target()
 	_bag_cursor = -1
 	if open:
+		%SkillsTab.set_pressed_no_signal(false)
+		_show_skills(false)
 		player.get_node("Tilling").cancel()
 		quick_bar.reparent(%EquipMount, false)
 		quick_bar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -137,12 +142,14 @@ func _shortcut(slot_index: int) -> void:
 		quick_slots[slot_index].flash()
 
 func _input(event: InputEvent) -> void:
-	if inventory == null or player.shop_open or player.pest_game_open or event.is_echo():
+	if inventory == null or player.shop_open or player.pest_game_open or player.crafting_open or event.is_echo():
 		return
 	if event.is_action_pressed("inventory_toggle"):
 		set_inventory_open(not panel.visible)
 	elif panel.visible and event.is_action_pressed("cancel_work"):
 		set_inventory_open(false)
+	elif panel.visible and %SkillsScroll.visible:
+		return
 	elif get_viewport().gui_is_dragging():
 		return
 	else:
@@ -169,3 +176,18 @@ func _input(event: InputEvent) -> void:
 		elif not event.is_action_pressed("use_tool"):
 			return
 	get_viewport().set_input_as_handled()
+
+func _show_skills(on: bool) -> void:
+	for section in [%EquipMount, %BagGrid.get_parent(), $InventoryPanel/EquipmentTitle, $InventoryPanel/BagTitle]:
+		section.visible = not on
+	%SkillsScroll.visible = on
+	%SkillsTab.text = "가방" if on else "숙련도"
+	$InventoryPanel/Header/Title.text = "숙련도" if on else "가방"
+	if on:
+		%Skills.collapse()
+		%SkillsScroll.scroll_vertical = 0
+		%Skills.refresh(inventory)
+
+func _refresh_skills() -> void:
+	if panel.visible and %SkillsScroll.visible:
+		%Skills.refresh(inventory)

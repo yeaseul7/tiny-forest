@@ -1,0 +1,177 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/crafting/workbench.gd" id="script"]
+[ext_resource type="PackedScene" path="res://features/ui/wood_frame.tscn" id="frame"]
+[ext_resource type="AudioStream" path="res://assets/audio/result_reward.wav" id="chime"]
+
+[node name="Workbench" type="ColorRect"]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture_filter = 1
+color = Color(0.09, 0.065, 0.042, 0.55)
+script = ExtResource("script")
+
+[node name="Frame" parent="." instance=ExtResource("frame")]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -235
+offset_right = 235
+offset_top = -154
+offset_bottom = 154
+
+[node name="Heading" type="Label" parent="Frame"]
+unique_name_in_owner = true
+offset_left = 20
+offset_top = 12
+offset_right = 150
+offset_bottom = 46
+text = "목조 제작대"
+theme_override_font_sizes/font_size = 20
+
+[node name="Close" type="Button" parent="Frame"]
+unique_name_in_owner = true
+offset_left = 429
+offset_top = 16
+offset_right = 453
+offset_bottom = 40
+text = "×"
+theme_type_variation = &"ShopClose"
+
+[node name="Grid" type="GridContainer" parent="Frame"]
+unique_name_in_owner = true
+offset_left = 20
+offset_top = 59
+offset_right = 184
+offset_bottom = 228
+columns = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+
+[node name="Icon" type="TextureRect" parent="Frame"]
+unique_name_in_owner = true
+offset_left = 200
+offset_top = 53
+offset_right = 238
+offset_bottom = 91
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Frame"]
+unique_name_in_owner = true
+offset_left = 246
+offset_top = 53
+offset_right = 450
+offset_bottom = 91
+theme_override_font_sizes/font_size = 18
+
+[node name="Description" type="Label" parent="Frame"]
+unique_name_in_owner = true
+offset_left = 202
+offset_top = 94
+offset_right = 449
+offset_bottom = 127
+autowrap_mode = 2
+
+[node name="Stats" type="Label" parent="Frame"]
+unique_name_in_owner = true
+offset_left = 202
+offset_top = 128
+offset_right = 450
+offset_bottom = 148
+
+
+[node name="MaterialsTitle" type="Label" parent="Frame"]
+offset_left = 202
+offset_top = 150
+offset_right = 449
+offset_bottom = 168
+text = "재료 · 보유 / 필요"
+
+[node name="Materials" type="VBoxContainer" parent="Frame"]
+unique_name_in_owner = true
+offset_left = 201
+offset_top = 171
+offset_right = 448
+offset_bottom = 232
+theme_override_constants/separation = 0
+
+[node name="Status" type="Label" parent="Frame"]
+unique_name_in_owner = true
+offset_left = 20
+offset_top = 235
+offset_right = 445
+offset_bottom = 256
+
+
+[node name="Acquired" type="HBoxContainer" parent="Frame"]
+unique_name_in_owner = true
+offset_left = 20
+offset_top = 258
+offset_right = 157
+offset_bottom = 288
+visible = false
+mouse_filter = 2
+
+[node name="PickupIcon" type="TextureRect" parent="Frame/Acquired"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(20,20)
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="PickupText" type="Label" parent="Frame/Acquired"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.22,0.38,0.12,1)
+
+[node name="Meter" type="ProgressBar" parent="Frame"]
+unique_name_in_owner = true
+offset_left = 20
+offset_top = 261
+offset_right = 171
+offset_bottom = 278
+visible = false
+max_value = 1.0
+step = 0.0
+show_percentage = false
+
+[node name="Less" type="Button" parent="Frame"]
+unique_name_in_owner = true
+offset_left = 201
+offset_top = 257
+offset_right = 227
+offset_bottom = 285
+text = "−"
+theme_type_variation = &"QuantityButton"
+
+[node name="Count" type="Label" parent="Frame"]
+unique_name_in_owner = true
+offset_left = 230
+offset_top = 257
+offset_right = 267
+offset_bottom = 285
+horizontal_alignment = 1
+
+[node name="More" type="Button" parent="Frame"]
+unique_name_in_owner = true
+offset_left = 270
+offset_top = 257
+offset_right = 296
+offset_bottom = 285
+text = "+"
+theme_type_variation = &"QuantityButton"
+
+[node name="Make" type="Button" parent="Frame"]
+unique_name_in_owner = true
+offset_left = 314
+offset_top = 252
+offset_right = 449
+offset_bottom = 289
+theme_type_variation = &"TradeButton"
+
+[node name="Chime" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("chime")
+volume_db = -10.0

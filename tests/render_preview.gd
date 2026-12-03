@@ -115,6 +115,7 @@ func run() -> void:
 	scene.inventory.select_slot(3)
 	for item_id in ["watering_can", "fertilizer"]:
 		if item_id == "fertilizer":
+			scene.inventory.add_item(item_id, 1)
 			scene.inventory.assign_slot(1, item_id)
 			scene.inventory.select_slot(1)
 		if not work.try_start():
@@ -193,6 +194,7 @@ func capture_soil_states() -> Error:
 		if not finish_work(scene, start + offset, 3):
 			scene.free()
 			return FAILED
+	scene.inventory.add_item("fertilizer", 1)
 	scene.inventory.assign_slot(1, "fertilizer")
 	if not finish_work(scene, start + Vector2i(2, 1), 1):
 		scene.free()

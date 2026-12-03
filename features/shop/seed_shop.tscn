@@ -15,6 +15,8 @@
 
 [ext_resource type="FontFile" path="res://assets/fonts/Galmuri11-Bold.ttf" id="close_font"]
 
+[ext_resource type="Texture2D" path="res://assets/ui/recipe_check.png" id="check"]
+
 [node name="SeedShop" type="ColorRect"]
 visible = false
 anchor_right = 1.0
@@ -437,12 +439,28 @@ mouse_filter = 2
 vertical_alignment = 1
 autowrap_mode = 2
 
+[node name="RecipeMaterials" type="VBoxContainer" parent="Trade/Content/Details/Body"]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="Trade/Content/Details/Body/RecipeMaterials"]
+text = "제작 재료"
+mouse_filter = 2
+
+[node name="Ingredients" type="HFlowContainer" parent="Trade/Content/Details/Body/RecipeMaterials"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_constants/h_separation = 10
+
 [node name="Actions" type="VBoxContainer" parent="Trade/Content/Details/Body"]
 unique_name_in_owner = true
 mouse_filter = 2
 theme_override_constants/separation = 8
 
 [node name="Quantity" type="HBoxContainer" parent="Trade/Content/Details/Body/Actions"]
+unique_name_in_owner = true
 mouse_filter = 2
 theme_override_constants/separation = 6
 
@@ -495,6 +513,7 @@ text = "전체 판매"
 mouse_default_cursor_shape = 2
 
 [node name="Checkout" type="HBoxContainer" parent="Trade/Content/Details/Body/Actions"]
+alignment = 2
 theme_override_constants/separation = 6
 mouse_filter = 2
 
@@ -512,6 +531,27 @@ mouse_default_cursor_shape = 2
 theme_override_fonts/font = ExtResource("close_font")
 theme_type_variation = &"TradeButton"
 custom_minimum_size = Vector2(128, 36)
+
+[node name="LearnedStatus" type="HBoxContainer" parent="Trade/Content/Details/Body/Actions/Checkout"]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+alignment = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 36)
+theme_override_constants/separation = 4
+
+[node name="Check" type="TextureRect" parent="Trade/Content/Details/Body/Actions/Checkout/LearnedStatus"]
+texture = ExtResource("check")
+size_flags_vertical = 4
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="Text" type="Label" parent="Trade/Content/Details/Body/Actions/Checkout/LearnedStatus"]
+text = "습득 완료"
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("close_font")
+theme_override_colors/font_color = Color(0.20, 0.32, 0.15, 1)
 
 [node name="Empty" type="Control" parent="Trade"]
 unique_name_in_owner = true

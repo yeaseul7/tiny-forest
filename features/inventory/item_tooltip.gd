@@ -12,7 +12,7 @@ var _inventory: RefCounted
 var _produce_id: String
 var _remaining_label: Label
 
-func _init(title: String, item: Item, hands: Resource = null, inventory: RefCounted = null) -> void:
+func _init(title: String, item: Item, hands: Resource = null, inventory: RefCounted = null, show_item_prices: bool = true) -> void:
 	set_process(false)
 	var heading := Label.new()
 	heading.theme_type_variation = &"TooltipTitle"
@@ -31,17 +31,17 @@ func _init(title: String, item: Item, hands: Resource = null, inventory: RefCoun
 					if not season.is_empty():
 						seasons.append(SEASONS.get(season, season))
 				if not seasons.is_empty():
-					_add_stat(SPROUT, "재배 계절", " · ".join(seasons))
-				_add_stat(CLOCK, "성장", "%d초" % item.crop.growth_seconds)
+					add_stat(SPROUT, "재배 계절", " · ".join(seasons))
+				add_stat(CLOCK, "성장", "%d초" % item.crop.growth_seconds)
 				if item.crop.requires_fertilizer:
-					_add_stat(FERTILIZER, "비료", "필수")
+					add_stat(FERTILIZER, "비료", "필수")
 		Item.Kind.CROP:
 			if item.is_rare_produce:
-				_add_stat(SPROUT, "등급", "희귀")
+				add_stat(SPROUT, "등급", "희귀")
 			if inventory != null and item.shelf_life_seconds > 0:
 				_inventory = inventory
 				_produce_id = item.id
-				_remaining_label = _add_stat(CLOCK, "먼저 상하기까지", "")
+				_remaining_label = add_stat(CLOCK, "먼저 상하기까지", "")
 				_update_remaining()
 				set_process(true)
 		Item.Kind.TOOL:
@@ -49,13 +49,13 @@ func _init(title: String, item: Item, hands: Resource = null, inventory: RefCoun
 				_add_tool(item.tilling_tool)
 		Item.Kind.FERTILIZER:
 			if item is Fertilizer:
-				_add_stat(item.icon, "등급", item.grade)
-				_add_stat(CLOCK, "성장 시간 단축", item.reduction_text())
-				_add_stat(SPROUT, "희귀 작물", "%d%%" % item.rare_percent)
-	if item.buy_price > 0:
-		_add_stat(COIN, "구매", "%d원" % item.buy_price)
-	if item.sell_price > 0:
-		_add_stat(COIN, "판매", "%d원" % item.sell_price)
+				add_stat(item.icon, "등급", item.grade)
+				add_stat(CLOCK, "성장 시간 단축", item.reduction_text())
+				add_stat(SPROUT, "희귀 작물", "%d%%" % item.rare_percent)
+	if show_item_prices and item.buy_price > 0:
+		add_stat(COIN, "구매", "%d원" % item.buy_price)
+	if show_item_prices and item.sell_price > 0:
+		add_stat(COIN, "판매", "%d원" % item.sell_price)
 
 func _process(_delta: float) -> void:
 	if _remaining_label != null:
@@ -67,13 +67,13 @@ func _update_remaining() -> void:
 
 func _add_tool(tool: Resource) -> void:
 	if not tool.purpose.is_empty():
-		_add_stat(SPROUT, "용도", tool.purpose)
-	_add_stat(CLOCK, "경작 시간" if tool.supported_actions.has("till") else "작업 시간", tool.duration_text())
+		add_stat(SPROUT, "용도", tool.purpose)
+	add_stat(CLOCK, "경작 시간" if tool.supported_actions.has("till") else "작업 시간", tool.duration_text())
 	if tool.supported_actions.has("harvest"):
-		_add_stat(CLOCK, "수확 시간 단축", "%d%%" % tool.harvest_reduction_percent)
-	_add_stat(preload("res://assets/ui/slot.png"), "작업 범위", tool.range_text())
+		add_stat(CLOCK, "수확 시간 단축", "%d%%" % tool.harvest_reduction_percent)
+	add_stat(preload("res://assets/ui/slot.png"), "작업 범위", tool.range_text())
 
-func _add_stat(texture: Texture2D, caption: String, value: String) -> Label:
+func add_stat(texture: Texture2D, caption: String, value: String) -> Label:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	add_child(row)

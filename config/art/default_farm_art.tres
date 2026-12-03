@@ -26,6 +26,8 @@
 [ext_resource type="Texture2D" path="res://assets/structures/cherry_blossom_trees.png" id="cherry"]
 [ext_resource type="Texture2D" path="res://assets/terrain/spring_wildflowers.png" id="flowers"]
 
+[ext_resource type="Texture2D" path="res://assets/structures/workbench.png" id="bench"]
+
 [resource]
 script = ExtResource("1")
 seed_shop = ExtResource("shop")
@@ -50,3 +52,4 @@ fence = ExtResource("12")
 
 cherry_trees = ExtResource("cherry")
 spring_flowers = ExtResource("flowers")
+workbench = ExtResource("bench")

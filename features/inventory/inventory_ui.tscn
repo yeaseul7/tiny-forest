@@ -3,6 +3,8 @@
 [ext_resource type="PackedScene" path="res://features/ui/wood_frame.tscn" id="wood_frame"]
 [ext_resource type="Script" path="res://features/inventory/inventory_ui.gd" id="ui"]
 [ext_resource type="Texture2D" path="res://assets/ui/nameplate.png" id="plaque"]
+[ext_resource type="Script" path="res://features/progression/skill_panel.gd" id="skills"]
+
 [node name="Inventory" type="Control"]
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -125,3 +127,28 @@ unique_name_in_owner = true
 columns = 4
 theme_override_constants/h_separation = 6
 theme_override_constants/v_separation = 6
+
+[node name="SkillsTab" type="Button" parent="InventoryPanel/Header"]
+unique_name_in_owner = true
+theme_type_variation = &"CategoryTab"
+offset_left = 112
+offset_top = 6
+offset_right = 193
+offset_bottom = 30
+text = "숙련도"
+toggle_mode = true
+
+[node name="SkillsScroll" type="ScrollContainer" parent="InventoryPanel"]
+unique_name_in_owner = true
+visible = false
+offset_left = 20
+offset_right = 250
+offset_top = 58
+offset_bottom = 325
+horizontal_scroll_mode = 0
+
+[node name="Skills" type="VBoxContainer" parent="InventoryPanel/SkillsScroll"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+script = ExtResource("skills")
