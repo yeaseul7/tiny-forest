@@ -72,7 +72,7 @@ func run() -> void:
 	var expected := {
 		"farming": [["hoe", "fertilizer"], ["mattock", "bone_meal"]],
 		"logging": [["axe"], ["felling_axe"]],
-		"foraging": [[], ["bag_row"]]
+		"foraging": [["wooden_chest"], ["bag_row"]]
 	}
 	for column in columns.get_children():
 		var header := headers.get_node(NodePath(column.name)) as Control
@@ -262,7 +262,7 @@ func check_shop() -> void:
 	await create_timer(0.8).timeout
 	click(shop.get_node("%BuyMenu"))
 	click(shop.get_node("%Tabs").get_child(3))
-	check(shop.slots.size() == 4 and not shop.get_node("%Submit").visible,"기본 제작법 습득 표시")
+	check(shop.slots.size() == 5 and not shop.get_node("%Submit").visible,"기본 제작법 습득 표시")
 	await process_frame
 	var xp: int = inv.progression.totals.logging
 	inv.progression.totals.logging = 0

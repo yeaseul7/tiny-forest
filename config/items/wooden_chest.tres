@@ -1,0 +1,15 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/item_definition.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/items/wooden_chest.png" id="icon"]
+
+[resource]
+script = ExtResource("item")
+id = "wooden_chest"
+display_name = "나무 상자"
+description = "농장에 놓아 아이템을 12칸에 보관합니다."
+kind = 6
+icon = ExtResource("icon")
+max_quantity = 0
+buy_price = 150
+consumable = true

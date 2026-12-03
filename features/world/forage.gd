@@ -56,7 +56,7 @@ func _spawn(item: Resource, near_home: bool, previous: Vector2i) -> bool:
 			cell = Vector2i(_rng.randi_range(0, grid.size.x - 1), _rng.randi_range(0, grid.size.y - 1))
 			if grid.home.has_point(cell) or not stream.is_open_grass(cell):
 				continue
-		if cell == previous or cell == _player.occupied_cell() or grid.felled_cells.has(cell):
+		if grid.chests.has(cell) or cell == previous or cell == _player.occupied_cell() or grid.felled_cells.has(cell):
 			continue
 		var crowded := false
 		for other: Vector2i in grid.forage:
@@ -79,7 +79,9 @@ func _place(cell: Vector2i, item: Resource) -> void:
 	_sprites[cell] = sprite
 
 func _on_tree_shaken(tree: Vector2i) -> void:
-	if _twig == null or _rng.randi_range(1, 100) > grid.tree_definition.twig_drop_percent:
+	if _twig == null or not grid.try_start_twig_drop_cooldown(tree):
+		return
+	if _rng.randi_range(1, 100) > grid.tree_definition.twig_drop_percent:
 		return
 	var cells: Array[Vector2i] = []
 	# 가까운 칸부터 사용하고 나무·시설 뒤처럼 플레이어가 닿지 못할 자리는 제외한다.
@@ -89,7 +91,7 @@ func _on_tree_shaken(tree: Vector2i) -> void:
 				if maxi(absi(x), absi(y)) != radius:
 					continue
 				var cell := tree + Vector2i(x, y)
-				if not grid.contains(cell) or grid.forage.has(cell) or grid.tree_feet.has(cell) or grid.is_farmland(cell):
+				if grid.chests.has(cell) or not grid.contains(cell) or grid.forage.has(cell) or grid.tree_feet.has(cell) or grid.is_farmland(cell):
 					continue
 				var at: Vector2 = grid.cell_center(cell)
 				if grid.shop_bounds.has_point(at) or grid.bench_bounds.has_point(at) or not grid.walk_to(_player.position, at).is_equal_approx(at):

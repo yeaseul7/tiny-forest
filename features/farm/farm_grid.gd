@@ -1,5 +1,11 @@
 extends RefCounted
 
+const Chest = preload("res://features/storage/wooden_chest.gd")
+signal chests_changed
+var chests: Dictionary[Vector2i, Chest] = {}
+var _next_chest_id := 1
+var _chest_slots: int
+
 signal tile_updated(cell: Vector2i)
 signal forage_gathered(cell: Vector2i, item: Resource)
 var forage: Dictionary[Vector2i, Resource] = {}
@@ -51,6 +57,7 @@ var rarity_rng := RandomNumberGenerator.new()
 func _init(dimensions: Vector2i, cell_size: int, bed_size: Vector2i = Vector2i(3, 3), inventory_settings: Resource = preload("res://config/initial_inventory.tres"), seed_value: int = 57319, world_layout: WorldLayout = preload("res://config/default_world_layout.tres")) -> void:
 	assert(dimensions.x > 0 and dimensions.y > 0 and cell_size > 0)
 	assert(bed_size.x > 0 and bed_size.y > 0)
+	_chest_slots = inventory_settings.chest_slots
 	rarity_rules = inventory_settings.rarity
 	for item in inventory_settings.items:
 		if item.crop != null:
@@ -125,7 +132,7 @@ func unload_tree(cell: Vector2i) -> void:
 func shake_seconds_left(cell: Vector2i) -> int:
 	return ceili(_shake_cooldowns.get(cell, 0.0))
 
-func shake_tree(cell: Vector2i) -> bool:
+func try_start_twig_drop_cooldown(cell: Vector2i) -> bool:
 	if not tree_feet.has(cell) or _shake_cooldowns.has(cell):
 		return false
 	_shake_cooldowns[cell] = tree_definition.shake_cooldown_seconds
@@ -350,6 +357,77 @@ func fence_segments() -> Array[PackedVector2Array]:
 		PackedVector2Array([left_bottom, gate_left]),
 		PackedVector2Array([gate_right, right_bottom])]
 
+func can_place_chest(cell: Vector2i, standing: Vector2i) -> bool:
+	if not home.has_point(cell) or standing.distance_squared_to(cell) != 1 or chests.has(cell):
+		return false
+	if tree_feet.has(cell) or felled_cells.has(cell) or forage.has(cell) or surface_at(cell) != Surface.GRASS:
+		return false
+	var footprint := Rect2(Vector2(cell) * tile_size, Vector2.ONE * tile_size)
+	if footprint.intersects(fence_rect()) or footprint.intersects(shop_bounds) or footprint.intersects(bench_bounds):
+		return false
+	return _keeps_access(cell, standing)
+
+func _keeps_access(blocked: Vector2i, standing: Vector2i) -> bool:
+	var fence := fence_rect()
+	var gate := cell_at(Vector2(fence.get_center().x, fence.end.y) + Vector2.DOWN * tile_size * 0.5)
+	var required: Array[Vector2i] = [gate, bed_rect.get_center()]
+	if shop_bounds.has_area():
+		required.append(cell_at(shop_door + Vector2.DOWN * tile_size * 0.25))
+	if bench_bounds.has_area():
+		required.append(cell_at(Vector2(bench_bounds.get_center().x, bench_bounds.end.y) + Vector2.DOWN * tile_size * 0.4))
+	# 기존 상자도 한 방향 이상에서 열 수 있어야 한다.
+	var pending := chests.duplicate()
+	var seen := {standing: true}
+	var queue: Array[Vector2i] = [standing]
+	var cursor := 0
+	while cursor < queue.size():
+		var here := queue[cursor]
+		cursor += 1
+		required.erase(here)
+		for direction: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			var next := here + direction
+			pending.erase(next)
+			if next == blocked or seen.has(next) or not home.has_point(next) or not can_move(here, next):
+				continue
+			seen[next] = true
+			queue.append(next)
+		if required.is_empty() and pending.is_empty():
+			return true
+	return false
+
+func place_chest(cell: Vector2i, standing: Vector2i, inventory: RefCounted) -> bool:
+	if inventory.selected_id() != Chest.ITEM or not can_place_chest(cell, standing):
+		return false
+	var chest := Chest.new(_next_chest_id, cell, _chest_slots, inventory.store.limit)
+	_next_chest_id += 1
+	chests[cell] = chest
+	if not inventory.consume(Chest.ITEM):
+		chests.erase(cell)
+		return false
+	chests_changed.emit()
+	return true
+
+func removal_error(cell: Vector2i, inventory: RefCounted) -> String:
+	if not chests.has(cell):
+		return "상자가 없습니다."
+	for stack in chests[cell].store.slots:
+		if not stack.is_empty():
+			return "상자를 먼저 비워 주세요."
+	if not inventory.can_store(Chest.ITEM, 1):
+		return "인벤토리 공간이 부족해요."
+	return ""
+
+func remove_chest(cell: Vector2i, inventory: RefCounted) -> bool:
+	if not removal_error(cell, inventory).is_empty():
+		return false
+	var chest := chests[cell]
+	chests.erase(cell)
+	if not inventory.add_item(Chest.ITEM):
+		chests[cell] = chest
+		return false
+	chests_changed.emit()
+	return true
+
 func can_move(from_cell: Vector2i, to_cell: Vector2i) -> bool:
 	if not contains(from_cell) or not contains(to_cell):
 		return false
@@ -382,6 +460,11 @@ func walk_to(start: Vector2, destination: Vector2) -> Vector2:
 	for y in range(first.y, last.y + 1):
 		for x in range(first.x, last.x + 1):
 			var cell := Vector2i(x, y)
+			if chests.has(cell):
+				var box := Rect2(Vector2(cell) * tile_size, Vector2.ONE * tile_size)
+				var corners := [box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]
+				for i in 4:
+					walls.append(PackedVector2Array([corners[i-1], corners[i]]))
 			if _trunk_walls.has(cell):
 				walls.append_array(_trunk_walls[cell])
 	for segment in walls:

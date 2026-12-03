@@ -11,6 +11,8 @@ func _ready() -> void:
 	grid = FarmGrid.new(Vector2i(settings.farm_width, settings.farm_height), settings.tile_size, settings.bed_size, settings.inventory_settings, settings.world_seed, settings.world_layout)
 	$Farm/FarmView.configure(grid)
 	inventory = Inventory.new(settings.inventory_settings)
+	$Farm/Chests.configure(grid, $Farm/Player, inventory)
+	$Farm/Chests.notice.connect(_show_notice)
 	inventory.produce_spoiled.connect(_show_spoilage)
 	$HUD/Spoilage/Timer.timeout.connect($HUD/Spoilage.hide)
 	grid.forage_gathered.connect($Farm/FarmView.show_forage_pickup)
@@ -39,6 +41,11 @@ func _ready() -> void:
 		$Farm/WorldStream.configure(grid, $Farm/FarmView)
 	$Farm/Forage.configure(grid, $Farm/FarmView, $Farm/WorldStream, $Farm/Player, inventory.catalog)
 
+func _show_notice(text: String) -> void:
+	$HUD/Spoilage.text = text
+	$HUD/Spoilage.show()
+	$HUD/Spoilage/Timer.start()
+
 func _show_spoilage(counts: Dictionary[String, int]) -> void:
 	var first: String = counts.keys()[0]
 	var name_text: String = inventory.catalog[first].display_name
@@ -47,9 +54,7 @@ func _show_spoilage(counts: Dictionary[String, int]) -> void:
 	var total := 0
 	for amount in counts.values():
 		total += amount
-	$HUD/Spoilage.text = "%s %d개가 상했어요" % [name_text, total]
-	$HUD/Spoilage.show()
-	$HUD/Spoilage/Timer.start()
+	_show_notice("%s %d개가 상했어요" % [name_text, total])
 
 func _update_farm_hud() -> void:
 	var world_visible: bool = not ($HUD/SeedShop.visible or $HUD/PestGame.visible or $HUD/Workbench.visible)
@@ -111,7 +116,11 @@ func _process(delta: float) -> void:
 	var player = $Farm/Player
 	var prompt := ""
 	if not player.interaction_blocked and not player.is_moving and not work.is_working():
-		if grid.at_workbench(player.position):
+		if grid.chests.has(player.occupied_cell() + player.facing):
+			prompt = "Space · 나무 상자 열기"
+		elif inventory.selected_id() == grid.Chest.ITEM:
+			prompt = "Space · 나무 상자 설치"
+		elif grid.at_workbench(player.position):
 			prompt = "Space · 제작대"
 		elif grid.at_shop_door(player.position):
 			prompt = "Space · 농장 상점 열기"

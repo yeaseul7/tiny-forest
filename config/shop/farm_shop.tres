@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1")
-buy_categories = Dictionary[int, String]({1: "씨앗", 3: "비료", 0: "도구", -2: "레시피"})
+buy_categories = Dictionary[int, String]({1: "씨앗", 3: "비료", 0: "도구", -2: "레시피", 6: "보관"})
 excluded = PackedStringArray("bat_guano")
 required_skills = {"fertilizer": "farming", "bone_meal": "farming"}
 required_levels = {"fertilizer": 1, "bone_meal": 2}

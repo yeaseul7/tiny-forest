@@ -67,6 +67,8 @@ func _adjust(step: int) -> void:
 
 func _batch_limit() -> int:
 	var recipe: Resource = inventory.progression.recipes[selected]
+	if recipe.product.max_quantity == 0:
+		return inventory.bag_size() * inventory.store.limit
 	return maxi(1, (recipe.product.max_quantity - inventory.quantity(recipe.product.id)) / recipe.output_count)
 
 func _refresh() -> void:

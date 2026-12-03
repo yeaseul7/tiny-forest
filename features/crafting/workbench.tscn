@@ -45,12 +45,15 @@ text = "×"
 tooltip_text = "제작대 닫기 (Esc)"
 theme_type_variation = &"ShopClose"
 
-[node name="Grid" type="GridContainer" parent="Frame"]
-unique_name_in_owner = true
+[node name="Recipes" type="ScrollContainer" parent="Frame"]
 offset_left = 20
 offset_top = 61
-offset_right = 192
-offset_bottom = 259
+offset_right = 220
+offset_bottom = 282
+horizontal_scroll_mode = 0
+
+[node name="Grid" type="GridContainer" parent="Frame/Recipes"]
+unique_name_in_owner = true
 columns = 2
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 10

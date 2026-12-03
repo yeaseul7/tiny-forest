@@ -1,0 +1,19 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/progression/recipe.gd" id="1"]
+[ext_resource type="Resource" path="res://config/items/wooden_chest.tres" id="product"]
+[ext_resource type="Texture2D" path="res://assets/ui/recipe_scroll.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = "recipe_wooden_chest"
+product = ExtResource("product")
+output_count = 1
+skill = "foraging"
+required_level = 1
+price = 0
+initial = true
+materials = {"wood": 6, "vine": 2}
+seconds = 3.0
+icon = ExtResource("icon")
+description = "목재를 덩굴로 묶어 만든 보관 상자."
