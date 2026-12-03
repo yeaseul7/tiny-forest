@@ -147,6 +147,10 @@ func run() -> void:
 	check(view.visible and view._ripe_glints.has(bed) and grid.can_harvest(bed) and grid.shop_door == door, "돌아오면 작물 단계와 상점 복원")
 	if "--bench" in OS.get_cmdline_user_args():
 		await benchmark()
+	if "--soak" in OS.get_cmdline_user_args():
+		await soak(300.0)
+	elif "--soak-hour" in OS.get_cmdline_user_args():
+		await soak(3600.0)
 	print("월드 검증 %d개, 실패 %d개" % [checks, failures])
 	game.free()
 	quit(int(failures > 0))
@@ -219,3 +223,37 @@ func benchmark() -> void:
 				await process_frame
 				await RenderingServer.frame_post_draw
 				check(root.get_texture().get_image().save_png(folder.path_join(entry[0] + ".png")) == OK, "월드 실행 화면 저장")
+
+# 동일한 출발점으로 돌아온 뒤에만 수치를 비교한다. 공유 아틀라스는 월드 수명이 끝날 때까지 유지한다.
+func soak(duration: float) -> void:
+	var start_cell := Vector2i(grid.trail_point(1, 2))
+	visit(start_cell)
+	player.set_physics_process(false)
+	var start_ms := Time.get_ticks_msec()
+	var simulated := 0.0
+	var trips := 0
+	var previous_report := -1
+	while simulated < duration:
+		var home_chunk: Node = stream.chunks[start_cell / stream.chunk_size]
+		var old_chunk: WeakRef = weakref(home_chunk)
+		var old_ground: WeakRef = weakref(home_chunk.ground)
+		var distance: int = grid.size.x - 4
+		for step in range(1, 4 * distance + 1):
+			var x := 2.0 + distance - absf(distance - step * 0.5)
+			player.position = grid.trail_point(1, x) * grid.tile_size
+			await process_frame
+			simulated += game.get_process_delta_time()
+			if step == 2 * distance:
+				check(old_chunk.get_ref() == null and old_ground.get_ref() == null, "반대편 도착 후 이전 청크와 지면 노드 해제")
+		visit(start_cell)
+		for frame in 8:
+			await process_frame
+			simulated += game.get_process_delta_time()
+		trips += 1
+		var seconds := (Time.get_ticks_msec() - start_ms) / 1000.0
+		var report := floori(simulated / 30)
+		if report != previous_report or simulated >= duration:
+			previous_report = report
+			print("복귀 게임 %.1f초 · 실제 %.1f초 · %d회 · 노드 %d · 리소스 %d · 고아 노드 %d · 정적 메모리 %.2f MiB" % [
+				simulated, seconds, trips, get_node_count(), int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)),
+				int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)), OS.get_static_memory_usage() / 1048576.0])
