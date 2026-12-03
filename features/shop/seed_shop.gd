@@ -325,9 +325,7 @@ func _limit() -> int:
 	if inventory.progression.recipes.has(selected):
 		return 1
 	var item: Resource = inventory.catalog[selected]
-	if inventory.quantity(selected) == 0 and inventory.bag_index("") < 0:
-		return 0
-	return mini(item.max_quantity - inventory.quantity(selected), floori(float(inventory.money) / item.buy_price))
+	return mini(inventory.available(selected), floori(float(inventory.money) / item.buy_price))
 
 func _adjust(step: int) -> void:
 	amount = clampi(amount + step, 1, maxi(1, _limit()))

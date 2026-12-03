@@ -121,8 +121,10 @@ func choose(slot: Slot) -> void:
 
 func unregister(slot: Slot) -> void:
 	if not slot.item_id.is_empty():
-		inventory.assign_slot(slot.index, "")
-		slot.flash()
+		if inventory.assign_slot(slot.index, ""):
+			slot.flash()
+		else:
+			%Capacity.text = "인벤토리 공간 부족"
 
 func move_item(source: Slot, target: Slot) -> void:
 	if not panel.visible or source.item_id.is_empty():

@@ -327,8 +327,7 @@ func _can_apply(action: String, cell: Vector2i) -> bool:
 			if not _grid.planted_crop(cell).harvest_tools.has(_tool_at(cell).harvest_tool_id):
 				return false
 			var id: String = _grid.harvest_id(cell)
-			var item: Resource = _player.inventory.catalog.get(id)
-			return item != null and _player.inventory.quantity(id) < item.max_quantity
+			return _player.inventory.can_store(id, 1)
 		"water": return _grid.can_water(cell)
 		"fertilize": return _grid.can_fertilize(cell) and _has_consumable(action)
 		"plant": return _grid.can_plant(cell) and _has_consumable(action)
@@ -354,6 +353,10 @@ func action_hint() -> String:
 	if _player.is_moving:
 		return "이동을 멈추면 작업할 농지가 표시됩니다."
 	if selected_cell == NO_CELL:
+		if _player.inventory != null:
+			for candidate in [_mouse_cell, _player.occupied_cell() + _player.facing, _player.occupied_cell()]:
+				if _grid.can_harvest(candidate) and not _player.inventory.can_store(_grid.harvest_id(candidate), 1):
+					return "인벤토리에 수확물을 담을 공간이 필요합니다."
 		var item: Resource = _grid.forage.get(_player.occupied_cell())
 		if item != null and _player.inventory != null:
 			if item.id == "twig" and _player.inventory.first_empty_slot() < 0:

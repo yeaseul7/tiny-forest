@@ -191,6 +191,12 @@ func run() -> void:
 	work.advance(0.5)
 	work.cancel()
 	check(grid.can_harvest(right) and grid.is_watered(right) and grid.is_fertilized(right) and inv.quantity("lettuce") == 0, "수확 취소는 작물과 물·비료, 수량을 보존한다")
+	check(work.try_start(), "포화 전 수확 시작")
+	var before_xp: int = inv.progression.totals.farming
+	inv.add_item("wood", inv.available("wood"))
+	work.advance(3)
+	check(not work.is_working() and grid.can_harvest(right) and inv.quantity("lettuce") == 0 and inv.progression.totals.farming == before_xp, "완료 직전 포화 시 작물과 XP 보존")
+	check(inv.sell({"wood": inv.quantity("wood")}), "재검증을 위한 수납 공간 확보")
 	inv.add_item("lettuce", 99)
 	check(view.work_target == work.NO_CELL and not work.try_start() and grid.can_harvest(right), "가방 수량 한도에서는 작물을 보존한다")
 	# 다른 성숙한 작물로 정상 수확과 보상 종류를 검증한다.
