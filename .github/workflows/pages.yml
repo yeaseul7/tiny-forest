@@ -1,0 +1,47 @@
+name: 농장 웹 배포
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tiny-forest-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository == 'yeaseul7/tiny-forest' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Godot 4.6.2 설치
+        working-directory: ${{ runner.temp }}
+        run: |
+          base=https://github.com/godotengine/godot-builds/releases/download/4.6.2-stable
+          curl -fsSL --retry 3 "$base/Godot_v4.6.2-stable_linux.x86_64.zip" -o editor.zip
+          curl -fsSL --retry 3 "$base/Godot_v4.6.2-stable_export_templates.tpz" -o templates.zip
+          echo '30e6b6d141f0cd5bebd629ad1d0ef1324e60091bb20662d026b402ba58c59937  editor.zip' | sha256sum -c
+          echo '942366dc4e27e7686a99da4d3cfb1b8ae8d3eb9444f6d8217eef16245b599ef2  templates.zip' | sha256sum -c
+          unzip -q editor.zip
+          mv Godot_v4.6.2-stable_linux.x86_64 godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          templates="$HOME/.local/share/godot/export_templates/4.6.2.stable"
+          mkdir -p "$templates"
+          unzip -j templates.zip templates/web_nothreads_release.zip -d "$templates"
+      - name: 게임 검증 및 웹 빌드
+        run: |
+          godot --headless --import
+          godot --headless --script res://tests/test_inventory.gd
+          mkdir -p "$RUNNER_TEMP/web"
+          godot --headless --export-release Web "$RUNNER_TEMP/web/index.html"
+          python3 tools/pack_pages.py "$RUNNER_TEMP/web"
+      - name: 전용 계정의 Pages에 배포
+        env:
+          CLOUDFLARE_ACCOUNT_ID: 07221931f5b6aa2eb4925a62972934af
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx --yes wrangler@4.84.1 pages deploy "$RUNNER_TEMP/web" --project-name tiny-forest --branch main
