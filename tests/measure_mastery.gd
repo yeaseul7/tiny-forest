@@ -93,9 +93,9 @@ func run() -> void:
 			if id.is_empty():
 				inv.select_slot(0)
 			else:
-				if inv._slots.find(id) < 0:
+				if inv.quick_index(id) < 0:
 					inv.assign_slot(2, id)
-				inv.select_slot(inv._slots.find(id))
+				inv.select_slot(inv.quick_index(id))
 			work.select_cell(target)
 			if work.try_start() and work.active_action == action:
 				samples[action] = int(samples.get(action,0)) + 1

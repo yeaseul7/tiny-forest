@@ -1,0 +1,110 @@
+extends RefCounted
+
+# 앞쪽 예약 칸은 퀵슬롯이다. 등록된 스택만 자동 입고에 사용한다.
+var slots: Array[Dictionary] = []
+var limit: int
+var reserved: int
+
+func _init(capacity: int, stack_limit: int, quick_count := 0) -> void:
+	limit = stack_limit
+	reserved = quick_count
+	slots.resize(capacity)
+
+func item(index: int) -> String:
+	return slots[index].get("id", "") if index >= 0 and index < slots.size() else ""
+
+func count_at(index: int) -> int:
+	return slots[index].get("count", 0) if index >= 0 and index < slots.size() else 0
+
+func find(id: String, start := 0, end := -1) -> int:
+	for i in range(start, slots.size() if end < 0 else end):
+		if item(i) == id:
+			return i
+	return -1
+
+func total(id: String) -> int:
+	var count := 0
+	for i in slots.size():
+		if item(i) == id:
+			count += count_at(i)
+	return count
+
+func room(id: String, start := 0) -> int:
+	var space := 0
+	for i in range(start, slots.size()):
+		if item(i) == id or (i >= reserved and slots[i].is_empty()):
+			space += limit - count_at(i)
+	return space
+
+func put_at(index: int, id: String, amount: int, dates: Array) -> void:
+	if slots[index].is_empty():
+		slots[index] = {"id": id, "count": 0, "dates": []}
+	var stack := slots[index]
+	stack.count += amount
+	if not dates.is_empty():
+		stack.dates.append_array(dates)
+		stack.dates.sort()
+
+func put(id: String, amount: int, dates: Array = [], start := 0) -> bool:
+	if id.is_empty() or amount <= 0 or room(id, start) < amount:
+		return false
+	var placed := 0
+	for empty_pass in [false, true]:
+		for i in range(start, slots.size()):
+			if empty_pass:
+				if i < reserved or not slots[i].is_empty():
+					continue
+			elif item(i) != id:
+				continue
+			var count := mini(amount - placed, limit - count_at(i))
+			if count > 0:
+				put_at(i, id, count, dates.slice(placed, placed + count))
+				placed += count
+			if placed == amount:
+				return true
+	return false
+
+func take_at(index: int, count: int) -> Array:
+	var stack := slots[index]
+	var dates: Array = stack.dates.slice(0, count)
+	stack.count -= count
+	if stack.count == 0:
+		slots[index] = {}
+	elif not dates.is_empty():
+		stack.dates = stack.dates.slice(count)
+	return dates
+
+func oldest(id: String) -> int:
+	var best := -1
+	var earliest := INF
+	for i in slots.size():
+		if item(i) != id:
+			continue
+		if slots[i].dates.is_empty():
+			var loose := find(id, reserved)
+			return loose if loose >= 0 else i
+		if slots[i].dates[0] < earliest:
+			earliest = slots[i].dates[0]
+			best = i
+	return best
+
+func take(id: String, amount: int) -> void:
+	# 서로 다른 시각에 받은 스택이 섞여 있어도 가장 오래된 개체부터 소비한다.
+	while amount > 0:
+		var index := oldest(id)
+		var count := mini(amount, count_at(index)) if slots[index].dates.is_empty() else 1
+		take_at(index, count)
+		amount -= count
+
+func expire(now: float) -> Dictionary[String, int]:
+	var spoiled: Dictionary[String, int] = {}
+	for i in slots.size():
+		var dates: Array = slots[i].get("dates", [])
+		var count := 0
+		while count < dates.size() and dates[count] <= now:
+			count += 1
+		if count > 0:
+			var id := item(i)
+			spoiled[id] = spoiled.get(id, 0) + count
+			take_at(i, count)
+	return spoiled

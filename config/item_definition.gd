@@ -19,7 +19,8 @@ var shelf_life_seconds := 0
 @export_range(0.25, 8.0) var art_density: float = 1.0
 @export var held_foot := Vector2(24, 52)
 @export var work_foot := Vector2(24, 52)
-@export_range(1, 9999) var max_quantity: int = 1
+# 0이면 별도 총량 제한 없이 보관 공간을 사용한다.
+@export_range(0, 9999) var max_quantity: int = 1
 @export_range(0, 99999) var buy_price: int = 0
 @export_range(0, 99999) var sell_price: int = 0
 @export var consumable: bool = false

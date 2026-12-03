@@ -177,7 +177,7 @@ func run() -> void:
 	check(inventory.add_item("lettuce_seed", 94), "수량 표시 최대 두 자릿수 준비")
 	await process_frame
 	await process_frame
-	check(ui.quick_slots[2].get_node("Count").text == "99", "퀵슬롯은 실제 보유 수량을 표시한다")
+	check(ui.quick_slots[2].get_node("Count").text == "50" and inventory.store.count_at(4 + inventory.bag_index("lettuce_seed")) == 49, "퀵슬롯과 소지품에 각 스택 수량을 표시한다")
 	for slot in range(4):
 		var button: Button = ui.quick_slots[slot]
 		check(Rect2(Vector2.ZERO, button.size).encloses(ui.quick_slots[slot].get_node("Count").get_rect()), "수량은 슬롯 바깥으로 튀어나오지 않는다")

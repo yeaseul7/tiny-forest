@@ -113,9 +113,11 @@ func run() -> void:
 	Fixture.stand_by(player, full_cell)
 	tap(KEY_SPACE)
 	check(work.is_working(), "가방 용량 변경 검증을 위한 시작")
-	inv.add_item("vine", inv.catalog.vine.max_quantity - inv.quantity("vine"))
+	inv.add_item("vine", inv.available("vine"))
 	work.advance(1.0)
 	check(grid.forage.has(full_cell) and not work.is_working(), "작업 중 스택이 차도 채집물 보존")
+	check(inv.sell({"vine": inv.quantity("vine") - 1}), "판매 테스트용 공간 확보")
+	var before_sales: int = inv.money
 	var plain := Vector2i.ZERO
 	while grid.forage.has(plain) or grid.surface_at(plain) != grid.Surface.GRASS:
 		plain.x += 1
@@ -141,6 +143,6 @@ func run() -> void:
 	check(shop.get_node("%Total").text.contains("%d원" % expected), "혼합 일괄 판매 견적")
 	shop.get_node("%Submit").pressed.emit()
 	shop.get_node("%Submit").pressed.emit()
-	check(inv.money == expected and shop.slots.is_empty() and inv.quantity("fertilizer") == 1, "일괄 판매 한 번 정산, 비판매 재고 보존")
+	check(inv.money == before_sales + expected and shop.slots.is_empty() and inv.quantity("fertilizer") == 1, "일괄 판매 한 번 정산, 비판매 재고 보존")
 	print("자연 채집·자원 판매 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(1 if failures else 0)

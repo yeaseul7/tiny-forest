@@ -2,6 +2,7 @@ extends Resource
 
 const RarityRules = preload("res://config/crops/rarity_rules.gd")
 @export var rarity: RarityRules = preload("res://config/crops/default_rarity.tres")
+@export_range(1, 999) var stack_limit := 50
 @export var items: Array[Resource] = []
 @export var initial_quantities: Dictionary = {"lettuce_seed": 5, "watering_can": 1}
 @export var initial_slots: Array[String] = ["", "", "lettuce_seed", "watering_can"]

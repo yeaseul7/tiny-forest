@@ -273,7 +273,7 @@ func run() -> void:
 	check(not work.try_start() and work.message == "다시 흔들기까지 1초", "남은 1초 동안 재시도 차단")
 	game._process(1.0)
 	grid.tree_definition.twig_drop_percent = 0
-	inv.add_item("wood", inv.catalog.wood.max_quantity - amount)
+	inv.add_item("wood", inv.available("wood"))
 	work.select_cell(next_cell)
 	check(work.try_start(), "목재가 가득 차도 흔들기 가능")
 	work.advance(1.0)

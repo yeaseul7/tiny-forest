@@ -101,11 +101,11 @@ func _refresh() -> void:
 		var id: String = inventory.bag_item(slot.index)
 		if not id.is_empty():
 			occupied += 1
-		slot.refresh(id, inventory.catalog.get(id), inventory.quantity(id), slot.index == _bag_cursor)
+		slot.refresh(id, inventory.catalog.get(id), inventory.store.count_at(inventory.SLOT_COUNT + slot.index), slot.index == _bag_cursor)
 	%Capacity.text = "%d / %d칸" % [occupied, inventory.bag_size()]
 	for slot in quick_slots:
 		var id: String = inventory.slot_item(slot.index)
-		slot.refresh(id, inventory.catalog.get(id), inventory.quantity(id), slot.index == inventory.selected_slot)
+		slot.refresh(id, inventory.catalog.get(id), inventory.store.count_at(slot.index), slot.index == inventory.selected_slot)
 	if _last_equipped >= 0 and _last_equipped != inventory.selected_slot:
 		quick_slots[inventory.selected_slot].flash()
 	_last_equipped = inventory.selected_slot
@@ -132,10 +132,10 @@ func move_item(source: Slot, target: Slot) -> void:
 			inventory.swap_quick_slots(source.index, target.index)
 		else:
 			_bag_cursor = -1
-			inventory.assign_slot(target.index, source.item_id)
+			inventory.assign_slot(target.index, source.item_id, source.index)
 	else:
 		_bag_cursor = target.index
-		inventory.move_to_bag(source.item_id, target.index, source.index if source.quick else -1)
+		inventory.move_to_bag(source.item_id, target.index, source.index if source.quick else -1, source.index)
 	target.flash()
 
 func _shortcut(slot_index: int) -> void:
@@ -149,8 +149,9 @@ func _shortcut(slot_index: int) -> void:
 	if id.is_empty():
 		inventory.select_slot(slot_index)
 	else:
+		var source := _bag_cursor if _bag_cursor >= 0 else hovered.index
 		_bag_cursor = -1
-		inventory.assign_slot(slot_index, id)
+		inventory.assign_slot(slot_index, id, source)
 		quick_slots[slot_index].flash()
 
 func _input(event: InputEvent) -> void:

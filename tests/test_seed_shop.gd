@@ -395,9 +395,7 @@ func run() -> void:
 	check(inv.money == pre_spoil_funds and not inv.sell({"spinach": 2}), "만료된 견적을 판매 대금으로 반영하지 않는다")
 	# 빈칸이 없는 가방 fixture. 현재 보유 스택은 물건을 더 담을 수 있다.
 	inv.consume("pea_seed", inv.quantity("pea_seed"))
-	for i in range(inv._bag.size()):
-		if inv._bag[i] == "":
-			inv._bag[i] = "occupied_fixture"
+	inv.add_item("wood", inv.available("wood"))
 	check(not inv.purchase("pea_seed") and inv.can_purchase("lettuce_seed"), "가방 만석의 신규/기존 스택")
 	scene.free()
 	print("농장 상점 검증 %d개, 실패 %d개" % [checks, failures])

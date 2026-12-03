@@ -1,7 +1,6 @@
 name: 게임 검증
 on:
   pull_request:
-    branches: [main]
   workflow_call:
     inputs:
       publish_artifact:

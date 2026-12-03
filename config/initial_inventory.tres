@@ -27,6 +27,7 @@
 [resource]
 script = ExtResource("1")
 items = Array[Resource]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("axe"), ExtResource("wood"), ExtResource("vine"), ExtResource("mattock"), ExtResource("felling_axe"), ExtResource("twig"), ExtResource("5"), ExtResource("bone_meal"), ExtResource("bat_guano"), ExtResource("spinach"), ExtResource("young_radish"), ExtResource("pea")])
+stack_limit = 50
 initial_quantities = {"lettuce_seed": 5, "watering_can": 1}
 initial_slots = Array[String](["", "", "lettuce_seed", "watering_can"])
 initial_selected_slot = 0
