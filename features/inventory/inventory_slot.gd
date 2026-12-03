@@ -89,5 +89,7 @@ func _make_custom_tooltip(value: String) -> Object:
 		var hint := Label.new()
 		hint.theme_type_variation = &"TooltipLabel"
 		hint.text = "드래그로 등록 · 우클릭으로 해제" if quick else "소지품 선택 후 1–4 또는 드래그로 퀵슬롯 등록"
+		if controller.has_method("slot_hint"):
+			hint.text = controller.slot_hint(self)
 		tip.add_child(hint)
 	return tip

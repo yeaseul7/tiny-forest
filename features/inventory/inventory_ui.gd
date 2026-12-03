@@ -157,7 +157,7 @@ func _shortcut(slot_index: int) -> void:
 		quick_slots[slot_index].flash()
 
 func _input(event: InputEvent) -> void:
-	if inventory == null or player.shop_open or player.pest_game_open or player.crafting_open or event.is_echo():
+	if inventory == null or player.storage_open or player.shop_open or player.pest_game_open or player.crafting_open or event.is_echo():
 		return
 	if event.is_action_pressed("inventory_toggle"):
 		set_inventory_open(not panel.visible)

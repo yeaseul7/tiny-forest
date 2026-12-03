@@ -15,10 +15,11 @@ var facing := Vector2i.DOWN
 var diagonal_aim := Vector2i.ZERO
 var inventory_open := false
 var crafting_open := false
+var storage_open := false
 var shop_open := false
 var pest_game_open := false
 var interaction_blocked: bool:
-	get: return inventory_open or shop_open or pest_game_open or crafting_open
+	get: return storage_open or inventory_open or shop_open or pest_game_open or crafting_open
 var inventory: RefCounted
 var bare_hands_tool: Resource = preload("res://config/bare_hands.tres")
 var _gripping_tree := false

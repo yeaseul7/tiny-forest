@@ -24,6 +24,8 @@ func _ready() -> void:
 	$Farm/Player/Tilling.target_changed.connect($Farm/FarmView.show_work_target)
 	$Farm/Player.configure(grid, settings.tiles_per_second, grid.size / 2, settings.bare_hands)
 	$Farm/Player.bind_inventory(inventory, settings.bare_hands)
+	$HUD/Storage.configure($Farm/Player, inventory, $Farm/Chests)
+	$HUD/Storage.visibility_changed.connect(_update_farm_hud)
 	$HUD/Inventory.configure(inventory, $Farm/Player)
 	$HUD/Inventory.panel.visibility_changed.connect(_update_farm_hud)
 	$HUD/Workbench.configure(inventory, $Farm/Player)
@@ -57,7 +59,7 @@ func _show_spoilage(counts: Dictionary[String, int]) -> void:
 	_show_notice("%s %d개가 상했어요" % [name_text, total])
 
 func _update_farm_hud() -> void:
-	var world_visible: bool = not ($HUD/SeedShop.visible or $HUD/PestGame.visible or $HUD/Workbench.visible)
+	var world_visible: bool = not ($HUD/Storage.visible or $HUD/SeedShop.visible or $HUD/PestGame.visible or $HUD/Workbench.visible)
 	for control in [$HUD/Position, $HUD/WorkStatus, $HUD/Inventory]:
 		control.visible = world_visible
 	$HUD/Controls.visible = world_visible and not $HUD/Inventory.panel.visible

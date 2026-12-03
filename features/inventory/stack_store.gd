@@ -108,3 +108,43 @@ func expire(now: float) -> Dictionary[String, int]:
 			spoiled[id] = spoiled.get(id, 0) + count
 			take_at(i, count)
 	return spoiled
+
+# 동일 품목의 다른 묶음에 더 오래된 수확물이 있으면 날짜만 교환한다.
+# 선택한 칸에서 수량을 빼면서도 보관함 전체의 선입선출을 유지한다.
+func take_for_transfer(index: int, amount: int) -> Array:
+	if slots[index].dates.is_empty():
+		return take_at(index, amount)
+	var id := item(index)
+	var outgoing := take_at(index, amount)
+	var all_dates := outgoing.duplicate()
+	for stack in slots:
+		if stack.get("id") == id:
+			all_dates.append_array(stack.dates)
+	all_dates.sort()
+	var cursor := amount
+	for stack in slots:
+		if stack.get("id") == id:
+			stack.dates = all_dates.slice(cursor, cursor + stack.count)
+			cursor += stack.count
+	return all_dates.slice(0, amount)
+
+func move_inside(source: int, dest: int, amount: int) -> bool:
+	var id := item(source)
+	if source == dest or id.is_empty() or dest < reserved or dest >= slots.size():
+		return false
+	if not item(dest).is_empty() and item(dest) != id:
+		return false
+	if amount <= 0 or amount > count_at(source) or amount > limit - count_at(dest):
+		return false
+	var dates := take_at(source, amount)
+	put_at(dest, id, amount, dates)
+	return true
+
+func tidy() -> void:
+	var stacks := slots.slice(reserved)
+	stacks.sort_custom(func(a: Dictionary, b: Dictionary): return String(a.get("id", "")) < String(b.get("id", "")))
+	for i in range(reserved, slots.size()):
+		slots[i] = {}
+	for stack in stacks:
+		if not stack.is_empty():
+			put(stack.id, stack.count, stack.dates, reserved)

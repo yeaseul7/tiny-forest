@@ -329,3 +329,41 @@ func craft(id: String, batches: int) -> bool:
 		progression.clear_request()
 	_finish_change()
 	return true
+
+# 목적지 검사를 끝낸 후 두 저장소를 함께 갱신하고 마지막에만 UI에 알린다.
+func transfer(chest: StackStore, deposit: bool, source: int, amount: int, dest := -1) -> bool:
+	var origin := store if deposit else chest
+	var target := chest if deposit else store
+	var id := origin.item(source)
+	if id.is_empty() or amount <= 0 or amount > origin.count_at(source):
+		return false
+	if target.room(id) < amount or (not deposit and available(id) < amount):
+		return false
+	if dest != -1:
+		if dest < target.reserved or dest >= target.slots.size() or (target.item(dest) != id and not target.item(dest).is_empty()):
+			return false
+	var dates := origin.take_for_transfer(source, amount)
+	if dest >= 0:
+		var first := mini(amount, target.limit - target.count_at(dest))
+		if first > 0:
+			target.put_at(dest, id, first, dates.slice(0, first))
+		amount -= first
+		dates = dates.slice(first)
+	if amount > 0:
+		target.put(id, amount, dates)
+	_finish_change()
+	return true
+
+func deposit_all(chest: StackStore) -> bool:
+	var planned := StackStore.new(0, chest.limit)
+	planned.slots = chest.slots.duplicate(true)
+	for i in range(SLOT_COUNT, store.slots.size()):
+		if not store.item(i).is_empty() and not planned.put(store.item(i), store.count_at(i)):
+			return false
+	for i in range(SLOT_COUNT, store.slots.size()):
+		var id := store.item(i)
+		if not id.is_empty():
+			var count := store.count_at(i)
+			chest.put(id, count, store.take_for_transfer(i, count))
+	_finish_change()
+	return true

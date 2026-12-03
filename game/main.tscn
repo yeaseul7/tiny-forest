@@ -17,6 +17,8 @@
 
 [ext_resource type="Script" path="res://features/storage/chest_world.gd" id="chests"]
 
+[ext_resource type="PackedScene" path="res://features/storage/storage_ui.tscn" id="storage_ui"]
+
 [sub_resource type="Shader" id="viewport_rim_shader"]
 code = "shader_type canvas_item;
 render_mode unshaded;
@@ -130,3 +132,5 @@ volume_db = -10
 [node name="Timer" type="Timer" parent="HUD/LevelNotice"]
 one_shot = true
 wait_time = 3.0
+
+[node name="Storage" parent="HUD" instance=ExtResource("storage_ui")]
