@@ -4,3 +4,6 @@ extends Resource
 @export_range(1, 99) var yield_quantity := 1
 
 @export_range(1, 10) var size_class := 1
+
+@export_range(0, 100) var twig_drop_percent := 70
+@export_range(1, 600) var shake_cooldown_seconds := 60

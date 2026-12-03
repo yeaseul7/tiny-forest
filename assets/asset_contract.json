@@ -1459,6 +1459,132 @@
       "license": "MIT · Gerrit Halfmann · assets/ui/Pixelarticons-MIT.txt",
       "status": "상점 레시피 상태 아이콘",
       "approval": "체크·자물쇠 픽셀 아이콘 표시 요청"
+    },
+    {
+      "path": "assets/ui/recipe_book_open.png",
+      "category": "ui",
+      "size": [
+        44,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/crafting/recipe_books.png",
+      "license": "프로젝트용 ImageGen 제작 원화.",
+      "status": "제작법 카드용 게임 에셋",
+      "approval": "펼친 책·닫힌 책 형태의 제작법 슬롯 표시 요청"
+    },
+    {
+      "path": "assets/ui/recipe_book_closed.png",
+      "category": "ui",
+      "size": [
+        44,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/crafting/recipe_books.png",
+      "license": "프로젝트용 ImageGen 제작 원화.",
+      "status": "제작법 카드용 게임 에셋",
+      "approval": "펼친 책·닫힌 책 형태의 제작법 슬롯 표시 요청"
+    },
+    {
+      "path": "assets/structures/chest_closed.png",
+      "category": "structures",
+      "size": [
+        40,
+        40
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "나무 상자 단일 규격 적용",
+      "source": "대화 내 이미지 생성 원화 중 나무 상자와 보관 조작 아이콘",
+      "license": "프로젝트용 생성 원화",
+      "approval": "사용자의 나무 상자 및 아이콘 제작 요청"
+    },
+    {
+      "path": "assets/structures/chest_half.png",
+      "category": "structures",
+      "size": [
+        40,
+        40
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "나무 상자 단일 규격 적용",
+      "source": "대화 내 이미지 생성 원화 중 나무 상자와 보관 조작 아이콘",
+      "license": "프로젝트용 생성 원화",
+      "approval": "사용자의 나무 상자 및 아이콘 제작 요청"
+    },
+    {
+      "path": "assets/structures/chest_open.png",
+      "category": "structures",
+      "size": [
+        40,
+        40
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "나무 상자 단일 규격 적용",
+      "source": "대화 내 이미지 생성 원화 중 나무 상자와 보관 조작 아이콘",
+      "license": "프로젝트용 생성 원화",
+      "approval": "사용자의 나무 상자 및 아이콘 제작 요청"
+    },
+    {
+      "path": "assets/items/wooden_chest.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "나무 상자 단일 규격 적용",
+      "source": "대화 내 이미지 생성 원화 중 나무 상자와 보관 조작 아이콘",
+      "license": "프로젝트용 생성 원화",
+      "approval": "사용자의 나무 상자 및 아이콘 제작 요청"
+    },
+    {
+      "path": "assets/ui/storage_sort.png",
+      "category": "ui",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "나무 상자 단일 규격 적용",
+      "source": "대화 내 이미지 생성 원화 중 나무 상자와 보관 조작 아이콘",
+      "license": "프로젝트용 생성 원화",
+      "approval": "사용자의 나무 상자 및 아이콘 제작 요청"
+    },
+    {
+      "path": "assets/ui/storage_deposit.png",
+      "category": "ui",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "나무 상자 단일 규격 적용",
+      "source": "대화 내 이미지 생성 원화 중 나무 상자와 보관 조작 아이콘",
+      "license": "프로젝트용 생성 원화",
+      "approval": "사용자의 나무 상자 및 아이콘 제작 요청"
+    },
+    {
+      "path": "assets/ui/storage_expand.png",
+      "category": "ui",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "나무 상자 단일 규격 적용",
+      "source": "대화 내 이미지 생성 원화 중 나무 상자와 보관 조작 아이콘",
+      "license": "프로젝트용 생성 원화",
+      "approval": "사용자의 나무 상자 및 아이콘 제작 요청"
     }
   ]
 }

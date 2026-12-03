@@ -78,6 +78,18 @@ autowrap_mode = 2
 anchor_right = 1.0
 anchor_bottom = 1.0
 
+[node name="MissingMaterials" type="HBoxContainer" parent="Dialogue/GreetingBubble"]
+unique_name_in_owner = true
+visible = false
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 8
+offset_bottom = 48
+alignment = 1
+theme_override_constants/separation = 16
+mouse_filter = 2
+
 [node name="Choices" type="HBoxContainer" parent="Dialogue"]
 anchor_left = 1.0
 anchor_top = 1.0
@@ -104,6 +116,41 @@ custom_minimum_size = Vector2(104, 36)
 theme_type_variation = &"DialogueChoice"
 self_modulate = Color(0.88, 0.98, 1, 1)
 text = "판매하기"
+mouse_default_cursor_shape = 2
+
+[node name="RequestChoices" type="HBoxContainer" parent="Dialogue"]
+visible = false
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -302
+offset_top = -52
+offset_right = -16
+offset_bottom = -16
+alignment = 2
+theme_override_constants/separation = 6
+mouse_filter = 2
+
+[node name="Browse" type="Button" parent="Dialogue/RequestChoices"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 36)
+theme_type_variation = &"DialogueChoice"
+text = "상점 둘러보기"
+mouse_default_cursor_shape = 2
+
+[node name="Abandon" type="Button" parent="Dialogue/RequestChoices"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 36)
+theme_type_variation = &"DialogueChoice"
+text = "의뢰 중단하기"
+mouse_default_cursor_shape = 2
+
+[node name="ExitRequest" type="Button" parent="Dialogue/RequestChoices"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 36)
+theme_type_variation = &"DialogueChoice"
+text = "나가기"
 mouse_default_cursor_shape = 2
 
 [node name="Leave" type="Button" parent="Dialogue"]

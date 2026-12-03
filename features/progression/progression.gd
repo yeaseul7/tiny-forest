@@ -9,6 +9,7 @@ var recipes: Dictionary[String, Resource] = {}
 var product_recipes: Dictionary[String, Resource] = {}
 var totals: Dictionary[String, int] = {}
 var learned: Dictionary[String, bool] = {}
+var requested_recipe_id := ""
 
 func _init() -> void:
 	for skill in RULES.skills:
@@ -48,8 +49,24 @@ func complete_action(action: String) -> void:
 		if after > before:
 			level_up.emit(skill.id, after)
 
+func eligible_for_request(id: String) -> bool:
+	var recipe: Resource = recipes.get(id)
+	return recipe != null and not learned.has(id) and level(recipe.skill) >= recipe.required_level
+
+func request_recipe(id: String) -> bool:
+	if not requested_recipe_id.is_empty() or not eligible_for_request(id):
+		return false
+	requested_recipe_id = id
+	changed.emit()
+	return true
+
+func clear_request() -> void:
+	if not requested_recipe_id.is_empty():
+		requested_recipe_id = ""
+		changed.emit()
+
 func snapshot() -> Dictionary:
-	return {"xp": totals.duplicate(), "recipes": learned.keys()}
+	return {"xp": totals.duplicate(), "recipes": learned.keys(), "requested_recipe": requested_recipe_id}
 
 func restore(data: Dictionary) -> void:
 	var saved: Dictionary = data.get("xp", {})
@@ -60,4 +77,8 @@ func restore(data: Dictionary) -> void:
 	for recipe in recipes.values():
 		if recipe.initial or recipe.id in known:
 			learned[recipe.id] = true
+	var request = data.get("requested_recipe", "")
+	requested_recipe_id = ""
+	if request is String and (learned.has(request) or eligible_for_request(request)):
+		requested_recipe_id = request
 	changed.emit()

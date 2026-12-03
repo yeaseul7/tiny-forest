@@ -7,7 +7,7 @@
 - [선택한 C 시안 비교판](concepts/farmer-redesign-v2/front-comparison.png)
 - `config/art/`: 캐릭터·농지·구조물 PNG와 표시 배율 설정
 - `config/items/`: 아이콘·손 아이템 프레임 및 원본 기준점
-- `ui/`: 목재 가방 프레임·양피지·일반 및 선택 슬롯 PNG. [원화와 적용 규격](ui/README.md)
+- `ui/`: 목재 인벤토리 프레임·양피지·일반 및 선택 슬롯 PNG. [원화와 적용 규격](ui/README.md)
 
 현재 실행 화면의 PNG는 이전 프로그램 생성 결과를 임시로 유지한 것이다. C안은 이제 image_gen으로 새 원본을 제작하고 후처리해 게임에 적용했다. 현재 캐릭터 규격·원본 출처는 [C안 적용 기록](player/c_farmer/README.md)을 따른다.
 

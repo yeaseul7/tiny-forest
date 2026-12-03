@@ -69,6 +69,22 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(1, 0.86, 0.52, 1)
 
+[sub_resource type="StyleBoxFlat" id="recipe_paper"]
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_left = 2
+corner_radius_bottom_right = 2
+corner_detail = 1
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="recipe_underline"]
+draw_center = false
+anti_aliasing = false
+border_width_bottom = 1
+border_color = Color(0.57, 0.39, 0.21, 1)
+expand_margin_bottom = 2.0
+
 [sub_resource type="StyleBoxEmpty" id="empty"]
 
 [sub_resource type="StyleBoxFlat" id="work_frame"]
@@ -510,6 +526,75 @@ content_margin_top = 3
 content_margin_bottom = 5
 modulate_color = Color(0.77, 0.76, 0.74, 1)
 
+[sub_resource type="StyleBoxFlat" id="key_normal"]
+content_margin_top = 0
+content_margin_bottom = 1
+bg_color = Color(0.93,0.82,0.66,1)
+border_color = Color(0.44,0.29,0.18,1)
+border_width_left = 1
+border_width_right = 1
+border_width_top = 1
+border_width_bottom = 3
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_left = 2
+corner_radius_bottom_right = 2
+corner_detail = 1
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="key_selected"]
+content_margin_top = 0
+content_margin_bottom = 1
+bg_color = Color(1,0.78,0.31,1)
+border_color = Color(0.61,0.34,0.10,1)
+border_width_left = 1
+border_width_right = 1
+border_width_top = 1
+border_width_bottom = 3
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_left = 2
+corner_radius_bottom_right = 2
+corner_detail = 1
+anti_aliasing = false
+
+[sub_resource type="StyleBoxTexture" id="mastery_current_outline"]
+texture = ExtResource("gold")
+draw_center = false
+modulate_color = Color(1, 1, 0.82, 1)
+texture_margin_left = 6
+texture_margin_right = 6
+texture_margin_top = 5
+texture_margin_bottom = 5
+
+[sub_resource type="StyleBoxTexture" id="mastery_reached_outline"]
+texture = ExtResource("birch")
+draw_center = false
+modulate_color = Color(0.57, 0.71, 0.38, 1)
+texture_margin_left = 6
+texture_margin_right = 6
+texture_margin_top = 5
+texture_margin_bottom = 5
+
+[sub_resource type="StyleBoxTexture" id="mastery_inactive_outline"]
+texture = ExtResource("birch")
+draw_center = false
+modulate_color = Color(0.80, 0.76, 0.68, 1)
+texture_margin_left = 6
+texture_margin_right = 6
+texture_margin_top = 5
+texture_margin_bottom = 5
+
+[sub_resource type="StyleBoxFlat" id="mastery_glow"]
+draw_center = false
+shadow_color = Color(1, 0.73, 0.23, 0.75)
+shadow_size = 4
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+anti_aliasing = false
+
 [resource]
 default_font = ExtResource("regular")
 default_font_size = 12
@@ -549,6 +634,11 @@ HudText/colors/font_color = Color(1.000, 0.941, 0.773, 1)
 HudText/colors/font_outline_color = Color(0.220, 0.157, 0.098, 1)
 HudText/constants/outline_size = 2
 Label/colors/font_color = Color(0.263, 0.157, 0.082, 1)
+MasteryTree/styles/inactive_outline = SubResource("mastery_inactive_outline")
+MasteryTree/styles/current_outline = SubResource("mastery_current_outline")
+MasteryTree/styles/reached_outline = SubResource("mastery_reached_outline")
+MasteryTree/styles/glow = SubResource("mastery_glow")
+MasteryTree/styles/wood_face = SubResource("QuantityButton_normal")
 OfferSlot/base_type = &"QuantityButton"
 OfferSlot/styles/normal = SubResource("offer_birch")
 OfferSlot/styles/hover = SubResource("offer_hover")
@@ -573,9 +663,24 @@ ShopClose/styles/hover = SubResource("ShopClose_hover")
 ShopClose/styles/hover_pressed = SubResource("ShopClose_pressed")
 ShopClose/styles/normal = SubResource("ShopClose_normal")
 ShopClose/styles/pressed = SubResource("ShopClose_pressed")
+QuickKey/base_type = &"Label"
+QuickKey/fonts/font = ExtResource("bold")
+QuickKey/font_sizes/font_size = 12
+QuickKey/colors/font_color = Color(0.23,0.15,0.10,1)
+QuickKey/styles/normal = SubResource("key_normal")
+SelectedQuickKey/base_type = &"QuickKey"
+SelectedQuickKey/styles/normal = SubResource("key_selected")
 SlotNumber/base_type = &"Label"
 SlotNumber/font_sizes/font_size = 8
 SlotNumber/fonts/font = ExtResource("digits")
+RecipePaper/base_type = &"Panel"
+RecipePaper/styles/panel = SubResource("recipe_paper")
+RecipeChoice/base_type = &"SocketButton"
+RecipeChoice/colors/learned = Color(1, 0.92, 0.77, 1)
+RecipeChoice/colors/available = Color(0.84, 0.77, 0.63, 1)
+RecipeChoice/colors/locked = Color(0.69, 0.61, 0.51, 1)
+RecipeChoice/styles/focus = SubResource("recipe_underline")
+RecipeChoice/styles/hover = SubResource("recipe_underline")
 SocketButton/base_type = &"Button"
 SocketButton/styles/disabled = SubResource("empty")
 SocketButton/styles/focus = SubResource("empty")

@@ -102,29 +102,43 @@ func check_hoe_purchase(scene: Node) -> void:
 	work.advance(0.01)
 	check(not grid.can_till(cell) and work.state == work.State.COMPLETED and cell not in view.tillable_cells, "1.5초 완료 후 한 칸 경작 및 후보 제외")
 	for id in ["lettuce", "spinach", "pea", "young_radish"]:
+		inv.select_slot(3)
 		grid.plant(cell, id + "_seed")
 		grid.water(cell)
 		grid.advance_growth(120)
 		work.select_cell(cell)
-		if id != "young_radish":
-			check(not work.try_start() and grid.can_harvest(cell), "호미로 수확할 수 없는 작물 " + id)
-			grid.remove_crop(cell)
-			continue
-		check(work.action_hint().contains("2.0초") and work.try_start(), "열무 호미 수확 2초")
-		check(work.active_action == "harvest" and work.work_animation == &"hoe" and player.get_node("HeldItem").visible, "열무를 캘 때 호미를 손에 표시")
-		player._physics_process(1.0)
-		check(player.get_node("WorkIndicator/%Meter").value == 0.5, "호미 수확 1초에 절반")
+		if id == "lettuce":
+			inv.select_slot(0)
+			work.select_cell(cell)
+			check(work.try_start() and work.active_tool == player.bare_hands_tool and inv.selected_slot == 0, "빈 슬롯을 직접 선택하면 등록된 호미가 있어도 맨손 수확")
+			work.cancel()
+			inv.select_slot(3)
+		if id == "pea":
+			inv.add_item("wooden_chest")
+			inv.assign_slot(0, "wooden_chest")
+			inv.select_slot(0)
+		work.select_cell(cell)
+		var seconds: float = grid.planted_crop(cell).harvest_seconds * 0.5
+		var produce_id: String = grid.harvest_id(cell)
+		var before: int = inv.quantity(produce_id)
+		check(work.action_hint().contains("%.1f초" % seconds) and inv.selected_id() != "hoe", "도구 전환 전에 호미 수확 시간 안내 " + id)
+		tap(KEY_SPACE)
+		check(work.is_working() and work.active_action == "harvest" and inv.selected_slot == 1 and work.work_animation == &"hoe" and player.get_node("HeldItem").visible, "Space로 호미 슬롯 선택과 수확 시작 " + id)
+		player._physics_process(seconds * 0.5)
+		check(player.get_node("WorkIndicator/%Meter").value == 0.5, "호미 수확 중간 진행률 " + id)
 		tap(KEY_ESCAPE)
 		check(grid.can_harvest(cell) and not player.get_node("WorkIndicator").visible, "호미 수확 취소 즉시 표시 제거, 작물 보존")
 		check(work.try_start(), "취소 후 호미 수확 재시작")
-		work.advance(1.99)
-		check(grid.can_harvest(cell), "호미 수확 2초 직전 보존")
+		work.advance(seconds - 0.01)
+		check(grid.can_harvest(cell) and inv.quantity(produce_id) == before, "호미 수확 직전까지 작물 보존 " + id)
 		work.advance(0.011)
-		check(not grid.can_harvest(cell) and inv.quantity("hoe") == 1, "2초에 열무 수확 완료, 호미 보존")
+		check(not grid.can_harvest(cell) and inv.quantity(produce_id) == before + 1 and inv.quantity("hoe") == 1, "절반 시간에 한 개 수확하고 호미 보존 " + id)
+		check(inv.sell({produce_id: 1}), "수확물 한 개 판매 " + id)
 	tap(KEY_4)
 	check(view.tillable_cells.is_empty(), "물뿌리개로 전환하면 경작 범위 제거")
 
 func run() -> void:
+	root.size = Vector2i(704, 448)
 	var scene = load("res://game/main.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
@@ -170,9 +184,18 @@ func run() -> void:
 	scene._process(0.0)
 	check(scene.get_node("HUD/WorkStatus").text.contains("농장 상점"), "문 앞 조작 안내")
 	await capture("seed_shop_map")
+	var side := Vector2(grid.shop_bounds.end.x + grid.tile_size, grid.shop_door.y)
+	player.position = side + Vector2.RIGHT * grid.tile_size * 2
+	tap(KEY_SPACE)
+	check(not shop.visible, "대화 범위 밖에서는 상점이 열리지 않는다")
+	work.cancel()
+	player.position = side
+	player.facing = Vector2i.RIGHT
+	scene._process(0.0)
+	check(not shop.visible and scene.get_node("HUD/WorkStatus").text.contains("농장 상점"), "가게 옆에 다가가면 Space 안내 표시")
 	tap(KEY_SPACE)
 	await process_frame
-	check(shop.visible and player.shop_open and not work.is_working(), "문 앞 Space로 상점만 열린다")
+	check(shop.visible and player.shop_open and not work.is_working(), "가게 옆에서 바깥을 바라봐도 Space 한 번에 대화 시작")
 	for control in ["Controls", "Position", "WorkStatus", "Inventory"]:
 		check(not scene.get_node("HUD/" + control).is_visible_in_tree(), "상점 입장 중 HUD 숨김 " + control)
 	await create_timer(0.8).timeout
@@ -394,9 +417,7 @@ func run() -> void:
 	check(inv.money == pre_spoil_funds and not inv.sell({"spinach": 2}), "만료된 견적을 판매 대금으로 반영하지 않는다")
 	# 빈칸이 없는 가방 fixture. 현재 보유 스택은 물건을 더 담을 수 있다.
 	inv.consume("pea_seed", inv.quantity("pea_seed"))
-	for i in range(inv._bag.size()):
-		if inv._bag[i] == "":
-			inv._bag[i] = "occupied_fixture"
+	inv.add_item("wood", inv.available("wood"))
 	check(not inv.purchase("pea_seed") and inv.can_purchase("lettuce_seed"), "가방 만석의 신규/기존 스택")
 	scene.free()
 	print("농장 상점 검증 %d개, 실패 %d개" % [checks, failures])

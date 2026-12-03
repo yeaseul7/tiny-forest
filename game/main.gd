@@ -8,9 +8,14 @@ var grid: RefCounted
 var inventory: RefCounted
 
 func _ready() -> void:
+	if AudioServer.get_driver_name() != "Dummy":
+		$SpringMusic.play()
 	grid = FarmGrid.new(Vector2i(settings.farm_width, settings.farm_height), settings.tile_size, settings.bed_size, settings.inventory_settings, settings.world_seed, settings.world_layout)
 	$Farm/FarmView.configure(grid)
 	inventory = Inventory.new(settings.inventory_settings)
+	$Farm/Chests.configure(grid, $Farm/Player, inventory)
+	$Farm/FarmView.visibility_changed.connect(func(): $Farm/Chests.set_loaded($Farm/FarmView.visible))
+	$Farm/Chests.notice.connect(_show_notice)
 	inventory.produce_spoiled.connect(_show_spoilage)
 	$HUD/Spoilage/Timer.timeout.connect($HUD/Spoilage.hide)
 	grid.forage_gathered.connect($Farm/FarmView.show_forage_pickup)
@@ -22,7 +27,10 @@ func _ready() -> void:
 	$Farm/Player/Tilling.target_changed.connect($Farm/FarmView.show_work_target)
 	$Farm/Player.configure(grid, settings.tiles_per_second, grid.size / 2, settings.bare_hands)
 	$Farm/Player.bind_inventory(inventory, settings.bare_hands)
+	$HUD/Storage.configure($Farm/Player, inventory, $Farm/Chests)
+	$HUD/Storage.visibility_changed.connect(_update_farm_hud)
 	$HUD/Inventory.configure(inventory, $Farm/Player)
+	$HUD/Inventory.panel.visibility_changed.connect(_update_farm_hud)
 	$HUD/Workbench.configure(inventory, $Farm/Player)
 	$HUD/Workbench.visibility_changed.connect(_update_farm_hud)
 	inventory.progression.level_up.connect(_show_level)
@@ -38,6 +46,11 @@ func _ready() -> void:
 		$Farm/WorldStream.configure(grid, $Farm/FarmView)
 	$Farm/Forage.configure(grid, $Farm/FarmView, $Farm/WorldStream, $Farm/Player, inventory.catalog)
 
+func _show_notice(text: String) -> void:
+	$HUD/Spoilage.text = text
+	$HUD/Spoilage.show()
+	$HUD/Spoilage/Timer.start()
+
 func _show_spoilage(counts: Dictionary[String, int]) -> void:
 	var first: String = counts.keys()[0]
 	var name_text: String = inventory.catalog[first].display_name
@@ -46,13 +59,13 @@ func _show_spoilage(counts: Dictionary[String, int]) -> void:
 	var total := 0
 	for amount in counts.values():
 		total += amount
-	$HUD/Spoilage.text = "%s %d개가 상했어요" % [name_text, total]
-	$HUD/Spoilage.show()
-	$HUD/Spoilage/Timer.start()
+	_show_notice("%s %d개가 상했어요" % [name_text, total])
 
 func _update_farm_hud() -> void:
-	for control in [$HUD/Controls, $HUD/Position, $HUD/WorkStatus, $HUD/Inventory]:
-		control.visible = not ($HUD/SeedShop.visible or $HUD/PestGame.visible or $HUD/Workbench.visible)
+	var world_visible: bool = not ($HUD/Storage.visible or $HUD/SeedShop.visible or $HUD/PestGame.visible or $HUD/Workbench.visible)
+	for control in [$HUD/Position, $HUD/WorkStatus, $HUD/Inventory]:
+		control.visible = world_visible
+	$HUD/Controls.visible = world_visible and not $HUD/Inventory.panel.visible
 
 func _unhandled_input(event: InputEvent) -> void:
 	if $Farm/Player.interaction_blocked:
@@ -86,8 +99,9 @@ func _follow_player() -> void:
 		$Farm/FarmView.queue_redraw()
 
 func _process(delta: float) -> void:
-	inventory.advance_storage(delta)
+	inventory.advance_storage(delta, grid.chests)
 	grid.advance_growth(delta)
+	grid.advance_tree_cooldowns(delta)
 	_follow_player()
 	if grid.size != grid.home.size:
 		$Farm/WorldStream.update_focus($Farm/Player.displayed_foot, $Farm/Player.input_direction())
@@ -107,10 +121,18 @@ func _process(delta: float) -> void:
 	var player = $Farm/Player
 	var prompt := ""
 	if not player.interaction_blocked and not player.is_moving and not work.is_working():
-		if grid.at_workbench(player.position):
+		if grid.chests.has(player.occupied_cell() + player.facing):
+			prompt = "Space · 나무 상자 열기"
+		elif grid.can_harvest(cell):
+			prompt = "Space · 수확"
+		elif inventory.selected_id() == grid.Chest.ITEM:
+			prompt = "Space · 나무 상자 설치"
+		elif grid.at_workbench(player.position):
 			prompt = "Space · 제작대"
 		elif grid.at_shop_door(player.position):
 			prompt = "Space · 농장 상점 열기"
+		elif grid.tree_feet.has(cell):
+			prompt = work.action_hint()
 		elif grid.forage.has(cell) or (cell == work.NO_CELL and grid.forage.has(player.occupied_cell())):
 			prompt = work.action_hint()
 	$HUD/WorkStatus.text = prompt
@@ -119,6 +141,8 @@ func _show_level(id: String, level: int) -> void:
 	var skill: Resource = inventory.progression.skills[id]
 	var names: PackedStringArray = inventory.unlock_names(id, level)
 	var line := "%s 숙련도 Lv.%d 달성!" % [skill.title, level]
+	if inventory.bag_reward_slots(id, level) > 0:
+		line += "\n소지품 +%d칸" % inventory.bag_reward_slots(id, level)
 	if not names.is_empty():
 		line += "\n상점 구매 해금 · " + " · ".join(names)
 	$HUD/LevelNotice/Text.text = line

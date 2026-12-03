@@ -191,6 +191,12 @@ func run() -> void:
 	work.advance(0.5)
 	work.cancel()
 	check(grid.can_harvest(right) and grid.is_watered(right) and grid.is_fertilized(right) and inv.quantity("lettuce") == 0, "수확 취소는 작물과 물·비료, 수량을 보존한다")
+	check(work.try_start(), "포화 전 수확 시작")
+	var before_xp: int = inv.progression.totals.farming
+	inv.add_item("wood", inv.available("wood"))
+	work.advance(3)
+	check(not work.is_working() and grid.can_harvest(right) and inv.quantity("lettuce") == 0 and inv.progression.totals.farming == before_xp, "완료 직전 포화 시 작물과 XP 보존")
+	check(inv.sell({"wood": inv.quantity("wood")}), "재검증을 위한 수납 공간 확보")
 	inv.add_item("lettuce", 99)
 	check(view.work_target == work.NO_CELL and not work.try_start() and grid.can_harvest(right), "가방 수량 한도에서는 작물을 보존한다")
 	# 다른 성숙한 작물로 정상 수확과 보상 종류를 검증한다.
@@ -236,15 +242,16 @@ func run() -> void:
 	grid.advance_growth(0.11)
 	check(grid.can_harvest(left), "새로 준 비료가 남은 성장 시간을 단축한다")
 	inv.select_slot(3)
-	# 슬롯이 모두 찬 경우에도 물뿌리개는 수확할 수 없고, 수확물을 선택하면 맨손을 쓴다.
+	# 빈 슬롯이 없으면 장비를 잠시 내려놓고 수확한다.
 	var above_crop := center + Vector2i.UP
 	grid.till(above_crop)
 	grid.plant(above_crop, "spinach_seed")
 	grid.water(above_crop)
 	grid.advance_growth(120)
 	click_cell(scene, above_crop)
-	check(not work.try_start(), "모든 슬롯이 찼어도 물뿌리개로 수확 불가")
+	check(work.try_start() and work.active_tool == player.bare_hands_tool and inv.selected_slot == 3, "호미와 빈 슬롯이 없으면 물뿌리개를 잠시 내려놓고 수확")
 	inv.select_slot(0)
+	check(not work.is_working() and grid.can_harvest(above_crop), "수확 중 수동 장비 변경은 취소")
 	click_cell(scene, above_crop)
 	check(work.try_start() and work.active_action == "harvest" and work.work_animation == &"hands", "수확물을 내려놓고 손으로 수확")
 	check(not player.get_node("HeldItem").visible, "수확하는 동안 장비를 내려놓는다")
@@ -258,7 +265,7 @@ func run() -> void:
 	grid.water(above_crop)
 	grid.advance_growth(120)
 	click_cell(scene, above_crop)
-	check(work.try_start(), "이전에 수확한 작물을 든 채로 다음 작물을 딴다")
+	check(work.try_start() and inv.selected_slot == 1 and work.active_tool == player.bare_hands_tool, "호미가 없으면 빈 퀵슬롯으로 전환해 다음 작물을 딴다")
 	work.advance(5.0)
 	check(inv.quantity("pea") == 2 and inv.slot_item(1) == "" and ui.quick_slots[0].get_node("Count").text == "2", "이미 등록된 작물은 첫 슬롯에 쌓이고 빈칸을 차지하지 않는다")
 	check(inv.sell({"pea": 1}) and ui.quick_slots[0].get_node("Count").text == "1" and inv.bag_index("pea") == -1, "부분 판매 즉시 등록된 슬롯의 수량만 줄어든다")

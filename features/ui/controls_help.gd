@@ -1,8 +1,9 @@
 extends Control
 
 func open_help() -> void:
-	if get_tree().paused:
+	if get_tree().paused or not is_visible_in_tree():
 		return
+	$HelpButton.hide()
 	$Popup.show()
 	get_tree().paused = true
 	%Close.grab_focus()
@@ -10,6 +11,7 @@ func open_help() -> void:
 func close_help() -> void:
 	if $Popup.visible:
 		$Popup.hide()
+		$HelpButton.show()
 		get_tree().paused = false
 
 func _input(event: InputEvent) -> void:

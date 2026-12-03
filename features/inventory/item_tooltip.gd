@@ -9,10 +9,12 @@ const SPROUT := preload("res://assets/ui/tooltip_sprout.tres")
 const SEASONS := {"spring": "봄", "summer": "여름", "autumn": "가을", "winter": "겨울"}
 
 var _inventory: RefCounted
+var _store: RefCounted
+var _slot_index := -1
 var _produce_id: String
 var _remaining_label: Label
 
-func _init(title: String, item: Item, hands: Resource = null, inventory: RefCounted = null, show_item_prices: bool = true) -> void:
+func _init(title: String, item: Item, hands: Resource = null, inventory: RefCounted = null, show_item_prices: bool = true, source: RefCounted = null, index := -1) -> void:
 	set_process(false)
 	var heading := Label.new()
 	heading.theme_type_variation = &"TooltipTitle"
@@ -40,6 +42,8 @@ func _init(title: String, item: Item, hands: Resource = null, inventory: RefCoun
 				add_stat(SPROUT, "등급", "희귀")
 			if inventory != null and item.shelf_life_seconds > 0:
 				_inventory = inventory
+				_store = source
+				_slot_index = index
 				_produce_id = item.id
 				_remaining_label = add_stat(CLOCK, "먼저 상하기까지", "")
 				_update_remaining()
@@ -62,7 +66,7 @@ func _process(_delta: float) -> void:
 		_update_remaining()
 
 func _update_remaining() -> void:
-	var seconds: int = _inventory.remaining_fresh_seconds(_produce_id)
+	var seconds: int = _inventory.remaining_fresh_seconds(_produce_id, _store, _slot_index)
 	_remaining_label.text = "%d분 %02d초" % [seconds / 60, seconds % 60] if seconds > 0 else "보유 없음"
 
 func _add_tool(tool: Resource) -> void:

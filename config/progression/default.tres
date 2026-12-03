@@ -9,8 +9,10 @@
 [ext_resource type="Resource" path="res://config/progression/recipe_axe.tres" id="recipe_axe"]
 [ext_resource type="Resource" path="res://config/progression/recipe_felling_axe.tres" id="recipe_felling_axe"]
 
+[ext_resource type="Resource" path="res://config/progression/recipe_wooden_chest.tres" id="chest"]
+
 [resource]
 script = ExtResource("1")
 level_cap = 2
 skills = Array[Resource]([ExtResource("farming"), ExtResource("logging"), ExtResource("foraging")])
-recipes = Array[Resource]([ExtResource("recipe_hoe"), ExtResource("recipe_mattock"), ExtResource("recipe_axe"), ExtResource("recipe_felling_axe")])
+recipes = Array[Resource]([ExtResource("recipe_hoe"), ExtResource("recipe_mattock"), ExtResource("recipe_axe"), ExtResource("recipe_felling_axe"), ExtResource("chest")])

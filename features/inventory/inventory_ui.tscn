@@ -5,6 +5,9 @@
 [ext_resource type="Texture2D" path="res://assets/ui/nameplate.png" id="plaque"]
 [ext_resource type="Script" path="res://features/progression/skill_panel.gd" id="skills"]
 
+
+[sub_resource type="ButtonGroup" id="tabs"]
+
 [node name="Inventory" type="Control"]
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -19,7 +22,7 @@ anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = -110.0
 offset_right = 110.0
-offset_top = -66.0
+offset_top = -78.0
 offset_bottom = -6.0
 texture = ExtResource("plaque")
 patch_margin_left = 8
@@ -28,16 +31,17 @@ patch_margin_top = 6
 patch_margin_bottom = 6
 mouse_filter = 2
 
-[node name="QuickSlots" type="HBoxContainer" parent="."]
+[node name="QuickSlots" type="GridContainer" parent="."]
 anchor_left = 0.5
 anchor_right = 0.5
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = -102.0
 offset_right = 102.0
-offset_top = -60.0
+offset_top = -72.0
 offset_bottom = -12.0
-theme_override_constants/separation = 4
+columns = 4
+theme_override_constants/h_separation = 4
 
 [node name="Dimmer" type="ColorRect" parent="."]
 visible = false
@@ -53,102 +57,137 @@ anchor_left = 0.5
 anchor_right = 0.5
 anchor_top = 0.5
 anchor_bottom = 0.5
-offset_left = -134.0
-offset_right = 134.0
-offset_top = -169.0
-offset_bottom = 169.0
+offset_left = -190
+offset_right = 190
+offset_top = -169
+offset_bottom = 169
 mouse_filter = 0
 mouse_force_pass_scroll_events = false
 
-[node name="Header" type="NinePatchRect" parent="InventoryPanel"]
-offset_left = 16.0
-offset_right = 252.0
-offset_top = 15.0
-offset_bottom = 51.0
-mouse_filter = 2
-texture = ExtResource("plaque")
-patch_margin_left = 8
-patch_margin_right = 8
-patch_margin_top = 7
-patch_margin_bottom = 7
-
-[node name="Title" type="Label" parent="InventoryPanel/Header"]
-theme_type_variation = &"WoodTitle"
-offset_left = 12.0
-offset_right = 89.0
-anchor_bottom = 1.0
-text = "가방"
-vertical_alignment = 1
-
-[node name="Close" type="Button" parent="InventoryPanel/Header"]
-theme_type_variation = &"ShopClose"
+[node name="InventoryTab" type="Button" parent="InventoryPanel"]
 unique_name_in_owner = true
-offset_left = 201.0
-offset_right = 225.0
-offset_top = 6.0
-offset_bottom = 30.0
-text = "×"
-tooltip_text = "가방 닫기 (Esc)"
-focus_mode = 0
+offset_left = 16
+offset_top = -22
+offset_right = 104
+offset_bottom = 8
+theme_type_variation = &"CategoryTab"
+toggle_mode = true
+button_group = SubResource("tabs")
+text = "인벤토리"
 mouse_default_cursor_shape = 2
 
-[node name="EquipmentTitle" type="Label" parent="InventoryPanel"]
-offset_left = 29.0
-offset_top = 56.0
-offset_right = 200.0
-offset_bottom = 76.0
-text = "빠른 슬롯"
-
-[node name="EquipMount" type="Control" parent="InventoryPanel"]
+[node name="SkillsTab" type="Button" parent="InventoryPanel"]
 unique_name_in_owner = true
-offset_left = 29.0
-offset_right = 239.0
-offset_top = 80.0
-offset_bottom = 128.0
+offset_left = 104
+offset_top = -22
+offset_right = 192
+offset_bottom = 8
+theme_type_variation = &"CategoryTab"
+toggle_mode = true
+button_group = SubResource("tabs")
+text = "숙련도"
+mouse_default_cursor_shape = 2
+
+[node name="Close" type="Button" parent="InventoryPanel"]
+unique_name_in_owner = true
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -42
+offset_top = 14
+offset_right = -16
+offset_bottom = 39
+theme_type_variation = &"ShopClose"
+text = "×"
+tooltip_text = "인벤토리 닫기 (Esc)"
+
+[node name="BagPage" type="Control" parent="InventoryPanel"]
+anchor_right = 1.0
+anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="BagTitle" type="Label" parent="InventoryPanel"]
-offset_left = 29.0
-offset_top = 136.0
-offset_right = 180.0
-offset_bottom = 156.0
-text = "소지품"
+[node name="EquipmentTitle" type="Label" parent="InventoryPanel/BagPage"]
+offset_left = 30
+offset_top = 15
+offset_right = 150
+offset_bottom = 40
+text = "퀵슬롯"
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 16
 
-[node name="BagScroll" type="ScrollContainer" parent="InventoryPanel"]
-offset_left = 29.0
-offset_right = 252.0
-offset_top = 160.0
-offset_bottom = 316.0
+[node name="EquipMount" type="Control" parent="InventoryPanel/BagPage"]
+unique_name_in_owner = true
+offset_left = 88
+offset_top = 48
+offset_right = 292
+offset_bottom = 108
+mouse_filter = 2
+
+[node name="BagTitle" type="Label" parent="InventoryPanel/BagPage"]
+offset_left = 30
+offset_top = 132
+offset_right = 150
+offset_bottom = 157
+text = "소지품"
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 16
+
+[node name="Capacity" type="Label" parent="InventoryPanel/BagPage"]
+unique_name_in_owner = true
+offset_left = 225
+offset_top = 135
+offset_right = 348
+offset_bottom = 155
+horizontal_alignment = 2
+
+[node name="BagScroll" type="ScrollContainer" parent="InventoryPanel/BagPage"]
+offset_left = 30
+offset_top = 162
+offset_right = 366
+anchor_bottom = 1.0
+offset_bottom = -16
 horizontal_scroll_mode = 0
 follow_focus = true
 
-[node name="BagGrid" type="GridContainer" parent="InventoryPanel/BagScroll"]
+[node name="BagGrid" type="GridContainer" parent="InventoryPanel/BagPage/BagScroll"]
 unique_name_in_owner = true
-columns = 4
+size_flags_vertical = 0
 theme_override_constants/h_separation = 6
 theme_override_constants/v_separation = 6
 
-[node name="SkillsTab" type="Button" parent="InventoryPanel/Header"]
-unique_name_in_owner = true
-theme_type_variation = &"CategoryTab"
-offset_left = 112
-offset_top = 6
-offset_right = 193
-offset_bottom = 30
-text = "숙련도"
-toggle_mode = true
-
-[node name="SkillsScroll" type="ScrollContainer" parent="InventoryPanel"]
+[node name="Skills" type="Control" parent="InventoryPanel"]
 unique_name_in_owner = true
 visible = false
-offset_left = 20
-offset_right = 250
-offset_top = 58
-offset_bottom = 325
-horizontal_scroll_mode = 0
-
-[node name="Skills" type="VBoxContainer" parent="InventoryPanel/SkillsScroll"]
-unique_name_in_owner = true
-size_flags_horizontal = 3
-theme_override_constants/separation = 6
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16
+offset_top = 16
+offset_right = -16
+offset_bottom = -16
+mouse_filter = 2
 script = ExtResource("skills")
+
+[node name="Headers" type="HBoxContainer" parent="InventoryPanel/Skills"]
+offset_top = 0
+offset_bottom = 42
+theme_override_constants/separation = 8
+mouse_filter = 2
+
+[node name="SkillsScroll" type="ScrollContainer" parent="InventoryPanel/Skills"]
+unique_name_in_owner = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -34
+offset_top = 47
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+
+[node name="TreeMargin" type="MarginContainer" parent="InventoryPanel/Skills/SkillsScroll"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/margin_right = 2
+mouse_filter = 2
+
+[node name="Columns" type="HBoxContainer" parent="InventoryPanel/Skills/SkillsScroll/TreeMargin"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+mouse_filter = 2

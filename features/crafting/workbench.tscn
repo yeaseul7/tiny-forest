@@ -4,6 +4,10 @@
 [ext_resource type="PackedScene" path="res://features/ui/wood_frame.tscn" id="frame"]
 [ext_resource type="AudioStream" path="res://assets/audio/result_reward.wav" id="chime"]
 
+[ext_resource type="PackedScene" path="res://features/crafting/tool_slot.tscn" id="slot"]
+[ext_resource type="Script" path="res://features/ui/branch_links.gd" id="links"]
+[ext_resource type="Texture2D" path="res://assets/ui/shop_clock.png" id="clock"]
+
 [node name="Workbench" type="ColorRect"]
 visible = false
 anchor_right = 1.0
@@ -17,159 +21,174 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -235
-offset_right = 235
-offset_top = -154
-offset_bottom = 154
+offset_left = -247
+offset_top = -174
+offset_right = 247
+offset_bottom = 174
 
 [node name="Heading" type="Label" parent="Frame"]
-unique_name_in_owner = true
-offset_left = 20
-offset_top = 12
-offset_right = 150
-offset_bottom = 46
+offset_left = 24
+offset_top = 14
+offset_right = 194
+offset_bottom = 48
 text = "목조 제작대"
-theme_override_font_sizes/font_size = 20
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 24
 
 [node name="Close" type="Button" parent="Frame"]
 unique_name_in_owner = true
-offset_left = 429
+offset_left = 448
 offset_top = 16
-offset_right = 453
-offset_bottom = 40
+offset_right = 474
+offset_bottom = 42
 text = "×"
+tooltip_text = "제작대 닫기 (Esc)"
 theme_type_variation = &"ShopClose"
 
-[node name="Grid" type="GridContainer" parent="Frame"]
+[node name="Recipes" type="ScrollContainer" parent="Frame"]
+offset_left = 16
+offset_top = 48
+offset_right = 202
+offset_bottom = 332
+horizontal_scroll_mode = 0
+
+[node name="Padding" type="MarginContainer" parent="Frame/Recipes"]
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 5
+theme_override_constants/margin_bottom = 5
+
+[node name="Grid" type="GridContainer" parent="Frame/Recipes/Padding"]
 unique_name_in_owner = true
-offset_left = 20
-offset_top = 59
-offset_right = 184
-offset_bottom = 228
 columns = 2
-theme_override_constants/h_separation = 6
-theme_override_constants/v_separation = 6
+theme_override_constants/h_separation = 5
+theme_override_constants/v_separation = 4
 
-[node name="Icon" type="TextureRect" parent="Frame"]
+[node name="Links" type="Control" parent="Frame"]
 unique_name_in_owner = true
-offset_left = 200
-offset_top = 53
-offset_right = 238
-offset_bottom = 91
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Title" type="Label" parent="Frame"]
-unique_name_in_owner = true
-offset_left = 246
-offset_top = 53
-offset_right = 450
-offset_bottom = 91
-theme_override_font_sizes/font_size = 18
-
-[node name="Description" type="Label" parent="Frame"]
-unique_name_in_owner = true
-offset_left = 202
-offset_top = 94
-offset_right = 449
-offset_bottom = 127
-autowrap_mode = 2
-
-[node name="Stats" type="Label" parent="Frame"]
-unique_name_in_owner = true
-offset_left = 202
-offset_top = 128
-offset_right = 450
-offset_bottom = 148
-
-
-[node name="MaterialsTitle" type="Label" parent="Frame"]
-offset_left = 202
-offset_top = 150
-offset_right = 449
-offset_bottom = 168
-text = "재료 · 보유 / 필요"
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("links")
 
 [node name="Materials" type="VBoxContainer" parent="Frame"]
 unique_name_in_owner = true
-offset_left = 201
-offset_top = 171
-offset_right = 448
-offset_bottom = 232
-theme_override_constants/separation = 0
+offset_left = 203
+offset_top = 109
+offset_right = 309
+offset_bottom = 175
+alignment = 1
+theme_override_constants/separation = 2
 
-[node name="Status" type="Label" parent="Frame"]
+[node name="Details" type="VBoxContainer" parent="Frame"]
+offset_left = 321
+offset_top = 114
+offset_right = 472
+offset_bottom = 170
+theme_override_constants/separation = 7
+
+[node name="Product" type="HBoxContainer" parent="Frame/Details"]
+theme_override_constants/separation = 7
+
+[node name="Result" parent="Frame/Details/Product" instance=ExtResource("slot")]
 unique_name_in_owner = true
-offset_left = 20
-offset_top = 235
-offset_right = 445
-offset_bottom = 256
+mouse_filter = 1
 
+[node name="Caption" type="VBoxContainer" parent="Frame/Details/Product"]
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = 2
 
-[node name="Acquired" type="HBoxContainer" parent="Frame"]
+[node name="Title" type="Label" parent="Frame/Details/Product/Caption"]
 unique_name_in_owner = true
-offset_left = 20
-offset_top = 258
-offset_right = 157
-offset_bottom = 288
-visible = false
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 2
+
+[node name="Duration" type="HBoxContainer" parent="Frame/Details/Product/Caption"]
+theme_override_constants/separation = 3
+
+[node name="Clock" type="TextureRect" parent="Frame/Details/Product/Caption/Duration"]
+custom_minimum_size = Vector2(16, 16)
+size_flags_vertical = 4
+texture = ExtResource("clock")
+expand_mode = 1
+stretch_mode = 5
 mouse_filter = 2
 
-[node name="PickupIcon" type="TextureRect" parent="Frame/Acquired"]
+[node name="Time" type="Label" parent="Frame/Details/Product/Caption/Duration"]
+unique_name_in_owner = true
+
+[node name="Status" type="Label" parent="Frame/Details"]
+unique_name_in_owner = true
+autowrap_mode = 2
+
+[node name="Quantity" type="HBoxContainer" parent="Frame/Details"]
+unique_name_in_owner = true
+theme_override_constants/separation = 4
+
+[node name="Less" type="Button" parent="Frame/Details/Quantity"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(28,26)
+text = "−"
+theme_type_variation = &"QuantityButton"
+
+[node name="Count" type="Label" parent="Frame/Details/Quantity"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+text = "1개"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="More" type="Button" parent="Frame/Details/Quantity"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(28,26)
+text = "+"
+theme_type_variation = &"QuantityButton"
+
+[node name="Meter" type="ProgressBar" parent="Frame/Details"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,7)
+theme_type_variation = &"TimeGauge"
+max_value = 1.0
+step = 0.0
+show_percentage = false
+visible = false
+
+[node name="Make" type="Button" parent="Frame/Details"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,32)
+text = "제작"
+theme_type_variation = &"TradeButton"
+
+[node name="CancelCraft" type="Button" parent="Frame/Details"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0,32)
+text = "제작 취소"
+theme_type_variation = &"QuantityButton"
+
+[node name="CancelRequest" type="Button" parent="Frame/Details"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0,30)
+text = "의뢰 중단하기"
+theme_type_variation = &"QuantityButton"
+
+[node name="Acquired" type="HBoxContainer" parent="Frame/Details"]
+unique_name_in_owner = true
+visible = false
+alignment = 1
+mouse_filter = 2
+
+[node name="PickupIcon" type="TextureRect" parent="Frame/Details/Acquired"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(20,20)
 expand_mode = 1
 stretch_mode = 5
-mouse_filter = 2
 
-[node name="PickupText" type="Label" parent="Frame/Acquired"]
+[node name="PickupText" type="Label" parent="Frame/Details/Acquired"]
 unique_name_in_owner = true
 theme_override_colors/font_color = Color(0.22,0.38,0.12,1)
-
-[node name="Meter" type="ProgressBar" parent="Frame"]
-unique_name_in_owner = true
-offset_left = 20
-offset_top = 261
-offset_right = 171
-offset_bottom = 278
-visible = false
-max_value = 1.0
-step = 0.0
-show_percentage = false
-
-[node name="Less" type="Button" parent="Frame"]
-unique_name_in_owner = true
-offset_left = 201
-offset_top = 257
-offset_right = 227
-offset_bottom = 285
-text = "−"
-theme_type_variation = &"QuantityButton"
-
-[node name="Count" type="Label" parent="Frame"]
-unique_name_in_owner = true
-offset_left = 230
-offset_top = 257
-offset_right = 267
-offset_bottom = 285
-horizontal_alignment = 1
-
-[node name="More" type="Button" parent="Frame"]
-unique_name_in_owner = true
-offset_left = 270
-offset_top = 257
-offset_right = 296
-offset_bottom = 285
-text = "+"
-theme_type_variation = &"QuantityButton"
-
-[node name="Make" type="Button" parent="Frame"]
-unique_name_in_owner = true
-offset_left = 314
-offset_top = 252
-offset_right = 449
-offset_bottom = 289
-theme_type_variation = &"TradeButton"
 
 [node name="Chime" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true

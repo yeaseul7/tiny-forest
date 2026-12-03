@@ -4,17 +4,18 @@ signal changed
 signal produce_spoiled(counts: Dictionary[String, int])
 
 const SHOP = preload("res://config/shop/farm_shop.tres")
+const MISSING_MATERIALS := "재료 부족"
+const PRODUCT_LIMIT := "보유 한도 도달"
 const SLOT_COUNT := 4
+const BAG_COLUMNS := 6
+const INITIAL_BAG_ROWS := 3
+var _bag_level := 1
 var progression := preload("res://features/progression/progression.gd").new()
 var catalog: Dictionary[String, Resource] = {}
-var _quantities: Dictionary[String, int] = {}
-# 보유 한도에 걸린 보상은 해당 품목을 사용할 때 가방 수량으로 옮긴다.
+const StackStore = preload("res://features/inventory/stack_store.gd")
+var store: StackStore
 var _waiting_rewards: Dictionary[String, int] = {}
-var _slots: Array[String] = ["", "", "", ""]
-# 가방 칸에는 아이템 ID만 보관하고 수량은 _quantities에서 공유한다.
-var _bag: Array[String] = []
-# 수확물 한 개당 만료 시각 한 개를 입고순으로 기록한다. 슬롯 이동은 이를 건드리지 않는다.
-var _expires_at: Dictionary[String, Array] = {}
+
 var _storage_clock := 0.0
 var selected_slot: int = 0
 var money: int = 0
@@ -28,19 +29,15 @@ func _init(settings: Resource) -> void:
 			_register_produce(crop.id, crop.display_name, crop.produce_icon, crop.produce_sell_price, crop.shelf_life_seconds)
 			if not crop.rare_id.is_empty():
 				_register_produce(crop.rare_id, crop.rare_display_name, crop.rare_art, crop.produce_sell_price * settings.rarity.sell_multiplier, crop.shelf_life_seconds, true)
+	store = StackStore.new(SLOT_COUNT + BAG_COLUMNS * INITIAL_BAG_ROWS, settings.stack_limit, SLOT_COUNT)
+	progression.changed.connect(_sync_bag_level)
 	for id in settings.initial_quantities:
-		var count: int = settings.initial_quantities[id]
-		assert(catalog.has(id) and count > 0 and count <= catalog[id].max_quantity)
-		_quantities[id] = count
-		_date_units(id, count)
-	_bag.resize(12)
-	assert(settings.initial_slots.size() == SLOT_COUNT)
-	for slot in range(SLOT_COUNT):
+		var added := add_item(id, settings.initial_quantities[id])
+		assert(added)
+	for slot in SLOT_COUNT:
 		var assigned := assign_slot(slot, settings.initial_slots[slot])
 		assert(assigned)
-	for id in catalog:
-		if quantity(id) > 0 and not _slots.has(id):
-			_place_in_bag(id)
+
 	assert(settings.initial_selected_slot >= 0 and settings.initial_selected_slot < SLOT_COUNT)
 	selected_slot = settings.initial_selected_slot
 	money = settings.initial_money
@@ -58,87 +55,100 @@ func _register_produce(id: String, title: String, icon: Texture2D, price: int, s
 	produce.shelf_life_seconds = shelf_life
 	catalog[id] = produce
 
-func _date_units(id: String, count: int) -> void:
-	var life: int = catalog[id].shelf_life_seconds
-	if life <= 0:
-		return
-	if not _expires_at.has(id):
-		_expires_at[id] = []
-	var deadlines := _expires_at[id]
-	for i in count:
-		deadlines.append(_storage_clock + life)
+func _dates(id: String, count: int) -> Array:
+	var dates := []
+	if catalog[id].shelf_life_seconds > 0:
+		dates.resize(count)
+		dates.fill(_storage_clock + catalog[id].shelf_life_seconds)
+	return dates
 
-func remaining_fresh_seconds(id: String) -> int:
-	if not _expires_at.has(id):
+func remaining_fresh_seconds(id: String, source: StackStore = null, index := -1) -> int:
+	if source == null:
+		source = store
+	if index < 0:
+		index = source.oldest(id)
+	if index < 0 or source.item(index) != id or source.slots[index].dates.is_empty():
 		return 0
-	return maxi(0, ceili(float(_expires_at[id][0]) - _storage_clock))
+	return maxi(0, ceili(source.slots[index].dates[0] - _storage_clock))
 
-func advance_storage(delta: float) -> void:
-	if delta <= 0 or _expires_at.is_empty():
+func advance_storage(delta: float, chests: Dictionary = {}) -> void:
+	if delta <= 0:
 		return
 	_storage_clock += delta
-	var expired: Dictionary[String, int] = {}
-	for id in _expires_at:
-		var deadlines := _expires_at[id]
-		if deadlines[0] > _storage_clock:
-			continue
-		var count := 0
-		while count < deadlines.size() and deadlines[count] <= _storage_clock:
-			count += 1
-		expired[id] = count
-	if expired.is_empty():
-		return
-	for id in expired:
-		_remove_units(id, expired[id])
-	changed.emit()
-	produce_spoiled.emit(expired)
+	var expired := store.expire(_storage_clock)
+	for chest in chests.values():
+		var losses: Dictionary = chest.store.expire(_storage_clock)
+		for id: String in losses:
+			expired[id] = expired.get(id, 0) + losses[id]
+	if not expired.is_empty():
+		_finish_change()
+		produce_spoiled.emit(expired)
+
+func bag_reward_slots(skill: String, level: int) -> int:
+	return BAG_COLUMNS if skill == "foraging" and level > 1 else 0
+
+func _sync_bag_level() -> void:
+	var level: int = progression.level("foraging")
+	if level > _bag_level:
+		store.slots.resize(store.slots.size() + (level - _bag_level) * bag_reward_slots("foraging", level))
+		_bag_level = level
+		_finish_change()
 
 func bag_size() -> int:
-	return _bag.size()
+	return store.slots.size() - SLOT_COUNT
 
 func bag_item(index: int) -> String:
-	return _bag[index] if index >= 0 and index < _bag.size() else ""
+	return store.item(SLOT_COUNT + index) if index >= 0 else ""
 
 func bag_index(id: String) -> int:
-	return _bag.find(id)
+	var index := store.find(id, SLOT_COUNT)
+	return index - SLOT_COUNT if index >= 0 else -1
 
-func _place_in_bag(id: String) -> void:
-	var index := _bag.find("")
-	if index < 0:
-		index = _bag.size()
-		_bag.resize(index + 4)
-	_bag[index] = id
-
-func move_to_bag(id: String, target: int, from_quick: int = -1) -> bool:
+func move_to_bag(id: String, target: int, from_quick := -1, from_bag := -1) -> bool:
 	if id.is_empty() or target < 0 or target >= bag_size():
 		return false
-	if from_quick != -1:
-		if slot_item(from_quick) != id:
+	var source := from_quick
+	if source < 0:
+		source = SLOT_COUNT + (from_bag if from_bag >= 0 else bag_index(id))
+	if store.item(source) != id or (from_quick < 0 and source < SLOT_COUNT):
+		return false
+	var dest := target + SLOT_COUNT
+	if store.item(dest) == id and source != dest:
+		if from_quick >= 0:
+			return assign_slot(from_quick, "")
+		var count := mini(store.count_at(source), store.limit - store.count_at(dest))
+		if not store.move_inside(source, dest, count):
 			return false
-		_slots[from_quick] = _bag[target]
-	else:
-		var source := bag_index(id)
-		if source < 0:
-			return false
-		_bag[source] = _bag[target]
-	_bag[target] = id
-	changed.emit()
+		_finish_change()
+		return true
+	if source < SLOT_COUNT and not store.item(dest).is_empty() and quick_index(store.item(dest)) >= 0:
+		return false
+	_swap(source, dest)
 	return true
 
+func _swap(source: int, dest: int) -> void:
+	var displaced := store.slots[dest]
+	store.slots[dest] = store.slots[source]
+	store.slots[source] = displaced
+	_finish_change()
+
 func swap_quick_slots(source: int, target: int) -> bool:
-	var id := slot_item(source)
-	if id.is_empty() or target < 0 or target >= SLOT_COUNT:
+	if slot_item(source).is_empty() or target < 0 or target >= SLOT_COUNT:
 		return false
-	_slots[source] = _slots[target]
-	_slots[target] = id
-	changed.emit()
+	_swap(source, target)
 	return true
 
 func quantity(id: String) -> int:
-	return _quantities.get(id, 0)
+	return store.total(id)
 
 func slot_item(slot: int) -> String:
-	return _slots[slot] if slot >= 0 and slot < SLOT_COUNT else ""
+	return store.item(slot) if slot >= 0 and slot < SLOT_COUNT else ""
+
+func quick_index(id: String) -> int:
+	return store.find(id, 0, SLOT_COUNT)
+
+func first_empty_slot() -> int:
+	return quick_index("")
 
 func selected_id() -> String:
 	return slot_item(selected_slot)
@@ -154,52 +164,69 @@ func select_slot(slot: int) -> bool:
 		changed.emit()
 	return true
 
-func assign_slot(slot: int, id: String) -> bool:
-	if slot < 0 or slot >= SLOT_COUNT or (not id.is_empty() and quantity(id) <= 0):
+func assign_slot(slot: int, id: String, bag_source := -1) -> bool:
+	if slot < 0 or slot >= SLOT_COUNT:
 		return false
-	if _slots[slot] == id:
+	var displaced := slot_item(slot)
+	if displaced == id:
 		return true
-	_equip_stack(slot, id)
-	changed.emit()
+	if id.is_empty():
+		var amount := store.count_at(slot)
+		if store.room(displaced, SLOT_COUNT) < amount:
+			return false
+		var dates := store.take_at(slot, amount)
+		store.put(displaced, amount, dates, SLOT_COUNT)
+		_finish_change()
+		return true
+	var previous := quick_index(id)
+	if previous >= 0:
+		# 같은 품목을 다시 등록하면 기존 등록 위치를 비운다.
+		if not displaced.is_empty() and not assign_slot(slot, ""):
+			return false
+		_swap(previous, slot)
+		return true
+	var source := SLOT_COUNT + (bag_source if bag_source >= 0 else bag_index(id))
+	if source < SLOT_COUNT or store.item(source) != id:
+		return false
+	_swap(source, slot)
 	return true
 
-func _equip_stack(slot: int, id: String) -> void:
-	var displaced := _slots[slot]
-	var source := -1
-	if not id.is_empty():
-		source = bag_index(id)
-		var previous := _slots.find(id)
-		if previous >= 0:
-			_slots[previous] = ""
-	if source >= 0:
-		_bag[source] = displaced
-	elif not displaced.is_empty():
-		_place_in_bag(displaced)
-	_slots[slot] = id
+func available(id: String) -> int:
+	var item: Resource = catalog.get(id)
+	if item == null:
+		return 0
+	var space := store.room(id)
+	return mini(space, item.max_quantity - quantity(id)) if item.max_quantity > 0 else space
 
 func can_store(id: String, amount: int) -> bool:
-	var item: Resource = catalog.get(id)
-	return item != null and amount > 0 and amount <= item.max_quantity - quantity(id) and (quantity(id) > 0 or _bag.has(""))
+	return amount > 0 and amount <= available(id)
 
-func add_item(id: String, amount: int = 1) -> bool:
-	if not catalog.has(id) or amount <= 0 or amount > catalog[id].max_quantity - quantity(id):
+func add_item(id: String, amount := 1) -> bool:
+	if not can_store(id, amount):
 		return false
-	if quantity(id) == 0:
-		_place_in_bag(id)
-	_quantities[id] = quantity(id) + amount
-	_date_units(id, amount)
+	store.put(id, amount, _dates(id, amount))
 	changed.emit()
 	return true
 
 func grant_reward(id: String, amount: int) -> int:
 	assert(catalog.has(id) and amount > 0)
-	var now := mini(amount, catalog[id].max_quantity - quantity(id))
+	var now := mini(amount, available(id))
 	var waiting := amount - now
 	if waiting > 0:
 		_waiting_rewards[id] = _waiting_rewards.get(id, 0) + waiting
 	if now > 0:
 		add_item(id, now)
 	return waiting
+
+func _finish_change() -> void:
+	for id: String in _waiting_rewards.keys():
+		var count := mini(_waiting_rewards[id], available(id))
+		if count > 0:
+			store.put(id, count, _dates(id, count))
+			_waiting_rewards[id] -= count
+			if _waiting_rewards[id] == 0:
+				_waiting_rewards.erase(id)
+	changed.emit()
 
 func required_skill(id: String) -> String:
 	var recipe: Resource = progression.recipes.get(id, progression.product_recipes.get(id))
@@ -243,7 +270,7 @@ func purchase_error(id: String, amount: int = 1) -> String:
 	if item.kind == item.Kind.TOOL and quantity(id) >= item.max_quantity:
 		return "이미 가지고 있는 농기구야."
 	if not can_store(id, amount):
-		return "가방에 담을 공간이 부족해."
+		return "인벤토리에 담을 공간이 부족해."
 	if money < item.buy_price * amount:
 		return "돈이 조금 부족한 것 같은데?"
 	return ""
@@ -280,66 +307,80 @@ func sell(order: Dictionary) -> bool:
 	if total == 0:
 		return false
 	for id in order:
-		_remove_units(id, order[id])
+		store.take(id, order[id])
 	money += total
-	changed.emit()
+	_finish_change()
 	return true
 
 func consume(id: String, amount: int = 1) -> bool:
 	if not catalog.has(id) or not catalog[id].consumable or amount <= 0 or quantity(id) < amount:
 		return false
-	_remove_units(id, amount)
-	changed.emit()
+	store.take(id, amount)
+	_finish_change()
 	return true
-
-func _remove_units(id: String, amount: int) -> void:
-	if _expires_at.has(id):
-		var deadlines := _expires_at[id]
-		if deadlines.size() == amount:
-			_expires_at.erase(id)
-		else:
-			_expires_at[id] = deadlines.slice(amount)
-	var remaining := quantity(id) - amount
-	var waiting: int = _waiting_rewards.get(id, 0)
-	if waiting > 0:
-		var received := mini(waiting, catalog[id].max_quantity - remaining)
-		remaining += received
-		_date_units(id, received)
-		if waiting == received:
-			_waiting_rewards.erase(id)
-		else:
-			_waiting_rewards[id] = waiting - received
-	if remaining > 0:
-		_quantities[id] = remaining
-	else:
-		_quantities.erase(id)
-		var bag_slot := bag_index(id)
-		if bag_slot >= 0:
-			_bag[bag_slot] = ""
-		for slot in range(SLOT_COUNT):
-			if _slots[slot] == id:
-				_slots[slot] = ""
 
 func craft_error(id: String, batches: int) -> String:
 	if batches < 1 or not progression.learned.has(id) or not progression.recipes.has(id):
 		return "습득한 제작법을 선택하세요."
 	var recipe: Resource = progression.recipes[id]
 	var product: Resource = recipe.product
-	if batches > (product.max_quantity - quantity(product.id)) / recipe.output_count:
-		return "완성품 보유 한도를 넘습니다."
-	var space := quantity(product.id) > 0 or _bag.has("")
+	if product.max_quantity > 0 and batches > (product.max_quantity - quantity(product.id)) / recipe.output_count:
+		return PRODUCT_LIMIT
+	var simulated := StackStore.new(0, store.limit, SLOT_COUNT)
+	simulated.slots = store.slots.duplicate(true)
 	for material: String in recipe.materials:
 		var needed: int = recipe.materials[material] * batches
 		if quantity(material) < needed:
-			return "%s %d개 부족" % [catalog[material].display_name, needed - quantity(material)]
-		if quantity(material) == needed and bag_index(material) >= 0 and not _waiting_rewards.has(material):
-			space = true
-	return "" if space else "가방에 빈칸이 필요합니다."
+			return MISSING_MATERIALS
+		simulated.take(material, needed)
+	return "" if simulated.room(product.id) >= batches * recipe.output_count else "인벤토리에 빈칸이 필요합니다."
 
 func craft(id: String, batches: int) -> bool:
 	if not craft_error(id, batches).is_empty():
 		return false
 	var recipe: Resource = progression.recipes[id]
 	for material: String in recipe.materials:
-		_remove_units(material, recipe.materials[material] * batches)
-	return add_item(recipe.product.id, recipe.output_count * batches)
+		store.take(material, recipe.materials[material] * batches)
+	store.put(recipe.product.id, recipe.output_count * batches)
+	if progression.requested_recipe_id == id:
+		progression.clear_request()
+	_finish_change()
+	return true
+
+# 목적지 검사를 끝낸 후 두 저장소를 함께 갱신하고 마지막에만 UI에 알린다.
+func transfer(chest: StackStore, deposit: bool, source: int, amount: int, dest := -1) -> bool:
+	var origin := store if deposit else chest
+	var target := chest if deposit else store
+	var id := origin.item(source)
+	if id.is_empty() or amount <= 0 or amount > origin.count_at(source):
+		return false
+	if target.room(id) < amount or (not deposit and available(id) < amount):
+		return false
+	if dest != -1:
+		if dest < target.reserved or dest >= target.slots.size() or (target.item(dest) != id and not target.item(dest).is_empty()):
+			return false
+	var dates := origin.take_for_transfer(source, amount)
+	if dest >= 0:
+		var first := mini(amount, target.limit - target.count_at(dest))
+		if first > 0:
+			target.put_at(dest, id, first, dates.slice(0, first))
+		amount -= first
+		dates = dates.slice(first)
+	if amount > 0:
+		target.put(id, amount, dates)
+	_finish_change()
+	return true
+
+func deposit_all(chest: StackStore) -> bool:
+	var planned := StackStore.new(0, chest.limit)
+	planned.slots = chest.slots.duplicate(true)
+	for i in range(SLOT_COUNT, store.slots.size()):
+		if not store.item(i).is_empty() and not planned.put(store.item(i), store.count_at(i)):
+			return false
+	for i in range(SLOT_COUNT, store.slots.size()):
+		var id := store.item(i)
+		if not id.is_empty():
+			var count := store.count_at(i)
+			chest.put(id, count, store.take_for_transfer(i, count))
+	_finish_change()
+	return true

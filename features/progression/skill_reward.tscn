@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://features/shop/recipe_tint.gdshader" id="tint"]
+[ext_resource type="PackedScene" path="res://features/ui/recipe_lock.tscn" id="lock"]
+
+[sub_resource type="ShaderMaterial" id="locked_item"]
+shader = ExtResource("tint")
+shader_parameter/saturation = 0.10
+shader_parameter/brightness = 0.50
+
+[node name="Reward" type="Control"]
+mouse_filter = 1
+
+[node name="Icon" type="TextureRect" parent="."]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -12
+offset_right = 12
+offset_bottom = 24
+expand_mode = 1
+stretch_mode = 5
+material = SubResource("locked_item")
+mouse_filter = 2
+
+[node name="Lock" parent="." instance=ExtResource("lock")]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 9
+offset_right = 23
+offset_top = 9
+offset_bottom = 26
+
+[node name="Caption" type="Label" parent="."]
+anchor_right = 1.0
+offset_top = 29
+offset_bottom = 59
+autowrap_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 0
+theme_override_font_sizes/font_size = 11
+mouse_filter = 2

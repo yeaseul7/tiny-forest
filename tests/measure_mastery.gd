@@ -35,6 +35,10 @@ func run() -> void:
 		return
 	skill = args[0]
 	tool = args[1]
+	if skill == "logging" and tool not in ["axe", "felling_axe"]:
+		push_error("벌목 숙련도 측정에는 손도끼 또는 벌목용 도끼가 필요합니다.")
+		quit(1)
+		return
 	patrol = skill != "farming" and "--patrol" in args
 	feed = args[2] if args.size() > 2 and args[2] != "--patrol" else ""
 	game = preload("res://game/main.tscn").instantiate()
@@ -89,9 +93,9 @@ func run() -> void:
 			if id.is_empty():
 				inv.select_slot(0)
 			else:
-				if inv._slots.find(id) < 0:
+				if inv.quick_index(id) < 0:
 					inv.assign_slot(2, id)
-				inv.select_slot(inv._slots.find(id))
+				inv.select_slot(inv.quick_index(id))
 			work.select_cell(target)
 			if work.try_start() and work.active_action == action:
 				samples[action] = int(samples.get(action,0)) + 1
