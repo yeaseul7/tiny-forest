@@ -79,9 +79,7 @@ func _place(cell: Vector2i, item: Resource) -> void:
 	_sprites[cell] = sprite
 
 func _on_tree_shaken(tree: Vector2i) -> void:
-	if _twig == null or not grid.try_start_twig_drop_cooldown(tree):
-		return
-	if _rng.randi_range(1, 100) > grid.tree_definition.twig_drop_percent:
+	if _twig == null or _rng.randi_range(1, 100) > grid.tree_definition.twig_drop_percent:
 		return
 	var cells: Array[Vector2i] = []
 	# 가까운 칸부터 사용하고 나무·시설 뒤처럼 플레이어가 닿지 못할 자리는 제외한다.

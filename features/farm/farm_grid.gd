@@ -132,7 +132,7 @@ func unload_tree(cell: Vector2i) -> void:
 func shake_seconds_left(cell: Vector2i) -> int:
 	return ceili(_shake_cooldowns.get(cell, 0.0))
 
-func try_start_twig_drop_cooldown(cell: Vector2i) -> bool:
+func shake_tree(cell: Vector2i) -> bool:
 	if not tree_feet.has(cell) or _shake_cooldowns.has(cell):
 		return false
 	_shake_cooldowns[cell] = tree_definition.shake_cooldown_seconds
