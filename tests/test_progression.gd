@@ -155,6 +155,8 @@ func run() -> void:
 	tap(KEY_ESCAPE)
 	check(not player.interaction_blocked,"가방 닫고 입력 복구")
 	game.free()
+	# 씬 해제 후 Dummy 오디오 믹서가 진행 중인 효과음 참조를 정리한다.
+	await create_timer(0.15).timeout
 	print("숙련도·레시피·제작 검증 %d개, 실패 %d개" % [checks,failed])
 	quit(1 if failed else 0)
 

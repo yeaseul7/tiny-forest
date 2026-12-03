@@ -144,5 +144,8 @@ func run() -> void:
 	shop.get_node("%Submit").pressed.emit()
 	shop.get_node("%Submit").pressed.emit()
 	check(inv.money == before_sales + expected and shop.slots.is_empty() and inv.quantity("fertilizer") == 1, "일괄 판매 한 번 정산, 비판매 재고 보존")
+	game.free()
+	# 씬 해제 후 Dummy 오디오 믹서가 진행 중인 효과음 참조를 정리한다.
+	await create_timer(0.15).timeout
 	print("자연 채집·자원 판매 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(1 if failures else 0)
