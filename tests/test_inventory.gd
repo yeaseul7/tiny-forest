@@ -76,41 +76,14 @@ func drag_slot(source: Control, target: Control) -> void:
 
 func check_storage() -> void:
 	var inv := Inventory.new(Setup)
-	var reports: Array[Dictionary] = []
-	inv.produce_spoiled.connect(func(loss): reports.append(loss))
 	inv.add_item("lettuce", 3)
 	var first_stack := inv.bag_index("lettuce")
-	inv.advance_storage(60)
 	inv.add_item("lettuce", 2)
 	check(first_stack >= 0 and inv.bag_index("lettuce") == first_stack and inv.quantity("lettuce") == 5, "가방에서 재획득한 상추는 같은 칸에 합산한다")
 	inv.assign_slot(1, "lettuce")
 	check(inv.move_to_bag("lettuce", 8, 1) and inv.bag_item(8) == "lettuce", "등록한 수확물을 가방으로 옮긴다")
 	inv.assign_slot(1, "lettuce")
-	check(inv.remaining_fresh_seconds("lettuce") == 240, "추가 수확·슬롯 이동은 먼저 캔 상추의 기한을 연장하지 않는다")
-	check(inv.sell({"lettuce": 2}), "오래된 상추 두 개부터 판매")
-	inv.advance_storage(239.75)
-	check(inv.quantity("lettuce") == 3 and reports.is_empty(), "기한 직전에는 정상 수량 보존")
-	inv.advance_storage(0.25)
-	check(inv.quantity("lettuce") == 2 and reports == [{"lettuce": 1}], "먼저 수확한 수량 중 팔고 남은 한 개만 부패")
-	check(inv.slot_item(1) == "lettuce" and inv.remaining_fresh_seconds("lettuce") == 60, "새로 캔 수량과 빠른 슬롯 유지")
-	inv.advance_storage(60)
-	check(inv.quantity("lettuce") == 0 and inv.slot_item(1) == "" and inv.bag_index("lettuce") == -1, "모두 상하면 가방과 퀵슬롯에서 제거")
-	check(not inv.sell({"lettuce": 1}) and inv.money == 40, "상한 수확물 판매 불가")
-	check(inv.add_item("lettuce") and inv.remaining_fresh_seconds("lettuce") == 300, "재수확은 새 기한으로 시작")
-	for sample in [["spinach", "red_spinach", 180], ["lettuce", "giant_lettuce", 300], ["young_radish", "twin_radish", 420], ["pea", "golden_pea", 600]]:
-		var fresh := Inventory.new(Setup)
-		fresh.add_item(sample[0])
-		fresh.add_item(sample[1])
-		fresh.advance_storage(sample[2] - 1)
-		check(fresh.remaining_fresh_seconds(sample[0]) == 1 and fresh.remaining_fresh_seconds(sample[1]) == 1, "작물별 일반·희귀 수확물 기한")
-		fresh.advance_storage(1)
-		check(fresh.quantity(sample[0]) == 0 and fresh.quantity(sample[1]) == 0 and fresh.quantity("lettuce_seed") == 5, "만료된 일반·희귀 수확물만 제거")
-	var setup = Setup.duplicate()
-	setup.initial_quantities = {"pea": 1}
-	setup.initial_slots = ["", "", "", ""] as Array[String]
-	var stocked := Inventory.new(setup)
-	stocked.advance_storage(600)
-	check(stocked.quantity("pea") == 0, "설정으로 지급한 수확물도 보관 기한 적용")
+	check(inv.sell({"lettuce": 2}) and inv.quantity("lettuce") == 3 and inv.slot_item(1) == "lettuce", "일부 판매 후 남은 수확물과 등록 슬롯 유지")
 
 func run() -> void:
 	root.size = Vector2i(704, 448)
@@ -267,6 +240,7 @@ func run() -> void:
 		var feed = inventory.catalog[sample[0]]
 		check_item_tip(tooltip.new(feed.display_name, feed), [sample[1], "등급", sample[2], "성장 시간 단축", sample[3], "희귀 작물", "%d%%" % feed.rare_percent, "구매", sample[4]])
 	check_item_tip(tooltip.new("상추", inventory.catalog.lettuce), ["상추", "판매", "20원"])
+	check_item_tip(tooltip.new("거대 상추", inventory.catalog.giant_lettuce), ["거대 상추", "등급", "희귀", "판매", "100원"])
 	check(seed_slot.get_node("Count").text == "5", "가방 수량을 아이콘에 겹쳐 표시한다")
 	check(not work.try_start(), "Bag blocks world work")
 	send_key(KEY_SPACE)

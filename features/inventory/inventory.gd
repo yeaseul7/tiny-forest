@@ -1,7 +1,6 @@
 extends RefCounted
 
 signal changed
-signal produce_spoiled(counts: Dictionary[String, int])
 
 const SHOP = preload("res://config/shop/farm_shop.tres")
 const MISSING_MATERIALS := "재료 부족"
@@ -16,7 +15,6 @@ const StackStore = preload("res://features/inventory/stack_store.gd")
 var store: StackStore
 var _waiting_rewards: Dictionary[String, int] = {}
 
-var _storage_clock := 0.0
 var selected_slot: int = 0
 var money: int = 0
 
@@ -26,9 +24,9 @@ func _init(settings: Resource) -> void:
 		catalog[item.id] = item
 		if item.crop != null:
 			var crop = item.crop
-			_register_produce(crop.id, crop.display_name, crop.produce_icon, crop.produce_sell_price, crop.shelf_life_seconds)
+			_register_produce(crop.id, crop.display_name, crop.produce_icon, crop.produce_sell_price)
 			if not crop.rare_id.is_empty():
-				_register_produce(crop.rare_id, crop.rare_display_name, crop.rare_art, crop.produce_sell_price * settings.rarity.sell_multiplier, crop.shelf_life_seconds, true)
+				_register_produce(crop.rare_id, crop.rare_display_name, crop.rare_art, crop.produce_sell_price * settings.rarity.sell_multiplier, true)
 	store = StackStore.new(SLOT_COUNT + BAG_COLUMNS * INITIAL_BAG_ROWS, settings.stack_limit, SLOT_COUNT)
 	progression.changed.connect(_sync_bag_level)
 	for id in settings.initial_quantities:
@@ -42,7 +40,7 @@ func _init(settings: Resource) -> void:
 	selected_slot = settings.initial_selected_slot
 	money = settings.initial_money
 
-func _register_produce(id: String, title: String, icon: Texture2D, price: int, shelf_life: int, rare := false) -> void:
+func _register_produce(id: String, title: String, icon: Texture2D, price: int, rare := false) -> void:
 	assert(not catalog.has(id))
 	var produce := preload("res://config/item_definition.gd").new()
 	produce.id = id
@@ -52,37 +50,7 @@ func _register_produce(id: String, title: String, icon: Texture2D, price: int, s
 	produce.kind = produce.Kind.CROP
 	produce.max_quantity = 99
 	produce.is_rare_produce = rare
-	produce.shelf_life_seconds = shelf_life
 	catalog[id] = produce
-
-func _dates(id: String, count: int) -> Array:
-	var dates := []
-	if catalog[id].shelf_life_seconds > 0:
-		dates.resize(count)
-		dates.fill(_storage_clock + catalog[id].shelf_life_seconds)
-	return dates
-
-func remaining_fresh_seconds(id: String, source: StackStore = null, index := -1) -> int:
-	if source == null:
-		source = store
-	if index < 0:
-		index = source.oldest(id)
-	if index < 0 or source.item(index) != id or source.slots[index].dates.is_empty():
-		return 0
-	return maxi(0, ceili(source.slots[index].dates[0] - _storage_clock))
-
-func advance_storage(delta: float, chests: Dictionary = {}) -> void:
-	if delta <= 0:
-		return
-	_storage_clock += delta
-	var expired := store.expire(_storage_clock)
-	for chest in chests.values():
-		var losses: Dictionary = chest.store.expire(_storage_clock)
-		for id: String in losses:
-			expired[id] = expired.get(id, 0) + losses[id]
-	if not expired.is_empty():
-		_finish_change()
-		produce_spoiled.emit(expired)
 
 func bag_reward_slots(skill: String, level: int) -> int:
 	return BAG_COLUMNS if skill == "foraging" and level > 1 else 0
@@ -174,8 +142,8 @@ func assign_slot(slot: int, id: String, bag_source := -1) -> bool:
 		var amount := store.count_at(slot)
 		if store.room(displaced, SLOT_COUNT) < amount:
 			return false
-		var dates := store.take_at(slot, amount)
-		store.put(displaced, amount, dates, SLOT_COUNT)
+		store.take_at(slot, amount)
+		store.put(displaced, amount, SLOT_COUNT)
 		_finish_change()
 		return true
 	var previous := quick_index(id)
@@ -204,7 +172,7 @@ func can_store(id: String, amount: int) -> bool:
 func add_item(id: String, amount := 1) -> bool:
 	if not can_store(id, amount):
 		return false
-	store.put(id, amount, _dates(id, amount))
+	store.put(id, amount)
 	changed.emit()
 	return true
 
@@ -222,7 +190,7 @@ func _finish_change() -> void:
 	for id: String in _waiting_rewards.keys():
 		var count := mini(_waiting_rewards[id], available(id))
 		if count > 0:
-			store.put(id, count, _dates(id, count))
+			store.put(id, count)
 			_waiting_rewards[id] -= count
 			if _waiting_rewards[id] == 0:
 				_waiting_rewards.erase(id)
@@ -359,15 +327,14 @@ func transfer(chest: StackStore, deposit: bool, source: int, amount: int, dest :
 	if dest != -1:
 		if dest < target.reserved or dest >= target.slots.size() or (target.item(dest) != id and not target.item(dest).is_empty()):
 			return false
-	var dates := origin.take_for_transfer(source, amount)
+	origin.take_at(source, amount)
 	if dest >= 0:
 		var first := mini(amount, target.limit - target.count_at(dest))
 		if first > 0:
-			target.put_at(dest, id, first, dates.slice(0, first))
+			target.put_at(dest, id, first)
 		amount -= first
-		dates = dates.slice(first)
 	if amount > 0:
-		target.put(id, amount, dates)
+		target.put(id, amount)
 	_finish_change()
 	return true
 
@@ -381,6 +348,7 @@ func deposit_all(chest: StackStore) -> bool:
 		var id := store.item(i)
 		if not id.is_empty():
 			var count := store.count_at(i)
-			chest.put(id, count, store.take_for_transfer(i, count))
+			store.take_at(i, count)
+			chest.put(id, count)
 	_finish_change()
 	return true

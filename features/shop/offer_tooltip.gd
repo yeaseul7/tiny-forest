@@ -18,7 +18,7 @@ func bind_tooltip(product: Resource, blueprint: Resource, stock: RefCounted, ski
 func _make_custom_tooltip(title: String) -> Object:
 	if item == null or title.is_empty():
 		return null
-	var tip := ItemTooltip.new(title, item, null, inventory, recipe == null)
+	var tip := ItemTooltip.new(title, item, null, recipe == null)
 	if recipe:
 		var price := "습득 완료" if inventory.progression.learned.has(recipe.id) else "%d원" % recipe.price
 		tip.add_stat(recipe.icon, "제작법", price)

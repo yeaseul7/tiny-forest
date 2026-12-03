@@ -9,7 +9,6 @@ enum Kind { TOOL, SEED, SEEDLING, FERTILIZER, CROP, MATERIAL, STORAGE }
 const CropDefinition = preload("res://config/crops/crop_definition.gd")
 
 var is_rare_produce := false
-var shelf_life_seconds := 0
 
 @export var crop: CropDefinition
 @export var icon: Texture2D

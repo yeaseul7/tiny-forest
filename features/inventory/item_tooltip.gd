@@ -8,14 +8,7 @@ const FERTILIZER := preload("res://assets/items/fertilizer.png")
 const SPROUT := preload("res://assets/ui/tooltip_sprout.tres")
 const SEASONS := {"spring": "봄", "summer": "여름", "autumn": "가을", "winter": "겨울"}
 
-var _inventory: RefCounted
-var _store: RefCounted
-var _slot_index := -1
-var _produce_id: String
-var _remaining_label: Label
-
-func _init(title: String, item: Item, hands: Resource = null, inventory: RefCounted = null, show_item_prices: bool = true, source: RefCounted = null, index := -1) -> void:
-	set_process(false)
+func _init(title: String, item: Item, hands: Resource = null, show_item_prices: bool = true) -> void:
 	var heading := Label.new()
 	heading.theme_type_variation = &"TooltipTitle"
 	heading.text = title
@@ -40,14 +33,6 @@ func _init(title: String, item: Item, hands: Resource = null, inventory: RefCoun
 		Item.Kind.CROP:
 			if item.is_rare_produce:
 				add_stat(SPROUT, "등급", "희귀")
-			if inventory != null and item.shelf_life_seconds > 0:
-				_inventory = inventory
-				_store = source
-				_slot_index = index
-				_produce_id = item.id
-				_remaining_label = add_stat(CLOCK, "먼저 상하기까지", "")
-				_update_remaining()
-				set_process(true)
 		Item.Kind.TOOL:
 			if item.tilling_tool != null:
 				_add_tool(item.tilling_tool)
@@ -61,14 +46,6 @@ func _init(title: String, item: Item, hands: Resource = null, inventory: RefCoun
 	if show_item_prices and item.sell_price > 0:
 		add_stat(COIN, "판매", "%d원" % item.sell_price)
 
-func _process(_delta: float) -> void:
-	if _remaining_label != null:
-		_update_remaining()
-
-func _update_remaining() -> void:
-	var seconds: int = _inventory.remaining_fresh_seconds(_produce_id, _store, _slot_index)
-	_remaining_label.text = "%d분 %02d초" % [seconds / 60, seconds % 60] if seconds > 0 else "보유 없음"
-
 func _add_tool(tool: Resource) -> void:
 	if not tool.purpose.is_empty():
 		add_stat(SPROUT, "용도", tool.purpose)
@@ -77,7 +54,7 @@ func _add_tool(tool: Resource) -> void:
 		add_stat(CLOCK, "수확 시간 단축", "%d%%" % tool.harvest_reduction_percent)
 	add_stat(preload("res://assets/ui/slot.png"), "작업 범위", tool.range_text())
 
-func add_stat(texture: Texture2D, caption: String, value: String) -> Label:
+func add_stat(texture: Texture2D, caption: String, value: String) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	add_child(row)
@@ -96,4 +73,3 @@ func add_stat(texture: Texture2D, caption: String, value: String) -> Label:
 	amount.text = value
 	amount.theme_type_variation = &"TooltipLabel"
 	row.add_child(amount)
-	return amount

@@ -84,12 +84,7 @@ func _make_custom_tooltip(value: String) -> Object:
 	if value.is_empty():
 		return null
 	var hands: Resource = controller.player.bare_hands_tool if quick and item_id.is_empty() else null
-	var store: RefCounted = controller.inventory.store
-	var stack_index: int = index if quick else index + controller.inventory.SLOT_COUNT
-	if has_meta("bag"):
-		store = controller.inventory.store if get_meta("bag") else controller.chest.store
-		stack_index = index
-	var tip := ItemTooltip.new(value, controller.inventory.catalog.get(item_id), hands, controller.inventory, true, store, stack_index)
+	var tip := ItemTooltip.new(value, controller.inventory.catalog.get(item_id), hands)
 	if controller.panel.visible:
 		var hint := Label.new()
 		hint.theme_type_variation = &"TooltipLabel"

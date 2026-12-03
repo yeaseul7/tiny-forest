@@ -6,7 +6,6 @@ const STAGE_NAMES := ["파종", "발아", "새싹", "성장 중", "성숙"]
 @export var id: StringName
 @export var display_name: String
 @export_range(1, 3600) var growth_seconds: int = 60
-@export_range(1, 86400) var shelf_life_seconds: int = 900
 @export var seasons: PackedStringArray = ["spring"]
 @export var required_cells := Vector2i.ONE
 @export var requires_fertilizer := false

@@ -16,7 +16,6 @@ hand_harvest_animation = &"plant"
 harvest_tools = PackedStringArray("bare_hands", "hoe")
 stages = ExtResource("2")
 produce_icon = ExtResource("3")
-shelf_life_seconds = 600
 produce_sell_price = 40
 rare_id = &"golden_pea"
 rare_display_name = "황금 완두콩"

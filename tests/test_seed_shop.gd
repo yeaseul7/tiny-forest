@@ -410,11 +410,13 @@ func run() -> void:
 	shop._open_trade(shop.Page.SELL)
 	shop._select("spinach")
 	shop._prepare_bulk()
-	var pre_spoil_funds: int = inv.money
-	scene._process(180)
-	check(inv.quantity("spinach") == 0 and inv.quantity("pea") == 1, "상점이 열려 있어도 작물별 기한 적용")
-	check(not shop.slots.has("spinach") and shop.slots.has("pea") and shop.bulk_order.is_empty(), "부패 시 판매 목록과 이전 일괄 견적 갱신")
-	check(inv.money == pre_spoil_funds and not inv.sell({"spinach": 2}), "만료된 견적을 판매 대금으로 반영하지 않는다")
+	var order: Dictionary = shop.bulk_order.duplicate()
+	var quote: int = inv.sale_quote(order)
+	var funds: int = inv.money
+	scene._process(86400.0)
+	check(inv.quantity("spinach") == 2 and inv.quantity("pea") == 1, "상점에서 하루가 지나도 수확물 수량 유지")
+	check(shop.slots.has("spinach") and shop.slots.has("pea") and shop.bulk_order == order, "장시간 열린 상점의 목록과 일괄 견적 유지")
+	check(quote > 0 and inv.sell(order) and inv.money == funds + quote, "보관한 수확물을 견적 그대로 정산")
 	# 빈칸이 없는 가방 fixture. 현재 보유 스택은 물건을 더 담을 수 있다.
 	inv.consume("pea_seed", inv.quantity("pea_seed"))
 	inv.add_item("wood", inv.available("wood"))

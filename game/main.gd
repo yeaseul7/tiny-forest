@@ -16,8 +16,7 @@ func _ready() -> void:
 	$Farm/Chests.configure(grid, $Farm/Player, inventory)
 	$Farm/FarmView.visibility_changed.connect(func(): $Farm/Chests.set_loaded($Farm/FarmView.visible))
 	$Farm/Chests.notice.connect(_show_notice)
-	inventory.produce_spoiled.connect(_show_spoilage)
-	$HUD/Spoilage/Timer.timeout.connect($HUD/Spoilage.hide)
+	$HUD/Notice/Timer.timeout.connect($HUD/Notice.hide)
 	grid.forage_gathered.connect($Farm/FarmView.show_forage_pickup)
 	$Farm/Player/Tilling.wood_collected.connect($Farm/FarmView.show_wood_pickup)
 	$Farm/Player.tree_grip_changed.connect($Farm/FarmView.show_tree_grip)
@@ -47,19 +46,9 @@ func _ready() -> void:
 	$Farm/Forage.configure(grid, $Farm/FarmView, $Farm/WorldStream, $Farm/Player, inventory.catalog)
 
 func _show_notice(text: String) -> void:
-	$HUD/Spoilage.text = text
-	$HUD/Spoilage.show()
-	$HUD/Spoilage/Timer.start()
-
-func _show_spoilage(counts: Dictionary[String, int]) -> void:
-	var first: String = counts.keys()[0]
-	var name_text: String = inventory.catalog[first].display_name
-	if counts.size() > 1:
-		name_text += " 외 %d종" % (counts.size() - 1)
-	var total := 0
-	for amount in counts.values():
-		total += amount
-	_show_notice("%s %d개가 상했어요" % [name_text, total])
+	$HUD/Notice.text = text
+	$HUD/Notice.show()
+	$HUD/Notice/Timer.start()
 
 func _update_farm_hud() -> void:
 	var world_visible: bool = not ($HUD/Storage.visible or $HUD/SeedShop.visible or $HUD/PestGame.visible or $HUD/Workbench.visible)
@@ -99,7 +88,6 @@ func _follow_player() -> void:
 		$Farm/FarmView.queue_redraw()
 
 func _process(delta: float) -> void:
-	inventory.advance_storage(delta, grid.chests)
 	grid.advance_growth(delta)
 	grid.advance_tree_cooldowns(delta)
 	_follow_player()

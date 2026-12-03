@@ -14,7 +14,6 @@ growth_seconds = 60
 harvest_tools = PackedStringArray("bare_hands", "hoe")
 stages = ExtResource("2")
 produce_icon = ExtResource("3")
-shelf_life_seconds = 180
 produce_sell_price = 20
 rare_id = &"red_spinach"
 rare_display_name = "붉은 시금치"
