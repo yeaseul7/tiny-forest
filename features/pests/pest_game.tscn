@@ -26,7 +26,6 @@ color = Color(0.09, 0.065, 0.042, 0.52)
 texture_filter = 1
 mouse_force_pass_scroll_events = false
 script = ExtResource("game")
-encounter_chance = 1.0
 beetle_texture = ExtResource("beetle")
 
 [node name="Panel" parent="." instance=ExtResource("wood_frame")]
