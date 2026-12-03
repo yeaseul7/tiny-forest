@@ -13,6 +13,7 @@ display_name = "완두콩"
 growth_seconds = 120
 harvest_seconds = 5.0
 hand_harvest_animation = &"plant"
+harvest_tools = PackedStringArray("bare_hands", "hoe")
 stages = ExtResource("2")
 produce_icon = ExtResource("3")
 shelf_life_seconds = 600

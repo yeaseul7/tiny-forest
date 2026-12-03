@@ -106,11 +106,12 @@ func _refresh() -> void:
 	var inputs: Array[Control] = []
 	for id: String in recipe.materials:
 		var needed: int = recipe.materials[id] * batches
+		var owned: int = inventory.quantity(id)
 		var row := HBoxContainer.new()
 		row.name = id
 		row.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		row.add_theme_constant_override("separation", 5)
-		row.tooltip_text = "%s · 보유 %d개 / 필요 %d개" % [inventory.catalog[id].display_name, inventory.quantity(id), needed]
+		row.add_theme_constant_override("separation", 2)
+		row.tooltip_text = "%s · 보유 %d개 / 필요 %d개" % [inventory.catalog[id].display_name, owned, needed]
 		row.accessibility_name = row.tooltip_text
 		%Materials.add_child(row)
 		inputs.append(row)
@@ -123,11 +124,11 @@ func _refresh() -> void:
 		row.add_child(icon)
 		var label := Label.new()
 		label.name = "Count"
-		label.text = "%d / %d" % [inventory.quantity(id), needed]
-		label.add_theme_color_override("font_color", Color("#486338") if inventory.quantity(id) >= needed else Color("#973d26"))
+		label.text = "%d / %d" % [owned, needed]
+		label.add_theme_color_override("font_color", Color("#973d26") if owned < needed else Color("#486338"))
 		row.add_child(label)
 	%Links.setup(%Result, inputs)
-	%Status.text = "" if busy else reason
+	%Status.text = "" if busy or reason in [inventory.MISSING_MATERIALS, inventory.PRODUCT_LIMIT] else reason
 	if not inventory.progression.learned.has(selected):
 		%Status.text = slots[selected].requirement
 	var progress = inventory.progression
@@ -136,12 +137,12 @@ func _refresh() -> void:
 	%CancelRequest.visible = requested and not busy
 	%CancelCraft.visible = busy
 	%Make.visible = not busy and not eligible
-	for control in [%Less, %More, %Count]:
-		control.visible = progress.learned.has(selected)
+	%Quantity.visible = progress.learned.has(selected)
 	if eligible and requested:
 		%Status.text = "상점 주인에게 말을 거세요."
 	elif eligible and not progress.requested_recipe_id.is_empty():
 		%Status.text = "기존 의뢰를 먼저 중단하세요."
+	%Status.visible = not %Status.text.is_empty()
 	%Meter.visible = busy
 	%Meter.value = job.elapsed / job.duration if busy else 0.0
 	%Count.text = "%d개" % (recipe.output_count * batches)
@@ -178,8 +179,6 @@ func _received(item: Resource, amount: int) -> void:
 	if pickup:
 		pickup.kill()
 	pickup = create_tween()
-	%Acquired.position.y = 276
-	pickup.tween_property(%Acquired, "position:y", 270.0, 0.18)
 	pickup.tween_interval(0.57)
 	pickup.tween_property(%Acquired, "modulate:a", 0.0, 0.4)
 	pickup.tween_callback(%Acquired.hide)

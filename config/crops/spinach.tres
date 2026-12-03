@@ -11,6 +11,7 @@ script = ExtResource("1")
 id = &"spinach"
 display_name = "시금치"
 growth_seconds = 60
+harvest_tools = PackedStringArray("bare_hands", "hoe")
 stages = ExtResource("2")
 produce_icon = ExtResource("3")
 shelf_life_seconds = 180

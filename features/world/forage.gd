@@ -79,7 +79,9 @@ func _place(cell: Vector2i, item: Resource) -> void:
 	_sprites[cell] = sprite
 
 func _on_tree_shaken(tree: Vector2i) -> void:
-	if _twig == null or _rng.randi_range(1, 100) > grid.tree_definition.twig_drop_percent:
+	if _twig == null or not grid.try_start_twig_drop_cooldown(tree):
+		return
+	if _rng.randi_range(1, 100) > grid.tree_definition.twig_drop_percent:
 		return
 	var cells: Array[Vector2i] = []
 	# 가까운 칸부터 사용하고 나무·시설 뒤처럼 플레이어가 닿지 못할 자리는 제외한다.
@@ -92,7 +94,7 @@ func _on_tree_shaken(tree: Vector2i) -> void:
 				if grid.chests.has(cell) or not grid.contains(cell) or grid.forage.has(cell) or grid.tree_feet.has(cell) or grid.is_farmland(cell):
 					continue
 				var at: Vector2 = grid.cell_center(cell)
-				if grid.shop_bounds.has_point(at) or grid.bench_bounds.has_point(at) or not grid.walk_to(_player.position, at).is_equal_approx(at):
+				if grid.shop_bounds.has_point(at) or grid.at_shop_door(at) or grid.bench_bounds.has_point(at) or not grid.walk_to(_player.position, at).is_equal_approx(at):
 					continue
 				cells.append(cell)
 		if cells.size() >= 3:

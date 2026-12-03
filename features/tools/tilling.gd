@@ -79,19 +79,38 @@ func select_cell(cell: Vector2i) -> void:
 	_mouse_cell = cell if _in_reach(cell) else NO_CELL
 	update_target()
 
-# 손에 든 수확물은 내려놓을 수 있지만, 선택한 도구를 맨손으로 대체하지 않는다.
-func _can_free_hands() -> bool:
-	if _player.inventory == null:
-		return false
-	var item: Resource = _player.inventory.selected_item()
-	return item != null and item.kind == ItemDefinition.Kind.CROP
+func _harvest_slot() -> int:
+	var inv = _player.inventory
+	if inv.selected_id().is_empty():
+		return inv.selected_slot
+	var hoe: int = inv.quick_index("hoe")
+	return hoe if hoe >= 0 else inv.first_empty_slot()
+
+# 이미 든 도끼와 맨손은 그대로 쓴다. 다른 장비에서는 빈 슬롯을 먼저 찾는다.
+func _tree_slot() -> int:
+	var inv = _player.inventory
+	if tool == _player.bare_hands_tool or (tool != null and tool.supported_actions.has("chop")):
+		return inv.selected_slot
+	var empty: int = inv.first_empty_slot()
+	if empty >= 0:
+		return empty
+	for slot in inv.SLOT_COUNT:
+		var item: Resource = inv.catalog.get(inv.slot_item(slot))
+		if item != null and item.tilling_tool != null and item.tilling_tool.supported_actions.has("chop"):
+			return slot
+	return -1
 
 func _tool_at(cell: Vector2i) -> Resource:
-	var item: Resource = _grid.forage.get(cell)
-	if item != null and item.id == "twig" and _player.inventory != null and _player.inventory.first_empty_slot() >= 0:
-		return _player.bare_hands_tool
-	if _grid.can_harvest(cell) and _can_free_hands():
-		return _player.bare_hands_tool
+	if _player.inventory != null:
+		if _grid.forage.has(cell):
+			return _player.bare_hands_tool
+		var tree: bool = _grid.tree_feet.has(cell)
+		if tree or _grid.can_harvest(cell):
+			var slot := _tree_slot() if tree else _harvest_slot()
+			if slot == _player.inventory.selected_slot:
+				return tool
+			var item: Resource = _player.inventory.catalog.get(_player.inventory.slot_item(slot))
+			return item.tilling_tool if item != null else _player.bare_hands_tool
 	return tool
 
 func _action_duration(action: String, cell: Vector2i, equipment: Resource) -> float:
@@ -170,15 +189,10 @@ func _reachable_targets() -> Array[Vector2i]:
 	var cells: Array[Vector2i] = []
 	var origin: Vector2i = _player.occupied_cell()
 	var radius: Vector2i = tool.work_range if tool != null else Vector2i.ZERO
-	var has_empty_slot: bool = _player.inventory != null and _player.inventory.first_empty_slot() >= 0
-	if has_empty_slot or _can_free_hands():
+	if _player.inventory != null:
 		radius = radius.max(_player.bare_hands_tool.work_range)
-	var bounds := Rect2i(origin - radius, radius * 2 + Vector2i.ONE)
-	if tool != null and (tool.supported_actions.has("chop") or tool.supported_actions.has("shake")):
-		# 나무 발 위치는 칸 중앙에서 벗어날 수 있다. 실제 거리는 _in_reach에서 확인한다.
-		bounds = bounds.grow(1)
-	elif tool != _player.bare_hands_tool and not has_empty_slot:
-		bounds = bounds.intersection(_grid.bed_rect)
+	# 나무 밑동이 칸 중앙에서 벗어날 수 있다. 실제 작업 거리는 _in_reach에서 확인한다.
+	var bounds := Rect2i(origin - radius, radius * 2 + Vector2i.ONE).grow(1)
 	for y in range(bounds.position.y, bounds.end.y):
 		for x in range(bounds.position.x, bounds.end.x):
 			var cell := Vector2i(x, y)
@@ -224,11 +238,10 @@ func try_start() -> bool:
 		return false
 	var cell := selected_cell
 	active_action = _action_at(cell)
-	if active_action == "shake" and _grid.shake_seconds_left(cell) > 0:
-		message = action_hint()
-		return false
-	if active_action == "gather" and not _player.inventory.selected_id().is_empty():
-		_player.inventory.select_slot(_player.inventory.first_empty_slot())
+	if active_action in ["shake", "chop", "harvest"] and _player.inventory != null:
+		var slot := _harvest_slot() if active_action == "harvest" else _tree_slot()
+		if slot >= 0:
+			_player.inventory.select_slot(slot)
 	var target: Vector2 = _grid.tree_feet.get(cell, _grid.cell_center(cell))
 	var toward: Vector2 = target - _player.position
 	if not toward.is_zero_approx() and (not is_equal_approx(absf(toward.x), absf(toward.y)) or toward.dot(Vector2(_player.facing)) <= 0):
@@ -248,7 +261,7 @@ func try_start() -> bool:
 	assert(_duration > 0.0)
 	_elapsed = 0.0
 	state = State.WORKING
-	message = "수확 중" if active_action == "harvest" else "%s 작업 중" % tool.tool_name
+	message = "수확 중" if active_action == "harvest" else "%s 작업 중" % active_tool.tool_name
 	if active_action == "shake":
 		message = "나무 흔드는 중"
 	elif active_action == "chop":
@@ -276,9 +289,8 @@ func advance(delta: float) -> void:
 			activity = "gather:" + String(_grid.forage[work_cell].id)
 			applied = _grid.gather(work_cell, _player.inventory)
 		"shake":
-			applied = _grid.shake_tree(work_cell)
-			if applied:
-				tree_shaken.emit(work_cell)
+			applied = true
+			tree_shaken.emit(work_cell)
 		"chop":
 			applied = _grid.fell_tree(work_cell, _player.position)
 			if applied:
@@ -315,11 +327,11 @@ func _can_apply(action: String, cell: Vector2i) -> bool:
 			var inv = _player.inventory
 			return item != null and inv != null and _tool_at(cell) == _player.bare_hands_tool and inv.can_store(item.id, 1)
 		"shake":
-			return _grid.tree_feet.has(cell) and tool == _player.bare_hands_tool
+			return _grid.tree_feet.has(cell) and _tool_at(cell) == _player.bare_hands_tool
 		"chop":
 			var inv = _player.inventory
 			var tree: Resource = _grid.tree_definition
-			return _grid.tree_feet.has(cell) and tool != null and tool.max_tree_size >= tree.size_class and inv != null and inv.can_store(tree.product.id, tree.yield_quantity)
+			return _grid.tree_feet.has(cell) and _tool_at(cell).max_tree_size >= tree.size_class and inv != null and inv.can_store(tree.product.id, tree.yield_quantity)
 		"till": return _grid.can_till(cell)
 		"harvest":
 			if not _grid.can_harvest(cell) or _player.inventory == null:
@@ -359,10 +371,6 @@ func action_hint() -> String:
 					return "인벤토리에 수확물을 담을 공간이 필요합니다."
 		var item: Resource = _grid.forage.get(_player.occupied_cell())
 		if item != null and _player.inventory != null:
-			if item.id == "twig" and _player.inventory.first_empty_slot() < 0:
-				return "%s 줍기 · 퀵슬롯 한 칸을 비워 주세요." % item.display_name
-			if item.id != "twig" and not _player.inventory.selected_id().is_empty():
-				return "%s 줍기 · 빈 퀵슬롯을 선택하세요." % item.display_name
 			if not _player.inventory.can_store(item.id, 1):
 				return "%s 줍기 · 인벤토리 공간이 부족해요." % item.display_name
 		if tool != null and tool != _player.bare_hands_tool and tool.supported_actions.has("chop"):
@@ -379,7 +387,7 @@ func action_hint() -> String:
 	if action == "shake":
 		var seconds: int = _grid.shake_seconds_left(selected_cell)
 		if seconds > 0:
-			return "다시 흔들기까지 %d초" % seconds
+			return "Space · 나무 흔들기 · 나뭇가지 대기 %d초" % seconds
 		label = "나무 흔들기"
 	elif action == "chop":
 		label = "벌목"

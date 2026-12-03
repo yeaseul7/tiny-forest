@@ -29,6 +29,7 @@ var size: Vector2i
 var tile_size: int
 var bed_rect: Rect2i
 var shop_bounds := Rect2()
+var _shop_base := Rect2()
 var bench_bounds := Rect2()
 var shop_door := Vector2.ZERO
 const TREE_FEET := [Vector2i(559, 104), Vector2i(68, 109), Vector2i(204, 159), Vector2i(507, 232)]
@@ -82,8 +83,8 @@ func _init(dimensions: Vector2i, cell_size: int, bed_size: Vector2i = Vector2i(3
 	if world.encloses(site.grow(12 * pixel)) and not site.grow(cell_size).intersects(fence_rect()):
 		shop_bounds = site
 		shop_door = site.position + Vector2(50, 127) * pixel
-		var base := Rect2(site.position + Vector2(24, 78) * pixel, Vector2(110, 35) * pixel)
-		var corners := [base.position, Vector2(base.end.x, base.position.y), base.end, Vector2(base.position.x, base.end.y)]
+		_shop_base = Rect2(site.position + Vector2(24, 78) * pixel, Vector2(110, 35) * pixel)
+		var corners := [_shop_base.position, Vector2(_shop_base.end.x, _shop_base.position.y), _shop_base.end, Vector2(_shop_base.position.x, _shop_base.end.y)]
 		for i in range(4):
 			_shop_walls.append(PackedVector2Array([corners[i], corners[(i + 1) % 4]]))
 
@@ -132,7 +133,7 @@ func unload_tree(cell: Vector2i) -> void:
 func shake_seconds_left(cell: Vector2i) -> int:
 	return ceili(_shake_cooldowns.get(cell, 0.0))
 
-func shake_tree(cell: Vector2i) -> bool:
+func try_start_twig_drop_cooldown(cell: Vector2i) -> bool:
 	if not tree_feet.has(cell) or _shake_cooldowns.has(cell):
 		return false
 	_shake_cooldowns[cell] = tree_definition.shake_cooldown_seconds
@@ -172,8 +173,8 @@ func at_workbench(foot: Vector2) -> bool:
 	return bench_bounds.has_area() and Rect2(Vector2(bench_bounds.position.x, bench_bounds.end.y - pixel), Vector2(bench_bounds.size.x, 19 * pixel)).has_point(foot)
 
 func at_shop_door(foot: Vector2) -> bool:
-	var pixel := tile_size / 32.0
-	return shop_bounds.has_area() and Rect2(shop_door - Vector2(19, 13) * pixel, Vector2(38, 32) * pixel).has_point(foot)
+	var nearest := foot.clamp(_shop_base.position, _shop_base.end)
+	return _shop_base.has_area() and foot.distance_to(nearest) <= tile_size * 2.0
 
 func is_farmland(cell: Vector2i) -> bool:
 	return contains(cell) and bed_rect.has_point(cell)

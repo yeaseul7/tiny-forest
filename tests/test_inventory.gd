@@ -262,7 +262,7 @@ func run() -> void:
 	check(ui.get_node("Dimmer").visible and ui.panel.is_ancestor_of(ui.quick_bar), "배경을 어둡게 하고 장착 슬롯을 가방 안에 표시한다")
 	check_item_tip(seed_slot._make_custom_tooltip(seed_slot.tooltip_text), ["상추 씨앗", "재배 계절", "봄", "성장", "60초", "구매", "10원", "소지품 선택 후 1–4 또는 드래그로 퀵슬롯 등록"])
 	var tooltip = preload("res://features/inventory/item_tooltip.gd")
-	check_item_tip(tooltip.new("호미", inventory.catalog.hoe), ["호미", "용도", "경작 · 열무 수확", "경작 시간", "1.5초", "수확 시간 단축", "50%", "작업 범위", "1칸 거리", "구매", "%d원" % inventory.catalog.hoe.buy_price])
+	check_item_tip(tooltip.new("호미", inventory.catalog.hoe), ["호미", "용도", "경작 · 작물 수확", "경작 시간", "1.5초", "수확 시간 단축", "50%", "작업 범위", "1칸 거리", "구매", "%d원" % inventory.catalog.hoe.buy_price])
 	for sample in [["fertilizer", "소똥 비료", "하급", "10%", "20원"], ["bone_meal", "뼛가루 비료", "중급", "15%", "35원"], ["bat_guano", "박쥐똥 비료", "상급", "20%", "50원"]]:
 		var feed = inventory.catalog[sample[0]]
 		check_item_tip(tooltip.new(feed.display_name, feed), [sample[1], "등급", sample[2], "성장 시간 단축", sample[3], "희귀 작물", "%d%%" % feed.rare_percent, "구매", sample[4]])

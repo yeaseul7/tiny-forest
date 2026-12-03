@@ -123,13 +123,15 @@ func _process(delta: float) -> void:
 	if not player.interaction_blocked and not player.is_moving and not work.is_working():
 		if grid.chests.has(player.occupied_cell() + player.facing):
 			prompt = "Space · 나무 상자 열기"
+		elif grid.can_harvest(cell):
+			prompt = "Space · 수확"
 		elif inventory.selected_id() == grid.Chest.ITEM:
 			prompt = "Space · 나무 상자 설치"
 		elif grid.at_workbench(player.position):
 			prompt = "Space · 제작대"
 		elif grid.at_shop_door(player.position):
 			prompt = "Space · 농장 상점 열기"
-		elif work.tool == player.bare_hands_tool and grid.shake_seconds_left(cell) > 0:
+		elif grid.tree_feet.has(cell):
 			prompt = work.action_hint()
 		elif grid.forage.has(cell) or (cell == work.NO_CELL and grid.forage.has(player.occupied_cell())):
 			prompt = work.action_hint()

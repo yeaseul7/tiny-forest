@@ -67,6 +67,8 @@ func _input(event: InputEvent) -> void:
 		return
 	if page == Page.CLOSED:
 		if event.is_action_pressed("use_tool") and not player.interaction_blocked and not player.get_node("Tilling").is_working() and player.grid.at_shop_door(player.position):
+			if not player.is_moving and (inventory.selected_id() == player.grid.Chest.ITEM or player.grid.chests.has(player.occupied_cell() + player.facing)):
+				return
 			get_viewport().set_input_as_handled()
 			_enter()
 	elif event.is_action_pressed("cancel_work"):

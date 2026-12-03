@@ -4,6 +4,8 @@ signal changed
 signal produce_spoiled(counts: Dictionary[String, int])
 
 const SHOP = preload("res://config/shop/farm_shop.tres")
+const MISSING_MATERIALS := "재료 부족"
+const PRODUCT_LIMIT := "보유 한도 도달"
 const SLOT_COUNT := 4
 const BAG_COLUMNS := 6
 const INITIAL_BAG_ROWS := 3
@@ -323,13 +325,13 @@ func craft_error(id: String, batches: int) -> String:
 	var recipe: Resource = progression.recipes[id]
 	var product: Resource = recipe.product
 	if product.max_quantity > 0 and batches > (product.max_quantity - quantity(product.id)) / recipe.output_count:
-		return "%s 보유 %d/%d개" % [product.display_name, quantity(product.id), product.max_quantity]
+		return PRODUCT_LIMIT
 	var simulated := StackStore.new(0, store.limit, SLOT_COUNT)
 	simulated.slots = store.slots.duplicate(true)
 	for material: String in recipe.materials:
 		var needed: int = recipe.materials[material] * batches
 		if quantity(material) < needed:
-			return "%s %d개 부족" % [catalog[material].display_name, needed - quantity(material)]
+			return MISSING_MATERIALS
 		simulated.take(material, needed)
 	return "" if simulated.room(product.id) >= batches * recipe.output_count else "인벤토리에 빈칸이 필요합니다."
 

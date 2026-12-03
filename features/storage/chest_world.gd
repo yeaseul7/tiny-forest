@@ -50,7 +50,7 @@ func _foot(cell: Vector2i) -> Vector2:
 func _process(_delta: float) -> void:
 	if player == null:
 		return
-	if inventory.selected_id() != grid.Chest.ITEM or player.interaction_blocked or player.is_moving:
+	if inventory.selected_id() != grid.Chest.ITEM or player.interaction_blocked or player.is_moving or grid.can_harvest(player.get_node("Tilling").selected_cell):
 		preview.hide()
 		_last_target = NONE
 		return
@@ -70,7 +70,7 @@ func _input(event: InputEvent) -> void:
 	var target: Vector2i = standing + player.facing
 	if grid.chests.has(target):
 		open_requested.emit(target)
-	elif inventory.selected_id() == grid.Chest.ITEM:
+	elif inventory.selected_id() == grid.Chest.ITEM and not grid.can_harvest(player.get_node("Tilling").selected_cell):
 		if not grid.place_chest(target, standing, inventory):
 			notice.emit("이곳에는 상자를 놓을 수 없어요.")
 	else:

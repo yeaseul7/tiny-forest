@@ -57,6 +57,7 @@ func refresh(inventory: RefCounted, recipe: Resource, craft_error: String) -> vo
 	$RequestRecipe.accessibility_name = "%s 제작법 의뢰하기" % recipe.product.display_name
 	$State.visible = locked or requested
 	$Slot/Lock.visible = locked
+	custom_minimum_size.y = $RequestRecipe.offset_bottom if $RequestRecipe.visible else ($State.offset_bottom if $State.visible else $Name.offset_bottom)
 	$State.text = "의뢰 중" if requested else caption
 	var status := requirement
 	if learned:
@@ -64,4 +65,4 @@ func refresh(inventory: RefCounted, recipe: Resource, craft_error: String) -> vo
 	accessibility_name = "%s 제작법 · %s" % [recipe.product.display_name, status]
 	if requested:
 		accessibility_name += " · 의뢰 중"
-	tooltip_text = accessibility_name + "\n" + recipe.description
+	tooltip_text = recipe.description if craft_error == inventory.PRODUCT_LIMIT else accessibility_name + "\n" + recipe.description
