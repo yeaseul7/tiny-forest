@@ -4,6 +4,7 @@ extends RefCounted
 var slots: Array[Dictionary] = []
 var limit: int
 var reserved: int
+var next_expiry := INF
 
 func _init(capacity: int, stack_limit: int, quick_count := 0) -> void:
 	limit = stack_limit
@@ -44,6 +45,7 @@ func put_at(index: int, id: String, amount: int, dates: Array) -> void:
 	if not dates.is_empty():
 		stack.dates.append_array(dates)
 		stack.dates.sort()
+		next_expiry = minf(next_expiry, stack.dates[0])
 
 func put(id: String, amount: int, dates: Array = [], start := 0) -> bool:
 	if id.is_empty() or amount <= 0 or room(id, start) < amount:
@@ -98,6 +100,9 @@ func take(id: String, amount: int) -> void:
 
 func expire(now: float) -> Dictionary[String, int]:
 	var spoiled: Dictionary[String, int] = {}
+	if now < next_expiry:
+		return spoiled
+	next_expiry = INF
 	for i in slots.size():
 		var dates: Array = slots[i].get("dates", [])
 		var count := 0
@@ -107,6 +112,8 @@ func expire(now: float) -> Dictionary[String, int]:
 			var id := item(i)
 			spoiled[id] = spoiled.get(id, 0) + count
 			take_at(i, count)
+		if count < dates.size():
+			next_expiry = minf(next_expiry, dates[count])
 	return spoiled
 
 # 동일 품목의 다른 묶음에 더 오래된 수확물이 있으면 날짜만 교환한다.
@@ -116,17 +123,17 @@ func take_for_transfer(index: int, amount: int) -> Array:
 		return take_at(index, amount)
 	var id := item(index)
 	var outgoing := take_at(index, amount)
-	var all_dates := outgoing.duplicate()
-	for stack in slots:
-		if stack.get("id") == id:
-			all_dates.append_array(stack.dates)
-	all_dates.sort()
-	var cursor := amount
-	for stack in slots:
-		if stack.get("id") == id:
-			stack.dates = all_dates.slice(cursor, cursor + stack.count)
-			cursor += stack.count
-	return all_dates.slice(0, amount)
+	for i in range(outgoing.size() - 1, -1, -1):
+		var earliest := oldest(id)
+		if earliest < 0 or slots[earliest].dates[0] >= outgoing[i]:
+			continue
+		var dates: Array = slots[earliest].dates
+		var swap = dates.pop_front()
+		dates.append(outgoing[i])
+		dates.sort()
+		outgoing[i] = swap
+	outgoing.sort()
+	return outgoing
 
 func move_inside(source: int, dest: int, amount: int) -> bool:
 	var id := item(source)

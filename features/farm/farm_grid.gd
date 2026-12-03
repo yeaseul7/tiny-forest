@@ -370,7 +370,8 @@ func can_place_chest(cell: Vector2i, standing: Vector2i) -> bool:
 func _keeps_access(blocked: Vector2i, standing: Vector2i) -> bool:
 	var fence := fence_rect()
 	var gate := cell_at(Vector2(fence.get_center().x, fence.end.y) + Vector2.DOWN * tile_size * 0.5)
-	var required: Array[Vector2i] = [gate, bed_rect.get_center()]
+	var exit_cell := Vector2i(floori(trail_exit_x), home.end.y - 1)
+	var required: Array[Vector2i] = [gate, bed_rect.get_center(), exit_cell]
 	if shop_bounds.has_area():
 		required.append(cell_at(shop_door + Vector2.DOWN * tile_size * 0.25))
 	if bench_bounds.has_area():

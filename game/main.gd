@@ -8,10 +8,13 @@ var grid: RefCounted
 var inventory: RefCounted
 
 func _ready() -> void:
+	if DisplayServer.get_name() != "headless":
+		$SpringMusic.play()
 	grid = FarmGrid.new(Vector2i(settings.farm_width, settings.farm_height), settings.tile_size, settings.bed_size, settings.inventory_settings, settings.world_seed, settings.world_layout)
 	$Farm/FarmView.configure(grid)
 	inventory = Inventory.new(settings.inventory_settings)
 	$Farm/Chests.configure(grid, $Farm/Player, inventory)
+	$Farm/FarmView.visibility_changed.connect(func(): $Farm/Chests.set_loaded($Farm/FarmView.visible))
 	$Farm/Chests.notice.connect(_show_notice)
 	inventory.produce_spoiled.connect(_show_spoilage)
 	$HUD/Spoilage/Timer.timeout.connect($HUD/Spoilage.hide)
@@ -96,7 +99,7 @@ func _follow_player() -> void:
 		$Farm/FarmView.queue_redraw()
 
 func _process(delta: float) -> void:
-	inventory.advance_storage(delta)
+	inventory.advance_storage(delta, grid.chests)
 	grid.advance_growth(delta)
 	grid.advance_tree_cooldowns(delta)
 	_follow_player()

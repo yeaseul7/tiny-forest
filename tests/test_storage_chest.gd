@@ -38,5 +38,13 @@ func _initialize() -> void:
 		first.store.take("wood", 600)
 		check(not grid.remove_chest(a, inv) and grid.chests.has(a), "인벤토리 포화 시 철거 보류")
 	check(inv.progression.totals.foraging == 0, "상자 조작 경험치 없음")
+	var isolated := Grid.new(Vector2i(64, 64), 32)
+	var corner := isolated.home.position
+	var inside := corner + Vector2i.ONE
+	for cell: Vector2i in [inside + Vector2i.UP, inside + Vector2i.LEFT, inside + Vector2i.DOWN]:
+		isolated.chests[cell] = isolated.Chest.new(10, cell, 12, 50)
+	check(not isolated.can_place_chest(inside + Vector2i.RIGHT, inside), "마지막 통로를 막아 시설에 갈 수 없는 배치 차단")
+	for blocked: Vector2i in [isolated.cell_at(isolated.shop_door), isolated.cell_at(isolated.bench_bounds.get_center()), isolated.bed_rect.get_center(), corner - Vector2i.ONE]:
+		check(not isolated.can_place_chest(blocked, blocked + Vector2i.LEFT), "시설·농지·농장 밖 배치 제한")
 	print("나무 상자 제작·구매·설치·철거 검증 · 실패 ", failed)
 	quit(int(failed))

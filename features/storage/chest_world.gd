@@ -22,11 +22,17 @@ func configure(model: RefCounted, actor: Node2D, items: RefCounted) -> void:
 	grid.chests_changed.connect(_sync_sprites)
 	_sync_sprites()
 
+func set_loaded(loaded: bool) -> void:
+	visible = loaded
+	_sync_sprites()
+
 func _sync_sprites() -> void:
 	for cell: Vector2i in sprites.keys():
-		if not grid.chests.has(cell):
+		if not visible or not grid.chests.has(cell):
 			sprites[cell].queue_free()
 			sprites.erase(cell)
+	if not visible:
+		return
 	for cell: Vector2i in grid.chests:
 		if sprites.has(cell):
 			continue

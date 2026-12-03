@@ -30,6 +30,8 @@ func refresh(inventory: RefCounted) -> void:
 		var levels: Array[Array] = []
 		for i in rows_per_level.size():
 			var items: Array[String] = []
+			if skill == "foraging" and i == 0:
+				items.append("base_inventory")
 			for id in inventory.unlock_ids(skill, i + 1):
 				if inventory.catalog.has(id):
 					items.append(id)

@@ -60,17 +60,24 @@ func _dates(id: String, count: int) -> Array:
 		dates.fill(_storage_clock + catalog[id].shelf_life_seconds)
 	return dates
 
-func remaining_fresh_seconds(id: String) -> int:
-	var index := store.oldest(id)
-	if index < 0 or store.slots[index].dates.is_empty():
+func remaining_fresh_seconds(id: String, source: StackStore = null, index := -1) -> int:
+	if source == null:
+		source = store
+	if index < 0:
+		index = source.oldest(id)
+	if index < 0 or source.item(index) != id or source.slots[index].dates.is_empty():
 		return 0
-	return maxi(0, ceili(store.slots[index].dates[0] - _storage_clock))
+	return maxi(0, ceili(source.slots[index].dates[0] - _storage_clock))
 
-func advance_storage(delta: float) -> void:
+func advance_storage(delta: float, chests: Dictionary = {}) -> void:
 	if delta <= 0:
 		return
 	_storage_clock += delta
 	var expired := store.expire(_storage_clock)
+	for chest in chests.values():
+		var losses: Dictionary = chest.store.expire(_storage_clock)
+		for id: String in losses:
+			expired[id] = expired.get(id, 0) + losses[id]
 	if not expired.is_empty():
 		_finish_change()
 		produce_spoiled.emit(expired)
@@ -104,6 +111,14 @@ func move_to_bag(id: String, target: int, from_quick := -1, from_bag := -1) -> b
 	if store.item(source) != id or (from_quick < 0 and source < SLOT_COUNT):
 		return false
 	var dest := target + SLOT_COUNT
+	if store.item(dest) == id and source != dest:
+		if from_quick >= 0:
+			return assign_slot(from_quick, "")
+		var count := mini(store.count_at(source), store.limit - store.count_at(dest))
+		if not store.move_inside(source, dest, count):
+			return false
+		_finish_change()
+		return true
 	if source < SLOT_COUNT and not store.item(dest).is_empty() and quick_index(store.item(dest)) >= 0:
 		return false
 	_swap(source, dest)

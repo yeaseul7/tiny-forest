@@ -72,7 +72,7 @@ func run() -> void:
 	var expected := {
 		"farming": [["hoe", "fertilizer"], ["mattock", "bone_meal"]],
 		"logging": [["axe"], ["felling_axe"]],
-		"foraging": [["wooden_chest"], ["bag_row"]]
+		"foraging": [["base_inventory", "wooden_chest"], ["bag_row"]]
 	}
 	for column in columns.get_children():
 		var header := headers.get_node(NodePath(column.name)) as Control

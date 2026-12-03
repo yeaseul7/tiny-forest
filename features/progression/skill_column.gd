@@ -89,10 +89,13 @@ func _reward(inventory: RefCounted, skill: Resource, level: int, id: String) -> 
 	var icon: TextureRect = leaf.get_node("Icon")
 	var title: String
 	var description: String
-	if id == "bag_row":
+	if id in ["bag_row", "base_inventory"]:
 		title = "인벤토리 +%d칸" % inventory.bag_reward_slots(skill.id, level)
 		description = "소지품 한 행 확장"
-		icon.texture = preload("res://assets/ui/empty_basket.png")
+		if id == "base_inventory":
+			title = "인벤토리 %d칸" % (inventory.BAG_COLUMNS * inventory.INITIAL_BAG_ROWS)
+			description = "기본 소지품 공간"
+		icon.texture = preload("res://assets/ui/storage_expand.png")
 	else:
 		var item: Resource = inventory.catalog[id]
 		title = item.display_name
