@@ -25,6 +25,10 @@ window/stretch/aspect="expand"
 window/stretch/scale_mode="integer"
 mouse_cursor/tooltip_position_offset=Vector2(20, 24)
 
+[editor]
+
+import/use_multiple_threads=false
+
 [gui]
 
 theme/custom="res://assets/ui/farm_theme.tres"
