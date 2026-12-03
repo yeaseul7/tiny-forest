@@ -2,11 +2,13 @@ extends SceneTree
 
 const Inventory = preload("res://features/inventory/inventory.gd")
 const Setup = preload("res://config/initial_inventory.tres")
-var failed := false
+var checks := 0
+var failures := 0
 
 func check(result: bool, label: String) -> void:
+	checks += 1
 	if not result:
-		failed = true
+		failures += 1
 		push_error(label)
 
 func _initialize() -> void:
@@ -33,5 +35,5 @@ func _initialize() -> void:
 	bench.add_item("vine", 1)
 	bench.add_item("wood", bench.available("wood"))
 	check(bench.craft("recipe_hoe", 1) and bench.quantity("hoe") == 1, "재료가 비운 슬롯에 제작 완료")
-	print("인벤토리 스택 경계 검증 · 실패 ", failed)
-	quit(int(failed))
+	print("인벤토리 스택 경계 검증 %d개, 실패 %d개" % [checks, failures])
+	quit(int(failures > 0))

@@ -3,11 +3,13 @@ extends SceneTree
 const Inventory := preload("res://features/inventory/inventory.gd")
 const Setup := preload("res://config/initial_inventory.tres")
 const Grid := preload("res://features/farm/farm_grid.gd")
-var failed := false
+var checks := 0
+var failures := 0
 
 func check(value: bool, label: String) -> void:
+	checks += 1
 	if not value:
-		failed = true
+		failures += 1
 		push_error(label)
 
 func _initialize() -> void:
@@ -46,5 +48,5 @@ func _initialize() -> void:
 	check(not isolated.can_place_chest(inside + Vector2i.RIGHT, inside), "마지막 통로를 막아 시설에 갈 수 없는 배치 차단")
 	for blocked: Vector2i in [isolated.cell_at(isolated.shop_door), isolated.cell_at(isolated.bench_bounds.get_center()), isolated.bed_rect.get_center(), corner - Vector2i.ONE]:
 		check(not isolated.can_place_chest(blocked, blocked + Vector2i.LEFT), "시설·농지·농장 밖 배치 제한")
-	print("나무 상자 제작·구매·설치·철거 검증 · 실패 ", failed)
-	quit(int(failed))
+	print("나무 상자 제작·구매·설치·철거 검증 %d개, 실패 %d개" % [checks, failures])
+	quit(int(failures > 0))

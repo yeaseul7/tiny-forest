@@ -1,10 +1,12 @@
 extends SceneTree
 
-var failed := false
+var checks := 0
+var failures := 0
 
 func check(value: bool, label: String) -> void:
+	checks += 1
 	if not value:
-		failed = true
+		failures += 1
 		push_error(label)
 
 func tap(key: Key) -> void:
@@ -81,5 +83,5 @@ func run() -> void:
 	check(not ui.visible and not player.interaction_blocked and game.get_node("HUD/Controls").visible, "Esc로 복귀")
 	game.free()
 	await process_frame
-	print("보관 상자 UI·이동·입력 검증 · 실패 ", failed)
-	quit(int(failed))
+	print("보관 상자 UI·이동·입력 검증 %d개, 실패 %d개" % [checks, failures])
+	quit(int(failures > 0))

@@ -1,10 +1,12 @@
 extends SceneTree
 
-var failed := false
+var checks := 0
+var failures := 0
 
 func check(result: bool, label: String) -> void:
+	checks += 1
 	if not result:
-		failed = true
+		failures += 1
 		push_error(label)
 
 func _initialize() -> void:
@@ -54,5 +56,5 @@ func run() -> void:
 	check(grid.remove_chest(target, inv) and not grid.remove_chest(target, inv), "부패로 비워진 상자 한 번만 회수")
 	game.free()
 	await process_frame
-	print("보관 상자 선입선출·분리·부패·청크 왕복 검증 · 실패 ", failed)
-	quit(int(failed))
+	print("보관 상자 선입선출·분리·부패·청크 왕복 검증 %d개, 실패 %d개" % [checks, failures])
+	quit(int(failures > 0))
