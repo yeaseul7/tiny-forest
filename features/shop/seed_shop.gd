@@ -41,6 +41,9 @@ func configure(model: RefCounted, actor: Node2D) -> void:
 	%SellTab.pressed.connect(_open_trade.bind(Page.SELL))
 	%ReturnToBuy.pressed.connect(_open_trade.bind(Page.BUY))
 	%Leave.pressed.connect(_leave)
+	%Browse.pressed.connect(_open_trade.bind(Page.BUY))
+	%Abandon.pressed.connect(_abandon_request)
+	%ExitRequest.pressed.connect(_leave)
 	%Close.pressed.connect(_back)
 	%Less.pressed.connect(_adjust.bind(-1))
 	%More.pressed.connect(_adjust.bind(1))
@@ -84,7 +87,8 @@ func _say(line: String, face: Mood) -> void:
 	bubble.size.x = minf(156 if trading else 231, ceilf(text_width) + padding.x + 1)
 	bubble.size.y = label.get_minimum_size().y + padding.y
 	if not trading:
-		bubble.position.y = roundf(greeting_center_y - bubble.size.y / 2.0)
+		%MissingMaterials.hide()
+		bubble.position.y = maxf(12, roundf(greeting_center_y - bubble.size.y / 2.0))
 	var sheet: Texture2D = TRADE_PORTRAITS if trading else PORTRAITS
 	var portrait: TextureRect = %Mood if trading else %Portrait
 	var region := AtlasTexture.new()
@@ -94,8 +98,51 @@ func _say(line: String, face: Mood) -> void:
 	portrait.texture = region
 
 func _choices(enabled: bool) -> void:
-	for button in [%BuyMenu, %SellMenu, %Leave]:
-		button.visible = enabled
+	var has_request: bool = not inventory.progression.requested_recipe_id.is_empty()
+	%BuyMenu.get_parent().visible = enabled and not has_request
+	%Leave.visible = enabled and not has_request
+	%Browse.get_parent().visible = enabled and has_request
+	if enabled:
+		var first: Button = %Browse if has_request else %BuyMenu
+		first.grab_focus()
+
+func _abandon_request() -> void:
+	if page != Page.TALK:
+		return
+	inventory.progression.clear_request()
+	_say("오늘은 무엇이 필요하니?", Mood.NEUTRAL)
+	_choices(true)
+
+func _greeting() -> void:
+	var id: String = inventory.progression.requested_recipe_id
+	if id.is_empty():
+		_say("어서 와! 오늘은 무엇이 필요하니?" if visited else "처음 보는 얼굴이네!\n농사를 시작하려는 거니?", Mood.NEUTRAL if visited else Mood.SURPRISED)
+		return
+	var recipe: Resource = inventory.progression.recipes[id]
+	var item_name: String = recipe.product.display_name
+	var intro := ""
+	%Abandon.show()
+	if not inventory.progression.learned.has(id):
+		var shortfall: int = recipe.price - inventory.money
+		if shortfall > 0:
+			_say("제작법은 준비됐단다. %d원이 더 필요해." % shortfall, Mood.WORRIED)
+			return
+		if not inventory.purchase(id):
+			_say(inventory.purchase_error(id), Mood.WORRIED)
+			return
+		intro = "%s 제작법이 여기 있단다!\n" % item_name
+	var missing: Dictionary[String, int] = {}
+	for material: String in recipe.materials:
+		var deficit: int = recipe.materials[material] - inventory.quantity(material)
+		if deficit > 0:
+			missing[material] = deficit
+	_show_materials(%MissingMaterials, missing, true)
+	if missing.is_empty():
+		%Abandon.hide()
+		_say(intro + "재료가 다 모였네. 제작대에서 만들어 보렴!", Mood.HAPPY)
+	else:
+		_say(intro + "이 재료만 더 모아 오렴.", Mood.NEUTRAL)
+		%MissingMaterials.show()
 
 func _enter() -> void:
 	page = Page.ENTERING
@@ -109,7 +156,7 @@ func _enter() -> void:
 	var dim := create_tween()
 	dim.tween_property(self, "color:a", 0.55, 0.25)
 	await dim.finished
-	_say("어서 와! 오늘은 무엇이 필요하니?" if visited else "처음 보는 얼굴이네!\n농사를 시작하려는 거니?", Mood.NEUTRAL if visited else Mood.SURPRISED)
+	_greeting()
 	visited = true
 	%Dialogue.show()
 	%Dialogue.self_modulate.a = 0
@@ -122,7 +169,6 @@ func _enter() -> void:
 	await greet.finished
 	page = Page.TALK
 	_choices(true)
-	%BuyMenu.grab_focus()
 
 func _leave() -> void:
 	if page != Page.TALK:
@@ -147,8 +193,8 @@ func _back() -> void:
 	page = Page.TALK
 	%Trade.hide()
 	%Dialogue.show()
-	_say("오늘은 무엇이 필요하니?", Mood.NEUTRAL)
-	%BuyMenu.grab_focus()
+	_greeting()
+	_choices(true)
 
 func _open_trade(target: Page) -> void:
 	if page not in [Page.TALK, Page.BUY, Page.SELL]:
@@ -347,28 +393,37 @@ func _show_item(item: Resource) -> void:
 	if %HarvestPriceFact.visible:
 		%HarvestPrice.text = "%d원" % produce.sell_price
 
-func _show_recipe_materials(recipe: Resource) -> void:
-	for child in %Ingredients.get_children():
-		%Ingredients.remove_child(child)
+func _show_materials(list: Container, amounts: Dictionary, deficit := false) -> void:
+	for child in list.get_children():
+		list.remove_child(child)
 		child.queue_free()
-	for id: String in recipe.materials:
+	for id: String in amounts:
 		var item: Resource = inventory.catalog[id]
 		var row := HBoxContainer.new()
 		row.name = id
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.accessibility_name = "%s %d개" % [item.display_name, recipe.materials[id]]
-		row.add_theme_constant_override("separation", 2)
+		row.accessibility_name = "%s %d개" % [item.display_name, amounts[id]]
+		if deficit:
+			row.mouse_filter = Control.MOUSE_FILTER_PASS
+			row.accessibility_name += " 부족"
+			row.tooltip_text = row.accessibility_name
+		row.add_theme_constant_override("separation", 4 if deficit else 2)
 		var icon := TextureRect.new()
-		icon.custom_minimum_size = Vector2(24, 24)
+		icon.custom_minimum_size = Vector2(40, 40) if deficit else Vector2(24, 24)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.texture = item.icon
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(icon)
 		var count := Label.new()
-		count.text = "×%d" % recipe.materials[id]
+		count.name = "Count"
+		count.text = "×%d" % amounts[id]
+		if deficit:
+			count.theme_type_variation = &"WoodTitle"
+			count.add_theme_font_size_override("font_size", 16)
+			count.add_theme_color_override("font_color", Color("#973d26"))
 		row.add_child(count)
-		%Ingredients.add_child(row)
+		list.add_child(row)
 
 func _show_details() -> void:
 	var recipe: Resource = inventory.progression.recipes.get(selected)
@@ -398,7 +453,7 @@ func _show_details() -> void:
 		%SeedPriceKey.text = "레시피 가격"
 		%SeedPrice.text = "%d원" % recipe.price
 		%Info.hide()
-		_show_recipe_materials(recipe)
+		_show_materials(%Ingredients, recipe.materials)
 	var unit: int = recipe.price if recipe else (item.buy_price if page == Page.BUY else item.sell_price)
 	%Count.text = "%d개" % amount
 	%Less.disabled = bulk or amount <= 1

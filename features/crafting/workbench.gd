@@ -1,6 +1,6 @@
 extends ColorRect
 
-const OFFER := preload("res://features/shop/offer_row.tscn")
+const CARD := preload("res://features/crafting/recipe_card.tscn")
 var job := preload("res://features/crafting/craft_job.gd").new()
 var inventory: RefCounted
 var player: Node2D
@@ -15,9 +15,12 @@ func configure(model: RefCounted, actor: Node2D) -> void:
 	job.inventory = model
 	%Close.pressed.connect(close)
 	%Make.pressed.connect(_make)
+	%CancelCraft.pressed.connect(_cancel_craft)
+	%CancelRequest.pressed.connect(inventory.progression.clear_request)
 	%Less.pressed.connect(_adjust.bind(-1))
 	%More.pressed.connect(_adjust.bind(1))
 	inventory.changed.connect(_refresh)
+	inventory.progression.changed.connect(_refresh)
 	job.finished.connect(_received)
 	set_process(false)
 
@@ -49,6 +52,14 @@ func _make() -> void:
 		%Acquired.hide()
 		set_process(true)
 		_refresh()
+		%CancelCraft.grab_focus()
+
+func _cancel_craft() -> void:
+	job.cancel()
+	set_process(false)
+	_refresh()
+	if not %Make.disabled:
+		%Make.grab_focus()
 
 func _adjust(step: int) -> void:
 	batches = clampi(batches + step, 1, _batch_limit())
@@ -61,62 +72,86 @@ func _batch_limit() -> int:
 func _refresh() -> void:
 	if not visible or inventory == null:
 		return
-	for id in slots.keys():
-		if not inventory.progression.learned.has(id):
-			slots[id].queue_free()
-			slots.erase(id)
+	var busy := not job.recipe_id.is_empty()
+	if selected.is_empty():
+		selected = inventory.progression.recipes.keys().front()
+		for id: String in inventory.progression.recipes:
+			if inventory.progression.learned.has(id):
+				selected = id
+				break
+	batches = job.batches if busy else mini(batches, _batch_limit())
+	var reason: String = inventory.craft_error(selected, batches)
 	for id: String in inventory.progression.recipes:
-		if not inventory.progression.learned.has(id):
-			continue
 		var recipe: Resource = inventory.progression.recipes[id]
-		if not inventory.progression.learned.has(selected):
-			selected = id
 		if not slots.has(id):
-			var slot := OFFER.instantiate() as Button
-			slot.get_node("Icon").texture = recipe.product.icon
-			slot.get_node("Name").text = recipe.product.display_name
-			slot.get_node("Price").hide()
+			var slot := CARD.instantiate() as Button
 			slot.pressed.connect(_select.bind(id))
+			slot.get_node("RequestRecipe").pressed.connect(_request_recipe.bind(id))
 			%Grid.add_child(slot)
 			slots[id] = slot
-		slots[id].disabled = not job.recipe_id.is_empty()
-		slots[id].set_pressed_no_signal(id == selected)
+		var card := slots[id]
+		card.disabled = busy
+		card.refresh(inventory, recipe, reason if id == selected else inventory.craft_error(id, 1))
+		card.set_pressed_no_signal(id == selected)
+		card.get_node("Slot/Selection").visible = card.button_pressed
 	var recipe: Resource = inventory.progression.recipes[selected]
-	%Icon.texture = recipe.product.icon
+	%Result.get_node("Tool").texture = recipe.product.icon
 	%Title.text = recipe.product.display_name
-	%Description.text = recipe.description
-	var tool: Resource = recipe.product.tilling_tool
-	%Stats.visible = tool != null
-	if tool:
-		%Stats.text = "%s · %s · %s" % [tool.purpose, tool.duration_text(), tool.range_text()]
-	batches = mini(batches, _batch_limit()) if job.recipe_id.is_empty() else job.batches
+	%Result.tooltip_text = recipe.description
 	for child in %Materials.get_children():
 		%Materials.remove_child(child)
 		child.queue_free()
+	var inputs: Array[Control] = []
 	for id: String in recipe.materials:
 		var needed: int = recipe.materials[id] * batches
 		var row := HBoxContainer.new()
+		row.name = id
+		row.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		row.add_theme_constant_override("separation", 5)
+		row.tooltip_text = "%s · 보유 %d개 / 필요 %d개" % [inventory.catalog[id].display_name, inventory.quantity(id), needed]
+		row.accessibility_name = row.tooltip_text
+		%Materials.add_child(row)
+		inputs.append(row)
 		var icon := TextureRect.new()
 		icon.texture = inventory.catalog[id].icon
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.custom_minimum_size = Vector2(20, 20)
+		icon.custom_minimum_size = Vector2(32, 32)
 		row.add_child(icon)
 		var label := Label.new()
-		label.text = "%s  %d / %d" % [inventory.catalog[id].display_name, inventory.quantity(id), needed]
+		label.name = "Count"
+		label.text = "%d / %d" % [inventory.quantity(id), needed]
 		label.add_theme_color_override("font_color", Color("#486338") if inventory.quantity(id) >= needed else Color("#973d26"))
 		row.add_child(label)
-		%Materials.add_child(row)
-	var busy := not job.recipe_id.is_empty()
-	var reason: String = inventory.craft_error(selected, batches)
-	%Status.text = "제작 중" if busy else reason
+	%Links.setup(%Result, inputs)
+	%Status.text = "" if busy else reason
+	if not inventory.progression.learned.has(selected):
+		%Status.text = slots[selected].requirement
+	var progress = inventory.progression
+	var requested: bool = progress.requested_recipe_id == selected
+	var eligible: bool = progress.eligible_for_request(selected)
+	%CancelRequest.visible = requested and not busy
+	%CancelCraft.visible = busy
+	%Make.visible = not busy and not eligible
+	for control in [%Less, %More, %Count]:
+		control.visible = progress.learned.has(selected)
+	if eligible and requested:
+		%Status.text = "상점 주인에게 말을 거세요."
+	elif eligible and not progress.requested_recipe_id.is_empty():
+		%Status.text = "기존 의뢰를 먼저 중단하세요."
 	%Meter.visible = busy
 	%Meter.value = job.elapsed / job.duration if busy else 0.0
 	%Count.text = "%d개" % (recipe.output_count * batches)
 	%Less.disabled = busy or batches <= 1
 	%More.disabled = busy or batches >= _batch_limit()
 	%Make.disabled = busy or not reason.is_empty()
-	%Make.text = "제작 · %s초" % String.num(recipe.seconds * batches, 1).trim_suffix(".0")
+	%Time.text = "총 %s초" % String.num(recipe.seconds * batches, 1).trim_suffix(".0")
+
+func _request_recipe(id: String) -> void:
+	if job.recipe_id.is_empty() and inventory.progression.request_recipe(id):
+		_select(id)
+		slots[id].grab_focus()
 
 func _select(id: String) -> void:
 	selected = id
@@ -141,8 +176,8 @@ func _received(item: Resource, amount: int) -> void:
 	if pickup:
 		pickup.kill()
 	pickup = create_tween()
-	%Acquired.position.y = 261
-	pickup.tween_property(%Acquired, "position:y", 255.0, 0.18)
+	%Acquired.position.y = 276
+	pickup.tween_property(%Acquired, "position:y", 270.0, 0.18)
 	pickup.tween_interval(0.57)
 	pickup.tween_property(%Acquired, "modulate:a", 0.0, 0.4)
 	pickup.tween_callback(%Acquired.hide)

@@ -125,6 +125,7 @@ func check_hoe_purchase(scene: Node) -> void:
 	check(view.tillable_cells.is_empty(), "물뿌리개로 전환하면 경작 범위 제거")
 
 func run() -> void:
+	root.size = Vector2i(704, 448)
 	var scene = load("res://game/main.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame

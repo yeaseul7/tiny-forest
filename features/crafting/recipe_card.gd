@@ -1,0 +1,67 @@
+extends Button
+
+const WOOD_FRAME := preload("res://assets/ui/slot.png")
+const GOLD_FRAME := preload("res://assets/ui/slot_gold.png")
+const READY_TINT := Color("#75dca5")
+const OLIVE := preload("res://features/crafting/olive_frame.tres")
+
+var requirement := ""
+
+func _ready() -> void:
+	$Slot/Selection.draw.connect(_draw_corners)
+
+func _draw_corners() -> void:
+	var marker: Control = $Slot/Selection
+	var corner := Vector2(8, 8)
+	for direction in [Vector2.ZERO, Vector2.RIGHT, Vector2.DOWN, Vector2.ONE]:
+		var target := Rect2(direction * (marker.size - corner), corner)
+		var source := Rect2(direction * (GOLD_FRAME.get_size() - corner), corner)
+		marker.draw_texture_rect_region(GOLD_FRAME, target, source)
+
+func refresh(inventory: RefCounted, recipe: Resource, craft_error: String) -> void:
+	var learned: bool = inventory.progression.learned.has(recipe.id)
+	var skill: String = inventory.required_skill(recipe.id)
+	var level: int = inventory.required_level(recipe.id)
+	var eligible: bool = inventory.progression.eligible_for_request(recipe.id)
+	var locked := not learned and not eligible
+	var requested: bool = inventory.progression.requested_recipe_id == recipe.id
+	var caption := ""
+	var paper := &"learned"
+	var saturation := 1.0
+	var brightness := 1.0
+	requirement = ""
+	if locked:
+		paper = &"locked"
+		saturation = 0.20
+		brightness = 0.68
+		caption = "%s Lv.%d" % [inventory.progression.skills[skill].title, level]
+		requirement = caption + " 필요"
+	elif not learned:
+		paper = &"available"
+		saturation = 0.72
+		brightness = 0.94
+		requirement = "상점 주인에게 제작법 의뢰"
+	$Slot/Paper.self_modulate = get_theme_color(paper)
+	var ready := learned and craft_error.is_empty()
+	$Slot/Frame.texture = GOLD_FRAME if ready else WOOD_FRAME
+	$Slot/Frame.material = OLIVE if ready else null
+	$Slot/Frame.self_modulate = READY_TINT if ready else Color.WHITE
+	$Slot/LearnedCheck.visible = learned and not ready
+	$Slot/Tool.texture = recipe.product.icon
+	var tint: ShaderMaterial = $Slot/Tool.material
+	tint.set_shader_parameter("saturation", saturation)
+	tint.set_shader_parameter("brightness", brightness)
+	$Name.text = recipe.product.display_name
+	$RequestRecipe.visible = eligible and not requested
+	$RequestRecipe.disabled = disabled or not inventory.progression.requested_recipe_id.is_empty()
+	$RequestRecipe.accessibility_name = "%s 제작법 의뢰하기" % recipe.product.display_name
+	$State.visible = locked or requested
+	$Slot/Lock.visible = locked
+	$State.text = "의뢰 중" if requested else caption
+	var status := requirement
+	if learned:
+		status = "제작 가능" if ready else "습득 완료 · " + craft_error
+	accessibility_name = "%s 제작법 · %s" % [recipe.product.display_name, status]
+	if requested:
+		accessibility_name += " · 의뢰 중"
+	tooltip_text = accessibility_name + "\n" + recipe.description

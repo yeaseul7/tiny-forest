@@ -26,6 +26,16 @@ func run() -> void:
 	var mouse := InputEventMouseMotion.new()
 	mouse.position = Vector2(1, 1)
 	root.push_input(mouse, true)
+	# 작업 대상이 나타나는 중간 프레임 대신 페이드 완료 상태를 기록한다.
+	var view := scene.get_node("Farm/FarmView")
+	for frame in 120:
+		await process_frame
+		if not view.is_processing():
+			break
+	if view.is_processing():
+		push_error("작업 대상 표시 전환이 끝나지 않았습니다.")
+		quit(1)
+		return
 	await capture("farm")
 	var tab := InputEventKey.new()
 	tab.keycode = KEY_TAB
