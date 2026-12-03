@@ -6,10 +6,10 @@
 script = ExtResource("1")
 tool_name = "맨손"
 harvest_tool_id = &"bare_hands"
-purpose = "경작 · 수확 · 자연 채집 · 벌목"
+purpose = "경작 · 수확 · 자연 채집 · 나무 흔들기"
 work_duration = 3.0
-action_durations = Dictionary[String, float]({"chop": 15.0})
+action_durations = Dictionary[String, float]({"shake": 1.0})
 work_method = 0
 work_range = Vector2i(1, 1)
 animation_prefix = &"hands"
-supported_actions = PackedStringArray("till", "harvest", "gather", "chop")
+supported_actions = PackedStringArray("till", "harvest", "gather", "shake")

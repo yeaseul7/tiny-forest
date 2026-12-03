@@ -34,6 +34,7 @@ const TRUNK_OUTLINE := [
 	Vector2(-9, -7), Vector2(-7, -7)]
 var tree_definition := preload("res://config/default_tree.tres")
 var tree_feet: Dictionary[Vector2i, Vector2] = {}
+var _shake_cooldowns: Dictionary[Vector2i, float] = {}
 var tree_variants: Dictionary[Vector2i, int] = {}
 var _trunk_walls: Dictionary[Vector2i, Array] = {}
 var _shop_walls: Array[PackedVector2Array] = []
@@ -121,11 +122,29 @@ func unload_tree(cell: Vector2i) -> void:
 	tree_variants.erase(cell)
 	_trunk_walls.erase(cell)
 
+func shake_seconds_left(cell: Vector2i) -> int:
+	return ceili(_shake_cooldowns.get(cell, 0.0))
+
+func shake_tree(cell: Vector2i) -> bool:
+	if not tree_feet.has(cell) or _shake_cooldowns.has(cell):
+		return false
+	_shake_cooldowns[cell] = tree_definition.shake_cooldown_seconds
+	return true
+
+func advance_tree_cooldowns(delta: float) -> void:
+	if _shake_cooldowns.is_empty() or delta <= 0.0:
+		return
+	for cell: Vector2i in _shake_cooldowns.keys():
+		_shake_cooldowns[cell] -= delta
+		if _shake_cooldowns[cell] <= 0.0:
+			_shake_cooldowns.erase(cell)
+
 func fell_tree(cell: Vector2i, player_foot: Vector2) -> bool:
 	if not tree_feet.has(cell):
 		return false
 	var direction := 1.0 if tree_feet[cell].x >= player_foot.x else -1.0
 	felled_cells[cell] = tree_feet[cell]
+	_shake_cooldowns.erase(cell)
 	unload_tree(cell)
 	tree_felled.emit(cell, direction)
 	return true
