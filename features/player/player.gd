@@ -1,23 +1,27 @@
 extends Node2D
 
+signal tree_grip_changed(cell: Vector2i, lean: float)
+
 signal tile_changed(cell: Vector2i)
 
 var current_cell: Vector2i:
 	get: return occupied_cell()
 var is_moving := false
 var displayed_foot: Vector2:
-	get: return position
+	get: return position + $Visual.position
 var grid: RefCounted
 var tiles_per_second: float
 var facing := Vector2i.DOWN
 var diagonal_aim := Vector2i.ZERO
 var inventory_open := false
+var crafting_open := false
 var shop_open := false
 var pest_game_open := false
 var interaction_blocked: bool:
-	get: return inventory_open or shop_open or pest_game_open
+	get: return inventory_open or shop_open or pest_game_open or crafting_open
 var inventory: RefCounted
 var bare_hands_tool: Resource = preload("res://config/bare_hands.tres")
+var _gripping_tree := false
 var _equipped_id: String = ""
 
 func _ready() -> void:
@@ -59,7 +63,7 @@ func _sync_equipment() -> void:
 	refresh_visual()
 
 func input_direction() -> Vector2i:
-	if interaction_blocked:
+	if interaction_blocked or $Tilling.is_working():
 		return Vector2i.ZERO
 	var horizontal := int(Input.is_action_pressed("move_right")) - int(Input.is_action_pressed("move_left"))
 	var vertical := int(Input.is_action_pressed("move_down")) - int(Input.is_action_pressed("move_up"))
@@ -70,7 +74,6 @@ func _physics_process(delta: float) -> void:
 		return
 	var direction := input_direction()
 	if direction != Vector2i.ZERO:
-		$Tilling.cancel()
 		$Tilling.clear_mouse_target()
 		diagonal_aim = direction if direction.x != 0 and direction.y != 0 else Vector2i.ZERO
 		if diagonal_aim == Vector2i.ZERO:
@@ -91,10 +94,20 @@ func refresh_visual() -> void:
 	if grid == null:
 		return
 	$Tilling.update_target()
-	$WorkIndicator.position = $Visual.position + Vector2(0, -42) * $WorkIndicator.scale
 	var work = $Tilling
 	var prefix: StringName = work.work_animation if work.is_working() else &"hands"
 	$Visual.update_state(facing, is_moving, tiles_per_second, work.is_working(), prefix)
+	if prefix == &"shake" and grid.tree_feet.has(work.work_cell):
+		var lean: float = $Visual.pose_tree_grip(facing, grid.tree_feet[work.work_cell] - position)
+		_gripping_tree = true
+		tree_grip_changed.emit(work.work_cell, lean)
+	elif _gripping_tree:
+		_gripping_tree = false
+		$Visual.position = Vector2.ZERO
+		$Visual.skew = 0.0
+		tree_grip_changed.emit(work.work_cell, 0.0)
+	$Shadow.position = $Visual.position
+	$WorkIndicator.position = $Visual.position + Vector2(0, -42) * $WorkIndicator.scale
 	_sync_held_item()
 	$HoeDust.sync_working()
 	$WorkIndicator.sync_progress(work.is_working(), work.state == work.State.COMPLETED, work.progress)

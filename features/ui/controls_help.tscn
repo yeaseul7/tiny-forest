@@ -1,0 +1,97 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/ui/controls_help.gd" id="help"]
+[ext_resource type="PackedScene" path="res://features/ui/wood_frame.tscn" id="frame"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Regular.ttf" id="pixel"]
+[ext_resource type="FontFile" path="res://assets/fonts/Galmuri11-Bold.ttf" id="bold"]
+
+[node name="Controls" type="Control"]
+process_mode = 3
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture_filter = 1
+mouse_filter = 2
+script = ExtResource("help")
+
+[node name="HelpButton" type="Button" parent="."]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -40
+offset_right = -12
+offset_top = 12
+offset_bottom = 40
+theme_type_variation = &"ShopClose"
+theme_override_fonts/font = ExtResource("pixel")
+theme_override_font_sizes/font_size = 16
+focus_mode = 0
+mouse_default_cursor_shape = 2
+accessibility_name = "조작법"
+tooltip_text = "조작법"
+text = "?"
+
+[node name="Popup" type="ColorRect" parent="."]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_force_pass_scroll_events = false
+color = Color(0.09, 0.065, 0.042, 0.46)
+
+[node name="Frame" parent="Popup" instance=ExtResource("frame")]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -118
+offset_right = 118
+offset_top = -98
+offset_bottom = 98
+mouse_filter = 0
+
+[node name="Title" type="Label" parent="Popup/Frame"]
+offset_left = 20
+offset_top = 15
+offset_right = 140
+offset_bottom = 41
+theme_override_fonts/font = ExtResource("bold")
+text = "조작법"
+vertical_alignment = 1
+
+[node name="Close" type="Button" parent="Popup/Frame"]
+unique_name_in_owner = true
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -40
+offset_right = -16
+offset_top = 15
+offset_bottom = 39
+theme_type_variation = &"ShopClose"
+accessibility_name = "조작법 닫기"
+tooltip_text = "닫기 (Esc)"
+text = "×"
+mouse_default_cursor_shape = 2
+
+[node name="Keys" type="Label" parent="Popup/Frame"]
+offset_left = 20
+offset_top = 48
+theme_override_fonts/font = ExtResource("bold")
+theme_override_constants/line_spacing = 7
+text = "WASD · 방향키
+클릭
+Space
+Esc
+1–4
+Tab · I"
+
+[node name="Actions" type="Label" parent="Popup/Frame"]
+offset_left = 115
+offset_top = 48
+theme_override_constants/line_spacing = 7
+text = "이동
+대상 선택
+작업 · 상점 열기
+취소
+장비 선택
+가방"
+
+[connection signal="pressed" from="HelpButton" to="." method="open_help"]
+[connection signal="pressed" from="Popup/Frame/Close" to="." method="close_help"]

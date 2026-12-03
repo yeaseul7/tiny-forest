@@ -23,6 +23,7 @@ var size: Vector2i
 var tile_size: int
 var bed_rect: Rect2i
 var shop_bounds := Rect2()
+var bench_bounds := Rect2()
 var shop_door := Vector2.ZERO
 const TREE_FEET := [Vector2i(559, 104), Vector2i(68, 109), Vector2i(204, 159), Vector2i(507, 232)]
 # 96×112 원화의 발 기준점 (48, 102). 그림자와 가느다란 옆뿌리는 통행할 수 있다.
@@ -31,6 +32,7 @@ const TRUNK_OUTLINE := [
 	Vector2(9, -4), Vector2(2, -4), Vector2(2, -2), Vector2(0, -2),
 	Vector2(0, 2), Vector2(-2, 2), Vector2(-2, -4), Vector2(-9, -4),
 	Vector2(-9, -7), Vector2(-7, -7)]
+var tree_definition := preload("res://config/default_tree.tres")
 var tree_feet: Dictionary[Vector2i, Vector2] = {}
 var tree_variants: Dictionary[Vector2i, int] = {}
 var _trunk_walls: Dictionary[Vector2i, Array] = {}
@@ -77,6 +79,12 @@ func _init(dimensions: Vector2i, cell_size: int, bed_size: Vector2i = Vector2i(3
 		for i in range(4):
 			_shop_walls.append(PackedVector2Array([corners[i], corners[(i + 1) % 4]]))
 
+	var bench := Rect2(Vector2(fence_rect().position.x - 62 * pixel, fence_rect().end.y - 24 * pixel), Vector2(38, 15) * pixel)
+	if world.encloses(bench.grow(cell_size * 0.5)) and not bench.intersects(shop_bounds):
+		bench_bounds = bench
+		var corners := [bench.position, Vector2(bench.end.x, bench.position.y), bench.end, Vector2(bench.position.x, bench.end.y)]
+		for i in 4:
+			_shop_walls.append(PackedVector2Array([corners[i-1], corners[i]]))
 	set_home_trees_loaded(true)
 
 func set_home_trees_loaded(loaded: bool) -> void:
@@ -132,6 +140,10 @@ func gather(cell: Vector2i, inventory: RefCounted) -> bool:
 		return false
 	forage_gathered.emit(cell, item)
 	return true
+
+func at_workbench(foot: Vector2) -> bool:
+	var pixel := tile_size / 32.0
+	return bench_bounds.has_area() and Rect2(Vector2(bench_bounds.position.x, bench_bounds.end.y - pixel), Vector2(bench_bounds.size.x, 19 * pixel)).has_point(foot)
 
 func at_shop_door(foot: Vector2) -> bool:
 	var pixel := tile_size / 32.0

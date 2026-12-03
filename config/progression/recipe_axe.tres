@@ -1,0 +1,19 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/progression/recipe.gd" id="1"]
+[ext_resource type="Resource" path="res://config/items/axe.tres" id="product"]
+[ext_resource type="Texture2D" path="res://assets/ui/recipe_scroll.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = "recipe_axe"
+product = ExtResource("product")
+output_count = 1
+skill = "logging"
+required_level = 1
+price = 0
+initial = true
+materials = {"twig": 2, "vine": 1}
+seconds = 2.0
+icon = ExtResource("icon")
+description = "숲에서 모은 재료로 만드는 손도끼."

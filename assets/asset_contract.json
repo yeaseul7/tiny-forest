@@ -373,6 +373,20 @@
       "status": "C안 이미지 생성 원본 후처리 · 게임 적용"
     },
     {
+      "path": "assets/player/c_farmer/shake.png",
+      "category": "player",
+      "size": [
+        144,
+        384
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/player/c_farmer/sources/shake.png",
+      "license": "프로젝트용 ImageGen 제작 원화.",
+      "status": "C안 캐릭터 기준 맨손 벌목 전용 시트",
+      "approval": "두 손으로 줄기를 잡고 흔드는 동작 제작 요청"
+    },
+    {
       "path": "assets/player/c_farmer/plant.png",
       "category": "player",
       "size": [
@@ -1263,6 +1277,188 @@
       "source": "assets/concepts/forage/source.png",
       "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화.",
       "approval": "2026-12-02 덩굴·나뭇가지 월드 스프라이트 및 인벤토리 아이콘 4종 시안 승인"
+    },
+    {
+      "path": "assets/items/mattock_held.png",
+      "category": "items",
+      "size": [
+        384,
+        256
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/crafting/source.png",
+      "license": "프로젝트용 ImageGen 제작 원화.",
+      "status": "제작 시스템용 게임 에셋",
+      "approval": "괭이·벌목용 도끼·목조 제작대 및 숙련도·레시피 아이콘 신규 제작 요청"
+    },
+    {
+      "path": "assets/items/mattock.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/crafting/source.png",
+      "license": "프로젝트용 ImageGen 제작 원화.",
+      "status": "제작 시스템용 게임 에셋",
+      "approval": "괭이·벌목용 도끼·목조 제작대 및 숙련도·레시피 아이콘 신규 제작 요청"
+    },
+    {
+      "path": "assets/items/mattock_work.png",
+      "category": "items",
+      "size": [
+        288,
+        256
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/crafting/source.png",
+      "license": "프로젝트용 ImageGen 제작 원화.",
+      "status": "제작 시스템용 게임 에셋",
+      "approval": "괭이·벌목용 도끼·목조 제작대 및 숙련도·레시피 아이콘 신규 제작 요청"
+    },
+    {
+      "path": "assets/items/felling_axe_work.png",
+      "category": "items",
+      "size": [
+        288,
+        256
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/crafting/source.png",
+      "license": "프로젝트용 ImageGen 제작 원화.",
+      "status": "제작 시스템용 게임 에셋",
+      "approval": "괭이·벌목용 도끼·목조 제작대 및 숙련도·레시피 아이콘 신규 제작 요청"
+    },
+    {
+      "path": "assets/items/felling_axe_held.png",
+      "category": "items",
+      "size": [
+        384,
+        256
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/crafting/source.png",
+      "license": "프로젝트용 ImageGen 제작 원화.",
+      "status": "제작 시스템용 게임 에셋",
+      "approval": "괭이·벌목용 도끼·목조 제작대 및 숙련도·레시피 아이콘 신규 제작 요청"
+    },
+    {
+      "path": "assets/items/felling_axe.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/crafting/source.png",
+      "license": "프로젝트용 ImageGen 제작 원화.",
+      "status": "제작 시스템용 게임 에셋",
+      "approval": "괭이·벌목용 도끼·목조 제작대 및 숙련도·레시피 아이콘 신규 제작 요청"
+    },
+    {
+      "path": "assets/structures/workbench.png",
+      "category": "structures",
+      "size": [
+        48,
+        48
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/crafting/source.png",
+      "license": "프로젝트용 ImageGen 제작 원화.",
+      "status": "제작 시스템용 게임 에셋",
+      "approval": "괭이·벌목용 도끼·목조 제작대 및 숙련도·레시피 아이콘 신규 제작 요청"
+    },
+    {
+      "path": "assets/ui/recipe_scroll.png",
+      "category": "ui",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/crafting/source.png",
+      "license": "프로젝트용 ImageGen 제작 원화.",
+      "status": "제작 시스템용 게임 에셋",
+      "approval": "괭이·벌목용 도끼·목조 제작대 및 숙련도·레시피 아이콘 신규 제작 요청"
+    },
+    {
+      "path": "assets/ui/skill_logging.png",
+      "category": "ui",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/crafting/source.png",
+      "license": "프로젝트용 ImageGen 제작 원화.",
+      "status": "제작 시스템용 게임 에셋",
+      "approval": "괭이·벌목용 도끼·목조 제작대 및 숙련도·레시피 아이콘 신규 제작 요청"
+    },
+    {
+      "path": "assets/ui/skill_foraging.png",
+      "category": "ui",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/crafting/source.png",
+      "license": "프로젝트용 ImageGen 제작 원화.",
+      "status": "제작 시스템용 게임 에셋",
+      "approval": "괭이·벌목용 도끼·목조 제작대 및 숙련도·레시피 아이콘 신규 제작 요청"
+    },
+    {
+      "path": "assets/ui/skill_farming.png",
+      "category": "ui",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/crafting/source.png",
+      "license": "프로젝트용 ImageGen 제작 원화.",
+      "status": "제작 시스템용 게임 에셋",
+      "approval": "괭이·벌목용 도끼·목조 제작대 및 숙련도·레시피 아이콘 신규 제작 요청"
+    },
+    {
+      "path": "assets/ui/recipe_check.png",
+      "category": "ui",
+      "size": [
+        16,
+        12
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "https://github.com/halfmage/pixelarticons/blob/v1.8.1/svg/check.svg",
+      "license": "MIT · Gerrit Halfmann · assets/ui/Pixelarticons-MIT.txt",
+      "status": "상점 레시피 상태 아이콘",
+      "approval": "체크·자물쇠 픽셀 아이콘 표시 요청"
+    },
+    {
+      "path": "assets/ui/recipe_lock.png",
+      "category": "ui",
+      "size": [
+        8,
+        10
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "https://github.com/halfmage/pixelarticons/blob/v1.8.1/svg/lock.svg",
+      "license": "MIT · Gerrit Halfmann · assets/ui/Pixelarticons-MIT.txt",
+      "status": "상점 레시피 상태 아이콘",
+      "approval": "체크·자물쇠 픽셀 아이콘 표시 요청"
     }
   ]
 }

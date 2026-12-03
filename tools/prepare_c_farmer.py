@@ -55,6 +55,9 @@ def extract(name, columns, size, foot):
             band = target.getchannel('A').crop((0, max(0, target.height-3), target.width, target.height)).getbbox()
             center = (band[0]+band[2])/2 if band else target.width/2
             x, y = round(foot[0]-center), foot[1]-target.height
+            # 줄기를 놓지 않는 옆모습은 당김 자세의 짧아진 팔 길이만큼 손 접점을 맞춘다.
+            if name == 'shake' and col == 1 and row in (1, 2):
+                x += -7 if row == 1 else 7
             if x < 0 or y < 0 or x+target.width > size[0] or y+target.height > size[1]:
                 raise ValueError((name, row, col, '프레임 범위를 벗어남', target.size, (x,y)))
             frame = Image.new('RGBA', size)
@@ -72,15 +75,17 @@ def extract(name, columns, size, foot):
 
 
 def write_frames():
-    names=('movement','hoe','hands','water','plant')
-    lines=['[gd_resource type="SpriteFrames" load_steps=134 format=3]','']
+    names=('movement','hoe','hands','water','plant','shake')
+    lines=['[gd_resource type="SpriteFrames" load_steps=143 format=3]','']
     for i,name in enumerate(names):
         lines.append(f'[ext_resource type="Texture2D" path="res://assets/player/c_farmer/{name}.png" id="{i+1}"]')
     animations=[]
     for row,direction in enumerate(DIRECTIONS):
-        for state in ('idle','walk','hoe','hands','water','plant'):
+        for state in ('idle','walk','hoe','hands','water','plant','shake'):
             size=(48,72) if state in ('idle','walk') else (72,96)
             count=4 if state in ('idle','walk') else 6
+            if state == 'shake':
+                count = 2
             resource=1 if state in ('idle','walk') else names.index(state)+1
             offset=4 if state=='walk' else 0
             refs=[]
@@ -90,6 +95,8 @@ def write_frames():
                 duration=(1.6,.12,.8,.8)[col] if state=='idle' else 1.0
                 refs.append('{"duration": %s, "texture": SubResource("%s")}'%(duration,id))
             speed=1 if state=='idle' else 10 if state=='walk' else 8 if state in ('hoe','hands') else 6
+            if state == 'shake':
+                speed = 4
             animations.append('{"frames": [%s], "loop": %s, "name": &"%s_%s", "speed": %s}'%(', '.join(refs),'false' if state in ('water','plant') else 'true',state,direction,speed))
     lines.extend(['','[resource]','animations = ['+',\n'.join(animations)+']',''])
     (OUT/'frames.tres').write_text('\n'.join(lines))
@@ -98,8 +105,9 @@ def write_frames():
 def main():
     for name in ('movement','hoe','hands','water','plant'):
         extract(name,8 if name=='movement' else 6,(48,72) if name=='movement' else (72,96),(24,66) if name=='movement' else (36,78))
+    extract('shake', 2, (72,96), (36,78))
     write_frames()
-    print('C안 PNG 5종 분리·투명도·접지 정렬 완료')
+    print('C안 PNG 6종 분리·투명도·접지 정렬 완료')
 
 
 if __name__ == '__main__':

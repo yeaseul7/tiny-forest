@@ -1,0 +1,19 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/progression/recipe.gd" id="1"]
+[ext_resource type="Resource" path="res://config/items/mattock.tres" id="product"]
+[ext_resource type="Texture2D" path="res://assets/ui/recipe_scroll.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = "recipe_mattock"
+product = ExtResource("product")
+output_count = 1
+skill = "farming"
+required_level = 2
+price = 100
+initial = false
+materials = {"wood": 5, "vine": 2}
+seconds = 3.0
+icon = ExtResource("icon")
+description = "단단한 자루와 넓은 날을 갖춘 괭이."

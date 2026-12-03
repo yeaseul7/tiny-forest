@@ -109,6 +109,14 @@ func configure(farm_grid: RefCounted) -> void:
 		_add_scenery(art.seed_shop, Rect2(0, 0, 144, 130), shop_base, Vector2(0, -113))
 		if art.shopkeeper:
 			_add_scenery(art.shopkeeper, Rect2(0, 0, 32, 48), shop_base + Vector2(79, 17), Vector2(-16, -45))
+	if grid.bench_bounds.has_area():
+		var bench := Sprite2D.new()
+		bench.texture = art.workbench
+		bench.position = Vector2(grid.bench_bounds.get_center().x, grid.bench_bounds.end.y)
+		bench.offset.y = -19
+		bench.scale = Vector2.ONE * pixel_scale
+		add_child(bench)
+		_scenery.append(bench)
 	fence_bounds = bed
 	_add_fence()
 	_bed_rim.texture = art.bed_rim
@@ -187,6 +195,15 @@ func _add_scenery(texture: Texture2D, region: Rect2, foot: Vector2, offset: Vect
 	if texture == FENCE:
 		fence_bounds = fence_bounds.merge(sprite.transform * sprite.get_rect())
 	return sprite
+
+func show_tree_grip(cell: Vector2i, lean: float) -> void:
+	var tree: Sprite2D = _trees.get(cell, forest_trees.get(cell))
+	if not is_instance_valid(tree):
+		return
+	if _shakes.has(cell):
+		_shakes[cell].kill()
+		_shakes.erase(cell)
+	FallingTree.standing_body(tree).rotation = lean * 0.025
 
 func show_axe_hit(cell: Vector2i, player_foot: Vector2) -> void:
 	var tree: Sprite2D = _trees.get(cell, forest_trees.get(cell))
@@ -351,25 +368,28 @@ func show_rare_harvest(cell: Vector2i, icon: Texture2D) -> void:
 func show_wood_pickup(cell: Vector2i, icon: Texture2D, amount: int) -> void:
 	var fall: FallingTree = _falling.get(cell)
 	if fall:
-		fall.converted.connect(_display_wood.bind(icon, amount), CONNECT_ONE_SHOT)
+		fall.converted.connect(_display_pickup.bind(icon, amount, &"WoodPickup"), CONNECT_ONE_SHOT)
 	else:
-		_display_wood(to_global(grid.cell_center(cell)), icon, amount)
+		_display_pickup(to_global(grid.cell_center(cell)), icon, amount, &"WoodPickup")
 
-func _display_wood(world_position: Vector2, icon: Texture2D, amount: int) -> void:
+func show_forage_pickup(cell: Vector2i, item: Resource) -> void:
+	_display_pickup(to_global(grid.cell_center(cell)), item.icon, 1, &"ForagePickup")
+
+func _display_pickup(world_position: Vector2, icon: Texture2D, amount: int, effect_name: StringName) -> void:
 	# 숲 청크에서는 농장 뷰가 숨겨져 있으므로 공통 월드 부모에 보상을 띄운다.
 	var world := get_parent() as Node2D
 	var pickup := Node2D.new()
-	pickup.name = "WoodPickup"
+	pickup.name = effect_name
 	pickup.position = world.to_local(world_position).round()
 	var pixel: float = grid.tile_size / 32.0
 	pickup.scale = Vector2.ONE * pixel
 	pickup.z_index = 100
 	world.add_child(pickup)
-	var log_icon := Sprite2D.new()
-	log_icon.texture = icon
-	log_icon.scale = Vector2.ONE * 10.0 / icon.get_width()
-	log_icon.position.x = -7
-	pickup.add_child(log_icon)
+	var item_icon := Sprite2D.new()
+	item_icon.texture = icon
+	item_icon.scale = Vector2.ONE * 10.0 / icon.get_width()
+	item_icon.position.x = -7
+	pickup.add_child(item_icon)
 	var count := Label.new()
 	count.theme_type_variation = &"WoodPickupCount"
 	count.text = "+%d" % amount

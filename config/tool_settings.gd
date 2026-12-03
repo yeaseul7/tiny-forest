@@ -5,11 +5,13 @@ enum WorkMethod { SINGLE_TILE }
 @export var work_method: WorkMethod = WorkMethod.SINGLE_TILE
 @export var tool_name: String = "호미"
 @export_range(0.1, 30.0, 0.1) var work_duration: float = 1.5
+@export var action_durations: Dictionary[String, float] = {}
 @export var work_range: Vector2i = Vector2i.ONE
 @export var animation_prefix: StringName = &"hoe"
 @export var supported_actions: PackedStringArray = PackedStringArray(["till"])
 @export var harvest_tool_id: StringName
 @export_range(0, 99) var harvest_reduction_percent := 0
+@export_range(1, 10) var max_tree_size := 1
 @export var purpose: String
 
 func harvest_seconds(base_seconds: float) -> float:

@@ -59,9 +59,9 @@ func check_hoe_purchase(scene: Node) -> void:
 	click(shop.get_node("%BuyMenu"))
 	await process_frame
 	click(shop.get_node("%Tabs").get_child(2))
-	check(shop.slots.hoe.tooltip_text.is_empty(), "농기구 카드에는 툴팁이 없다")
+	check(shop.slots.hoe.tooltip_text == hoe.display_name, "농기구 카드에 실제 이름을 연결")
 	check(shop.get_node("%DetailSubtitle").text == hoe.tilling_tool.purpose and shop.get_node("%Reduction").text == "50%" and not shop.get_node("%Info").visible, "호미 용도·단축률은 한 번만 표시")
-	check(shop.slots.keys() == ["hoe", "axe"] and inv.quantity("hoe") == 0, "농기구에는 호미와 도끼를 진열")
+	check(shop.slots.keys() == ["hoe", "axe", "mattock", "felling_axe"] and inv.quantity("hoe") == 0, "농기구에는 호미와 도끼를 진열")
 	check(shop.get_node("%Growth").text == hoe.tilling_tool.duration_text() and shop.get_node("%Reach").text == hoe.tilling_tool.range_text() and shop.get_node("%SeedPrice").text == "%d원" % hoe.buy_price, "호미 상세 시간·범위·단가")
 	inv.money = hoe.buy_price - 1
 	inv.changed.emit()
@@ -268,14 +268,20 @@ func run() -> void:
 	check(balance.is_visible_in_tree() and balance.text == "0원", "구매 직후 상점 잔액 갱신")
 	check(shop.get_node("%Status").text == "정성껏 키워 보렴!" and shop.get_node("%CoinEffect").visible, "구매 인사와 금화 효과")
 	click(shop.get_node("%Tabs").get_child(1))
-	check(shop.slots.keys() == ["fertilizer", "bone_meal", "bat_guano"], "비료 탭에 하급부터 상급까지 표시")
+	check(shop.slots.keys() == ["fertilizer", "bone_meal"], "비료 탭에는 농사 1·2단계 품목만 표시")
 	await process_frame
-	for id in ["bat_guano", "bone_meal", "fertilizer"]:
+	for id in ["bone_meal", "fertilizer"]:
 		var feed = inv.catalog[id]
 		var offer = shop.slots[id]
 		click(offer)
 		check(shop.get_node("%SeedPrice").text == "%d원" % feed.buy_price and shop.get_node("%Info").text == "%s · 성장 시간 %s 단축 · 희귀 %d%%" % [feed.grade, feed.reduction_text(), feed.rare_percent], "선택한 비료의 가격·등급·단축률")
-		check(offer.tooltip_text.is_empty() and not shop.get_node("%ReductionFact").visible, "비료 카드 툴팁과 농기구 전용 행 숨김")
+		var tip: Control = offer._make_custom_tooltip(offer.tooltip_text)
+		var words := tip.find_children("*", "Label", true, false).map(func(label): return label.text)
+		for word in [feed.display_name, feed.grade, feed.reduction_text(), "%d%%" % feed.rare_percent, "%d원" % feed.buy_price]:
+			check(word in words, "비료 카드 툴팁 · " + word)
+		check(("농사 Lv.2" in words) == (id == "bone_meal"), "잠긴 비료만 필요 숙련도 표시")
+		check(not shop.get_node("%ReductionFact").visible, "비료는 농기구 전용 행 숨김")
+		tip.free()
 		if id == "bone_meal":
 			await capture("fertilizer_shop")
 	check(not shop.get_node("%GrowthFact").visible and not shop.get_node("%HarvestPriceFact").visible and shop.get_node("%SeedPrice").text == "20원" and shop.get_node("%Info").visible, "비료에는 구매가와 실제 효과만 표시")
@@ -286,6 +292,13 @@ func run() -> void:
 	inv.money = 20
 	check(inv.purchase("fertilizer") and inv.money == 0, "가격과 같은 잔액 허용")
 	check(not inv.purchase("watering_can") and not inv.purchase("lettuce_seed", 0), "비판매 도구와 잘못된 수량 거절")
+	click(shop.get_node("%Tabs").get_child(3))
+	var blueprint: Resource = inv.progression.recipes.recipe_mattock
+	var card: Button = shop.slots[blueprint.id]
+	var recipe_tip: Control = card._make_custom_tooltip(card.tooltip_text)
+	var recipe_words := recipe_tip.find_children("*", "Label", true, false).map(func(label): return label.text)
+	check(blueprint.product.display_name + " 제작법" in recipe_words and "%d원" % blueprint.price in recipe_words and "%d원" % blueprint.product.buy_price not in recipe_words, "제작법 툴팁은 제작법 이름과 실제 제작법 가격 표시")
+	recipe_tip.free()
 	tap(KEY_ESCAPE)
 	check(shop.page == shop.Page.TALK, "거래 종료 후 선택지")
 	click(shop.get_node("%Leave"))
@@ -309,6 +322,8 @@ func run() -> void:
 	check(shop.slots["spinach"].get_node("Price/Value").text == "20원", "판매 슬롯에도 금화 단가 표시")
 	check(shop.get_node("%SeedPrice").text == "10원" and shop.get_node("%HarvestPrice").text == "20원" and shop.get_node("%Growth").text == "1분", "수확물 상세에도 연결된 씨앗 가격과 성장 시간 표시")
 	await capture("shop_sell")
+	while Time.get_ticks_msec() <= shop.next_trade_ms:
+		await process_frame
 	click(shop.get_node("%Submit"))
 	check(inv.money == 20 and inv.quantity("lettuce") == 1 and inv.quantity("spinach") == 3, "선택한 품목만 한 개 판매")
 	check(shop.get_node("%Status").text == "싱싱한 작물이네! 잘 키웠구나.", "판매 인사")

@@ -26,6 +26,7 @@ extends Resource
 @export var trees: Texture2D
 @export var fence: Texture2D
 @export var seed_shop: Texture2D
+@export var workbench: Texture2D
 @export var shopkeeper: Texture2D
 
 func density(texture: Texture2D) -> float:

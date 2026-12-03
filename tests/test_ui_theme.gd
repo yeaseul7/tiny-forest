@@ -13,10 +13,58 @@ func check(condition: bool, message: String) -> void:
 		failures += 1
 		push_error(message)
 
+func click(button: Button) -> void:
+	for down in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.position = button.get_global_rect().get_center()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = down
+		root.push_input(event, true)
+
+func tap(key: Key) -> void:
+	for down in [true, false]:
+		var event := InputEventKey.new()
+		event.physical_keycode = key
+		event.pressed = down
+		root.push_input(event, true)
+
+func check_help(game: Node) -> void:
+	var button: Button = game.get_node("HUD/Controls/HelpButton")
+	var popup: Control = game.get_node("HUD/Controls/Popup")
+	var camera: Camera2D = game.get_node("Farm/Camera2D")
+	var zoom := camera.zoom
+	var center := camera.position
+	var bounds := button.get_global_rect()
+	camera.zoom *= 2
+	camera.position += Vector2(48, 32)
+	camera.force_update_scroll()
+	var on_screen := button.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, button.size)
+	check(on_screen == bounds and bounds.size == Vector2(28, 28), "카메라 이동·확대 중 도움말 버튼 위치와 크기")
+	camera.zoom = zoom
+	camera.position = center
+	camera.force_update_scroll()
+	check(button.tooltip_text == "조작법", "도움말 버튼 툴팁")
+	click(button)
+	check(popup.is_visible_in_tree() and paused, "도움말 클릭으로 팝업 열기")
+	var slot: int = game.inventory.selected_slot
+	tap(KEY_4)
+	tap(KEY_TAB)
+	check(game.inventory.selected_slot == slot and not game.get_node("HUD/Inventory/InventoryPanel").visible, "도움말 뒤의 장비·가방 입력 차단")
+	tap(KEY_ESCAPE)
+	check(not popup.visible and not paused, "Esc로 농장 복귀")
+	click(button)
+	click(popup.get_node("Frame/Close"))
+	check(not popup.visible and not paused, "닫기 버튼으로 농장 복귀")
+	tap(KEY_TAB)
+	check(game.get_node("HUD/Inventory/InventoryPanel").visible, "도움말을 닫은 뒤 가방 입력 복구")
+	tap(KEY_TAB)
+
 func run() -> void:
 	var game := preload("res://game/main.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
+	check(game.get_node("HUD/WorkStatus").text.is_empty(), "일반 농장 화면 왼쪽 상단에 상시 조작 안내 없음")
+	check_help(game)
 	var shop := game.get_node("HUD/SeedShop")
 	var bag := game.get_node("HUD/Inventory")
 	var pests := game.get_node("HUD/PestGame")
@@ -24,7 +72,7 @@ func run() -> void:
 	shop.get_node("%BuyMenu").pressed.emit()
 	await process_frame
 
-	for surface in [shop, bag, pests]:
+	for surface in [shop, bag, pests, game.get_node("HUD/Controls")]:
 		for button: Button in surface.find_children("*", "Button", true, false):
 			if button.theme_type_variation == &"SocketButton":
 				check(button.get_theme_stylebox("normal") is StyleBoxEmpty and button.get_node("Socket").texture != null, "슬롯 PNG 표시")

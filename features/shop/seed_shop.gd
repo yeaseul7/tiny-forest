@@ -13,7 +13,6 @@ const SHOP_ICONS = {
 	"young_radish": preload("res://assets/items/shop/young_radish_produce.png"),
 	"pea": preload("res://assets/items/shop/pea_produce.png"),
 }
-const LoggingTool := preload("res://config/logging_tool.gd")
 const Fertilizer := preload("res://config/fertilizer_definition.gd")
 const OFFER = preload("res://features/shop/offer_row.tscn")
 enum Page { CLOSED, ENTERING, TALK, BUY, SELL, LEAVING }
@@ -49,6 +48,7 @@ func configure(model: RefCounted, actor: Node2D) -> void:
 	%SellAll.pressed.connect(_prepare_bulk)
 	%Submit.pressed.connect(_submit)
 	inventory.changed.connect(_inventory_changed)
+	inventory.progression.level_up.connect(func(_id, _level): _inventory_changed())
 	for kind in CATALOG.buy_categories:
 		var tab := Button.new()
 		tab.theme_type_variation = &"CategoryTab"
@@ -193,6 +193,8 @@ func _refresh() -> void:
 			available.append(id)
 		elif page == Page.SELL and inventory.quantity(id) > 0 and CATALOG.accepts_sale(item):
 			available.append(id)
+	if page == Page.BUY and category == CATALOG.RECIPES:
+		available.assign(inventory.progression.recipes.keys())
 	if selected not in available:
 		selected = available[0] if not available.is_empty() else ""
 		amount = 1
@@ -216,18 +218,49 @@ func _refresh() -> void:
 	_show_details()
 
 func _add_slot(id: String) -> void:
-	var item: Resource = inventory.catalog[id]
+	var recipe: Resource = inventory.progression.recipes.get(id)
+	var item: Resource = recipe.product if recipe else inventory.catalog[id]
 	var offer := OFFER.instantiate()
 	%Offers.add_child(offer)
 	offer.get_node("Name").text = item.display_name
 	offer.get_node("Price/Value").text = "%d원" % (item.buy_price if page == Page.BUY else item.sell_price)
 	offer.get_node("Icon").texture = SHOP_ICONS.get(id, item.icon)
-	offer.accessibility_name = item.display_name
-	if item.tilling_tool is LoggingTool:
-		offer.tooltip_item = item
-		offer.tooltip_text = item.display_name
+	var skill: String = inventory.required_skill(id)
+	var level_locked: bool = not skill.is_empty() and inventory.progression.level(skill) < inventory.required_level(id)
+	offer.bind_tooltip(item, recipe, inventory, skill if page == Page.BUY else "")
+	if recipe:
+		_style_recipe_slot(offer, recipe, level_locked)
+	elif page == Page.BUY and level_locked:
+		offer.get_node("Price/Coin").hide()
+		offer.get_node("Price/Value").text = "Lv.%d 잠김" % inventory.required_level(id)
 	offer.pressed.connect(_select.bind(id))
 	slots[id] = offer
+
+func _style_recipe_slot(offer: Button, recipe: Resource, level_locked: bool) -> void:
+	var state := "구매 가능"
+	if inventory.progression.learned.has(recipe.id):
+		offer.get_node("LearnedCheck").show()
+		offer.get_node("Price").hide()
+		offer.material = _recipe_tint(0.62, 0.98)
+		state = "습득 완료"
+	elif level_locked:
+		offer.material = _recipe_tint(0.56, 0.72)
+		offer.get_node("Icon").material = _recipe_tint(0.25, 0.63)
+		var lock: TextureRect = offer.get_node("Price/Coin")
+		lock.texture = preload("res://assets/ui/recipe_lock.png")
+		lock.custom_minimum_size = Vector2(8, 10)
+		offer.get_node("Price/Value").text = "Lv.%d" % recipe.required_level
+		state = "잠김, 필요 레벨 %d" % recipe.required_level
+	else:
+		offer.get_node("Price/Value").text = "%d원" % recipe.price
+	offer.accessibility_name = "%s 제작법, %s" % [recipe.product.display_name, state]
+
+func _recipe_tint(saturation: float, brightness: float) -> ShaderMaterial:
+	var tint := ShaderMaterial.new()
+	tint.shader = preload("res://features/shop/recipe_tint.gdshader")
+	tint.set_shader_parameter("saturation", saturation)
+	tint.set_shader_parameter("brightness", brightness)
+	return tint
 
 func _select(id: String) -> void:
 	selected = id
@@ -241,6 +274,10 @@ func _limit() -> int:
 		return 0
 	if page == Page.SELL:
 		return inventory.quantity(selected)
+	if not inventory.can_purchase(selected):
+		return 0
+	if inventory.progression.recipes.has(selected):
+		return 1
 	var item: Resource = inventory.catalog[selected]
 	if inventory.quantity(selected) == 0 and inventory.bag_index("") < 0:
 		return 0
@@ -310,8 +347,32 @@ func _show_item(item: Resource) -> void:
 	if %HarvestPriceFact.visible:
 		%HarvestPrice.text = "%d원" % produce.sell_price
 
+func _show_recipe_materials(recipe: Resource) -> void:
+	for child in %Ingredients.get_children():
+		%Ingredients.remove_child(child)
+		child.queue_free()
+	for id: String in recipe.materials:
+		var item: Resource = inventory.catalog[id]
+		var row := HBoxContainer.new()
+		row.name = id
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.accessibility_name = "%s %d개" % [item.display_name, recipe.materials[id]]
+		row.add_theme_constant_override("separation", 2)
+		var icon := TextureRect.new()
+		icon.custom_minimum_size = Vector2(24, 24)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.texture = item.icon
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(icon)
+		var count := Label.new()
+		count.text = "×%d" % recipe.materials[id]
+		row.add_child(count)
+		%Ingredients.add_child(row)
+
 func _show_details() -> void:
-	var item: Resource = inventory.catalog.get(selected)
+	var recipe: Resource = inventory.progression.recipes.get(selected)
+	var item: Resource = recipe.product if recipe else inventory.catalog.get(selected)
 	var bulk := not bulk_order.is_empty()
 	var limit := _limit()
 	amount = clampi(amount, 1, maxi(1, limit))
@@ -321,7 +382,24 @@ func _show_details() -> void:
 	if item == null:
 		return
 	_show_item(item)
-	var unit: int = item.buy_price if page == Page.BUY else item.sell_price
+	%Quantity.visible = recipe == null
+	var learned: bool = recipe != null and inventory.progression.learned.has(selected)
+	%Submit.visible = not learned
+	%LearnedStatus.visible = learned
+	%Total.visible = recipe == null
+	%RecipeMaterials.visible = recipe != null
+	if recipe:
+		var skill: String = inventory.progression.skills[recipe.skill].title
+		var level: int = inventory.progression.level(recipe.skill)
+		%DetailSubtitle.text = "%s 제작법" % skill
+		if not learned and level < recipe.required_level:
+			%DetailSubtitle.text = "%s Lv.%d 필요 · 현재 Lv.%d" % [skill, recipe.required_level, level]
+		%SeedPriceFact.visible = not learned
+		%SeedPriceKey.text = "레시피 가격"
+		%SeedPrice.text = "%d원" % recipe.price
+		%Info.hide()
+		_show_recipe_materials(recipe)
+	var unit: int = recipe.price if recipe else (item.buy_price if page == Page.BUY else item.sell_price)
 	%Count.text = "%d개" % amount
 	%Less.disabled = bulk or amount <= 1
 	%More.disabled = bulk or amount >= limit
@@ -330,7 +408,7 @@ func _show_details() -> void:
 	%Submit.disabled = limit < 1
 	%Submit.text = "모두 팔기" if bulk else ("구매" if page == Page.BUY else "판매")
 	%Total.text = "합계   %d원" % (inventory.sale_quote(bulk_order) if bulk else amount * unit)
-	if page == Page.BUY and item and limit <= 0:
+	if page == Page.BUY and not learned and limit <= 0:
 		_say(inventory.purchase_error(selected), Mood.WORRIED)
 
 func _prepare_bulk() -> void:
@@ -364,7 +442,9 @@ func _submit() -> void:
 		_show_details()
 		return
 	next_trade_ms = Time.get_ticks_msec() + 300
-	if buying and inventory.catalog[selected].kind == CATALOG.Item.Kind.TOOL:
+	if buying and inventory.progression.recipes.has(selected):
+		_say("제작대에서 만들어 보렴!", Mood.HAPPY)
+	elif buying and inventory.catalog[selected].kind == CATALOG.Item.Kind.TOOL:
 		_say("튼튼한 농기구란다. 잘 쓰거라!", Mood.HAPPY)
 	elif sold_material and not selected.is_empty():
 		_say("잘 모아 왔구나. 고맙다!", Mood.HAPPY)

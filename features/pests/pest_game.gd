@@ -102,7 +102,7 @@ func _process(delta: float) -> void:
 		_advance_sites(next_warning)
 		_schedule_bug(next_warning)
 		var pace := next_warning / ROUND_SECONDS
-		next_warning += lerpf(0.92, 0.39, pace) * rng.randf_range(0.85, 1.15)
+		next_warning += lerpf(0.92, 0.46, pace) * rng.randf_range(0.85, 1.15)
 	_advance_sites(elapsed)
 	%Gauge.value = remaining
 	var second := ceili(remaining)
@@ -137,7 +137,7 @@ func _schedule_bug(at: float) -> void:
 	var free_sites := sites.filter(func(site: Site) -> bool: return site.escape_at == INF)
 	if free_sites.is_empty():
 		return
-	var exposure := rng.randf_range(0.95, 1.35) * lerpf(1.0, 0.74, at / ROUND_SECONDS)
+	var exposure := rng.randf_range(1.15, 1.55) * lerpf(1.0, 0.78, at / ROUND_SECONDS)
 	if at + Site.WARNING_SECONDS + exposure > ROUND_SECONDS:
 		return
 	var site: Site = free_sites[rng.randi_range(0, free_sites.size() - 1)]
