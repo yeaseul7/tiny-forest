@@ -8,7 +8,7 @@ var grid: RefCounted
 var inventory: RefCounted
 
 func _ready() -> void:
-	if DisplayServer.get_name() != "headless":
+	if AudioServer.get_driver_name() != "Dummy":
 		$SpringMusic.play()
 	grid = FarmGrid.new(Vector2i(settings.farm_width, settings.farm_height), settings.tile_size, settings.bed_size, settings.inventory_settings, settings.world_seed, settings.world_layout)
 	$Farm/FarmView.configure(grid)

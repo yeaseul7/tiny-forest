@@ -83,12 +83,19 @@ func oldest(id: String) -> int:
 		if item(i) != id:
 			continue
 		if slots[i].dates.is_empty():
-			var loose := find(id, reserved)
-			return loose if loose >= 0 else i
+			return i
 		if slots[i].dates[0] < earliest:
 			earliest = slots[i].dates[0]
 			best = i
 	return best
+
+func _refill_registered(index: int, id: String) -> void:
+	if index >= reserved or not slots[index].is_empty():
+		return
+	var spare := find(id, reserved)
+	if spare >= 0:
+		slots[index] = slots[spare]
+		slots[spare] = {}
 
 func take(id: String, amount: int) -> void:
 	# 서로 다른 시각에 받은 스택이 섞여 있어도 가장 오래된 개체부터 소비한다.
@@ -96,6 +103,7 @@ func take(id: String, amount: int) -> void:
 		var index := oldest(id)
 		var count := mini(amount, count_at(index)) if slots[index].dates.is_empty() else 1
 		take_at(index, count)
+		_refill_registered(index, id)
 		amount -= count
 
 func expire(now: float) -> Dictionary[String, int]:
@@ -103,6 +111,7 @@ func expire(now: float) -> Dictionary[String, int]:
 	if now < next_expiry:
 		return spoiled
 	next_expiry = INF
+	var emptied := {}
 	for i in slots.size():
 		var dates: Array = slots[i].get("dates", [])
 		var count := 0
@@ -112,8 +121,12 @@ func expire(now: float) -> Dictionary[String, int]:
 			var id := item(i)
 			spoiled[id] = spoiled.get(id, 0) + count
 			take_at(i, count)
+			if i < reserved and slots[i].is_empty():
+				emptied[i] = id
 		if count < dates.size():
 			next_expiry = minf(next_expiry, dates[count])
+	for i: int in emptied:
+		_refill_registered(i, emptied[i])
 	return spoiled
 
 # 동일 품목의 다른 묶음에 더 오래된 수확물이 있으면 날짜만 교환한다.
