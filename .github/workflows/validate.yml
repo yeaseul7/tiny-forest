@@ -1,0 +1,58 @@
+name: 게임 검증
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:
+    inputs:
+      publish_artifact:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: game-validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Godot 4.6.2 설치
+        working-directory: ${{ runner.temp }}
+        run: |
+          base=https://github.com/godotengine/godot-builds/releases/download/4.6.2-stable
+          curl -fsSL --retry 3 "$base/Godot_v4.6.2-stable_linux.x86_64.zip" -o editor.zip
+          curl -fsSL --retry 3 "$base/Godot_v4.6.2-stable_export_templates.tpz" -o templates.zip
+          echo '30e6b6d141f0cd5bebd629ad1d0ef1324e60091bb20662d026b402ba58c59937  editor.zip' | sha256sum -c
+          echo '942366dc4e27e7686a99da4d3cfb1b8ae8d3eb9444f6d8217eef16245b599ef2  templates.zip' | sha256sum -c
+          unzip -q editor.zip
+          mv Godot_v4.6.2-stable_linux.x86_64 godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          templates="$HOME/.local/share/godot/export_templates/4.6.2.stable"
+          mkdir -p "$templates"
+          unzip -j templates.zip templates/web_nothreads_release.zip -d "$templates"
+      - name: 에셋 검증 도구 설치
+        run: python -m pip install -r tools/requirements-art.txt
+      - name: 전체 헤드리스·에셋·Web 검증
+        run: bash tools/validate_game.sh "$RUNNER_TEMP/validation"
+      - name: 실패 로그 보관
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: validation-logs
+          path: ${{ runner.temp }}/validation/logs
+          retention-days: 7
+      - name: 검증한 Web 빌드 보관
+        if: inputs.publish_artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tiny-forest-web
+          path: ${{ runner.temp }}/validation/web/
+          if-no-files-found: error
+          retention-days: 1
