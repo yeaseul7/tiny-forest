@@ -48,6 +48,7 @@ func run() -> void:
 	var cell: Vector2i = grid.bed_rect.get_center()
 	var next := cell + Vector2i.RIGHT
 	var last := cell + Vector2i.DOWN
+	check(is_equal_approx(pests.encounter_chance, 0.35), "일반 게임은 기본 해충 발생 확률 사용")
 	pests.encounter_chance = 1.0
 	pests.rng.seed = 23
 	check(pests.beetle_texture == preload("res://assets/pests/leaf_beetle.png"), "기본 게임에 승인된 딱정벌레 PNG 연결")
