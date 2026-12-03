@@ -113,6 +113,7 @@ func check_storage() -> void:
 	check(stocked.quantity("pea") == 0, "설정으로 지급한 수확물도 보관 기한 적용")
 
 func run() -> void:
+	root.size = Vector2i(704, 448)
 	check_storage()
 	var model = Inventory.new(Setup)
 	var other = Inventory.new(Setup)
@@ -181,10 +182,11 @@ func run() -> void:
 		var button: Button = ui.quick_slots[slot]
 		check(Rect2(Vector2.ZERO, button.size).encloses(ui.quick_slots[slot].get_node("Count").get_rect()), "수량은 슬롯 바깥으로 튀어나오지 않는다")
 		check(ui.quick_slots[slot].get_node("Icon").get_rect().encloses(ui.quick_slots[slot].get_node("Count").get_rect()), "수량은 아이템 이미지 영역 안에서 우하단에 겹쳐 표시한다")
-		check(ui.quick_slots[slot].get_node("Icon").get_rect().get_center().is_equal_approx(button.size * 0.5 + Vector2(1, 0)), "아이템은 슬롯 중앙보다 오른쪽 1px에 표시한다")
+		check(ui.quick_slots[slot].get_node("Icon").get_rect().get_center().is_equal_approx(button.get_node("Socket").get_rect().get_center() + Vector2(1, 0)), "아이템은 슬롯 중앙보다 오른쪽 1px에 표시한다")
 		check(Rect2(Vector2.ZERO, button.size).encloses(ui.quick_slots[slot].get_node("Key").get_rect()), "키 번호는 슬롯 밖으로 올라가지 않는다")
 		var badge_rect: Rect2 = ui.quick_slots[slot].get_node("Key").get_rect()
-		check(badge_rect.position == Vector2(6, 3), "키 번호는 슬롯 왼쪽에서 6px, 위에서 3px 떨어진다")
+		check(badge_rect.get_center().x == button.size.x / 2 and button.get_node("Key").text == str(slot + 1), "키캡을 각 퀵슬롯 상단 중앙에 표시")
+		check(button.get_node("Key").theme_type_variation == (&"SelectedQuickKey" if inventory.selected_slot == slot else &"QuickKey"), "선택한 키캡만 강조")
 		for item in inventory.catalog.values():
 			var icon: TextureRect = ui.quick_slots[slot].get_node("Icon")
 			var pixels: Image = item.icon.get_image()
@@ -255,10 +257,10 @@ func run() -> void:
 	await drag_slot(ui.quick_slots[2], ui.bag_slots[8])
 	var seed_slot = ui.bag_slots[8]
 	var grid = ui.panel.find_child("BagGrid", true, false)
-	check(grid.columns == 4 and grid.get_child_count() == 12, "소지품 열두 칸을 네 열로 배치한다")
+	check(grid.columns == 6 and grid.get_child_count() == 18 and ui.quick_bar.columns == 4, "소지품 6열 18칸과 가로 퀵슬롯 네 칸")
 	check(ui.panel.get_global_rect().get_center().is_equal_approx(root.get_visible_rect().get_center()), "가방을 화면 중앙에 표시한다")
 	check(ui.get_node("Dimmer").visible and ui.panel.is_ancestor_of(ui.quick_bar), "배경을 어둡게 하고 장착 슬롯을 가방 안에 표시한다")
-	check_item_tip(seed_slot._make_custom_tooltip(seed_slot.tooltip_text), ["상추 씨앗", "재배 계절", "봄", "성장", "60초", "구매", "10원"])
+	check_item_tip(seed_slot._make_custom_tooltip(seed_slot.tooltip_text), ["상추 씨앗", "재배 계절", "봄", "성장", "60초", "구매", "10원", "소지품 선택 후 1–4 또는 드래그로 퀵슬롯 등록"])
 	var tooltip = preload("res://features/inventory/item_tooltip.gd")
 	check_item_tip(tooltip.new("호미", inventory.catalog.hoe), ["호미", "용도", "경작 · 열무 수확", "경작 시간", "1.5초", "수확 시간 단축", "50%", "작업 범위", "1칸 거리", "구매", "%d원" % inventory.catalog.hoe.buy_price])
 	for sample in [["fertilizer", "소똥 비료", "하급", "10%", "20원"], ["bone_meal", "뼛가루 비료", "중급", "15%", "35원"], ["bat_guano", "박쥐똥 비료", "상급", "20%", "50원"]]:

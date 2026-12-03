@@ -1459,6 +1459,34 @@
       "license": "MIT · Gerrit Halfmann · assets/ui/Pixelarticons-MIT.txt",
       "status": "상점 레시피 상태 아이콘",
       "approval": "체크·자물쇠 픽셀 아이콘 표시 요청"
+    },
+    {
+      "path": "assets/ui/recipe_book_open.png",
+      "category": "ui",
+      "size": [
+        44,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/crafting/recipe_books.png",
+      "license": "프로젝트용 ImageGen 제작 원화.",
+      "status": "제작법 카드용 게임 에셋",
+      "approval": "펼친 책·닫힌 책 형태의 제작법 슬롯 표시 요청"
+    },
+    {
+      "path": "assets/ui/recipe_book_closed.png",
+      "category": "ui",
+      "size": [
+        44,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/crafting/recipe_books.png",
+      "license": "프로젝트용 ImageGen 제작 원화.",
+      "status": "제작법 카드용 게임 에셋",
+      "approval": "펼친 책·닫힌 책 형태의 제작법 슬롯 표시 요청"
     }
   ]
 }

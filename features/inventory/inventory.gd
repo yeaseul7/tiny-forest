@@ -5,6 +5,9 @@ signal produce_spoiled(counts: Dictionary[String, int])
 
 const SHOP = preload("res://config/shop/farm_shop.tres")
 const SLOT_COUNT := 4
+const BAG_COLUMNS := 6
+const INITIAL_BAG_ROWS := 3
+var _bag_level := 1
 var progression := preload("res://features/progression/progression.gd").new()
 var catalog: Dictionary[String, Resource] = {}
 var _quantities: Dictionary[String, int] = {}
@@ -33,7 +36,8 @@ func _init(settings: Resource) -> void:
 		assert(catalog.has(id) and count > 0 and count <= catalog[id].max_quantity)
 		_quantities[id] = count
 		_date_units(id, count)
-	_bag.resize(12)
+	_bag.resize(BAG_COLUMNS * INITIAL_BAG_ROWS)
+	progression.changed.connect(_sync_bag_level)
 	assert(settings.initial_slots.size() == SLOT_COUNT)
 	for slot in range(SLOT_COUNT):
 		var assigned := assign_slot(slot, settings.initial_slots[slot])
@@ -93,6 +97,16 @@ func advance_storage(delta: float) -> void:
 	changed.emit()
 	produce_spoiled.emit(expired)
 
+func bag_reward_slots(skill: String, level: int) -> int:
+	return BAG_COLUMNS if skill == "foraging" and level > 1 else 0
+
+func _sync_bag_level() -> void:
+	var level: int = progression.level("foraging")
+	if level > _bag_level:
+		_bag.resize(_bag.size() + (level - _bag_level) * bag_reward_slots("foraging", level))
+		_bag_level = level
+		changed.emit()
+
 func bag_size() -> int:
 	return _bag.size()
 
@@ -106,7 +120,7 @@ func _place_in_bag(id: String) -> void:
 	var index := _bag.find("")
 	if index < 0:
 		index = _bag.size()
-		_bag.resize(index + 4)
+		_bag.resize(index + BAG_COLUMNS)
 	_bag[index] = id
 
 func move_to_bag(id: String, target: int, from_quick: int = -1) -> bool:
@@ -139,6 +153,9 @@ func quantity(id: String) -> int:
 
 func slot_item(slot: int) -> String:
 	return _slots[slot] if slot >= 0 and slot < SLOT_COUNT else ""
+
+func first_empty_slot() -> int:
+	return _slots.find("")
 
 func selected_id() -> String:
 	return slot_item(selected_slot)
@@ -243,7 +260,7 @@ func purchase_error(id: String, amount: int = 1) -> String:
 	if item.kind == item.Kind.TOOL and quantity(id) >= item.max_quantity:
 		return "이미 가지고 있는 농기구야."
 	if not can_store(id, amount):
-		return "가방에 담을 공간이 부족해."
+		return "인벤토리에 담을 공간이 부족해."
 	if money < item.buy_price * amount:
 		return "돈이 조금 부족한 것 같은데?"
 	return ""
@@ -326,7 +343,7 @@ func craft_error(id: String, batches: int) -> String:
 	var recipe: Resource = progression.recipes[id]
 	var product: Resource = recipe.product
 	if batches > (product.max_quantity - quantity(product.id)) / recipe.output_count:
-		return "완성품 보유 한도를 넘습니다."
+		return "%s 보유 %d/%d개" % [product.display_name, quantity(product.id), product.max_quantity]
 	var space := quantity(product.id) > 0 or _bag.has("")
 	for material: String in recipe.materials:
 		var needed: int = recipe.materials[material] * batches
@@ -334,7 +351,7 @@ func craft_error(id: String, batches: int) -> String:
 			return "%s %d개 부족" % [catalog[material].display_name, needed - quantity(material)]
 		if quantity(material) == needed and bag_index(material) >= 0 and not _waiting_rewards.has(material):
 			space = true
-	return "" if space else "가방에 빈칸이 필요합니다."
+	return "" if space else "인벤토리에 빈칸이 필요합니다."
 
 func craft(id: String, batches: int) -> bool:
 	if not craft_error(id, batches).is_empty():
@@ -342,4 +359,7 @@ func craft(id: String, batches: int) -> bool:
 	var recipe: Resource = progression.recipes[id]
 	for material: String in recipe.materials:
 		_remove_units(material, recipe.materials[material] * batches)
-	return add_item(recipe.product.id, recipe.output_count * batches)
+	var crafted := add_item(recipe.product.id, recipe.output_count * batches)
+	if crafted and progression.requested_recipe_id == id:
+		progression.clear_request()
+	return crafted

@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/ui/recipe_book.gd" id="book"]
+[ext_resource type="PackedScene" path="res://features/ui/recipe_lock.tscn" id="lock"]
+
+[node name="Book" type="TextureRect"]
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("book")
+
+[node name="Lock" parent="." instance=ExtResource("lock")]
+visible = false
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -4
+offset_top = -8
+offset_right = 3
+offset_bottom = 0

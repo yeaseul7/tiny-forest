@@ -91,7 +91,7 @@ text = "이동
 작업 · 상점 열기
 취소
 장비 선택
-가방"
+인벤토리"
 
 [connection signal="pressed" from="HelpButton" to="." method="open_help"]
 [connection signal="pressed" from="Popup/Frame/Close" to="." method="close_help"]
