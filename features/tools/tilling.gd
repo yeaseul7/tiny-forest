@@ -238,7 +238,7 @@ func _facing_target(candidates: Array[Vector2i]) -> Vector2i:
 	return best
 
 func targets_boundary_work() -> bool:
-	return selected_cell != NO_CELL and (uses_boundary_tool() or _grid.boundary.drops.has(selected_cell)) and _action_at(selected_cell) in ["expand", "place_fence", "collect_fence"]
+	return selected_cell != NO_CELL and (uses_boundary_tool() or _grid.boundary.drops.has(selected_cell)) and _action_at(selected_cell) in ["expand", "place_fence", "collect_fence", "lift_post"]
 
 func targets_forage() -> bool:
 	return _grid != null and _grid.forage.has(selected_cell)
@@ -300,6 +300,7 @@ func advance(delta: float) -> void:
 	var applied := false
 	match active_action:
 		"expand": applied = _grid.expand_field(work_cell, _player.occupied_cell(), _player.inventory)
+		"lift_post": applied = _grid.lift_post(work_cell, _player.occupied_cell(), _player.inventory)
 		"place_fence": applied = _grid.install_fence(work_cell, _player.occupied_cell(), _player.inventory)
 		"collect_fence": applied = _grid.collect_fence(work_cell, _player.inventory)
 		"gather":
@@ -330,7 +331,7 @@ func advance(delta: float) -> void:
 			_player.inventory.consume(_active_item_id)
 		if _player.inventory != null and active_action != "gather":
 			_player.inventory.progression.complete_action(active_action)
-		message = {"expand": tr("한 칸 개간 완료"), "place_fence": tr("울타리 설치 완료"), "collect_fence": tr("울타리 회수 완료"), "shake": tr("나무 흔들기 완료"), "gather": tr("채집 완료"), "chop": tr("벌목 완료 · 목재 획득"), "till": tr("경작 완료"), "water": tr("물 주기 완료"), "fertilize": tr("비료 주기 완료"), "plant": tr("씨앗 심기 완료"), "harvest": tr("수확 완료")}[active_action]
+		message = {"lift_post": tr("울타리 회수 완료"), "expand": tr("한 칸 개간 완료"), "place_fence": tr("울타리 설치 완료"), "collect_fence": tr("울타리 회수 완료"), "shake": tr("나무 흔들기 완료"), "gather": tr("채집 완료"), "chop": tr("벌목 완료 · 목재 획득"), "till": tr("경작 완료"), "water": tr("물 주기 완료"), "fertilize": tr("비료 주기 완료"), "plant": tr("씨앗 심기 완료"), "harvest": tr("수확 완료")}[active_action]
 		_player.refresh_visual()
 	else:
 		state = State.WORKING
@@ -341,6 +342,7 @@ func _can_apply(action: String, cell: Vector2i, equipment: Resource) -> bool:
 		return false
 	match action:
 		"expand": return _player.inventory != null and _grid.expansion_error(cell, _player.occupied_cell()).is_empty()
+		"lift_post": return _player.inventory != null and _grid.boundary.posts.has(cell) and _player.occupied_cell().distance_squared_to(cell) == 1
 		"place_fence": return _player.inventory != null and _grid.fence_placement_error(_player.occupied_cell(), cell).is_empty()
 		"collect_fence": return _grid.boundary.drops.has(cell) and _player.inventory != null and _player.inventory.can_store(_grid.FENCE_ITEM, 1)
 		"gather":
@@ -391,9 +393,11 @@ func action_hint() -> String:
 		var standing: Vector2i = _player.occupied_cell()
 		if tool.supported_actions.has("expand"):
 			var reason: String = _grid.expansion_error(selected_cell, standing)
-			return tr("Space · 밭 한 칸 개간") if reason.is_empty() else reason
+			if reason.is_empty():
+				return tr("Space · 밭 한 칸 개간")
+			return tr("Space · 울타리 기둥 회수") if _grid.boundary.posts.has(selected_cell) else reason
 		var reason: String = _grid.fence_placement_error(standing, selected_cell)
-		return tr("Space · 이 변에 울타리 설치") if reason.is_empty() else reason
+		return tr("Space · 이 칸에 울타리 설치") if reason.is_empty() else reason
 	if _grid.boundary.drops.has(selected_cell):
 		return tr("Space · 떨어진 울타리 줍기") if _player.inventory.can_store(_grid.FENCE_ITEM, 1) else tr("울타리를 담을 공간이 필요해요.")
 	if selected_cell == NO_CELL:

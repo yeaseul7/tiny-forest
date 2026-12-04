@@ -4,7 +4,7 @@ const SIDES := [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 var bed: Rect2i
 var home: Rect2i
 var extra: Dictionary[Vector2i, bool] = {}
-var fences: Dictionary[Vector3i, bool] = {}
+var posts: Dictionary[Vector2i, bool] = {}
 var drops: Dictionary[Vector2i, int] = {}
 var bounds: Rect2i
 
@@ -12,13 +12,12 @@ func _init(starting_bed: Rect2i, farm_area: Rect2i) -> void:
 	bed = starting_bed
 	home = farm_area
 	bounds = bed
-	for y in range(bed.position.y, bed.end.y):
-		for x in range(bed.position.x, bed.end.x):
+	var ring := bed.grow(1).intersection(home)
+	for y in range(ring.position.y, ring.end.y):
+		for x in range(ring.position.x, ring.end.x):
 			var cell := Vector2i(x, y)
-			for direction: Vector2i in SIDES:
-				var neighbor := cell + direction
-				if not bed.has_point(neighbor) and neighbor != gate_cell():
-					fences[edge(cell, neighbor)] = true
+			if not bed.has_point(cell) and cell != gate_cell():
+				posts[cell] = true
 
 func gate_cell() -> Vector2i:
 	return Vector2i(bed.get_center().x, bed.end.y)
@@ -26,36 +25,27 @@ func gate_cell() -> Vector2i:
 func has_cell(cell: Vector2i) -> bool:
 	return bed.has_point(cell) or extra.has(cell)
 
-# 두 칸이 가리키는 같은 변을 왼쪽 또는 위쪽 끝점 하나로 식별한다.
-static func edge(a: Vector2i, b: Vector2i) -> Vector3i:
-	var vertex := a.max(b)
-	return Vector3i(vertex.x, vertex.y, int(a.x != b.x))
-
-static func edge_cells(key: Vector3i) -> Array[Vector2i]:
-	var cell := Vector2i(key.x, key.y)
-	return [cell, cell + (Vector2i.UP if key.z == 0 else Vector2i.LEFT)]
-
-func outer_edge(key: Vector3i) -> bool:
-	var pair := edge_cells(key)
-	return has_cell(pair[0]) != has_cell(pair[1])
-
-func add_cell(cell: Vector2i) -> int:
-	var returned := 0
+# 기둥만 저장하고 실제 난간과 미리보기는 같은 상하좌우 이웃으로 결정한다.
+func connections(cell: Vector2i) -> Array[Vector2i]:
+	var neighbors: Array[Vector2i] = []
 	for direction: Vector2i in SIDES:
-		if fences.erase(edge(cell, cell + direction)):
-			returned += 1
+		if posts.has(cell + direction):
+			neighbors.append(direction)
+	return neighbors
+
+func add_cell(cell: Vector2i) -> bool:
 	extra[cell] = true
 	bounds = bounds.merge(Rect2i(cell, Vector2i.ONE))
-	return returned
+	return posts.erase(cell)
 
 func snapshot() -> Dictionary:
-	return {"cells": extra.keys(), "fences": fences.keys(), "drops": drops.duplicate()}
+	return {"cells": extra.keys(), "posts": posts.keys(), "drops": drops.duplicate()}
 
 # 새 모델에 먼저 읽는다. 실패한 저장이 현재 밭이나 가방을 부분 변경하지 않는다.
 func read_saved(data: Variant) -> bool:
 	if data == null:
 		return true
-	if not data is Dictionary or not data.get("cells") is Array or not data.get("fences") is Array or not data.get("drops") is Dictionary:
+	if not data is Dictionary or not data.get("cells") is Array or not data.get("drops") is Dictionary:
 		return false
 	for cell in data.cells:
 		if not cell is Vector2i or not home.has_point(cell) or has_cell(cell) or cell == gate_cell():
@@ -77,17 +67,47 @@ func read_saved(data: Variant) -> bool:
 				queue.append(cell + dir)
 	if not remaining.is_empty():
 		return false
-	var starting_fences := fences.duplicate()
-	fences.clear()
-	for key in data.fences:
-		if not key is Vector3i or key.z not in [0, 1] or not outer_edge(key) or fences.has(key) or key == edge(gate_cell(), gate_cell() + Vector2i.UP):
-			return false
-		fences[key] = true
-	if extra.is_empty() and fences != starting_fences:
-		return false
 	for cell in data.drops:
 		var count: Variant = data.drops[cell]
-		if not cell is Vector2i or not extra.has(cell) or not count is int or count < 1 or count > 4:
+		if not cell is Vector2i or not home.has_point(cell) or not count is int or count < 1 or count > 0x7fffffff:
 			return false
 		drops[cell] = count
+	posts.clear()
+	if not data.has("posts"):
+		return _read_old_edges(data.get("fences"))
+	if not data.posts is Array or data.has("fences"):
+		return false
+	for cell in data.posts:
+		if not cell is Vector2i or not home.has_point(cell) or has_cell(cell) or cell == gate_cell() or posts.has(cell):
+			return false
+		posts[cell] = true
+	return true
+
+# 옛 저장은 한 변당 한 개였다. 같은 바깥 칸을 공유하는 변의 여분도 보존한다.
+func _read_old_edges(edges: Variant) -> bool:
+	if not edges is Array:
+		return false
+	var seen := {}
+	for key in edges:
+		if not key is Vector3i or key.z not in [0, 1] or seen.has(key):
+			return false
+		seen[key] = true
+		var a := Vector2i(key.x, key.y)
+		var b := a + (Vector2i.UP if key.z == 0 else Vector2i.LEFT)
+		if has_cell(a) == has_cell(b):
+			return false
+		var outside := b if has_cell(a) else a
+		var inside := a if has_cell(a) else b
+		if outside == gate_cell() or not home.has_point(outside) or posts.has(outside):
+			drops[inside] = drops.get(inside, 0) + 1
+		else:
+			posts[outside] = true
+	# 기본 울타리의 두 면이 남아 있으면 그 사이에 원래 서 있던 모서리 기둥도 잇는다.
+	var ring := bed.grow(1)
+	for x in [ring.position.x, ring.end.x - 1]:
+		for y in [ring.position.y, ring.end.y - 1]:
+			var corner := Vector2i(x, y)
+			var inward := (bed.get_center() - corner).sign()
+			if home.has_point(corner) and not has_cell(corner) and posts.has(corner + Vector2i(inward.x, 0)) and posts.has(corner + Vector2i(0, inward.y)):
+				posts[corner] = true
 	return true

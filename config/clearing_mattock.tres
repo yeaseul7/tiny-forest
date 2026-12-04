@@ -7,4 +7,5 @@ script = ExtResource("1")
 tool_name = "개간괭이"
 purpose = "밭 가장자리 한 칸 개간"
 work_duration = 3.0
-supported_actions = PackedStringArray("expand")
+action_durations = Dictionary[String, float]({"lift_post": 1.0})
+supported_actions = PackedStringArray("expand", "lift_post")

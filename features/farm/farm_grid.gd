@@ -47,7 +47,7 @@ const FENCE_ITEM := "wooden_fence"
 signal boundary_changed
 signal fences_recovered(stored: int, dropped: int)
 var boundary: Boundary
-var _fence_walls: Array[PackedVector2Array] = []
+var _post_walls: Dictionary[Vector2i, Array] = {}
 var shop_bounds := Rect2()
 var _shop_base := Rect2()
 const BENCH := preload("res://config/items/workbench.tres")
@@ -101,6 +101,7 @@ func _init(dimensions: Vector2i, cell_size: int, bed_size: Vector2i = Vector2i(3
 	var home_size := size.min(layout.home_size)
 	home = Rect2i(center - home_size / 2, home_size)
 	boundary = Boundary.new(bed_rect, home)
+	_update_boundary()
 	world_seed = seed_value
 	woodland_noise.seed = seed_value
 	woodland_noise.frequency = layout.grove_frequency
@@ -193,8 +194,8 @@ func tree_has_passage(foot: Vector2) -> bool:
 	for vertex: Vector2 in TRUNK_OUTLINE:
 		trunk = trunk.expand(foot + vertex * tile_size / 32.0)
 	var passage := trunk.grow(tile_size)
-	for segment in _fence_walls:
-		if passage.intersects(Rect2(segment[0], segment[1] - segment[0]).grow(0.01)):
+	for segment in _fence_walls_in(passage):
+		if passage.intersects(Rect2(segment[0], Vector2.ZERO).expand(segment[1]).grow(0.01)):
 			return false
 	for obstacle: Rect2 in [fence_rect(), _shop_base, bench_bounds]:
 		if obstacle.has_area() and passage.intersects(obstacle):
@@ -264,12 +265,17 @@ func _cell_obstacle_reason(cell: Vector2i, allow_cleared_stump := false) -> Stri
 		return tr("나뭇가지 더미와 겹칩니다.")
 	return ""
 
+func has_ground_object(cell: Vector2i) -> bool:
+	return has_storage_at(cell) or boundary.posts.has(cell) or boundary.drops.has(cell)
+
 func workbench_cell_occupied(cell: Vector2i) -> bool:
-	return not _cell_obstacle_reason(cell).is_empty()
+	return has_ground_object(cell) or not _cell_obstacle_reason(cell).is_empty()
 
 func footprint_obstacle_reason(area: Rect2i) -> String:
 	for y in range(area.position.y, area.end.y):
 		for x in range(area.position.x, area.end.x):
+			if boundary.posts.has(Vector2i(x, y)) or boundary.drops.has(Vector2i(x, y)):
+				return tr("울타리와 겹칩니다.")
 			var reason := _cell_obstacle_reason(Vector2i(x, y))
 			if not reason.is_empty():
 				return reason
@@ -289,11 +295,6 @@ func _shape_placement_error(shape: Resource, target: Vector2i, standing: Vector2
 			return tr("농지와 겹칩니다.")
 	if area.intersects(bed_rect):
 		return tr("농지와 겹칩니다.")
-	for segment in _fence_walls:
-		if bounds.intersects(Rect2(segment[0], segment[1] - segment[0]).grow(0.01)):
-			return tr("울타리와 겹칩니다.")
-	if bounds.intersects(fence_rect()):
-		return tr("울타리와 겹칩니다.")
 	if bounds.intersects(_shop_base):
 		return tr("상점 건물과 겹칩니다.")
 	if bounds.intersects(bench_bounds):
@@ -359,43 +360,50 @@ func expansion_error(cell: Vector2i, standing: Vector2i) -> String:
 func expand_field(cell: Vector2i, standing: Vector2i, inventory: RefCounted) -> bool:
 	if inventory.selected_id() != "clearing_mattock" or not expansion_error(cell, standing).is_empty():
 		return false
-	var returned := boundary.add_cell(cell)
-	var kept := mini(returned, inventory.available(FENCE_ITEM))
-	if returned > kept:
-		boundary.drops[cell] = returned - kept
-	if kept > 0:
-		inventory.add_item(FENCE_ITEM, kept)
+	var had_post := boundary.add_cell(cell)
+	if had_post:
+		_recover_post(cell, inventory)
 	_update_boundary()
-	if returned > 0:
-		fences_recovered.emit(kept, returned - kept)
 	tile_updated.emit(cell)
 	return true
 
+func _recover_post(cell: Vector2i, inventory: RefCounted) -> void:
+	if inventory.add_item(FENCE_ITEM):
+		fences_recovered.emit(1, 0)
+	else:
+		boundary.drops[cell] = boundary.drops.get(cell, 0) + 1
+		fences_recovered.emit(0, 1)
+
 func fence_placement_error(standing: Vector2i, cell: Vector2i) -> String:
-	if standing.distance_squared_to(cell) != 1 or not contains(standing) or not contains(cell):
-		return tr("밭 가장자리의 변을 향하세요.")
-	var key := Boundary.edge(standing, cell)
-	if not boundary.outer_edge(key):
-		return tr("밭 가장자리의 변을 향하세요.")
-	if key == Boundary.edge(boundary.gate_cell(), boundary.gate_cell() + Vector2i.UP):
+	if not contains(standing) or standing.distance_squared_to(cell) != 1 or not home.has_point(cell):
+		return tr("바로 옆의 빈 잔디 칸을 향하세요.")
+	if cell == boundary.gate_cell():
 		return tr("남쪽 출입구는 비워 두세요.")
-	if boundary.fences.has(key):
+	if boundary.posts.has(cell):
 		return tr("이미 울타리가 있어요.")
-	var outside := cell if is_farmland(standing) else standing
-	var tile := Rect2(Vector2(outside) * tile_size, Vector2.ONE * tile_size)
+	if surface_at(cell) != Surface.GRASS or boundary.drops.has(cell):
+		return tr("바로 옆의 빈 잔디 칸을 향하세요.")
+	var tile := Rect2(Vector2(cell) * tile_size, Vector2.ONE * tile_size)
 	if bench_bounds.intersects(tile) or shop_bounds.intersects(tile):
 		return tr("시설과 겹칩니다.")
-	return _cell_obstacle_reason(outside, true)
+	return _cell_obstacle_reason(cell, true)
 
 func install_fence(cell: Vector2i, standing: Vector2i, inventory: RefCounted) -> bool:
 	if inventory.selected_id() != FENCE_ITEM or not fence_placement_error(standing, cell).is_empty():
 		return false
-	var key := Boundary.edge(standing, cell)
-	boundary.fences[key] = true
+	boundary.posts[cell] = true
 	if not inventory.consume(FENCE_ITEM):
-		boundary.fences.erase(key)
+		boundary.posts.erase(cell)
 		return false
 	_update_boundary()
+	return true
+
+func lift_post(cell: Vector2i, standing: Vector2i, inventory: RefCounted) -> bool:
+	if inventory.selected_id() != "clearing_mattock" or standing.distance_squared_to(cell) != 1 or not boundary.posts.erase(cell):
+		return false
+	_recover_post(cell, inventory)
+	_update_boundary()
+	tile_updated.emit(cell)
 	return true
 
 func collect_fence(cell: Vector2i, inventory: RefCounted) -> bool:
@@ -409,27 +417,48 @@ func collect_fence(cell: Vector2i, inventory: RefCounted) -> bool:
 	tile_updated.emit(cell)
 	return true
 
+# 옛 울타리는 칸의 변에 있었다. 새 기둥 자리에 이미 캐릭터·시설·채집물이 있으면
+# 그 자리를 지키고, 겹친 울타리만 원래 밭 중앙에서 주울 수 있게 한다.
+func clear_legacy_post_conflicts(foot: Vector2, active_forage: Array) -> void:
+	var occupied := {cell_at(foot): true}
+	for entry: Dictionary in active_forage:
+		occupied[Vector2i(entry.cell[0], entry.cell[1])] = true
+	var recovered := 0
+	for cell: Vector2i in boundary.posts.keys():
+		var tile := Rect2(Vector2(cell) * tile_size, Vector2.ONE * tile_size)
+		if occupied.has(cell) or regrown_trees.has(cell) or has_storage_at(cell) or bench_bounds.intersects(tile) or _trunk_overlaps_tile(cell):
+			boundary.posts.erase(cell)
+			recovered += 1
+	if recovered > 0:
+		var center := bed_rect.get_center()
+		boundary.drops[center] = boundary.drops.get(center, 0) + recovered
+		_update_boundary()
+
 func _update_boundary() -> void:
-	_fence_walls.clear()
-	if not boundary.extra.is_empty():
-		for key: Vector3i in boundary.fences:
-			_fence_walls.append(fence_edge_segment(key))
+	_post_walls.clear()
+	var half := Vector2(4, 3) * tile_size / 32.0
+	for cell: Vector2i in boundary.posts:
+		var center := cell_center(cell)
+		var box := Rect2(center - half, half * 2)
+		var corners := [box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]
+		var walls: Array[PackedVector2Array] = []
+		for i in 4:
+			walls.append(PackedVector2Array([corners[i - 1], corners[i]]))
+		for dir in boundary.connections(cell):
+			walls.append(PackedVector2Array([center, center + Vector2(dir) * tile_size * 0.5]))
+		_post_walls[cell] = walls
 	boundary_changed.emit()
 
-func fence_edge_segment(key: Vector3i) -> PackedVector2Array:
-	var vertex := Vector2i(key.x, key.y)
-	var end := vertex + (Vector2i.RIGHT if key.z == 0 else Vector2i.DOWN)
-	return PackedVector2Array([_fence_vertex(vertex), _fence_vertex(end)])
-
-func _fence_vertex(vertex: Vector2i) -> Vector2:
-	# 초기 울타리의 여백과 기둥 위치를 보존하며 새 변을 같은 꼭짓점에 잇는다.
-	var outline := fence_rect()
-	var point := Vector2(vertex) * tile_size
-	if vertex.x >= bed_rect.position.x and vertex.x <= bed_rect.end.x:
-		point.x = outline.position.x + outline.size.x * (vertex.x - bed_rect.position.x) / bed_rect.size.x
-	if vertex.y >= bed_rect.position.y and vertex.y <= bed_rect.end.y:
-		point.y = outline.position.y + outline.size.y * (vertex.y - bed_rect.position.y) / bed_rect.size.y
-	return point
+func _fence_walls_in(area: Rect2) -> Array[PackedVector2Array]:
+	var walls: Array[PackedVector2Array] = []
+	var first := cell_at(area.position) - Vector2i.ONE
+	var last := cell_at(area.end) + Vector2i.ONE
+	for y in range(first.y, last.y + 1):
+		for x in range(first.x, last.x + 1):
+			var cell := Vector2i(x, y)
+			if _post_walls.has(cell):
+				walls.append_array(_post_walls[cell])
+	return walls
 
 func can_till(cell: Vector2i) -> bool:
 	return is_farmland(cell) and not _tilled_cells.has(cell)
@@ -977,29 +1006,13 @@ func cell_at(local_position: Vector2) -> Vector2i:
 
 # 울타리의 발 위치를 기준으로 표시와 이동 판정이 같은 경계를 사용한다.
 func fence_rect() -> Rect2:
-	var pixel := tile_size / 32.0
-	return Rect2(Vector2(bed_rect.position) * tile_size - Vector2(12, 8) * pixel,
-		Vector2(bed_rect.size) * tile_size + Vector2(24, 26) * pixel)
-
-func fence_columns() -> int:
-	return maxi(3, bed_rect.size.x | 1)
+	return Rect2(cell_center(bed_rect.position - Vector2i.ONE), Vector2(bed_rect.size + Vector2i.ONE) * tile_size)
 
 func fence_segments() -> Array[PackedVector2Array]:
-	if not boundary.extra.is_empty():
-		return _fence_walls.duplicate()
-	var bounds := fence_rect()
-	var left_top := bounds.position
-	var right_top := Vector2(bounds.end.x, bounds.position.y)
-	var left_bottom := Vector2(bounds.position.x, bounds.end.y)
-	var right_bottom := bounds.end
-	var step := bounds.size.x / fence_columns()
-	var gate_left := left_bottom + Vector2(floori(fence_columns() / 2.0) * step, 0)
-	var gate_right := gate_left + Vector2(step, 0)
-	return [PackedVector2Array([left_top, right_top]),
-		PackedVector2Array([left_top, left_bottom]),
-		PackedVector2Array([right_top, right_bottom]),
-		PackedVector2Array([left_bottom, gate_left]),
-		PackedVector2Array([gate_right, right_bottom])]
+	var walls: Array[PackedVector2Array] = []
+	for segments: Array in _post_walls.values():
+		walls.append_array(segments)
+	return walls
 
 func has_storage_at(cell: Vector2i) -> bool:
 	return chests.has(cell) or bundles.has(cell)
@@ -1100,7 +1113,7 @@ func can_move(from_cell: Vector2i, to_cell: Vector2i) -> bool:
 	return walk_to(cell_center(from_cell), cell_center(to_cell)).is_equal_approx(cell_center(to_cell))
 
 func crosses_fence(start: Vector2, end: Vector2) -> bool:
-	for segment in fence_segments():
+	for segment in _fence_walls_in(Rect2(start, Vector2.ZERO).expand(end)):
 		if Geometry2D.segment_intersects_segment(start, end, segment[0], segment[1]) != null:
 			return true
 	return false
@@ -1116,7 +1129,7 @@ func walk_to(start: Vector2, destination: Vector2) -> Vector2:
 	var direction := start.direction_to(end)
 	var travel := start.distance_to(end)
 	var wall_tangent := Vector2.ZERO
-	var walls := fence_segments()
+	var walls := _fence_walls_in(Rect2(start, Vector2.ZERO).expand(end))
 	walls.append_array(_structure_walls)
 	var first := cell_at(start.min(end)) - Vector2i.ONE
 	var last := cell_at(start.max(end)) + Vector2i.ONE

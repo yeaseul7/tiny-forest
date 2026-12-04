@@ -136,6 +136,9 @@ func _load_game() -> Dictionary:
 			if path == save_path:
 				damaged_primary = true
 			continue
+		var old_boundary: Variant = data.farm.get("boundary")
+		if not old_boundary is Dictionary or not old_boundary.has("posts"):
+			grid.clear_legacy_post_conflicts(data.position, data.forage.active)
 		_save_enabled = not unsupported_primary
 		_save.rotate_primary = path == save_path
 		calendar.played_seconds = data.played
@@ -299,10 +302,9 @@ func _process(delta: float) -> void:
 			prompt = work.action_hint()
 		elif cell == work.NO_CELL and grid.forage.has(player.occupied_cell()):
 			prompt = work.action_hint()
-	var preview := PackedVector2Array()
-	if not player.interaction_blocked and not player.is_moving and inventory.selected_id() == grid.FENCE_ITEM and grid.fence_placement_error(player.occupied_cell(), cell).is_empty():
-		preview = grid.fence_edge_segment(grid.Boundary.edge(player.occupied_cell(), cell))
-	$Farm/FarmView.show_fence_preview(preview)
+	var placing: bool = not player.interaction_blocked and not player.is_moving and inventory.selected_id() == grid.FENCE_ITEM and grid.home.has_point(cell)
+	var allowed: bool = placing and grid.fence_placement_error(player.occupied_cell(), cell).is_empty()
+	$Farm/FarmView.show_fence_preview(cell if placing else work.NO_CELL, allowed)
 	$HUD/WorkStatus.text = prompt
 	if previous_checkpoint != floori(calendar.played_seconds / Save.INTERVAL):
 		_save_game()

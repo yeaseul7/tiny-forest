@@ -62,7 +62,7 @@ func check_forest_layout() -> void:
 	for y in grid.size.y:
 		for x in grid.size.x:
 			var cell := Vector2i(x, y)
-			if reached.has(cell) or feet.has(cell):
+			if reached.has(cell) or feet.has(cell) or model.boundary.posts.has(cell):
 				continue
 			if not grid.shop_bounds.has_point(grid.cell_center(cell)):
 				missed.append(cell)

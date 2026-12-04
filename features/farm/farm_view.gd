@@ -49,7 +49,10 @@ var grid: RefCounted
 var _scenery: Array[Sprite2D] = []
 var _ripe_glints: Dictionary[Vector2i, AnimatedSprite2D] = {}
 var tillable_cells: Array[Vector2i] = []
-var fence_preview := PackedVector2Array()
+const NO_FENCE := Vector2i(-1, -1)
+var fence_preview := NO_FENCE
+var _preview_allowed := false
+var _fence_ghost := Node2D.new()
 var work_target := Vector2i(-1, -1)
 var _target_opacity: Dictionary[Vector2i, float] = {}
 const TARGET_FADE_IN := 0.14
@@ -103,6 +106,11 @@ func configure(farm_grid: RefCounted) -> void:
 		grid.tile_updated.disconnect(_on_tile_updated)
 		grid.tree_felled.disconnect(_on_tree_felled)
 	grid = farm_grid
+	if _fence_ghost.get_parent() == null:
+		_fence_ghost.name = "FencePreview"
+		_fence_ghost.y_sort_enabled = true
+		add_child(_fence_ghost)
+	show_fence_preview(NO_FENCE, false)
 	work_target = Vector2i(-1, -1)
 	tillable_cells = []
 	_target_opacity.clear()
@@ -208,7 +216,7 @@ func _scatter_ground_details() -> void:
 			sprite.position = foot
 			ground_details.add_child(sprite)
 
-func _add_scenery(texture: Texture2D, region: Rect2, foot: Vector2, offset: Vector2) -> Sprite2D:
+func _add_scenery(texture: Texture2D, region: Rect2, foot: Vector2, offset: Vector2, ghost := false) -> Sprite2D:
 	var sprite := Sprite2D.new()
 	sprite.self_modulate = art.background_tint
 	if texture == TREES or texture == art.cherry_trees:
@@ -220,9 +228,12 @@ func _add_scenery(texture: Texture2D, region: Rect2, foot: Vector2, offset: Vect
 	sprite.offset = offset * art.density(texture)
 	sprite.scale = Vector2.ONE * grid.tile_size / 32.0 / art.density(texture)
 	sprite.position = foot * grid.tile_size / 32.0
+	if ghost:
+		_fence_ghost.add_child(sprite)
+		return sprite
 	add_child(sprite)
 	_scenery.append(sprite)
-	if texture == FENCE:
+	if texture == FENCE and bed_rect.grow(1).has_point(grid.cell_at(sprite.position)):
 		fence_bounds = fence_bounds.merge(sprite.transform * sprite.get_rect())
 	return sprite
 
@@ -289,6 +300,7 @@ func _on_tree_felled(cell: Vector2i, direction: float) -> void:
 	fall.start(tree, direction, grid.tile_size / 32.0)
 
 func _refresh_boundary() -> void:
+	show_fence_preview(NO_FENCE, false)
 	if not visible:
 		return
 	for sprite in _scenery.duplicate():
@@ -303,49 +315,29 @@ func _refresh_boundary() -> void:
 	queue_redraw()
 
 func _add_fence() -> void:
-	if not grid.boundary.extra.is_empty():
-		var posts := {}
-		var scale_factor: float = 32.0 / grid.tile_size
-		for edge: Vector3i in grid.boundary.fences:
-			var segment: PackedVector2Array = grid.fence_edge_segment(edge)
-			var start := (segment[0] * scale_factor).round()
-			var end := (segment[1] * scale_factor).round()
-			posts[start] = int(posts.get(start, 0)) | (1 << edge.z)
-			posts[end] = int(posts.get(end, 0)) | (1 << edge.z)
-			if edge.z == 0:
-				_add_scenery(FENCE, Rect2(0, 0, end.x - start.x, 20), start, Vector2(0, -18))
-			else:
-				_add_scenery(FENCE, Rect2(0, 20, 8, end.y - start.y), start, Vector2(-4, -14))
-		var gate: Vector2i = grid.boundary.gate_cell()
-		var entrance: PackedVector2Array = grid.fence_edge_segment(grid.Boundary.edge(gate, gate + Vector2i.UP))
-		for point: Vector2 in posts:
-			var gate_post := point == (entrance[0] * scale_factor).round() or point == (entrance[1] * scale_factor).round()
-			var variant := 2 if gate_post else int(posts[point] == 3)
-			_add_scenery(FENCE, Rect2(16 + variant * 16, 20, 16, 24), point, Vector2(-7, -22))
-		return
-	var outline: Rect2 = grid.fence_rect()
-	var start: Vector2 = outline.position * 32.0 / grid.tile_size
-	var span: Vector2 = outline.size * 32.0 / grid.tile_size
-	var columns: int = grid.fence_columns()
-	var rows := maxi(2, bed_rect.size.y)
-	var step := span / Vector2(columns, rows)
-	for row in range(rows + 1):
-		for col in range(columns + 1):
-			var side := col == 0 or col == columns
-			var end := row == 0 or row == rows
-			if not (side or end):
-				continue
-			var p := (start + Vector2(col, row) * step).round()
-			# 남쪽 중앙의 두 기둥 사이는 출입구로 비워 둔다.
-			if end and col < columns and not (row == rows and col == columns / 2):
-				var width := roundf(start.x + (col + 1) * step.x) - p.x
-				_add_scenery(FENCE, Rect2(0, 0, width, 20), p, Vector2(0, -18))
-			if side and row < rows:
-				var height := roundf(start.y + (row + 1) * step.y) - p.y
-				_add_scenery(FENCE, Rect2(0, 20, 8, height), p, Vector2(-4, -14))
-			var gate_post := row == rows and (col == columns / 2 or col == columns / 2 + 1)
-			var variant := 2 if gate_post else int(side and end)
-			_add_scenery(FENCE, Rect2(16 + variant * 16, 20, 16, 24), p, Vector2(-7, -22))
+	for cell: Vector2i in grid.boundary.posts:
+		var directions: Array[Vector2i] = grid.boundary.connections(cell)
+		for dir in directions:
+			if dir == Vector2i.RIGHT or dir == Vector2i.DOWN:
+				_add_rail(cell, dir, false)
+	for cell: Vector2i in grid.boundary.posts:
+		_add_post(cell, grid.boundary.connections(cell), false)
+
+func _add_rail(cell: Vector2i, dir: Vector2i, ghost: bool) -> void:
+	var start := cell.min(cell + dir)
+	var foot := (Vector2(start) + Vector2.ONE * 0.5) * 32.0
+	if dir.x != 0:
+		_add_scenery(FENCE, Rect2(0, 0, 32, 20), foot, Vector2(0, -18), ghost)
+	else:
+		_add_scenery(FENCE, Rect2(0, 20, 8, 32), foot, Vector2(-4, -14), ghost)
+
+func _add_post(cell: Vector2i, directions: Array[Vector2i], ghost: bool) -> void:
+	var gate: Vector2i = grid.boundary.gate_cell()
+	var gate_post := cell == gate + Vector2i.LEFT or cell == gate + Vector2i.RIGHT
+	var corner := directions.size() == 2 and directions[0] != -directions[1]
+	var variant := 2 if gate_post else int(corner)
+	var foot := (Vector2(cell) + Vector2.ONE * 0.5) * 32.0
+	_add_scenery(FENCE, Rect2(16 + variant * 16, 20, 16, 24), foot, Vector2(-7, -22), ghost)
 
 func show_tillable_cells(cells: Array[Vector2i]) -> void:
 	tillable_cells = cells
@@ -515,8 +507,7 @@ func _build_footpath() -> void:
 	_footpath.width = TRAIL_WIDTH * grid.tile_size
 
 	var fence: Rect2 = grid.fence_rect()
-	var columns: int = grid.fence_columns()
-	var gate_x := fence.position.x + fence.size.x * (floori(columns / 2.0) + 0.5) / columns
+	var gate_x: float = grid.cell_center(grid.boundary.gate_cell()).x
 	var exit_y: int = grid.home.end.y - 1
 	var ends := PackedInt32Array()
 	for x in range(grid.home.position.x, grid.home.end.x):
@@ -637,8 +628,10 @@ func _draw() -> void:
 		for cell: Vector2i in grid.boundary.drops:
 			var extent: Vector2 = Vector2(22, 14) * grid.tile_size / 32.0
 			draw_texture_rect(icon, Rect2(grid.cell_center(cell) - extent * 0.5, extent), false)
-	if not fence_preview.is_empty():
-		draw_line(fence_preview[0], fence_preview[1], Color("#e9bb60"), 3.0 * grid.tile_size / 32.0)
+	if fence_preview != NO_FENCE:
+		var tint := Color("#86ce65") if _preview_allowed else Color("#e76550")
+		var tile := Rect2(Vector2(fence_preview) * grid.tile_size, Vector2.ONE * grid.tile_size)
+		draw_rect(tile.grow(-1), tint, false, 1.0)
 	if grid.boundary.extra.is_empty():
 		_draw_original_rim()
 	if grid.size == grid.home.size and _footpath.get_point_count() > 0:
@@ -648,10 +641,21 @@ func _draw() -> void:
 		if end != _footpath.get_point_position(end_index):
 			_footpath.set_point_position(end_index, end)
 
-func show_fence_preview(segment: PackedVector2Array) -> void:
-	if segment != fence_preview:
-		fence_preview = segment
-		queue_redraw()
+func show_fence_preview(cell: Vector2i, allowed: bool) -> void:
+	if fence_preview == cell and _preview_allowed == allowed:
+		return
+	fence_preview = cell
+	_preview_allowed = allowed
+	for sprite in _fence_ghost.get_children():
+		sprite.free()
+	if cell != NO_FENCE and not grid.boundary.posts.has(cell):
+		var directions: Array[Vector2i] = grid.boundary.connections(cell)
+		if allowed:
+			for dir in directions:
+				_add_rail(cell, dir, true)
+		_add_post(cell, directions, true)
+		_fence_ghost.modulate = Color("#a5e98a") if allowed else Color("#e76550")
+	queue_redraw()
 
 func _draw_exposed_rim(cell: Vector2i) -> void:
 	# 승인된 96px 테두리 시트에서 외부와 맞닿은 면의 띠만 사용한다.

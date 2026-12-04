@@ -380,7 +380,7 @@ func _regrow_in_chunk(origin: Vector2i, player_cell: Vector2i, camera_rect: Rect
 	for offset in area.get_area():
 		var index := (start + offset) % area.get_area()
 		var cell := area.position + Vector2i(index % area.size.x, index / area.size.x)
-		if _grid.is_farmland(cell) or cell == player_cell or _grid.felled_cells.has(cell) or _grid.forage.has(cell) or _grid.picked_bush_cells.has(cell) or _grid.has_storage_at(cell):
+		if _grid.is_farmland(cell) or cell == player_cell or _grid.felled_cells.has(cell) or _grid.forage.has(cell) or _grid.picked_bush_cells.has(cell) or _grid.has_ground_object(cell):
 			continue
 		var foot: Vector2 = _grid.cell_center(cell)
 		if camera_rect.intersects(_tree_bounds(foot)) or not _grid.tree_has_passage(foot):

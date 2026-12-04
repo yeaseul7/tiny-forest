@@ -74,27 +74,25 @@ func run() -> void:
 	var inside := center + Vector2i.LEFT
 	var added := inside + Vector2i.LEFT
 	var outside := added + Vector2i.LEFT
-	var shared := Grid.Boundary.edge(inside, added)
-	var new_edge := Grid.Boundary.edge(added, outside)
-	var original_count: int = grid.boundary.fences.size()
+	var original_count: int = grid.boundary.posts.size()
 	inv.money = 110
 	check(inv.purchase("clearing_mattock"), "개간괭이 상점 구매")
 	inv.assign_slot(0, "clearing_mattock")
 	inv.select_slot(0)
 	check(grid.till(center) and grid.plant(center, "spinach_seed") and grid.water(center), "기존 밭 작물 준비")
 	aim(game, inside, Vector2i.LEFT)
-	check(grid.boundary.fences.has(shared) and grid.crosses_fence(grid.cell_center(inside), grid.cell_center(added)), "초기 울타리와 충돌")
+	check(grid.boundary.posts.has(added) and grid.crosses_fence(grid.cell_center(inside), grid.cell_center(added)), "초기 울타리와 충돌")
 	await capture("01-before")
 	tap(KEY_SPACE)
 	check(work.is_working() and work.active_action == "expand", "울타리 안에서 Space로 개간 시작")
 	work.advance(1.5)
 	tap(KEY_ESCAPE)
-	check(not grid.is_farmland(added) and grid.boundary.fences.has(shared) and inv.quantity("wooden_fence") == 0, "취소 시 땅과 울타리 보존")
+	check(not grid.is_farmland(added) and grid.boundary.posts.has(added) and inv.quantity("wooden_fence") == 0, "취소 시 땅과 울타리 보존")
 	check(inv.add_item("wood", inv.available("wood")) and inv.available("wooden_fence") == 0, "가방 가득 채우기")
 	tap(KEY_SPACE)
 	await finish_action(game, 3.0)
 	check(grid.boundary.extra.size() == 1 and grid.can_till(added) and not grid.is_farmland(outside), "정확히 한 칸만 마른 농지로 개간")
-	check(grid.boundary.fences.size() == original_count - 1 and not grid.boundary.fences.has(shared) and not grid.boundary.fences.has(new_edge), "사이 울타리만 제거, 새 외곽은 비어 있음")
+	check(grid.boundary.posts.size() == original_count - 1 and not grid.boundary.posts.has(added) and not grid.boundary.posts.has(outside), "사이 울타리만 제거, 새 외곽은 비어 있음")
 	check(grid.can_move(inside, added) and grid.boundary.drops.get(added) == 1 and inv.quantity("wooden_fence") == 0, "빈 자리 없으면 새 칸에 울타리 드롭")
 	check(grid.planted_crop(center) != null and grid.is_watered(center), "기존 작물과 물 보존")
 	await capture("02-drop")
@@ -105,7 +103,7 @@ func run() -> void:
 	grid = game.grid
 	inv = game.inventory
 	work = game.get_node("Farm/Player/Tilling")
-	check(grid.boundary.extra.has(added) and grid.boundary.drops.get(added) == 1 and not grid.boundary.fences.has(shared), "재접속 후 농지, 빠진 울타리, 드롭 복원")
+	check(grid.boundary.extra.has(added) and grid.boundary.drops.get(added) == 1 and not grid.boundary.posts.has(added), "재접속 후 농지, 빠진 울타리, 드롭 복원")
 	check(inv.quantity("clearing_mattock") == 1 and inv.available("wooden_fence") == 0, "재접속 후 가방 상태 일치")
 	inv.select_slot(4)
 	aim(game, added, Vector2i.LEFT)
@@ -120,9 +118,9 @@ func run() -> void:
 	inv.select_slot(4)
 	aim(game, added, Vector2i.LEFT)
 	tap(KEY_SPACE)
-	check(work.is_working() and work.active_action == "place_fence", "바라보는 변에 울타리 설치 시작 · " + work.action_hint())
+	check(work.is_working() and work.active_action == "place_fence", "바라보는 칸에 기둥 설치 시작 · " + work.action_hint())
 	await finish_action(game, 1.0)
-	check(inv.quantity("wooden_fence") == 0 and grid.boundary.fences.has(new_edge) and not grid.can_move(added, outside), "울타리 1개 소비, 설치한 변에 충돌")
+	check(inv.quantity("wooden_fence") == 0 and grid.boundary.posts.has(outside) and not grid.can_move(added, outside), "울타리 1개 소비, 설치한 기둥에 충돌")
 	await capture("03-installed")
 	check(inv.purchase("wooden_fence"), "추가 울타리 상점 구매")
 	inv.assign_slot(4, "wooden_fence")
@@ -136,21 +134,20 @@ func run() -> void:
 	game = await open_farm()
 	grid = game.grid
 	inv = game.inventory
-	check(grid.planted_crop(added) != null and grid.is_watered(added) and grid.boundary.fences.has(new_edge) and not grid.can_move(added, outside), "확장 칸 작물·새 울타리·충돌 재접속 복원")
+	check(grid.planted_crop(added) != null and grid.is_watered(added) and grid.boundary.posts.has(outside) and not grid.can_move(added, outside), "확장 칸 작물·새 울타리·충돌 재접속 복원")
 	inv.select_slot(0)
 	check(grid.expand_field(outside, added, inv) and inv.quantity("wooden_fence") == 2 and grid.boundary.drops.is_empty(), "직접 설치한 울타리도 재개간 시 즉시 가방으로 회수")
 	check(not grid.expand_field(outside, added, inv) and inv.quantity("wooden_fence") == 2, "재시도 중복 회수 차단")
-	# 오목한 모서리를 메우면 밭 두 칸과 동시에 변을 공유한다.
+	# 오목한 칸이어도 기둥 하나와 자동 연결 난간의 수량은 독립적이다.
 	var corner := added + Vector2i.UP
 	var top := inside + Vector2i.UP
-	inv.select_slot(4)
-	check(grid.install_fence(corner, added, inv), "오목한 모서리 두 번째 울타리 설치")
-	check(inv.add_item("wooden_fence", 48), "등록 스택에 울타리 49개 준비")
-	check(inv.add_item("wood", inv.available("wood")), "나머지 가방 칸 채우기")
-	inv.select_slot(0)
-	check(grid.expand_field(corner, top, inv) and inv.quantity("wooden_fence") == 50 and grid.boundary.drops.get(corner) == 1, "두 변 중 하나만 기존 스택에 넣고 나머지 하나는 드롭")
+	var neighbors: Array[Vector2i] = grid.boundary.connections(corner)
+	check(grid.boundary.posts.has(corner) and neighbors.has(Vector2i.UP), "개간 전 이웃 기둥과 연결")
+	check(grid.expand_field(corner, top, inv) and inv.quantity("wooden_fence") == 3 and not grid.boundary.drops.has(corner), "한 칸의 기둥 한 개만 회수")
+	check(not grid.boundary.connections(corner + Vector2i.UP).has(Vector2i.DOWN), "개간 직후 이웃 난간 갱신")
 	check(grid.has_sprinkler_plots(added + Vector2i.RIGHT) and not grid.has_sprinkler_plots(outside + Vector2i.UP), "비정형 농지의 실제 네 칸으로 스프링클러 범위 확인")
 	check(not grid.expand_field(corner + Vector2i.ONE, corner, inv) and not grid.expand_field(grid.boundary.gate_cell(), center + Vector2i.DOWN, inv), "대각선 개간 및 출입구 흙길 개간 방지")
+	await check_post_building(game)
 	var snapshot: Dictionary = grid.snapshot()
 	var fresh = Grid.new(grid.size, grid.tile_size)
 	var corrupted := snapshot.duplicate(true)
@@ -158,10 +155,119 @@ func run() -> void:
 	check(not fresh.restore_snapshot(corrupted, inv.catalog) and fresh.boundary.extra.is_empty(), "떨어져 있는 농지 저장 거절")
 	var old: Dictionary = fresh.snapshot()
 	old.erase("boundary")
-	check(fresh.restore_snapshot(old, inv.catalog) and fresh.boundary.extra.is_empty() and fresh.boundary.fences.size() == original_count, "구버전 저장 기본 3×3과 울타리 복원")
+	check(fresh.restore_snapshot(old, inv.catalog) and fresh.boundary.extra.is_empty() and fresh.boundary.posts.size() == original_count, "구버전 저장 기본 3×3과 울타리 복원")
+	check_edge_migration(grid, inv, center)
 	unload_current_scene()
 	await process_frame
 	for suffix in ["", ".bak"]:
 		DirAccess.remove_absolute(path + suffix)
 	print("한 칸 개간·울타리 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(int(failures > 0))
+
+
+func check_post_building(game: Node) -> void:
+	var grid = game.grid
+	var inv = game.inventory
+	var work = game.get_node("Farm/Player/Tilling")
+	var view = game.get_node("Farm/FarmView")
+	var site := Vector2i(-1, -1)
+	for y in range(grid.home.position.y + 2, grid.home.end.y - 2):
+		for offset in range(grid.home.size.x - 4):
+			var x: int = grid.home.position.x + 2 + posmod(grid.home.size.x / 2 - 2 + offset, grid.home.size.x - 4)
+			var candidate := Vector2i(x, y)
+			var free := true
+			for dy in range(-1, 2):
+				for dx in range(-1, 2):
+					var cell := candidate + Vector2i(dx, dy)
+					if not grid.fence_placement_error(cell + Vector2i.UP, cell).is_empty() or not grid.boundary.connections(cell).is_empty():
+						free = false
+			if free:
+				site = candidate
+				break
+		if site.x >= 0:
+			break
+	check(site.x >= 0, "독립 기둥과 네 방향 이웃의 빈 자리")
+	if site.x < 0:
+		return
+	inv.money = 100
+	check(inv.purchase("wooden_fence", 7), "연속 설치할 기둥 구매")
+	inv.assign_slot(4, "wooden_fence")
+	inv.select_slot(4)
+	var count: int = inv.quantity("wooden_fence")
+	aim(game, site + Vector2i.DOWN, Vector2i.UP)
+	tap(KEY_SPACE)
+	work.advance(0.5)
+	tap(KEY_ESCAPE)
+	check(not grid.boundary.posts.has(site) and inv.quantity("wooden_fence") == count, "설치 취소 시 기둥·난간·소비 없음")
+	for dir: Vector2i in [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.UP, Vector2i.LEFT, Vector2i.DOWN]:
+		var cell := site + dir
+		var approach := dir if dir != Vector2i.ZERO else Vector2i.DOWN
+		aim(game, cell + approach, -approach)
+		game._process(0)
+		check(view.fence_preview == cell and view._preview_allowed, "미리보기 칸 일치")
+		check(view._fence_ghost.get_child_count() == 1 + grid.boundary.connections(cell).size(), "예상 난간과 기둥 표시")
+		if dir == Vector2i.UP:
+			await capture_layout(game, site, "06-preview", true)
+		tap(KEY_SPACE)
+		work.advance(1)
+		if dir != Vector2i.ZERO:
+			check(grid.boundary.connections(site).has(dir) and grid.boundary.connections(cell).has(-dir), "양 끝에서 같은 난간 연결")
+		else:
+			check(grid.boundary.connections(site).is_empty(), "첫 칸에는 기둥 하나")
+			await capture_layout(game, site, "04-single")
+		count -= 1
+		check(inv.quantity("wooden_fence") == count and not grid.can_move(cell + approach, cell), "기둥당 한 개 소비와 충돌")
+		if dir != Vector2i.ZERO:
+			var label: String = {Vector2i.RIGHT: "05-line", Vector2i.UP: "07-corner", Vector2i.LEFT: "08-tee", Vector2i.DOWN: "09-cross"}[dir]
+			await capture_layout(game, site, label)
+	var rail_mid: Vector2 = grid.cell_center(site) + Vector2.RIGHT * grid.tile_size * 0.5
+	check(grid.crosses_fence(rail_mid - Vector2.DOWN * 8, rail_mid + Vector2.DOWN * 8), "기둥 사이 가로대 통과 차단")
+	inv.select_slot(0)
+	aim(game, site + Vector2i.RIGHT * 2, Vector2i.LEFT)
+	tap(KEY_SPACE)
+	check(work.active_action == "lift_post" and work.is_working(), "잔디에서 개간괭이로 기둥 회수")
+	work.advance(1)
+	check(grid.boundary.connections(site).size() == 3 and inv.quantity("wooden_fence") == count + 1, "철거 후 T자 모양과 아이템 보존")
+	await capture_layout(game, site, "10-lift")
+	check(not grid.crosses_fence(rail_mid - Vector2.DOWN * 8, rail_mid + Vector2.DOWN * 8), "떼어 낸 가로대의 통행 복원")
+	inv.select_slot(4)
+	var diagonal := site + Vector2i(1, -1)
+	check(grid.install_fence(diagonal, diagonal + Vector2i.RIGHT, inv), "모서리 이웃 기둥 설치")
+	check(not grid.boundary.connections(site).has(Vector2i(1, -1)) and grid.boundary.connections(site).size() == 3, "대각선으로 난간이 늘지 않음")
+	check(grid.boundary.connections(site + Vector2i.UP).size() == 2, "꺾인 두 방향 연결")
+
+func capture_layout(game: Node, site: Vector2i, label: String, preview := false) -> void:
+	if shots.is_empty():
+		return
+	var inv = game.inventory
+	var equipped: int = inv.selected_slot
+	if not preview:
+		inv.select_slot(5)
+		aim(game, site + Vector2i(2, 1), Vector2i.LEFT)
+	game._process(0.0)
+	game.set_process(false)
+	var camera: Camera2D = game.get_node("Farm/Camera2D")
+	camera.position = game.grid.cell_center(site) + Vector2.UP * 8
+	camera.force_update_scroll()
+	game.get_node("Farm/FarmView").queue_redraw()
+	await create_timer(0.25).timeout
+	await capture(label)
+	game.set_process(true)
+	inv.select_slot(equipped)
+
+func check_edge_migration(grid: RefCounted, inv: RefCounted, center: Vector2i) -> void:
+	var fresh := Grid.new(grid.size, grid.tile_size)
+	var old := fresh.snapshot()
+	var added: Vector2i = center + Vector2i.LEFT * 2
+	var outside: Vector2i = added + Vector2i.UP
+	# 오목한 한 칸에 맞닿은 옛 가로·세로 울타리 두 개.
+	old.boundary = {"cells": [added], "fences": [Vector3i(added.x, added.y, 0), Vector3i(outside.x + 1, outside.y, 1)], "drops": {added: 1}}
+	check(fresh.restore_snapshot(old, inv.catalog), "변 단위 옛 저장 마이그레이션")
+	var total := fresh.boundary.posts.size()
+	for amount: int in fresh.boundary.drops.values():
+		total += amount
+	check(fresh.boundary.posts.has(outside) and total == 3, "겹친 울타리와 기존 드롭 수량 보존")
+	fresh.clear_legacy_post_conflicts(fresh.cell_center(outside), [])
+	check(not fresh.boundary.posts.has(outside) and fresh.boundary.drops.has(center), "예전 플레이어 위치와 겹친 기둥을 회수 가능하게 보존")
+	var restored := fresh.snapshot()
+	check(restored.boundary.has("posts") and not restored.boundary.has("fences") and fresh.restore_snapshot(restored, inv.catalog) and fresh.snapshot().boundary == restored.boundary, "두 번째 로드에서도 같은 칸과 수량")

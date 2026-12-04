@@ -1304,3 +1304,18 @@ msgstr "Bag full. Fences left on the field: %d"
 
 msgid "울타리 %d개 회수 · %d개는 밭에 떨어졌어요."
 msgstr "Fences recovered: %d · Left on the field: %d"
+
+msgid "밭 안에서는 옆 잔디 한 칸을 개간하고 그 칸의 울타리를 회수합니다. 밭 밖에서는 기둥만 회수합니다."
+msgstr "From the field, clear an adjacent grass tile and recover its fence post. From outside, lift just the post."
+
+msgid "빈 잔디 한 칸에 기둥을 세우면 상하좌우의 울타리와 이어집니다."
+msgstr "Place a post on empty grass. It joins fences directly north, south, east or west."
+
+msgid "바로 옆의 빈 잔디 칸을 향하세요."
+msgstr "Face an adjacent empty grass tile."
+
+msgid "Space · 이 칸에 울타리 설치"
+msgstr "Space · Place fence on this tile"
+
+msgid "Space · 울타리 기둥 회수"
+msgstr "Space · Lift fence post"
