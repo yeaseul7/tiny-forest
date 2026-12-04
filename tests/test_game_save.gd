@@ -76,7 +76,7 @@ func prepare() -> void:
 	for i in 40:
 		inv.progression.complete_action("harvest")
 	inv.money = 100
-	check(inv.purchase("recipe_mattock") and inv.progression.request_recipe("recipe_felling_axe"), "추가 제작법 구매·의뢰")
+	check(inv.progression.request_recipe("recipe_mattock") and inv.purchase("recipe_mattock"), "추가 제작법 의뢰·구매")
 	inv.add_item("wood", 67)
 	inv.assign_slot(1, "wood")
 	inv.select_slot(1)
@@ -120,7 +120,7 @@ func verify(expected_money := 193) -> void:
 	check(game.get_node("Farm/FarmView")._ripe_glints.has(cell), "성숙 표시 재구성")
 	check(inv.money == expected_money and inv.bag_size() == 30 and inv.selected_slot == 1 and inv.selected_id() == "wood", "최종 소지금·확장 가방·선택 퀵슬롯")
 	check(inv.store.count_at(1) == 50 and inv.quantity("wood") == 67 and inv.slot_item(2) == "spinach_seed" and inv.slot_item(3) == "watering_can", "스택·나머지 퀵슬롯 보존")
-	check(inv.progression.totals.logging == 120 and inv.progression.totals.farming == 240 and inv.progression.learned.has("recipe_mattock") and inv.progression.requested_recipe_id == "recipe_felling_axe", "숙련도·제작법")
+	check(inv.progression.totals.logging == 120 and inv.progression.totals.farming == 240 and inv.progression.learned.has("recipe_mattock") and inv.progression.requested_recipe_id == "recipe_mattock", "숙련도·제작법")
 	check(inv.quantity("fertilizer") == 99 and inv._waiting_rewards.get("fertilizer") == 1, "대기 보상 중복 지급 방지")
 	check(game.get_node("Farm/Player").position == grid.cell_center(standing) + Vector2(1.25, 2.5) and game.get_node("Farm/Player").facing == Vector2i.LEFT, "플레이어 위치와 방향")
 	check(grid.bench_facing == grid.BenchFacing.WEST and game.get_node("Farm/Workbench").visible and not grid.can_move(Vector2i(8, 6), Vector2i(7, 6)) and inv.quantity("workbench") == 0, "설치한 제작대 표시·충돌·아이템 보존")
@@ -182,6 +182,62 @@ func check_preseason_crop_file() -> void:
 			DirAccess.remove_absolute(path + suffix)
 	path = original
 
+# 회차가 없던 120초 완두콩 파일을 열고, 이후 각 시점에서 실제 파일을 다시 연다.
+func check_repeat_crop_file() -> void:
+	var original := path
+	var save := Save.new()
+	var data := save.read(original)
+	var cell := Vector2i.ZERO
+	for plot: Dictionary in data.farm.crops:
+		if plot.seed == "pea_seed":
+			cell = Vector2i(plot.cell[0], plot.cell[1])
+			plot.erase("harvest_count")
+			plot.erase("growth_seconds")
+			plot.growth = 120.0
+			plot.rare = true
+			data.farm.watered.append(plot.cell)
+	data.inventory.progression.recipes.append("recipe_felling_axe")
+	for index in range(4, data.inventory.slots.size()):
+		if data.inventory.slots[index].is_empty():
+			data.inventory.slots[index] = {"id": "felling_axe", "count": 1}
+			break
+	path = original + ".repeat"
+	save.path = path
+	check(save.write(data), "회차가 없는 이전 완두콩·도끼 저장")
+	var game = await open_farm()
+	var grid = game.grid
+	check(grid.can_harvest(cell) and grid.is_rare(cell) and grid.harvest_count(cell) == 0, "구버전 완두콩 성숙도와 희귀 판정 유지")
+	check(game.inventory.quantity("felling_axe") == 1 and game.inventory.progression.learned.has("recipe_felling_axe"), "구버전 도끼와 배운 제작법 유지")
+	check(grid.harvest(cell), "이전 포기의 첫 수확")
+	unload_current_scene()
+	await process_frame
+	game = await open_farm()
+	grid = game.grid
+	check(not grid.is_watered(cell) and not grid.is_rare(cell) and grid.harvest_count(cell) == 1, "중간 수확 후 재접속 · 재급수 대기와 남은 1회")
+	check(grid.water(cell), "재급수")
+	grid.advance_growth(12.5)
+	unload_current_scene()
+	await process_frame
+	game = await open_farm()
+	grid = game.grid
+	check(grid.is_watered(cell) and grid.harvest_count(cell) == 1 and is_equal_approx(grid._growth_elapsed[cell], 12.5), "재성장 시간과 급수 상태 복원")
+	grid.rarity_rules = grid.rarity_rules.duplicate()
+	grid.rarity_rules.unfertilized_percent = 100
+	grid.advance_growth(22.5)
+	var rng_state: int = grid.rarity_rng.state
+	unload_current_scene()
+	await process_frame
+	game = await open_farm()
+	grid = game.grid
+	grid.advance_growth(0.1)
+	check(grid.can_harvest(cell) and grid.is_rare(cell) and grid.rarity_rng.state == rng_state and grid.harvest_id(cell) == "golden_pea", "다시 연 성숙 회차의 희귀 결과와 난수 보존")
+	check(grid.harvest(cell) and grid.can_plant(cell), "마지막 수확 후 빈 경작지")
+	unload_current_scene()
+	await process_frame
+	for suffix in ["", ".bak"]:
+		DirAccess.remove_absolute(path + suffix)
+	path = original
+
 func check_legacy_bag_files() -> void:
 	var original := path
 	var save := Save.new()
@@ -230,6 +286,7 @@ func run() -> void:
 		path = args[1] if args.size() == 2 and args[0] == "--roundtrip" else "user://test-farm-%d.save" % OS.get_process_id()
 		await prepare()
 		await check_preseason_crop_file()
+		await check_repeat_crop_file()
 		await check_legacy_bag_files()
 		var good := FileAccess.get_file_as_bytes(path)
 		# 최신 파일이 잘린 경우에도 마지막 정상본을 보존하고 복원한다.

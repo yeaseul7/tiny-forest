@@ -104,7 +104,15 @@ func _reward(inventory: RefCounted, skill: Resource, level: int, id: String) -> 
 	elif id == "repeat_harvest":
 		title = "제철 작물 8종 · 반복 수확"
 		icon.texture = inventory.catalog["pea_seed"].icon
-		description = "봄 · 완두콩 2회, 부추 3회\n여름 · 가지 2회, 방울토마토 3회\n가을 · 브로콜리 2회, 적근대 3회\n겨울 · 겨울대파 2회, 케일 3회"
+		var lines := PackedStringArray()
+		for season: Dictionary in preload("res://config/season_catalog.gd").SEASONS:
+			var names := PackedStringArray()
+			for seed_id: String in inventory.SHOP.seasonal_seed_order[season.id]:
+				var crop: Resource = inventory.catalog[seed_id].crop
+				if crop.harvests_per_plant > 1:
+					names.append("%s %d회" % [crop.display_name, crop.harvests_per_plant])
+			lines.append("%s · %s" % [season.label, ", ".join(names)])
+		description = "\n".join(lines)
 	elif id == "logging_power":
 		title = "손도끼 벌목 4초"
 		icon.texture = inventory.catalog["axe"].icon

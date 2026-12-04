@@ -1,7 +1,7 @@
 [gd_resource type="Resource" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://config/crops/crop_definition.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/crops/spring/pea_stages.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/crops/spring/pea_repeat_stages.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/items/spring/pea_produce.png" id="3"]
 
 [ext_resource type="Texture2D" path="res://assets/crops/rare/golden_pea.png" id="rare"]

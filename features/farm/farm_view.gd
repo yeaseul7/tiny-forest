@@ -569,7 +569,8 @@ func _draw() -> void:
 					var side: int = crop.stages.get_height()
 					var stage: int = grid.visual_stage(cell)
 					var crop_rect := tile.grow(-tile.size.x / 8.0)
-					if grid.is_rare(cell):
+					# 두 번째 회차부터는 곁꽃과 새 송이의 실루엣을 유지한다. 희귀 여부는 겹반짝임으로 표시한다.
+					if grid.is_rare(cell) and grid.harvest_count(cell) == 0:
 						draw_texture_rect(crop.rare_art, crop_rect, false)
 					else:
 						draw_texture_rect_region(crop.stages, crop_rect, Rect2(stage * side, 0, side, side))

@@ -15,6 +15,7 @@ regrowth_seconds = 35
 seasons = PackedStringArray("spring")
 harvest_seconds = 3.0
 min_harvest_grade = 0
+planting_level = 2
 harvests_per_plant = 3
 stages = ExtResource("stages")
 produce_icon = ExtResource("produce")

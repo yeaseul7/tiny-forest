@@ -95,6 +95,24 @@ class ArtTests(unittest.TestCase):
                             self.assertEqual(image.crop(rect).tobytes(), spring.crop(rect).tobytes())
                 self.assertEqual(len(variants), 4, source)
 
+    def test_repeat_harvest_frames_at_game_size(self):
+        for resource in (ROOT / 'config/crops').glob('*.tres'):
+            text = resource.read_text()
+            cycles = re.search(r'^harvests_per_plant = ([23])$', text, re.M)
+            if not cycles:
+                continue
+            path = re.search(r'path="res://([^"]+_stages.png)"', text)[1]
+            with self.subTest(crop=resource.stem), Image.open(ROOT / path) as sheet:
+                for cut in range(5, 5 + 3 * (int(cycles[1]) - 1), 3):
+                    frames = []
+                    for frame in range(cut, cut + 3):
+                        side = sheet.height
+                        tile = sheet.crop((frame * side, 0, (frame + 1) * side, side))
+                        tile = tile.resize((24, 24), Image.Resampling.NEAREST)
+                        self.assertIsNotNone(tile.getchannel('A').getbbox())
+                        frames.append(tile.tobytes())
+                    self.assertEqual(len(set(frames)), 3, '밑동·재성장·재성숙 원화')
+
     def test_validation_does_not_import_legacy_generator(self):
         self.assertNotIn('ImageDraw', Path(__file__).read_text().split('class ArtTests')[0])
         self.assertEqual(CONTRACT['selected_front_design'], 'C')

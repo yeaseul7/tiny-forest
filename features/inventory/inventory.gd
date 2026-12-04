@@ -326,25 +326,32 @@ func _bag_total(id: String) -> int:
 			total += store.count_at(index)
 	return total
 
-func _bag_conversion(index: int, input_id: String, input_count: int, output_id: String, output_count: int, skill: String) -> bool:
-	if index < 0 or index >= bag_size() or progression.level(skill) < 2:
-		return false
-	var source := SLOT_COUNT + index
-	if store.item(source) != input_id or _bag_total(input_id) < input_count:
-		return false
+# 가장 작은 재료 스택부터 비워 가방이 가득 찬 경우에도 가능한 교환을 찾는다.
+func _converted_bag(input_id: String, needed: int, output_id: String, amount: int) -> StackStore:
 	var simulated := StackStore.new(0, store.limit, SLOT_COUNT)
 	simulated.slots = store.slots.duplicate(true)
-	var remaining := input_count
-	while remaining > 0:
-		var slot := simulated.find(input_id, SLOT_COUNT)
-		if slot < 0:
-			return false
-		var removed := mini(remaining, simulated.count_at(slot))
+	var sources: Array[int] = []
+	for slot in range(SLOT_COUNT, store.slots.size()):
+		if store.item(slot) == input_id:
+			sources.append(slot)
+	sources.sort_custom(func(a: int, b: int): return store.count_at(a) < store.count_at(b))
+	for slot in sources:
+		var removed := mini(needed, simulated.count_at(slot))
 		simulated.take_at(slot, removed)
-		remaining -= removed
-	if simulated.room(output_id, SLOT_COUNT) < output_count or not simulated.put(output_id, output_count, SLOT_COUNT):
+		needed -= removed
+		if needed == 0:
+			break
+	if needed > 0 or not simulated.put(output_id, amount, SLOT_COUNT):
+		return null
+	return simulated
+
+func _bag_conversion(index: int, input_id: String, input_count: int, output_id: String, output_count: int, skill: String) -> bool:
+	if index < 0 or index >= bag_size() or bag_item(index) != input_id or progression.level(skill) < 2:
 		return false
-	store.slots = simulated.slots
+	var converted := _converted_bag(input_id, input_count, output_id, output_count)
+	if converted == null:
+		return false
+	store.slots = converted.slots
 	_finish_change()
 	return true
 
@@ -403,18 +410,7 @@ func bag_conversion(index: int) -> Dictionary:
 	count = _bag_total(input_id)
 	var enabled := progression.level(skill) >= 2 and count >= input_count
 	if enabled:
-		var simulated := StackStore.new(0, store.limit, SLOT_COUNT)
-		simulated.slots = store.slots.duplicate(true)
-		var remaining := input_count
-		while remaining > 0:
-			var slot := simulated.find(input_id, SLOT_COUNT)
-			if slot < 0:
-				break
-			var removed := mini(remaining, simulated.count_at(slot))
-			simulated.take_at(slot, removed)
-			remaining -= removed
-		if remaining > 0 or simulated.room(output_id, SLOT_COUNT) < output_count:
-			enabled = false
+		enabled = _converted_bag(input_id, input_count, output_id, output_count) != null
 	return {"action": action, "title": title, "enabled": enabled, "skill": skill, "required_level": 2, "count": count, "required_count": input_count}
 
 func apply_bag_conversion(index: int, action: String) -> bool:

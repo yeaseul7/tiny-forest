@@ -48,7 +48,7 @@ func complete_action(action: String) -> void:
 
 func eligible_for_request(id: String) -> bool:
 	var recipe: Resource = recipes.get(id)
-	return recipe != null and not learned.has(id) and level(recipe.skill) >= recipe.required_level
+	return recipe != null and recipe.available and not learned.has(id) and level(recipe.skill) >= recipe.required_level
 
 func request_recipe(id: String) -> bool:
 	if not requested_recipe_id.is_empty() or not eligible_for_request(id):

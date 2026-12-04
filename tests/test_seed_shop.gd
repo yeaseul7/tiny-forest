@@ -64,7 +64,7 @@ func check_hoe_purchase(scene: Node) -> void:
 	click(shop.catalog_view.get_node("%Tabs").get_child(2))
 	check(shop.slots.hoe.tooltip_text == hoe.display_name, "농기구 카드에 실제 이름을 연결")
 	check(shop.detail_view.get_node("%DetailSubtitle").text == hoe.tilling_tool.purpose + " · 1등급까지" and shop.detail_view.get_node("%Reduction").text == "50%" and not shop.detail_view.get_node("%Info").visible, "호미 용도·단축률은 한 번만 표시")
-	check(shop.slots.keys() == ["hoe", "axe", "mattock", "felling_axe"] and inv.quantity("hoe") == 0, "농기구에는 호미와 도끼를 진열")
+	check(shop.slots.keys() == ["hoe", "axe", "mattock"] and inv.quantity("hoe") == 0, "농기구에는 호미와 도끼를 진열")
 	check(shop.detail_view.get_node("%Growth").text == hoe.tilling_tool.duration_text() and shop.detail_view.get_node("%Reach").text == hoe.tilling_tool.range_text() and shop.detail_view.get_node("%SeedPrice").text == "%d원" % hoe.buy_price, "호미 상세 시간·범위·단가")
 	await process_frame
 	click(shop.slots.mattock)

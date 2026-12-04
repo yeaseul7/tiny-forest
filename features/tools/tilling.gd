@@ -143,7 +143,7 @@ func has_feedback_target(cell: Vector2i) -> bool:
 	var selected: Resource = _player.inventory.selected_item() if _player.inventory != null else null
 	if _grid.forage.has(cell) or _grid.tree_feet.has(cell) or _grid.can_harvest(cell) or (_grid.planted_crop(cell) != null and _grid.harvest_count(cell) > 0) or not _resolve_action(cell).is_empty():
 		return true
-	return _grid.can_plant(cell) and selected != null and selected.crop != null and not selected.crop.seasons.has(_grid.season_id)
+	return _grid.can_plant(cell) and selected != null and selected.crop != null
 
 func _on_tile_updated(_cell: Vector2i) -> void:
 	update_target()
@@ -340,7 +340,7 @@ func _can_apply(action: String, cell: Vector2i, equipment: Resource) -> bool:
 		"fertilize": return _grid.can_fertilize(cell) and _has_consumable(action)
 		"plant":
 			var item: Resource = _player.inventory.selected_item() if _player.inventory != null else null
-			return item != null and item.crop != null and _grid.can_plant(cell) and _has_consumable(action) and item.crop.seasons.has(_grid.season_id)
+			return item != null and item.crop != null and _player.inventory.progression.level("farming") >= item.crop.planting_level and _grid.can_plant(cell) and _has_consumable(action) and item.crop.seasons.has(_grid.season_id)
 	return false
 
 func _has_consumable(action: String) -> bool:
@@ -386,9 +386,13 @@ func action_hint() -> String:
 				return "인벤토리에 수확물을 담을 공간이 필요합니다."
 			return "%s 수확 · %s 필요" % [crop.display_name, crop.harvest_requirement()]
 		var regrowing: Resource = _grid.planted_crop(selected_cell)
-		if regrowing != null and _grid.harvest_count(selected_cell) > 0 and not _grid.is_watered(selected_cell):
+		if regrowing != null and _grid.harvest_count(selected_cell) > 0:
+			if _grid.is_watered(selected_cell):
+				return "%s · 다시 자라는 중" % regrowing.display_name
 			return "%s · 물을 주면 다시 자라요" % regrowing.display_name
 		var selected: Resource = _player.inventory.selected_item() if _player.inventory != null else null
+		if _grid.can_plant(selected_cell) and selected != null and selected.crop != null and _player.inventory.progression.level("farming") < selected.crop.planting_level:
+			return "%s · 농사 Lv.%d 필요" % [selected.crop.display_name, selected.crop.planting_level]
 		if _grid.can_plant(selected_cell) and selected != null and selected.crop != null and not selected.crop.seasons.has(_grid.season_id):
 			var seasons := SeasonCatalog.labels_for(selected.crop.seasons)
 			var name: String = selected.crop.display_name

@@ -238,18 +238,14 @@ func _process(delta: float) -> void:
 	if grid.is_farmland(cell):
 		var soil_state := "미경작 · 마른 흙" if grid.can_till(cell) else ("경작 · 젖은 흙" if grid.is_watered(cell) else "경작 · 마른 흙")
 		$HUD/Position.text = "대상 (%d, %d) · %s" % [cell.x, cell.y, soil_state]
-		var crop: Resource = grid.planted_crop(cell)
-		if crop != null:
-			var status := ""
-			if grid.can_harvest(cell):
-				status = "%d회 중 %d회째 수확 가능" % [crop.harvests_per_plant, grid.harvest_count(cell) + 1]
-			elif grid.harvest_count(cell) > 0 and not grid.is_watered(cell):
-				status = "물을 주면 다시 자라요"
-			else:
-				status = crop.STAGE_NAMES[grid.growth_stage(cell)] if grid.is_watered(cell) else "물 필요"
-			$HUD/Position.text += " · %s %s" % [crop.rare_display_name if grid.is_rare(cell) else crop.display_name, status]
 		if grid.is_fertilized(cell):
 			$HUD/Position.text += " · 비료 완료"
+		var crop: Resource = grid.planted_crop(cell)
+		if crop != null:
+			var status: String = crop.STAGE_NAMES[grid.growth_stage(cell)] if grid.is_watered(cell) else "물 필요"
+			if grid.harvest_count(cell) > 0 and grid.is_watered(cell) and not grid.can_harvest(cell):
+				status = "재성장 중"
+			$HUD/Position.text += "\n%s · %s" % [crop.rare_display_name if grid.is_rare(cell) else crop.display_name, status]
 	var work = $Farm/Player/Tilling
 	var player = $Farm/Player
 	var prompt := ""

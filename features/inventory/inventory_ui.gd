@@ -114,17 +114,17 @@ func _refresh() -> void:
 
 func _refresh_conversion() -> void:
 	var conversion: Dictionary = inventory.bag_conversion(_bag_cursor)
-	%ConvertItem.visible = not conversion.is_empty()
-	if conversion.is_empty():
+	%ConvertItem.visible = not conversion.is_empty() and inventory.progression.level(conversion.skill) >= conversion.required_level
+	if not %ConvertItem.visible:
 		return
 	%ConvertItem.text = conversion.title
 	%ConvertItem.disabled = not conversion.enabled
-	if inventory.progression.level(conversion.skill) < conversion.required_level:
-		%ConvertItem.tooltip_text = "%s Lv.%d 해금" % [inventory.progression.skills[conversion.skill].title, conversion.required_level]
-	elif not conversion.enabled:
+	if conversion.count < conversion.required_count:
 		%ConvertItem.tooltip_text = "필요 수량 · %d / %d" % [conversion.count, conversion.required_count]
+	elif not conversion.enabled:
+		%ConvertItem.tooltip_text = "가방에 전부 담을 공간이 필요해요."
 	else:
-		%ConvertItem.tooltip_text = "경험치와 판매 금액이 변하지 않습니다."
+		%ConvertItem.tooltip_text = conversion.title
 
 func _convert_selected() -> void:
 	if _bag_cursor < 0:
@@ -245,7 +245,11 @@ func _fit_panel() -> void:
 		center.y += tab_height * 0.5
 	else:
 		var expanded: bool = inventory.bag_size() > inventory.BAG_COLUMNS * inventory.INITIAL_BAG_ROWS
-		var half_height := minf(218 if expanded else 186, floorf(visible_area.size.y * 0.5) - tab_height - 6)
+		var has_conversion: bool = inventory.progression.level("logging") >= 2 or inventory.progression.level("foraging") >= 2
+		var base_height := 196 if expanded else 169
+		var footer := 36 if has_conversion else 0
+		%BagGrid.get_parent().offset_bottom = -16 - footer
+		var half_height := minf(base_height + footer * 0.5, floorf(visible_area.size.y * 0.5) - tab_height - 6)
 		panel.size = Vector2(380, half_height * 2)
 	panel.global_position = (center - panel.size * 0.5).floor()
 
