@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Texture2D" path="res://assets/ui/shop_coin.png" id="coin"]
-[ext_resource type="Texture2D" path="res://assets/ui/recipe_lock.png" id="lock"]
+[ext_resource type="Texture2D" path="res://assets/ui/crafting_lock.png" id="lock"]
 [ext_resource type="Script" path="res://features/shop/offer_tooltip.gd" id="tooltip"]
 [ext_resource type="Texture2D" path="res://assets/ui/recipe_check.png" id="check"]
 [ext_resource type="PackedScene" path="res://features/ui/catalog_slot.tscn" id="slot"]
@@ -74,8 +74,9 @@ expand_mode = 1
 stretch_mode = 5
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -16
+offset_left = -17
 offset_right = -3
 offset_top = 3
-offset_bottom = 18
+offset_bottom = 20
 texture = ExtResource("lock")
+texture_filter = 1

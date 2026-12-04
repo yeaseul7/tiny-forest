@@ -10,6 +10,7 @@ var product_recipes: Dictionary[String, Resource] = {}
 var totals: Dictionary[String, int] = {}
 var learned: Dictionary[String, bool] = {}
 var requested_recipe_id := ""
+var unread_levels: Dictionary[String, int] = {}
 
 func _init() -> void:
 	for skill in RULES.skills:
@@ -39,6 +40,10 @@ func complete_action(action: String) -> void:
 		totals[skill.id] += xp
 		var after := level(skill.id)
 		if after > before:
+			# 같은 숙련도가 다시 오르면 첫 미확인 레벨을 보존하고 최근 항목으로 옮긴다.
+			var first: int = unread_levels.get(skill.id, before + 1)
+			unread_levels.erase(skill.id)
+			unread_levels[skill.id] = first
 			for recipe in recipes.values():
 				if recipe.available and recipe.auto_learn and recipe.skill == skill.id and recipe.required_level <= after:
 					learned[recipe.id] = true
@@ -63,13 +68,19 @@ func clear_request() -> void:
 		changed.emit()
 
 func snapshot() -> Dictionary:
-	return {"xp": totals.duplicate(), "recipes": learned.keys(), "requested_recipe": requested_recipe_id}
+	return {"xp": totals.duplicate(), "recipes": learned.keys(), "requested_recipe": requested_recipe_id, "unread_levels": unread_levels.duplicate()}
 
 func restore(data: Dictionary) -> void:
 	var saved: Dictionary = data.get("xp", {})
 	var known: Array = data.get("recipes", [])
 	for id in skills:
 		totals[id] = maxi(0, int(saved.get(id, 0)))
+	unread_levels.clear()
+	var unread: Variant = data.get("unread_levels", {})
+	if unread is Dictionary:
+		for id in unread:
+			if id is String and skills.has(id) and unread[id] is int and unread[id] >= 2 and unread[id] <= level(id):
+				unread_levels[id] = unread[id]
 	learned.clear()
 	for recipe in recipes.values():
 		if recipe.auto_learn:

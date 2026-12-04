@@ -163,8 +163,8 @@ func _open(cell: Vector2i) -> void:
 	remaining = ROUND_SECONDS
 	next_warning = rng.randf_range(0.3, 0.55)
 	showing_result = false
-	%Title.text = "%s 해충 잡기" % crop.display_name
-	%Hint.text = "통과 기준 %d%%" % rules.good_percent
+	%Title.text = tr("%s 해충 잡기") % tr(crop.display_name)
+	%Hint.text = tr("통과 기준 %d%%") % rules.good_percent
 	last_second = ceili(ROUND_SECONDS)
 	%Clock.text = str(last_second)
 	%Clock.add_theme_color_override("font_color", CLOCK_GOLD)

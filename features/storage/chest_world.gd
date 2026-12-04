@@ -32,6 +32,7 @@ func configure(model: RefCounted, actor: Node2D, items: RefCounted) -> void:
 	add_child(preview)
 	grid.workbench_placed.connect(_invalidate)
 	grid.tree_collisions_changed.connect(_invalidate)
+	grid.boundary_changed.connect(_invalidate)
 	grid.chests_changed.connect(_sync_sprites)
 	_sync_sprites()
 
@@ -112,7 +113,7 @@ func _input(event: InputEvent) -> void:
 		open_requested.emit(target)
 	elif grid.bundles.has(target):
 		if not grid.unpack_bundle(target, inventory):
-			notice.emit("나뭇가지 100개를 담을 공간이 부족해요.")
+			notice.emit(tr("나뭇가지 100개를 담을 공간이 부족해요."))
 	elif inventory.selected_id() == grid.Chest.ITEM:
 		grid.place_chest(target, standing, inventory)
 	elif inventory.selected_id() == grid.BUNDLE_ITEM:

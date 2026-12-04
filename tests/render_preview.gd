@@ -45,7 +45,7 @@ func run() -> void:
 	inventory_ui.set_inventory_open(false)
 	await process_frame
 	await RenderingServer.frame_post_draw
-	var quickslot_rect: Rect2 = inventory_ui.get_node("QuickSlotFrame").get_global_rect().grow(4)
+	var quickslot_rect: Rect2 = inventory_ui.get_node("%QuickSlotFrame").get_global_rect().grow(4)
 	var quickslot_detail := root.get_texture().get_image().get_region(Rect2i(quickslot_rect))
 	quickslot_detail.resize(quickslot_detail.get_width() * 3, quickslot_detail.get_height() * 3, Image.INTERPOLATE_NEAREST)
 	var quickslot_error := quickslot_detail.save_png(ProjectSettings.globalize_path("res://assets/previews/quickslots_detail.png"))

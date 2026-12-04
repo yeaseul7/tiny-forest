@@ -90,8 +90,7 @@ func unlock_and_craft() -> void:
 	var player = game.get_node("Farm/Player")
 	var bench = game.get_node("HUD/Workbench")
 	if "--capture" in OS.get_cmdline_user_args():
-		tap(KEY_I)
-		click(game.get_node("HUD/Inventory/%SkillsTab"))
+		tap(KEY_K)
 		await capture("mastery")
 		tap(KEY_ESCAPE)
 	var site: Vector2i = grid.home.position + Vector2i(4, 2)
@@ -105,6 +104,8 @@ func unlock_and_craft() -> void:
 	await process_frame
 	if not bench.visible:
 		return
+	bench._category_chosen("자원 가공품")
+	await process_frame
 	click(bench.slots[RECIPE])
 	check(bench.get_node("%Status").text.contains("채집 Lv.2") and bench.get_node("%Make").disabled, "Lv.1 제작대에서 무료 해금 조건 확인")
 	inv.money = 150
@@ -136,7 +137,8 @@ func unlock_and_craft() -> void:
 	bagged.progression.recipes.erase(RECIPE)
 	check(copy.restore_snapshot(bagged) and copy.progression.learned.has_all([CHEST, RECIPE]), "이전 Lv.2 저장의 두 제작법 소급 습득")
 	bagged.progression.xp.foraging = 0
-	bagged.slots.resize(22)
+	bagged.slots = bagged.slots.slice(0, 4) + bagged.slots.slice(inv.SLOT_COUNT, inv.SLOT_COUNT + 18)
+	bagged.erase("quick_slot_count")
 	bagged.slots[4] = {"id": "wooden_chest", "count": 1}
 	bagged.progression.recipes.append(CHEST)
 	check(copy.restore_snapshot(bagged) and copy.quantity("wooden_chest") == 1 and not copy.progression.learned.has(CHEST), "이전 Lv.1 저장의 상자 보유량 보존")

@@ -4,8 +4,8 @@ const MAIN := preload("res://game/main.tscn")
 const Fixture := preload("res://tests/work_fixture.gd")
 const CROPS := ["scallion", "spinach", "lettuce", "young_radish", "strawberry", "cucumber", "zucchini", "autumn_radish", "sweet_potato", "bomdong", "winter_carrot"]
 const GROWTH := [55, 60, 60, 75, 90, 75, 90, 75, 90, 75, 90]
-const PRICES := [19, 20, 20, 26, 34, 26, 34, 26, 34, 26, 34]
-const COSTS := [10, 10, 10, 12, 16, 12, 16, 12, 16, 12, 16]
+const PRICES := [18, 20, 24, 32, 54, 32, 54, 32, 54, 32, 54]
+const COSTS := [9, 10, 12, 14, 24, 14, 24, 14, 24, 14, 24]
 const SEASONS := ["spring", "summer", "autumn", "winter"]
 const RECOMMENDED := [["young_radish_seed", "strawberry_seed"], ["cucumber_seed", "zucchini_seed"], ["autumn_radish_seed", "sweet_potato_seed"], ["bomdong_seed", "winter_carrot_seed"]]
 const SeasonCatalog := preload("res://config/season_catalog.gd")
@@ -20,6 +20,39 @@ func check(value: bool, label: String) -> void:
 	if not value:
 		failures += 1
 		push_error(label)
+
+func check_seed_unlocks(game: Node, cell: Vector2i) -> void:
+	var levels := {
+		1: ["scallion", "spinach", "lettuce", "young_radish", "cucumber", "autumn_radish", "bomdong"],
+		2: ["strawberry", "zucchini", "sweet_potato", "winter_carrot"],
+		4: ["pea", "chives", "eggplant", "cherry_tomato", "broccoli", "red_chard", "winter_leek", "kale"],
+	}
+	var xp_levels := {0: 1, 179: 1, 180: 2, 539: 2, 540: 3, 1259: 3, 1260: 4}
+	var inv = game.inventory
+	var grid = game.grid
+	var player = game.get_node("Farm/Player")
+	var work = player.get_node("Tilling")
+	var original_season: String = grid.season_id
+	for total: int in xp_levels:
+		inv.progression.restore({"xp": {"farming": total}})
+		check(inv.progression.level("farming") == xp_levels[total], "농사 누적 경험치 경계 %d" % total)
+		for level: int in levels:
+			for crop_id: String in levels[level]:
+				var id := crop_id + "_seed"
+				var label := "%s · %d XP" % [id, total]
+				var eligible: bool = xp_levels[total] >= level
+				inv.add_item(id)
+				inv.assign_slot(2, id)
+				inv.select_slot(2)
+				grid.season_id = inv.catalog[id].crop.seasons[0]
+				Fixture.stand_by(player, cell)
+				var before: int = inv.quantity(id)
+				check(inv.required_level(id) == level and inv.can_purchase(id) == eligible, label + " 상점 해금")
+				check(work.try_start() == eligible, label + " 제철 파종 해금")
+				work.cancel()
+				check(inv.quantity(id) == before and grid.can_plant(cell), label + " 거절·취소 시 씨앗과 밭 보존")
+				inv.consume(id)
+	grid.season_id = original_season
 
 func run() -> void:
 	var game = MAIN.instantiate()
@@ -51,6 +84,7 @@ func run() -> void:
 			fastest_margin = maxi(fastest_margin, margin)
 	check(fastest_margin < best_margin, "최단 성장과 최대 순수익을 한 품목이 독점하지 않는다")
 	grid.till(cell)
+	check_seed_unlocks(game, cell)
 	for season in SEASONS.size():
 		# 매 계절 동일한 Lv.1 조건에서 시작한다.
 		inv.progression.totals.farming = 0
@@ -63,19 +97,21 @@ func run() -> void:
 		var offered: Array = shop.slots.keys()
 		for index in CROPS.size():
 			var crop_id: String = CROPS[index]
-			var season_label := "사계절" if index < 3 else SeasonCatalog.label_for(SEASONS[floori((index - 3) / 2.0)])
+			var seasons: Array = SEASONS if index < 3 else [SEASONS[floori((index - 3) / 2.0)]]
 			var seed_id := crop_id + "_seed"
 			shop._select(seed_id)
-			check(shop.detail_view.get_node("%Info").visible and shop.detail_view.get_node("%Info").text == season_label + " 파종", crop_id + " 상점 파종 계절 표기")
-			check(shop.detail_view.get_node("%DetailSubtitle").text.contains("수확 도구 맨손"), crop_id + " 상점 맨손 수확 안내")
+			var detail_seasons: Control = shop.detail_view.get_node("%PlantingSeasons")
+			check(detail_seasons.visible and detail_seasons.get_children().map(func(icon): return String(icon.name)) == seasons, crop_id + " 상점 파종 계절 표기")
+			check(shop.detail_view.get_node("%HarvestTool").has_node("hands"), crop_id + " 상점 맨손 수확 안내")
 			var slot: Button = shop.slots[seed_id]
 			var tip: Control = slot._make_custom_tooltip(slot.tooltip_text)
-			var words := tip.find_children("*", "Label", true, false).map(func(line): return line.text)
-			check(season_label in words, crop_id + " 씨앗 툴팁 파종 계절 표기")
+			var icons := tip.find_child("Seasons", true, false)
+			check(icons != null and icons.get_children().map(func(icon): return String(icon.name)) == seasons, crop_id + " 씨앗 툴팁 파종 계절 표기")
 			tip.free()
 		check(offered.size() == 19 and offered.slice(0, RECOMMENDED[season].size()) == RECOMMENDED[season], "계절별 씨앗 탭 진열 순서")
 		shop._back()
 		await shop._leave()
+		inv.progression.totals.farming = 180
 		var planted_count := 0
 		for index in CROPS.size():
 			var id: String = CROPS[index]
@@ -87,7 +123,7 @@ func run() -> void:
 			check(crop.min_harvest_grade == 0, label + "맨손 수확 등급")
 			var cash: int = inv.money
 			check(seed in offered and inv.purchase(seed) and inv.money == cash - COSTS[index], label + "구매와 실제 단가")
-			check(inv.required_level(seed) == 1 and crop.stages.get_width() == 5 * crop.stages.get_height(), label + "1레벨과 5단계 시트")
+			check(inv.required_level(seed) == (2 if id in ["strawberry", "zucchini", "sweet_potato", "winter_carrot"] else 1) and crop.stages.get_width() == 5 * crop.stages.get_height(), label + "해금 레벨과 5단계 시트")
 			inv.assign_slot(2, seed)
 			inv.select_slot(2)
 			Fixture.stand_by(player, cell)
@@ -116,11 +152,11 @@ func run() -> void:
 			check(work.try_start(), label + "최소 등급 수확 입력")
 			work.advance(10)
 			work.advance(10)
-			check(inv.progression.totals.farming == xp + 6 and inv.quantity(produce) == quantity + 1 and grid.can_plant(cell), label + "한 포기와 경험치 한 번")
+			check(inv.progression.totals.farming == xp + 10 and inv.quantity(produce) == quantity + 1 and grid.can_plant(cell), label + "한 포기와 경험치 한 번")
 			var price: int = PRICES[index] * (2 if produce == String(crop.rare_id) else 1)
 			cash = inv.money
 			check(inv.sell({produce: 1}) and inv.money == cash + price, label + "실제 판매가")
-		check(planted_count == 5, "계절별 Lv.1 작물 다섯 종")
+		check(planted_count == 5, "계절별 Lv.2 작물 다섯 종")
 	# 다음 해 여름 마지막 날에 심은 오이가 가을에 성숙한다.
 	game.calendar.advance(3 * 72000 - 1)
 	check(grid.season_id == "summer" and grid.plant(cell, "cucumber_seed"), "여름 마지막 날 오이 파종")

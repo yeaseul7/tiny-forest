@@ -74,24 +74,26 @@ mouse_default_cursor_shape = 2
 offset_left = 20
 offset_top = 48
 theme_override_fonts/font = ExtResource("bold")
-theme_override_constants/line_spacing = 7
+theme_override_constants/line_spacing = 4
 text = "WASD · 방향키
 클릭
 Space
 Esc
-1–4
-Tab · I"
+1–6
+Tab · I
+K"
 
 [node name="Actions" type="Label" parent="Popup/Frame"]
 offset_left = 115
 offset_top = 48
-theme_override_constants/line_spacing = 7
+theme_override_constants/line_spacing = 4
 text = "이동
 대상 선택
 작업 · 상점 열기
 취소
 장비 선택
-인벤토리"
+인벤토리
+숙련도"
 
 [node name="SaveStatus" type="Label" parent="Popup/Frame"]
 visible = false

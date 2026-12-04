@@ -12,13 +12,17 @@ func _ready() -> void:
 func _align_headers() -> void:
 	$Headers.size.x = columns.size.x
 
-func scroll_to_current() -> void:
+func scroll_to_current(skill := "") -> void:
 	if not is_visible_in_tree() or columns.get_child_count() == 0:
 		return
-	var level: int = columns.get_child(0).current_level
-	for column in columns.get_children():
-		level = mini(level, column.current_level)
-	var rank: Label = columns.get_child(0).ranks[level - 1]
+	var current_column = columns.get_child(0)
+	if not skill.is_empty() and columns.has_node(NodePath(skill)):
+		current_column = columns.get_node(NodePath(skill))
+	else:
+		for column in columns.get_children():
+			if column.current_level < current_column.current_level:
+				current_column = column
+	var rank: Label = current_column.ranks[current_column.current_level - 1]
 	%SkillsScroll.scroll_vertical = maxi(0, roundi(rank.position.y) - COLUMN.TOP_MARGIN)
 
 func refresh(inventory: RefCounted) -> void:
@@ -34,15 +38,11 @@ func refresh(inventory: RefCounted) -> void:
 			var items: Array[String] = []
 			if skill == "foraging" and i == 0:
 				items.append("base_inventory")
-			for id in inventory.unlock_ids(skill, i + 1):
-				if inventory.catalog.has(id):
+			for id in inventory.mastery_reward_ids(skill, i + 1):
+				if id == inventory.SEASONAL_SEEDS or inventory.catalog.has(id):
 					items.append(id)
-			if skill == "farming" and i == 1:
-				items.append("repeat_harvest")
 			if skill == "logging" and i == 1:
 				items.append_array(["logging_power", "log_pile_reward"])
-			if skill == "foraging" and i == 1:
-				items.append("twig_bundle_reward")
 			if skill == "foraging" and not inventory.forage_unlocks(i + 1).is_empty():
 				items.append("basic_gather" if i == 0 else "seasonal_gather")
 			if inventory.bag_reward_slots(skill, i + 1) > 0:
@@ -63,7 +63,7 @@ func refresh(inventory: RefCounted) -> void:
 		var level: int = progress.level(id)
 		var capped: bool = level >= skill.level_cap
 		header.get_node("Icon").texture = skill.icon
-		header.get_node("Title").text = skill.title
+		header.get_node("Title").text = tr(skill.title)
 		header.get_node("Level").text = "Lv.%d" % level
 		var gauge: ProgressBar = header.get_node("Gauge")
 		gauge.max_value = 1 if capped else skill.requirements[level - 1]

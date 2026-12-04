@@ -10,13 +10,14 @@
 script = ExtResource("1")
 id = &"strawberry"
 display_name = "딸기"
+planting_level = 2
 growth_seconds = 90
 seasons = PackedStringArray("spring")
 harvest_seconds = 3.0
 min_harvest_grade = 0
 stages = ExtResource("2")
 produce_icon = ExtResource("3")
-produce_sell_price = 34
+produce_sell_price = 54
 rare_id = &"rare_strawberry"
 rare_display_name = "백설 딸기"
 rare_art = ExtResource("rare")

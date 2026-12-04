@@ -2,10 +2,10 @@ extends HFlowContainer
 
 signal category_chosen(kind: Variant)
 
-func configure(categories: Dictionary) -> void:
+func configure(categories: Dictionary, style: StringName = &"CategoryTab") -> void:
 	for kind in categories:
 		var tab := Button.new()
-		tab.theme_type_variation = &"CategoryTab"
+		tab.theme_type_variation = style
 		tab.custom_minimum_size = Vector2(52, 24)
 		tab.text = categories[kind]
 		tab.toggle_mode = true

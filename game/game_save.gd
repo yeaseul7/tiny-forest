@@ -1,12 +1,80 @@
 extends RefCounted
 
-const VERSION := 1
+const VERSION := 2
 const MAX_BYTES := 4 * 1024 * 1024
 const INTERVAL := 5.0
+const OLD_TWIG_BUNDLE := "twig_bundle_5"
+const MAX_SAVED_COUNT := 0x7fff_ffff_ffff_ffff
 
 # 먼저 임시 파일을 완성하고, 마지막으로 읽은 정상본을 백업에 남긴다.
 var path := ""
 var rotate_primary := false
+
+# 삭제된 5개 묶음은 원래 보관함에서 먼저 푼다. 상자에 넘친 가지는 가방으로 보낸다.
+static func migrate_twig_bundles(bag: Dictionary, farm: Dictionary, quick_slots: int, limit: int) -> bool:
+	if not bag.get("slots") is Array or not bag.get("waiting_rewards") is Dictionary or not farm.get("chests", []) is Array:
+		return false
+	var waiting: Dictionary = bag.waiting_rewards
+	var extra := 0
+	for chest in farm.get("chests", []):
+		if not chest is Dictionary or not chest.get("slots") is Array:
+			return false
+		var overflow := _unpack_saved_slots(chest.slots, 0, limit, 0)
+		if overflow < 0:
+			return false
+		extra += overflow
+	extra = _unpack_saved_slots(bag.slots, quick_slots, limit, extra)
+	if extra < 0:
+		return false
+	if waiting.has(OLD_TWIG_BUNDLE):
+		var count: Variant = waiting[OLD_TWIG_BUNDLE]
+		if typeof(count) != TYPE_INT or count <= 0 or count > (MAX_SAVED_COUNT - extra) / 5:
+			return false
+		extra += count * 5
+		waiting.erase(OLD_TWIG_BUNDLE)
+	if extra > 0:
+		var pending: Variant = waiting.get("twig", 0)
+		if typeof(pending) != TYPE_INT or pending < 0 or pending > MAX_SAVED_COUNT - extra:
+			return false
+		waiting["twig"] = pending + extra
+	return true
+
+static func _unpack_saved_slots(slots: Array, reserved: int, limit: int, extra: int) -> int:
+	var registered := false
+	for entry in slots.slice(0, reserved):
+		if entry is Dictionary and entry.get("id") == "twig":
+			registered = true
+	for i in slots.size():
+		var entry: Variant = slots[i]
+		if not entry is Dictionary:
+			return -1
+		if entry.get("id") != OLD_TWIG_BUNDLE:
+			continue
+		var count: Variant = entry.get("count")
+		if typeof(count) != TYPE_INT or count <= 0 or count > limit:
+			return -1
+		var branches: int = count * 5
+		var keep := mini(branches, limit)
+		if i < reserved:
+			if registered:
+				keep = 0
+			registered = true
+		slots[i] = {"id": "twig", "count": keep} if keep else {}
+		extra += branches - keep
+	if extra == 0:
+		return 0
+	var store := preload("res://features/inventory/stack_store.gd").new(0, limit, reserved)
+	for entry: Dictionary in slots:
+		if not entry.get("id", "") is String or typeof(entry.get("count", 0)) != TYPE_INT:
+			return -1
+		if entry.get("id") == "twig" and (entry.get("count", 0) <= 0 or entry.get("count", 0) > limit):
+			return -1
+	store.slots.assign(slots)
+	var accepted := mini(extra, store.room("twig"))
+	if accepted > 0:
+		store.put("twig", accepted)
+		slots.assign(store.slots)
+	return extra - accepted
 
 func read(candidate: String) -> Dictionary:
 	var file := FileAccess.open(candidate, FileAccess.READ)
@@ -17,7 +85,7 @@ func read(candidate: String) -> Dictionary:
 		file.close()
 		return {}
 	var version := file.get_32()
-	if version != VERSION:
+	if version < 1 or version > VERSION:
 		file.close()
 		return {"unsupported_version": version}
 	var checksum := file.get_32()

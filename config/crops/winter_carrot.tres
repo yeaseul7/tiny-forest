@@ -10,13 +10,14 @@
 script = ExtResource("1")
 id = &"winter_carrot"
 display_name = "겨울당근"
+planting_level = 2
 growth_seconds = 90
 seasons = PackedStringArray("winter")
 harvest_seconds = 4.0
 min_harvest_grade = 0
 stages = ExtResource("2")
 produce_icon = ExtResource("3")
-produce_sell_price = 34
+produce_sell_price = 54
 rare_id = &"rare_winter_carrot"
 rare_display_name = "루비 겨울당근"
 rare_art = ExtResource("rare")

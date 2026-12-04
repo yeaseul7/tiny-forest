@@ -23,7 +23,6 @@ icon = ExtResource("2")
 held_texture = SubResource("Held")
 work_texture = ExtResource("4")
 buy_price = 50
-max_quantity = 1
 consumable = false
 tilling_tool = ExtResource("5")
 sprite_frames = ExtResource("frames")

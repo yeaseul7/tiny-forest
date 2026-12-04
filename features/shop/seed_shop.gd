@@ -60,15 +60,17 @@ func configure(model: RefCounted, actor: Node2D) -> void:
 	controls.get_node("%Submit").pressed.connect(_submit)
 	inventory.changed.connect(_inventory_changed)
 	inventory.progression.level_up.connect(func(_id, _level): _inventory_changed())
-	catalog_view.get_node("%Tabs").configure(CATALOG.buy_categories)
-	catalog_view.get_node("%Tabs").category_chosen.connect(_choose_category)
+	var categories = catalog_view.get_node("%Tabs")
+	categories.add_theme_constant_override("h_separation", 1)
+	categories.configure(CATALOG.buy_categories, &"RecipeTab")
+	categories.category_chosen.connect(_choose_category)
 
 func _input(event: InputEvent) -> void:
 	if player == null or event.is_echo():
 		return
 	if page == Page.CLOSED:
 		if event.is_action_pressed("use_tool") and not player.interaction_blocked and not player.get_node("Tilling").is_working() and player.grid.at_shop_door(player.position):
-			if not player.is_moving and (player.get_node("Tilling").targets_forage() or inventory.selected_id() in [player.grid.Chest.ITEM, player.grid.BUNDLE_ITEM, player.grid.BENCH_ITEM] or player.grid.has_storage_at(player.occupied_cell() + player.facing) or player.grid.at_workbench(player.position)):
+			if not player.is_moving and (player.get_node("Tilling").targets_forage() or player.get_node("Tilling").targets_boundary_work() or inventory.selected_id() in [player.grid.Chest.ITEM, player.grid.BUNDLE_ITEM, player.grid.BENCH_ITEM, player.grid.SPRINKLER_ITEM] or player.grid.has_storage_at(player.occupied_cell() + player.facing) or player.grid.at_workbench(player.position)):
 				return
 			get_viewport().set_input_as_handled()
 			_enter()
@@ -111,27 +113,27 @@ func _abandon_request() -> void:
 	if page != Page.TALK:
 		return
 	inventory.progression.clear_request()
-	_say("오늘은 무엇이 필요하니?", Mood.NEUTRAL)
+	_say(tr("오늘은 무엇이 필요하니?"), Mood.NEUTRAL)
 	_choices(true)
 
 func _greeting() -> void:
 	var id: String = inventory.progression.requested_recipe_id
 	if id.is_empty():
-		_say("어서 와! 오늘은 무엇이 필요하니?" if visited else "처음 보는 얼굴이네!\n농사를 시작하려는 거니?", Mood.NEUTRAL if visited else Mood.SURPRISED)
+		_say(tr("어서 와! 오늘은 무엇이 필요하니?") if visited else tr("처음 보는 얼굴이네!\n농사를 시작하려는 거니?"), Mood.NEUTRAL if visited else Mood.SURPRISED)
 		return
 	var recipe: Resource = inventory.progression.recipes[id]
-	var item_name: String = recipe.product.display_name
+	var item_name: String = tr(recipe.product.display_name)
 	var intro := ""
 	%Abandon.show()
 	if not inventory.progression.learned.has(id):
 		var shortfall: int = recipe.price - inventory.money
 		if shortfall > 0:
-			_say("제작법은 준비됐단다. %d원이 더 필요해." % shortfall, Mood.WORRIED)
+			_say(tr("제작법은 준비됐단다. %d원이 더 필요해.") % shortfall, Mood.WORRIED)
 			return
 		if not inventory.purchase(id):
 			_say(inventory.purchase_error(id), Mood.WORRIED)
 			return
-		intro = "%s 제작법이 여기 있단다!\n" % item_name
+		intro = tr("%s 제작법이 여기 있단다!\n") % item_name
 	var missing: Dictionary[String, int] = {}
 	for material: String in recipe.materials:
 		var deficit: int = recipe.materials[material] - inventory.quantity(material)
@@ -140,9 +142,9 @@ func _greeting() -> void:
 	MaterialList.populate(%MissingMaterials, inventory, missing, MaterialList.Mode.DEFICIT)
 	if missing.is_empty():
 		%Abandon.hide()
-		_say(intro + "재료가 다 모였네. 제작대에서 만들어 보렴!", Mood.HAPPY)
+		_say(intro + tr("재료가 다 모였네. 제작대에서 만들어 보렴!"), Mood.HAPPY)
 	else:
-		_say(intro + "이 재료만 더 모아 오렴.", Mood.NEUTRAL)
+		_say(intro + tr("이 재료만 더 모아 오렴."), Mood.NEUTRAL)
 		%MissingMaterials.show()
 
 func _enter() -> void:
@@ -176,7 +178,7 @@ func _leave() -> void:
 		return
 	page = Page.LEAVING
 	_choices(false)
-	_say("다음에 또 들러!", Mood.HAPPY)
+	_say(tr("다음에 또 들러!"), Mood.HAPPY)
 	var fade := create_tween()
 	fade.tween_interval(0.5)
 	fade.tween_property(self, "modulate:a", 0.0, 0.25)
@@ -238,7 +240,7 @@ func _refresh() -> void:
 	var available: Array[String] = []
 	for id: String in inventory.catalog:
 		var item: Resource = inventory.catalog[id]
-		if page == Page.BUY and item.kind == category and CATALOG.offers(item):
+		if page == Page.BUY and CATALOG.category_for(item) == category and CATALOG.offers(item):
 			available.append(id)
 		elif page == Page.SELL and inventory.quantity(id) > 0 and CATALOG.accepts_sale(item):
 			available.append(id)
@@ -263,7 +265,7 @@ func _refresh() -> void:
 	%Actions.visible = not %Empty.visible
 	controls.get_node("%SellAll").visible = page == Page.SELL and not %Empty.visible
 	%ReturnToBuy.visible = page == Page.SELL
-	%EmptyHint.text = "판매할 수 있는 물건이 없습니다." if page == Page.SELL else "구매할 수 있는 품목이 없습니다."
+	%EmptyHint.text = tr("판매할 수 있는 물건이 없습니다.") if page == Page.SELL else tr("구매할 수 있는 품목이 없습니다.")
 	_show_details()
 
 func _select(id: String) -> void:
@@ -299,7 +301,7 @@ func _show_details() -> void:
 	var bulk := not bulk_order.is_empty()
 	var limit := _limit()
 	amount = clampi(amount, 1, maxi(1, limit))
-	header.get_node("%Funds").text = "%d원" % inventory.money
+	header.get_node("%Funds").text = tr("%d원") % inventory.money
 	for id in slots:
 		slots[id].set_pressed_no_signal(selected == id)
 	if item == null:
@@ -324,7 +326,7 @@ func _prepare_bulk() -> void:
 		bulk_order[id] = inventory.quantity(id)
 		units += int(bulk_order[id])
 	_show_details()
-	controls.get_node("%Quantity/%Count").text = "%d개" % units
+	controls.get_node("%Quantity/%Count").text = tr("%d개") % units
 
 func _submit() -> void:
 	if page not in [Page.BUY, Page.SELL] or selected.is_empty() or Time.get_ticks_msec() < next_trade_ms:

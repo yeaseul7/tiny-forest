@@ -204,8 +204,9 @@ func run() -> void:
 	work.advance(3)
 	check(not work.is_working() and grid.can_harvest(right) and inv.quantity("spinach") == 0 and inv.progression.totals.farming == before_xp, "완료 직전 포화 시 작물과 XP 보존")
 	check(inv.sell({"wood": inv.quantity("wood")}), "재검증을 위한 수납 공간 확보")
-	inv.add_item("spinach", 99)
-	check(view.work_target == right and not work.try_start() and work.action_hint().contains("공간") and grid.can_harvest(right), "가방 수량 한도에서는 작물을 보존한다")
+	inv.add_item("spinach", inv.available("spinach"))
+	check(view.work_target == right and not work.try_start() and work.action_hint().contains("공간") and grid.can_harvest(right), "수납 공간이 없으면 작물을 보존한다")
+	inv.sell({"spinach": inv.quantity("spinach")})
 	# 다른 성숙한 작물로 정상 수확과 보상 종류를 검증한다.
 	grid.water(left)
 	grid.fertilize(left)

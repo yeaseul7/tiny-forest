@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/ui/calendar_view.gd" id="view"]
+
+[node name="Calendar" type="HBoxContainer"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -230.0
+offset_right = -46.0
+offset_top = 13.0
+offset_bottom = 39.0
+alignment = 2
+texture_filter = 1
+mouse_filter = 2
+script = ExtResource("view")
+
+[node name="Paper" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(104, 26)
+theme_type_variation = &"SeasonCalendar"
+mouse_filter = 2
+
+[node name="Row" type="HBoxContainer" parent="Paper"]
+theme_override_constants/separation = 4
+mouse_filter = 2
+
+[node name="SeasonIcon" type="TextureRect" parent="Paper/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(16, 16)
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Date" type="Label" parent="Paper/Row"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_type_variation = &"CalendarDate"
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2

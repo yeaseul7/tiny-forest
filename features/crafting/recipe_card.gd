@@ -34,8 +34,8 @@ func refresh(inventory: RefCounted, recipe: Resource, craft_error: String) -> vo
 		paper = &"locked"
 		saturation = 0.20
 		brightness = 0.68
-		caption = "%s Lv.%d" % [inventory.progression.skills[skill].title, level]
-		requirement = caption + (" 달성 시 자동 습득" if recipe.auto_learn else " 필요")
+		caption = "%s Lv.%d" % [tr(inventory.progression.skills[skill].title), level]
+		requirement = caption + (tr(" 달성 시 자동 습득") if recipe.auto_learn else tr(" 필요"))
 	elif not learned:
 		paper = &"available"
 		saturation = 0.72
@@ -51,24 +51,24 @@ func refresh(inventory: RefCounted, recipe: Resource, craft_error: String) -> vo
 	var tint: ShaderMaterial = $Slot/Tool.material
 	tint.set_shader_parameter("saturation", saturation)
 	tint.set_shader_parameter("brightness", brightness)
-	$Name.text = recipe.product.display_name
+	$Name.text = tr(recipe.product.display_name)
 	$Slot/Lock.visible = locked
 	if requested:
-		$State.text = "의뢰 중"
+		$State.text = tr("의뢰 중")
 	elif eligible:
-		$State.text = "의뢰 가능"
+		$State.text = tr("의뢰 가능")
 	else:
 		$State.text = caption
 	var status: String = requirement if locked else $State.text
 	if learned:
-		status = "제작 가능" if ready else "습득 완료 · " + craft_error
-	accessibility_name = "%s 제작법 · %s" % [recipe.product.display_name, status]
+		status = tr("습득 완료")
+	accessibility_name = tr("%s 제작법 · %s") % [tr(recipe.product.display_name), status]
 	if learned and recipe.auto_learn:
-		accessibility_name += " · %s Lv.%d 자동 습득" % [inventory.progression.skills[skill].title, level]
+		accessibility_name += tr(" · %s Lv.%d 자동 습득") % [tr(inventory.progression.skills[skill].title), level]
 	if requested and learned:
-		accessibility_name += " · 의뢰 중"
-	accessibility_description = recipe.description
-	tooltip_text = recipe.product.display_name
+		accessibility_name += tr(" · 의뢰 중")
+	accessibility_description = tr(recipe.description)
+	tooltip_text = tr(recipe.product.display_name)
 
 
 func _make_custom_tooltip(_title: String) -> Object:

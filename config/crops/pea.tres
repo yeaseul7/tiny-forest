@@ -10,6 +10,7 @@
 script = ExtResource("1")
 id = &"pea"
 display_name = "완두콩"
+planting_level = 4
 growth_seconds = 85
 regrowth_seconds = 35
 harvests_per_plant = 2
@@ -19,7 +20,7 @@ hand_harvest_animation = &"plant"
 min_harvest_grade = 2
 stages = ExtResource("2")
 produce_icon = ExtResource("3")
-produce_sell_price = 80
+produce_sell_price = 72
 rare_id = &"golden_pea"
 rare_display_name = "황금 완두콩"
 rare_art = ExtResource("rare")

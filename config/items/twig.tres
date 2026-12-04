@@ -12,5 +12,4 @@ description = "땅에 떨어진 단단한 나뭇가지입니다."
 kind = 5
 icon = ExtResource("icon")
 world_texture = ExtResource("world")
-max_quantity = 0
 sell_price = 3

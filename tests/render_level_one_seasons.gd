@@ -3,7 +3,6 @@ extends SceneTree
 const SEASONS := ["spring", "summer", "autumn", "winter"]
 const WILD := ["shepherds_purse", "wild_raspberry", "acorn", "silvergrass"]
 const COMMON := ["scallion", "spinach", "lettuce"]
-const SEASONAL := [["young_radish", "strawberry"], ["cucumber", "zucchini"], ["autumn_radish", "sweet_potato"], ["bomdong", "winter_carrot"]]
 const OUT := "res://assets/previews/level_one"
 var game: Node
 
@@ -36,7 +35,10 @@ func run() -> void:
 	for i in SEASONS.size():
 		if i > 0:
 			game.calendar.advance(game.calendar.DAY_SECONDS * game.calendar.DAYS_PER_SEASON)
-		var seeds: Array = COMMON + SEASONAL[i]
+		var seeds := COMMON.duplicate()
+		for seed_id in game.inventory.SHOP.seasonal_seed_order[SEASONS[i]]:
+			if game.inventory.required_level(seed_id) == 1:
+				seeds.append(String(game.inventory.catalog[seed_id].crop.id))
 		for j in seeds.size():
 			var cell: Vector2i = grid.bed_rect.position + Vector2i(j % 3, floori(j / 3.0))
 			grid.remove_crop(cell)
@@ -45,7 +47,7 @@ func run() -> void:
 			grid.water(cell)
 		grid.rarity_rng.seed = 200
 		grid.advance_growth(120)
-		game.get_node("HUD/Calendar").text = game.calendar.date_text()
+		game.get_node("HUD/Calendar").present(game.calendar)
 		player.position = grid.cell_center(center + Vector2i(0, 2))
 		player.facing = Vector2i.UP
 		player.refresh_visual()

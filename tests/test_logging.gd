@@ -297,7 +297,7 @@ func run() -> void:
 		await process_frame
 		await process_frame
 		await capture("shake_drop")
-	check(inv.progression.totals.foraging == 0, "나무 흔들기와 드롭만으로는 채집 XP 없음")
+	check(inv.quantity("vine") == 0 and inv.progression.totals.foraging == 0, "나무 흔들기로 덩굴이나 채집 XP를 지급하지 않는다")
 	for dropped: Vector2i in drops:
 		check(grid.forage[dropped].id == "twig" and grid.gather(dropped, inv), "떨어진 나뭇가지 한 개씩 수집")
 	check(inv.progression.totals.foraging == 3, "떨어진 가지를 주운 뒤 3 XP")

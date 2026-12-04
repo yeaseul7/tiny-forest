@@ -15,6 +15,8 @@ extends Resource
 @export var wet_planted: Texture2D
 @export var fertilizer: Texture2D
 @export var ripe_glint: SpriteFrames
+@export var sprinkler_head: Texture2D
+@export var sprinkler_spray: SpriteFrames
 @export var untilled: Texture2D
 @export var oak_leaf: Texture2D
 @export var cherry_leaf: Texture2D

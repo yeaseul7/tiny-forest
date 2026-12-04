@@ -49,6 +49,7 @@ var grid: RefCounted
 var _scenery: Array[Sprite2D] = []
 var _ripe_glints: Dictionary[Vector2i, AnimatedSprite2D] = {}
 var tillable_cells: Array[Vector2i] = []
+var fence_preview := PackedVector2Array()
 var work_target := Vector2i(-1, -1)
 var _target_opacity: Dictionary[Vector2i, float] = {}
 const TARGET_FADE_IN := 0.14
@@ -98,6 +99,7 @@ func _leaf_for(tree: Texture2D) -> Texture2D:
 
 func configure(farm_grid: RefCounted) -> void:
 	if grid != null:
+		grid.boundary_changed.disconnect(_refresh_boundary)
 		grid.tile_updated.disconnect(_on_tile_updated)
 		grid.tree_felled.disconnect(_on_tree_felled)
 	grid = farm_grid
@@ -105,6 +107,7 @@ func configure(farm_grid: RefCounted) -> void:
 	tillable_cells = []
 	_target_opacity.clear()
 	set_process(false)
+	grid.boundary_changed.connect(_refresh_boundary)
 	grid.tile_updated.connect(_on_tile_updated)
 	grid.tree_felled.connect(_on_tree_felled)
 	_trees.clear()
@@ -157,6 +160,8 @@ func configure(farm_grid: RefCounted) -> void:
 	for y in range(bed_rect.position.y, bed_rect.end.y):
 		for x in range(bed_rect.position.x, bed_rect.end.x):
 			_sync_ripe_glint(Vector2i(x, y))
+	for cell: Vector2i in grid.boundary.extra:
+		_sync_ripe_glint(cell)
 	queue_redraw()
 
 func set_home_loaded(loaded: bool) -> void:
@@ -283,7 +288,41 @@ func _on_tree_felled(cell: Vector2i, direction: float) -> void:
 	fall.tree_exiting.connect(func(): _falling.erase(cell), CONNECT_ONE_SHOT)
 	fall.start(tree, direction, grid.tile_size / 32.0)
 
+func _refresh_boundary() -> void:
+	if not visible:
+		return
+	for sprite in _scenery.duplicate():
+		if sprite.texture == FENCE or (sprite.texture == art.meadow_details and grid.is_farmland(grid.cell_at(sprite.position))):
+			_scenery.erase(sprite)
+			sprite.free()
+	for detail in ground_details.get_children():
+		if grid.is_farmland(grid.cell_at(detail.position)):
+			detail.free()
+	fence_bounds = Rect2(Vector2(bed_rect.position) * grid.tile_size, Vector2(bed_rect.size) * grid.tile_size)
+	_add_fence()
+	queue_redraw()
+
 func _add_fence() -> void:
+	if not grid.boundary.extra.is_empty():
+		var posts := {}
+		var scale_factor: float = 32.0 / grid.tile_size
+		for edge: Vector3i in grid.boundary.fences:
+			var segment: PackedVector2Array = grid.fence_edge_segment(edge)
+			var start := (segment[0] * scale_factor).round()
+			var end := (segment[1] * scale_factor).round()
+			posts[start] = int(posts.get(start, 0)) | (1 << edge.z)
+			posts[end] = int(posts.get(end, 0)) | (1 << edge.z)
+			if edge.z == 0:
+				_add_scenery(FENCE, Rect2(0, 0, end.x - start.x, 20), start, Vector2(0, -18))
+			else:
+				_add_scenery(FENCE, Rect2(0, 20, 8, end.y - start.y), start, Vector2(-4, -14))
+		var gate: Vector2i = grid.boundary.gate_cell()
+		var entrance: PackedVector2Array = grid.fence_edge_segment(grid.Boundary.edge(gate, gate + Vector2i.UP))
+		for point: Vector2 in posts:
+			var gate_post := point == (entrance[0] * scale_factor).round() or point == (entrance[1] * scale_factor).round()
+			var variant := 2 if gate_post else int(posts[point] == 3)
+			_add_scenery(FENCE, Rect2(16 + variant * 16, 20, 16, 24), point, Vector2(-7, -22))
+		return
 	var outline: Rect2 = grid.fence_rect()
 	var start: Vector2 = outline.position * 32.0 / grid.tile_size
 	var span: Vector2 = outline.size * 32.0 / grid.tile_size
@@ -316,7 +355,7 @@ func show_work_target(cell: Vector2i) -> void:
 	if cell == work_target:
 		return
 	work_target = cell
-	if grid.is_farmland(cell) and not _target_opacity.has(cell):
+	if grid.home.has_point(cell) and not _target_opacity.has(cell):
 		_target_opacity[cell] = 0.0
 	set_process(true)
 
@@ -547,8 +586,11 @@ func _draw() -> void:
 	var first: Vector2i = grid.cell_at(to_local_space * Vector2.ZERO)
 	var last: Vector2i = grid.cell_at(to_local_space * get_viewport_rect().end)
 	if grid.size != grid.home.size:
-		first = first.max(bed_rect.position)
-		last = last.min(bed_rect.end - Vector2i.ONE)
+		var area: Rect2i = grid.boundary.bounds
+		if grid.home.has_point(work_target):
+			area = area.merge(Rect2i(work_target, Vector2i.ONE))
+		first = first.max(area.position)
+		last = last.min(area.end - Vector2i.ONE)
 	for y in range(first.y, last.y + 1):
 		for x in range(first.x, last.x + 1):
 			var cell := Vector2i(x, y)
@@ -579,17 +621,64 @@ func _draw() -> void:
 				_draw_art_region(UNTILLED, tile, Rect2((variant % 4) * 32, 0, 32, 32))
 				_draw_work_target(cell, tile)
 				continue
+			if grid.size != grid.home.size:
+				_draw_work_target(cell, tile)
+				continue
 			_draw_art_region(TERRAIN, tile, Rect2((variant % 4) * 32, 0, 32, 32))
-	var rim_scale: float = grid.tile_size / (32.0 * art.density(art.bed_rim))
-	draw_set_transform(Vector2(bed_rect.position) * grid.tile_size, 0, Vector2.ONE * rim_scale)
-	draw_style_box(_bed_rim, Rect2(Vector2.ZERO, Vector2(bed_rect.size) * grid.tile_size / rim_scale))
-	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+			_draw_work_target(cell, tile)
+	if not grid.boundary.extra.is_empty():
+		for y in range(first.y, last.y + 1):
+			for x in range(first.x, last.x + 1):
+				var cell := Vector2i(x, y)
+				if grid.is_farmland(cell):
+					_draw_exposed_rim(cell)
+	if not grid.boundary.drops.is_empty():
+		var icon: Texture2D = preload("res://config/items/wooden_fence.tres").icon
+		for cell: Vector2i in grid.boundary.drops:
+			var extent: Vector2 = Vector2(22, 14) * grid.tile_size / 32.0
+			draw_texture_rect(icon, Rect2(grid.cell_center(cell) - extent * 0.5, extent), false)
+	if not fence_preview.is_empty():
+		draw_line(fence_preview[0], fence_preview[1], Color("#e9bb60"), 3.0 * grid.tile_size / 32.0)
+	if grid.boundary.extra.is_empty():
+		_draw_original_rim()
 	if grid.size == grid.home.size and _footpath.get_point_count() > 0:
 		var end_index := _footpath.get_point_count() - 1
 		var end := _footpath.get_point_position(end_index)
 		end.y = maxi(grid.size.y + 1, last.y + 1) * grid.tile_size
 		if end != _footpath.get_point_position(end_index):
 			_footpath.set_point_position(end_index, end)
+
+func show_fence_preview(segment: PackedVector2Array) -> void:
+	if segment != fence_preview:
+		fence_preview = segment
+		queue_redraw()
+
+func _draw_exposed_rim(cell: Vector2i) -> void:
+	# 승인된 96px 테두리 시트에서 외부와 맞닿은 면의 띠만 사용한다.
+	var mask := bed_neighbor_mask(cell)
+	if mask == 15:
+		return
+	var scale_factor: float = grid.tile_size / 32.0
+	var origin: Vector2 = Vector2(cell) * grid.tile_size
+	for side in 4:
+		if mask & (1 << side):
+			continue
+		var axis := Vector2.RIGHT if side % 2 == 0 else Vector2.DOWN
+		var across := Vector2.ONE - axis
+		var starts_at_end := side in [1, 2]
+		for half in 2:
+			var neighbor := Vector2i(axis) * (-1 if half == 0 else 1)
+			var outer_corner: bool = not grid.is_farmland(cell + neighbor)
+			var offset := axis * (half * 16) + across * (24 if starts_at_end else 0)
+			var sample := axis * ((0 if half == 0 else 80) if outer_corner else (32 + half * 16)) + across * (88 if starts_at_end else 0)
+			var span := axis * 16 + across * 8
+			_draw_art_region(art.bed_rim, Rect2(origin + offset * scale_factor, span * scale_factor), Rect2(sample, span))
+
+func _draw_original_rim() -> void:
+	var rim_scale: float = grid.tile_size / (32.0 * art.density(art.bed_rim))
+	draw_set_transform(Vector2(bed_rect.position) * grid.tile_size, 0, Vector2.ONE * rim_scale)
+	draw_style_box(_bed_rim, Rect2(Vector2.ZERO, Vector2(bed_rect.size) * grid.tile_size / rim_scale))
+	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 
 # PNG에서 지정 영역을 표시할 뿐 픽셀·도형으로 그래픽을 생성하지 않는다.
 func _draw_art_region(texture: Texture2D, target: Rect2, logical_source: Rect2) -> void:

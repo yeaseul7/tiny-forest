@@ -4,10 +4,16 @@ const Chest = preload("res://features/storage/wooden_chest.gd")
 signal chests_changed
 var chests: Dictionary[Vector2i, Chest] = {}
 const BUNDLE_ITEM := "twig_bundle"
+const SPRINKLER_ITEM := "sprinkler"
+# 네 칸이 공유하는 꼭짓점. 월드 위치는 vertex * tile_size다.
+const SPRINKLER_CELLS := [Vector2i(-1, -1), Vector2i.UP, Vector2i.LEFT, Vector2i.ZERO]
+var sprinklers: Dictionary[Vector2i, bool] = {}
+signal sprinklers_changed
 var bundles: Dictionary[Vector2i, bool] = {}
 var _next_chest_id := 1
 var _chest_slots: int
 var _stack_limit: int
+var _item_stack_limits: Dictionary = {}
 
 signal tile_updated(cell: Vector2i)
 signal forage_gathered(cell: Vector2i, item: Resource)
@@ -36,6 +42,12 @@ var pending_tree_regrowth: Dictionary[Vector2i, float] = {}
 var size: Vector2i
 var tile_size: int
 var bed_rect: Rect2i
+const Boundary := preload("res://features/farm/farm_boundary.gd")
+const FENCE_ITEM := "wooden_fence"
+signal boundary_changed
+signal fences_recovered(stored: int, dropped: int)
+var boundary: Boundary
+var _fence_walls: Array[PackedVector2Array] = []
 var shop_bounds := Rect2()
 var _shop_base := Rect2()
 const BENCH := preload("res://config/items/workbench.tres")
@@ -77,6 +89,7 @@ func _init(dimensions: Vector2i, cell_size: int, bed_size: Vector2i = Vector2i(3
 	_stack_limit = inventory_settings.stack_limit
 	rarity_rules = inventory_settings.rarity
 	for item in inventory_settings.items:
+		_item_stack_limits[item.id] = item.max_stack(_stack_limit)
 		if item.crop != null:
 			_crops_by_seed[item.id] = item.crop
 	size = dimensions
@@ -87,6 +100,7 @@ func _init(dimensions: Vector2i, cell_size: int, bed_size: Vector2i = Vector2i(3
 	layout = world_layout
 	var home_size := size.min(layout.home_size)
 	home = Rect2i(center - home_size / 2, home_size)
+	boundary = Boundary.new(bed_rect, home)
 	world_seed = seed_value
 	woodland_noise.seed = seed_value
 	woodland_noise.frequency = layout.grove_frequency
@@ -179,6 +193,9 @@ func tree_has_passage(foot: Vector2) -> bool:
 	for vertex: Vector2 in TRUNK_OUTLINE:
 		trunk = trunk.expand(foot + vertex * tile_size / 32.0)
 	var passage := trunk.grow(tile_size)
+	for segment in _fence_walls:
+		if passage.intersects(Rect2(segment[0], segment[1] - segment[0]).grow(0.01)):
+			return false
 	for obstacle: Rect2 in [fence_rect(), _shop_base, bench_bounds]:
 		if obstacle.has_area() and passage.intersects(obstacle):
 			return false
@@ -232,34 +249,79 @@ func _trunk_overlaps_tile(cell: Vector2i) -> bool:
 				return true
 	return false
 
-func workbench_cell_occupied(cell: Vector2i) -> bool:
-	return _trunk_overlaps_tile(cell) or felled_cells.has(cell) or forage.has(cell) or picked_bush_cells.has(cell) or has_storage_at(cell)
+func _cell_obstacle_reason(cell: Vector2i, allow_cleared_stump := false) -> String:
+	if _trunk_overlaps_tile(cell):
+		return tr("나무줄기와 겹칩니다.")
+	if felled_cells.has(cell) and (not allow_cleared_stump or _trunk_walls.has(cell)):
+		return tr("그루터기와 겹칩니다.")
+	if forage.has(cell):
+		return tr("채집물이 있습니다 · %s") % tr(forage[cell].display_name)
+	if picked_bush_cells.has(cell):
+		return tr("덤불과 겹칩니다.")
+	if chests.has(cell):
+		return tr("보관 상자와 겹칩니다.")
+	if bundles.has(cell):
+		return tr("나뭇가지 더미와 겹칩니다.")
+	return ""
 
-func footprint_occupied(area: Rect2i) -> bool:
+func workbench_cell_occupied(cell: Vector2i) -> bool:
+	return not _cell_obstacle_reason(cell).is_empty()
+
+func footprint_obstacle_reason(area: Rect2i) -> String:
 	for y in range(area.position.y, area.end.y):
 		for x in range(area.position.x, area.end.x):
-			if workbench_cell_occupied(Vector2i(x, y)):
-				return true
-	return false
+			var reason := _cell_obstacle_reason(Vector2i(x, y))
+			if not reason.is_empty():
+				return reason
+	return ""
+
+func _shape_placement_error(shape: Resource, target: Vector2i, standing: Vector2i, rotation: int) -> String:
+	if not contains(standing) or standing.distance_squared_to(target) != 1:
+		return tr("바로 앞 칸에 설치하세요.")
+	var area: Rect2i = shape.area(target, standing, rotation)
+	if not Rect2i(Vector2i.ZERO, size).encloses(area):
+		return tr("지도 경계를 벗어납니다.")
+	if shape.home_only and not home.encloses(area):
+		return tr("농장 구역 밖입니다.")
+	var bounds := Rect2(Vector2(area.position) * tile_size, Vector2(area.size) * tile_size)
+	for cell: Vector2i in boundary.extra:
+		if area.has_point(cell):
+			return tr("농지와 겹칩니다.")
+	if area.intersects(bed_rect):
+		return tr("농지와 겹칩니다.")
+	for segment in _fence_walls:
+		if bounds.intersects(Rect2(segment[0], segment[1] - segment[0]).grow(0.01)):
+			return tr("울타리와 겹칩니다.")
+	if bounds.intersects(fence_rect()):
+		return tr("울타리와 겹칩니다.")
+	if bounds.intersects(_shop_base):
+		return tr("상점 건물과 겹칩니다.")
+	if bounds.intersects(bench_bounds):
+		return tr("제작대와 겹칩니다.")
+	for y in range(area.position.y, area.end.y):
+		for x in range(area.position.x, area.end.x):
+			if surface_at(Vector2i(x, y)) != Surface.GRASS:
+				return tr("흙길과 겹칩니다.")
+	var obstacle := footprint_obstacle_reason(area)
+	if not obstacle.is_empty():
+		return obstacle
+	if home.intersects(area) and not _keeps_access(area, standing):
+		return tr("설치하면 통로가 막힙니다.")
+	return ""
 
 func can_place_shape(shape: Resource, target: Vector2i, standing: Vector2i, rotation := 0) -> bool:
-	if not contains(standing) or standing.distance_squared_to(target) != 1:
-		return false
-	var area: Rect2i = shape.area(target, standing, rotation)
-	if not Rect2i(Vector2i.ZERO, size).encloses(area) or (shape.home_only and not home.encloses(area)):
-		return false
-	var bounds := Rect2(Vector2(area.position) * tile_size, Vector2(area.size) * tile_size)
-	if bounds.intersects(fence_rect()) or bounds.intersects(_shop_base) or bounds.intersects(bench_bounds):
-		return false
-	for y in range(area.position.y, area.end.y):
-		for x in range(area.position.x, area.end.x):
-			var cell := Vector2i(x, y)
-			if surface_at(cell) != Surface.GRASS or workbench_cell_occupied(cell):
-				return false
-	return not home.intersects(area) or _keeps_access(area, standing)
+	return _shape_placement_error(shape, target, standing, rotation).is_empty()
+
+func workbench_placement_error(cell: Vector2i, standing: Vector2i, facing := BenchFacing.SOUTH) -> String:
+	if bench_bounds.has_area():
+		return tr("이미 제작대가 설치되어 있습니다.")
+	var reason := _shape_placement_error(BENCH.placement, cell, standing, facing)
+	if reason.is_empty() and not can_move(standing, cell):
+		return tr("앞이 막혀 손이 닿지 않습니다.")
+	return reason
 
 func can_place_workbench(cell: Vector2i, standing: Vector2i, facing := BenchFacing.SOUTH) -> bool:
-	return not bench_bounds.has_area() and can_place_shape(BENCH.placement, cell, standing, facing) and can_move(standing, cell)
+	return workbench_placement_error(cell, standing, facing).is_empty()
 
 func place_workbench(cell: Vector2i, standing: Vector2i, inventory: RefCounted, facing := BenchFacing.SOUTH) -> bool:
 	if inventory.selected_id() != BENCH_ITEM or not can_place_workbench(cell, standing, facing):
@@ -282,16 +344,139 @@ func at_shop_door(foot: Vector2) -> bool:
 	return _shop_base.has_area() and foot.distance_to(nearest) <= tile_size * 2.0
 
 func is_farmland(cell: Vector2i) -> bool:
-	return contains(cell) and bed_rect.has_point(cell)
+	return contains(cell) and boundary.has_cell(cell)
+
+func expansion_error(cell: Vector2i, standing: Vector2i) -> String:
+	if standing.distance_squared_to(cell) != 1 or not is_farmland(standing):
+		return tr("밭 안에서 바로 옆 잔디를 향하세요.")
+	if not home.has_point(cell) or surface_at(cell) != Surface.GRASS:
+		return tr("농장 안 빈 잔디만 개간할 수 있어요.")
+	var tile := Rect2(Vector2(cell) * tile_size, Vector2.ONE * tile_size)
+	if bench_bounds.intersects(tile) or shop_bounds.intersects(tile):
+		return tr("시설과 겹칩니다.")
+	return _cell_obstacle_reason(cell, true)
+
+func expand_field(cell: Vector2i, standing: Vector2i, inventory: RefCounted) -> bool:
+	if inventory.selected_id() != "clearing_mattock" or not expansion_error(cell, standing).is_empty():
+		return false
+	var returned := boundary.add_cell(cell)
+	var kept := mini(returned, inventory.available(FENCE_ITEM))
+	if returned > kept:
+		boundary.drops[cell] = returned - kept
+	if kept > 0:
+		inventory.add_item(FENCE_ITEM, kept)
+	_update_boundary()
+	if returned > 0:
+		fences_recovered.emit(kept, returned - kept)
+	tile_updated.emit(cell)
+	return true
+
+func fence_placement_error(standing: Vector2i, cell: Vector2i) -> String:
+	if standing.distance_squared_to(cell) != 1 or not contains(standing) or not contains(cell):
+		return tr("밭 가장자리의 변을 향하세요.")
+	var key := Boundary.edge(standing, cell)
+	if not boundary.outer_edge(key):
+		return tr("밭 가장자리의 변을 향하세요.")
+	if key == Boundary.edge(boundary.gate_cell(), boundary.gate_cell() + Vector2i.UP):
+		return tr("남쪽 출입구는 비워 두세요.")
+	if boundary.fences.has(key):
+		return tr("이미 울타리가 있어요.")
+	var outside := cell if is_farmland(standing) else standing
+	var tile := Rect2(Vector2(outside) * tile_size, Vector2.ONE * tile_size)
+	if bench_bounds.intersects(tile) or shop_bounds.intersects(tile):
+		return tr("시설과 겹칩니다.")
+	return _cell_obstacle_reason(outside, true)
+
+func install_fence(cell: Vector2i, standing: Vector2i, inventory: RefCounted) -> bool:
+	if inventory.selected_id() != FENCE_ITEM or not fence_placement_error(standing, cell).is_empty():
+		return false
+	var key := Boundary.edge(standing, cell)
+	boundary.fences[key] = true
+	if not inventory.consume(FENCE_ITEM):
+		boundary.fences.erase(key)
+		return false
+	_update_boundary()
+	return true
+
+func collect_fence(cell: Vector2i, inventory: RefCounted) -> bool:
+	var amount := mini(boundary.drops.get(cell, 0), inventory.available(FENCE_ITEM))
+	if amount <= 0:
+		return false
+	boundary.drops[cell] -= amount
+	if boundary.drops[cell] == 0:
+		boundary.drops.erase(cell)
+	inventory.add_item(FENCE_ITEM, amount)
+	tile_updated.emit(cell)
+	return true
+
+func _update_boundary() -> void:
+	_fence_walls.clear()
+	if not boundary.extra.is_empty():
+		for key: Vector3i in boundary.fences:
+			_fence_walls.append(fence_edge_segment(key))
+	boundary_changed.emit()
+
+func fence_edge_segment(key: Vector3i) -> PackedVector2Array:
+	var vertex := Vector2i(key.x, key.y)
+	var end := vertex + (Vector2i.RIGHT if key.z == 0 else Vector2i.DOWN)
+	return PackedVector2Array([_fence_vertex(vertex), _fence_vertex(end)])
+
+func _fence_vertex(vertex: Vector2i) -> Vector2:
+	# 초기 울타리의 여백과 기둥 위치를 보존하며 새 변을 같은 꼭짓점에 잇는다.
+	var outline := fence_rect()
+	var point := Vector2(vertex) * tile_size
+	if vertex.x >= bed_rect.position.x and vertex.x <= bed_rect.end.x:
+		point.x = outline.position.x + outline.size.x * (vertex.x - bed_rect.position.x) / bed_rect.size.x
+	if vertex.y >= bed_rect.position.y and vertex.y <= bed_rect.end.y:
+		point.y = outline.position.y + outline.size.y * (vertex.y - bed_rect.position.y) / bed_rect.size.y
+	return point
 
 func can_till(cell: Vector2i) -> bool:
 	return is_farmland(cell) and not _tilled_cells.has(cell)
+
+func sprinkler_area(vertex: Vector2i) -> Rect2i:
+	return Rect2i(vertex - Vector2i.ONE, Vector2i(2, 2))
+
+func has_sprinkler_plots(vertex: Vector2i) -> bool:
+	for offset: Vector2i in SPRINKLER_CELLS:
+		if not is_farmland(vertex + offset):
+			return false
+	return true
+
+func sprinkler_placement_error(vertex: Vector2i, standing: Vector2i, inventory: RefCounted) -> String:
+	if inventory.progression.level("farming") < inventory.required_level(SPRINKLER_ITEM):
+		return tr("농사 Lv.3에 설치할 수 있어요.")
+	var area := sprinkler_area(vertex)
+	if not has_sprinkler_plots(vertex) or not area.has_point(standing):
+		return tr("밭 네 칸이 만나는 곳으로 다가가세요.")
+	if sprinklers.has(vertex):
+		return tr("이미 스프링클러가 있어요.")
+	return ""
+
+func place_sprinkler(vertex: Vector2i, standing: Vector2i, inventory: RefCounted) -> bool:
+	if inventory.selected_id() != SPRINKLER_ITEM or not sprinkler_placement_error(vertex, standing, inventory).is_empty():
+		return false
+	if not inventory.consume(SPRINKLER_ITEM):
+		return false
+	sprinklers[vertex] = true
+	sprinklers_changed.emit()
+	for offset: Vector2i in SPRINKLER_CELLS:
+		water(vertex + offset)
+	return true
+
+# 경작·수확으로 다시 마른 칸만 급수한다. 범위가 겹쳐도 물 주기는 한 번이다.
+func _refresh_dry_tile(cell: Vector2i) -> void:
+	for offset: Vector2i in SPRINKLER_CELLS:
+		var vertex := cell - offset
+		if sprinklers.has(vertex) and water(cell):
+			return
+	tile_updated.emit(cell)
 
 func till(cell: Vector2i) -> bool:
 	if not can_till(cell):
 		return false
 	_tilled_cells[cell] = true
-	tile_updated.emit(cell)
+	_refresh_dry_tile(cell)
 	return true
 
 func is_watered(cell: Vector2i) -> bool:
@@ -421,7 +606,7 @@ func harvest(cell: Vector2i) -> bool:
 	_harvest_counts[cell] = next_count
 	_growth_elapsed[cell] = 0.0
 	_rare_cells.erase(cell)
-	tile_updated.emit(cell)
+	_refresh_dry_tile(cell)
 	return true
 
 func remove_crop(cell: Vector2i) -> bool:
@@ -430,7 +615,7 @@ func remove_crop(cell: Vector2i) -> bool:
 	_growth_elapsed.erase(cell)
 	_harvest_counts.erase(cell)
 	_rare_cells.erase(cell)
-	tile_updated.emit(cell)
+	_refresh_dry_tile(cell)
 	return true
 
 func snapshot() -> Dictionary:
@@ -473,6 +658,9 @@ func snapshot() -> Dictionary:
 	var bundle_cells: Array = []
 	for cell: Vector2i in bundles:
 		bundle_cells.append([cell.x, cell.y])
+	var sprinkler_vertices := []
+	for vertex: Vector2i in sprinklers:
+		sprinkler_vertices.append([vertex.x, vertex.y])
 	var bench_cell := Vector2i.ZERO
 	var bench_size := Vector2i.ZERO
 	if bench_bounds.has_area():
@@ -481,6 +669,7 @@ func snapshot() -> Dictionary:
 	return {
 		"world": {"size": [size.x, size.y], "tile_size": tile_size, "seed": world_seed,
 			"bed": [bed_rect.position.x, bed_rect.position.y, bed_rect.size.x, bed_rect.size.y], "generation": 1},
+		"boundary": boundary.snapshot(),
 		"tilled": tilled,
 		"watered": watered,
 		"fertilized": fertilized,
@@ -489,6 +678,7 @@ func snapshot() -> Dictionary:
 		"trees": {"felled": felled, "pending": pending_trees, "regrown": regrown, "shake": shake_cooldowns},
 		"chests": chest_data,
 		"bundles": bundle_cells,
+		"sprinklers": sprinkler_vertices,
 		"next_chest_id": _next_chest_id,
 		"bench": {"present": bench_bounds.has_area(), "cell": [bench_cell.x, bench_cell.y],
 			"size": [bench_size.x, bench_size.y], "facing": bench_facing},
@@ -522,12 +712,15 @@ func validate_snapshot(data: Dictionary, catalog: Dictionary) -> bool:
 			return false
 	if Rect2i(Vector2i(saved_bed[0], saved_bed[1]), Vector2i(saved_bed[2], saved_bed[3])) != bed_rect:
 		return false
+	var saved_boundary := Boundary.new(bed_rect, home)
+	if not saved_boundary.read_saved(data.get("boundary")):
+		return false
 	var tilled := {}
 	for cell_data in data.get("tilled", []):
 		if not _saved_cell(cell_data):
 			return false
 		var cell := Vector2i(cell_data[0], cell_data[1])
-		if not is_farmland(cell) or tilled.has(cell):
+		if not saved_boundary.has_cell(cell) or tilled.has(cell):
 			return false
 		tilled[cell] = true
 	var watered := {}
@@ -607,9 +800,23 @@ func validate_snapshot(data: Dictionary, catalog: Dictionary) -> bool:
 			if id.is_empty():
 				if int(count) != 0:
 					return false
-			elif not catalog.has(id) or typeof(count) != TYPE_INT or count < 1 or count > _stack_limit:
+			elif not catalog.has(id) or typeof(count) != TYPE_INT or count < 1 or count > catalog[id].max_stack(_stack_limit):
 				return false
 	var bundle_cells: Variant = data.get("bundles", [])
+	var vertices: Variant = data.get("sprinklers", [])
+	if not vertices is Array:
+		return false
+	var seen_vertices := {}
+	for pair in vertices:
+		if not _saved_cell(pair):
+			return false
+		var vertex := Vector2i(pair[0], pair[1])
+		for offset: Vector2i in SPRINKLER_CELLS:
+			if not saved_boundary.has_cell(vertex + offset):
+				return false
+		if seen_vertices.has(vertex):
+			return false
+		seen_vertices[vertex] = true
 	if not bundle_cells is Array:
 		return false
 	for pair in bundle_cells:
@@ -634,8 +841,19 @@ func validate_snapshot(data: Dictionary, catalog: Dictionary) -> bool:
 	return true
 
 func restore_snapshot(data: Dictionary, catalog: Dictionary) -> bool:
+	data = data.duplicate(true)
+	if data.get("chests") is Array:
+		var storage := preload("res://features/inventory/stack_store.gd").new(0, _stack_limit, 0, _item_stack_limits)
+		for entry in data.chests:
+			if entry is Dictionary and entry.get("slots") is Array:
+				entry.slots = storage.separated_tools(entry.slots)
 	if not validate_snapshot(data, catalog):
 		return false
+	boundary = Boundary.new(bed_rect, home)
+	boundary.read_saved(data.get("boundary"))
+	sprinklers.clear()
+	for pair in data.get("sprinklers", []):
+		sprinklers[Vector2i(pair[0], pair[1])] = true
 	_tilled_cells.clear()
 	_watered_cells.clear()
 	_fertilized_cells.clear()
@@ -687,7 +905,7 @@ func restore_snapshot(data: Dictionary, catalog: Dictionary) -> bool:
 	chests.clear()
 	for entry in data.chests:
 		var cell := Vector2i(entry.x, entry.y)
-		var chest := Chest.new(entry.id, cell, entry.capacity, _stack_limit)
+		var chest := Chest.new(entry.id, cell, entry.capacity, _stack_limit, _item_stack_limits)
 		chest.store.slots.assign(entry.slots.duplicate(true))
 		chests[cell] = chest
 	bundles.clear()
@@ -707,9 +925,11 @@ func restore_snapshot(data: Dictionary, catalog: Dictionary) -> bool:
 		_add_structure_walls(bench_bounds)
 	else:
 		bench_facing = BenchFacing.SOUTH
+	_update_boundary()
 	chests_changed.emit()
 	if bench_bounds.has_area():
 		workbench_placed.emit()
+	sprinklers_changed.emit()
 	tree_collisions_changed.emit()
 	return true
 
@@ -765,6 +985,8 @@ func fence_columns() -> int:
 	return maxi(3, bed_rect.size.x | 1)
 
 func fence_segments() -> Array[PackedVector2Array]:
+	if not boundary.extra.is_empty():
+		return _fence_walls.duplicate()
 	var bounds := fence_rect()
 	var left_top := bounds.position
 	var right_top := Vector2(bounds.end.x, bounds.position.y)
@@ -839,7 +1061,7 @@ func _keeps_access(blocked: Rect2i, standing: Vector2i) -> bool:
 func place_chest(cell: Vector2i, standing: Vector2i, inventory: RefCounted) -> bool:
 	if inventory.selected_id() != Chest.ITEM or not can_place_chest(cell, standing):
 		return false
-	var chest := Chest.new(_next_chest_id, cell, _chest_slots, inventory.store.limit)
+	var chest := Chest.new(_next_chest_id, cell, _chest_slots, inventory.store.limit, inventory.store.item_limits)
 	_next_chest_id += 1
 	chests[cell] = chest
 	if not inventory.consume(Chest.ITEM):
@@ -850,12 +1072,12 @@ func place_chest(cell: Vector2i, standing: Vector2i, inventory: RefCounted) -> b
 
 func removal_error(cell: Vector2i, inventory: RefCounted) -> String:
 	if not chests.has(cell):
-		return "상자가 없습니다."
+		return tr("상자가 없습니다.")
 	for stack in chests[cell].store.slots:
 		if not stack.is_empty():
-			return "상자를 먼저 비워 주세요."
+			return tr("상자를 먼저 비워 주세요.")
 	if not inventory.can_store(Chest.ITEM, 1):
-		return "인벤토리 공간이 부족해요."
+		return tr("인벤토리 공간이 부족해요.")
 	return ""
 
 func remove_chest(cell: Vector2i, inventory: RefCounted) -> bool:

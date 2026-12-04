@@ -61,7 +61,7 @@ func skin_texture(_role: StringName, fallback: Texture2D) -> Texture2D:
 	return fallback
 
 func slot_hint(_slot: Slot) -> String:
-	return "클릭 · 반대편으로 이동\n드래그 · 위치 선택\n수량 지정 후 같은 쪽 빈칸으로 드래그 · 나누기"
+	return tr("클릭 · 반대편으로 이동\n드래그 · 위치 선택\n수량 지정 후 같은 쪽 빈칸으로 드래그 · 나누기")
 
 func refresh() -> void:
 	if not visible or chest == null:
@@ -86,7 +86,7 @@ func _refresh_side(grid: GridContainer, store: RefCounted, bag: bool, title: Lab
 		if not id.is_empty():
 			used += 1
 		slot.refresh(id, inventory.catalog.get(id), store.count_at(index), false)
-	title.text = "%s   %d / %d칸" % ["인벤토리" if bag else "상자", used, capacity]
+	title.text = tr("%s   %d / %d칸") % [tr("인벤토리") if bag else tr("상자"), used, capacity]
 
 func _amount(slot: Slot) -> int:
 	var origin = inventory.store if slot.get_meta("bag") else chest.store
@@ -106,7 +106,7 @@ func move_item(source: Slot, target: Slot) -> void:
 		_result(inventory.transfer(chest.store, bag, source.index, _amount(source), target.index))
 
 func _result(ok: bool) -> void:
-	%Status.text = " " if ok else "옮길 공간과 수량을 확인해 주세요."
+	%Status.text = " " if ok else tr("옮길 공간과 수량을 확인해 주세요.")
 	refresh()
 
 func _sort() -> void:

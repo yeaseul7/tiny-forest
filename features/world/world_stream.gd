@@ -317,14 +317,30 @@ func _exit_tree() -> void:
 			chunk.free()
 
 # 방문 전후에 같은 숲 나무를 기준으로 주변 채집 자리를 찾는다.
-func has_standing_tree(cell: Vector2i) -> bool:
+func _standing_tree_foot(cell: Vector2i) -> Vector2:
 	if _grid.regrown_trees.has(cell):
-		return true
+		return _grid.cell_center(cell)
 	if _grid.felled_cells.has(cell):
-		return false
+		return Vector2.INF
 	if _grid.home.has_point(cell):
-		return _original_home_trees.has(cell)
-	return _native_foot(cell, hash(Vector3i(cell.x, cell.y, _grid.world_seed))) != Vector2.INF
+		return _original_home_trees.get(cell, Vector2.INF)
+	return _native_foot(cell, hash(Vector3i(cell.x, cell.y, _grid.world_seed)))
+
+func has_standing_tree(cell: Vector2i) -> bool:
+	return _standing_tree_foot(cell) != Vector2.INF
+
+# 청크가 로드되지 않았어도 이 칸을 덮을 수 있는 나무만 실제 원화 범위로 확인한다.
+func tree_covers_ground(cell: Vector2i) -> bool:
+	var center: Vector2 = _grid.cell_center(cell)
+	var bounds := _tree_bounds(Vector2.ZERO).grow(_grid.tile_size * 0.45)
+	var first: Vector2i = _grid.cell_at(center - bounds.end).max(Vector2i.ZERO)
+	var last: Vector2i = _grid.cell_at(center - bounds.position).min(_grid.size - Vector2i.ONE)
+	for y in range(first.y, last.y + 1):
+		for x in range(first.x, last.x + 1):
+			var foot := _standing_tree_foot(Vector2i(x, y))
+			if foot != Vector2.INF and bounds.has_point(center - foot):
+				return true
+	return false
 
 func is_open_grass(cell: Vector2i, bare_ground := false) -> bool:
 	var point := Vector2(cell) + Vector2(0.5, 0.5)
@@ -364,7 +380,7 @@ func _regrow_in_chunk(origin: Vector2i, player_cell: Vector2i, camera_rect: Rect
 	for offset in area.get_area():
 		var index := (start + offset) % area.get_area()
 		var cell := area.position + Vector2i(index % area.size.x, index / area.size.x)
-		if cell == player_cell or _grid.felled_cells.has(cell) or _grid.forage.has(cell) or _grid.picked_bush_cells.has(cell) or _grid.has_storage_at(cell):
+		if _grid.is_farmland(cell) or cell == player_cell or _grid.felled_cells.has(cell) or _grid.forage.has(cell) or _grid.picked_bush_cells.has(cell) or _grid.has_storage_at(cell):
 			continue
 		var foot: Vector2 = _grid.cell_center(cell)
 		if camera_rect.intersects(_tree_bounds(foot)) or not _grid.tree_has_passage(foot):

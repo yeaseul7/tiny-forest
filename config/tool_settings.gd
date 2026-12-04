@@ -21,9 +21,9 @@ func harvest_reduction_text() -> String:
 	return String.num((1.0 - harvest_time_multiplier) * 100.0, 2).trim_suffix(".0") + "%"
 
 func duration_text() -> String:
-	return "%s초" % String.num(work_duration).trim_suffix(".0")
+	return tr("%s초") % String.num(work_duration).trim_suffix(".0")
 
 func range_text() -> String:
 	if work_range.x == work_range.y:
-		return "%d칸 거리" % work_range.x
-	return "가로 %d칸 · 세로 %d칸" % [work_range.x, work_range.y]
+		return tr("%d칸 거리") % work_range.x
+	return tr("가로 %d칸 · 세로 %d칸") % [work_range.x, work_range.y]

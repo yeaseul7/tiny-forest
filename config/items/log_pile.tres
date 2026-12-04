@@ -10,4 +10,3 @@ display_name = "통나무 더미"
 description = "목재 100개를 묶은 더미입니다."
 kind = 5
 icon = ExtResource("icon")
-max_quantity = 0

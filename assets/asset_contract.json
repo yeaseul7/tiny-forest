@@ -1391,6 +1391,20 @@
       "approval": "괭이·벌목용 도끼·목조 제작대 및 숙련도·레시피 아이콘 신규 제작 요청"
     },
     {
+      "path": "assets/ui/skill_arm_strength.png",
+      "category": "ui",
+      "size": [
+        24,
+        24
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/crafting/arm_strength_source.png",
+      "license": "프로젝트용 ImageGen 제작 원화.",
+      "status": "벌목 Lv.2 팔힘 증가 보상 아이콘",
+      "approval": "굽힌 팔과 알통 픽셀아트 시안에 사용자 ‘이 팔 아이콘으로 적용’ 승인"
+    },
+    {
       "path": "assets/ui/skill_foraging.png",
       "category": "ui",
       "size": [
@@ -3066,7 +3080,22 @@
       "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
     },
     {
-      "path": "assets/items/twig_bundle_5.png",
+      "path": "assets/structures/sprinkler.png",
+      "category": "structures",
+      "size": [
+        12,
+        7
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "게임 표시 크기용 PNG",
+      "source": "assets/concepts/sprinkler/intersection-sprinkler-v4.png",
+      "license": "승인 시안을 참조해 내장 imagegen으로 제작한 프로젝트 원화.",
+      "approval": "2026-12-05 중앙 교차점 스프링클러 시안 적용 요청",
+      "prompt": "낮은 흑연색 원통 노즐, 타원형 윗면과 작은 분사구"
+    },
+    {
+      "path": "assets/items/sprinkler.png",
       "category": "items",
       "size": [
         32,
@@ -3074,10 +3103,130 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
-      "source": "assets/concepts/crops/lv2/twig_bundle_5_source.png",
-      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
-      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+      "status": "게임 표시 크기용 PNG",
+      "source": "assets/concepts/sprinkler/intersection-sprinkler-v4.png",
+      "license": "승인 시안을 참조해 내장 imagegen으로 제작한 프로젝트 원화.",
+      "approval": "2026-12-05 중앙 교차점 스프링클러 시안 적용 요청",
+      "prompt": "낮은 흑연색 원통 노즐, 타원형 윗면과 작은 분사구"
+    },
+    {
+      "path": "assets/effects/sprinkler_spray.png",
+      "category": "effects",
+      "size": [
+        192,
+        20
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "게임 표시 크기용 PNG",
+      "source": "assets/concepts/sprinkler/intersection-sprinkler-v4.png",
+      "license": "승인 시안을 참조해 내장 imagegen으로 제작한 프로젝트 원화.",
+      "approval": "2026-12-05 중앙 교차점 스프링클러 시안 적용 요청",
+      "prompt": "노즐 입구에서 넓어지는 낮은 부채꼴 물살과 가장자리의 잔물방울"
+    },
+    {
+      "path": "assets/ui/crafting_lock.png",
+      "category": "ui",
+      "size": [
+        14,
+        17
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/ui/crafting_lock_source.png · OpenAI image_gen 생성 · assets/concepts/ui/crafting_lock.prompt.md",
+      "license": "OpenAI 생성 결과 · 프로젝트 UI용",
+      "status": "제작대·상점 공통 황동 자물쇠 · 원본 검수 후 Nearest 축소·8색 정리",
+      "approval": "2026-12-05 사용자 요청: 제작대에서 잠김 열쇄 에셋 더 보완해줘 · 상점 자물쇠도 같은 에셋으로 교체 요청",
+      "processing": "투명 여백 자르기, Nearest로 14×17 축소, 8색 양자화, 알파 0/255 정리 · 새 픽셀 도형 생성 없음"
+    },
+    {
+      "path": "assets/ui/seasons/spring.png",
+      "category": "ui",
+      "size": [
+        16,
+        16
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/seasons/spring_source.png · 내장 image_gen · 제작 프롬프트는 assets/concepts/seasons/README.md",
+      "license": "프로젝트용 생성 에셋",
+      "status": "달력·파종 계절 공통 PNG · 원본 및 16px 후처리 검수",
+      "approval": "2026-12-05 사용자 요청: 계절을 글씨로 표현하지 말고 아이콘으로 표현해줘 만들어서",
+      "processing": "투명 여백 자르기, Nearest 축소, 무디더 12색 정리, 알파 0/255, 투명 16×16 캔버스 정렬"
+    },
+    {
+      "path": "assets/ui/seasons/summer.png",
+      "category": "ui",
+      "size": [
+        16,
+        16
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/seasons/summer_source.png · 내장 image_gen · 제작 프롬프트는 assets/concepts/seasons/README.md",
+      "license": "프로젝트용 생성 에셋",
+      "status": "달력·파종 계절 공통 PNG · 원본 및 16px 후처리 검수",
+      "approval": "2026-12-05 사용자 요청: 계절을 글씨로 표현하지 말고 아이콘으로 표현해줘 만들어서",
+      "processing": "투명 여백 자르기, Nearest 축소, 무디더 12색 정리, 알파 0/255, 투명 16×16 캔버스 정렬"
+    },
+    {
+      "path": "assets/ui/seasons/autumn.png",
+      "category": "ui",
+      "size": [
+        16,
+        16
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/seasons/autumn_source.png · 내장 image_gen · 제작 프롬프트는 assets/concepts/seasons/README.md",
+      "license": "프로젝트용 생성 에셋",
+      "status": "달력·파종 계절 공통 PNG · 원본 및 16px 후처리 검수",
+      "approval": "2026-12-05 사용자 요청: 계절을 글씨로 표현하지 말고 아이콘으로 표현해줘 만들어서",
+      "processing": "투명 여백 자르기, Nearest 축소, 무디더 12색 정리, 알파 0/255, 투명 16×16 캔버스 정렬"
+    },
+    {
+      "path": "assets/ui/seasons/winter.png",
+      "category": "ui",
+      "size": [
+        16,
+        16
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/seasons/winter_source.png · 내장 image_gen · 제작 프롬프트는 assets/concepts/seasons/README.md",
+      "license": "프로젝트용 생성 에셋",
+      "status": "달력·파종 계절 공통 PNG · 원본 및 16px 후처리 검수",
+      "approval": "2026-12-05 사용자 요청: 계절을 글씨로 표현하지 말고 아이콘으로 표현해줘 만들어서",
+      "processing": "투명 여백 자르기, Nearest 축소, 무디더 12색 정리, 알파 0/255, 투명 16×16 캔버스 정렬"
+    },
+    {
+      "path": "assets/ui/season_calendar_paper.png",
+      "category": "ui",
+      "size": [
+        104,
+        26
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/ui/season_calendar_b_source.png · 내장 image_gen으로 제작한 B안의 종이 달력",
+      "license": "프로젝트용 생성 에셋",
+      "approval": "2026-12-05 사용자 선택 · B안으로 적용",
+      "processing": "승인 원본 자르기, Nearest 축소, 꽃 자리에 같은 원본의 빈 종이 적용, 무디더 24색 정리, 알파 0/255. 계절 아이콘과 날짜는 실행 중 표시."
+    },
+    {
+      "path": "assets/ui/harvest_hand.png",
+      "category": "ui",
+      "size": [
+        16,
+        16
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/harvest_tools/hand_source.png · 내장 image_gen · assets/concepts/harvest_tools/README.md",
+      "license": "프로젝트용 생성 에셋",
+      "status": "맨손 수확 표시용 PNG · 원본과 16px 후처리 검수",
+      "approval": "2026-12-05 사용자 요청: 수확도구도 아이콘(에셋)으로 표현해줘",
+      "processing": "투명 여백 자르기, Nearest 축소, 무디더 8색 정리, 알파 0/255, 투명 16×16 캔버스 정렬"
     }
   ]
 }

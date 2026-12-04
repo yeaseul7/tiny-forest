@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://features/progression/skill_reward_view.gd" id="season_tooltip"]
+
 [ext_resource type="Shader" path="res://features/shop/recipe_tint.gdshader" id="tint"]
 [ext_resource type="PackedScene" path="res://features/ui/recipe_lock.tscn" id="lock"]
 
@@ -9,6 +11,7 @@ shader_parameter/saturation = 0.10
 shader_parameter/brightness = 0.50
 
 [node name="Reward" type="Control"]
+script = ExtResource("season_tooltip")
 mouse_filter = 1
 
 [node name="Icon" type="TextureRect" parent="."]
@@ -29,13 +32,3 @@ offset_left = 9
 offset_right = 23
 offset_top = 9
 offset_bottom = 26
-
-[node name="Caption" type="Label" parent="."]
-anchor_right = 1.0
-offset_top = 29
-offset_bottom = 59
-autowrap_mode = 2
-horizontal_alignment = 1
-vertical_alignment = 0
-theme_override_font_sizes/font_size = 11
-mouse_filter = 2

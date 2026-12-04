@@ -113,7 +113,7 @@ func run() -> void:
 				blocked.clear()
 	var wall := (Time.get_ticks_msec()-start_ms)/1000.0
 	print("숙련도 측정 ", [skill,tool,feed,inv.progression.totals[skill],wall,working,travel,waiting,search_time,samples])
-	var chime: AudioStreamPlayer = game.get_node("HUD/LevelNotice/Chime")
+	var chime: AudioStreamPlayer = game.get_node("HUD/LevelChime")
 	if chime.playing:
 		await chime.finished
 	game.queue_free()

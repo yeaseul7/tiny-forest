@@ -15,10 +15,12 @@ var _facing := 0
 var _overlay := Guide.new()
 var _footprint := Rect2i()
 var _allowed := false
-var _occupied := false
+var _obstacle := ""
+var _reason_label: Label
 var _last_standing := Vector2i(-1, -1)
 
-func configure(model: RefCounted, actor: Node2D, items: RefCounted, art: Resource) -> void:
+func configure(model: RefCounted, actor: Node2D, items: RefCounted, art: Resource, reason_label: Label) -> void:
+	_reason_label = reason_label
 	grid = model
 	player = actor
 	inventory = items
@@ -30,6 +32,7 @@ func configure(model: RefCounted, actor: Node2D, items: RefCounted, art: Resourc
 	add_child(_overlay)
 	grid.chests_changed.connect(_invalidate_cells)
 	grid.tree_collisions_changed.connect(_invalidate_cells)
+	grid.boundary_changed.connect(_invalidate_cells)
 	grid.workbench_placed.connect(_show_installed)
 	if grid.bench_bounds.has_area():
 		_show_installed()
@@ -42,6 +45,7 @@ func _pose(bounds: Rect2, facing: int) -> void:
 	position = bounds.get_center() - offset * scale
 
 func _show_installed() -> void:
+	_reason_label.hide()
 	_pose(grid.bench_bounds, grid.bench_facing)
 	_overlay.hide()
 	self_modulate = Color.WHITE
@@ -52,21 +56,36 @@ func _process(_delta: float) -> void:
 		return
 	visible = inventory.selected_id() == grid.BENCH_ITEM and not player.interaction_blocked and not player.is_moving
 	if not visible:
+		_reason_label.hide()
 		_invalidate_cells()
 		return
 	var standing: Vector2i = player.occupied_cell()
 	var first: Vector2i = standing + player.facing
 	var area: Rect2i = grid.workbench_footprint(first, standing, _facing)
-	var occupied: bool = grid.footprint_occupied(area)
-	if area == _footprint and standing == _last_standing and occupied == _occupied:
-		return
-	_footprint = area
-	_last_standing = standing
-	_occupied = occupied
-	_allowed = grid.can_place_workbench(first, standing, _facing)
-	_pose(Rect2(Vector2(area.position) * grid.tile_size, Vector2(area.size) * grid.tile_size), _facing)
-	self_modulate = Color(ALLOWED if _allowed else BLOCKED, 0.58)
-	_overlay.present(area, grid.tile_size, _allowed)
+	var obstacle: String = grid.footprint_obstacle_reason(area)
+	if area != _footprint or standing != _last_standing or obstacle != _obstacle:
+		_footprint = area
+		_last_standing = standing
+		_obstacle = obstacle
+		var reason: String = grid.workbench_placement_error(first, standing, _facing)
+		_allowed = reason.is_empty()
+		_pose(Rect2(Vector2(area.position) * grid.tile_size, Vector2(area.size) * grid.tile_size), _facing)
+		self_modulate = Color(ALLOWED if _allowed else BLOCKED, 0.58)
+		_overlay.present(area, grid.tile_size, _allowed)
+		_reason_label.text = reason
+		_reason_label.reset_size()
+		_reason_label.visible = not _allowed
+	if _reason_label.visible:
+		_position_reason()
+
+func _position_reason() -> void:
+	var border := _overlay.get_global_transform_with_canvas() * _overlay.bounds
+	var view := get_viewport_rect().grow(-4)
+	var label_size := _reason_label.size
+	var at := Vector2(border.get_center().x - label_size.x * 0.5, border.position.y - label_size.y - 4)
+	if at.y < view.position.y:
+		at.y = border.end.y + 4
+	_reason_label.position = at.clamp(view.position, (view.end - label_size).max(view.position)).round()
 
 func _invalidate_cells() -> void:
 	_footprint = Rect2i()

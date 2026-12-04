@@ -60,8 +60,9 @@ func run() -> void:
 	check(inv.progression.learned.keys() == ["recipe_hoe","recipe_axe"], "시작 시 기본 도구 제작법만 습득")
 	var bag_ui = game.get_node("HUD/Inventory")
 	tap(KEY_I)
-	check(bag_ui.get_node("%InventoryTab").button_pressed and not bag_ui.get_node("%Skills").visible, "기본 인벤토리 책갈피")
-	click(bag_ui.get_node("%SkillsTab"))
+	check(bag_ui.panel.visible and not bag_ui.skills_panel.visible and not bag_ui.get_node("%SkillsButton").is_visible_in_tree(), "가방은 숙련도 진입점 없이 독립적으로 열림")
+	tap(KEY_TAB)
+	click(bag_ui.get_node("%SkillsButton"))
 	var summary = bag_ui.get_node("%Skills")
 	await process_frame
 	await process_frame
@@ -70,20 +71,20 @@ func run() -> void:
 	var scroll: ScrollContainer = bag_ui.get_node("%SkillsScroll")
 	check(headers.get_child_count() == 3 and columns.get_child_count() == 3, "세 숙련도 트리를 함께 표시")
 	var expected := {
-		"farming": [["hoe", "fertilizer"], ["mattock", "bone_meal", "pea_seed", "chives_seed", "eggplant_seed", "cherry_tomato_seed", "broccoli_seed", "red_chard_seed", "winter_leek_seed", "kale_seed", "repeat_harvest"]],
+		"farming": [["hoe", "fertilizer", "spinach_seed", "lettuce_seed", "scallion_seed", "seasonal_seeds_lv1"], ["mattock", "bone_meal", "seasonal_seeds_lv2"], ["bat_guano", "sprinkler"], ["seasonal_seeds_lv4"]],
 		"logging": [["axe"], ["logging_power", "log_pile_reward"]],
-		"foraging": [["base_inventory", "basic_gather"], ["wooden_chest", "twig_bundle", "twig_bundle_reward", "bag_row_2"], ["seasonal_gather", "bag_row_3"]]
+		"foraging": [["base_inventory", "basic_gather"], ["wooden_chest", "twig_bundle", "bag_row_2"], ["seasonal_gather", "bag_row_3"]]
 	}
 	for column in columns.get_children():
 		var header := headers.get_node(NodePath(column.name)) as Control
 		check(header.global_position.x == column.global_position.x and header.size.x == column.size.x, "고정 헤더와 트리 열 정렬")
 		for i in column.ranks.size():
-			check(column.ranks[i].global_position.y == columns.get_node("foraging").ranks[i].global_position.y, "세 열의 같은 레벨을 같은 높이에 표시")
+			check(column.ranks[i].global_position.y == columns.get_node("farming").ranks[i].global_position.y, "세 열의 같은 레벨을 같은 높이에 표시")
 			var row: Array = column.rewards[i]
 			check(row.size() == expected[String(column.name)][i].size(), "레벨별 실제 해금 품목 수")
 			for leaf: Control in row:
 				check(String(leaf.name) in expected[String(column.name)][i], "완성품과 인벤토리 확장만 표시")
-				check(leaf.get_node("Icon").size == Vector2(24, 24) and leaf.get_child_count() == 3 and leaf.has_node("Lock") and leaf.has_node("Caption"), "보상 노드는 동일 크기 아이콘·이름·잠금 표식으로 구성")
+				check(leaf.get_node("Icon").size == Vector2(24, 24) and leaf.get_child_count() == 2 and leaf.has_node("Lock"), "보상 미리보기에는 아이콘과 잠금 표식만 표시")
 				scroll.ensure_control_visible(leaf)
 				await process_frame
 				check(scroll.get_global_rect().encloses(leaf.get_global_rect()), "각 레벨 보상을 스크롤로 확인")
@@ -94,7 +95,28 @@ func run() -> void:
 	scroll.scroll_vertical = 0
 	await process_frame
 	var farm = columns.get_node("farming")
-	var repeat_detail: String = farm.get_node("repeat_harvest").tooltip_text
+	check(farm.get_node("seasonal_seeds_lv4").tooltip_text.begins_with("제철 씨앗\n"), "제철 씨앗 이름은 호버 시 표시")
+	var strength_tip: String = columns.get_node("logging/logging_power").tooltip_text
+	check(strength_tip.begins_with("팔힘 증가\n") and strength_tip.contains("손도끼") and strength_tip.contains("5초에서 4초") and strength_tip.contains("벌목 Lv.2"), "팔힘 툴팁에 적용 도구와 단축 시간, 해금 레벨 표시")
+	var strength_icon: TextureRect = columns.get_node("logging/logging_power/Icon")
+	var strength_lock: TextureRect = columns.get_node("logging/logging_power/Lock")
+	check(strength_icon.texture == preload("res://assets/ui/skill_arm_strength.png"), "팔힘 보상에 굽힌 팔 아이콘 표시")
+	var arm_bounds := Rect2(strength_icon.texture.get_image().get_used_rect())
+	arm_bounds.position += strength_icon.position
+	check(not arm_bounds.intersects(strength_lock.get_rect()), "잠금 표식이 팔 실루엣을 가리지 않음")
+	for id in ["fertilizer", "bone_meal", "bat_guano"]:
+		var item: Resource = inv.catalog[id]
+		var tip: String = farm.get_node(NodePath(id)).tooltip_text
+		check(tip.contains(item.reduction_text()) and tip.contains("%d%%" % item.rare_percent), "비료별 성장 단축과 희귀 확률")
+	var unlock_names: PackedStringArray = inv.unlock_names("farming", 2)
+	check(unlock_names.count("제철 씨앗") == 1 and not "완두콩 씨앗" in unlock_names, "레벨업 알림에서도 씨앗 보상을 한 번만 표시")
+	var repeat_detail: String = farm.get_node("seasonal_seeds_lv4").tooltip_text
+	var starter_detail: String = farm.get_node("seasonal_seeds_lv1").tooltip_text
+	var second_detail: String = farm.get_node("seasonal_seeds_lv2").tooltip_text
+	for crop in ["열무", "오이", "가을무", "봄동"]:
+		check(starter_detail.contains(crop + " 1회") and not second_detail.contains(crop + " 1회"), "Lv.1 제철 씨앗 상세 · " + crop)
+	for crop in ["딸기", "애호박", "고구마", "겨울당근"]:
+		check(second_detail.contains(crop + " 1회") and not starter_detail.contains(crop + " 1회"), "Lv.2 제철 씨앗 상세 · " + crop)
 	for pair in ["봄 · 완두콩 2회, 부추 3회", "여름 · 가지 2회, 방울토마토 3회", "가을 · 브로콜리 2회, 적근대 3회", "겨울 · 겨울대파 2회, 케일 3회"]:
 		check(repeat_detail.contains(pair), "농사 보상 상세에서 포기당 수확 횟수 확인")
 	var locked = farm.get_node("mattock")
@@ -103,7 +125,7 @@ func run() -> void:
 	check(mark.visible and mark.material == null and mark.get_rect().intersection(icon.get_rect()).get_area() < icon.size.x * icon.size.y / 2, "밝은 자물쇠가 잠긴 아이콘의 절반 미만을 가림")
 	check(icon.material.get_shader_parameter("brightness") <= 0.55 and icon.material.get_shader_parameter("saturation") <= 0.2, "잠긴 아이콘의 밝기와 채도 감소")
 	check(locked.tooltip_text.contains("농사 Lv.2") and locked.tooltip_text.contains(inv.catalog.mattock.description), "실제 품목 설명과 해금 조건 툴팁")
-	check(columns.get_node("foraging/bag_row_2/Caption").text.replace("\n", " ") == "소지품 +6칸", "인벤토리 확장 보상 이름과 칸 수")
+	check(columns.get_node("foraging/bag_row_2").tooltip_text.begins_with("소지품 +6칸\n"), "인벤토리 확장 보상 이름과 칸 수")
 	var active_style: StyleBoxTexture = farm.get_theme_stylebox("reached_outline", "MasteryTree")
 	var current_style: StyleBoxTexture = farm.get_theme_stylebox("current_outline", "MasteryTree")
 	var inactive_style: StyleBoxTexture = farm.get_theme_stylebox("inactive_outline", "MasteryTree")
@@ -122,11 +144,15 @@ func run() -> void:
 	check(seasonal.get_node("Lock").visible and seasonal.tooltip_text.contains("채집 Lv.3"), "제철 채집 잠금과 필요 레벨")
 	for name in ["봄 · 냉이", "여름 · 산딸기", "가을 · 도토리", "겨울 · 마른 억새 이삭"]:
 		check(seasonal.tooltip_text.contains(name), "제철 보상 상세 " + name)
+	# 모든 보상이 기본 창에 들어가는 구성에서도 스크롤 입력을 실제로 검증한다.
+	root.size = Vector2i(640, 300)
+	for frame in 4:
+		await process_frame
 	scroll.scroll_vertical = 0
 	await process_frame
 	await process_frame
 	var header_pos := headers.global_position
-	var tab_pos: Vector2 = bag_ui.get_node("%SkillsTab").global_position
+	var title_pos: Vector2 = bag_ui.get_node("%SkillsTitle").global_position
 	var original_y: float = farm.global_position.y
 	var wheel := InputEventMouseButton.new()
 	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
@@ -135,26 +161,29 @@ func run() -> void:
 	root.push_input(wheel, true)
 	await process_frame
 	check(scroll.scroll_vertical > 0 and farm.global_position.y < original_y, "보상 위에서 휠로 아래 레벨 탐색 · %d, %s → %s" % [scroll.scroll_vertical, original_y, farm.global_position.y])
-	check(headers.global_position == header_pos and bag_ui.get_node("%SkillsTab").global_position == tab_pos, "스크롤 중 헤더와 책갈피 고정")
+	check(headers.global_position == header_pos and bag_ui.get_node("%SkillsTitle").global_position == title_pos, "스크롤 중 헤더와 제목 고정")
 	scroll.scroll_vertical = 9999
 	await process_frame
 	var gather_column = columns.get_node("foraging")
-	check(farm.ranks.size() == 2 and columns.get_node("logging").ranks.size() == 2 and gather_column.ranks.size() == 3 and scroll.get_global_rect().encloses(gather_column.ranks[2].get_global_rect()), "채집 Lv.3까지 스크롤, 농사·벌목은 Lv.2")
+	check(farm.ranks.size() == 4 and columns.get_node("logging").ranks.size() == 2 and gather_column.ranks.size() == 3 and scroll.get_global_rect().encloses(farm.ranks[3].get_global_rect()), "농사 Lv.4까지 스크롤, 채집 Lv.3·벌목 Lv.2")
+	root.size = Vector2i(704, 448)
+	await process_frame
 	tap(KEY_ESCAPE)
 	check_farming()
 	check_rules()
+	var xp_before_trade: Dictionary = inv.progression.totals.duplicate()
 	await check_shop()
 	await check_bench()
+	check(inv.progression.totals == xp_before_trade, "거래·제작 경험치 없음")
 	await check_tools()
 	check_capacity()
 	var ui = game.get_node("HUD/Inventory")
-	tap(KEY_I)
-	click(ui.get_node("%SkillsTab"))
+	tap(KEY_K)
 	var farming = ui.get_node("%Skills").columns.get_node("farming")
 	await process_frame
 	await process_frame
 	check(scroll.is_visible_in_tree() and scroll.get_global_rect().encloses(farming.ranks[1].get_global_rect()) and farming.ranks[1].get_theme_stylebox("normal") == current_style and farming.ranks[0].get_theme_stylebox("normal") == active_style, "다시 열면 현재 레벨이 보이는 위치")
-	check(farming.current_level == 2 and ui.get_node("%Skills/Headers/farming/XP").text == "MAX", "달성 레벨과 상한 표시")
+	check(farming.current_level == 2 and ui.get_node("%Skills/Headers/farming/XP").text == "%d / 360 XP" % inv.progression.current_xp("farming"), "농사 Lv.3까지의 경험치 표시")
 	for column in columns.get_children():
 		check(column.current_level == 2 and column.ranks[0].get_theme_stylebox("normal") == active_style and column.ranks[1].get_theme_stylebox("normal") == current_style, "전체 Lv.2에서 각 열의 현재 위치와 지난 명패")
 		for i in column.rewards.size():
@@ -173,20 +202,20 @@ func run() -> void:
 	quit(1 if failed else 0)
 
 func check_tree_layout(ui: Control, scroll: ScrollContainer) -> void:
-	var tab: Button = ui.get_node("%SkillsTab")
-	var close: Button = ui.get_node("%Close")
+	var title: Label = ui.get_node("%SkillsTitle")
+	var close: Button = ui.get_node("%SkillsClose")
 	var skills: Control = ui.get_node("%Skills")
 	for resolution in [Vector2i(1280, 720), Vector2i(640, 360), Vector2i(480, 720), Vector2i(1408, 896), Vector2i(704, 448)]:
 		root.size = resolution
 		for frame in 4:
 			await process_frame
 		check(scroll.get_v_scroll_bar().visible == (skills.columns.get_combined_minimum_size().y > scroll.size.y), "%s에서 내용 높이에 맞춘 스크롤" % resolution)
-		var outer: Rect2 = ui.panel.get_global_rect().merge(tab.get_global_rect())
+		var outer: Rect2 = ui.skills_panel.get_global_rect()
 		var viewport := ui.get_global_rect()
 		var physical := root.get_final_transform() * outer
-		check(Rect2(Vector2.ZERO, resolution).encloses(physical) and physical.size.x <= resolution.x * 0.9 and physical.size.y <= resolution.y * 0.85 + 1, "%s 실제 창에서 책갈피와 프레임 잘림 없음" % resolution)
-		check(viewport.encloses(outer) and outer.size.x <= viewport.size.x * 0.9 and outer.size.y <= viewport.size.y * 0.85 + 1, "%s 창 크기와 책갈피 여백" % resolution)
-		check(ui.panel.get_global_rect().encloses(close.get_global_rect()) and not close.get_global_rect().intersects(skills.get_node("Headers").get_global_rect()) and not close.get_global_rect().intersects(tab.get_global_rect()), "%s 창 안의 닫기 버튼" % resolution)
+		check(Rect2(Vector2.ZERO, resolution).encloses(physical) and physical.size.x <= resolution.x * 0.9 and physical.size.y <= resolution.y * 0.85 + 1, "%s 실제 창에서 숙련도 프레임 잘림 없음" % resolution)
+		check(viewport.encloses(outer) and outer.size.x <= viewport.size.x * 0.9 and outer.size.y <= viewport.size.y * 0.85 + 1, "%s 창 크기와 숙련도 창 여백" % resolution)
+		check(ui.skills_panel.get_global_rect().encloses(close.get_global_rect()) and not close.get_global_rect().intersects(skills.get_node("Headers").get_global_rect()) and not close.get_global_rect().intersects(title.get_global_rect()), "%s 창 안의 닫기 버튼" % resolution)
 		var header_top: Vector2 = skills.get_node("Headers").global_position
 		var close_top := close.global_position
 		scroll.scroll_vertical = 9999
@@ -208,7 +237,7 @@ func check_farming() -> void:
 	work.advance(99)
 	check(inv.progression.totals.farming == 0,"취소에 경험치 없음")
 	inv.add_item("fertilizer", 1)
-	for row in [["",2],["spinach_seed",4],["watering_can",6],["fertilizer",6]]:
+	for row in [["",2],["spinach_seed",4],["watering_can",4],["fertilizer",4]]:
 		var id: String = row[0]
 		var slot := 0
 		if id != "":
@@ -226,7 +255,7 @@ func check_farming() -> void:
 	work.select_cell(cell)
 	check(work.try_start(),"수확 시작")
 	work.advance(6)
-	check(inv.progression.totals.farming == 12 and inv.progression.totals.logging == 0,"한 포기 12 XP")
+	check(inv.progression.totals.farming == 14 and inv.progression.totals.logging == 0,"한 포기 14 XP")
 
 func check_rules() -> void:
 	var progress = inv.progression
@@ -251,6 +280,8 @@ func check_rules() -> void:
 		for id: String in r.materials:
 			cost += r.materials[id] * inv.catalog[id].sell_price
 		var expected_cost := 11 if r.initial else 160
+		if r.id == "recipe_mattock":
+			expected_cost = 150
 		if r.id == "recipe_wooden_chest":
 			expected_cost = 70
 		if r.id == "recipe_twig_bundle":
@@ -259,26 +290,28 @@ func check_rules() -> void:
 			check(cost == expected_cost and cost < r.product.buy_price, r.id+" 경제성")
 	inv.money = 1500
 	check(not inv.purchase("mattock") and not inv.purchase("bone_meal") and not inv.purchase("recipe_felling_axe"),"숙련도 미달 구매 거절")
-	check(not inv.purchase("bat_guano") and inv.catalog.has("bat_guano"), "박쥐똥 데이터만 유지")
+	check(not inv.purchase("bat_guano") and inv.money == 1500, "농사 Lv.1은 박쥐똥 구매 차단과 자금 보존")
 	var pea_funds: int = inv.money
 	check(not inv.purchase("pea_seed") and inv.money == pea_funds and inv.quantity("pea_seed") == 0, "농사 Lv.1 완두콩 구매 차단과 자금 보존")
 	var count := [0]
 	progress.level_up.connect(func(_s,_l): count[0] += 1)
-	for i in 37: progress.complete_action("harvest")
-	check(progress.level("farming") == 1 and progress.totals.farming == 234, "농사 경계 직전")
+	for i in 16: progress.complete_action("harvest")
+	check(progress.level("farming") == 1 and progress.totals.farming == 174, "농사 경계 직전")
 	progress.complete_action("harvest")
 	check(progress.level("farming") == 2 and not progress.learned.has("recipe_mattock") and inv.quantity("mattock") == 0, "레벨업은 구매 자격만 해금")
-	check(inv.purchase("pea_seed") and inv.money == pea_funds - 100 and inv.quantity("pea_seed") == 1, "농사 Lv.2부터 완두콩 씨앗 100원 결제")
-	for i in 110: progress.complete_action("harvest")
-	check(progress.level("farming") == 2 and progress.current_xp("farming") == 660 and count[0] == 1, "최대 레벨 이후 초과 XP와 알림")
-	check(game.get_node("HUD/LevelNotice/Text").text.contains("뼛가루") and not game.get_node("HUD/LevelNotice/Text").text.contains("도끼"),"농사 해금 안내")
+	check(inv.purchase("strawberry_seed") and inv.money == pea_funds - 24 and not inv.can_purchase("pea_seed"), "농사 Lv.2부터 딸기만 해금, 완두콩은 Lv.4 대기")
+	for i in 20: progress.complete_action("harvest")
+	check(progress.level("farming") == 2 and progress.current_xp("farming") == 204 and count[0] == 1, "농사 Lv.2 진행과 알림")
+	check(game.get_node("HUD/Inventory/%SkillsButton").tooltip_text.contains("뼛가루") and not game.get_node("HUD/Inventory/%SkillsButton").tooltip_text.contains("도끼"),"농사 해금 안내")
 	check(inv.purchase("mattock") and not progress.learned.has("recipe_mattock"), "완성품과 제작법 독립")
 	var funds: int = inv.money
-	check(inv.purchase("bone_meal") and inv.money == funds - 20 and not inv.purchase("felling_axe"), "농사 Lv.2에서 뼛가루 실결제 20원, 벌목 해금은 독립")
+	check(inv.purchase("bone_meal") and inv.money == funds - 9 and not inv.purchase("felling_axe"), "농사 Lv.2에서 뼛가루 실결제 9원, 벌목 해금은 독립")
 	for i in 15: progress.complete_action("chop")
+	var logging_notice: String = game.get_node("HUD/Inventory/%SkillsButton").tooltip_text
+	check(logging_notice.contains("숙련도 보상 · 팔힘 증가") and not logging_notice.contains("4초"), "벌목 레벨업 알림에는 팔힘 증가를 숙련도 보상으로 표시")
 	for i in 35: progress.complete_action("gather:vine" if i%2 else "gather:twig")
 	check(progress.totals.logging == 120 and progress.totals.foraging == 105 and count[0] == 3, "벌목·채집 경계 분리")
-	check(game.get_node("HUD/LevelNotice/Text").text.contains("제작법 습득 · 나무 상자 · 나뭇가지 더미"), "채집 Lv.2 자동 습득 안내")
+	check(game.get_node("HUD/Inventory/%SkillsButton").tooltip_text.contains("제작법 습득 · 나무 상자 · 나뭇가지 더미"), "채집 Lv.2 자동 습득 안내")
 	check(inv.bag_size() == 24, "채집 Lv.2에 6칸 추가")
 	var other := Inventory.new(INITIAL)
 	other.progression.restore(progress.snapshot())
@@ -302,7 +335,7 @@ func check_shop() -> void:
 	var locked: Button = shop.slots.recipe_mattock
 	locked.grab_focus()
 	tap(KEY_ENTER)
-	check(shop.selected == "recipe_mattock" and not locked.disabled and locked.get_node("Locked/Mark").is_visible_in_tree() and locked.get_node("Locked/Mark").texture == preload("res://assets/ui/recipe_lock.png"), "키보드로 잠긴 레시피 상세 선택")
+	check(shop.selected == "recipe_mattock" and not locked.disabled and locked.get_node("Locked/Mark").is_visible_in_tree() and locked.get_node("Locked/Mark").texture == preload("res://assets/ui/crafting_lock.png"), "키보드로 잠긴 레시피 상세 선택과 공통 황동 자물쇠 PNG")
 	check(shop.controls.get_node("%Status").text == "농사 Lv.2 필요", "선택한 제작법의 거래 영역에 필요 숙련도 표시")
 	check(shop.detail_view.get_node("%DetailSubtitle").text == "농사 제작법" and shop.controls.get_node("%Submit").disabled, "선택한 잠긴 레시피의 해금 조건")
 	inv.progression.totals.farming = xp
@@ -318,14 +351,14 @@ func check_shop() -> void:
 	check(shop.slots.recipe_mattock.get_node("Price/Coin").texture == preload("res://assets/ui/shop_coin.png"), "해금한 레시피는 금화 표시")
 	await capture("shop")
 	var stock: int = inv.quantity("mattock")
-	inv.money = 99
+	inv.money = 89
 	inv.changed.emit()
 	check(shop.controls.get_node("%Submit").disabled and not inv.purchase("recipe_mattock"), "레시피 잔액 부족")
-	inv.money = 100
+	inv.money = 90
 	inv.changed.emit()
 	await process_frame
 	click(shop.controls.get_node("%Submit"))
-	check(inv.money == 0 and inv.quantity("mattock") == stock and inv.progression.learned.has("recipe_mattock"), "100원 결제·레시피만 습득")
+	check(inv.money == 0 and inv.quantity("mattock") == stock and inv.progression.learned.has("recipe_mattock"), "90원 결제·레시피만 습득")
 	check(shop.controls.get_node("%LearnedStatus").is_visible_in_tree() and shop.slots.recipe_mattock.get_node("LearnedCheck").visible and not shop.slots.recipe_mattock.get_node("Price").visible and not shop.detail_view.get_node("%SeedPriceFact").visible and not shop.controls.get_node("%Submit").visible and not inv.purchase("recipe_mattock"), "이미 습득한 레시피 중복 구매 차단")
 	tap(KEY_ESCAPE)
 	tap(KEY_ESCAPE)
@@ -398,15 +431,17 @@ func check_bench() -> void:
 	for card in bench.slots.values():
 		var socket: Control = card.get_node("Slot")
 		check(socket.size == bench.get_node("%Result").size and socket.size.x == socket.size.y, "제작법과 완성품에 같은 정사각 슬롯 적용")
-		check(card.custom_minimum_size == Vector2(72, 66) and card.get_node("Name").visible and not card.get_node("State").visible, "아이콘 중심 카드 크기와 이름 표시")
+		check(card.custom_minimum_size == Vector2(60, 63) and card.get_node("Name").visible and not card.get_node("State").visible, "아이콘 중심 카드 크기와 이름 표시")
 		check(card.get_node("Slot/Selection").visible == (card == offered), "선택한 제작법만 금빛 모서리")
 	inv.progression.totals.farming = farming_xp
 	inv.progression.changed.emit()
 	known.pressed.emit()
 	check(bench.get_node("%Make").disabled and not bench.job.start("recipe_hoe",1),"재료 부족")
+	bench._category_chosen("보관 시설")
+	await process_frame
 	bench.slots.recipe_wooden_chest.pressed.emit()
 	var wood_count: Label = bench.get_node("%Materials/wood/Count")
-	check(wood_count.text == "0 / 6" and wood_count.get_theme_color("font_color") == Color("#973d26") and bench.get_node("%Materials/vine/Count").text == "0 / 2" and bench.get_node("%Status").text == inv.MISSING_MATERIALS, "부족한 재료는 붉은 수량으로 표시")
+	check(wood_count.text == "0 / 6" and wood_count.get_theme_color("font_color") == Color("#973d26") and bench.get_node("%Materials/vine/Count").text == "0 / 2" and bench.get_node("%Status").text.is_empty() and not bench.get_node("%Status").visible, "부족한 재료는 붉은 수량으로 표시")
 	await process_frame
 	await process_frame
 	var list_rect: Rect2 = bench.slots.recipe_wooden_chest.get_global_rect().grow(3)
@@ -419,21 +454,25 @@ func check_bench() -> void:
 	check(bench.get_node("%Duration").global_position.y >= bench.quantity.global_position.y, "수량 다음에 총 제작 시간")
 
 	inv.add_item("wood",7)
-	check(bench.get_node("%Status").text == inv.MISSING_MATERIALS and bench.get_node("%Materials/vine/Count").get_theme_color("font_color") == Color("#973d26"), "수량 색상으로 부족 재료만 구분")
+	check(bench.get_node("%Status").text.is_empty() and not bench.get_node("%Status").visible and bench.get_node("%Materials/vine/Count").get_theme_color("font_color") == Color("#973d26"), "수량 색상으로 부족 재료만 구분")
 	inv.add_item("twig",1)
 	inv.add_item("vine",3)
 	await process_frame
-	check(bench.get_node("%Status").text == "제작 가능" and not bench.get_node("%Make").disabled, "재료 충족 후 버튼 위치 유지")
+	check(bench.get_node("%Status").text.is_empty() and not bench.get_node("%Status").visible and not bench.get_node("%Make").disabled, "재료 충족은 중복 문구 없이 제작 버튼 활성화로 표시")
 	var upper = bench.slots.recipe_felling_axe
 	var frame: NinePatchRect = upper.get_node("Slot/Frame")
 	var background: Color = upper.get_node("Slot/Paper").self_modulate
 	check(not frame.draw_center and frame.self_modulate == upper.READY_TINT and upper.get_node("Slot/LearnedCheck").visible, "습득 체크와 제작 가능 프레임을 함께 표시")
+	bench._category_chosen("벌목 도구")
+	await process_frame
 	upper.pressed.emit()
 	check(upper.get_node("Slot/Selection").visible and frame.self_modulate == upper.READY_TINT, "제작 가능 프레임과 금빛 모서리 동시 표시")
-	check(bench.quantity.get_node("%More").disabled and inv.max_craft_batches("recipe_felling_axe") == 1, "재료 한도를 넘는 수량 증가 차단")
+	check(not bench.quantity.visible and inv.max_craft_batches("recipe_felling_axe") == 1, "도구 제작 수량 조절을 숨기고 한 개로 고정")
 	check(frame.self_modulate == upper.READY_TINT and upper.get_node("Slot/Paper").self_modulate == background, "현재 수량의 제작 가능 프레임")
 	inv.assign_slot(2,"wood")
 	await process_frame
+	await process_frame
+	bench._category_chosen("농기구")
 	await process_frame
 	click(bench.slots.recipe_mattock)
 	check(bench.get_node("%Make").disabled and bench.get_node("%RequestRecipe").visible and not bench.get_node("%RequestRecipe").disabled, "구매 가능한 제작법 미리보기")
@@ -441,6 +480,8 @@ func check_bench() -> void:
 	check(inv.progression.requested_recipe_id == "recipe_mattock" and bench.get_node("%CancelRequest").visible and not bench.get_node("%RequestRecipe").visible, "상세 영역에서 제작법 의뢰 후 의뢰 중단으로 전환")
 	click(bench.get_node("%CancelRequest"))
 	check(inv.progression.requested_recipe_id.is_empty() and bench.get_node("%RequestRecipe").visible, "의뢰를 취소하면 다시 의뢰 가능")
+	bench._category_chosen("벌목 도구")
+	await process_frame
 	click(bench.slots.recipe_felling_axe)
 	await capture("bench")
 	click(bench.get_node("%Make"))
@@ -471,27 +512,25 @@ func check_bench() -> void:
 	inv.add_item("vine",4)
 	await process_frame
 	click(bench.quantity.get_node("%Max"))
-	check(bench.batches == 2 and bench.quantity.get_node("%Count").text == "2개", "제작 수량 선택")
-	check(bench.get_node("%Time").text == "총 6초" and bench.get_node("%Materials/wood").find_child("Count", true, false).text == "12 / 10", "두 개 제작 시간과 보유/필요 목재")
+	check(bench.batches == 1 and not bench.quantity.visible and bench.get_node("%Title").text == inv.catalog.felling_axe.display_name, "재료가 충분해도 도구는 수량 선택 없이 한 개 제작")
+	check(bench.get_node("%Time").text == "총 3초" and bench.get_node("%Materials/wood").find_child("Count", true, false).text == "12 / 5", "도구 한 개의 제작 시간과 필요 재료")
 	click(bench.get_node("%Make"))
-	bench._process(3.0)
-	check(is_equal_approx(bench.get_node("%Meter").value, 0.5), "두 개 제작 중 총 시간의 절반 표시")
+	bench._process(1.5)
+	check(is_equal_approx(bench.get_node("%Meter").value, 0.5), "한 개 제작 중 총 시간의 절반 표시")
 	await capture("batch")
-	bench.job.advance(3.1)
-	check(inv.quantity("felling_axe") == 3 and game.get_node("HUD/Inventory").quick_slots[3].get_node("Count").text == "3", "이미 장착한 제작품 두 개를 같은 슬롯에 합산")
+	bench.job.advance(1.6)
+	check(inv.quantity("felling_axe") == 2 and game.get_node("HUD/Inventory").quick_slots[3].get_node("Count").text == "" and inv.bag_index("felling_axe") >= 0, "제작한 도구 한 개는 장착한 도구와 별도 칸에 보관")
 	check(bench.get_node("%Chime").playing and bench.get_node("%Acquired").visible,"제작 획득 피드백")
-	check(inv.progression.totals.logging == 120 and inv.progression.totals.foraging == 105 and inv.progression.totals.farming == 900,"거래·제작 경험치 없음")
 	tap(KEY_ESCAPE)
 
 func check_capacity() -> void:
 	var capped := Inventory.new(INITIAL)
 	capped.add_item("axe")
-	check(capped.craft_error("recipe_axe", 1) == capped.PRODUCT_LIMIT, "하나만 가질 수 있는 도구는 중복 제작 차단")
-	check(capped.max_craft_batches("recipe_axe") == 0, "단일 도구의 보유 한도 적용")
+	check(capped.add_item("twig", 4) and capped.add_item("vine", 2), "도구 중복 제작 재료 준비")
+	check(capped.max_craft_batches("recipe_axe") == 1 and not capped.craft("recipe_axe", 2) and capped.craft("recipe_axe", 1) and capped.craft("recipe_axe", 1) and capped.quantity("axe") == 3, "기존 도구가 있어도 한 개씩 반복 제작 가능")
 	var limited := Inventory.new(INITIAL)
 	var recipe: Resource = limited.progression.recipes.recipe_hoe.duplicate()
-	recipe.product = recipe.product.duplicate()
-	recipe.product.max_quantity = 9
+	recipe.product = limited.catalog.wood
 	recipe.output_count = 2
 	recipe.batch_limit = 3
 	limited.progression.recipes[recipe.id] = recipe
@@ -516,7 +555,7 @@ func check_capacity() -> void:
 		if bag.bag_index("") < 0: break
 		if id != "felling_axe" and bag.quantity(id) == 0:
 			bag.add_item(id)
-	check(bag.max_craft_batches("recipe_felling_axe") == 2, "가방이 가득 차도 두 묶음에서 목재 스택을 비우면 입고 가능")
+	check(bag.max_craft_batches("recipe_felling_axe") == 0, "목재 한 칸을 비워도 도구 두 개를 담을 두 칸이 필요하다")
 	check(not bag.craft("recipe_felling_axe",1) and bag.quantity("wood") == 10,"가방 포화 시 재료 보존")
 	bag.assign_slot(0,"wood")
 	check(bag.craft("recipe_felling_axe",1) and bag.progression.level("logging") == 1,"습득한 제작법은 숙련도 재검사 없이 제작")

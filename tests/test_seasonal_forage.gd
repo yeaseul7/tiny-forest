@@ -21,7 +21,7 @@ func capture(game: Node, name: String) -> void:
 	if "--capture" not in OS.get_cmdline_user_args():
 		return
 	game._process(0)
-	game.get_node("HUD/Calendar").text = game.calendar.date_text()
+	game.get_node("HUD/Calendar").present(game.calendar)
 	await process_frame
 	await RenderingServer.frame_post_draw
 	var path := "res://assets/previews/seasons/" + name + ".png"
@@ -87,7 +87,7 @@ func run() -> void:
 			root.push_input(key, true)
 			check(work.selected_cell == cell and not work.is_working() and not grid.gather(cell, inv) and grid.forage[cell] == item and inv.quantity(id) == 0 and inv.progression.totals.foraging == locked_xp, label + "클릭·Space·직접 획득 모두 잠김")
 		inv.progression.complete_action("gather:twig")
-		check(inv.progression.level("foraging") == 3 and game.get_node("HUD/LevelNotice/Text").text.contains("제철 채집 해금") and work.action_hint() == "Space · %s 줍기" % item.display_name, label + "같은 대상이 레벨 도달 직후 해금")
+		check(inv.progression.level("foraging") == 3 and game.get_node("HUD/Inventory/%SkillsButton").tooltip_text.contains("제철 채집 해금") and work.action_hint() == "Space · %s 줍기" % item.display_name, label + "같은 대상이 레벨 도달 직후 해금")
 		var xp: int = inv.progression.totals.foraging
 		var start := InputEventAction.new()
 		start.action = "use_tool"
@@ -127,7 +127,7 @@ func run() -> void:
 		check(not grid.forage.values().has(item) and forage._pending.all(func(r): return r.item != item), label + "계절 경계·청크 왕복 후 지난 품목 없음")
 		cash = inv.money
 		check(inv.sell({id: 1}) and inv.money == cash + PRICES[index], label + "다음 계절에도 같은 가격에 판매")
-	var chime: AudioStreamPlayer = game.get_node("HUD/LevelNotice/Chime")
+	var chime: AudioStreamPlayer = game.get_node("HUD/LevelChime")
 	if chime.playing:
 		await chime.finished
 	game.queue_free()

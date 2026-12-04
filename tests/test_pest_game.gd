@@ -301,18 +301,19 @@ func run() -> void:
 	pests.rules.good_percent = 60
 	pests.rules.reward_quantity = 2
 	check(pests.rules.grade(59, 100) == "FAIL" and pests.rules.grade(60, 100) == "GOOD", "설정 데이터로 보호 기준 변경")
-	inv.add_item("fertilizer", 98 - inv.quantity("fertilizer"))
+	inv.add_item("fertilizer", 99 - inv.quantity("fertilizer"))
+	inv.add_item("wood", inv.available("wood"))
 	pests._open(cell)
 	pests.caught = 3
 	pests._finish()
 	pests._finish()
 	check(is_equal_approx(card.get_node("%Mark").anchor_left, 0.6), "설정 변경을 게이지 통과선에 반영")
-	check(inv.quantity("fertilizer") == 99 and card.get_node("%PendingPrize").text == "1개 수령 대기", "보상 중 보유 한도에 걸린 수량만 대기")
+	check(inv.quantity("fertilizer") == 100 and card.get_node("%PendingPrize").text == "1개 수령 대기", "빈칸 없이 기존 스택에 못 들어간 보상만 대기")
 	tap(KEY_ESCAPE)
 	inv.consume("fertilizer", 2)
-	check(inv.quantity("fertilizer") == 98, "대기 보상은 공간이 생기면 한 번만 지급")
+	check(inv.quantity("fertilizer") == 99, "대기 보상은 공간이 생기면 한 번만 지급")
 	inv.consume("fertilizer")
-	check(inv.quantity("fertilizer") == 97, "이후 소비에 대기 보상이 다시 지급되지 않는다")
+	check(inv.quantity("fertilizer") == 98, "이후 소비에 대기 보상이 다시 지급되지 않는다")
 	scene.free()
 	# 한 프레임에 여러 번 재생한 효과음을 오디오 믹서가 정리할 때까지 기다린다.
 	await create_timer(0.2).timeout

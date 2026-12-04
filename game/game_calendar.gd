@@ -19,7 +19,7 @@ var year: int:
 	get: return elapsed_days / (DAYS_PER_SEASON * SeasonCatalog.SEASONS.size()) + 1
 
 func date_text() -> String:
-	return "%d년차 · %s %d일차" % [year, season, day]
+	return tr("%d년차 · %s %d일차") % [year, season, day]
 
 func advance(delta: float) -> void:
 	var before := season_id
@@ -37,5 +37,5 @@ func import_legacy(path: String) -> bool:
 		if is_finite(seconds) and seconds >= 0:
 			played_seconds = seconds
 			return true
-	push_warning("이전 달력 기록을 읽을 수 없습니다.")
+	push_warning(tr("이전 달력 기록을 읽을 수 없습니다."))
 	return false

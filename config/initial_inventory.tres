@@ -49,15 +49,19 @@
 [ext_resource type="Resource" path="res://config/items/red_chard_seed.tres" id="red_chard"]
 [ext_resource type="Resource" path="res://config/items/winter_leek_seed.tres" id="winter_leek"]
 [ext_resource type="Resource" path="res://config/items/kale_seed.tres" id="kale"]
-[ext_resource type="Resource" path="res://config/items/twig_bundle_5.tres" id="twig_bundle_5"]
 [ext_resource type="Resource" path="res://config/items/log_pile.tres" id="log_pile"]
+
+[ext_resource type="Resource" path="res://config/items/sprinkler.tres" id="sprinkler"]
+
+[ext_resource type="Resource" path="res://config/items/clearing_mattock.tres" id="clearing"]
+[ext_resource type="Resource" path="res://config/items/wooden_fence.tres" id="fence"]
 
 [resource]
 script = ExtResource("1")
-items = Array[Resource]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("axe"), ExtResource("wood"), ExtResource("vine"), ExtResource("mattock"), ExtResource("felling_axe"), ExtResource("twig"), ExtResource("5"), ExtResource("bone_meal"), ExtResource("bat_guano"), ExtResource("spinach"), ExtResource("young_radish"), ExtResource("pea"), ExtResource("chest"), ExtResource("bundle"), ExtResource("bench"), ExtResource("scallion_seed"), ExtResource("bomdong_seed"), ExtResource("cucumber_seed"), ExtResource("strawberry_seed"), ExtResource("zucchini_seed"), ExtResource("sweet_potato_seed"), ExtResource("winter_carrot_seed"), ExtResource("autumn_radish_seed"), ExtResource("shepherds_purse"), ExtResource("wild_raspberry"), ExtResource("acorn"), ExtResource("silvergrass"), ExtResource("pebble"), ExtResource("chives"), ExtResource("eggplant"), ExtResource("cherry_tomato"), ExtResource("broccoli"), ExtResource("red_chard"), ExtResource("winter_leek"), ExtResource("kale"), ExtResource("twig_bundle_5"), ExtResource("log_pile")])
+items = Array[Resource]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("axe"), ExtResource("wood"), ExtResource("vine"), ExtResource("mattock"), ExtResource("felling_axe"), ExtResource("twig"), ExtResource("5"), ExtResource("bone_meal"), ExtResource("bat_guano"), ExtResource("spinach"), ExtResource("young_radish"), ExtResource("pea"), ExtResource("chest"), ExtResource("bundle"), ExtResource("bench"), ExtResource("scallion_seed"), ExtResource("bomdong_seed"), ExtResource("cucumber_seed"), ExtResource("strawberry_seed"), ExtResource("zucchini_seed"), ExtResource("sweet_potato_seed"), ExtResource("winter_carrot_seed"), ExtResource("autumn_radish_seed"), ExtResource("shepherds_purse"), ExtResource("wild_raspberry"), ExtResource("acorn"), ExtResource("silvergrass"), ExtResource("pebble"), ExtResource("chives"), ExtResource("eggplant"), ExtResource("cherry_tomato"), ExtResource("broccoli"), ExtResource("red_chard"), ExtResource("winter_leek"), ExtResource("kale"), ExtResource("log_pile"), ExtResource("sprinkler"), ExtResource("clearing"), ExtResource("fence")])
 chest_slots = 12
 stack_limit = 50
 initial_quantities = {"spinach_seed": 5, "watering_can": 1, "workbench": 1}
-initial_slots = Array[String](["", "workbench", "spinach_seed", "watering_can"])
+initial_slots = Array[String](["", "workbench", "spinach_seed", "watering_can", "", ""])
 initial_selected_slot = 0
 initial_money = 0

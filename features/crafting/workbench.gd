@@ -19,16 +19,23 @@ func configure(model: RefCounted, actor: Node2D) -> void:
 	player = actor
 	job.inventory = model
 	%Header.get_node("%Close").pressed.connect(close)
-	%Header.get_node("%Close").tooltip_text = "제작대 닫기 (Esc)"
-	%Header.get_node("%Title").text = "목조 제작대"
-	catalog.get_node("%NoOffers").text = "제작법이 없습니다."
-	var categories := {"": "전체"}
+	%Header.get_node("%Close").tooltip_text = tr("제작대 닫기 (Esc)")
+	%Header.get_node("%Title").text = tr("목조 제작대")
+	catalog.get_node("%NoOffers").text = tr("제작법이 없습니다.")
+	var categories := {}
 	for recipe: Resource in inventory.progression.recipes.values():
 		if (recipe.available or inventory.progression.learned.has(recipe.id)) and not recipe.category.is_empty():
 			categories[recipe.category] = recipe.category
-	catalog.get_node("%Tabs").configure(categories)
-	catalog.get_node("%Tabs").category_chosen.connect(_category_chosen)
-	catalog.get_node("%Tabs").select(category)
+	if not categories.is_empty():
+		category = categories.keys()[0]
+	var tabs = catalog.get_node("%Tabs")
+	tabs.add_theme_constant_override("h_separation", 1)
+	tabs.configure(categories, &"RecipeTab")
+	var offers := catalog.get_node("%Offers") as GridContainer
+	offers.add_theme_constant_override("h_separation", 2)
+	offers.add_theme_constant_override("v_separation", 2)
+	tabs.category_chosen.connect(_category_chosen)
+	tabs.select(category)
 	%Make.pressed.connect(_make)
 	%CancelCraft.pressed.connect(_cancel_craft)
 	%RequestRecipe.pressed.connect(_request_recipe.bind(""))
@@ -48,7 +55,7 @@ func _input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed("cancel_work"):
 		close()
 	elif not visible and event.is_action_pressed("use_tool") and not player.interaction_blocked and not player.get_node("Tilling").is_working() and player.grid.at_workbench(player.position):
-		if player.get_node("Tilling").targets_forage() or inventory.selected_id() in [player.grid.Chest.ITEM, player.grid.BUNDLE_ITEM] or player.grid.has_storage_at(player.occupied_cell() + player.facing):
+		if player.get_node("Tilling").targets_forage() or player.get_node("Tilling").targets_boundary_work() or inventory.selected_id() in [player.grid.Chest.ITEM, player.grid.BUNDLE_ITEM, player.grid.SPRINKLER_ITEM] or player.grid.has_storage_at(player.occupied_cell() + player.facing):
 			return
 		player.crafting_open = true
 		show()
@@ -75,7 +82,7 @@ func _make() -> void:
 		%CancelCraft.grab_focus()
 
 func _cancel_craft() -> void:
-	_show_feedback("제작 취소")
+	_show_feedback(tr("제작 취소"))
 	job.cancel()
 	set_process(false)
 	_refresh()
@@ -93,11 +100,14 @@ func _set_max() -> void:
 func _category_chosen(value: String) -> void:
 	if not job.recipe_id.is_empty():
 		return
+	catalog.get_node("%Tabs").select(value)
+	if value == category:
+		return
 	category = value
-	catalog.get_node("%Tabs").select(category)
+	catalog.get_node("%ListScroll").scroll_vertical = 0
 	for id: String in inventory.progression.recipes:
 		var recipe: Resource = inventory.progression.recipes[id]
-		if (recipe.available or inventory.progression.learned.has(id)) and (category.is_empty() or recipe.category == category):
+		if (recipe.available or inventory.progression.learned.has(id)) and recipe.category == category:
 			_select(id)
 			break
 
@@ -108,7 +118,7 @@ func _refresh() -> void:
 	if selected.is_empty() or (not inventory.progression.recipes[selected].available and not inventory.progression.learned.has(selected)):
 		selected = ""
 		for recipe: Resource in inventory.progression.recipes.values():
-			if (recipe.available or inventory.progression.learned.has(recipe.id)) and (selected.is_empty() or inventory.progression.learned.has(recipe.id)):
+			if recipe.category == category and (recipe.available or inventory.progression.learned.has(recipe.id)) and (selected.is_empty() or inventory.progression.learned.has(recipe.id)):
 				selected = recipe.id
 				if inventory.progression.learned.has(selected):
 					break
@@ -131,7 +141,7 @@ func _refresh() -> void:
 			catalog.get_node("%Offers").add_child(slot)
 			slots[id] = slot
 		var card := slots[id]
-		card.visible = category.is_empty() or recipe.category == category
+		card.visible = recipe.category == category
 		card.disabled = busy
 		card.refresh(inventory, recipe, reason if id == selected else inventory.craft_error(id, 1))
 		card.set_pressed_no_signal(id == selected)
@@ -143,13 +153,13 @@ func _refresh() -> void:
 		%Result.mouse_entered.connect(_show_result_hint)
 		%Result.mouse_exited.connect(_clear_hint)
 	MaterialList.populate(%Materials, inventory, recipe.materials, MaterialList.Mode.STOCK, batches)
-	%Status.text = "제작 가능" if reason.is_empty() else reason
+	%Status.text = ""
 	if not inventory.progression.learned.has(selected):
-		%Status.text = slots[selected].requirement if not slots[selected].requirement.is_empty() else "제작법 미습득"
+		%Status.text = slots[selected].requirement if not slots[selected].requirement.is_empty() else tr("제작법 미습득")
 	if inventory.progression.requested_recipe_id == selected and not inventory.progression.learned.has(selected):
-		%Status.text = "의뢰 중"
+		%Status.text = tr("의뢰 중")
 	if busy:
-		%Status.text = "제작 중"
+		%Status.text = tr("제작 중")
 	for tab in catalog.get_node("%Tabs").get_children():
 		tab.disabled = busy
 	var progress = inventory.progression
@@ -157,21 +167,21 @@ func _refresh() -> void:
 	var eligible: bool = progress.eligible_for_request(selected)
 	%CancelRequest.visible = requested and not busy
 	%CancelCraft.visible = busy
-	%Quantity.visible = progress.learned.has(selected) and recipe.product.max_quantity != 1 and recipe.batch_limit != 1
+	%Quantity.visible = progress.learned.has(selected) and recipe.product.kind != recipe.product.Kind.TOOL and recipe.batch_limit != 1
 	if eligible and not requested and not progress.requested_recipe_id.is_empty():
-		%Status.text = "기존 의뢰를 먼저 중단하세요."
+		%Status.text = tr("기존 의뢰를 먼저 중단하세요.")
 	%Status.visible = not %Status.text.is_empty()
 	%Meter.visible = busy
 	%Meter.value = job.elapsed / job.duration if busy else 0.0
-	quantity.present(batches, limit, busy)
+	quantity.present(batches, limit, busy, tr("회"))
 	%Status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	%Status.add_theme_color_override("font_color", Color("#486338") if reason.is_empty() else Color("#973d26"))
-	%Title.text = recipe.product.display_name if batches * recipe.output_count == 1 else "%s ×%d" % [recipe.product.display_name, batches * recipe.output_count]
+	%Title.text = tr(recipe.product.display_name)
 	%Make.disabled = busy or not reason.is_empty()
 	%Make.visible = not busy and (progress.learned.has(selected) or not eligible)
 	%RequestRecipe.visible = not busy and eligible and not requested
 	%RequestRecipe.disabled = not progress.requested_recipe_id.is_empty()
-	%Time.text = "총 %s초" % String.num(recipe.seconds * batches, 1).trim_suffix(".0")
+	%Time.text = tr("총 %s초") % String.num(recipe.seconds * batches, 1).trim_suffix(".0")
 	%Hint.hide()
 
 func _request_recipe(id: String) -> void:
@@ -182,7 +192,7 @@ func _request_recipe(id: String) -> void:
 
 func _show_result_hint() -> void:
 	if inventory != null and inventory.progression.recipes.has(selected):
-		%Hint.text = inventory.progression.recipes[selected].description
+		%Hint.text = tr(inventory.progression.recipes[selected].description)
 		%Hint.show()
 
 func _show_recipe_hint(id: String) -> void:
@@ -209,12 +219,15 @@ func _process(delta: float) -> void:
 		%Meter.value = job.elapsed / job.duration
 
 func _craft_failed(reason: String) -> void:
-	_show_feedback(reason)
+	if reason == tr(inventory.MISSING_MATERIALS):
+		%Acquired.hide()
+	else:
+		_show_feedback(reason)
 	_refresh()
 
 func _received(item: Resource, amount: int) -> void:
 	%Chime.play()
-	_show_feedback("제작 완료 · %s +%d" % [item.display_name, amount], item.icon)
+	_show_feedback(tr("제작 완료 · %s +%d") % [tr(item.display_name), amount], item.icon)
 
 func _show_feedback(message: String, icon: Texture2D = null) -> void:
 	%PickupIcon.texture = icon

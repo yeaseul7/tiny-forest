@@ -99,9 +99,9 @@ func run() -> void:
 		check(rare.is_rare_produce and rare.sell_price == 2 * inv.catalog[base].sell_price, "일반 품목 단가의 2배")
 		Fixture.stand_by(player, cell)
 		var before := pickups.size()
-		inv.add_item(id, 99)
-		check(not work.try_start() and grid.can_harvest(cell), "희귀 품목 보유 한도에서는 수확 보류")
-		inv.sell({id: 99})
+		inv.add_item(id, inv.available(id))
+		check(not work.try_start() and grid.can_harvest(cell), "희귀 수확물의 수납 공간이 없으면 수확 보류")
+		inv.sell({id: inv.quantity(id)})
 		check(work.try_start(), "희귀 수확 시작")
 		var xp: int = inv.progression.totals.farming
 		work.advance(0.1)

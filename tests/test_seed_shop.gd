@@ -64,9 +64,13 @@ func check_hoe_purchase(scene: Node) -> void:
 	click(shop.catalog_view.get_node("%Tabs").get_child(2))
 	check(shop.slots.hoe.tooltip_text == hoe.display_name, "농기구 카드에 실제 이름을 연결")
 	check(shop.detail_view.get_node("%DetailSubtitle").text == hoe.tilling_tool.purpose + " · 1등급까지" and shop.detail_view.get_node("%Reduction").text == "50%" and not shop.detail_view.get_node("%Info").visible, "호미 용도·단축률은 한 번만 표시")
-	check(shop.slots.keys() == ["hoe", "axe", "mattock"] and inv.quantity("hoe") == 0, "농기구에는 호미와 도끼를 진열")
+	check(shop.slots.keys() == ["hoe", "axe", "mattock", "sprinkler", "clearing_mattock", "wooden_fence"] and inv.quantity("hoe") == 0, "농기구와 설치용 스프링클러 진열")
 	check(shop.detail_view.get_node("%Growth").text == hoe.tilling_tool.duration_text() and shop.detail_view.get_node("%Reach").text == hoe.tilling_tool.range_text() and shop.detail_view.get_node("%SeedPrice").text == "%d원" % hoe.buy_price, "호미 상세 시간·범위·단가")
 	await process_frame
+	click(shop.slots.clearing_mattock)
+	check(shop.selected == "clearing_mattock" and shop.detail_view.get_node("%Growth").text == "3초" and shop.detail_view.get_node("%SeedPrice").text == "100원", "개간괭이 작업 시간과 가격")
+	click(shop.slots.wooden_fence)
+	check(shop.selected == "wooden_fence" and shop.detail_view.get_node("%Info").visible and shop.detail_view.get_node("%SeedPrice").text == "10원", "울타리 설치 안내와 추가 구매 가격")
 	click(shop.slots.mattock)
 	check(shop.selected == "mattock" and shop.detail_view.get_node("%DetailSubtitle").text.contains("2등급까지") and shop.detail_view.get_node("%Reduction").text == "62.5%" and shop.detail_view.get_node("%Growth").text == "1.3초", "괭이 구매 전 수확 등급·단축률·경작 시간 확인 · %s / %s / %s" % [shop.detail_view.get_node("%DetailSubtitle").text, shop.detail_view.get_node("%Reduction").text, shop.detail_view.get_node("%Growth").text])
 	click(shop.slots.hoe)
@@ -82,7 +86,7 @@ func check_hoe_purchase(scene: Node) -> void:
 	check(inv.money == 0 and inv.quantity("hoe") == 1 and inv.bag_index("hoe") >= 0, "상점 구매로 가방에 한 개 지급")
 	inv.money = hoe.buy_price
 	inv.changed.emit()
-	check(shop.controls.get_node("%Submit").disabled and shop.controls.get_node("%Status").text.contains("한도") and not inv.purchase("hoe") and inv.money == hoe.buy_price, "보유 중 재구매·중복 차감 차단")
+	check(not shop.controls.get_node("%Submit").disabled and not shop.controls.get_node("%Status").text.contains("한도") and inv.can_purchase("hoe") and inv.money == hoe.buy_price, "호미 보유 중에도 빈칸이 있으면 재구매 가능")
 	tap(KEY_ESCAPE)
 	tap(KEY_ESCAPE)
 	await create_timer(0.9).timeout
@@ -161,8 +165,10 @@ func check_first_day(first_purchase: String = "") -> void:
 		work.advance(3.0)
 	if not first_purchase.is_empty():
 		check(inv.sell({"spinach": 1}) and inv.money == 20, "첫 일반 시금치 한 포기 20원")
-		var remaining := 8 if first_purchase == "young_radish_seed" else 4
-		check(inv.purchase(first_purchase) and inv.quantity(first_purchase) == 1 and inv.money == remaining, "첫 수입으로 제철 씨앗 구매 " + first_purchase)
+		if first_purchase == "strawberry_seed":
+			check(inv.purchase_error(first_purchase).contains("Lv.2") and not inv.purchase(first_purchase) and inv.money == 20, "첫날 딸기 씨앗은 농사 Lv.2 잠금")
+		else:
+			check(inv.purchase(first_purchase) and inv.quantity(first_purchase) == 1 and inv.money == 6, "첫 수입으로 열무 씨앗 구매")
 		game.free()
 		return
 	check(inv.quantity("spinach_seed") == 0 and inv.quantity("spinach") == 5, "시작 씨앗 다섯 개로 다섯 포기 수확")
@@ -171,29 +177,123 @@ func check_first_day(first_purchase: String = "") -> void:
 	check(inv.can_purchase("axe") and inv.can_purchase("hoe") and inv.purchase("axe") and inv.money == 0, "남은 돈으로 손도끼 또는 호미 한 개 구매 가능")
 	game.free()
 
+func check_starter_field_economy() -> void:
+	var game := preload("res://game/main.tscn").instantiate()
+	root.add_child(game)
+	var grid = game.grid
+	var inv = game.inventory
+	var player = game.get_node("Farm/Player")
+	var work = player.get_node("Tilling")
+	grid.rarity_rules = grid.rarity_rules.duplicate()
+	grid.rarity_rules.unfertilized_percent = 0
+	game.get_node("HUD/PestGame").encounter_chance = 0.0
+	check(inv.money == 0 and inv.quantity("spinach_seed") == 5, "첫 두 작기의 시작 자금과 씨앗")
+	for plot_count: int in [5, 9]:
+		var cells: Array[Vector2i] = []
+		for i in plot_count:
+			var cell: Vector2i = grid.bed_rect.position + Vector2i(i % 3, floori(i / 3.0))
+			cells.append(cell)
+			preload("res://tests/work_fixture.gd").stand_by(player, cell)
+			if grid.can_till(cell):
+				inv.select_slot(0)
+				work.select_cell(cell)
+				check(work.try_start() and work.active_action == "till", "새 칸 맨손 경작")
+				work.advance(3.0)
+			for slot in [2, 3]:
+				inv.select_slot(slot)
+				work.select_cell(cell)
+				check(work.try_start() and work.active_action == ("plant" if slot == 2 else "water"), "시금치 파종과 급수")
+				work.advance(1.0)
+		grid.advance_growth(60)
+		inv.select_slot(0)
+		for cell in cells:
+			preload("res://tests/work_fixture.gd").stand_by(player, cell)
+			check(work.try_start() and work.active_action == "harvest", "잘 익은 시금치 맨손 수확")
+			work.advance(3.0)
+		check(inv.sell({"spinach": plot_count}), "한 작기의 일반 시금치 전량 판매")
+		if plot_count == 5:
+			check(inv.money == 100 and inv.progression.totals.farming == 70 and not inv.can_purchase("strawberry_seed"), "첫 수확 100원·70 XP, 딸기 잠금")
+			check(inv.purchase("spinach_seed", 9) and inv.assign_slot(2, "spinach_seed") and inv.money == 10, "시금치 아홉 칸에 재투자")
+		else:
+			check(inv.money == 190 and inv.progression.totals.farming == 186 and inv.progression.level("farming") == 2, "두 번째 수확 190원·186 XP에 농사 Lv.2")
+			check(inv.purchase("strawberry_seed", 7) and inv.purchase("spinach_seed", 2) and inv.money == 2, "딸기 일곱 칸과 시금치 두 칸 재구매")
+	game.free()
+
 func check_pea_unlock() -> void:
 	var game := preload("res://game/main.tscn").instantiate()
 	root.add_child(game)
 	var shop = game.get_node("HUD/SeedShop")
 	var inv = game.inventory
-	inv.money = 100
+	inv.money = 80
 	await shop._enter()
 	shop._open_trade(shop.Page.BUY)
 	shop._select("pea_seed")
-	check(shop.controls.get_node("%Submit").disabled and not inv.purchase("pea_seed") and inv.money == 100, "자금이 충분해도 농사 Lv.1은 완두콩 구매 불가")
-	for _i in 40:
-		inv.progression.complete_action("harvest")
+	check(shop.controls.get_node("%Submit").disabled and not inv.purchase("pea_seed") and inv.money == 80, "자금이 충분해도 농사 Lv.1은 완두콩 구매 불가")
+	var unlock: Label = shop.detail_view.get_node("%Unlock")
+	var harvest_tool: HBoxContainer = shop.detail_view.get_node("%HarvestTool")
+	var theme := preload("res://assets/ui/farm_theme.tres")
+	var red := theme.get_color("font_color", &"UnmetRequirement")
+	var ink := theme.get_color("font_color", &"Label")
+	check(red != ink and unlock.text == "농사 Lv.4" and unlock.get_theme_color("font_color") == red, "구매 레벨이 부족하면 필요 레벨만 빨간색으로 표시")
+	check(harvest_tool.has_node("mattock") and harvest_tool.get_node("mattock").self_modulate == red, "도구가 없으면 필요한 괭이 PNG를 붉은색으로 표시")
+	shop._select("spinach_seed")
+	check(harvest_tool.has_node("hands") and harvest_tool.get_node("hands").self_modulate == Color.WHITE, "맨손 작물로 전환하면 손 PNG를 원래 색으로 표시")
+	shop._select("pea_seed")
+	inv.add_item("mattock")
+	check(harvest_tool.get_node("mattock").self_modulate == Color.WHITE and unlock.get_theme_color("font_color") == red and shop.controls.get_node("%Submit").disabled, "괭이를 가방에 얻으면 수확 준비 상태만 갱신")
+	inv.progression.restore({"xp": {"farming": 1250}})
+	inv.progression.complete_action("harvest")
 	await process_frame
 	var card: Button = shop.slots.pea_seed
-	check(shop.selected == "pea_seed" and card.get_node("Price/Value").text == "100원" and not card.get_node("LearnedCheck").visible and not card.get_node("Locked").visible, "열린 상점에서 농사 Lv.2가 되면 완두콩 잠금이 가격으로 교체")
-	check(not shop.controls.get_node("%Submit").disabled and shop.detail_view.get_node("%Owned").text.contains("농사 Lv.2"), "해금된 완두콩의 레벨과 구매 가능 상태 표시")
+	check(shop.selected == "pea_seed" and card.get_node("Price/Value").text == "80원" and not card.get_node("LearnedCheck").visible and not card.get_node("Locked").visible, "열린 상점에서 농사 Lv.4가 되면 완두콩 잠금이 가격으로 교체")
+	check(not shop.controls.get_node("%Submit").disabled and unlock.text == "농사 Lv.4" and unlock.get_theme_color("font_color") == ink, "해금된 완두콩의 레벨과 구매 가능 상태 표시")
 	click(shop.controls.get_node("%Submit"))
-	check(inv.quantity("pea_seed") == 1 and inv.money == 0, "해금 직후 선택한 완두콩 씨앗 100원 결제")
+	check(inv.quantity("pea_seed") == 1 and inv.money == 0, "해금 직후 선택한 완두콩 씨앗 80원 결제")
+	game.free()
+
+func check_bat_guano_unlock() -> void:
+	var game := preload("res://game/main.tscn").instantiate()
+	root.add_child(game)
+	var inv = game.inventory
+	var shop = game.get_node("HUD/SeedShop")
+	inv.progression.restore({"xp": {"farming": 538}})
+	inv.money = 16
+	await shop._enter()
+	shop._open_trade(shop.Page.BUY)
+	await process_frame
+	click(shop.catalog_view.get_node("%Tabs").get_child(1))
+	await process_frame
+	if not shop.slots.has("bat_guano"):
+		check(false, "비료 탭에 상급 비료가 표시되어야 한다")
+		game.free()
+		return
+	click(shop.slots.bat_guano)
+	var submit: Button = shop.controls.get_node("%Submit")
+	check(shop.selected == "bat_guano" and submit.disabled and shop.controls.get_node("%Status").text == "농사 Lv.3 필요", "농사 Lv.2에서 상급 비료 구매 잠금")
+	check(not inv.purchase("bat_guano") and inv.money == 16 and inv.quantity("bat_guano") == 0, "해금 전 자금과 수량 보존")
+	inv.progression.complete_action("till")
+	await process_frame
+	check(inv.progression.totals.farming == 540 and not submit.disabled and not shop.slots.bat_guano.get_node("Locked").visible, "농사 Lv.3 도달 즉시 상급 비료 구매 가능")
+	check(inv.unlock_names("farming", 3).has("박쥐똥 비료") and inv.unlock_names("farming", 3).has("스프링클러"), "농사 Lv.3 두 품목 구매 해금 안내")
+	click(submit)
+	check(inv.money == 0 and inv.quantity("bat_guano") == 1, "박쥐똥 비료 1개에 16원 결제")
+	tap(KEY_ESCAPE)
+	await shop._leave()
+	var cell: Vector2i = game.grid.bed_rect.get_center()
+	game.grid.till(cell)
+	inv.assign_slot(0, "bat_guano")
+	var player = game.get_node("Farm/Player")
+	preload("res://tests/work_fixture.gd").stand_by(player, cell)
+	tap(KEY_SPACE)
+	player.get_node("Tilling").advance(1.0)
+	check(inv.quantity("bat_guano") == 0 and game.grid.rare_chance_percent(cell) == 30, "구매한 상급 비료 시비 완료와 희귀 확률 적용")
 	game.free()
 
 func run() -> void:
 	await check_pea_unlock()
+	await check_bat_guano_unlock()
 	check_first_day()
+	check_starter_field_economy()
 	check_first_day("young_radish_seed")
 	check_first_day("strawberry_seed")
 	root.size = Vector2i(704, 448)
@@ -342,7 +442,6 @@ func run() -> void:
 		var extra: Resource = inv.catalog.lettuce_seed.duplicate()
 		extra.id = "layout_seed_%d" % index
 		extra.buy_price = 4999
-		extra.max_quantity = 9999
 		extra.display_name = "아주 긴 이름을 가진 농장 상점 진열 검사용 상추 씨앗 %d" % index
 		inv.catalog[extra.id] = extra
 		fixtures.append(extra.id)
@@ -383,8 +482,8 @@ func run() -> void:
 	list.ensure_control_visible(shop.slots["pea_seed"])
 	await process_frame
 	click(shop.slots["pea_seed"])
-	check(shop.detail_view.get_node("%Growth").text == shop.detail_view.growth_time(inv.catalog.pea_seed.crop.growth_seconds) and shop.detail_view.get_node("%DetailSubtitle").text.contains("수확 도구 괭이 이상") and shop.detail_view.get_node("%Info").text == "봄 파종", "완두콩 성장 시간·필요 도구 표시")
-	check(shop.controls.get_node("%Status").text == "농사 Lv.2 필요", "완두콩 선택 시 구매 조건")
+	check(shop.detail_view.get_node("%Growth").text == shop.detail_view.growth_time(inv.catalog.pea_seed.crop.growth_seconds) and shop.detail_view.get_node("%HarvestTool").has_node("mattock") and shop.detail_view.get_node("%PlantingSeasons").has_node("spring") and not shop.detail_view.get_node("%Info").visible, "완두콩 성장 시간·필요 도구 표시")
+	check(shop.controls.get_node("%Status").text == "농사 Lv.4 필요", "완두콩 선택 시 구매 조건")
 	await capture("shop_locked")
 	list.ensure_control_visible(shop.slots["lettuce_seed"])
 	await process_frame
@@ -403,9 +502,9 @@ func run() -> void:
 	check(balance.is_visible_in_tree() and balance.text == "%d원" % inv.money, "구매 직후 상점 잔액 갱신")
 	check(shop.controls.get_node("%Status").text.is_empty() and shop.header.get_node("%CoinEffect").visible, "구매 성공 후 금화 효과")
 	click(shop.catalog_view.get_node("%Tabs").get_child(1))
-	check(shop.slots.keys() == ["fertilizer", "bone_meal"], "비료 탭에는 농사 1·2단계 품목만 표시")
+	check(shop.slots.keys() == ["fertilizer", "bone_meal", "bat_guano"], "비료 탭에 농사 Lv.1~3 비료 진열")
 	await process_frame
-	for id in ["bone_meal", "fertilizer"]:
+	for id in ["bat_guano", "bone_meal", "fertilizer"]:
 		var feed = inv.catalog[id]
 		var offer = shop.slots[id]
 		click(offer)
@@ -414,17 +513,18 @@ func run() -> void:
 		var words := tip.find_children("*", "Label", true, false).map(func(label): return label.text)
 		for word in [feed.display_name, feed.grade, feed.reduction_text(), "%d%%" % feed.rare_percent, "%d원" % feed.buy_price]:
 			check(word in words, "비료 카드 툴팁 · " + word)
-		check(("농사 Lv.2" in words) == (id == "bone_meal"), "잠긴 비료만 필요 숙련도 표시")
+		var level: int = inv.required_level(id)
+		check(("농사 Lv.%d" % level in words) == (level > 1), "잠긴 비료만 필요 숙련도 표시")
 		check(not shop.detail_view.get_node("%ReductionFact").visible, "비료는 농기구 전용 행 숨김")
 		tip.free()
 		if id == "bone_meal":
 			await capture("fertilizer_shop")
-	check(not shop.detail_view.get_node("%GrowthFact").visible and not shop.detail_view.get_node("%HarvestPriceFact").visible and shop.detail_view.get_node("%SeedPrice").text == "10원" and shop.detail_view.get_node("%Info").visible, "비료에는 구매가와 실제 효과만 표시")
-	inv.money = 9
+	check(not shop.detail_view.get_node("%GrowthFact").visible and not shop.detail_view.get_node("%HarvestPriceFact").visible and shop.detail_view.get_node("%SeedPrice").text == "5원" and shop.detail_view.get_node("%Info").visible, "비료에는 구매가와 실제 효과만 표시")
+	inv.money = 4
 	inv.changed.emit()
 	check(shop.controls.get_node("%Submit").disabled and shop.controls.get_node("%Status").text.contains("부족"), "1원 부족 안내")
 	check(not inv.purchase("fertilizer"), "잔액 부족 거절")
-	inv.money = 10
+	inv.money = 5
 	check(inv.purchase("fertilizer") and inv.money == 0, "가격과 같은 잔액 허용")
 	check(not inv.purchase("watering_can") and not inv.purchase("lettuce_seed", 0), "비판매 도구와 잘못된 수량 거절")
 	click(shop.catalog_view.get_node("%Tabs").get_child(3))
@@ -487,7 +587,7 @@ func run() -> void:
 	grid.till(cell)
 	inv.add_item("mattock")
 	inv.assign_slot(1, "mattock")
-	inv.progression.totals.farming = 240
+	inv.progression.totals.farming = 1260
 	inv.money = 200
 	for item in inv.catalog.values():
 		if item.crop == null:
@@ -523,7 +623,7 @@ func run() -> void:
 		check(inv.money == starting + item.crop.produce_sell_price - item.buy_price * 2, "왕복 거래 잔액")
 		if item.id != "lettuce_seed":
 			inv.consume(item.id, 1)
-	check(not inv.purchase("lettuce_seed", 100), "스택 한도 초과 거절")
+	check(not inv.purchase("lettuce_seed", inv.available("lettuce_seed") + 1), "인벤토리 전체 공간 초과 거절")
 	grid.season_id = "spring"
 	await check_hoe_purchase(scene)
 	inv.add_item("spinach", 2)

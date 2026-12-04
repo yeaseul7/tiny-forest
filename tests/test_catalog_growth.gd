@@ -30,7 +30,22 @@ func run() -> void:
 		stock.progression.learned[recipe.id] = true
 	var bench = game.get_node("HUD/Workbench")
 	bench.show()
-	bench._category_chosen("벌목 도구")
+	bench._refresh()
+	var tabs = bench.catalog.get_node("%Tabs")
+	var logging_tab: Button
+	for tab: Button in tabs.get_children():
+		check(tab.text != "전체" and tab.theme_type_variation == &"RecipeTab", "제작 분류만 책갈피에 표시")
+		if tab.text == "벌목 도구":
+			logging_tab = tab
+	check(tabs.get_child(0).button_pressed and bench.slots.recipe_hoe.visible and not bench.slots.recipe_axe.visible, "처음 연 분류와 제작법 일치")
+	logging_tab.grab_focus()
+	for pressed in [true, false]:
+		var event := InputEventKey.new()
+		event.physical_keycode = KEY_ENTER
+		event.keycode = KEY_ENTER
+		event.pressed = pressed
+		root.push_input(event, true)
+	check(logging_tab.button_pressed and bench.category == "벌목 도구", "키보드로 책갈피 전환")
 	bench._select("test_recipe_35")
 	await process_frame
 	await process_frame

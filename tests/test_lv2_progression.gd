@@ -75,18 +75,18 @@ func capture(game: Node, name: String) -> void:
 func check_crop_data(game: Node) -> void:
 	var inventory = game.inventory
 	var expected := {
-		"pea": ["spring", 2, 100, 80, 85, 35, 2],
-		"chives": ["spring", 3, 60, 40, 85, 35, 2],
-		"eggplant": ["summer", 2, 60, 55, 90, 35, 2],
-		"cherry_tomato": ["summer", 3, 60, 40, 85, 35, 2],
-		"broccoli": ["autumn", 2, 60, 55, 90, 35, 2],
-		"red_chard": ["autumn", 3, 60, 40, 85, 35, 2],
-		"winter_leek": ["winter", 2, 60, 55, 90, 35, 2],
-		"kale": ["winter", 3, 60, 40, 85, 35, 2],
+		"pea": ["spring", 2, 80, 72, 85, 35, 4],
+		"chives": ["spring", 3, 72, 49, 85, 35, 4],
+		"eggplant": ["summer", 2, 64, 60, 90, 35, 4],
+		"cherry_tomato": ["summer", 3, 72, 49, 85, 35, 4],
+		"broccoli": ["autumn", 2, 64, 60, 90, 35, 4],
+		"red_chard": ["autumn", 3, 72, 49, 85, 35, 4],
+		"winter_leek": ["winter", 2, 64, 60, 90, 35, 4],
+		"kale": ["winter", 3, 72, 49, 85, 35, 4],
 	}
 	var season_count := {}
 	inventory.money = 2000
-	inventory.progression.totals.farming = 240
+	inventory.progression.totals.farming = 1260
 	inventory.progression.changed.emit()
 	for id: String in expected:
 		var row: Array = expected[id]
@@ -95,12 +95,12 @@ func check_crop_data(game: Node) -> void:
 		var crop: Resource = seed.crop
 		check(crop.seasons.size() == 1 and crop.seasons[0] == row[0], id + " 파종 계절")
 		check(crop.harvests_per_plant == row[1] and seed.buy_price == row[2] and crop.produce_sell_price == row[3], id + " 회차·씨앗값·회당 판매가")
-		check(crop.growth_seconds == row[4] and crop.regrowth_seconds == row[5] and inventory.required_level(seed_id) == row[6], id + " 첫 성장·재성장·Lv.2 구매")
+		check(crop.growth_seconds == row[4] and crop.regrowth_seconds == row[5] and inventory.required_level(seed_id) == row[6], id + " 첫 성장·재성장·Lv.4 구매")
 		check(crop.stages.get_width() >= (5 + 3 * (crop.harvests_per_plant - 1)) * crop.stages.get_height(), id + " 재성숙까지 모든 프레임 연결")
 		check(inventory.catalog[String(crop.rare_id)].sell_price == row[3] * 2, id + " 희귀 판매가")
 		season_count[row[0]] = int(season_count.get(row[0], 0)) + 1
-		check(inventory.purchase(seed_id), id + " Lv.2 씨앗 구매")
-	check(season_count == {"spring": 2, "summer": 2, "autumn": 2, "winter": 2}, "Lv.2 계절별 두 작물, 총 8종")
+		check(inventory.purchase(seed_id), id + " Lv.4 씨앗 구매")
+	check(season_count == {"spring": 2, "summer": 2, "autumn": 2, "winter": 2}, "Lv.4 계절별 두 작물, 총 8종")
 	check(inventory.catalog.pea_seed.crop.min_harvest_grade == 2 and inventory.catalog.chives_seed.crop.min_harvest_grade == 0, "완두콩 괭이 조건 유지, 신규 작물 맨손 수확")
 	check(not inventory.can_purchase("felling_axe") and not inventory.progression.eligible_for_request("recipe_felling_axe"), "벌목용 도끼의 새 해금·구매 보류")
 
@@ -133,7 +133,7 @@ func check_pea_cycles(game: Node) -> void:
 	var produce: String = harvest_with_tool(game, cell, 1.875)
 	check(produce == "pea" and grid.planted_seed(cell) == "pea_seed" and grid.harvest_count(cell) == 1, "중간 수확은 작물·뿌리를 남김")
 	check(not grid.is_watered(cell) and grid.can_water(cell) and grid.visual_stage(cell) == 5, "중간 수확 뒤 급수 필요 상태와 밑동 표시")
-	check(inventory.progression.totals.farming == before_xp + 6, "수확 성공마다 기존 6 XP 지급")
+	check(inventory.progression.totals.farming == before_xp + 10, "수확 성공마다 10 XP 지급")
 	await capture(game, "pea_after_first_harvest")
 	work.select_cell(cell)
 	check(work.action_hint().contains("물을 주면 다시 자라요"), "중간 수확 직후 다음 행동 안내")
@@ -157,7 +157,7 @@ func check_pea_cycles(game: Node) -> void:
 	var second_xp: int = inventory.progression.totals.farming
 	var second := harvest_with_tool(game, cell, 1.875)
 	check(second == "pea" and grid.planted_crop(cell) == null and inventory.quantity("pea") == 2, "완두콩 두 번째 수확 후 포기 제거")
-	check(inventory.progression.totals.farming == second_xp + 6 and second_xp == before_xp + 8, "두 번째 수확 6 XP, 중간 급수 2 XP")
+	check(inventory.progression.totals.farming == second_xp + 10 and second_xp == before_xp + 10, "두 번째 수확 10 XP, 중간 급수 0 XP")
 
 func check_three_harvest_crop(game: Node) -> void:
 	var grid = game.grid
@@ -166,14 +166,14 @@ func check_three_harvest_crop(game: Node) -> void:
 	var work = player.get_node("Tilling")
 	var cell: Vector2i = grid.bed_rect.position + Vector2i.RIGHT
 	game.calendar.advance(game.calendar.DAY_SECONDS * game.calendar.DAYS_PER_SEASON)
-	game.get_node("HUD/Calendar").text = game.calendar.date_text()
+	game.get_node("HUD/Calendar").present(game.calendar)
 	check(grid.season_id == "summer" and grid.till(cell), "방울토마토 여름 밭")
 	inventory.assign_slot(0, "cherry_tomato_seed")
 	inventory.progression.totals.farming = 0
 	Fixture.stand_by(player, cell)
 	tap(KEY_SPACE)
-	check(not work.is_working() and inventory.quantity("cherry_tomato_seed") == 1 and work.action_hint().contains("농사 Lv.2"), "획득한 신규 씨앗도 Lv.1에는 심을 수 없음")
-	inventory.progression.totals.farming = 240
+	check(not work.is_working() and inventory.quantity("cherry_tomato_seed") == 1 and work.action_hint().contains("농사 Lv.4"), "획득한 신규 씨앗도 Lv.1에는 심을 수 없음")
+	inventory.progression.totals.farming = 1260
 	use_tool(game, cell, "plant", 1.0)
 	check(inventory.quantity("cherry_tomato_seed") == 0, "씨앗 하나로 세 회차 시작")
 	for cycle in 3:
@@ -194,7 +194,7 @@ func check_three_harvest_crop(game: Node) -> void:
 			await capture(game, "cherry_tomato_second_mature")
 		var xp_before: int = inventory.progression.totals.farming
 		var id := harvest_with_tool(game, cell, 3.0)
-		check(id == "cherry_tomato" and inventory.progression.totals.farming == xp_before + 6, "회당 수확물과 경험치")
+		check(id == "cherry_tomato" and inventory.progression.totals.farming == xp_before + 10, "회당 수확물과 경험치")
 		if cycle < 2:
 			check(grid.planted_crop(cell) != null and not grid.is_watered(cell) and grid.visual_stage(cell) == [5, 8][cycle], "수확한 줄기는 다시 물 주기 전까지 대기")
 			if cycle == 0:
@@ -242,20 +242,20 @@ func check_forest_bag(game: Node) -> void:
 	var funds: int = inv.money
 	tap(KEY_I)
 	await process_frame
-	for pair in [["twig", "twig_bundle_5", 5], ["wood", "log_pile", 100]]:
-		var index: int = inv.bag_index(pair[0])
+	var button: Button = bag.get_node("%ConvertItem")
+	click(bag.bag_slots[inv.bag_index("twig")])
+	check(not button.is_visible_in_tree(), "채집 Lv.2에도 나뭇가지 가방 버튼 숨김")
+	click(bag.bag_slots[inv.bag_index("wood")])
+	await process_frame
+	check(button.is_visible_in_tree() and not button.disabled, "가방에서 목재 묶기 가능")
+	click(button)
+	check(inv.quantity("wood") == 0 and inv.quantity("log_pile") == 1, "숲에서 통나무 더미로 묶기")
+	var index: int = inv.bag_index("log_pile")
+	if index >= 0:
 		click(bag.bag_slots[index])
 		await process_frame
-		var button: Button = bag.get_node("%ConvertItem")
-		check(button.is_visible_in_tree() and not button.disabled, "가방에서 선택한 재료 묶기 가능")
 		click(button)
-		check(inv.quantity(pair[0]) == 0 and inv.quantity(pair[1]) == 1, "숲에서 가방 버튼으로 묶기")
-		index = inv.bag_index(pair[1])
-		if index >= 0:
-			click(bag.bag_slots[index])
-			await process_frame
-			click(button)
-		check(inv.quantity(pair[0]) == pair[2] and inv.quantity(pair[1]) == 0, "같은 가방에서 전량 풀기")
+	check(inv.quantity("wood") == 100 and inv.quantity("log_pile") == 0, "같은 가방에서 목재 전량 풀기")
 	tap(KEY_I)
 	check(inv.progression.snapshot() == before and inv.money == funds, "묶고 풀어도 돈과 경험치 보존")
 

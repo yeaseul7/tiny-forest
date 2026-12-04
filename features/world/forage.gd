@@ -14,6 +14,7 @@ var _view: Node2D
 var _player: Node2D
 var _rng := RandomNumberGenerator.new()
 var _home_sites: Array[Vector2i] = []
+var _home_vine_sites: Array[Vector2i] = []
 var _trail_edges: Array[Vector2i] = []
 var _clearings: Array[Vector2i] = []
 var _sprites: Dictionary[Vector2i, Sprite2D] = {}
@@ -56,8 +57,10 @@ func configure(model: RefCounted, view: Node2D, world: Node2D, player: Node2D, c
 			var cell := Vector2i(x, y)
 			if view.is_open_meadow(cell):
 				_home_sites.append(cell)
-				if not decorated.has(cell) and view.near_home_path(cell, grid.tile_size * 1.5):
-					_trail_edges.append(cell)
+				if not decorated.has(cell):
+					_home_vine_sites.append(cell)
+					if view.near_home_path(cell, grid.tile_size * 1.5):
+						_trail_edges.append(cell)
 	var pebble: Resource = catalog.get("pebble")
 	if pebble != null:
 		_clearings = _habitat_sites(pebble)
@@ -70,37 +73,70 @@ func configure(model: RefCounted, view: Node2D, world: Node2D, player: Node2D, c
 	if not saved.is_empty():
 		restore_snapshot(saved, catalog)
 		return
-	for i in (grid.layout.forage_limit if not items.is_empty() else 0):
+	for i in (_shared_slot_count() if not items.is_empty() else 0):
 		var near_home: bool = i < items.size() * 2 or grid.home.size == grid.size
-		_spawn(items[i % items.size()], near_home, NO_CELL)
+		_spawn_initial(items[i % items.size()], near_home)
 	set_season(grid.season_id)
+	_fill_vine_slots(catalog.get("vine"))
+
+func _shared_slot_count() -> int:
+	return maxi(0, grid.layout.forage_limit - grid.layout.extra_vine_slots)
+
+# 기존 저장도 같은 상한까지 보충한다. 재생성 대기 중인 자리와 가지 드롭은 구분한다.
+func _fill_vine_slots(vine: Resource) -> void:
+	if vine == null:
+		return
+	var common := 0
+	for cell: Vector2i in grid.forage:
+		if grid.forage[cell].season.is_empty() and not _shake_drops.has(cell):
+			common += 1
+	for entry: Regrowth in _pending:
+		if entry.item.season.is_empty():
+			common += 1
+	for slot in range(maxi(common, _shared_slot_count()), grid.layout.forage_limit):
+		_spawn_initial(vine, slot % 2 == 0 or grid.home.size == grid.size)
+
+func _spawn_initial(item: Resource, near_home: bool) -> void:
+	if not _spawn(item, near_home, NO_CELL) and item.id == "vine" and grid.home.size != grid.size:
+		_spawn(item, not near_home, NO_CELL)
+
+func _respawn_seconds(item: Resource) -> int:
+	return grid.layout.vine_respawn_seconds if item.id == "vine" else grid.layout.forage_respawn_seconds
 
 func _spawn(item: Resource, near_home: bool, previous: Vector2i) -> bool:
-	var candidates: Array[Vector2i] = _home_sites
+	var vine: bool = item.id == "vine"
+	var candidates: Array[Vector2i] = _home_vine_sites if vine else _home_sites
 	var stone: bool = item.habitat == &"trail_edge_or_clearing"
 	if stone:
 		candidates = _trail_edges if near_home else _clearings
 		if previous != NO_CELL:
 			candidates = _trail_edges if _trail_edges.has(previous) else _clearings
-	if (near_home or stone) and candidates.is_empty():
+	var from_list := near_home or stone
+	var count: int = candidates.size() if from_list else grid.size.x * grid.size.y
+	if count == 0:
 		return false
-	var start := _rng.randi_range(0, candidates.size() - 1) if stone else 0
-	for attempt in (candidates.size() if stone else 100):
+	var start := _rng.randi_range(0, count - 1)
+	for attempt in count:
+		var index := (start + attempt) % count
 		var cell: Vector2i
-		if stone:
-			cell = candidates[(start + attempt) % candidates.size()]
-			if grid.home.has_point(cell):
-				if not _home_sites.has(cell):
-					continue
-			elif not stream.is_open_grass(cell, true):
-				continue
-		elif near_home:
-			cell = candidates[_rng.randi_range(0, candidates.size() - 1)]
+		if from_list:
+			cell = candidates[index]
 		else:
-			cell = Vector2i(_rng.randi_range(0, grid.size.x - 1), _rng.randi_range(0, grid.size.y - 1))
-			if grid.home.has_point(cell) or not stream.is_open_grass(cell):
+			cell = Vector2i(index % grid.size.x, index / grid.size.x)
+			if grid.home.has_point(cell):
 				continue
-		if _bushes.has(cell) or grid.bench_bounds.has_point(grid.cell_center(cell)) or grid.has_storage_at(cell) or cell == previous or cell == _player.occupied_cell() or grid.felled_cells.has(cell) or grid.regrown_trees.has(cell):
+		if grid.home.has_point(cell):
+			if stone and not _home_sites.has(cell):
+				continue
+		elif not stream.is_open_grass(cell, stone or vine):
+			continue
+		if grid.is_farmland(cell) or cell == previous or cell == _player.occupied_cell() or _bushes.has(cell):
+			continue
+		if grid.felled_cells.has(cell) or grid.regrown_trees.has(cell) or grid.has_storage_at(cell):
+			continue
+		if grid.bench_bounds.has_point(grid.cell_center(cell)):
+			continue
+		if vine and grid.size != grid.home.size and stream.tree_covers_ground(cell):
 			continue
 		var crowded := false
 		for other: Vector2i in grid.forage:
@@ -179,7 +215,7 @@ func _spawn_seasonal(item: Resource, previous: Vector2i) -> bool:
 	var start := posmod(hash([grid.world_seed, item.id, previous, grid.forage.size()]), _sites.size())
 	for i in _sites.size():
 		var cell := _sites[(start + i) % _sites.size()]
-		if _bushes.has(cell) or grid.forage.has(cell) or grid.has_storage_at(cell) or cell == _player.occupied_cell() or grid.bench_bounds.has_point(grid.cell_center(cell)):
+		if grid.is_farmland(cell) or _bushes.has(cell) or grid.forage.has(cell) or grid.has_storage_at(cell) or cell == _player.occupied_cell() or grid.bench_bounds.has_point(grid.cell_center(cell)):
 			continue
 		if grid.home.has_point(cell):
 			if not _home_sites.has(cell):
@@ -271,7 +307,7 @@ func _on_gathered(cell: Vector2i, item: Resource) -> void:
 	var regrowth := Regrowth.new()
 	regrowth.item = item
 	regrowth.old_cell = cell
-	regrowth.remaining = grid.layout.forage_respawn_seconds
+	regrowth.remaining = _respawn_seconds(regrowth.item)
 	if item.picked_texture != null:
 		_bushes[cell] = _ground_sprite(cell, item.picked_texture)
 		grid.picked_bush_cells[cell] = true
@@ -304,7 +340,7 @@ func _process(delta: float) -> void:
 		if regrown:
 			_pending.remove_at(i)
 		else:
-			regrowth.remaining = grid.layout.forage_respawn_seconds
+			regrowth.remaining = _respawn_seconds(regrowth.item)
 	set_process(_season_retry > 0.0 or not _pending.is_empty())
 
 func _select(cell: Vector2i) -> void:
@@ -374,13 +410,13 @@ func _introduce_pebbles(pebble: Resource) -> void:
 			_sprites[cell].free()
 			_sprites.erase(cell)
 			introduced += 1
-		if introduced >= grid.layout.forage_limit / 3:
+		if introduced >= _shared_slot_count() / 3:
 			return
 	for r: Regrowth in _pending:
 		if not grid.home.has_point(r.old_cell) and r.item.season.is_empty():
 			r.item = pebble
 			introduced += 1
-			if introduced >= grid.layout.forage_limit / 3:
+			if introduced >= _shared_slot_count() / 3:
 				return
 
 func restore_snapshot(data: Dictionary, catalog: Dictionary) -> bool:
@@ -401,6 +437,8 @@ func restore_snapshot(data: Dictionary, catalog: Dictionary) -> bool:
 		regrowth.item = catalog[entry.id]
 		regrowth.old_cell = Vector2i(entry.cell[0], entry.cell[1])
 		regrowth.remaining = float(entry.remaining)
+		if regrowth.item.id == "vine":
+			regrowth.remaining = minf(regrowth.remaining, grid.layout.vine_respawn_seconds)
 		if regrowth.item.picked_texture != null:
 			_bushes[regrowth.old_cell] = _ground_sprite(regrowth.old_cell, regrowth.item.picked_texture)
 			grid.picked_bush_cells[regrowth.old_cell] = true
@@ -410,4 +448,5 @@ func restore_snapshot(data: Dictionary, catalog: Dictionary) -> bool:
 	_rng.state = int(data.rng)
 	_introduce_pebbles(catalog.get("pebble"))
 	set_season(grid.season_id)
+	_fill_vine_slots(catalog.get("vine"))
 	return true

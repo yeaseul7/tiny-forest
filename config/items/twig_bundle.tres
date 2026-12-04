@@ -17,5 +17,4 @@ display_name = "나뭇가지 더미"
 description = "바닥에 놓은 뒤 풀면 나뭇가지 100개를 돌려받습니다."
 kind = 6
 icon = ExtResource("icon")
-max_quantity = 0
 consumable = true

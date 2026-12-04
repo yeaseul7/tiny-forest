@@ -17,5 +17,4 @@ habitat = &"woodland_edge"
 kind = 5
 icon = ExtResource("icon")
 world_texture = ExtResource("world")
-max_quantity = 0
 sell_price = 6

@@ -24,18 +24,18 @@ static func populate(list: Container, inventory: RefCounted, amounts: Dictionary
 		var count := Label.new()
 		count.name = "Count"
 		count.text = "×%d" % needed
-		row.accessibility_name = "%s %d개" % [item.display_name, needed]
+		row.accessibility_name = TranslationServer.translate("%s %d개") % [TranslationServer.translate(item.display_name), needed]
 		if mode == Mode.STOCK:
 			var title := Label.new()
-			title.text = item.display_name
+			title.text = TranslationServer.translate(item.display_name)
 			title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			row.add_child(title)
 			count.text = "%d / %d" % [owned, needed]
-			row.accessibility_name = "%s · 보유 %d / 필요 %d" % [item.display_name, owned, needed]
+			row.accessibility_name = TranslationServer.translate("%s · 보유 %d / 필요 %d") % [TranslationServer.translate(item.display_name), owned, needed]
 			count.add_theme_color_override("font_color", Color("#486338") if owned >= needed else Color("#973d26"))
 		elif mode == Mode.DEFICIT:
-			row.accessibility_name += " 부족"
+			row.accessibility_name += TranslationServer.translate(" 부족")
 			count.theme_type_variation = &"WoodTitle"
 			count.add_theme_font_size_override("font_size", 16)
 			count.add_theme_color_override("font_color", Color("#973d26"))

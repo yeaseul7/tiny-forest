@@ -16,6 +16,8 @@
 [ext_resource type="Texture2D" path="res://assets/terrain/bed_rim.png" id="rim"]
 [ext_resource type="Texture2D" path="res://assets/terrain/footpath.png" id="path"]
 
+[ext_resource type="Texture2D" path="res://assets/structures/sprinkler.png" id="sprinkler"]
+[ext_resource type="SpriteFrames" path="res://assets/effects/sprinkler_frames.tres" id="spray"]
 [ext_resource type="SpriteFrames" path="res://assets/effects/ripe_glint_frames.tres" id="glint"]
 
 [ext_resource type="Texture2D" path="res://assets/structures/seed_shop.png" id="shop"]
@@ -66,6 +68,8 @@ seed_shop = ExtResource("shop")
 shopkeeper = ExtResource("owner")
 shopkeeper_density = 1.5
 background_tint = Color(0.90, 0.92, 0.88, 1)
+sprinkler_head = ExtResource("sprinkler")
+sprinkler_spray = ExtResource("spray")
 ripe_glint = ExtResource("glint")
 bed_rim = ExtResource("rim")
 footpath = ExtResource("path")

@@ -90,6 +90,11 @@ func check_storage() -> void:
 	inv.assign_slot(1, "lettuce")
 	check(inv.sell({"lettuce": 2}) and inv.quantity("lettuce") == 3 and inv.slot_item(1) == "lettuce", "일부 판매 후 남은 수확물과 등록 슬롯 유지")
 
+	inv.assign_slot(4, "watering_can")
+	inv.assign_slot(5, "lettuce")
+	inv.select_slot(5)
+	check(restored.restore_snapshot(inv.snapshot()) and restored.selected_slot == 5 and restored.slot_item(4) == "watering_can" and restored.selected_id() == "lettuce", "5·6번 등록 및 선택을 저장 후 복원")
+
 func check_legacy_foraging_bags() -> void:
 	for sample in [[18, 35, 18], [18, 36, 24], [18, 90, 24], [24, 105, 24], [24, 108, 30], [24, 350, 30]]:
 		var old := Inventory.new(Setup)
@@ -99,11 +104,13 @@ func check_legacy_foraging_bags() -> void:
 		old.select_slot(3)
 		old.store.put_at(old.store.slots.size() - 1, "acorn", 4)
 		var saved := old.snapshot()
+		saved.erase("quick_slot_count")
+		saved.slots = saved.slots.slice(0, 4) + saved.slots.slice(old.SLOT_COUNT)
 		saved.progression.xp.foraging = sample[1]
 		var inv := Inventory.new(Setup)
 		check(inv.restore_snapshot(saved) and inv.bag_size() == sample[2] and inv.progression.totals.foraging == sample[1], "구버전 %d칸·%d XP 가방 이관" % [sample[0], sample[1]])
-		check(inv.store.slots.slice(0, saved.slots.size()) == saved.slots and inv.selected_id() == "watering_can", "기존 스택·퀵슬롯·선택 위치 보존")
-		check(inv.store.slots.slice(saved.slots.size()).all(func(slot): return slot.is_empty()), "추가 행은 빈칸")
+		check(inv.store.slots.slice(0, old.store.slots.size()) == old.store.slots and inv.selected_id() == "watering_can", "기존 스택·퀵슬롯·선택 위치 보존")
+		check(inv.store.slots.slice(old.store.slots.size()).all(func(slot): return slot.is_empty()), "추가 행은 빈칸")
 		var migrated := inv.snapshot()
 		check(inv.restore_snapshot(migrated) and inv.snapshot() == migrated, "재접속 시 반복 확장·중복 지급 방지")
 
@@ -119,13 +126,13 @@ func run() -> void:
 	check(model.slot_item(2) == "spinach_seed" and model.slot_item(3) == "watering_can", "Configured initial layout")
 	check(model.quantity("spinach_seed") == 5 and model.quantity("watering_can") == 1, "Configured item quantities")
 	check(model.quantity("hoe") == 0 and not model.catalog.has("hands"), "No initial hoe or bare hands item")
-	check(not model.assign_slot(0, "hoe") and not model.assign_slot(4, "spinach_seed"), "Reject unowned items and invalid slots")
-	check(not model.select_slot(-1) and not model.select_slot(4), "Reject invalid selection")
+	check(not model.assign_slot(0, "hoe") and not model.assign_slot(6, "spinach_seed"), "Reject unowned items and invalid slots")
+	check(not model.select_slot(-1) and not model.select_slot(6), "Reject invalid selection")
 	for index in range(40):
-		var slot := index % 4
+		var slot := index % Inventory.SLOT_COUNT
 		check(model.assign_slot(slot, "spinach_seed"), "Move item reference between slots")
 		var references := 0
-		for candidate in range(4):
+		for candidate in range(Inventory.SLOT_COUNT):
 			if model.slot_item(candidate) == "spinach_seed":
 				references += 1
 		check(references == 1 and model.quantity("spinach_seed") == 5, "Registration never duplicates or consumes items")
@@ -142,10 +149,10 @@ func run() -> void:
 	check(model.consume("spinach_seed", 3) and model.selected_id().is_empty(), "Exhaustion empties selected slot")
 	check(model.quantity("spinach_seed") == 0, "Exhausted item has no remaining quantity")
 	check(other.quantity("spinach_seed") == 5 and other.slot_item(2) == "spinach_seed", "Instances do not share runtime state")
-	check(not model.add_item("hoe", 2) and not model.add_item("unknown"), "Respect data-defined limits and known ids")
+	check(model.add_item("hoe", 2) and not model.add_item("unknown"), "동일 도구 복수 획득과 미등록 품목 거절")
 	check(not model.add_item("spinach_seed", 9223372036854775807), "Huge quantity cannot overflow validation")
-	check(model.add_item("hoe") and model.quantity("hoe") == 1, "Acquired hoe can enter inventory")
-	check(not model.add_item("hoe"), "Durable tool respects maximum quantity")
+	check(model.add_item("hoe") and model.quantity("hoe") == 3, "호미는 별도 칸에 추가 획득")
+	check(model.add_item("hoe") and model.quantity("hoe") == 4, "도구의 총 보유량 제한 없음")
 
 	var scene = load("res://game/main.tscn").instantiate()
 	root.add_child(scene)
@@ -163,24 +170,24 @@ func run() -> void:
 	check(work.is_working() and work.active_tool == player.bare_hands_tool, "새 게임 첫 입력인 Space로 맨손 경작 시작")
 	send_key(KEY_ESCAPE)
 	send_key(KEY_ESCAPE, false)
-	for slot in range(4):
+	for slot in range(Inventory.SLOT_COUNT):
 		send_key(KEY_1 + slot)
 		await process_frame
 		send_key(KEY_1 + slot, false)
 		check(inventory.selected_slot == slot, "Physical number key selects matching slot")
-		check(held.visible == (slot >= 2), "Held layer matches selected item")
+		check(held.visible == (slot in [2, 3]), "Held layer matches selected item")
 		check(ui.quick_slots[slot].get_node("Socket").texture == ui.quick_slots[slot].GOLD, "Selected slot is highlighted")
 	send_key(KEY_1, true, true)
-	check(inventory.selected_slot == 3, "Number key echo is ignored")
-	ui.get_node("QuickSlots/Slot1").pressed.emit()
+	check(inventory.selected_slot == 5, "Number key echo is ignored")
+	ui.quick_slots[0].pressed.emit()
 	check(inventory.selected_slot == 0 and not held.visible, "Mouse slot selection also equips hands")
 	check(ui.quick_slots[0].get_node("Socket") is NinePatchRect, "슬롯은 픽셀 PNG를 9분할해 표시한다")
 	check(not ui.has_node("QuickSlotTitle"), "슬롯 위에는 제목을 표시하지 않는다")
 	check(inventory.add_item("spinach_seed", 94), "수량 표시 최대 두 자릿수 준비")
 	await process_frame
 	await process_frame
-	check(ui.quick_slots[2].get_node("Count").text == "50" and inventory.store.count_at(4 + inventory.bag_index("spinach_seed")) == 49, "퀵슬롯과 소지품에 각 스택 수량을 표시한다")
-	for slot in range(4):
+	check(ui.quick_slots[2].get_node("Count").text == "50" and inventory.store.count_at(inventory.SLOT_COUNT + inventory.bag_index("spinach_seed")) == 49, "퀵슬롯과 소지품에 각 스택 수량을 표시한다")
+	for slot in range(Inventory.SLOT_COUNT):
 		var button: Button = ui.quick_slots[slot]
 		check(Rect2(Vector2.ZERO, button.size).encloses(ui.quick_slots[slot].get_node("Count").get_rect()), "수량은 슬롯 바깥으로 튀어나오지 않는다")
 		check(ui.quick_slots[slot].get_node("Icon").get_rect().encloses(ui.quick_slots[slot].get_node("Count").get_rect()), "수량은 아이템 이미지 영역 안에서 우하단에 겹쳐 표시한다")
@@ -266,18 +273,19 @@ func run() -> void:
 	check(inventory.bag_index("spinach_seed") == -1 and inventory.bag_index("watering_can") == -1, "퀵슬롯의 초기 씨앗과 물뿌리개는 가방 칸을 차지하지 않는다")
 	await drag_slot(ui.quick_slots[2], ui.bag_slots[8])
 	var seed_slot = ui.bag_slots[8]
+	for i in Inventory.SLOT_COUNT:
+		check(ui.quick_slots[i].global_position.x == ui.bag_slots[i].global_position.x, "가방에서 퀵슬롯과 소지품 열 정렬")
 	var grid = ui.panel.find_child("BagGrid", true, false)
-	check(grid.columns == 6 and grid.get_child_count() == 18 and ui.quick_bar.columns == 4, "소지품 6열 18칸과 가로 퀵슬롯 네 칸")
+	check(grid.columns == 6 and grid.get_child_count() == 18 and ui.quick_bar.columns == 6 and ui.quick_slots.size() == 6, "소지품 6열 18칸과 가로 퀵슬롯 여섯 칸")
 	check(ui.panel.get_global_rect().get_center().is_equal_approx(root.get_visible_rect().get_center()), "가방을 화면 중앙에 표시한다")
 	check(ui.get_node("Dimmer").visible and ui.panel.is_ancestor_of(ui.quick_bar), "배경을 어둡게 하고 장착 슬롯을 가방 안에 표시한다")
-	check_item_tip(seed_slot._make_custom_tooltip(seed_slot.tooltip_text), ["시금치 씨앗", "심는 계절", "사계절", "성장", "60초", "구매", "%d원" % inventory.catalog.spinach_seed.buy_price, "소지품 선택 후 1–4 또는 드래그로 퀵슬롯 등록"])
+	check_item_tip(seed_slot._make_custom_tooltip(seed_slot.tooltip_text), ["시금치 씨앗", "수확 도구 및 계절", "성장", "60초", "구매", "%d원" % inventory.catalog.spinach_seed.buy_price, "소지품 선택 후 1–6 또는 드래그로 퀵슬롯 등록"])
 	var tooltip = preload("res://features/inventory/item_tooltip.gd")
 	check_item_tip(tooltip.new("호미", inventory.catalog.hoe), ["호미", "용도", "경작 · 작물 수확", "경작 시간", "1.5초", "수확 가능 등급", "1등급까지", "수확 시간 단축", "50%", "작업 범위", "1칸 거리", "구매", "%d원" % inventory.catalog.hoe.buy_price])
-	for sample in [["fertilizer", "소똥 비료", "하급", "10%", "10원"], ["bone_meal", "뼛가루 비료", "중급", "15%", "20원"], ["bat_guano", "박쥐똥 비료", "상급", "20%", ""]]:
+	for sample in [["fertilizer", "소똥 비료", "하급", "10%", "5원"], ["bone_meal", "뼛가루 비료", "중급", "15%", "9원"], ["bat_guano", "박쥐똥 비료", "상급", "20%", "16원"]]:
 		var feed = inventory.catalog[sample[0]]
 		var words := [sample[1], "등급", sample[2], "성장 시간 단축", sample[3], "희귀 작물", "%d%%" % feed.rare_percent]
-		if not sample[4].is_empty():
-			words.append_array(["구매", sample[4]])
+		words.append_array(["구매", sample[4]])
 		check_item_tip(tooltip.new(feed.display_name, feed), words)
 	check_item_tip(tooltip.new("상추", inventory.catalog.lettuce), ["상추", "판매", "%d원" % inventory.catalog.lettuce.sell_price])
 	check_item_tip(tooltip.new("거대 상추", inventory.catalog.giant_lettuce), ["거대 상추", "등급", "희귀", "판매", "%d원" % inventory.catalog.giant_lettuce.sell_price])
@@ -304,10 +312,10 @@ func run() -> void:
 	var water_index: int = inventory.bag_index("watering_can")
 	await drag_slot(ui.bag_slots[9], ui.bag_slots[water_index])
 	check(inventory.bag_item(9) == "watering_can" and inventory.bag_item(water_index) == "spinach_seed", "가방의 두 아이템 위치를 교환한다")
-	await drag_slot(ui.bag_slots[water_index], ui.quick_slots[3])
-	check(inventory.slot_item(3) == "spinach_seed" and inventory.slot_item(1) == "", "가방에서 장착 슬롯으로 끌어 등록한다")
-	await drag_slot(ui.quick_slots[3], ui.quick_slots[1])
-	check(inventory.slot_item(1) == "spinach_seed" and inventory.slot_item(3) == "", "장착 슬롯 간 끌기로 참조를 옮긴다")
+	await drag_slot(ui.bag_slots[water_index], ui.quick_slots[4])
+	check(inventory.slot_item(4) == "spinach_seed" and inventory.slot_item(1) == "", "가방에서 장착 슬롯으로 끌어 등록한다")
+	await drag_slot(ui.quick_slots[4], ui.quick_slots[1])
+	check(inventory.slot_item(1) == "spinach_seed" and inventory.slot_item(4) == "", "장착 슬롯 간 끌기로 참조를 옮긴다")
 	await drag_slot(ui.quick_slots[1], ui.bag_slots[7])
 	check(inventory.slot_item(1) == "" and inventory.bag_item(7) == "spinach_seed", "장착 아이템을 가방에 놓으면 해제한다")
 	check(inventory.quantity("spinach_seed") == 5 and inventory.quantity("watering_can") == 1, "이동과 등록 중 보유 수량을 보존한다")
@@ -316,18 +324,18 @@ func run() -> void:
 	check(ui.bag_slots[6].get_node("Socket").texture == ui.bag_slots[6].GOLD, "방향키로 가방 선택 칸을 옮긴다")
 	send_key(KEY_RIGHT)
 	send_key(KEY_RIGHT, false)
-	send_key(KEY_4)
-	send_key(KEY_4, false)
-	check(inventory.slot_item(3) == "spinach_seed", "방향키로 고른 소지품을 숫자키로 등록한다")
+	send_key(KEY_6)
+	send_key(KEY_6, false)
+	check(inventory.slot_item(5) == "spinach_seed", "방향키로 고른 소지품을 숫자키로 등록한다")
 	var unassign := InputEventMouseButton.new()
-	unassign.position = ui.quick_slots[3].get_global_rect().get_center()
+	unassign.position = ui.quick_slots[5].get_global_rect().get_center()
 	unassign.global_position = unassign.position
 	unassign.button_index = MOUSE_BUTTON_RIGHT
 	unassign.pressed = true
 	root.push_input(unassign, true)
 	unassign.pressed = false
 	root.push_input(unassign, true)
-	check(inventory.slot_item(3).is_empty() and inventory.bag_index("spinach_seed") >= 0 and inventory.quantity("spinach_seed") == 5, "우클릭으로 해제하면 씨앗 다섯 개가 가방으로 돌아간다")
+	check(inventory.slot_item(5).is_empty() and inventory.bag_index("spinach_seed") >= 0 and inventory.quantity("spinach_seed") == 5, "우클릭으로 해제하면 씨앗 다섯 개가 가방으로 돌아간다")
 	send_key(KEY_ESCAPE)
 	await process_frame
 	send_key(KEY_ESCAPE, false)

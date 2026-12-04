@@ -13,7 +13,7 @@ static func id_at(index: int) -> String:
 static func label_for(id: String) -> String:
 	for season: Dictionary in SEASONS:
 		if season.id == id:
-			return season.label
+			return TranslationServer.translate(season.label)
 	return id
 
 static func labels_for(ids: PackedStringArray) -> PackedStringArray:
@@ -26,4 +26,4 @@ static func labels_for(ids: PackedStringArray) -> PackedStringArray:
 
 static func planting_label(ids: PackedStringArray) -> String:
 	var labels := labels_for(ids)
-	return "사계절" if SEASONS.all(func(entry): return ids.has(entry.id)) else " · ".join(labels)
+	return TranslationServer.translate("사계절") if SEASONS.all(func(entry): return ids.has(entry.id)) else " · ".join(labels)

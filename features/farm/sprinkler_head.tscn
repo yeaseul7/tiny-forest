@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/farm/sprinkler_head.gd" id="head"]
+
+[node name="SprinklerHead" type="Sprite2D"]
+visible = false
+script = ExtResource("head")
+
+[node name="Outlet" type="Node2D" parent="."]
+position = Vector2(0, -1)
+scale = Vector2(1, 0.8)
+
+[node name="Spray" type="AnimatedSprite2D" parent="Outlet"]
+centered = false
+offset = Vector2(-24, -20)

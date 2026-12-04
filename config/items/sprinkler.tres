@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/item_definition.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/items/sprinkler.png" id="icon"]
+
+[resource]
+script = ExtResource("item")
+id = "sprinkler"
+display_name = "스프링클러"
+description = "밭 네 칸이 만나는 곳에 설치하면 주변 2×2의 마른 경작지에 자동으로 물을 줍니다."
+icon = ExtResource("icon")
+buy_price = 300
+consumable = true

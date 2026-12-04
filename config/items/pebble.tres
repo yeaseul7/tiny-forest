@@ -13,5 +13,4 @@ description = "오솔길 가장자리와 공터에서 줍는 납작한 회갈색
 kind = 5
 icon = ExtResource("icon")
 world_texture = ExtResource("world")
-max_quantity = 0
 sell_price = 3

@@ -13,7 +13,7 @@ const STAGE_NAMES := ["파종", "발아", "새싹", "성장 중", "성숙"]
 @export_range(1, 3600) var regrowth_seconds := 35
 @export_enum("맨손", "호미", "괭이") var min_harvest_grade := 0
 @export var hand_harvest_animation: StringName = &"hands"
-@export_range(1, 2) var planting_level := 1
+@export_range(1, 4) var planting_level := 1
 @export var harvests_per_plant := 1
 # 한 줄에 파종·발아·새싹·성장·수확 적기 순서로 들어간다.
 @export var stages: Texture2D
@@ -27,7 +27,7 @@ const STAGE_NAMES := ["파종", "발아", "새싹", "성장 중", "성숙"]
 @export var rare_art: Texture2D
 
 func harvest_requirement() -> String:
-	return ["맨손", "호미", "괭이"][min_harvest_grade] + " 이상"
+	return [tr("맨손"), tr("호미 또는 괭이"), tr("괭이")][min_harvest_grade]
 
 func stage_at(elapsed: float, duration := -1.0) -> int:
 	var cycle_duration := float(growth_seconds) if duration <= 0.0 else duration

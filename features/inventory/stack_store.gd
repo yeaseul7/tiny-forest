@@ -4,11 +4,35 @@ extends RefCounted
 var slots: Array[Dictionary] = []
 var limit: int
 var reserved: int
+var item_limits: Dictionary = {}
 
-func _init(capacity: int, stack_limit: int, quick_count := 0) -> void:
+func _init(capacity: int, stack_limit: int, quick_count := 0, limits: Dictionary = {}) -> void:
 	limit = stack_limit
 	reserved = quick_count
+	item_limits = limits.duplicate()
 	slots.resize(capacity)
+
+func max_stack(id: String) -> int:
+	return int(item_limits.get(id, limit))
+
+# 이전 저장의 중첩 도구를 빈칸으로 분리한다. 공간이 없으면 원본을 검증에서 거절한다.
+func separated_tools(saved: Array, saved_reserved := reserved) -> Array:
+	var result := saved.duplicate(true)
+	for i in result.size():
+		if not result[i] is Dictionary:
+			return saved
+		var id := String(result[i].get("id", ""))
+		var count: Variant = result[i].get("count", 0)
+		if id.is_empty() or max_stack(id) != 1 or typeof(count) != TYPE_INT or count <= 1 or count > limit:
+			continue
+		result[i].count = 1
+		for j in range(saved_reserved, result.size()):
+			if result[j] is Dictionary and result[j].is_empty() and count > 1:
+				result[j] = {"id": id, "count": 1}
+				count -= 1
+		if count > 1:
+			return saved
+	return result
 
 func item(index: int) -> String:
 	return slots[index].get("id", "") if index >= 0 and index < slots.size() else ""
@@ -33,7 +57,7 @@ func room(id: String, start := 0) -> int:
 	var space := 0
 	for i in range(start, slots.size()):
 		if item(i) == id or (i >= reserved and slots[i].is_empty()):
-			space += limit - count_at(i)
+			space += max_stack(id) - count_at(i)
 	return space
 
 func put_at(index: int, id: String, amount: int) -> void:
@@ -53,7 +77,7 @@ func put(id: String, amount: int, start := 0) -> bool:
 					continue
 			elif item(i) != id:
 				continue
-			var count := mini(amount - placed, limit - count_at(i))
+			var count := mini(amount - placed, max_stack(id) - count_at(i))
 			if count > 0:
 				put_at(i, id, count)
 				placed += count
@@ -89,7 +113,7 @@ func move_inside(source: int, dest: int, amount: int) -> bool:
 		return false
 	if not item(dest).is_empty() and item(dest) != id:
 		return false
-	if amount <= 0 or amount > count_at(source) or amount > limit - count_at(dest):
+	if amount <= 0 or amount > count_at(source) or amount > max_stack(id) - count_at(dest):
 		return false
 	take_at(source, amount)
 	put_at(dest, id, amount)
