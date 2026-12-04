@@ -70,9 +70,9 @@ func run() -> void:
 	var scroll: ScrollContainer = bag_ui.get_node("%SkillsScroll")
 	check(headers.get_child_count() == 3 and columns.get_child_count() == 3, "세 숙련도 트리를 함께 표시")
 	var expected := {
-		"farming": [["hoe", "fertilizer"], ["mattock", "bone_meal", "pea_seed"]],
-		"logging": [["axe"], ["felling_axe"]],
-		"foraging": [["base_inventory", "basic_gather"], ["wooden_chest", "twig_bundle", "bag_row_2"], ["seasonal_gather", "bag_row_3"]]
+		"farming": [["hoe", "fertilizer"], ["mattock", "bone_meal", "pea_seed", "chives_seed", "eggplant_seed", "cherry_tomato_seed", "broccoli_seed", "red_chard_seed", "winter_leek_seed", "kale_seed", "repeat_harvest"]],
+		"logging": [["axe"], ["felling_axe", "logging_power", "log_pile_reward"]],
+		"foraging": [["base_inventory", "basic_gather"], ["wooden_chest", "twig_bundle", "twig_bundle_reward", "bag_row_2"], ["seasonal_gather", "bag_row_3"]]
 	}
 	for column in columns.get_children():
 		var header := headers.get_node(NodePath(column.name)) as Control
@@ -84,12 +84,15 @@ func run() -> void:
 			for leaf: Control in row:
 				check(String(leaf.name) in expected[String(column.name)][i], "완성품과 인벤토리 확장만 표시")
 				check(leaf.get_node("Icon").size == Vector2(24, 24) and leaf.get_child_count() == 3 and leaf.has_node("Lock") and leaf.has_node("Caption"), "보상 노드는 동일 크기 아이콘·이름·잠금 표식으로 구성")
-				if i < 2:
-					check(scroll.get_global_rect().encloses(leaf.get_global_rect()), "기본 해상도에서 1·2레벨 보상 전체 표시")
+				scroll.ensure_control_visible(leaf)
+				await process_frame
+				check(scroll.get_global_rect().encloses(leaf.get_global_rect()), "각 레벨 보상을 스크롤로 확인")
 			for first in range(0, row.size(), column.ITEMS_PER_ROW):
 				var last := mini(first + column.ITEMS_PER_ROW - 1, row.size() - 1)
 				var midpoint: float = (row[first].get_rect().get_center().x + row[last].get_rect().get_center().x) / 2
 				check(is_equal_approx(midpoint, column.size.x / 2), "각 보상 행을 중앙에 배치")
+	scroll.scroll_vertical = 0
+	await process_frame
 	var farm = columns.get_node("farming")
 	var locked = farm.get_node("mattock")
 	var mark: TextureRect = locked.get_node("Lock")

@@ -116,11 +116,12 @@ func run() -> void:
 		check(work.is_working() and grid.is_rare(cell), "희귀 작물도 동일한 수확 시간 적용")
 		work.advance(0.011)
 		work.advance(10)
-		check(inv.quantity(id) == 1 and inv.quantity(base) == 0 and grid.can_plant(cell), "희귀 수확물 한 개만 가방에 지급")
+		check(inv.quantity(id) == 1 and inv.quantity(base) == 0 and (grid.harvest_count(cell) == 1 if base == "pea" else grid.can_plant(cell)), "희귀 수확물 한 개만 가방에 지급")
 		check(pickups.size() == before + 1 and pickups.back() == rare.icon, "완료 때만 획득 연출 한 번")
 		var funds: int = inv.money
 		check(inv.sell({id: 1}) and inv.money == funds + (2 * inv.catalog[base].sell_price), "희귀 수확물 판매 정산")
-		grid.plant(cell, base + "_seed")
+		if base != "pea":
+			check(grid.plant(cell, base + "_seed"), "일회 수확 작물 재파종")
 		grid.water(cell)
 		grid.rarity_rng.seed = roll_seeds[100]
 		grid.advance_growth(crop.growth_seconds)

@@ -169,6 +169,6 @@ func run() -> void:
 	await check_pea_cycles(game)
 	await check_three_harvest_crop(game)
 	game.free()
-	await process_frame
+	await create_timer(0.15).timeout
 	print("숙련도 Lv.2 농사·채집·벌목 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(int(failures > 0))

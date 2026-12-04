@@ -58,7 +58,7 @@ func run() -> void:
 	pests._process(0)
 	check(not pests.visible and pests.pending_cell == pests.NO_CELL, "마른 칸은 해충 추첨 대상에서 제외")
 	grid.water(cell)
-	grid.advance_growth(34)
+	grid.advance_growth(grid.current_growth_seconds(cell) * 0.5 - 1.0)
 	pests._process(0)
 	check(not pests.visible, "새싹 전에는 미니게임이 열리지 않는다")
 	bag.set_inventory_open(true)
@@ -249,11 +249,10 @@ func run() -> void:
 	bag.set_inventory_open(false)
 	pests._process(0)
 	check(pests.pending_cell == pests.NO_CELL and not pests.visible, "이미 성숙한 작물의 대기 이벤트 폐기")
-	grid.harvest(last)
-	grid.plant(last, "pea_seed")
+	check(grid.harvest(last) and grid.harvest_count(last) == 1, "완두콩 두 번째 회차로 진입")
 	grid.water(last)
 	pests.encounter_chance = 0
-	grid.advance_growth(60)
+	grid.advance_growth(grid.current_growth_seconds(last) * 0.5)
 	pests._process(0)
 	check(not pests.visible, "확률이 0이면 발생하지 않는다")
 	var inv = scene.inventory
