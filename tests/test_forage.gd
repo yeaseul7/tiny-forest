@@ -26,8 +26,37 @@ func capture(name: String) -> void:
 		await RenderingServer.frame_post_draw
 		check(root.get_texture().get_image().save_png("res://assets/previews/forage_" + name + ".png") == OK, "실행 화면 캡처")
 
+func check_level_boundaries() -> void:
+	var farm = preload("res://game/main.tscn").instantiate()
+	root.add_child(farm)
+	var grid = farm.grid
+	var inv = farm.inventory
+	var player = farm.get_node("Farm/Player")
+	var work = player.get_node("Tilling")
+	var seasonal: Vector2i = grid.forage.find_key(inv.catalog.shepherds_purse)
+	var notices: Array[int] = []
+	inv.progression.level_up.connect(func(_skill, level): notices.append(level))
+	for count in range(1, 37):
+		var common: Resource = inv.catalog[["vine", "twig", "pebble"][(count - 1) % 3]]
+		var cell: Vector2i = grid.forage.find_key(common)
+		Fixture.stand_by(player, cell)
+		tap(KEY_SPACE)
+		check(work.is_working(), "공통 채집 %d회 시작" % count)
+		work.advance(1)
+		farm.get_node("Farm/Forage")._process(grid.layout.forage_respawn_seconds)
+		if count in [11, 12, 35, 36]:
+			var level := 1 if count < 12 else (2 if count < 36 else 3)
+			Fixture.stand_by(player, seasonal)
+			check(inv.progression.totals.foraging == count * 3 and inv.progression.level("foraging") == level and inv.bag_size() == 18 + (level - 1) * 6, "%d회 XP·레벨·가방" % count)
+			check(grid.forage.has(seasonal) and work.try_start() == (level == 3), "%d회 최초 배치된 냉이 채집 가능 여부" % count)
+	work.advance(1)
+	work.advance(1)
+	check(inv.quantity("shepherds_purse") == 1 and inv.progression.totals.foraging == 113 and notices == [2, 3], "MAX 이후 XP 누적·레벨 알림 각 한 번")
+	farm.free()
+
 func run() -> void:
 	root.size = root.content_scale_size
+	check_level_boundaries()
 	var game = load("res://game/main.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
@@ -39,11 +68,11 @@ func run() -> void:
 	var shop = game.get_node("HUD/SeedShop")
 	player.set_physics_process(false)
 	var count: int = grid.forage.size()
-	check(count == grid.layout.forage_limit, "월드 전체 초기 생성 상한")
+	check(count == grid.layout.forage_limit + grid.layout.seasonal_forage_count, "월드 전체 초기 생성 상한")
 	var nearby := {}
 	for cell: Vector2i in grid.forage:
 		var item: Resource = grid.forage[cell]
-		check(item.id in ["vine", "twig"] and item.world_texture != item.icon, "두 채집물의 월드·가방 원화 구분")
+		check(item.id in ["vine", "twig", "pebble", "shepherds_purse"] and item.world_texture != item.icon, "봄 채집물의 월드·가방 원화 구분")
 		check(grid.surface_at(cell) == grid.Surface.GRASS and not grid.at_shop_door(grid.cell_center(cell)) and not grid.tree_feet.has(cell), "농지·흙길·출입문·줄기 제외")
 		if grid.home.has_point(cell):
 			nearby[item.id] = cell
@@ -120,15 +149,15 @@ func run() -> void:
 	check(shop.slots.size() == 4 and not inv.can_purchase("vine") and not inv.can_purchase("twig"), "수확물과 보유 재료만 판매 목록에 표시")
 	shop.slots.twig.pressed.emit()
 	await capture("sale")
-	check(shop.get_node("%HarvestPrice").text == "%d원" % inv.catalog.twig.sell_price and not shop.get_node("%GrowthFact").visible, "재료의 실제 단가 표시")
+	check(shop.detail_view.get_node("%HarvestPrice").text == "%d원" % inv.catalog.twig.sell_price and not shop.detail_view.get_node("%GrowthFact").visible, "재료의 실제 단가 표시")
 	var order := {"lettuce": 1, "wood": 2, "vine": inv.quantity("vine"), "twig": 1}
 	var expected := 0
 	for id in order:
 		expected += order[id] * inv.catalog[id].sell_price
-	shop.get_node("%SellAll").pressed.emit()
-	check(shop.get_node("%Total").text.contains("%d원" % expected), "혼합 일괄 판매 견적")
-	shop.get_node("%Submit").pressed.emit()
-	shop.get_node("%Submit").pressed.emit()
+	shop.controls.get_node("%SellAll").pressed.emit()
+	check(shop.controls.get_node("%Total").text.contains("%d원" % expected), "혼합 일괄 판매 견적")
+	shop.controls.get_node("%Submit").pressed.emit()
+	shop.controls.get_node("%Submit").pressed.emit()
 	check(inv.money == before_sales + expected and shop.slots.is_empty() and inv.quantity("fertilizer") == 1, "일괄 판매 한 번 정산, 비판매 재고 보존")
 	game.free()
 	# 씬 해제 후 Dummy 오디오 믹서가 진행 중인 효과음 참조를 정리한다.

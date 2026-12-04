@@ -4,18 +4,34 @@ const FarmGrid = preload("res://features/farm/farm_grid.gd")
 const Inventory = preload("res://features/inventory/inventory.gd")
 
 @export var settings: Resource = preload("res://config/default_settings.tres")
+var calendar := preload("res://game/game_calendar.gd").new()
+const Save := preload("res://game/game_save.gd")
+var save_path := "user://farm.save"
+var legacy_calendar_path := "user://calendar.dat"
+var _save := Save.new()
+var _save_enabled := false
+var _startup_notice := ""
 var grid: RefCounted
 var inventory: RefCounted
 
 func _ready() -> void:
+	var saved := _load_game() if get_tree().current_scene == self else {}
+	if saved.is_empty():
+		_new_models()
+	grid.season_id = calendar.season_id
+	$HUD/Calendar.text = calendar.date_text()
 	if AudioServer.get_driver_name() != "Dummy":
 		$SpringMusic.play()
-	grid = FarmGrid.new(Vector2i(settings.farm_width, settings.farm_height), settings.tile_size, settings.bed_size, settings.inventory_settings, settings.world_seed, settings.world_layout)
+	calendar.season_changed.connect(func(id: String): grid.season_id = id)
+	calendar.season_changed.connect($Farm/FarmView.set_season)
+	calendar.season_changed.connect(Callable($Farm/Forage, "set_season"))
+	calendar.season_changed.connect($HUD/SeedShop.refresh_seed_order)
+	$Farm/FarmView.set_season(calendar.season_id)
 	$Farm/FarmView.configure(grid)
-	inventory = Inventory.new(settings.inventory_settings)
 	$Farm/Chests.configure(grid, $Farm/Player, inventory)
 	$Farm/FarmView.visibility_changed.connect(func(): $Farm/Chests.set_loaded($Farm/FarmView.visible))
 	$Farm/Chests.notice.connect(_show_notice)
+	$Farm/Workbench.configure(grid, $Farm/Player, inventory, $Farm/FarmView.art)
 	$HUD/Notice/Timer.timeout.connect($HUD/Notice.hide)
 	grid.forage_gathered.connect($Farm/FarmView.show_forage_pickup)
 	$Farm/Player/Tilling.wood_collected.connect($Farm/FarmView.show_wood_pickup)
@@ -25,6 +41,9 @@ func _ready() -> void:
 	$Farm/Player/Tilling.rare_harvested.connect($Farm/FarmView.show_rare_harvest)
 	$Farm/Player/Tilling.target_changed.connect($Farm/FarmView.show_work_target)
 	$Farm/Player.configure(grid, settings.tiles_per_second, grid.size / 2, settings.bare_hands)
+	if not saved.is_empty():
+		$Farm/Player.position = saved.position
+		$Farm/Player.facing = saved.facing
 	$Farm/Player.bind_inventory(inventory, settings.bare_hands)
 	$HUD/Storage.configure($Farm/Player, inventory, $Farm/Chests)
 	$HUD/Storage.visibility_changed.connect(_update_farm_hud)
@@ -37,24 +56,140 @@ func _ready() -> void:
 	$HUD/SeedShop.configure(inventory, $Farm/Player)
 	$HUD/SeedShop.visibility_changed.connect(_update_farm_hud)
 	$HUD/PestGame.configure(grid, $Farm/Player, inventory)
+	if saved.has("pest"):
+		$HUD/PestGame.restore_snapshot(saved.pest)
 	$HUD/PestGame.visibility_changed.connect(_update_farm_hud)
+	$HUD/Controls/Popup.visibility_changed.connect(_update_world_feedback)
+	$HUD/Controls.save_and_exit_requested.connect(_save_and_exit)
 	_set_starting_zoom()
 	get_viewport().size_changed.connect(_follow_player)
 	_follow_player()
 	if grid.size != grid.home.size:
 		$Farm/WorldStream.configure(grid, $Farm/FarmView)
-	$Farm/Forage.configure(grid, $Farm/FarmView, $Farm/WorldStream, $Farm/Player, inventory.catalog)
+	$Farm/Forage.configure(grid, $Farm/FarmView, $Farm/WorldStream, $Farm/Player, inventory.catalog, saved.get("forage", {}))
+	# 먼 곳에서 재개해도 농장 장식을 읽은 뒤에 첫 청크를 전환한다.
+	if grid.size != grid.home.size:
+		$Farm/WorldStream.update_focus($Farm/Player.position, Vector2.ZERO)
+	if not _startup_notice.is_empty():
+		_show_notice(_startup_notice)
+
+func _new_models() -> void:
+	grid = FarmGrid.new(Vector2i(settings.farm_width, settings.farm_height), settings.tile_size, settings.bed_size, settings.inventory_settings, settings.world_seed, settings.world_layout)
+	inventory = Inventory.new(settings.inventory_settings)
+
+func _load_game() -> Dictionary:
+	_save.path = save_path
+	var found := false
+	var damaged_primary := false
+	var unsupported_primary := false
+	for path: String in [save_path, save_path + ".bak"]:
+		if not FileAccess.file_exists(path):
+			continue
+		found = true
+		var data := _save.read(path)
+		if data.has("unsupported_version"):
+			if path == save_path:
+				unsupported_primary = true
+			continue
+		if data.is_empty():
+			if path == save_path:
+				damaged_primary = true
+			continue
+		if not data.get("played") is float or not is_finite(data.played) or data.played < 0:
+			if path == save_path:
+				damaged_primary = true
+			continue
+		if not data.get("farm") is Dictionary or not data.get("inventory") is Dictionary or not data.get("forage") is Dictionary:
+			if path == save_path:
+				damaged_primary = true
+			continue
+		_new_models()
+		if not data.get("position") is Vector2 or not data.position.is_finite() or not Rect2(Vector2.ZERO, Vector2(grid.size) * grid.tile_size).has_point(data.position):
+			if path == save_path:
+				damaged_primary = true
+			continue
+		if data.get("facing") not in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			if path == save_path:
+				damaged_primary = true
+			continue
+		if not inventory.restore_snapshot(data.inventory) or not grid.restore_snapshot(data.farm, inventory.catalog) or not $Farm/Forage.validate_snapshot(data.forage, inventory.catalog, grid):
+			if path == save_path:
+				damaged_primary = true
+			continue
+		if data.has("pest") and (not data.pest is Dictionary or not $HUD/PestGame.validate_snapshot(data.pest, grid)):
+			if path == save_path:
+				damaged_primary = true
+			continue
+		_save_enabled = not unsupported_primary
+		_save.rotate_primary = path == save_path
+		calendar.played_seconds = data.played
+		if unsupported_primary:
+			_startup_notice = "현재 저장 형식은 읽기 전용으로 불러왔습니다. 게임을 업데이트한 뒤 다시 저장해 주세요."
+		elif path != save_path:
+			_startup_notice = "기본 저장을 읽지 못해 백업에서 농장을 복원했습니다."
+		return data
+	if found:
+		_save_enabled = false
+		_startup_notice = "저장 파일을 복원하지 못했습니다. 원본을 보존하고 새 농장을 열었습니다."
+	else:
+		if FileAccess.file_exists(legacy_calendar_path) and not calendar.import_legacy(legacy_calendar_path):
+			_startup_notice = "이전 달력 기록을 읽지 못해 새 달력으로 시작합니다."
+		_save_enabled = true
+	return {}
+
+func _save_game() -> bool:
+	if not _save_enabled or not is_node_ready():
+		return false
+	var data := {"played": calendar.played_seconds, "position": $Farm/Player.position,
+		"facing": $Farm/Player.facing, "inventory": inventory.snapshot(),
+		"farm": grid.snapshot(), "forage": $Farm/Forage.snapshot(), "pest": $HUD/PestGame.snapshot()}
+	var saved := _save.write(data)
+	if not saved:
+		push_warning("농장을 저장하지 못했습니다. 다음 저장 시 다시 시도합니다.")
+	return saved
+
+func _save_and_exit() -> void:
+	if _save_game():
+		get_tree().quit()
+	else:
+		var message := "저장하지 못했습니다. 저장 공간을 확인하고 다시 시도해 주세요."
+		if not _save_enabled:
+			message = "저장 원본을 보호 중이라 덮어쓸 수 없습니다. 게임을 업데이트하거나 저장 파일을 확인해 주세요."
+		$HUD/Controls.show_save_status(message)
+
+func _exit_tree() -> void:
+	_save_game()
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_CLOSE_REQUEST]:
+		_save_game()
 
 func _show_notice(text: String) -> void:
+	if not _world_feedback_visible():
+		return
 	$HUD/Notice.text = text
 	$HUD/Notice.show()
 	$HUD/Notice/Timer.start()
 
 func _update_farm_hud() -> void:
 	var world_visible: bool = not ($HUD/Storage.visible or $HUD/SeedShop.visible or $HUD/PestGame.visible or $HUD/Workbench.visible)
-	for control in [$HUD/Position, $HUD/WorkStatus, $HUD/Inventory]:
-		control.visible = world_visible
+	$HUD/Inventory.visible = world_visible
 	$HUD/Controls.visible = world_visible and not $HUD/Inventory.panel.visible
+	_update_world_feedback()
+
+func _world_feedback_visible() -> bool:
+	return $HUD/Controls.visible and not $HUD/Controls/Popup.visible
+
+func _update_world_feedback() -> void:
+	var in_field := _world_feedback_visible()
+	$HUD/Calendar.visible = in_field
+	$HUD/Position.visible = in_field
+	$HUD/WorkStatus.visible = in_field
+	if not in_field:
+		for notice in [$HUD/Notice, $HUD/LevelNotice]:
+			notice.get_node("Timer").stop()
+			notice.hide()
+		$HUD/LevelNotice/Chime.stop()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if $Farm/Player.interaction_blocked:
@@ -67,8 +202,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _set_starting_zoom() -> void:
 	var tile: float = grid.tile_size
 	var farm_frame: Rect2 = $Farm/FarmView.fence_bounds.grow_individual(tile * 0.5, tile * 0.3, tile * 0.5, tile * 1.4)
-	if grid.shop_bounds.has_area():
-		farm_frame = farm_frame.merge(grid.shop_bounds.grow(tile * 0.4))
+
 	var available := (get_viewport_rect().size - Vector2(32, 114)).max(Vector2.ONE)
 	var fit := available / farm_frame.size
 	$Farm/Camera2D.zoom = Vector2.ONE * minf(4.0, minf(fit.x, fit.y))
@@ -88,12 +222,17 @@ func _follow_player() -> void:
 		$Farm/FarmView.queue_redraw()
 
 func _process(delta: float) -> void:
+	var previous_day := calendar.elapsed_days
+	var previous_checkpoint := floori(calendar.played_seconds / Save.INTERVAL)
+	calendar.advance(delta)
+	if calendar.elapsed_days != previous_day:
+		$HUD/Calendar.text = calendar.date_text()
 	grid.advance_growth(delta)
 	grid.advance_tree_cooldowns(delta)
 	_follow_player()
 	if grid.size != grid.home.size:
 		$Farm/WorldStream.update_focus($Farm/Player.displayed_foot, $Farm/Player.input_direction())
-	$Farm/FarmView.update_scenery_depth($Farm/Player.displayed_foot.y)
+		$Farm/WorldStream.advance_regrowth(delta, $Farm/Player.occupied_cell())
 	var cell: Vector2i = $Farm/Player/Tilling.selected_cell
 	$HUD/Position.text = ""
 	if grid.is_farmland(cell):
@@ -101,7 +240,13 @@ func _process(delta: float) -> void:
 		$HUD/Position.text = "대상 (%d, %d) · %s" % [cell.x, cell.y, soil_state]
 		var crop: Resource = grid.planted_crop(cell)
 		if crop != null:
-			var status: String = crop.STAGE_NAMES[grid.growth_stage(cell)] if grid.is_watered(cell) else "물 필요"
+			var status := ""
+			if grid.can_harvest(cell):
+				status = "%d회 중 %d회째 수확 가능" % [crop.harvests_per_plant, grid.harvest_count(cell) + 1]
+			elif grid.harvest_count(cell) > 0 and not grid.is_watered(cell):
+				status = "물을 주면 다시 자라요"
+			else:
+				status = crop.STAGE_NAMES[grid.growth_stage(cell)] if grid.is_watered(cell) else "물 필요"
 			$HUD/Position.text += " · %s %s" % [crop.rare_display_name if grid.is_rare(cell) else crop.display_name, status]
 		if grid.is_fertilized(cell):
 			$HUD/Position.text += " · 비료 완료"
@@ -109,30 +254,49 @@ func _process(delta: float) -> void:
 	var player = $Farm/Player
 	var prompt := ""
 	if not player.interaction_blocked and not player.is_moving and not work.is_working():
-		if grid.chests.has(player.occupied_cell() + player.facing):
+		var front: Vector2i = player.occupied_cell() + player.facing
+		if grid.chests.has(front):
 			prompt = "Space · 나무 상자 열기"
-		elif grid.can_harvest(cell):
-			prompt = "Space · 수확"
-		elif inventory.selected_id() == grid.Chest.ITEM:
-			prompt = "Space · 나무 상자 설치"
+		elif grid.bundles.has(front):
+			prompt = "Space · 나뭇가지 100개 풀기"
+		elif inventory.selected_id() in [grid.Chest.ITEM, grid.BUNDLE_ITEM]:
+			prompt = "Space · %s 설치" % inventory.selected_item().display_name
+		elif grid.can_harvest(cell) or work.targets_forage():
+			prompt = work.action_hint()
+		elif inventory.selected_id() == grid.BENCH_ITEM:
+			prompt = "R · 회전   Space · 제작대 설치"
 		elif grid.at_workbench(player.position):
 			prompt = "Space · 제작대"
 		elif grid.at_shop_door(player.position):
 			prompt = "Space · 농장 상점 열기"
+		elif work.selected_cell != work.NO_CELL and work.has_feedback_target(cell):
+			prompt = work.action_hint()
 		elif grid.tree_feet.has(cell):
 			prompt = work.action_hint()
-		elif grid.forage.has(cell) or (cell == work.NO_CELL and grid.forage.has(player.occupied_cell())):
+		elif cell == work.NO_CELL and grid.forage.has(player.occupied_cell()):
 			prompt = work.action_hint()
 	$HUD/WorkStatus.text = prompt
+	if previous_checkpoint != floori(calendar.played_seconds / Save.INTERVAL):
+		_save_game()
 
 func _show_level(id: String, level: int) -> void:
+	if not _world_feedback_visible():
+		return
 	var skill: Resource = inventory.progression.skills[id]
 	var names: PackedStringArray = inventory.unlock_names(id, level)
 	var line := "%s 숙련도 Lv.%d 달성!" % [skill.title, level]
 	if inventory.bag_reward_slots(id, level) > 0:
 		line += "\n소지품 +%d칸" % inventory.bag_reward_slots(id, level)
+	if id == "foraging" and level > 1 and not inventory.forage_unlocks(level).is_empty():
+		line += " · 제철 채집 해금"
 	if not names.is_empty():
 		line += "\n상점 구매 해금 · " + " · ".join(names)
+	var learned := PackedStringArray()
+	for recipe in inventory.progression.recipes.values():
+		if recipe.auto_learn and recipe.skill == id and recipe.required_level == level:
+			learned.append(recipe.product.display_name)
+	if not learned.is_empty():
+		line += "\n제작법 습득 · " + " · ".join(learned)
 	$HUD/LevelNotice/Text.text = line
 	$HUD/LevelNotice/Icon.texture = skill.icon
 	$HUD/LevelNotice.show()

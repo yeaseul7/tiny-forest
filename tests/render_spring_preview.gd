@@ -14,7 +14,6 @@ func capture(scene: Node2D, at: Vector2, output: String) -> void:
 	stream.update_focus(at, Vector2.ZERO)
 	while not stream._queue.is_empty():
 		stream._build_rows(stream._queue.front(), stream.chunk_size)
-	scene.get_node("Farm/FarmView").update_scenery_depth(at.y)
 	await process_frame
 	await process_frame
 	await RenderingServer.frame_post_draw
@@ -30,8 +29,16 @@ func run() -> void:
 	scene.get_node("Farm/Player").set_physics_process(false)
 	scene.get_node("HUD").hide()
 	var grid = scene.grid
-	await capture(scene, grid.cell_center(grid.home.get_center()), ProjectSettings.globalize_path("res://assets/previews/spring_home.png"))
-	await capture(scene, grid.cell_center(grid.home.position + Vector2i(9, -9)), ProjectSettings.globalize_path("res://assets/previews/spring_forest.png"))
-	print("봄 농장·숲 화면 검수 완료")
+	scene.get_node("Farm/Player/Visual").pause()
+	var all_seasons := "--seasons" in OS.get_cmdline_user_args()
+	var folder := "res://assets/previews/seasons" if all_seasons else "res://assets/previews"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
+	for i in (4 if all_seasons else 1):
+		var prefix: String = folder.path_join(scene.calendar.season_id)
+		await capture(scene, grid.cell_center(grid.home.get_center()), prefix + "_home.png")
+		await capture(scene, grid.cell_center(grid.home.position + Vector2i(9, -9)), prefix + "_forest.png")
+		if all_seasons:
+			scene.calendar.advance(scene.calendar.DAY_SECONDS * scene.calendar.DAYS_PER_SEASON)
+	print("농장·숲 화면 저장 · ", folder)
 	scene.free()
 	quit()

@@ -144,7 +144,7 @@ offset_left = 30
 offset_top = 162
 offset_right = 366
 anchor_bottom = 1.0
-offset_bottom = -16
+offset_bottom = -52
 horizontal_scroll_mode = 0
 follow_focus = true
 
@@ -153,6 +153,20 @@ unique_name_in_owner = true
 size_flags_vertical = 0
 theme_override_constants/h_separation = 6
 theme_override_constants/v_separation = 6
+
+[node name="ConvertItem" type="Button" parent="InventoryPanel/BagPage"]
+unique_name_in_owner = true
+visible = false
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -112
+offset_top = -42
+offset_right = 112
+offset_bottom = -14
+theme_type_variation = &"TradeButton"
+mouse_default_cursor_shape = 2
 
 [node name="Skills" type="Control" parent="InventoryPanel"]
 unique_name_in_owner = true

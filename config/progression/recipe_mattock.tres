@@ -9,6 +9,7 @@ script = ExtResource("1")
 id = "recipe_mattock"
 product = ExtResource("product")
 output_count = 1
+category = "농기구"
 skill = "farming"
 required_level = 2
 price = 100

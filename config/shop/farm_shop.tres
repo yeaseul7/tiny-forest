@@ -6,5 +6,6 @@
 script = ExtResource("1")
 buy_categories = Dictionary[int, String]({1: "씨앗", 3: "비료", 0: "도구", -2: "레시피", 6: "보관"})
 excluded = PackedStringArray("bat_guano")
-required_skills = {"fertilizer": "farming", "bone_meal": "farming"}
-required_levels = {"fertilizer": 1, "bone_meal": 2}
+required_skills = {"pea_seed": "farming", "fertilizer": "farming", "bone_meal": "farming", "chives_seed": "farming", "eggplant_seed": "farming", "cherry_tomato_seed": "farming", "broccoli_seed": "farming", "red_chard_seed": "farming", "winter_leek_seed": "farming", "kale_seed": "farming"}
+required_levels = {"pea_seed": 2, "fertilizer": 1, "bone_meal": 2, "chives_seed": 2, "eggplant_seed": 2, "cherry_tomato_seed": 2, "broccoli_seed": 2, "red_chard_seed": 2, "winter_leek_seed": 2, "kale_seed": 2}
+seasonal_seed_order = {"spring": PackedStringArray("young_radish_seed", "strawberry_seed", "pea_seed", "chives_seed"), "summer": PackedStringArray("cucumber_seed", "zucchini_seed", "eggplant_seed", "cherry_tomato_seed"), "autumn": PackedStringArray("autumn_radish_seed", "sweet_potato_seed", "broccoli_seed", "red_chard_seed"), "winter": PackedStringArray("bomdong_seed", "winter_carrot_seed", "winter_leek_seed", "kale_seed")}

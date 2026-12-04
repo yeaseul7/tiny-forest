@@ -2,6 +2,11 @@ extends Node2D
 
 @export var art: Resource = preload("res://config/art/default_farm_art.tres")
 
+signal season_art_changed
+
+var _spring_art: Resource
+var _season := ""
+
 var TERRAIN: Texture2D:
 	get: return art.terrain
 var TILLED: Texture2D:
@@ -55,6 +60,42 @@ var bed_rect: Rect2i:
 func _ready() -> void:
 	get_viewport().size_changed.connect(queue_redraw)
 
+func set_season(season: String) -> void:
+	if _season == season:
+		return
+	if _spring_art == null:
+		_spring_art = art
+	var previous := art
+	art = _spring_art.for_season(season)
+	_season = season
+	if grid == null:
+		return
+	_bed_rim.texture = art.bed_rim
+	_footpath.texture = art.footpath
+	_shop_path.texture = art.footpath
+	for sprite in _scenery:
+		if sprite.texture == previous.meadow_details:
+			sprite.texture = art.meadow_details
+	for sprite: Sprite2D in ground_details.get_children():
+		sprite.texture = art.spring_flowers if sprite.texture == previous.spring_flowers else art.meadow_details
+	for cell in _trees:
+		refresh_tree_texture(_trees[cell], cell)
+	for cell in _falling:
+		var fall := _falling[cell] as FallingTree
+		fall.body.texture = art.tree_texture(cell - grid.home.position)
+		fall.get_node("Leaves").texture = _leaf_for(fall.body.texture)
+	season_art_changed.emit()
+	queue_redraw()
+
+func refresh_tree_texture(tree: Sprite2D, cell: Vector2i) -> void:
+	tree.texture = art.tree_texture(cell - grid.home.position)
+	var crown := tree.get_node_or_null("StandingBody") as Sprite2D
+	if crown != null:
+		crown.texture = tree.texture
+
+func _leaf_for(tree: Texture2D) -> Texture2D:
+	return art.cherry_leaf if tree == art.cherry_trees else art.oak_leaf
+
 func configure(farm_grid: RefCounted) -> void:
 	if grid != null:
 		grid.tile_updated.disconnect(_on_tile_updated)
@@ -85,19 +126,11 @@ func configure(farm_grid: RefCounted) -> void:
 	var bed := Rect2(Vector2(bed_rect.position) * grid.tile_size, Vector2(bed_rect.size) * grid.tile_size)
 	var pixel_scale: float = grid.tile_size / 32.0
 	for cell: Vector2i in grid.tree_feet:
-		if not grid.home.has_point(cell):
+		if not grid.home.has_point(cell) or grid.regrown_trees.has(cell):
 			continue
 		var foot: Vector2 = grid.tree_feet[cell]
 		var variant: int = grid.tree_variants[cell]
 		_trees[cell] = _add_scenery(art.tree_texture(cell - grid.home.position), Rect2(96 * variant, 0, 96, 112), foot / pixel_scale, Vector2(-48, -102))
-	for cell: Vector2i in grid.felled_cells:
-		if grid.home.has_point(cell):
-			var stump := Sprite2D.new()
-			stump.position = grid.felled_cells[cell]
-			stump.self_modulate = art.tree_tint * art.background_tint
-			FallingTree.set_stump(stump, pixel_scale)
-			add_child(stump)
-			_scenery.append(stump)
 	for i in range(BUSH_FEET.size()):
 		var foot: Vector2 = Vector2(grid.home.position) * grid.tile_size + (Vector2(BUSH_FEET[i]) * world_size / Vector2(640, 384)).round()
 		var box := Rect2(foot - Vector2(16, 32) * pixel_scale, Vector2(32, 32) * pixel_scale)
@@ -109,14 +142,6 @@ func configure(farm_grid: RefCounted) -> void:
 		_add_scenery(art.seed_shop, Rect2(0, 0, 144, 130), shop_base, Vector2(0, -113))
 		if art.shopkeeper:
 			_add_scenery(art.shopkeeper, Rect2(0, 0, 32, 48), shop_base + Vector2(79, 17), Vector2(-16, -45))
-	if grid.bench_bounds.has_area():
-		var bench := Sprite2D.new()
-		bench.texture = art.workbench
-		bench.position = Vector2(grid.bench_bounds.get_center().x, grid.bench_bounds.end.y)
-		bench.offset.y = -19
-		bench.scale = Vector2.ONE * pixel_scale
-		add_child(bench)
-		_scenery.append(bench)
 	fence_bounds = bed
 	_add_fence()
 	_bed_rim.texture = art.bed_rim
@@ -237,14 +262,23 @@ func _on_tree_felled(cell: Vector2i, direction: float) -> void:
 	var tree: Sprite2D = _trees.get(cell, forest_trees.get(cell))
 	if not is_instance_valid(tree):
 		return
+	if forest_trees.has(cell):
+		var chunk = tree.get_parent()
+		chunk.props.erase(tree)
+		chunk.tree_cells.erase(cell)
+	else:
+		_scenery.erase(tree)
+	# 낙하 연출은 청크와 별도로 끝까지 재생하고 부모 그루터기와 함께 정리한다.
+	tree.reparent(get_parent())
+	grid.block_trunk(cell, grid.felled_cells[cell])
+	tree.tree_exiting.connect(grid.unload_tree.bind(cell), CONNECT_ONE_SHOT)
 	_trees.erase(cell)
 	forest_trees.erase(cell)
 	if _shakes.has(cell):
 		_shakes[cell].kill()
 		_shakes.erase(cell)
 	var fall := TREE_FALL.instantiate() as FallingTree
-	if tree.texture == art.cherry_trees:
-		fall.get_node("Leaves").texture = preload("res://assets/effects/cherry_petal.png")
+	fall.get_node("Leaves").texture = _leaf_for(tree.texture)
 	_falling[cell] = fall
 	fall.tree_exiting.connect(func(): _falling.erase(cell), CONNECT_ONE_SHOT)
 	fall.start(tree, direction, grid.tile_size / 32.0)
@@ -273,10 +307,6 @@ func _add_fence() -> void:
 			var gate_post := row == rows and (col == columns / 2 or col == columns / 2 + 1)
 			var variant := 2 if gate_post else int(side and end)
 			_add_scenery(FENCE, Rect2(16 + variant * 16, 20, 16, 24), p, Vector2(-7, -22))
-
-func update_scenery_depth(player_y: float) -> void:
-	for sprite in _scenery:
-		sprite.z_index = 4 if player_y < sprite.position.y else 0
 
 func show_tillable_cells(cells: Array[Vector2i]) -> void:
 	tillable_cells = cells
@@ -537,7 +567,7 @@ func _draw() -> void:
 				var crop: Resource = grid.planted_crop(cell)
 				if crop != null:
 					var side: int = crop.stages.get_height()
-					var stage: int = grid.growth_stage(cell)
+					var stage: int = grid.visual_stage(cell)
 					var crop_rect := tile.grow(-tile.size.x / 8.0)
 					if grid.is_rare(cell):
 						draw_texture_rect(crop.rare_art, crop_rect, false)
@@ -564,6 +594,15 @@ func _draw() -> void:
 func _draw_art_region(texture: Texture2D, target: Rect2, logical_source: Rect2) -> void:
 	draw_texture_rect_region(texture, target, art.source_region(texture, logical_source), art.background_tint)
 
+func near_home_path(cell: Vector2i, margin: float) -> bool:
+	var foot: Vector2 = grid.cell_center(cell)
+	for path in [_footpath, _shop_path]:
+		for i in range(1, path.points.size()):
+			var nearest := Geometry2D.get_closest_point_to_segment(foot, path.points[i - 1], path.points[i])
+			if foot.distance_to(nearest) < path.width * 0.5 + margin:
+				return true
+	return false
+
 # 최초 배치 때 실제 길과 구조물의 영역으로 농장 주변 채집 후보를 정한다.
 func is_open_meadow(cell: Vector2i) -> bool:
 	var foot: Vector2 = grid.cell_center(cell)
@@ -572,11 +611,8 @@ func is_open_meadow(cell: Vector2i) -> bool:
 		return false
 	if grid.shop_bounds.has_area() and (grid.shop_bounds.grow(clearance).has_point(foot) or grid.at_shop_door(foot)):
 		return false
-	for path in [_footpath, _shop_path]:
-		for i in range(1, path.points.size()):
-			var nearest := Geometry2D.get_closest_point_to_segment(foot, path.points[i - 1], path.points[i])
-			if foot.distance_to(nearest) < path.width * 0.5 + clearance:
-				return false
+	if near_home_path(cell, clearance):
+		return false
 	for sprite in _scenery:
 		if (sprite.transform * sprite.get_rect()).grow(clearance).has_point(foot):
 			return false

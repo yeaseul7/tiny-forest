@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[node name="Slot" type="Button"]
+custom_minimum_size = Vector2(72, 66)
+size_flags_horizontal = 0
+clip_contents = true
+toggle_mode = true
+mouse_default_cursor_shape = 2
+theme_type_variation = &"OfferSlot"

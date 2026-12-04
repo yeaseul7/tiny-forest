@@ -21,6 +21,10 @@ func _initialize() -> void:
 	quit(int(failed))
 
 func inspect_layout(grid: FarmGrid) -> bool:
+	var inv := preload("res://features/inventory/inventory.gd").new(SETTINGS.inventory_settings)
+	inv.assign_slot(0, grid.BENCH_ITEM)
+	var target := grid.home.position + Vector2i(3, 2)
+	grid.place_workbench(target, target + Vector2i.DOWN, inv)
 	var bounds := grid.fence_rect()
 	var half_tile := grid.tile_size * 0.5
 	var gate := Vector2(bounds.get_center().x, bounds.end.y)
@@ -36,7 +40,7 @@ func inspect_layout(grid: FarmGrid) -> bool:
 
 	# 좁은 제작대 접근 영역과 농장 바깥을 우회하는 경로도 포함한다.
 	var stride := grid.tile_size * 0.25
-	var walk_area := grid.home.grow(2).intersection(Rect2i(Vector2i.ZERO, grid.size))
+	var walk_area := grid.home.expand(grid.cell_at(grid.shop_door)).grow(2).intersection(Rect2i(Vector2i.ZERO, grid.size))
 	var origin := grid.cell_center(grid.bed_rect.get_center())
 	var queue: Array[Vector2i] = [Vector2i.ZERO]
 	var seen := {Vector2i.ZERO: true}

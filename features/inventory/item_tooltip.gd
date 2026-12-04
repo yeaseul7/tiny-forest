@@ -6,7 +6,7 @@ const CLOCK := preload("res://assets/ui/shop_clock.png")
 const COIN := preload("res://assets/ui/shop_coin.png")
 const FERTILIZER := preload("res://assets/items/fertilizer.png")
 const SPROUT := preload("res://assets/ui/tooltip_sprout.tres")
-const SEASONS := {"spring": "봄", "summer": "여름", "autumn": "가을", "winter": "겨울"}
+const SeasonCatalog := preload("res://config/season_catalog.gd")
 
 func _init(title: String, item: Item, hands: Resource = null, show_item_prices: bool = true) -> void:
 	var heading := Label.new()
@@ -21,15 +21,20 @@ func _init(title: String, item: Item, hands: Resource = null, show_item_prices: 
 	match item.kind:
 		Item.Kind.SEED, Item.Kind.SEEDLING:
 			if item.crop != null:
-				var seasons := PackedStringArray()
-				for season in item.crop.seasons:
-					if not season.is_empty():
-						seasons.append(SEASONS.get(season, season))
+				var seasons := SeasonCatalog.planting_label(item.crop.seasons)
 				if not seasons.is_empty():
-					add_stat(SPROUT, "재배 계절", " · ".join(seasons))
+					add_stat(SPROUT, "심는 계절", seasons)
 				add_stat(CLOCK, "성장", "%d초" % item.crop.growth_seconds)
+				if item.crop.harvests_per_plant > 1:
+					add_stat(preload("res://assets/ui/slot.png"), "수확 횟수", "%d회" % item.crop.harvests_per_plant)
+					add_stat(CLOCK, "재성장", "%d초" % item.crop.regrowth_seconds)
 				if item.crop.requires_fertilizer:
 					add_stat(FERTILIZER, "비료", "필수")
+		Item.Kind.WORKBENCH:
+			var hint := Label.new()
+			hint.theme_type_variation = &"TooltipLabel"
+			hint.text = item.description
+			add_child(hint)
 		Item.Kind.CROP:
 			if item.is_rare_produce:
 				add_stat(SPROUT, "등급", "희귀")
@@ -51,7 +56,8 @@ func _add_tool(tool: Resource) -> void:
 		add_stat(SPROUT, "용도", tool.purpose)
 	add_stat(CLOCK, "경작 시간" if tool.supported_actions.has("till") else "작업 시간", tool.duration_text())
 	if tool.supported_actions.has("harvest"):
-		add_stat(CLOCK, "수확 시간 단축", "%d%%" % tool.harvest_reduction_percent)
+		add_stat(SPROUT, "수확 가능 등급", "%d등급까지" % tool.harvest_grade)
+		add_stat(CLOCK, "수확 시간 단축", tool.harvest_reduction_text())
 	add_stat(preload("res://assets/ui/slot.png"), "작업 범위", tool.range_text())
 
 func add_stat(texture: Texture2D, caption: String, value: String) -> void:

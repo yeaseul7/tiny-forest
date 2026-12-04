@@ -71,6 +71,30 @@ class ArtTests(unittest.TestCase):
             self.assertEqual(alpha.crop((0, 46 * 32, 32, 47 * 32)).getextrema(), (255, 255))
             self.assertEqual(alpha.crop((0, 0, 32, 32)).getextrema(), (0, 255))
 
+    def test_seasonal_world_sheets(self):
+        assets = ROOT / 'assets'
+        paths = [
+            'terrain/terrain.png', 'terrain/footpath.png', 'terrain/bed_rim.png',
+            'structures/woodland_trees.png', 'structures/cherry_blossom_trees.png',
+            'terrain/meadow_details.png', 'terrain/spring_wildflowers.png',
+            'effects/oak_leaf.png', 'effects/cherry_petal.png', 'terrain/forage/vine.png',
+        ]
+        for source in map(Path, paths):
+            with Image.open(assets / source) as spring:
+                variants = {spring.tobytes()}
+                for season in ('summer', 'autumn', 'winter'):
+                    path = assets / source.parent / 'seasons' / season / source.name
+                    with self.subTest(path=path), Image.open(path) as image:
+                        self.assertEqual(image.size, spring.size)
+                        self.assertIsNotNone(image.getbbox())
+                        variants.add(image.tobytes())
+                        if source.name in ('footpath.png', 'bed_rim.png'):
+                            self.assertEqual(image.getchannel('A').tobytes(), spring.getchannel('A').tobytes())
+                        if source.name in ('terrain.png', 'meadow_details.png'):
+                            rect = (0, 32, 128, 96) if source.name == 'terrain.png' else (64, 0, 96, 32)
+                            self.assertEqual(image.crop(rect).tobytes(), spring.crop(rect).tobytes())
+                self.assertEqual(len(variants), 4, source)
+
     def test_validation_does_not_import_legacy_generator(self):
         self.assertNotIn('ImageDraw', Path(__file__).read_text().split('class ArtTests')[0])
         self.assertEqual(CONTRACT['selected_front_design'], 'C')

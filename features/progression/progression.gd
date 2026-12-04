@@ -22,14 +22,7 @@ func _init() -> void:
 			learned[recipe.id] = true
 
 func level(id: String) -> int:
-	var remaining := totals[id]
-	var current := 1
-	for required: int in skills[id].requirements:
-		if current >= RULES.level_cap or remaining < required:
-			break
-		remaining -= required
-		current += 1
-	return current
+	return skills[id].level_for_xp(totals[id])
 
 func current_xp(id: String) -> int:
 	var xp := totals[id]
@@ -45,6 +38,10 @@ func complete_action(action: String) -> void:
 		var before := level(skill.id)
 		totals[skill.id] += xp
 		var after := level(skill.id)
+		if after > before:
+			for recipe in recipes.values():
+				if recipe.available and recipe.auto_learn and recipe.skill == skill.id and recipe.required_level <= after:
+					learned[recipe.id] = true
 		changed.emit()
 		if after > before:
 			level_up.emit(skill.id, after)
@@ -75,7 +72,10 @@ func restore(data: Dictionary) -> void:
 		totals[id] = maxi(0, int(saved.get(id, 0)))
 	learned.clear()
 	for recipe in recipes.values():
-		if recipe.initial or recipe.id in known:
+		if recipe.auto_learn:
+			if recipe.id in known or (recipe.available and level(recipe.skill) >= recipe.required_level):
+				learned[recipe.id] = true
+		elif recipe.initial or recipe.id in known:
 			learned[recipe.id] = true
 	var request = data.get("requested_recipe", "")
 	requested_recipe_id = ""

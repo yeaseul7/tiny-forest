@@ -4,6 +4,11 @@ var checks := 0
 var failures := 0
 var impacts := 0
 
+# Godot 4.6.2의 고정 시드. 성공 경계(60)에서 두 수량을, 바로 다음 값(61)에서 실패를 검증한다.
+const ROLL_60_ONE := 236
+const ROLL_60_TWO := 57
+const ROLL_61 := 35
+
 func check(ok: bool, label: String) -> void:
 	checks += 1
 	if not ok:
@@ -77,16 +82,16 @@ func run() -> void:
 	tap(KEY_SPACE)
 	await create_timer(0.8).timeout
 	shop.get_node("%BuyMenu").pressed.emit()
-	shop.get_node("%Tabs").get_child(2).pressed.emit()
+	shop.catalog_view.get_node("%Tabs").get_child(2).pressed.emit()
 	shop.slots.axe.pressed.emit()
-	check(shop.get_node("%Submit").disabled and not inv.purchase("axe"), "잔액 부족")
+	check(shop.controls.get_node("%Submit").disabled and not inv.purchase("axe"), "잔액 부족")
 	inv.money = 50
 	inv.changed.emit()
 	await process_frame
-	check(shop.get_node("%DetailSubtitle").text == tool.purpose and shop.get_node("%SeedPrice").text == "50원", "농기구 목록과 가격")
+	check(shop.detail_view.get_node("%DetailSubtitle").text == tool.purpose and shop.detail_view.get_node("%SeedPrice").text == "50원", "농기구 목록과 가격")
 	check_tooltip(shop.slots.axe)
 	await capture("axe_shop")
-	shop.get_node("%Submit").pressed.emit()
+	shop.controls.get_node("%Submit").pressed.emit()
 	check(inv.money == 0 and inv.quantity("axe") == 1 and inv.bag_index("axe") >= 0, "구매·가방 지급")
 	tap(KEY_ESCAPE)
 	tap(KEY_ESCAPE)
@@ -105,8 +110,8 @@ func run() -> void:
 	tap(KEY_4)
 	work.select_cell(cell)
 	tap(KEY_SPACE)
-	check(work.is_working() and work.active_action == "shake" and work.work_cell == cell, "다른 도구에서 빈 슬롯으로 전환해 흔들기")
-	check(inv.selected_slot == 0, "가방 속 도끼를 장착하지 않고 첫 빈 슬롯 선택")
+	check(work.is_working() and work.active_action == "shake" and work.work_cell == cell, "물뿌리개를 든 채 맨손으로 흔들기")
+	check(inv.selected_slot == 3 and inv.selected_id() == "watering_can", "빈 퀵슬롯이 있어도 선택 도구와 슬롯 유지")
 	work.advance(0.5)
 	player.refresh_visual()
 	check(is_equal_approx(work.progress, 0.5) and is_equal_approx(player.get_node("WorkIndicator/%Meter").value, 0.5), "맨손 나무 흔들기 1초의 중간 진행률")
@@ -148,13 +153,18 @@ func run() -> void:
 	tap(KEY_4)
 	work.select_cell(cell)
 	tap(KEY_SPACE)
-	check(work.is_working() and work.active_action == "shake" and inv.selected_id() == "watering_can" and not player.get_node("HeldItem").visible, "슬롯이 꽉 차고 도끼가 가방에만 있으면 맨손으로 흔든다")
+	check(work.is_working() and work.active_action == "shake" and inv.selected_slot == 3 and inv.selected_id() == "watering_can" and not player.get_node("HeldItem").visible, "슬롯이 꽉 차고 도끼가 가방에만 있어도 맨손으로 흔든다")
 	tap(KEY_ESCAPE)
 	check(inv.selected_id() == "watering_can" and player.get_node("HeldItem").visible, "흔들기 취소 후 손 도구 복귀")
 	inv.assign_slot(1, "axe")
 	work.select_cell(cell)
 	tap(KEY_SPACE)
-	check(work.is_working() and work.active_action == "chop" and inv.selected_slot == 1, "빈 슬롯이 없으면 등록 도끼로 전환해 벌목")
+	check(work.is_working() and work.active_action == "shake" and inv.selected_slot == 3, "다른 퀵슬롯의 도끼를 자동 장착하지 않고 흔든다")
+	tap(KEY_ESCAPE)
+	tap(KEY_2)
+	work.select_cell(cell)
+	tap(KEY_SPACE)
+	check(work.is_working() and work.active_action == "chop" and inv.selected_slot == 1, "도끼 슬롯을 직접 선택하면 벌목")
 	tap(KEY_ESCAPE)
 	inv.assign_slot(1, "")
 	inv.assign_slot(0, "")
@@ -188,7 +198,7 @@ func run() -> void:
 	tap(KEY_ESCAPE)
 	check(not work.is_working() and work.progress == 0.0 and not player.get_node("WorkIndicator").visible, "ESC 취소와 진행률 초기화")
 	work.advance(10)
-	check(grid.tree_feet.has(cell) and inv.quantity("wood") == 0, "취소 후 나무와 보상 상태 보존")
+	check(grid.tree_feet.has(cell) and inv.quantity("wood") == 0 and grid.pending_tree_regrowth.is_empty(), "벌목 취소 후 나무·보상 보존, 재생성 예약 없음")
 	tap(KEY_SPACE)
 	work.advance(4.99)
 	check(work.is_working() and inv.quantity("wood") == 0, "5초 직전 보상 없음")
@@ -196,7 +206,7 @@ func run() -> void:
 	work.advance(5)
 	check(not grid.tree_feet.has(cell) and inv.quantity("wood") == amount and inv.quantity("axe") == 1, "목재 한 번 획득·도끼 보존")
 	check(inv.progression.totals.logging == 8 and inv.progression.totals.foraging == 0, "손도끼 성공 8 XP")
-	check(grid.walk_to(approach, foot).is_equal_approx(foot), "벌목한 위치 통행")
+	check(not grid.walk_to(approach, foot).is_equal_approx(foot), "낙하 중에는 밑동 충돌 유지")
 	var fall = view._falling[cell]
 	var stump: Sprite2D = fall.get_parent()
 	var body: Sprite2D = fall.get_node("Projection/Body")
@@ -231,7 +241,17 @@ func run() -> void:
 	await create_timer(0.19).timeout
 	check(pickup.position.y < start_y and log_icon.global_scale.is_equal_approx(initial_scale), "통나무가 확대 없이 위로 떠오른다")
 	await create_timer(0.65).timeout
-	check(is_instance_valid(stump) and not is_instance_valid(fall), "연출 정리 뒤 그루터기 유지")
+	check(not is_instance_valid(stump) and not is_instance_valid(fall), "낙하 연출과 그루터기 함께 제거")
+	check(grid.walk_to(approach, foot).is_equal_approx(foot), "연출 종료 후 줄기 충돌 제거")
+	player.position = foot + Vector2(-20, -6) * grid.tile_size / 32.0
+	Input.action_press("move_right")
+	for step in 30:
+		await physics_frame
+	Input.action_release("move_right")
+	await physics_frame
+	await physics_frame
+	check(player.position.x > foot.x + 10 and absf(player.position.y - (foot.y - 6 * grid.tile_size / 32.0)) < 0.1, "이동 입력으로 원래 줄기를 가로질러 통과")
+	await capture("axe_passage")
 	check(not view._trees.has(cell) and not work.try_start(), "제거된 나무 재작업 불가")
 	var next_cell: Vector2i = grid.tree_feet.keys()[0]
 	for candidate: Vector2i in grid.tree_feet:
@@ -244,17 +264,19 @@ func run() -> void:
 	tap(KEY_1)
 	check(not work.is_working() and grid.tree_feet.has(next_cell), "장비 교체 취소")
 	check(inv.assign_slot(2, "wood"), "기존 목재 묶음을 퀵슬롯에 등록")
+	# 아래에서는 1초·60초 경계를 직접 진행한다. 실행 화면 캡처 시간은 포함하지 않는다.
+	game.set_process(false)
+	player.set_physics_process(false)
 	var forage = game.get_node("Farm/Forage")
 	var before: Array = grid.forage.keys()
-	grid.tree_definition = grid.tree_definition.duplicate()
-	check(grid.tree_definition.twig_drop_percent == 70, "기본 흔들기 확률 70%")
-	grid.tree_definition.twig_drop_percent = 100
+	check(grid.tree_definition.twig_drop_percent == 60 and grid.tree_definition.twig_drop_quantity == Vector2i(1, 2), "기본 드롭 설정 60%, 성공 시 1~2개")
+	forage._rng.seed = ROLL_60_ONE
 	work.select_cell(next_cell)
 	tap(KEY_SPACE)
 	work.advance(0.99)
 	check(work.is_working() and grid.forage.size() == before.size(), "1초 완료 전 드롭 없음")
 	work.advance(0.01)
-	check(not work.is_working() and grid.forage.size() > before.size(), "1초에 흔들기 완료·가지 드롭")
+	check(not work.is_working() and grid.forage.size() == before.size() + 1, "1초 완료 시 판정값 60에서 가지 1개 드롭")
 	game._process(0.0)
 	check(game.get_node("HUD/WorkStatus").text == "Space · 나무 흔들기 · 나뭇가지 대기 60초", "선택한 나무에 남은 시간 표시")
 	tap(KEY_SPACE)
@@ -265,19 +287,20 @@ func run() -> void:
 	check(visual.animation == &"shake_right" and not is_zero_approx(shaken_tree.get_node("StandingBody").rotation), "대기 중에도 농부와 나무가 함께 흔들린다")
 	if "--capture" in OS.get_cmdline_user_args():
 		await process_frame
-		await RenderingServer.frame_post_draw
 		await capture("shake_cooldown")
 	work.advance(1.0)
 	check(work.state == work.State.COMPLETED and is_zero_approx(shaken_tree.get_node("StandingBody").rotation), "추가 흔들기도 정상 완료 후 원위치")
 	var drops: Array = grid.forage.keys().filter(func(c): return not before.has(c))
-	check(drops.size() in [2, 3] and grid.tree_feet.has(next_cell) and not grid.felled_cells.has(next_cell), "나무를 보존하고 나뭇가지 2~3개 한 번만 드롭")
+	check(drops.size() == 1 and grid.tree_feet.has(next_cell) and not grid.felled_cells.has(next_cell), "나무를 보존하고 대기 중에는 가지 추가 드롭 없음")
 	check(inv.quantity("wood") == amount and inv.quantity("twig") == 0 and inv.progression.totals.logging == 8, "흔들기에 목재·벌목 경험치 없음")
 	if "--capture" in OS.get_cmdline_user_args():
 		await process_frame
 		await process_frame
 		await capture("shake_drop")
+	check(inv.progression.totals.foraging == 0, "나무 흔들기와 드롭만으로는 채집 XP 없음")
 	for dropped: Vector2i in drops:
 		check(grid.forage[dropped].id == "twig" and grid.gather(dropped, inv), "떨어진 나뭇가지 한 개씩 수집")
+	check(inv.progression.totals.foraging == 3, "떨어진 가지를 주운 뒤 3 XP")
 	check(forage._pending.is_empty(), "흔들어 얻은 가지는 자연 채집물로 재생성되지 않는다")
 	var tree_foot: Vector2 = grid.tree_feet[next_cell]
 	var variant: int = grid.tree_variants[next_cell]
@@ -298,7 +321,9 @@ func run() -> void:
 	work.advance(0.5)
 	work.cancel()
 	check(work.try_start(), "중간에 취소한 나무는 즉시 재시도 가능")
-	work.cancel()
+	forage._rng.seed = ROLL_61
+	work.advance(1.0)
+	check(grid.shake_seconds_left(other) == 60 and grid.shake_seconds_left(next_cell) > 0, "첫 나무 대기 중에도 다른 나무는 독립 판정")
 	player.position = tree_foot + Vector2.LEFT * grid.tile_size * 0.8
 	work.select_cell(next_cell)
 	game._process(59.0)
@@ -306,22 +331,62 @@ func run() -> void:
 	work.advance(1.0)
 	check(grid.shake_seconds_left(next_cell) == 1 and grid.forage.size() == before.size(), "다시 흔들어도 재추첨이나 대기 시간 초기화 없음")
 	game._process(1.0)
-	grid.tree_definition.twig_drop_percent = 0
+	forage._rng.seed = ROLL_61
 	inv.add_item("wood", inv.available("wood"))
 	work.select_cell(next_cell)
 	check(work.try_start(), "목재가 가득 차도 흔들기 가능")
 	work.advance(1.0)
 	check(grid.forage.size() == before.size() and grid.tree_feet.has(next_cell), "꽝이면 나무를 보존하고 드롭 없음")
 	check(grid.shake_seconds_left(next_cell) == 60 and work.try_start(), "꽝이어도 가지 판정만 다시 대기")
-	work.cancel()
-	game._process(60.0)
-	grid.tree_definition.twig_drop_percent = 100
+	forage._rng.seed = ROLL_60_TWO
+	game._process(10.0)
+	work.advance(1.0)
+	check(grid.shake_seconds_left(next_cell) == 50 and grid.forage.size() == before.size(), "실패 후 대기 중에도 재드롭·대기 초기화 없음")
+	game._process(50.0)
+	forage._rng.seed = ROLL_60_TWO
 	check(work.try_start(), "대기 종료 후 흔들기")
 	work.advance(1.0)
-	check(grid.forage.size() - before.size() in [2, 3], "대기 종료 후 같은 나무에서 가지가 다시 떨어진다")
+	check(grid.forage.size() - before.size() == 2, "대기 종료 후 판정값 60에서 같은 나무가 가지 2개 드롭")
+	var pair: Array = grid.forage.keys().filter(func(c): return not before.has(c))
+	for dropped: Vector2i in pair:
+		check(grid.gather(dropped, inv), "두 개 드롭도 바닥에서 개별 수집")
 	tap(KEY_2)
 	work.select_cell(next_cell)
-	check(not work.try_start(), "목재 포화 시 도끼 벌목 차단")
+	check(work.try_start() and work.active_action == "shake" and inv.selected_id() == "axe", "목재 포화면 벌목 대신 선택 슬롯을 유지한 맨손 흔들기")
+	work.cancel()
+	if pair.size() == 2:
+		var landing: Vector2i = pair[0]
+		# 같은 나무 옆 착지 칸 하나만 비워 두고 두 개를 차례로 줍는다.
+		for y in range(-2, 3):
+			for x in range(-2, 3):
+				var occupied := next_cell + Vector2i(x, y)
+				if occupied != landing and not grid.tree_feet.has(occupied) and not grid.forage.has(occupied):
+					forage._place(occupied, inv.catalog.twig)
+		game._process(60.0)
+		forage._rng.seed = ROLL_60_TWO
+		forage._on_tree_shaken(next_cell)
+		var owned: int = inv.quantity("twig")
+		check(grid.gather(landing, inv) and grid.gather(landing, inv), "빈칸 하나에 떨어진 가지 두 개를 차례로 수집")
+		check(inv.quantity("twig") == owned + 2 and not grid.forage.has(landing) and forage._pending.is_empty(), "두 번째 수집 후 드롭 정리")
+	if inv.quantity("wood") > 0:
+		inv.sell({"wood": inv.quantity("wood")})
+	var fast_cell: Vector2i = grid.tree_feet.keys()[0]
+	var fast_foot: Vector2 = grid.tree_feet[fast_cell]
+	player.position = fast_foot + Vector2.LEFT * grid.tile_size * 0.8
+	player.facing = Vector2i.RIGHT
+	player.refresh_visual()
+	inv.select_slot(1)
+	inv.progression.totals.logging = 120
+	inv.progression.changed.emit()
+	work.select_cell(fast_cell)
+	check(work.try_start() and is_equal_approx(work._duration, 4.0), "벌목 Lv.2 손도끼는 실제 작업 시간을 4초로 단축")
+	var wood_before_fast: int = inv.quantity("wood")
+	work.advance(2.0)
+	check(is_equal_approx(work.progress, 0.5) and inv.quantity("wood") == wood_before_fast, "4초 작업의 절반 진행과 완료 전 보상 보류")
+	work.advance(1.99)
+	check(work.is_working() and inv.quantity("wood") == wood_before_fast, "Lv.2 벌목 4초 직전에는 나무와 보상 유지")
+	work.advance(0.01)
+	check(not grid.tree_feet.has(fast_cell) and inv.quantity("wood") == wood_before_fast + 3, "Lv.2 손도끼는 4초에 목재 3개 지급")
 	game.free()
 	print("벌목 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(1 if failures else 0)

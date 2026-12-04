@@ -9,13 +9,16 @@ enum WorkMethod { SINGLE_TILE }
 @export var work_range: Vector2i = Vector2i.ONE
 @export var animation_prefix: StringName = &"hoe"
 @export var supported_actions: PackedStringArray = PackedStringArray(["till"])
-@export var harvest_tool_id: StringName
-@export_range(0, 99) var harvest_reduction_percent := 0
+@export_range(0, 2) var harvest_grade := 0
+@export_range(0.001, 1.0, 0.001) var harvest_time_multiplier := 1.0
 @export_range(1, 10) var max_tree_size := 1
 @export var purpose: String
 
 func harvest_seconds(base_seconds: float) -> float:
-	return base_seconds * (100 - harvest_reduction_percent) / 100.0
+	return base_seconds * harvest_time_multiplier
+
+func harvest_reduction_text() -> String:
+	return String.num((1.0 - harvest_time_multiplier) * 100.0, 2).trim_suffix(".0") + "%"
 
 func duration_text() -> String:
 	return "%s초" % String.num(work_duration).trim_suffix(".0")

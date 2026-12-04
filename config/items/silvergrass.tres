@@ -1,0 +1,18 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/forage_item.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/items/forage/silvergrass.png" id="icon"]
+[ext_resource type="Texture2D" path="res://assets/terrain/forage/silvergrass.png" id="world"]
+
+[resource]
+script = ExtResource("item")
+id = "silvergrass"
+display_name = "마른 억새 이삭"
+required_gather_level = 3
+season = "winter"
+habitat = &"clearing"
+kind = 5
+icon = ExtResource("icon")
+world_texture = ExtResource("world")
+max_quantity = 0
+sell_price = 5

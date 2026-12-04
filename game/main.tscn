@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://game/main.gd" id="1"]
 [ext_resource type="Script" path="res://features/farm/farm_view.gd" id="2"]
@@ -14,6 +14,8 @@
 
 [ext_resource type="PackedScene" path="res://features/crafting/workbench.tscn" id="bench"]
 [ext_resource type="AudioStream" path="res://assets/audio/result_perfect.wav" id="level_sound"]
+
+[ext_resource type="Script" path="res://features/crafting/workbench_world.gd" id="bench_world"]
 
 [ext_resource type="Script" path="res://features/storage/chest_world.gd" id="chests"]
 
@@ -41,18 +43,26 @@ stream = ExtResource("spring_music")
 volume_db = -24.0
 
 [node name="Farm" type="Node2D" parent="."]
+y_sort_enabled = true
 
 [node name="WorldStream" type="Node2D" parent="Farm"]
 script = ExtResource("world")
 
 [node name="FarmView" type="Node2D" parent="Farm"]
+y_sort_enabled = true
 script = ExtResource("2")
 
 [node name="Forage" type="Node2D" parent="Farm"]
+y_sort_enabled = true
 script = ExtResource("forage")
 
 [node name="Chests" type="Node2D" parent="Farm"]
+y_sort_enabled = true
 script = ExtResource("chests")
+
+[node name="Workbench" type="Sprite2D" parent="Farm"]
+visible = false
+script = ExtResource("bench_world")
 
 [node name="Player" parent="Farm" instance=ExtResource("3")]
 
@@ -69,6 +79,18 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 z_index = -1
+
+[node name="Calendar" type="Label" parent="HUD"]
+theme_type_variation = &"HudText"
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -230.0
+offset_right = -48.0
+offset_top = 12.0
+offset_bottom = 40.0
+horizontal_alignment = 2
+vertical_alignment = 1
+mouse_filter = 2
 
 [node name="Position" type="Label" parent="HUD"]
 theme_type_variation = &"HudText"

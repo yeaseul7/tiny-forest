@@ -16,7 +16,11 @@ func _initialize() -> void:
 	var inv := Inventory.new(Setup)
 	var grid := Grid.new(Vector2i(64, 64), 32)
 	var recipe: Resource = inv.progression.recipes.recipe_wooden_chest
-	check(recipe.seconds == 3 and inv.progression.learned.has(recipe.id), "기본 상자 제작법")
+	inv.money = 150
+	check(not inv.purchase("wooden_chest") and not inv.progression.learned.has(recipe.id), "Lv.1 상자 잠김")
+	for i in 12:
+		inv.progression.complete_action("gather:twig")
+	check(recipe.seconds == 3 and inv.progression.learned.has(recipe.id) and inv.money == 150, "채집 Lv.2 상자 제작법 무료 습득")
 	inv.add_item("wood", 12)
 	inv.add_item("vine", 4)
 	check(inv.craft(recipe.id, 2) and inv.quantity("wooden_chest") == 2 and inv.quantity("wood") == 0, "같은 상자 2개 제작")
@@ -39,14 +43,30 @@ func _initialize() -> void:
 		inv.add_item("wooden_chest", inv.available("wooden_chest"))
 		first.store.take("wood", 600)
 		check(not grid.remove_chest(a, inv) and grid.chests.has(a), "인벤토리 포화 시 철거 보류")
-	check(inv.progression.totals.foraging == 0, "상자 조작 경험치 없음")
+	check(inv.progression.totals.foraging == 36, "상자 조작 경험치 없음")
 	var isolated := Grid.new(Vector2i(64, 64), 32)
+	var installer := Inventory.new(Setup)
+	installer.assign_slot(0, isolated.BENCH_ITEM)
+	var bench_cell := isolated.home.position + Vector2i(4, 2)
+	var standing_cell := bench_cell + Vector2i.DOWN
+	var far_cell := bench_cell + Vector2i.RIGHT
+	isolated.forage[far_cell] = installer.catalog.twig
+	check(not isolated.place_workbench(bench_cell, standing_cell, installer) and installer.quantity(isolated.BENCH_ITEM) == 1, "두 번째 칸만 막혀도 설치와 소비 차단")
+	isolated.forage.erase(far_cell)
+	check(not isolated.can_place_workbench(Vector2i(isolated.size.x - 1, 4), Vector2i(isolated.size.x - 1, 5)), "두 번째 칸이 월드 밖이면 설치 차단")
+	for facing in 4:
+		for approach: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			var footprint := isolated.workbench_footprint(standing_cell + approach, standing_cell, facing)
+			check(footprint.get_area() == 2 and not footprint.has_point(standing_cell), "회전·접근 방향별 점유 칸 2개와 플레이어 공간 보존")
+	check(isolated.place_workbench(bench_cell, bench_cell + Vector2i.DOWN, installer), "농장 공터에 제작대 직접 설치")
+	check(not isolated.can_move(far_cell + Vector2i.DOWN, far_cell) and not isolated.can_place_chest(far_cell, far_cell + Vector2i.DOWN), "두 번째 점유 칸도 이동·상자 설치 차단")
+	check(not isolated.can_place_chest(bench_cell, bench_cell + Vector2i.DOWN), "설치한 제작대와 상자 겹침 차단")
 	var corner := isolated.home.position
 	var inside := corner + Vector2i.ONE
 	for cell: Vector2i in [inside + Vector2i.UP, inside + Vector2i.LEFT, inside + Vector2i.DOWN]:
 		isolated.chests[cell] = isolated.Chest.new(10, cell, 12, 50)
 	check(not isolated.can_place_chest(inside + Vector2i.RIGHT, inside), "마지막 통로를 막아 시설에 갈 수 없는 배치 차단")
-	for blocked: Vector2i in [isolated.cell_at(isolated.shop_door), isolated.cell_at(isolated.bench_bounds.get_center()), isolated.bed_rect.get_center(), corner - Vector2i.ONE]:
+	for blocked: Vector2i in [isolated.cell_at(isolated.shop_door), isolated.bed_rect.get_center(), corner - Vector2i.ONE]:
 		check(not isolated.can_place_chest(blocked, blocked + Vector2i.LEFT), "시설·농지·농장 밖 배치 제한")
 	print("나무 상자 제작·구매·설치·철거 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(int(failures > 0))

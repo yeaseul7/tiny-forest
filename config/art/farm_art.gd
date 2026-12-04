@@ -16,8 +16,10 @@ extends Resource
 @export var fertilizer: Texture2D
 @export var ripe_glint: SpriteFrames
 @export var untilled: Texture2D
-@export var boundaries: Texture2D
-@export var grass_corners: Texture2D
+@export var oak_leaf: Texture2D
+@export var cherry_leaf: Texture2D
+@export var ground_vine: Texture2D
+@export var seasonal_textures: Dictionary[String, Dictionary]
 @export var bed_rim: Texture2D
 @export var footpath: Texture2D
 @export var meadow_details: Texture2D
@@ -26,7 +28,7 @@ extends Resource
 @export var trees: Texture2D
 @export var fence: Texture2D
 @export var seed_shop: Texture2D
-@export var workbench: Texture2D
+@export var workbench_views: SpriteFrames
 @export var shopkeeper: Texture2D
 
 func density(texture: Texture2D) -> float:
@@ -42,7 +44,15 @@ func source_region(texture: Texture2D, logical_region: Rect2) -> Rect2:
 	var factor := density(texture)
 	return Rect2(logical_region.position * factor, logical_region.size * factor)
 
-# 계절 상태가 아닌 현재 봄 외형의 고정 배치다. 충돌·벌목 모델은 바꾸지 않는다.
+func for_season(season: String) -> Resource:
+	if not seasonal_textures.has(season):
+		return self
+	var variant := duplicate()
+	for field: String in seasonal_textures[season]:
+		variant.set(field, seasonal_textures[season][field])
+	return variant
+
+# 나무 종류는 계절과 관계없이 농장 기준 좌표로 고정한다.
 func tree_texture(cell: Vector2i) -> Texture2D:
 	if cherry_trees != null and posmod(cell.x * 17 + cell.y * 31, 5) == 1:
 		return cherry_trees

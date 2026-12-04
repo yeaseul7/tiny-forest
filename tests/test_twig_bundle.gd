@@ -1,0 +1,222 @@
+extends SceneTree
+
+const MAIN := preload("res://game/main.tscn")
+const BUNDLE := "twig_bundle"
+const RECIPE := "recipe_twig_bundle"
+const CHEST := "recipe_wooden_chest"
+var path := ""
+var game: Node
+var checks := 0
+var failures := 0
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error(label)
+
+func tap(key: Key) -> void:
+	for pressed in [true, false]:
+		var event := InputEventKey.new()
+		event.physical_keycode = key
+		event.keycode = key
+		event.pressed = pressed
+		root.push_input(event, true)
+
+func click(button: Button) -> void:
+	for pressed in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.position = button.get_global_rect().get_center()
+		event.global_position = event.position
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = pressed
+		root.push_input(event, true)
+
+func open_farm() -> void:
+	game = MAIN.instantiate()
+	game.save_path = path
+	game.legacy_calendar_path = path + ".legacy"
+	change_scene_to_node(game)
+	await scene_changed
+	await process_frame
+
+func check_partial_stacks() -> void:
+	var inv = game.inventory.get_script().new(game.settings.inventory_settings)
+	var grid = game.grid
+	var target: Vector2i = grid.home.position + Vector2i(3, 2)
+	inv.add_item(BUNDLE)
+	inv.assign_slot(1, BUNDLE)
+	inv.select_slot(1)
+	check(grid.place_bundle(target, target + Vector2i.LEFT, inv), "회수 경계 검증용 더미 설치")
+	inv.add_item("twig", 75)
+	inv.assign_slot(0, "twig")
+	inv.store.take_at(0, 25)
+	inv.add_item("wood", inv.available("wood"))
+	inv.sell({"wood": 50})
+	check(inv.available("twig") == 100 and inv.quantity("twig") == 50, "퀵슬롯 여유 25 + 가방 묶음 여유 25 + 빈 한 칸 50")
+	check(grid.unpack_bundle(target, inv) and inv.quantity("twig") == 150, "기존 두 묶음의 빈자리까지 채워 100개 전부 회수")
+
+func check_chest_shop() -> void:
+	var farm := MAIN.instantiate()
+	root.add_child(farm)
+	var inv = farm.inventory
+	var shop = farm.get_node("HUD/SeedShop")
+	inv.money = 150
+	await shop._enter()
+	shop._open_trade(shop.Page.BUY)
+	shop._choose_category(inv.catalog.wooden_chest.Kind.STORAGE)
+	await process_frame
+	var buy: Button = shop.find_child("Submit", true, false)
+	check(shop.selected == "wooden_chest" and buy.disabled and inv.purchase_error(shop.selected).contains("채집 Lv.2"), "보관 탭 · Lv.1 상자 잠금")
+	for i in 12:
+		inv.progression.complete_action("gather:twig")
+	check(not buy.disabled and inv.money == 150, "채집 Lv.2 달성 즉시 상자 구매 가능")
+	click(buy)
+	check(inv.quantity("wooden_chest") == 1 and inv.money == 0, "상점 버튼으로 상자 1개에 150원 결제")
+	farm.free()
+
+func capture(label: String) -> void:
+	if "--capture" in OS.get_cmdline_user_args():
+		await process_frame
+		RenderingServer.force_draw(false)
+		check(root.get_texture().get_image().save_png(path.get_base_dir().path_join(label + ".png")) == OK, label + " 화면 기록")
+
+func unlock_and_craft() -> void:
+	var inv = game.inventory
+	var grid = game.grid
+	var player = game.get_node("Farm/Player")
+	var bench = game.get_node("HUD/Workbench")
+	if "--capture" in OS.get_cmdline_user_args():
+		tap(KEY_I)
+		click(game.get_node("HUD/Inventory/%SkillsTab"))
+		await capture("mastery")
+		tap(KEY_ESCAPE)
+	var site: Vector2i = grid.home.position + Vector2i(4, 2)
+	player.position = grid.cell_center(site + Vector2i.DOWN)
+	player.facing = Vector2i.UP
+	tap(KEY_2)
+	tap(KEY_SPACE)
+	check(grid.bench_bounds.has_area(), "시작 제작대 설치")
+	tap(KEY_SPACE)
+	check(bench.visible, "필드 입력으로 제작대 열기")
+	await process_frame
+	if not bench.visible:
+		return
+	click(bench.slots[RECIPE])
+	check(bench.get_node("%Status").text.contains("채집 Lv.2") and bench.get_node("%Make").disabled, "Lv.1 제작대에서 무료 해금 조건 확인")
+	inv.money = 150
+	check(not inv.can_purchase("wooden_chest") and not inv.progression.learned.has(CHEST), "Lv.1 상자 구매·제작 잠금")
+	for i in 11:
+		inv.progression.complete_action("gather:twig")
+	check(inv.bag_size() == 18 and not inv.progression.learned.has(RECIPE), "Lv.2 직전")
+	inv.progression.complete_action("gather:twig")
+	check(inv.progression.learned.has_all([CHEST, RECIPE]) and inv.money == 150 and inv.bag_size() == 24, "Lv.2 무료 두 제작법과 6칸")
+	check(inv.add_item("twig", 99) and inv.assign_slot(0, "twig"), "퀵슬롯 50개와 가방 49개")
+	check(not bench.job.start(RECIPE, 1) and inv.quantity("twig") == 99, "가지 99개일 때 제작 거절")
+	inv.add_item("twig")
+	inv.add_item("wood", inv.available("wood"))
+	check(inv.store.count_at(0) == 50 and inv.store.count_at(inv.SLOT_COUNT + inv.bag_index("twig")) == 50 and inv.available(BUNDLE) == 0, "소지품 포화 · 가지 50+50")
+	click(bench.get_node("%Make"))
+	bench.job.advance(0.5)
+	click(bench.get_node("%CancelCraft"))
+	check(bench.job.recipe_id.is_empty() and inv.quantity("twig") == 100 and inv.quantity(BUNDLE) == 0, "취소 시 가지 보존")
+	click(bench.get_node("%Make"))
+	check(bench.job.recipe_id == RECIPE and inv.quantity("twig") == 100, "제작 시작 시 재료 보존")
+	await capture("craft")
+	await create_timer(2.2).timeout
+	check(inv.quantity("twig") == 0 and inv.quantity(BUNDLE) == 1 and inv.progression.totals.foraging == 36, "제작 완료 때 100개만 소비하고 한 더미 지급")
+	tap(KEY_ESCAPE)
+	var bagged: Dictionary = inv.snapshot()
+	var copy = inv.get_script().new(game.settings.inventory_settings)
+	check(copy.restore_snapshot(bagged) and copy.quantity(BUNDLE) == 1, "가방 속 더미 저장 복원")
+	bagged.progression.recipes.erase(CHEST)
+	bagged.progression.recipes.erase(RECIPE)
+	check(copy.restore_snapshot(bagged) and copy.progression.learned.has_all([CHEST, RECIPE]), "이전 Lv.2 저장의 두 제작법 소급 습득")
+	bagged.progression.xp.foraging = 0
+	bagged.slots.resize(22)
+	bagged.slots[4] = {"id": "wooden_chest", "count": 1}
+	bagged.progression.recipes.append(CHEST)
+	check(copy.restore_snapshot(bagged) and copy.quantity("wooden_chest") == 1 and not copy.progression.learned.has(CHEST), "이전 Lv.1 저장의 상자 보유량 보존")
+
+func place() -> void:
+	var grid = game.grid
+	var inv = game.inventory
+	var player = game.get_node("Farm/Player")
+	var world = game.get_node("Farm/Chests")
+	inv.assign_slot(0, BUNDLE)
+	tap(KEY_1)
+	player.position = grid.cell_center(grid.bed_rect.get_center())
+	player.facing = Vector2i.UP
+	world._process(0)
+	check(world.preview.visible and not world._allowed and world.preview.self_modulate == Color(world.Guide.BLOCKED, 0.58), "농지의 붉은 한 칸 미리보기")
+	tap(KEY_SPACE)
+	check(inv.quantity(BUNDLE) == 1 and grid.bundles.is_empty(), "설치 실패 시 소비 없음")
+	if "--capture" in OS.get_cmdline_user_args() and not game.get_node("HUD/Notice/Timer").is_stopped():
+		await game.get_node("HUD/Notice/Timer").timeout
+	player.position = grid.cell_center(grid.bed_rect.end + Vector2i(2, 1))
+	player.facing = Vector2i.RIGHT
+	var target: Vector2i = player.occupied_cell() + player.facing
+	game._process(0)
+	world._process(0)
+	check(world._allowed and world.preview.self_modulate == Color(world.Guide.ALLOWED, 0.58), "빈 칸의 녹색 미리보기")
+	await capture("placement")
+	tap(KEY_SPACE)
+	check(grid.bundles.size() == 1 and grid.bundles.has(target) and inv.quantity(BUNDLE) == 0, "Space로 한 개 설치")
+	game._process(0)
+	check(game.get_node("HUD/WorkStatus").text == "Space · 나뭇가지 100개 풀기", "설치 후 회수 안내")
+	await capture("bundle")
+	# 제작으로 비워진 자리를 채워 회수 공간 부족 상태를 저장한다.
+	inv.add_item("wood", inv.available("wood"))
+	check(game._save_game(), "설치된 더미와 가방 저장")
+
+func resume_and_unpack() -> void:
+	var grid = game.grid
+	var inv = game.inventory
+	var player = game.get_node("Farm/Player")
+	var world = game.get_node("Farm/Chests")
+	var target: Vector2i = player.occupied_cell() + player.facing
+	check(grid.bundles.size() == 1 and grid.bundles.has(target) and world.bundle_sprites.has(target), "재실행 후 원래 위치의 더미 하나")
+	var original: Vector2 = player.position
+	player.position = grid.cell_center(Vector2i(3, 3))
+	game._process(0)
+	check(world.bundle_sprites.is_empty() and grid.bundles.size() == 1, "청크 이탈 시 그림만 제거")
+	player.position = original
+	game._process(0)
+	var drawings: Array = world.get_children().filter(func(node): return node is Sprite2D and node != world.preview and node.texture == world.BUNDLE)
+	check(world.bundle_sprites.size() == 1 and world.bundle_sprites.has(target) and drawings.size() == 1, "청크 재방문 시 정확히 하나")
+	tap(KEY_SPACE)
+	check(grid.bundles.has(target) and inv.quantity("twig") == 0 and game.get_node("HUD/Notice").text.contains("공간"), "공간 부족 시 가지와 더미 보존")
+	inv.sell({"wood": 100})
+	tap(KEY_SPACE)
+	check(grid.bundles.is_empty() and inv.quantity("twig") == 100 and inv.quantity(BUNDLE) == 0 and inv.progression.totals.foraging == 36, "재실행 후 풀기 · 가지 100개, 경험치 증가 없음")
+	tap(KEY_SPACE)
+	check(inv.quantity("twig") == 100, "반복 입력으로 중복 지급 없음")
+	print("재실행 후 나뭇가지 ", inv.quantity("twig"), "개 · 설치된 더미 ", grid.bundles.size(), "개")
+
+func run() -> void:
+	root.size = Vector2i(704, 448)
+	var args := OS.get_cmdline_user_args()
+	path = args[1] if args.size() >= 2 else "user://test-bundle-%d.save" % OS.get_process_id()
+	if "--resume" not in args:
+		await check_chest_shop()
+		await open_farm()
+		check_partial_stacks()
+		await unlock_and_craft()
+		if failures == 0:
+			await place()
+		unload_current_scene()
+		await process_frame
+	if "--prepare" not in args and failures == 0:
+		await open_farm()
+		resume_and_unpack()
+		unload_current_scene()
+		await process_frame
+	if args.is_empty():
+		for suffix in ["", ".bak"]:
+			if FileAccess.file_exists(path + suffix):
+				DirAccess.remove_absolute(path + suffix)
+	print("가지 더미 검증 %d개 · 실패 %d개" % [checks, failures])
+	quit(int(failures > 0))

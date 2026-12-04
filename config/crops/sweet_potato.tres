@@ -1,0 +1,22 @@
+[gd_resource type="Resource" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://config/crops/crop_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/crops/seasonal/sweet_potato_stages.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/items/seasonal/sweet_potato_produce.png" id="3"]
+
+[ext_resource type="Texture2D" path="res://assets/crops/rare/rare_sweet_potato.png" id="rare"]
+
+[resource]
+script = ExtResource("1")
+id = &"sweet_potato"
+display_name = "고구마"
+growth_seconds = 90
+seasons = PackedStringArray("autumn")
+harvest_seconds = 5.0
+min_harvest_grade = 0
+stages = ExtResource("2")
+produce_icon = ExtResource("3")
+produce_sell_price = 34
+rare_id = &"rare_sweet_potato"
+rare_display_name = "쌍둥이 고구마"
+rare_art = ExtResource("rare")

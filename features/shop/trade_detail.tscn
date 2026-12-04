@@ -1,0 +1,198 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/slot.png" id="range_icon"]
+[ext_resource type="Texture2D" path="res://assets/ui/shop_coin.png" id="coin"]
+[ext_resource type="Texture2D" path="res://assets/ui/tooltip_sprout.tres" id="sprout"]
+[ext_resource type="Texture2D" path="res://assets/ui/shop_clock.png" id="clock"]
+[ext_resource type="FontFile" path="res://assets/fonts/Galmuri11-Bold.ttf" id="close_font"]
+[ext_resource type="Script" path="res://features/shop/trade_detail.gd" id="view"]
+
+[node name="ProductDetail" type="VBoxContainer"]
+unique_name_in_owner = true
+script = ExtResource("view")
+size_flags_horizontal = 3
+theme_override_constants/separation = 7
+
+[node name="Heading" type="HBoxContainer" parent="."]
+theme_override_constants/separation = 8
+
+[node name="DetailIcon" type="TextureRect" parent="Heading"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 48)
+expand_mode = 1
+stretch_mode = 5
+size_flags_vertical = 0
+
+[node name="Identity" type="VBoxContainer" parent="Heading"]
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 3
+
+[node name="DetailName" type="Label" parent="Heading/Identity"]
+unique_name_in_owner = true
+autowrap_mode = 3
+theme_override_fonts/font = ExtResource("close_font")
+theme_override_font_sizes/font_size = 16
+
+[node name="Owned" type="Label" parent="Heading/Identity"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.41, 0.28, 0.18, 1)
+
+[node name="DetailSubtitle" type="Label" parent="."]
+unique_name_in_owner = true
+autowrap_mode = 3
+
+[node name="Facts" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="GrowthFact" type="HBoxContainer" parent="Facts"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Icon" type="TextureRect" parent="Facts/GrowthFact"]
+custom_minimum_size = Vector2(16, 18)
+size_flags_vertical = 4
+texture = ExtResource("clock")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="GrowthKey" type="Label" parent="Facts/GrowthFact"]
+unique_name_in_owner = true
+text = "성장 시간"
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.37, 0.23, 0.13, 1)
+mouse_filter = 2
+
+[node name="Growth" type="Label" parent="Facts/GrowthFact"]
+unique_name_in_owner = true
+theme_override_fonts/font = ExtResource("close_font")
+horizontal_alignment = 2
+mouse_filter = 2
+
+[node name="ReductionFact" type="HBoxContainer" parent="Facts"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Icon" type="TextureRect" parent="Facts/ReductionFact"]
+custom_minimum_size = Vector2(16, 16)
+size_flags_vertical = 4
+texture = ExtResource("sprout")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="ReductionKey" type="Label" parent="Facts/ReductionFact"]
+text = "수확 시간 단축"
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.37, 0.23, 0.13, 1)
+mouse_filter = 2
+
+[node name="Reduction" type="Label" parent="Facts/ReductionFact"]
+unique_name_in_owner = true
+theme_override_fonts/font = ExtResource("close_font")
+horizontal_alignment = 2
+mouse_filter = 2
+
+[node name="RangeFact" type="HBoxContainer" parent="Facts"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Icon" type="TextureRect" parent="Facts/RangeFact"]
+custom_minimum_size = Vector2(16, 16)
+size_flags_vertical = 4
+texture = ExtResource("range_icon")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="RangeKey" type="Label" parent="Facts/RangeFact"]
+unique_name_in_owner = true
+text = "작업 범위"
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.37, 0.23, 0.13, 1)
+mouse_filter = 2
+
+[node name="Reach" type="Label" parent="Facts/RangeFact"]
+unique_name_in_owner = true
+theme_override_fonts/font = ExtResource("close_font")
+horizontal_alignment = 2
+mouse_filter = 2
+
+[node name="SeedPriceFact" type="HBoxContainer" parent="Facts"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Icon" type="TextureRect" parent="Facts/SeedPriceFact"]
+custom_minimum_size = Vector2(16, 16)
+size_flags_vertical = 4
+texture = ExtResource("coin")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="SeedPriceKey" type="Label" parent="Facts/SeedPriceFact"]
+unique_name_in_owner = true
+text = "씨앗 구매"
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.37, 0.23, 0.13, 1)
+mouse_filter = 2
+
+[node name="SeedPrice" type="Label" parent="Facts/SeedPriceFact"]
+unique_name_in_owner = true
+theme_override_fonts/font = ExtResource("close_font")
+horizontal_alignment = 2
+mouse_filter = 2
+
+[node name="HarvestPriceFact" type="HBoxContainer" parent="Facts"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Icon" type="TextureRect" parent="Facts/HarvestPriceFact"]
+custom_minimum_size = Vector2(16, 16)
+size_flags_vertical = 4
+texture = ExtResource("coin")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="HarvestPriceKey" type="Label" parent="Facts/HarvestPriceFact"]
+unique_name_in_owner = true
+text = "판매 단가"
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.37, 0.23, 0.13, 1)
+mouse_filter = 2
+
+[node name="HarvestPrice" type="Label" parent="Facts/HarvestPriceFact"]
+unique_name_in_owner = true
+theme_override_fonts/font = ExtResource("close_font")
+horizontal_alignment = 2
+mouse_filter = 2
+
+[node name="Info" type="Label" parent="."]
+unique_name_in_owner = true
+mouse_filter = 2
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="RecipeMaterials" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="RecipeMaterials"]
+text = "제작 재료"
+mouse_filter = 2
+
+[node name="Ingredients" type="HFlowContainer" parent="RecipeMaterials"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_constants/h_separation = 10

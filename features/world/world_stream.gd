@@ -20,13 +20,16 @@ var _visible_chunks := Rect2i()
 var _grid: RefCounted
 var _view: Node2D
 var _tiles := TileSet.new()
-var _last_depth := INF
+var _home_grass: Dictionary[Vector2i, bool] = {}
+var _native_neighbors: Dictionary[Vector2i, Dictionary] = {}
+var _original_home_trees: Dictionary[Vector2i, Vector2] = {}
 
 func configure(grid: RefCounted, view: Node2D) -> void:
 	_grid = grid
 	chunk_size = grid.layout.chunk_size
 	tree_spacing = grid.layout.canopy_spacing
 	_view = view
+	view.season_art_changed.connect(_refresh_season)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	y_sort_enabled = true
 	var art: Resource = view.art
@@ -35,7 +38,26 @@ func configure(grid: RefCounted, view: Node2D) -> void:
 	_add_atlas(art.meadow_details, 6)
 	if art.spring_flowers != null:
 		_add_atlas(art.spring_flowers, 4)
-	update_focus(grid.cell_center(grid.bed_rect.get_center()), Vector2.ZERO)
+	_original_home_trees.assign(grid.tree_feet)
+	for y in range(grid.home.position.y, grid.home.end.y):
+		for x in range(grid.home.position.x, grid.home.end.x):
+			var cell := Vector2i(x, y)
+			if view.is_open_meadow(cell):
+				_home_grass[cell] = true
+
+func _refresh_season() -> void:
+	var art: Resource = _view.art
+	# 모든 로드 단계가 같은 TileSet을 참조하므로 셀과 청크를 다시 만들 필요가 없다.
+	_tiles.get_source(0).texture = art.terrain
+	_tiles.get_source(1).texture = art.meadow_details
+	if _tiles.has_source(2):
+		_tiles.get_source(2).texture = art.spring_flowers
+	for chunk in chunks.values():
+		for tree: Sprite2D in chunk.props:
+			_view.refresh_tree_texture(tree, _grid.cell_at(tree.position))
+		for node in chunk.get_children():
+			if node is Line2D:
+				node.texture = art.footpath
 
 func _add_atlas(texture: Texture2D, columns: int) -> void:
 	var atlas := TileSetAtlasSource.new()
@@ -62,6 +84,8 @@ func update_focus(foot: Vector2, direction: Vector2) -> void:
 		var first_key := cells.position / chunk_size
 		visible_keys = Rect2i(first_key, (cells.end - Vector2i.ONE) / chunk_size - first_key + Vector2i.ONE)
 	var home_visible: bool = _grid.home.has_point(cell) or _grid.home.intersects(cells.grow(4))
+	var shop_visible: bool = _grid.shop_bounds.has_area() and visible_world.intersects(_grid.shop_bounds.grow(_grid.tile_size * 2))
+	home_visible = home_visible or shop_visible
 	if _view.visible != home_visible:
 		_grid.set_home_trees_loaded(home_visible)
 		_view.set_home_loaded(home_visible)
@@ -79,12 +103,6 @@ func update_focus(foot: Vector2, direction: Vector2) -> void:
 	var until := Time.get_ticks_usec() + BUILD_BUDGET_USEC
 	while not _queue.is_empty() and Time.get_ticks_usec() < until:
 		_build_rows(_queue.front(), 2)
-	if _last_depth != foot.y:
-		_last_depth = foot.y
-		for chunk: Chunk in chunks.values():
-			if chunk.is_inside_tree():
-				_sort_props(chunk, foot.y)
-
 func _plan(center: Vector2i, ahead: Vector2i) -> void:
 	var valid := Rect2i(Vector2i.ZERO, Vector2i((Vector2(_grid.size) / chunk_size).ceil()))
 	var wanted: Dictionary[Vector2i, bool] = {}
@@ -138,15 +156,12 @@ func _build_rows(key: Vector2i, count: int) -> void:
 	chunk.rows = end
 	if end == height:
 		_add_trails(chunk, key)
+		for cell: Vector2i in _grid.regrown_trees:
+			if cell / chunk_size == key:
+				_make_tree(chunk, cell, _grid.cell_center(cell), _grid.regrown_trees[cell])
 		for tree in chunk.props:
-			if _grid.register_tree(tree.position, int(tree.region_rect.position.x > 0)):
-				var cell: Vector2i = _grid.cell_at(tree.position)
-				chunk.tree_cells.append(cell)
-				_view.forest_trees[cell] = tree
-			else:
-				_view.FallingTree.set_stump(tree, _grid.tile_size / 32.0)
+			_activate_tree(chunk, tree)
 		add_child(chunk)
-		_sort_props(chunk, _last_depth)
 		_queue.pop_front()
 
 func _forest_edge_weight(point: Vector2) -> float:
@@ -190,11 +205,51 @@ func _has_canopy_space(cell: Vector2i, foot: Vector2, priority: int) -> bool:
 					return false
 	return true
 
+func _tree_bounds(foot: Vector2) -> Rect2:
+	var pixel: float = _grid.tile_size / 32.0
+	return Rect2(foot - Vector2(48, 102) * pixel, Vector2(96, 112) * pixel)
+
+# 처음 방문하지 않은 청크도 실제 생성 때와 같은 위치를 돌려준다.
+func _native_foot(cell: Vector2i, bits: int) -> Vector2:
+	if _grid.home.grow(2).has_point(cell) or _grid.is_shop_clearing(cell):
+		return Vector2.INF
+	var point := Vector2(cell) + Vector2(0.5, 0.5)
+	var edge := _forest_edge_weight(point)
+	if _grid.near_trail(point, 1.65) or not _has_tree_candidate(_tree_chance(bits), _grove_at(point, edge), edge):
+		return Vector2.INF
+	var foot := _tree_foot(cell, bits)
+	if _grid.shop_bounds.has_area() and _tree_bounds(foot).intersects(_grid.shop_bounds.grow(_grid.tile_size * 0.5)):
+		return Vector2.INF
+	return foot if _has_canopy_space(cell, foot, bits) else Vector2.INF
+
+func _make_tree(chunk: Chunk, cell: Vector2i, foot: Vector2, variant: int) -> Sprite2D:
+	var sprite := Sprite2D.new()
+	sprite.texture = _view.art.tree_texture(cell - _grid.home.position)
+	sprite.region_enabled = true
+	sprite.region_rect = _view.art.source_region(sprite.texture, Rect2(96 * variant, 0, 96, 112))
+	sprite.centered = false
+	sprite.offset = Vector2(-48, -102) * _view.art.structure_density
+	sprite.scale = Vector2.ONE * _grid.tile_size / (32 * _view.art.structure_density)
+	sprite.self_modulate = _view.art.tree_tint * _view.art.background_tint
+	sprite.position = foot
+	chunk.add_child(sprite)
+	chunk.props.append(sprite)
+	return sprite
+
+func _activate_tree(chunk: Chunk, tree: Sprite2D) -> void:
+	var cell: Vector2i = _grid.cell_at(tree.position)
+	_grid.register_tree(tree.position, int(tree.region_rect.position.x > 0))
+	chunk.tree_cells.append(cell)
+	_view.forest_trees[cell] = tree
+
+func _has_ground_detail(bits: int) -> bool:
+	return ((bits >> 16) & 255) < 65
+
 func _fill_cell(chunk: Chunk, cell: Vector2i) -> void:
 	var edge := _forest_edge_weight(Vector2(cell) + Vector2(0.5, 0.5))
 	var bits := hash(Vector3i(cell.x, cell.y, _grid.world_seed))
 	chunk.ground.set_cell(cell, 0, Vector2i(bits % 4, 0))
-	if _grid.home.has_point(cell):
+	if _grid.home.has_point(cell) or _grid.is_shop_clearing(cell):
 		return
 	var point := Vector2(cell) + Vector2(0.5, 0.5)
 	if _grid.near_trail(point, 1.65):
@@ -202,21 +257,11 @@ func _fill_cell(chunk: Chunk, cell: Vector2i) -> void:
 	var grove := _grove_at(point, edge)
 	var chance := _tree_chance(bits)
 	if _has_tree_candidate(chance, grove, edge):
-		var foot := _tree_foot(cell, bits)
-		if _grid.home.grow(2).has_point(cell) or not _has_canopy_space(cell, foot, bits):
-			return
-		var sprite := Sprite2D.new()
-		sprite.texture = _view.art.tree_texture(cell - _grid.home.position)
-		sprite.region_enabled = true
-		sprite.region_rect = _view.art.source_region(sprite.texture, Rect2(96 * ((bits >> 23) & 1), 0, 96, 112))
-		sprite.centered = false
-		sprite.offset = Vector2(-48, -102) * _view.art.structure_density
-		sprite.scale = Vector2.ONE * _grid.tile_size / (32 * _view.art.structure_density)
-		sprite.self_modulate = _view.art.tree_tint * _view.art.background_tint
-		sprite.position = foot
-		chunk.add_child(sprite)
-		chunk.props.append(sprite)
-	elif ((bits >> 16) & 255) < 65:
+		if not _grid.felled_cells.has(cell):
+			var foot := _native_foot(cell, bits)
+			if foot != Vector2.INF:
+				_make_tree(chunk, cell, foot, (bits >> 23) & 1)
+	elif _has_ground_detail(bits):
 		var kind := (bits >> 24) % 4
 		if chance < grove * 0.48:
 			kind = 4 + (kind % 2)
@@ -257,11 +302,6 @@ func _add_trail_line(chunk: Chunk, points: PackedVector2Array) -> void:
 	line.z_index = -3
 	chunk.add_child(line)
 
-func _sort_props(chunk: Chunk, foot_y: float) -> void:
-	for sprite in chunk.props:
-		if is_instance_valid(sprite):
-			sprite.z_index = 4 if sprite.position.y > foot_y else 0
-
 func _unload(key: Vector2i) -> void:
 	var chunk := chunks[key]
 	for cell in chunk.tree_cells:
@@ -276,10 +316,95 @@ func _exit_tree() -> void:
 		if chunk.get_parent() == null:
 			chunk.free()
 
-func is_open_grass(cell: Vector2i) -> bool:
+# 방문 전후에 같은 숲 나무를 기준으로 주변 채집 자리를 찾는다.
+func has_standing_tree(cell: Vector2i) -> bool:
+	if _grid.regrown_trees.has(cell):
+		return true
+	if _grid.felled_cells.has(cell):
+		return false
+	if _grid.home.has_point(cell):
+		return _original_home_trees.has(cell)
+	return _native_foot(cell, hash(Vector3i(cell.x, cell.y, _grid.world_seed))) != Vector2.INF
+
+func is_open_grass(cell: Vector2i, bare_ground := false) -> bool:
 	var point := Vector2(cell) + Vector2(0.5, 0.5)
-	if _grid.near_trail(point, 1.4):
+	if _grid.is_shop_clearing(cell) or _grid.near_trail(point, 1.4):
 		return false
 	var edge := _forest_edge_weight(point)
 	var bits := hash(Vector3i(cell.x, cell.y, _grid.world_seed))
+	if bare_ground and _has_ground_detail(bits) and not _grid.near_trail(point, 1.65):
+		return false
 	return not _has_tree_candidate(_tree_chance(bits), _grove_at(point, edge), edge)
+
+func advance_regrowth(delta: float, player_cell: Vector2i) -> void:
+	if delta <= 0.0 or _grid.pending_tree_regrowth.is_empty():
+		return
+	var camera_rect: Rect2 = get_global_transform_with_canvas().affine_inverse() * get_viewport_rect()
+	for origin: Vector2i in _grid.pending_tree_regrowth.keys():
+		_grid.pending_tree_regrowth[origin] -= delta
+		if _grid.pending_tree_regrowth[origin] > 0.0:
+			continue
+		if _regrow_in_chunk(origin, player_cell, camera_rect):
+			_grid.pending_tree_regrowth.erase(origin)
+		else:
+			_grid.pending_tree_regrowth[origin] = 1.0
+
+func _regrow_in_chunk(origin: Vector2i, player_cell: Vector2i, camera_rect: Rect2) -> bool:
+	var key := origin / chunk_size
+	var world := Rect2i(Vector2i.ZERO, _grid.size)
+	var area := Rect2i(key * chunk_size, Vector2i.ONE * chunk_size).intersection(world)
+	var feet := PackedVector2Array()
+	var native := _original_neighbors(key, area.grow(tree_spacing).intersection(world))
+	for cell: Vector2i in native:
+		if not _grid.felled_cells.has(cell):
+			feet.append(native[cell])
+	for cell: Vector2i in _grid.regrown_trees:
+		feet.append(_grid.cell_center(cell))
+	var start := hash(Vector3i(origin.x, origin.y, _grid.world_seed)) % area.get_area()
+	for offset in area.get_area():
+		var index := (start + offset) % area.get_area()
+		var cell := area.position + Vector2i(index % area.size.x, index / area.size.x)
+		if cell == player_cell or _grid.felled_cells.has(cell) or _grid.forage.has(cell) or _grid.picked_bush_cells.has(cell) or _grid.has_storage_at(cell):
+			continue
+		var foot: Vector2 = _grid.cell_center(cell)
+		if camera_rect.intersects(_tree_bounds(foot)) or not _grid.tree_has_passage(foot):
+			continue
+		if _grid.home.has_point(cell):
+			if not _home_grass.has(cell):
+				continue
+		else:
+			var point := Vector2(cell) + Vector2(0.5, 0.5)
+			if _grid.is_shop_clearing(cell) or _grid.near_trail(point, 1.65) or _grove_at(point, _forest_edge_weight(point)) <= 0.0:
+				continue
+		var spaced := true
+		for other in feet:
+			if foot.distance_squared_to(other) < pow(tree_spacing * _grid.tile_size, 2):
+				spaced = false
+				break
+		if not spaced:
+			continue
+		var variant := hash(cell) % 2
+		_grid.regrown_trees[cell] = variant
+		var chunk: Chunk = chunks.get(key)
+		if chunk != null and chunk.is_inside_tree():
+			var tree := _make_tree(chunk, cell, foot, variant)
+			_activate_tree(chunk, tree)
+		return true
+	return false
+
+# 원래 숲은 시드로 고정된다. 공간 부족으로 재시도할 때 미로드 청크를 다시 계산하지 않는다.
+func _original_neighbors(key: Vector2i, area: Rect2i) -> Dictionary:
+	if _native_neighbors.has(key):
+		return _native_neighbors[key]
+	var native: Dictionary[Vector2i, Vector2] = {}
+	for y in range(area.position.y, area.end.y):
+		for x in range(area.position.x, area.end.x):
+			var cell := Vector2i(x, y)
+			if _original_home_trees.has(cell):
+				native[cell] = _original_home_trees[cell]
+			else:
+				var foot := _native_foot(cell, hash(Vector3i(x, y, _grid.world_seed)))
+				if foot != Vector2.INF:
+					native[cell] = foot
+	_native_neighbors[key] = native
+	return native

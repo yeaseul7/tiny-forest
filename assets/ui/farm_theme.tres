@@ -595,6 +595,10 @@ corner_radius_bottom_left = 3
 corner_radius_bottom_right = 3
 anti_aliasing = false
 
+[sub_resource type="FontVariation" id="CompactOfferFont"]
+base_font = ExtResource("regular")
+spacing_glyph = -2
+
 [resource]
 default_font = ExtResource("regular")
 default_font_size = 12
@@ -633,6 +637,8 @@ HudText/base_type = &"Label"
 HudText/colors/font_color = Color(1.000, 0.941, 0.773, 1)
 HudText/colors/font_outline_color = Color(0.220, 0.157, 0.098, 1)
 HudText/constants/outline_size = 2
+CompactOfferName/base_type = &"Label"
+CompactOfferName/fonts/font = SubResource("CompactOfferFont")
 Label/colors/font_color = Color(0.263, 0.157, 0.082, 1)
 MasteryTree/styles/inactive_outline = SubResource("mastery_inactive_outline")
 MasteryTree/styles/current_outline = SubResource("mastery_current_outline")

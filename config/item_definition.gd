@@ -1,6 +1,6 @@
 extends Resource
 
-enum Kind { TOOL, SEED, SEEDLING, FERTILIZER, CROP, MATERIAL, STORAGE }
+enum Kind { TOOL, SEED, SEEDLING, FERTILIZER, CROP, MATERIAL, STORAGE, WORKBENCH }
 
 @export var id: String
 @export var display_name: String
@@ -10,6 +10,8 @@ const CropDefinition = preload("res://config/crops/crop_definition.gd")
 
 var is_rare_produce := false
 
+const PlacementShape := preload("res://config/placement_shape.gd")
+@export var placement: PlacementShape
 @export var crop: CropDefinition
 @export var icon: Texture2D
 @export var held_texture: Texture2D

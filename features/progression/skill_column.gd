@@ -5,6 +5,7 @@ const RANK_SIZE := Vector2(72, 28)
 const REWARD_HEIGHT := 59
 const TOP_MARGIN := 6
 const REWARD_TOP := 38
+const ITEMS_PER_ROW := 3
 const ROW_STEP := 60
 const LEVEL_GAP := 3
 const ACTIVE := Color("#617b2e")
@@ -34,7 +35,7 @@ func refresh(inventory: RefCounted, skill: Resource, current: int, items_by_leve
 		min_height += REWARD_TOP + rows * ROW_STEP + LEVEL_GAP
 	custom_minimum_size.y = min_height
 	var top := TOP_MARGIN
-	for index in bands.size():
+	for index in items_by_level.size():
 		var level := index + 1
 		var rank := Label.new()
 		rank.name = "Level%d" % level
@@ -63,13 +64,13 @@ func refresh(inventory: RefCounted, skill: Resource, current: int, items_by_leve
 		for i in ids.size():
 			var leaf := _reward(inventory, skill, level, ids[i])
 			add_child(leaf)
-			var remaining := mini(2, ids.size() - (i - i % 2))
-			var slot := i % 2
+			var remaining := mini(ITEMS_PER_ROW, ids.size() - (i - i % ITEMS_PER_ROW))
+			var slot := i % ITEMS_PER_ROW
 			leaf.anchor_left = float(slot) / remaining
 			leaf.anchor_right = float(slot + 1) / remaining
 			leaf.offset_left = 1
 			leaf.offset_right = -1
-			var row := floori(i / 2.0)
+			var row := floori(float(i) / ITEMS_PER_ROW)
 			_place_y(leaf, top + REWARD_TOP + row * ROW_STEP, REWARD_HEIGHT, (index + 0.70) / bands.size())
 			leaves.append(leaf)
 		rewards.append(leaves)
@@ -89,8 +90,37 @@ func _reward(inventory: RefCounted, skill: Resource, level: int, id: String) -> 
 	var icon: TextureRect = leaf.get_node("Icon")
 	var title: String
 	var description: String
-	if id in ["bag_row", "base_inventory"]:
-		title = "인벤토리 +%d칸" % inventory.bag_reward_slots(skill.id, level)
+	if id in ["basic_gather", "seasonal_gather"]:
+		var items: Array[Resource] = inventory.forage_unlocks(level)
+		title = "기본 채집 %d종" % items.size() if id == "basic_gather" else "제철 채집"
+		icon.texture = items[0].icon
+		var entries := PackedStringArray()
+		for item: Resource in items:
+			var text: String = item.display_name
+			if not item.season.is_empty():
+				text = preload("res://config/season_catalog.gd").label_for(item.season) + " · " + text
+			entries.append(text)
+		description = "\n".join(entries)
+	elif id == "repeat_harvest":
+		title = "제철 작물 8종 · 반복 수확"
+		icon.texture = inventory.catalog["pea_seed"].icon
+		description = "봄 · 완두콩 2회, 부추 3회\n여름 · 가지 2회, 방울토마토 3회\n가을 · 브로콜리 2회, 적근대 3회\n겨울 · 겨울대파 2회, 케일 3회"
+	elif id == "logging_power":
+		title = "손도끼 벌목 4초"
+		icon.texture = inventory.catalog["axe"].icon
+		description = "벌목 Lv.2부터 기본 손도끼 작업 시간이 5초에서 4초로 줄어듭니다."
+	elif id == "log_pile_reward":
+		var pile: Resource = inventory.catalog["log_pile"]
+		title = "통나무 더미 · 목재 100개"
+		description = "가방의 목재 100개를 묶고, 풀 때 모두 돌려받습니다."
+		icon.texture = pile.icon
+	elif id == "twig_bundle_reward":
+		var bundle: Resource = inventory.catalog["twig_bundle_5"]
+		title = "나뭇가지 묶기 · 5개"
+		description = "가방에서 나뭇가지 5개를 묶거나, 숲에서 풀 수 있습니다."
+		icon.texture = bundle.icon
+	elif id.begins_with("bag_row_") or id == "base_inventory":
+		title = "소지품 +%d칸" % inventory.bag_reward_slots(skill.id, level)
 		description = "소지품 한 행 확장"
 		if id == "base_inventory":
 			title = "인벤토리 %d칸" % (inventory.BAG_COLUMNS * inventory.INITIAL_BAG_ROWS)
@@ -100,6 +130,14 @@ func _reward(inventory: RefCounted, skill: Resource, level: int, id: String) -> 
 		var item: Resource = inventory.catalog[id]
 		title = item.display_name
 		description = item.description
+		if item.crop != null:
+			var seasons: String = preload("res://config/season_catalog.gd").planting_label(item.crop.seasons)
+			description = "심는 계절 · %s\n첫 성장 · %d초 · %d회 수확" % [seasons, item.crop.growth_seconds, item.crop.harvests_per_plant]
+			if item.crop.harvests_per_plant > 1:
+				description += "\n재성장 · %d초" % item.crop.regrowth_seconds
+		var recipe: Resource = inventory.progression.product_recipes.get(id)
+		if recipe and recipe.auto_learn:
+			description = "제작법 자동 습득 · " + description
 		icon.texture = item.icon
 	var unlocked := level <= current_level
 	if unlocked:

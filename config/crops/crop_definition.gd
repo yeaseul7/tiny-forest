@@ -10,18 +10,24 @@ const STAGE_NAMES := ["파종", "발아", "새싹", "성장 중", "성숙"]
 @export var required_cells := Vector2i.ONE
 @export var requires_fertilizer := false
 @export_range(0.1, 60.0, 0.1) var harvest_seconds := 3.0
-@export var harvest_tools := PackedStringArray(["bare_hands"])
+@export_range(1, 3600) var regrowth_seconds := 35
+@export_enum("맨손", "호미", "괭이") var min_harvest_grade := 0
 @export var hand_harvest_animation: StringName = &"hands"
 @export var harvests_per_plant := 1
 # 한 줄에 파종·발아·새싹·성장·수확 적기 순서로 들어간다.
 @export var stages: Texture2D
 @export_range(0, 99999) var produce_sell_price: int = 0
 @export var produce_icon: Texture2D
+@export var rare_icon: Texture2D
 
 @export_group("희귀 수확물")
 @export var rare_id: StringName
 @export var rare_display_name: String
 @export var rare_art: Texture2D
 
-func stage_at(elapsed: float) -> int:
-	return clampi(floori(elapsed * Stage.MATURE / growth_seconds), Stage.SOWN, Stage.MATURE)
+func harvest_requirement() -> String:
+	return ["맨손", "호미", "괭이"][min_harvest_grade] + " 이상"
+
+func stage_at(elapsed: float, duration := -1.0) -> int:
+	var cycle_duration := float(growth_seconds) if duration <= 0.0 else duration
+	return clampi(floori(elapsed * Stage.MATURE / cycle_duration), Stage.SOWN, Stage.MATURE)

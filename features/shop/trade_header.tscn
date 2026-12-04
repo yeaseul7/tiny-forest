@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/nameplate.png" id="plaque"]
+[ext_resource type="Texture2D" path="res://assets/ui/shop_coin.png" id="coin"]
+[ext_resource type="PackedScene" path="res://features/shop/trade_tabs.tscn" id="tabs"]
+
+[ext_resource type="PackedScene" path="res://features/ui/catalog_header.tscn" id="base"]
+
+[node name="Header" instance=ExtResource("base")]
+
+[node name="TradeTabs" parent="Padding/Row" index="1" instance=ExtResource("tabs")]
+unique_name_in_owner = true
+
+[node name="Wallet" type="HBoxContainer" parent="Padding/Row" index="3"]
+alignment = 2
+theme_override_constants/separation = 5
+
+[node name="Coin" type="TextureRect" parent="Padding/Row/Wallet"]
+mouse_filter = 2
+custom_minimum_size = Vector2(16,16)
+size_flags_vertical = 4
+texture = ExtResource("coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Funds" type="Label" parent="Padding/Row/Wallet"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_font_sizes/font_size = 12
+vertical_alignment = 1
+theme_override_colors/font_color = Color(1, 0.92, 0.72, 1)
+
+[node name="CoinEffect" type="TextureRect" parent="Padding/Row/Wallet/Coin"]
+unique_name_in_owner = true
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+visible = false
+texture = ExtResource("coin")
+offset_left = 0
+offset_top = 6
+offset_right = 16
+offset_bottom = 22
+anchor_left = 0.0
+anchor_right = 0.0

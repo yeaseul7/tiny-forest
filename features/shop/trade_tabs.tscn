@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[node name="TradeTabs" type="HBoxContainer"]
+unique_name_in_owner = true
+theme_override_constants/separation = 0
+
+[node name="BuyTab" type="Button" parent="."]
+unique_name_in_owner = true
+theme_type_variation = &"TradeLeft"
+custom_minimum_size = Vector2(56, 0)
+toggle_mode = true
+text = "구매"
+
+[node name="SellTab" type="Button" parent="."]
+unique_name_in_owner = true
+theme_type_variation = &"TradeRight"
+custom_minimum_size = Vector2(56, 0)
+toggle_mode = true
+text = "판매"

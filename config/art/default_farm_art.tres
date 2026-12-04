@@ -1,4 +1,4 @@
-[gd_resource type="Resource" load_steps=22 format=3]
+[gd_resource type="Resource" format=3]
 
 [ext_resource type="Script" path="res://config/art/farm_art.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/terrain/terrain.png" id="2"]
@@ -8,8 +8,6 @@
 [ext_resource type="Texture2D" path="res://assets/crops/wet_planted_overlay.png" id="6"]
 [ext_resource type="Texture2D" path="res://assets/terrain/fertilizer_overlay.png" id="7"]
 [ext_resource type="Texture2D" path="res://assets/terrain/untilled.png" id="8"]
-[ext_resource type="Texture2D" path="res://assets/terrain/grass_soil.png" id="9"]
-[ext_resource type="Texture2D" path="res://assets/terrain/grass_corners.png" id="10"]
 [ext_resource type="Texture2D" path="res://assets/structures/woodland_trees.png" id="11"]
 [ext_resource type="Texture2D" path="res://assets/structures/wooden_fence.png" id="12"]
 
@@ -26,7 +24,41 @@
 [ext_resource type="Texture2D" path="res://assets/structures/cherry_blossom_trees.png" id="cherry"]
 [ext_resource type="Texture2D" path="res://assets/terrain/spring_wildflowers.png" id="flowers"]
 
-[ext_resource type="Texture2D" path="res://assets/structures/workbench.png" id="bench"]
+[ext_resource type="SpriteFrames" path="res://assets/structures/workbench_views.tres" id="bench"]
+
+[ext_resource type="Texture2D" path="res://assets/effects/oak_leaf.png" id="oak_leaf"]
+[ext_resource type="Texture2D" path="res://assets/effects/cherry_petal.png" id="cherry_leaf"]
+[ext_resource type="Texture2D" path="res://assets/terrain/forage/vine.png" id="ground_vine"]
+[ext_resource type="Texture2D" path="res://assets/terrain/seasons/summer/terrain.png" id="summer_terrain"]
+[ext_resource type="Texture2D" path="res://assets/terrain/seasons/summer/footpath.png" id="summer_footpath"]
+[ext_resource type="Texture2D" path="res://assets/terrain/seasons/summer/bed_rim.png" id="summer_bed_rim"]
+[ext_resource type="Texture2D" path="res://assets/structures/seasons/summer/woodland_trees.png" id="summer_trees"]
+[ext_resource type="Texture2D" path="res://assets/structures/seasons/summer/cherry_blossom_trees.png" id="summer_cherry_trees"]
+[ext_resource type="Texture2D" path="res://assets/terrain/seasons/summer/meadow_details.png" id="summer_meadow_details"]
+[ext_resource type="Texture2D" path="res://assets/terrain/seasons/summer/spring_wildflowers.png" id="summer_spring_flowers"]
+[ext_resource type="Texture2D" path="res://assets/effects/seasons/summer/oak_leaf.png" id="summer_oak_leaf"]
+[ext_resource type="Texture2D" path="res://assets/effects/seasons/summer/cherry_petal.png" id="summer_cherry_leaf"]
+[ext_resource type="Texture2D" path="res://assets/terrain/forage/seasons/summer/vine.png" id="summer_ground_vine"]
+[ext_resource type="Texture2D" path="res://assets/terrain/seasons/autumn/terrain.png" id="autumn_terrain"]
+[ext_resource type="Texture2D" path="res://assets/terrain/seasons/autumn/footpath.png" id="autumn_footpath"]
+[ext_resource type="Texture2D" path="res://assets/terrain/seasons/autumn/bed_rim.png" id="autumn_bed_rim"]
+[ext_resource type="Texture2D" path="res://assets/structures/seasons/autumn/woodland_trees.png" id="autumn_trees"]
+[ext_resource type="Texture2D" path="res://assets/structures/seasons/autumn/cherry_blossom_trees.png" id="autumn_cherry_trees"]
+[ext_resource type="Texture2D" path="res://assets/terrain/seasons/autumn/meadow_details.png" id="autumn_meadow_details"]
+[ext_resource type="Texture2D" path="res://assets/terrain/seasons/autumn/spring_wildflowers.png" id="autumn_spring_flowers"]
+[ext_resource type="Texture2D" path="res://assets/effects/seasons/autumn/oak_leaf.png" id="autumn_oak_leaf"]
+[ext_resource type="Texture2D" path="res://assets/effects/seasons/autumn/cherry_petal.png" id="autumn_cherry_leaf"]
+[ext_resource type="Texture2D" path="res://assets/terrain/forage/seasons/autumn/vine.png" id="autumn_ground_vine"]
+[ext_resource type="Texture2D" path="res://assets/terrain/seasons/winter/terrain.png" id="winter_terrain"]
+[ext_resource type="Texture2D" path="res://assets/terrain/seasons/winter/footpath.png" id="winter_footpath"]
+[ext_resource type="Texture2D" path="res://assets/terrain/seasons/winter/bed_rim.png" id="winter_bed_rim"]
+[ext_resource type="Texture2D" path="res://assets/structures/seasons/winter/woodland_trees.png" id="winter_trees"]
+[ext_resource type="Texture2D" path="res://assets/structures/seasons/winter/cherry_blossom_trees.png" id="winter_cherry_trees"]
+[ext_resource type="Texture2D" path="res://assets/terrain/seasons/winter/meadow_details.png" id="winter_meadow_details"]
+[ext_resource type="Texture2D" path="res://assets/terrain/seasons/winter/spring_wildflowers.png" id="winter_spring_flowers"]
+[ext_resource type="Texture2D" path="res://assets/effects/seasons/winter/oak_leaf.png" id="winter_oak_leaf"]
+[ext_resource type="Texture2D" path="res://assets/effects/seasons/winter/cherry_petal.png" id="winter_cherry_leaf"]
+[ext_resource type="Texture2D" path="res://assets/terrain/forage/seasons/winter/vine.png" id="winter_ground_vine"]
 
 [resource]
 script = ExtResource("1")
@@ -45,11 +77,50 @@ planted = ExtResource("5")
 wet_planted = ExtResource("6")
 fertilizer = ExtResource("7")
 untilled = ExtResource("8")
-boundaries = ExtResource("9")
-grass_corners = ExtResource("10")
 trees = ExtResource("11")
 fence = ExtResource("12")
 
 cherry_trees = ExtResource("cherry")
 spring_flowers = ExtResource("flowers")
-workbench = ExtResource("bench")
+workbench_views = ExtResource("bench")
+oak_leaf = ExtResource("oak_leaf")
+cherry_leaf = ExtResource("cherry_leaf")
+ground_vine = ExtResource("ground_vine")
+seasonal_textures = {
+"summer": {
+"terrain": ExtResource("summer_terrain"),
+"footpath": ExtResource("summer_footpath"),
+"bed_rim": ExtResource("summer_bed_rim"),
+"trees": ExtResource("summer_trees"),
+"cherry_trees": ExtResource("summer_cherry_trees"),
+"meadow_details": ExtResource("summer_meadow_details"),
+"spring_flowers": ExtResource("summer_spring_flowers"),
+"oak_leaf": ExtResource("summer_oak_leaf"),
+"cherry_leaf": ExtResource("summer_cherry_leaf"),
+"ground_vine": ExtResource("summer_ground_vine")
+},
+"autumn": {
+"terrain": ExtResource("autumn_terrain"),
+"footpath": ExtResource("autumn_footpath"),
+"bed_rim": ExtResource("autumn_bed_rim"),
+"trees": ExtResource("autumn_trees"),
+"cherry_trees": ExtResource("autumn_cherry_trees"),
+"meadow_details": ExtResource("autumn_meadow_details"),
+"spring_flowers": ExtResource("autumn_spring_flowers"),
+"oak_leaf": ExtResource("autumn_oak_leaf"),
+"cherry_leaf": ExtResource("autumn_cherry_leaf"),
+"ground_vine": ExtResource("autumn_ground_vine")
+},
+"winter": {
+"terrain": ExtResource("winter_terrain"),
+"footpath": ExtResource("winter_footpath"),
+"bed_rim": ExtResource("winter_bed_rim"),
+"trees": ExtResource("winter_trees"),
+"cherry_trees": ExtResource("winter_cherry_trees"),
+"meadow_details": ExtResource("winter_meadow_details"),
+"spring_flowers": ExtResource("winter_spring_flowers"),
+"oak_leaf": ExtResource("winter_oak_leaf"),
+"cherry_leaf": ExtResource("winter_cherry_leaf"),
+"ground_vine": ExtResource("winter_ground_vine")
+}
+}

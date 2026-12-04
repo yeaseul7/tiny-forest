@@ -1,0 +1,28 @@
+[gd_resource type="Resource" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://config/item_definition.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/items/seasonal/cherry_tomato_seed.png" id="icon"]
+[ext_resource type="Texture2D" path="res://assets/items/held_items.png" id="held_atlas"]
+[ext_resource type="Resource" path="res://config/planting_tool.tres" id="tool"]
+[ext_resource type="Texture2D" path="res://assets/items/lettuce_seed_work.png" id="work"]
+[ext_resource type="SpriteFrames" path="res://assets/items/lettuce_seed_frames.tres" id="frames"]
+[ext_resource type="Resource" path="res://config/crops/cherry_tomato.tres" id="crop"]
+
+[sub_resource type="AtlasTexture" id="Held"]
+atlas = ExtResource("held_atlas")
+region = Rect2(0, 16, 64, 16)
+
+[resource]
+script = ExtResource("script")
+crop = ExtResource("crop")
+id = "cherry_tomato_seed"
+display_name = "방울토마토 씨앗"
+kind = 1
+icon = ExtResource("icon")
+held_texture = SubResource("Held")
+max_quantity = 99
+consumable = true
+tilling_tool = ExtResource("tool")
+work_texture = ExtResource("work")
+sprite_frames = ExtResource("frames")
+buy_price = 60

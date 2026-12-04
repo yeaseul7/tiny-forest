@@ -1,0 +1,49 @@
+extends SceneTree
+
+var failed := 0
+var checks := 0
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	if not ok:
+		failed += 1
+		push_error(label)
+
+func run() -> void:
+	root.size = Vector2i(704, 448)
+	var game = preload("res://game/main.tscn").instantiate()
+	root.add_child(game)
+	var stock = game.inventory
+	# 검사용 목록은 모델 인스턴스에만 추가한다.
+	for i in 36:
+		var recipe: Resource = stock.progression.recipes.recipe_axe.duplicate()
+		recipe.id = "test_recipe_%d" % i
+		recipe.product = recipe.product.duplicate()
+		recipe.product.display_name = "검수용 긴 목조 도구 이름 %d" % i
+		recipe.category = "벌목 도구"
+		for key: String in ["twig", "vine", "wood", "spinach_seed", "lettuce_seed", "pea_seed", "watering_can", "hoe"]:
+			recipe.materials[key] = 2
+		stock.progression.recipes[recipe.id] = recipe
+		stock.progression.learned[recipe.id] = true
+	var bench = game.get_node("HUD/Workbench")
+	bench.show()
+	bench._category_chosen("벌목 도구")
+	bench._select("test_recipe_35")
+	await process_frame
+	await process_frame
+	var slot: Button = bench.slots.test_recipe_35
+	var list: ScrollContainer = bench.catalog.get_node("%ListScroll")
+	list.ensure_control_visible(slot)
+	await process_frame
+	check(bench.catalog.get_node("%Offers").columns == 4 and list.scroll_vertical > 0, "제작법 36개에서 4열과 세로 스크롤")
+	check(list.get_global_rect().encloses(slot.get_global_rect()) and not list.get_v_scroll_bar().get_global_rect().intersects(slot.get_global_rect()), "마지막 슬롯과 스크롤바 사이 여백")
+	check(not bench.slots.recipe_hoe.visible and bench.slots.recipe_axe.visible, "제작법 분류별 표시")
+	check(bench.get_node("%Materials").get_child_count() == 8 and bench.get_node("%MaterialScroll").get_v_scroll_bar().visible, "8종 재료 목록은 독립 스크롤")
+	check(bench.get_node("%Detail").get_global_rect().encloses(bench.get_node("%Title").get_global_rect()) and bench.get_node("%Make").is_visible_in_tree(), "긴 완성품 이름과 하단 제작 버튼 영역 분리")
+	check(not bench.quantity.visible, "최대 1개 보유 도구의 수량 조작 숨김")
+	game.free()
+	print("제작 목록 확장 검증 %d개, 실패 %d개" % [checks, failed])
+	quit(int(failed > 0))

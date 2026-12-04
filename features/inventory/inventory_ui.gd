@@ -29,6 +29,7 @@ func _ready() -> void:
 	%InventoryTab.pressed.connect(_show_skills.bind(false))
 	%SkillsTab.pressed.connect(_show_skills.bind(true))
 	%Close.pressed.connect(set_inventory_open.bind(false))
+	%ConvertItem.pressed.connect(_convert_selected)
 	_apply_skin()
 
 func skin_texture(role: StringName, fallback: Texture2D) -> Texture2D:
@@ -103,12 +104,35 @@ func _refresh() -> void:
 			occupied += 1
 		slot.refresh(id, inventory.catalog.get(id), inventory.store.count_at(inventory.SLOT_COUNT + slot.index), slot.index == _bag_cursor)
 	%Capacity.text = "%d / %d칸" % [occupied, inventory.bag_size()]
+	_refresh_conversion()
 	for slot in quick_slots:
 		var id: String = inventory.slot_item(slot.index)
 		slot.refresh(id, inventory.catalog.get(id), inventory.store.count_at(slot.index), slot.index == inventory.selected_slot)
 	if _last_equipped >= 0 and _last_equipped != inventory.selected_slot:
 		quick_slots[inventory.selected_slot].flash()
 	_last_equipped = inventory.selected_slot
+
+func _refresh_conversion() -> void:
+	var conversion: Dictionary = inventory.bag_conversion(_bag_cursor)
+	%ConvertItem.visible = not conversion.is_empty()
+	if conversion.is_empty():
+		return
+	%ConvertItem.text = conversion.title
+	%ConvertItem.disabled = not conversion.enabled
+	if inventory.progression.level(conversion.skill) < conversion.required_level:
+		%ConvertItem.tooltip_text = "%s Lv.%d 해금" % [inventory.progression.skills[conversion.skill].title, conversion.required_level]
+	elif not conversion.enabled:
+		%ConvertItem.tooltip_text = "필요 수량 · %d / %d" % [conversion.count, conversion.required_count]
+	else:
+		%ConvertItem.tooltip_text = "경험치와 판매 금액이 변하지 않습니다."
+
+func _convert_selected() -> void:
+	if _bag_cursor < 0:
+		return
+	var conversion: Dictionary = inventory.bag_conversion(_bag_cursor)
+	if conversion.is_empty() or not conversion.enabled:
+		return
+	inventory.apply_bag_conversion(_bag_cursor, conversion.action)
 
 func choose(slot: Slot) -> void:
 	if slot.quick:
@@ -221,7 +245,7 @@ func _fit_panel() -> void:
 		center.y += tab_height * 0.5
 	else:
 		var expanded: bool = inventory.bag_size() > inventory.BAG_COLUMNS * inventory.INITIAL_BAG_ROWS
-		var half_height := minf(196 if expanded else 169, floorf(visible_area.size.y * 0.5) - tab_height - 6)
+		var half_height := minf(218 if expanded else 186, floorf(visible_area.size.y * 0.5) - tab_height - 6)
 		panel.size = Vector2(380, half_height * 2)
 	panel.global_position = (center - panel.size * 0.5).floor()
 

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://config/crops/crop_definition.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/crops/summer/cherry_tomato_stages.png" id="stages"]
+[ext_resource type="Texture2D" path="res://assets/items/seasonal/cherry_tomato_produce.png" id="produce"]
+[ext_resource type="Texture2D" path="res://assets/crops/summer/cherry_tomato_rare.png" id="rare_art"]
+[ext_resource type="Texture2D" path="res://assets/items/seasonal/cherry_tomato_rare_produce.png" id="rare_icon"]
+
+[resource]
+script = ExtResource("script")
+id = &"cherry_tomato"
+display_name = "방울토마토"
+growth_seconds = 85
+regrowth_seconds = 35
+seasons = PackedStringArray("summer")
+harvest_seconds = 3.0
+min_harvest_grade = 0
+harvests_per_plant = 3
+stages = ExtResource("stages")
+produce_icon = ExtResource("produce")
+produce_sell_price = 40
+rare_id = &"golden_cherry_tomato"
+rare_display_name = "황금 방울토마토"
+rare_art = ExtResource("rare_art")
+rare_icon = ExtResource("rare_icon")

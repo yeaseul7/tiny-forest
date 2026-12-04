@@ -9,6 +9,7 @@ script = ExtResource("1")
 id = "recipe_felling_axe"
 product = ExtResource("product")
 output_count = 1
+category = "벌목 도구"
 skill = "logging"
 required_level = 2
 price = 100

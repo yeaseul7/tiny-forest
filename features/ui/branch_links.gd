@@ -20,16 +20,18 @@ func _draw() -> void:
 	var local := get_global_transform().affine_inverse()
 	var product := local * result.get_global_rect()
 	var end := Vector2(product.position.x, product.get_center().y).round()
-	var join := end - Vector2(22, 0)
+	var join := end - Vector2(8, 0)
 	for row in materials:
 		var rect := local * row.get_global_rect()
 		var start := Vector2(rect.end.x + 3, rect.get_center().y).round()
 		var points := PackedVector2Array([join])
 		var step := join
 		while step.y != start.y:
-			step.x = move_toward(step.x, start.x, 3)
+			var next_y := move_toward(step.y, start.y, 2)
+			var fraction := inverse_lerp(join.y, start.y, next_y)
+			step.x = roundf(lerpf(join.x, start.x, fraction))
 			points.append(step)
-			step.y = move_toward(step.y, start.y, 2)
+			step.y = next_y
 			points.append(step)
 		points.append(start)
 		draw_polyline(points, WOOD, STROKE)

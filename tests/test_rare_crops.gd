@@ -3,10 +3,18 @@ extends SceneTree
 const Grid = preload("res://features/farm/farm_grid.gd")
 const Fixture = preload("res://tests/work_fixture.gd")
 const SAMPLES = [
-	["lettuce", "giant_lettuce", "거대 상추", 100],
-	["spinach", "red_spinach", "붉은 시금치", 100],
-	["young_radish", "twin_radish", "쌍둥이 열무", 150],
-	["pea", "golden_pea", "황금 완두콩", 200],
+	["lettuce", "giant_lettuce", "거대 상추"],
+	["spinach", "red_spinach", "붉은 시금치"],
+	["young_radish", "twin_radish", "쌍둥이 열무"],
+	["pea", "golden_pea", "황금 완두콩"],
+	["scallion", "rare_scallion", "다복쪽파"],
+	["cucumber", "rare_cucumber", "갈고리 오이"],
+	["autumn_radish", "rare_autumn_radish", "두갈래 가을무"],
+	["bomdong", "rare_bomdong", "금심 봄동"],
+	["strawberry", "rare_strawberry", "백설 딸기"],
+	["zucchini", "rare_zucchini", "황금 애호박"],
+	["sweet_potato", "rare_sweet_potato", "쌍둥이 고구마"],
+	["winter_carrot", "rare_winter_carrot", "루비 겨울당근"],
 ]
 var failures := 0
 var checks := 0
@@ -33,7 +41,7 @@ func check_odds(inv: RefCounted) -> void:
 	var grid = Grid.new(Vector2i(3, 3), 32)
 	var cell := Vector2i.ONE
 	grid.till(cell)
-	for sample in [["", 1], ["fertilizer", 1], ["bone_meal", 5], ["bat_guano", 10]]:
+	for sample in [["", 5], ["fertilizer", 15], ["bone_meal", 20], ["bat_guano", 30]]:
 		var hits := 0
 		for roll: int in roll_seeds:
 			grid.plant(cell, "lettuce_seed")
@@ -70,6 +78,9 @@ func run() -> void:
 	player.set_physics_process(false)
 	scene.set_process(false)
 	check_odds(inv)
+	inv.add_item("mattock")
+	inv.assign_slot(1, "mattock")
+	inv.select_slot(1)
 	work.rare_harvested.connect(func(_cell: Vector2i, tex: Texture2D): pickups.append(tex))
 	var cell: Vector2i = grid.bed_rect.get_center()
 	grid.till(cell)
@@ -78,29 +89,37 @@ func run() -> void:
 		var id: String = entry[1]
 		var rare = inv.catalog[id]
 		var crop = inv.catalog[base + "_seed"].crop
+		grid.season_id = crop.seasons[0]
 		grid.plant(cell, base + "_seed")
 		grid.water(cell)
 		grid.rarity_rng.seed = roll_seeds[1]
 		grid.advance_growth(crop.growth_seconds)
 		check(grid.harvest_id(cell) == id and view._ripe_glints[cell].get_child_count() == 1, "희귀 성숙 외형과 반짝임")
 		check(rare.display_name == entry[2] and rare.icon == crop.rare_art and rare.icon != inv.catalog[base].icon and crop.required_cells == Vector2i.ONE, "포기 하나와 고유 아이콘")
-		check(rare.is_rare_produce and rare.sell_price == entry[3] and rare.sell_price == 5 * inv.catalog[base].sell_price, "일반 품목 단가의 5배")
+		check(rare.is_rare_produce and rare.sell_price == 2 * inv.catalog[base].sell_price, "일반 품목 단가의 2배")
 		Fixture.stand_by(player, cell)
 		var before := pickups.size()
 		inv.add_item(id, 99)
 		check(not work.try_start() and grid.can_harvest(cell), "희귀 품목 보유 한도에서는 수확 보류")
 		inv.sell({id: 99})
 		check(work.try_start(), "희귀 수확 시작")
+		var xp: int = inv.progression.totals.farming
 		work.advance(0.1)
-		work.cancel()
+		inv.select_slot(0)
+		work.advance(10)
+		check(work.state == work.State.CANCELLED and inv.progression.totals.farming == xp, "장비 변경으로 희귀 수확 취소 시 경험치 보존")
+		inv.select_slot(1)
 		check(grid.harvest_id(cell) == id and inv.quantity(id) == 0 and pickups.size() == before, "수확 취소 시 판정 유지·연출 없음")
 		check(work.try_start(), "취소 후 같은 희귀 작물 수확")
-		work.advance(crop.harvest_seconds)
-		work.advance(crop.harvest_seconds)
+		var seconds: float = inv.selected_item().tilling_tool.harvest_seconds(crop.harvest_seconds)
+		work.advance(seconds - 0.01)
+		check(work.is_working() and grid.is_rare(cell), "희귀 작물도 동일한 수확 시간 적용")
+		work.advance(0.011)
+		work.advance(10)
 		check(inv.quantity(id) == 1 and inv.quantity(base) == 0 and grid.can_plant(cell), "희귀 수확물 한 개만 가방에 지급")
 		check(pickups.size() == before + 1 and pickups.back() == rare.icon, "완료 때만 획득 연출 한 번")
 		var funds: int = inv.money
-		check(inv.sell({id: 1}) and inv.money == funds + entry[3], "희귀 수확물 판매 정산")
+		check(inv.sell({id: 1}) and inv.money == funds + (2 * inv.catalog[base].sell_price), "희귀 수확물 판매 정산")
 		grid.plant(cell, base + "_seed")
 		grid.water(cell)
 		grid.rarity_rng.seed = roll_seeds[100]
@@ -113,7 +132,7 @@ func run() -> void:
 	grid.plant(cell, "lettuce_seed")
 	grid.water(cell)
 	grid.rarity_rng.seed = roll_seeds[1]
-	grid.advance_growth(60)
+	grid.advance_growth(70)
 	check(grid.remove_crop(cell) and not grid.is_rare(cell), "해충 피해로 제거할 때도 희귀 상태 삭제")
 	await create_timer(0.9).timeout
 	scene.free()

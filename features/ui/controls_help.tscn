@@ -41,10 +41,10 @@ anchor_left = 0.5
 anchor_right = 0.5
 anchor_top = 0.5
 anchor_bottom = 0.5
-offset_left = -118
-offset_right = 118
-offset_top = -98
-offset_bottom = 98
+offset_left = -158
+offset_right = 158
+offset_top = -140
+offset_bottom = 140
 mouse_filter = 0
 
 [node name="Title" type="Label" parent="Popup/Frame"]
@@ -92,6 +92,35 @@ text = "이동
 취소
 장비 선택
 인벤토리"
+
+[node name="SaveStatus" type="Label" parent="Popup/Frame"]
+visible = false
+offset_left = 20
+offset_top = 182
+offset_right = 296
+offset_bottom = 200
+theme_override_fonts/font = ExtResource("bold")
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.45, 0.18, 0.12, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2
+
+[node name="SaveAndExit" type="Button" parent="Popup/Frame"]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -86
+offset_top = 208
+offset_right = 86
+offset_bottom = 240
+theme_type_variation = &"TradeButton"
+theme_override_fonts/font = ExtResource("bold")
+theme_override_font_sizes/font_size = 12
+focus_mode = 2
+mouse_default_cursor_shape = 2
+text = "저장하고 나가기"
+
+[connection signal="pressed" from="Popup/Frame/SaveAndExit" to="." method="_on_save_and_exit_pressed"]
 
 [connection signal="pressed" from="HelpButton" to="." method="open_help"]
 [connection signal="pressed" from="Popup/Frame/Close" to="." method="close_help"]

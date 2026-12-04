@@ -1,0 +1,22 @@
+[gd_resource type="Resource" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://config/crops/crop_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/crops/year_round/bomdong_stages.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/items/year_round/bomdong_produce.png" id="3"]
+
+[ext_resource type="Texture2D" path="res://assets/crops/rare/rare_bomdong.png" id="rare"]
+
+[resource]
+script = ExtResource("1")
+id = &"bomdong"
+display_name = "봄동"
+growth_seconds = 75
+seasons = PackedStringArray("winter")
+harvest_seconds = 3.0
+min_harvest_grade = 0
+stages = ExtResource("2")
+produce_icon = ExtResource("3")
+produce_sell_price = 26
+rare_id = &"rare_bomdong"
+rare_display_name = "금심 봄동"
+rare_art = ExtResource("rare")
