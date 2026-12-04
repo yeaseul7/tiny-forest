@@ -73,7 +73,7 @@ func restore(data: Dictionary) -> void:
 	learned.clear()
 	for recipe in recipes.values():
 		if recipe.auto_learn:
-			if recipe.id in known or (recipe.available and level(recipe.skill) >= recipe.required_level):
+			if (recipe.available and level(recipe.skill) >= recipe.required_level) or (not recipe.available and recipe.id in known):
 				learned[recipe.id] = true
 		elif recipe.initial or recipe.id in known:
 			learned[recipe.id] = true
