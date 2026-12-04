@@ -51,7 +51,7 @@ func run() -> void:
 	for i in chest.store.slots.size():
 		if chest.store.count_at(i) > 0:
 			check(inv.transfer(chest.store, false, i, chest.store.count_at(i)), "오래 보관한 수확물 꺼내기")
-	check(inv.sell({"lettuce": 53, "giant_lettuce": 1}) and inv.money == 54 * 20 + 40, "보존된 전체 수확물 판매와 희귀 가격 정산")
+	check(inv.sell({"lettuce": 53, "giant_lettuce": 1}) and inv.money == 54 * 24 + 48, "보존된 전체 수확물 판매와 희귀 가격 정산")
 	check(grid.remove_chest(target, inv) and not grid.remove_chest(target, inv), "내용물을 꺼낸 상자 한 번만 회수")
 	game.free()
 	await process_frame
