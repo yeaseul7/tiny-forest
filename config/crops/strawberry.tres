@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://config/crops/crop_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/crops/seasonal/strawberry_stages.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/items/seasonal/strawberry_produce.png" id="3"]
+
+[ext_resource type="Texture2D" path="res://assets/crops/rare/rare_strawberry.png" id="rare"]
+
+[resource]
+script = ExtResource("1")
+id = &"strawberry"
+display_name = "딸기"
+planting_level = 2
+growth_seconds = 90
+seasons = PackedStringArray("spring")
+harvest_seconds = 3.0
+min_harvest_grade = 0
+stages = ExtResource("2")
+produce_icon = ExtResource("3")
+produce_sell_price = 54
+rare_id = &"rare_strawberry"
+rare_display_name = "백설 딸기"
+rare_art = ExtResource("rare")

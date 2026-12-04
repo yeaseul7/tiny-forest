@@ -12,20 +12,31 @@ func bind_tooltip(product: Resource, blueprint: Resource, stock: RefCounted, ski
 	recipe = blueprint
 	inventory = stock
 	required_skill = skill
-	tooltip_text = item.display_name + " 제작법" if recipe else item.display_name
+	tooltip_text = tr(item.display_name) + tr(" 제작법") if recipe else tr(item.display_name)
 	accessibility_name = tooltip_text
+
+func show_offer(icon: Texture2D, price: int, learned: bool, requirement: String) -> void:
+	$Icon.texture = icon
+	$Price/Value.text = tr("%d원") % price
+	$Price.visible = not learned
+	$LearnedCheck.visible = learned
+	$Locked.visible = not learned and not requirement.is_empty()
+	if learned:
+		accessibility_name += tr(", 습득 완료")
+	elif $Locked.visible:
+		accessibility_name += ", " + requirement
 
 func _make_custom_tooltip(title: String) -> Object:
 	if item == null or title.is_empty():
 		return null
-	var tip := ItemTooltip.new(title, item, null, inventory, recipe == null)
+	var tip := ItemTooltip.new(title, item, null, recipe == null)
 	if recipe:
-		var price := "습득 완료" if inventory.progression.learned.has(recipe.id) else "%d원" % recipe.price
-		tip.add_stat(recipe.icon, "제작법", price)
+		var price := tr("습득 완료") if inventory.progression.learned.has(recipe.id) else tr("%d원") % recipe.price
+		tip.add_stat(recipe.icon, tr("제작법"), price)
 	if not required_skill.is_empty():
 		var id: String = recipe.id if recipe else item.id
 		var level: int = inventory.required_level(id)
 		if recipe or inventory.progression.level(required_skill) < level:
 			var skill: Resource = inventory.progression.skills[required_skill]
-			tip.add_stat(skill.icon, "필요 숙련도", "%s Lv.%d" % [skill.title, level])
+			tip.add_stat(skill.icon, tr("필요 숙련도"), "%s Lv.%d" % [tr(skill.title), level])
 	return tip

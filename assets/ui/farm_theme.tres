@@ -12,6 +12,18 @@
 [ext_resource type="Texture2D" path="res://assets/ui/bag_frame.png" id="bag"]
 [ext_resource type="Texture2D" path="res://assets/ui/slot.png" id="socket"]
 [ext_resource type="Texture2D" path="res://assets/ui/slot_gold.png" id="socket_gold"]
+[ext_resource type="Texture2D" path="res://assets/ui/season_calendar_paper.png" id="calendar_paper"]
+
+[sub_resource type="StyleBoxTexture" id="calendar_paper_style"]
+texture = ExtResource("calendar_paper")
+texture_margin_left = 36
+texture_margin_right = 11
+texture_margin_top = 9
+texture_margin_bottom = 7
+content_margin_left = 4
+content_margin_right = 7
+content_margin_top = 8
+content_margin_bottom = 2
 
 [sub_resource type="StyleBoxTexture" id="speech"]
 texture = ExtResource("bubble")
@@ -84,6 +96,54 @@ anti_aliasing = false
 border_width_bottom = 1
 border_color = Color(0.57, 0.39, 0.21, 1)
 expand_margin_bottom = 2.0
+
+[sub_resource type="StyleBoxFlat" id="recipe_tab_rest"]
+bg_color = Color(0.77, 0.60, 0.39, 1)
+border_color = Color(0.46, 0.32, 0.19, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_detail = 1
+anti_aliasing = false
+content_margin_left = 7
+content_margin_top = 2
+content_margin_right = 7
+content_margin_bottom = 2
+
+[sub_resource type="StyleBoxFlat" id="recipe_tab_hover"]
+bg_color = Color(0.89, 0.74, 0.51, 1)
+border_color = Color(0.53, 0.36, 0.18, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_detail = 1
+anti_aliasing = false
+content_margin_left = 7
+content_margin_top = 2
+content_margin_right = 7
+content_margin_bottom = 2
+
+[sub_resource type="StyleBoxFlat" id="recipe_tab_active"]
+bg_color = Color(0.98, 0.84, 0.60, 1)
+border_color = Color(0.38, 0.45, 0.23, 1)
+border_width_left = 1
+border_width_top = 3
+border_width_right = 1
+border_width_bottom = 0
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_detail = 1
+anti_aliasing = false
+content_margin_left = 7
+content_margin_top = 2
+content_margin_right = 7
+content_margin_bottom = 2
 
 [sub_resource type="StyleBoxEmpty" id="empty"]
 
@@ -595,6 +655,10 @@ corner_radius_bottom_left = 3
 corner_radius_bottom_right = 3
 anti_aliasing = false
 
+[sub_resource type="FontVariation" id="CompactOfferFont"]
+base_font = ExtResource("regular")
+spacing_glyph = -2
+
 [resource]
 default_font = ExtResource("regular")
 default_font_size = 12
@@ -633,6 +697,12 @@ HudText/base_type = &"Label"
 HudText/colors/font_color = Color(1.000, 0.941, 0.773, 1)
 HudText/colors/font_outline_color = Color(0.220, 0.157, 0.098, 1)
 HudText/constants/outline_size = 2
+SeasonCalendar/base_type = &"PanelContainer"
+SeasonCalendar/styles/panel = SubResource("calendar_paper_style")
+CalendarDate/base_type = &"Label"
+CalendarDate/fonts/font = ExtResource("bold")
+CompactOfferName/base_type = &"Label"
+CompactOfferName/fonts/font = SubResource("CompactOfferFont")
 Label/colors/font_color = Color(0.263, 0.157, 0.082, 1)
 MasteryTree/styles/inactive_outline = SubResource("mastery_inactive_outline")
 MasteryTree/styles/current_outline = SubResource("mastery_current_outline")
@@ -675,6 +745,18 @@ SlotNumber/font_sizes/font_size = 8
 SlotNumber/fonts/font = ExtResource("digits")
 RecipePaper/base_type = &"Panel"
 RecipePaper/styles/panel = SubResource("recipe_paper")
+RecipeTab/base_type = &"Button"
+RecipeTab/colors/font_color = Color(0.27, 0.18, 0.10, 1)
+RecipeTab/colors/font_focus_color = Color(0.27, 0.18, 0.10, 1)
+RecipeTab/colors/font_hover_color = Color(0.27, 0.18, 0.10, 1)
+RecipeTab/colors/font_hover_pressed_color = Color(0.27, 0.18, 0.10, 1)
+RecipeTab/colors/font_pressed_color = Color(0.27, 0.18, 0.10, 1)
+RecipeTab/colors/font_disabled_color = Color(0.27, 0.18, 0.10, 1)
+RecipeTab/styles/normal = SubResource("recipe_tab_rest")
+RecipeTab/styles/hover = SubResource("recipe_tab_hover")
+RecipeTab/styles/pressed = SubResource("recipe_tab_active")
+RecipeTab/styles/hover_pressed = SubResource("recipe_tab_active")
+RecipeTab/styles/disabled = SubResource("recipe_tab_rest")
 RecipeChoice/base_type = &"SocketButton"
 RecipeChoice/colors/learned = Color(1, 0.92, 0.77, 1)
 RecipeChoice/colors/available = Color(0.84, 0.77, 0.63, 1)
@@ -688,6 +770,15 @@ SocketButton/styles/hover = SubResource("empty")
 SocketButton/styles/hover_pressed = SubResource("empty")
 SocketButton/styles/normal = SubResource("empty")
 SocketButton/styles/pressed = SubResource("empty")
+SkillTip/base_type = &"SocketButton"
+SkillTip/fonts/font = ExtResource("bold")
+SkillTip/font_sizes/font_size = 16
+SkillTip/constants/outline_size = 2
+SkillTip/colors/font_outline_color = Color(0.220, 0.157, 0.098, 1)
+SkillTip/colors/font_color = Color(1, 0.85, 0.43, 1)
+SkillTip/colors/font_hover_color = Color(1, 0.85, 0.43, 1)
+SkillTip/colors/font_pressed_color = Color(1, 0.85, 0.43, 1)
+SkillTip/colors/font_hover_pressed_color = Color(1, 0.85, 0.43, 1)
 SpeechBubble/base_type = &"PanelContainer"
 SpeechBubble/styles/panel = SubResource("speech")
 TimeGauge/base_type = &"ProgressBar"
@@ -729,6 +820,8 @@ VScrollBar/styles/grabber = SubResource("QuantityButton_normal")
 VScrollBar/styles/grabber_highlight = SubResource("QuantityButton_hover")
 VScrollBar/styles/grabber_pressed = SubResource("QuantityButton_pressed")
 VScrollBar/styles/scroll = SubResource("ShopClose_normal")
+UnmetRequirement/base_type = &"Label"
+UnmetRequirement/colors/font_color = Color(0.64, 0.14, 0.09, 1)
 WoodTitle/base_type = &"Label"
 WoodTitle/colors/font_color = Color(1.000, 0.902, 0.675, 1)
 WoodTitle/font_sizes/font_size = 12

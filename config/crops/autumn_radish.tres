@@ -1,0 +1,22 @@
+[gd_resource type="Resource" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://config/crops/crop_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/crops/year_round/autumn_radish_stages.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/items/year_round/autumn_radish_produce.png" id="3"]
+
+[ext_resource type="Texture2D" path="res://assets/crops/rare/rare_autumn_radish.png" id="rare"]
+
+[resource]
+script = ExtResource("1")
+id = &"autumn_radish"
+display_name = "가을무"
+growth_seconds = 75
+seasons = PackedStringArray("autumn")
+harvest_seconds = 5.0
+min_harvest_grade = 0
+stages = ExtResource("2")
+produce_icon = ExtResource("3")
+produce_sell_price = 32
+rare_id = &"rare_autumn_radish"
+rare_display_name = "두갈래 가을무"
+rare_art = ExtResource("rare")

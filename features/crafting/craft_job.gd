@@ -1,5 +1,6 @@
 extends RefCounted
 
+signal failed(reason: String)
 signal finished(item: Resource, amount: int)
 
 var inventory: RefCounted
@@ -35,3 +36,5 @@ func advance(delta: float) -> void:
 	cancel()
 	if inventory.craft(id, count):
 		finished.emit(recipe.product, count * recipe.output_count)
+	else:
+		failed.emit(inventory.craft_error(id, count))

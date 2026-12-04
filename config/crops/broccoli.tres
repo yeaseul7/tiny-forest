@@ -1,0 +1,26 @@
+[gd_resource type="Resource" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://config/crops/crop_definition.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/crops/autumn/broccoli_stages.png" id="stages"]
+[ext_resource type="Texture2D" path="res://assets/items/seasonal/broccoli_produce.png" id="produce"]
+[ext_resource type="Texture2D" path="res://assets/crops/autumn/broccoli_rare.png" id="rare_art"]
+[ext_resource type="Texture2D" path="res://assets/items/seasonal/broccoli_rare_produce.png" id="rare_icon"]
+
+[resource]
+script = ExtResource("script")
+id = &"broccoli"
+display_name = "브로콜리"
+growth_seconds = 90
+regrowth_seconds = 35
+seasons = PackedStringArray("autumn")
+harvest_seconds = 3.0
+min_harvest_grade = 0
+planting_level = 4
+harvests_per_plant = 2
+stages = ExtResource("stages")
+produce_icon = ExtResource("produce")
+produce_sell_price = 60
+rare_id = &"giant_broccoli"
+rare_display_name = "거대 브로콜리"
+rare_art = ExtResource("rare_art")
+rare_icon = ExtResource("rare_icon")

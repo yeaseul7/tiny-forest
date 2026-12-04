@@ -1,7 +1,7 @@
 [gd_resource type="Resource" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://config/crops/crop_definition.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/crops/spring/pea_stages.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/crops/spring/pea_repeat_stages.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/items/spring/pea_produce.png" id="3"]
 
 [ext_resource type="Texture2D" path="res://assets/crops/rare/golden_pea.png" id="rare"]
@@ -10,14 +10,17 @@
 script = ExtResource("1")
 id = &"pea"
 display_name = "완두콩"
-growth_seconds = 120
+planting_level = 4
+growth_seconds = 85
+regrowth_seconds = 35
+harvests_per_plant = 2
+seasons = PackedStringArray("spring")
 harvest_seconds = 5.0
 hand_harvest_animation = &"plant"
-harvest_tools = PackedStringArray("bare_hands", "hoe")
+min_harvest_grade = 2
 stages = ExtResource("2")
 produce_icon = ExtResource("3")
-shelf_life_seconds = 600
-produce_sell_price = 40
+produce_sell_price = 72
 rare_id = &"golden_pea"
 rare_display_name = "황금 완두콩"
 rare_art = ExtResource("rare")

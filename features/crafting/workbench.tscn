@@ -5,7 +5,9 @@
 [ext_resource type="AudioStream" path="res://assets/audio/result_reward.wav" id="chime"]
 
 [ext_resource type="PackedScene" path="res://features/crafting/tool_slot.tscn" id="slot"]
-[ext_resource type="Script" path="res://features/ui/branch_links.gd" id="links"]
+[ext_resource type="PackedScene" path="res://features/ui/item_catalog.tscn" id="catalog"]
+[ext_resource type="PackedScene" path="res://features/ui/catalog_header.tscn" id="header"]
+[ext_resource type="PackedScene" path="res://features/ui/quantity_control.tscn" id="quantity"]
 [ext_resource type="Texture2D" path="res://assets/ui/shop_clock.png" id="clock"]
 
 [node name="Workbench" type="ColorRect"]
@@ -21,174 +23,148 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -247
-offset_top = -174
-offset_right = 247
-offset_bottom = 174
+offset_left = -322
+offset_top = -194
+offset_right = 322
+offset_bottom = 194
 
-[node name="Heading" type="Label" parent="Frame"]
-offset_left = 24
-offset_top = 14
-offset_right = 194
-offset_bottom = 48
-text = "목조 제작대"
-vertical_alignment = 1
-theme_override_font_sizes/font_size = 24
-
-[node name="Close" type="Button" parent="Frame"]
-unique_name_in_owner = true
-offset_left = 448
-offset_top = 16
-offset_right = 474
-offset_bottom = 42
-text = "×"
-tooltip_text = "제작대 닫기 (Esc)"
-theme_type_variation = &"ShopClose"
-
-[node name="Recipes" type="ScrollContainer" parent="Frame"]
-offset_left = 16
-offset_top = 48
-offset_right = 202
-offset_bottom = 332
-horizontal_scroll_mode = 0
-
-[node name="Padding" type="MarginContainer" parent="Frame/Recipes"]
-theme_override_constants/margin_left = 5
-theme_override_constants/margin_top = 5
-theme_override_constants/margin_right = 5
-theme_override_constants/margin_bottom = 5
-
-[node name="Grid" type="GridContainer" parent="Frame/Recipes/Padding"]
-unique_name_in_owner = true
-columns = 2
-theme_override_constants/h_separation = 5
-theme_override_constants/v_separation = 4
-
-[node name="Links" type="Control" parent="Frame"]
-unique_name_in_owner = true
+[node name="Margin" type="MarginContainer" parent="Frame"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-mouse_filter = 2
-script = ExtResource("links")
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_bottom = 16
 
-[node name="Materials" type="VBoxContainer" parent="Frame"]
+[node name="Layout" type="VBoxContainer" parent="Frame/Margin"]
+theme_override_constants/separation = 12
+
+[node name="Header" parent="Frame/Margin/Layout" instance=ExtResource("header")]
 unique_name_in_owner = true
-offset_left = 203
-offset_top = 109
-offset_right = 309
-offset_bottom = 175
-alignment = 1
-theme_override_constants/separation = 2
 
-[node name="Details" type="VBoxContainer" parent="Frame"]
-offset_left = 321
-offset_top = 114
-offset_right = 472
-offset_bottom = 170
-theme_override_constants/separation = 7
-
-[node name="Product" type="HBoxContainer" parent="Frame/Details"]
-theme_override_constants/separation = 7
-
-[node name="Result" parent="Frame/Details/Product" instance=ExtResource("slot")]
+[node name="Body" type="HBoxContainer" parent="Frame/Margin/Layout"]
 unique_name_in_owner = true
-mouse_filter = 1
+size_flags_vertical = 3
+theme_override_constants/separation = 16
 
-[node name="Caption" type="VBoxContainer" parent="Frame/Details/Product"]
+[node name="Catalog" parent="Frame/Margin/Layout/Body" instance=ExtResource("catalog")]
+unique_name_in_owner = true
 size_flags_horizontal = 3
-alignment = 1
-theme_override_constants/separation = 2
+size_flags_stretch_ratio = 0.55
 
-[node name="Title" type="Label" parent="Frame/Details/Product/Caption"]
+[node name="Detail" type="VBoxContainer" parent="Frame/Margin/Layout/Body"]
 unique_name_in_owner = true
-theme_override_font_sizes/font_size = 14
-autowrap_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.45
+theme_override_constants/separation = 6
 
-[node name="Duration" type="HBoxContainer" parent="Frame/Details/Product/Caption"]
-theme_override_constants/separation = 3
+[node name="Product" type="HBoxContainer" parent="Frame/Margin/Layout/Body/Detail"]
+theme_override_constants/separation = 8
 
-[node name="Clock" type="TextureRect" parent="Frame/Details/Product/Caption/Duration"]
-custom_minimum_size = Vector2(16, 16)
-size_flags_vertical = 4
-texture = ExtResource("clock")
-expand_mode = 1
-stretch_mode = 5
-mouse_filter = 2
-
-[node name="Time" type="Label" parent="Frame/Details/Product/Caption/Duration"]
+[node name="Result" parent="Frame/Margin/Layout/Body/Detail/Product" instance=ExtResource("slot")]
 unique_name_in_owner = true
+mouse_filter = 0
 
-[node name="Status" type="Label" parent="Frame/Details"]
+[node name="Title" type="Label" parent="Frame/Margin/Layout/Body/Detail/Product"]
 unique_name_in_owner = true
-autowrap_mode = 2
+size_flags_horizontal = 3
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 16
 
-[node name="Quantity" type="HBoxContainer" parent="Frame/Details"]
+[node name="MaterialScroll" type="ScrollContainer" parent="Frame/Margin/Layout/Body/Detail"]
+unique_name_in_owner = true
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Materials" type="VBoxContainer" parent="Frame/Margin/Layout/Body/Detail/MaterialScroll"]
+size_flags_horizontal = 3
 unique_name_in_owner = true
 theme_override_constants/separation = 4
 
-[node name="Less" type="Button" parent="Frame/Details/Quantity"]
+[node name="Hint" type="Label" parent="Frame/Margin/Layout/Body/Detail"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(28,26)
-text = "−"
-theme_type_variation = &"QuantityButton"
+autowrap_mode = 3
+visible = false
 
-[node name="Count" type="Label" parent="Frame/Details/Quantity"]
+[node name="Quantity" parent="Frame/Margin/Layout/Body/Detail" instance=ExtResource("quantity")]
 unique_name_in_owner = true
-size_flags_horizontal = 3
-text = "1개"
+
+[node name="Duration" type="HBoxContainer" parent="Frame/Margin/Layout/Body/Detail"]
+unique_name_in_owner = true
+theme_override_constants/separation = 5
+
+[node name="Clock" type="TextureRect" parent="Frame/Margin/Layout/Body/Detail/Duration"]
+custom_minimum_size = Vector2(16,16)
+texture = ExtResource("clock")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Time" type="Label" parent="Frame/Margin/Layout/Body/Detail/Duration"]
+unique_name_in_owner = true
+
+[node name="Feedback" type="VBoxContainer" parent="Frame/Margin/Layout/Body/Detail"]
+
+[node name="Status" type="Label" parent="Frame/Margin/Layout/Body/Detail/Feedback"]
+unique_name_in_owner = true
 horizontal_alignment = 1
-vertical_alignment = 1
+theme_override_colors/font_color = Color(0.53, 0.21, 0.12, 1)
 
-[node name="More" type="Button" parent="Frame/Details/Quantity"]
+[node name="Meter" type="ProgressBar" parent="Frame/Margin/Layout/Body/Detail/Feedback"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(28,26)
-text = "+"
-theme_type_variation = &"QuantityButton"
-
-[node name="Meter" type="ProgressBar" parent="Frame/Details"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0,7)
+custom_minimum_size = Vector2(0, 7)
 theme_type_variation = &"TimeGauge"
 max_value = 1.0
 step = 0.0
 show_percentage = false
 visible = false
 
-[node name="Make" type="Button" parent="Frame/Details"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0,32)
-text = "제작"
-theme_type_variation = &"TradeButton"
-
-[node name="CancelCraft" type="Button" parent="Frame/Details"]
-unique_name_in_owner = true
-visible = false
-custom_minimum_size = Vector2(0,32)
-text = "제작 취소"
-theme_type_variation = &"QuantityButton"
-
-[node name="CancelRequest" type="Button" parent="Frame/Details"]
-unique_name_in_owner = true
-visible = false
-custom_minimum_size = Vector2(0,30)
-text = "의뢰 중단하기"
-theme_type_variation = &"QuantityButton"
-
-[node name="Acquired" type="HBoxContainer" parent="Frame/Details"]
+[node name="Acquired" type="HBoxContainer" parent="Frame/Margin/Layout/Body/Detail/Feedback"]
 unique_name_in_owner = true
 visible = false
 alignment = 1
 mouse_filter = 2
 
-[node name="PickupIcon" type="TextureRect" parent="Frame/Details/Acquired"]
+[node name="PickupIcon" type="TextureRect" parent="Frame/Margin/Layout/Body/Detail/Feedback/Acquired"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(20,20)
 expand_mode = 1
 stretch_mode = 5
 
-[node name="PickupText" type="Label" parent="Frame/Details/Acquired"]
+[node name="PickupText" type="Label" parent="Frame/Margin/Layout/Body/Detail/Feedback/Acquired"]
 unique_name_in_owner = true
 theme_override_colors/font_color = Color(0.22,0.38,0.12,1)
+
+[node name="Actions" type="HFlowContainer" parent="Frame/Margin/Layout/Body/Detail"]
+unique_name_in_owner = true
+alignment = 2
+theme_override_constants/h_separation = 4
+
+[node name="Make" type="Button" parent="Frame/Margin/Layout/Body/Detail/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(112, 30)
+text = "제작"
+theme_type_variation = &"TradeButton"
+
+[node name="CancelCraft" type="Button" parent="Frame/Margin/Layout/Body/Detail/Actions"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(112, 30)
+text = "제작 취소"
+theme_type_variation = &"QuantityButton"
+
+[node name="RequestRecipe" type="Button" parent="Frame/Margin/Layout/Body/Detail/Actions"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(112, 30)
+text = "의뢰하기"
+theme_type_variation = &"TradeButton"
+
+[node name="CancelRequest" type="Button" parent="Frame/Margin/Layout/Body/Detail/Actions"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(112, 30)
+text = "의뢰 중단하기"
+theme_type_variation = &"QuantityButton"
 
 [node name="Chime" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true

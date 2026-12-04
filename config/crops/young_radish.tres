@@ -10,13 +10,13 @@
 script = ExtResource("1")
 id = &"young_radish"
 display_name = "열무"
-growth_seconds = 90
+growth_seconds = 75
+seasons = PackedStringArray("spring")
 harvest_seconds = 4.0
-harvest_tools = PackedStringArray("bare_hands", "hoe")
+min_harvest_grade = 0
 stages = ExtResource("2")
 produce_icon = ExtResource("3")
-shelf_life_seconds = 420
-produce_sell_price = 30
+produce_sell_price = 32
 rare_id = &"twin_radish"
 rare_display_name = "쌍둥이 열무"
 rare_art = ExtResource("rare")

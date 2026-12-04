@@ -9,7 +9,7 @@ var side := 1.0
 var landed := false
 var body: Sprite2D
 
-# 기존 스프라이트는 충돌 없는 그루터기로 남겨 깊이 정렬을 그대로 따른다.
+# 기존 스프라이트는 낙하 중의 임시 그루터기로 사용해 깊이 정렬을 그대로 따른다.
 static func set_stump(sprite: Sprite2D, pixel: float) -> void:
 	sprite.texture = STUMP
 	sprite.region_enabled = false
@@ -65,7 +65,7 @@ func start(tree: Sprite2D, direction: float, pixel: float) -> void:
 	fall.tween_property($Projection, "modulate:a", 0.0, 0.17)
 	fall.parallel().tween_property($GroundShadow, "modulate:a", 0.0, 0.17)
 	fall.tween_callback(func(): converted.emit(to_global(Vector2(side * 50, -4))))
-	fall.tween_callback(queue_free)
+	fall.tween_callback(tree.queue_free)
 
 func _pose(angle: float) -> void:
 	body.rotation = side * angle

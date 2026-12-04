@@ -34,6 +34,9 @@ func sync_visual(item: Resource, direction: Vector2i, moving: bool, working: boo
 	position = body.position
 	var texture := sprite_frames.get_frame_texture(animation, frame)
 	offset = texture.get_size() / 2.0 - (item.work_foot if working else item.held_foot)
-	z_index = 0 if direction == Vector2i.UP else 2
+	var actor := get_parent()
+	var behind := direction == Vector2i.UP
+	if (get_index() < body.get_index()) != behind:
+		actor.move_child(self, body.get_index())
 	if working:
 		visible = item.work_texture != null

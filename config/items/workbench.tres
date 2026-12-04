@@ -1,0 +1,21 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/item_definition.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/structures/workbench.png" id="icon"]
+
+[ext_resource type="Script" path="res://config/placement_shape.gd" id="shape"]
+
+[sub_resource type="Resource" id="placement"]
+script = ExtResource("shape")
+tiles = Vector2i(2, 1)
+home_only = false
+
+[resource]
+script = ExtResource("item")
+placement = SubResource("placement")
+id = "workbench"
+display_name = "목조 제작대"
+description = "울타리 밖 빈 땅 2칸 · R로 회전 · Space로 설치"
+kind = 7
+icon = ExtResource("icon")
+consumable = true

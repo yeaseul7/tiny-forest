@@ -37,28 +37,43 @@ func run() -> void:
 		quit(1)
 		return
 	await capture("farm")
-	var tab := InputEventKey.new()
-	tab.keycode = KEY_TAB
-	tab.physical_keycode = KEY_TAB
-	tab.pressed = true
-	root.push_input(tab, true)
+	tap(KEY_TAB)
 	if not scene.get_node("HUD/Inventory/InventoryPanel").is_visible_in_tree():
 		push_error("Tab 입력 후 가방이 열리지 않았습니다.")
 		quit(1)
 		return
 	await capture("inventory")
+	tap(KEY_ESCAPE)
+	for i in 12:
+		scene.inventory.progression.complete_action("gather:twig")
+	await create_timer(3.00).timeout
+	await capture("skills_level_up", Rect2i(515, 295, 189, 81))
+	await create_timer(1.25).timeout
+	await capture("skills_tip")
+	tap(KEY_K)
+	await capture("skills")
 	scene.free()
+	await create_timer(0.15).timeout
 	quit(1 if failed else 0)
 
-func capture(label: String) -> void:
+func tap(key: Key) -> void:
+	for down in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = key
+		event.physical_keycode = key
+		event.pressed = down
+		root.push_input(event, true)
+
+func capture(label: String, region := Rect2i(Vector2i.ZERO, SIZE)) -> void:
 	await process_frame
 	await process_frame
-	await RenderingServer.frame_post_draw
+	RenderingServer.force_draw(false)
 	var actual := root.get_texture().get_image()
 	if actual == null or actual.get_size() != SIZE:
 		push_error("캡처 크기를 확인하세요. 필요한 크기 %s" % SIZE)
 		failed = true
 		return
+	actual = actual.get_region(region)
 	actual.convert(Image.FORMAT_RGB8)
 	var path := BASELINES.path_join(label + ".png")
 	if "--record" in OS.get_cmdline_user_args():
@@ -69,7 +84,7 @@ func capture(label: String) -> void:
 			print("기준 화면 기록 · ", label)
 		return
 	var expected := Image.new()
-	if FileAccess.file_exists(path) and expected.load(path) == OK and expected.get_size() == SIZE:
+	if FileAccess.file_exists(path) and expected.load(path) == OK and expected.get_size() == region.size:
 		expected.convert(Image.FORMAT_RGB8)
 		if actual.get_data() == expected.get_data():
 			print("기준 화면 일치 · ", label)
@@ -78,11 +93,11 @@ func capture(label: String) -> void:
 	failed = true
 	var out := OUTPUT.path_join(label)
 	actual.save_png(out + "-actual.png")
-	if expected.get_size() == SIZE:
-		var diff := Image.create_empty(SIZE.x, SIZE.y, false, Image.FORMAT_RGB8)
+	if expected.get_size() == region.size:
+		var diff := Image.create_empty(region.size.x, region.size.y, false, Image.FORMAT_RGB8)
 		var count := 0
-		for y in SIZE.y:
-			for x in SIZE.x:
+		for y in region.size.y:
+			for x in region.size.x:
 				if expected.get_pixel(x, y) != actual.get_pixel(x, y):
 					diff.set_pixel(x, y, Color.MAGENTA)
 					count += 1

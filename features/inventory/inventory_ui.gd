@@ -1,5 +1,6 @@
 extends Control
 
+const Inventory = preload("res://features/inventory/inventory.gd")
 const Slot = preload("res://features/inventory/inventory_slot.gd")
 const SLOT_SCENE := preload("res://features/inventory/inventory_slot.tscn")
 const FRAME := preload("res://assets/ui/bag_frame.png")
@@ -14,7 +15,8 @@ const PLAQUE := preload("res://assets/ui/nameplate.png")
 var inventory: RefCounted
 var player: Node2D
 @onready var panel: NinePatchRect = $InventoryPanel
-@onready var quick_bar: GridContainer = $QuickSlots
+@onready var skills_panel: NinePatchRect = $SkillsPanel
+@onready var quick_bar: GridContainer = %QuickSlots
 var quick_slots: Array[Slot] = []
 var bag_slots: Array[Slot] = []
 var _bag_cursor := -1
@@ -22,13 +24,15 @@ var _last_equipped := -1
 var _window_size := Vector2i.ZERO
 
 func _ready() -> void:
-	set_process(false)
-	resized.connect(_fit_panel)
-	for index in range(4):
+	resized.connect(_fit_layout)
+	quick_bar.columns = Inventory.SLOT_COUNT
+	for index in quick_bar.columns:
 		quick_slots.append(_add_slot(quick_bar, true, index))
-	%InventoryTab.pressed.connect(_show_skills.bind(false))
-	%SkillsTab.pressed.connect(_show_skills.bind(true))
+	%SkillsButton.pressed.connect(_set_modal.bind(skills_panel))
+	%SkillTip.pressed.connect(_set_modal.bind(skills_panel))
+	%SkillsClose.pressed.connect(_set_modal.bind(null))
 	%Close.pressed.connect(set_inventory_open.bind(false))
+	%ConvertItem.pressed.connect(_convert_selected)
 	_apply_skin()
 
 func skin_texture(role: StringName, fallback: Texture2D) -> Texture2D:
@@ -40,7 +44,8 @@ func skin_texture(role: StringName, fallback: Texture2D) -> Texture2D:
 
 func _apply_skin() -> void:
 	panel.texture = skin_texture(&"inventory_panel", FRAME)
-	$QuickSlotFrame.texture = skin_texture(&"quickslot_frame", PLAQUE)
+	skills_panel.texture = panel.texture
+	%QuickSlotFrame.texture = skin_texture(&"quickslot_frame", PLAQUE)
 	if inventory != null:
 		_refresh()
 
@@ -55,46 +60,49 @@ func configure(model: RefCounted, actor: Node2D) -> void:
 	if inventory != null:
 		inventory.changed.disconnect(_refresh)
 		inventory.progression.changed.disconnect(_refresh_skills)
+		inventory.progression.level_up.disconnect(_celebrate_skill)
 	inventory = model
 	%BagGrid.columns = inventory.BAG_COLUMNS
 	player = actor
 	inventory.changed.connect(_refresh)
 	inventory.progression.changed.connect(_refresh_skills)
+	inventory.progression.level_up.connect(_celebrate_skill)
 	_refresh()
+	_refresh_skills()
 
 func set_inventory_open(open: bool) -> void:
-	if panel.visible == open:
-		return
-	if not open and get_viewport().gui_is_dragging():
+	_set_modal(panel if open else null)
+
+func _set_modal(target: Control) -> void:
+	if get_viewport().gui_is_dragging():
 		get_viewport().gui_cancel_drag()
-	panel.visible = open
-	set_process(open)
-	$Dimmer.visible = open
-	$QuickSlotFrame.visible = not open
-	player.inventory_open = open
+	var unread: Array = inventory.progression.unread_levels.keys()
+	panel.visible = target == panel
+	skills_panel.visible = target == skills_panel
+	$Dimmer.visible = target != null
+	%QuickSlotFrame.visible = target == null
+	player.inventory_open = target != null
 	player.get_node("Tilling").update_target()
 	_bag_cursor = -1
-	if open:
-		%SkillsTab.set_pressed_no_signal(false)
-		%InventoryTab.set_pressed_no_signal(true)
-		_show_skills(false)
+	if target != null:
 		player.get_node("Tilling").cancel()
-		quick_bar.reparent(%EquipMount, false)
+	var mount: Control = %EquipMount if panel.visible else %FieldMount
+	if quick_bar.get_parent() != mount:
+		quick_bar.reparent(mount, false)
+		quick_bar.add_theme_constant_override("h_separation", %BagGrid.get_theme_constant("h_separation") if panel.visible else 4)
 		quick_bar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	else:
-		quick_bar.reparent(self, false)
-		quick_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-		quick_bar.offset_left = -102
-		quick_bar.offset_right = 102
-		quick_bar.offset_top = -72
-		quick_bar.offset_bottom = -12
+	quick_bar.visible = not skills_panel.visible
+	_fit_layout()
+	_refresh_skills()
+	if skills_panel.visible:
+		%Skills.scroll_to_current.call_deferred("" if unread.is_empty() else unread.back())
 	_refresh()
 
 func _refresh() -> void:
 	while bag_slots.size() < inventory.bag_size():
 		bag_slots.append(_add_slot(%BagGrid, false, bag_slots.size()))
 	if panel.visible:
-		_fit_panel()
+		_fit_layout()
 	var occupied := 0
 	for slot in bag_slots:
 		slot.visible = slot.index < inventory.bag_size()
@@ -102,13 +110,36 @@ func _refresh() -> void:
 		if not id.is_empty():
 			occupied += 1
 		slot.refresh(id, inventory.catalog.get(id), inventory.store.count_at(inventory.SLOT_COUNT + slot.index), slot.index == _bag_cursor)
-	%Capacity.text = "%d / %d칸" % [occupied, inventory.bag_size()]
+	%Capacity.text = tr("%d / %d칸") % [occupied, inventory.bag_size()]
+	_refresh_conversion()
 	for slot in quick_slots:
 		var id: String = inventory.slot_item(slot.index)
 		slot.refresh(id, inventory.catalog.get(id), inventory.store.count_at(slot.index), slot.index == inventory.selected_slot)
 	if _last_equipped >= 0 and _last_equipped != inventory.selected_slot:
 		quick_slots[inventory.selected_slot].flash()
 	_last_equipped = inventory.selected_slot
+
+func _refresh_conversion() -> void:
+	var conversion: Dictionary = inventory.bag_conversion(_bag_cursor)
+	%ConvertItem.visible = not conversion.is_empty() and inventory.progression.level(conversion.skill) >= conversion.required_level
+	if not %ConvertItem.visible:
+		return
+	%ConvertItem.text = conversion.title
+	%ConvertItem.disabled = not conversion.enabled
+	if conversion.count < conversion.required_count:
+		%ConvertItem.tooltip_text = tr("필요 수량 · %d / %d") % [conversion.count, conversion.required_count]
+	elif not conversion.enabled:
+		%ConvertItem.tooltip_text = tr("가방에 전부 담을 공간이 필요해요.")
+	else:
+		%ConvertItem.tooltip_text = conversion.title
+
+func _convert_selected() -> void:
+	if _bag_cursor < 0:
+		return
+	var conversion: Dictionary = inventory.bag_conversion(_bag_cursor)
+	if conversion.is_empty() or not conversion.enabled:
+		return
+	inventory.apply_bag_conversion(_bag_cursor, conversion.action)
 
 func choose(slot: Slot) -> void:
 	if slot.quick:
@@ -124,7 +155,7 @@ func unregister(slot: Slot) -> void:
 		if inventory.assign_slot(slot.index, ""):
 			slot.flash()
 		else:
-			%Capacity.text = "인벤토리 공간 부족"
+			%Capacity.text = tr("인벤토리 공간 부족")
 
 func move_item(source: Slot, target: Slot) -> void:
 	if not panel.visible or source.item_id.is_empty():
@@ -157,18 +188,20 @@ func _shortcut(slot_index: int) -> void:
 		quick_slots[slot_index].flash()
 
 func _input(event: InputEvent) -> void:
-	if inventory == null or player.storage_open or player.shop_open or player.pest_game_open or player.crafting_open or event.is_echo():
+	if inventory == null or not is_visible_in_tree() or player.storage_open or player.shop_open or player.pest_game_open or player.crafting_open or event.is_echo():
 		return
 	if event.is_action_pressed("inventory_toggle"):
 		set_inventory_open(not panel.visible)
-	elif panel.visible and event.is_action_pressed("cancel_work"):
+	elif event.is_action_pressed("skills_toggle"):
+		_set_modal(null if skills_panel.visible else skills_panel)
+	elif (panel.visible or skills_panel.visible) and event.is_action_pressed("cancel_work"):
 		set_inventory_open(false)
-	elif panel.visible and %Skills.visible:
+	elif skills_panel.visible:
 		return
 	elif get_viewport().gui_is_dragging():
 		return
 	else:
-		for index in range(4):
+		for index in quick_slots.size():
 			if event.is_action_pressed("quick_slot_%d" % (index + 1)):
 				_shortcut(index)
 				get_viewport().set_input_as_handled()
@@ -192,39 +225,73 @@ func _input(event: InputEvent) -> void:
 			return
 	get_viewport().set_input_as_handled()
 
-func _show_skills(on: bool) -> void:
-	$InventoryPanel/BagPage.visible = not on
-	%Skills.visible = on
-	_fit_panel()
-	if on:
-		%Skills.refresh(inventory)
-		%Skills.scroll_to_current.call_deferred()
-
 func _process(_delta: float) -> void:
 	# 같은 종횡비로 창을 줄이면 논리 뷰포트의 resized 신호가 생략될 수 있다.
 	if get_window().size != _window_size:
-		_fit_panel()
+		_fit_layout()
 
-func _fit_panel() -> void:
-	if not is_node_ready() or not panel.visible or inventory == null:
+func _fit_layout() -> void:
+	if not is_node_ready() or inventory == null:
 		return
 	# 정수 배율에서 창이 기본 해상도보다 작으면 논리 뷰포트 일부가 잘린다.
 	_window_size = get_window().size
 	var window_rect := Rect2(Vector2.ZERO, _window_size)
 	var visible_area := get_global_rect().intersection(get_viewport().get_final_transform().affine_inverse() * window_rect)
-	var tab_height: float = -%SkillsTab.offset_top
+	$FieldHUD.global_position = visible_area.position
+	$FieldHUD.size = visible_area.size
+	var button: Button = %SkillsButton
+	var frame: Control = %QuickSlotFrame
+	var bottom := -10.0 if button.position.x >= frame.get_rect().end.x + 6 else frame.offset_top - 6
+	button.offset_top = bottom - 57
+	button.offset_bottom = bottom
+	if not (panel.visible or skills_panel.visible):
+		return
 	var center := visible_area.get_center()
-	if %Skills.visible:
+	if skills_panel.visible:
 		var width := minf(752, floorf(visible_area.size.x * 0.44) * 2)
 		var height := minf(500, floorf(visible_area.size.y * 0.425) * 2)
-		panel.size = Vector2(width, height - tab_height)
-		center.y += tab_height * 0.5
+		skills_panel.size = Vector2(width, height)
+		skills_panel.global_position = (center - skills_panel.size * 0.5).floor()
 	else:
 		var expanded: bool = inventory.bag_size() > inventory.BAG_COLUMNS * inventory.INITIAL_BAG_ROWS
-		var half_height := minf(196 if expanded else 169, floorf(visible_area.size.y * 0.5) - tab_height - 6)
+		var base_height := 196 if expanded else 169
+		var footer := 36 if inventory.progression.level("logging") >= 2 else 0
+		%BagGrid.get_parent().offset_bottom = -16 - footer
+		var half_height := minf(base_height + footer * 0.5, floorf(visible_area.size.y * 0.5) - 6)
 		panel.size = Vector2(380, half_height * 2)
-	panel.global_position = (center - panel.size * 0.5).floor()
+		panel.global_position = (center - panel.size * 0.5).floor()
 
 func _refresh_skills() -> void:
-	if panel.visible and %Skills.visible:
+	var progress = inventory.progression
+	if skills_panel.visible:
 		%Skills.refresh(inventory)
+		progress.unread_levels.clear()
+	if progress.unread_levels.is_empty():
+		%SkillTip.hide()
+	%SkillsButton.tooltip_text = tr("숙련도 (K)")
+	for id: String in progress.unread_levels:
+		for level in range(progress.unread_levels[id], progress.level(id) + 1):
+			%SkillsButton.tooltip_text += "\n" + _level_description(id, level)
+
+func _celebrate_skill(id: String, level: int) -> void:
+	if inventory.progression.unread_levels.has(id):
+		%SkillTip.celebrate(inventory.progression.skills[id], level, %SkillsButton.tooltip_text)
+
+func _level_description(id: String, level: int) -> String:
+	var skill: Resource = inventory.progression.skills[id]
+	var names: PackedStringArray = inventory.unlock_names(id, level)
+	var line := tr("%s 숙련도 Lv.%d 달성!") % [tr(skill.title), level]
+	if inventory.bag_reward_slots(id, level) > 0:
+		line += tr("\n소지품 +%d칸") % inventory.bag_reward_slots(id, level)
+	if id == "foraging" and level > 1 and not inventory.forage_unlocks(level).is_empty():
+		line += tr(" · 제철 채집 해금")
+	if not names.is_empty():
+		var heading := tr("숙련도 보상") if id == "logging" else tr("상점 구매 해금")
+		line += "\n%s · %s" % [heading, " · ".join(names)]
+	var learned := PackedStringArray()
+	for recipe in inventory.progression.recipes.values():
+		if recipe.auto_learn and recipe.skill == id and recipe.required_level == level:
+			learned.append(tr(recipe.product.display_name))
+	if not learned.is_empty():
+		line += tr("\n제작법 습득 · ") + " · ".join(learned)
+	return line

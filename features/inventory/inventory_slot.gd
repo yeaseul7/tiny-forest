@@ -37,9 +37,9 @@ func refresh(id: String, item: Resource, quantity: int, selected: bool) -> void:
 	if quick:
 		$Key.theme_type_variation = &"SelectedQuickKey" if selected else &"QuickKey"
 	if item == null:
-		tooltip_text = ("%d번 · 맨손" % (index + 1)) if quick else ("빈 소지품 칸" if controller.panel.visible else "")
+		tooltip_text = (tr("%d번 · 맨손") % (index + 1)) if quick else (tr("빈 소지품 칸") if controller.panel.visible else "")
 		return
-	tooltip_text = item.display_name
+	tooltip_text = tr(item.display_name)
 
 func flash() -> void:
 	if _pulse:
@@ -84,16 +84,11 @@ func _make_custom_tooltip(value: String) -> Object:
 	if value.is_empty():
 		return null
 	var hands: Resource = controller.player.bare_hands_tool if quick and item_id.is_empty() else null
-	var store: RefCounted = controller.inventory.store
-	var stack_index: int = index if quick else index + controller.inventory.SLOT_COUNT
-	if has_meta("bag"):
-		store = controller.inventory.store if get_meta("bag") else controller.chest.store
-		stack_index = index
-	var tip := ItemTooltip.new(value, controller.inventory.catalog.get(item_id), hands, controller.inventory, true, store, stack_index)
+	var tip := ItemTooltip.new(value, controller.inventory.catalog.get(item_id), hands)
 	if controller.panel.visible:
 		var hint := Label.new()
 		hint.theme_type_variation = &"TooltipLabel"
-		hint.text = "드래그로 등록 · 우클릭으로 해제" if quick else "소지품 선택 후 1–4 또는 드래그로 퀵슬롯 등록"
+		hint.text = tr("드래그로 등록 · 우클릭으로 해제") if quick else tr("소지품 선택 후 1–6 또는 드래그로 퀵슬롯 등록")
 		if controller.has_method("slot_hint"):
 			hint.text = controller.slot_hint(self)
 		tip.add_child(hint)

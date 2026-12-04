@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("layout")
 chunk_size = 16
+shop_west_tiles = 5
 home_size = Vector2i(20, 12)
 canopy_spacing = 3
 grove_frequency = 0.075

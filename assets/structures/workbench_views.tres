@@ -1,0 +1,27 @@
+[gd_resource type="SpriteFrames" load_steps=6 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/structures/workbench_views.png" id="sheet"]
+
+[sub_resource type="AtlasTexture" id="south"]
+atlas = ExtResource("sheet")
+region = Rect2(2, 26, 60, 46)
+
+[sub_resource type="AtlasTexture" id="west"]
+atlas = ExtResource("sheet")
+region = Rect2(80, 21, 32, 51)
+
+[sub_resource type="AtlasTexture" id="north"]
+atlas = ExtResource("sheet")
+region = Rect2(130, 29, 60, 43)
+
+[sub_resource type="AtlasTexture" id="east"]
+atlas = ExtResource("sheet")
+region = Rect2(208, 23, 32, 49)
+
+[resource]
+animations = [{
+"frames": [{"duration": 1.0, "texture": SubResource("south")}, {"duration": 1.0, "texture": SubResource("west")}, {"duration": 1.0, "texture": SubResource("north")}, {"duration": 1.0, "texture": SubResource("east")}],
+"loop": false,
+"name": &"default",
+"speed": 1.0
+}]

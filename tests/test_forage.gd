@@ -26,8 +26,83 @@ func capture(name: String) -> void:
 		await RenderingServer.frame_post_draw
 		check(root.get_texture().get_image().save_png("res://assets/previews/forage_" + name + ".png") == OK, "실행 화면 캡처")
 
+func check_level_boundaries() -> void:
+	var farm = preload("res://game/main.tscn").instantiate()
+	root.add_child(farm)
+	var grid = farm.grid
+	var inv = farm.inventory
+	var player = farm.get_node("Farm/Player")
+	var work = player.get_node("Tilling")
+	var seasonal: Vector2i = grid.forage.find_key(inv.catalog.shepherds_purse)
+	var notices: Array[int] = []
+	inv.progression.level_up.connect(func(_skill, level): notices.append(level))
+	for count in range(1, 37):
+		var common: Resource = inv.catalog[["vine", "twig", "pebble"][(count - 1) % 3]]
+		var cell: Vector2i = grid.forage.find_key(common)
+		Fixture.stand_by(player, cell)
+		tap(KEY_SPACE)
+		check(work.is_working(), "공통 채집 %d회 시작" % count)
+		work.advance(1)
+		farm.get_node("Farm/Forage")._process(grid.layout.forage_respawn_seconds)
+		if count in [11, 12, 35, 36]:
+			var level := 1 if count < 12 else (2 if count < 36 else 3)
+			Fixture.stand_by(player, seasonal)
+			check(inv.progression.totals.foraging == count * 3 and inv.progression.level("foraging") == level and inv.bag_size() == 18 + (level - 1) * 6, "%d회 XP·레벨·가방" % count)
+			check(grid.forage.has(seasonal) and work.try_start() == (level == 3), "%d회 최초 배치된 냉이 채집 가능 여부" % count)
+	work.advance(1)
+	work.advance(1)
+	check(inv.quantity("shepherds_purse") == 1 and inv.progression.totals.foraging == 113 and notices == [2, 3], "MAX 이후 XP 누적·레벨 알림 각 한 번")
+	farm.free()
+
+func check_vine_respawn_sites() -> void:
+	var game = preload("res://game/main.tscn").instantiate()
+	root.add_child(game)
+	var grid = game.grid
+	var forage = game.get_node("Farm/Forage")
+	var stream = game.get_node("Farm/WorldStream")
+	var player = game.get_node("Farm/Player")
+	var vine: Resource = game.inventory.catalog.vine
+	var vine_cells: Array = grid.forage.keys().filter(func(c): return grid.forage[c] == vine)
+	var details := {}
+	for sprite: Sprite2D in game.get_node("Farm/FarmView").ground_details.get_children():
+		details[grid.cell_at(sprite.position)] = true
+	for cell: Vector2i in vine_cells:
+		var clear_ground: bool = not details.has(cell) if grid.home.has_point(cell) else stream.is_open_grass(cell, true)
+		check(clear_ground and not stream.tree_covers_ground(cell), "덩굴은 바닥 장식과 나무에 가리지 않는 잔디에 생성")
+	for near_home in [false, true]:
+		var origin: Vector2i = vine_cells.filter(func(c): return grid.home.has_point(c) == near_home).front()
+		check(grid.gather(origin, game.inventory), "덩굴 재생성 검증용 채집")
+		var pending: Dictionary = forage.snapshot()
+		var before: Array = grid.forage.keys()
+		forage._process(grid.layout.vine_respawn_seconds)
+		var new_cells: Array = grid.forage.keys().filter(func(c): return not before.has(c))
+		check(new_cells.size() == 1 and new_cells[0] != origin and grid.home.has_point(new_cells[0]) == near_home, "같은 구역의 다른 칸에 덩굴 한 개 재생성")
+		if not near_home or new_cells.size() != 1:
+			continue
+		var target: Vector2i = new_cells[0]
+		check(forage.restore_snapshot(pending, game.inventory.catalog), "채집 직후 저장 복원")
+		forage._home_vine_sites.assign([origin, target])
+		grid.bundles[target] = true
+		forage._process(grid.layout.vine_respawn_seconds)
+		check(not grid.forage.has(target) and not grid.forage.has(origin), "다른 칸에 설치물이 있으면 이전 자리로 돌아가지 않고 대기")
+		grid.bundles.erase(target)
+		grid.regrown_trees[target + Vector2i.DOWN] = 0
+		forage._process(grid.layout.vine_respawn_seconds)
+		check(not grid.forage.has(target), "이웃 칸에 다시 자란 나무에 가려지는 자리 제외")
+		grid.regrown_trees.erase(target + Vector2i.DOWN)
+		var player_position: Vector2 = player.position
+		player.position = grid.cell_center(target)
+		forage._process(grid.layout.vine_respawn_seconds)
+		check(not grid.forage.has(target), "플레이어가 서 있는 자리 제외")
+		player.position = player_position
+		forage._process(grid.layout.vine_respawn_seconds)
+		check(grid.forage.get(target) == vine and not grid.forage.has(origin) and grid.forage.values().count(vine) == vine_cells.size(), "자리가 비면 대기 중인 덩굴만 복구")
+	game.free()
+
 func run() -> void:
 	root.size = root.content_scale_size
+	check_vine_respawn_sites()
+	check_level_boundaries()
 	var game = load("res://game/main.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
@@ -39,11 +114,13 @@ func run() -> void:
 	var shop = game.get_node("HUD/SeedShop")
 	player.set_physics_process(false)
 	var count: int = grid.forage.size()
-	check(count == grid.layout.forage_limit, "월드 전체 초기 생성 상한")
+	check(count == grid.layout.forage_limit + grid.layout.seasonal_forage_count, "월드 전체 초기 생성 상한")
+	var vines: int = grid.forage.values().count(inv.catalog.vine)
+	check(vines == 12 and grid.forage.values().count(inv.catalog.twig) == 4 and grid.forage.values().count(inv.catalog.pebble) == 4, "공통 자연 생성 20자리 중 12자리는 덩굴")
 	var nearby := {}
 	for cell: Vector2i in grid.forage:
 		var item: Resource = grid.forage[cell]
-		check(item.id in ["vine", "twig"] and item.world_texture != item.icon, "두 채집물의 월드·가방 원화 구분")
+		check(item.id in ["vine", "twig", "pebble", "shepherds_purse"] and item.world_texture != item.icon, "봄 채집물의 월드·가방 원화 구분")
 		check(grid.surface_at(cell) == grid.Surface.GRASS and not grid.at_shop_door(grid.cell_center(cell)) and not grid.tree_feet.has(cell), "농지·흙길·출입문·줄기 제외")
 		if grid.home.has_point(cell):
 			nearby[item.id] = cell
@@ -59,6 +136,9 @@ func run() -> void:
 			inv.assign_slot(0, "vine")
 			inv.add_item("hoe")
 			inv.assign_slot(1, "hoe")
+			inv.assign_slot(4, "workbench")
+			inv.add_item("axe")
+			inv.assign_slot(5, "axe")
 			check(inv.first_empty_slot() < 0, "빈 퀵슬롯 없이 채집")
 		work.update_target()
 		check(work.selected_cell == cell and work.action_hint() == "Space · %s 줍기" % grid.forage[cell].display_name, "도구를 든 상태로 채집 대상 선택")
@@ -84,10 +164,31 @@ func run() -> void:
 		check(not grid.forage.has(cell) and inv.quantity(id) == 1 and inv.bag_index(id) >= 0, "완료 시 정확히 한 개 채집")
 	forage.set_process(false)
 	check(grid.forage.size() == count - 2, "두 개를 채집하면 월드 개수가 두 개 줄어든다")
-	forage._process(grid.layout.forage_respawn_seconds - 1)
-	check(grid.forage.size() == count - 2, "재생성 대기 시간 준수")
+	# 구버전의 덩굴 여덟 자리(이 중 한 자리는 재생성 대기)를 복원한다.
+	var legacy: Dictionary = forage.snapshot()
+	var surplus := 4
+	for entry in legacy.active.duplicate():
+		if entry.id == "vine" and surplus > 0:
+			legacy.active.erase(entry)
+			surplus -= 1
+	for entry in legacy.pending:
+		if entry.id == "vine":
+			entry.remaining = 60.0
+	var home_sites: Array[Vector2i] = forage._home_vine_sites.duplicate()
+	forage._home_vine_sites.clear()
+	check(forage.restore_snapshot(legacy, inv.catalog) and grid.forage.values().count(inv.catalog.vine) == vines - 1, "기존 저장에서 빠진 덩굴만 보충하고 대기 한 자리는 유지")
+	var restored_home_vines: int = grid.forage.keys().filter(func(c): return grid.home.has_point(c) and grid.forage[c].id == "vine").size()
+	var saved_home_vines: int = legacy.active.filter(func(e): return e.id == "vine" and grid.home.has_point(Vector2i(e.cell[0], e.cell[1]))).size()
+	check(restored_home_vines == saved_home_vines, "농장 주변 후보가 없으면 기존 덩굴은 유지하고 늘어난 덩굴은 숲에 배치")
+	forage._home_vine_sites.assign(home_sites)
+	var updated: Dictionary = forage.snapshot()
+	check(forage.restore_snapshot(updated, inv.catalog) and forage.snapshot() == updated, "반복 복원 시 수량과 대기 시간 보존")
 	var before: Array = grid.forage.keys()
+	forage._process(grid.layout.vine_respawn_seconds - 1)
+	check(grid.forage.size() == count - 2, "덩굴도 재생성 1초 전까지 대기")
 	forage._process(1.0)
+	check(grid.forage.size() == count - 1 and grid.forage.values().count(inv.catalog.vine) == vines, "30초에는 덩굴만 재생성")
+	forage._process(grid.layout.forage_respawn_seconds - grid.layout.vine_respawn_seconds)
 	check(grid.forage.size() == count, "상한까지 재생성")
 	var regrown := {}
 	for cell: Vector2i in grid.forage:
@@ -120,15 +221,15 @@ func run() -> void:
 	check(shop.slots.size() == 4 and not inv.can_purchase("vine") and not inv.can_purchase("twig"), "수확물과 보유 재료만 판매 목록에 표시")
 	shop.slots.twig.pressed.emit()
 	await capture("sale")
-	check(shop.get_node("%HarvestPrice").text == "%d원" % inv.catalog.twig.sell_price and not shop.get_node("%GrowthFact").visible, "재료의 실제 단가 표시")
+	check(shop.detail_view.get_node("%HarvestPrice").text == "%d원" % inv.catalog.twig.sell_price and not shop.detail_view.get_node("%GrowthFact").visible, "재료의 실제 단가 표시")
 	var order := {"lettuce": 1, "wood": 2, "vine": inv.quantity("vine"), "twig": 1}
 	var expected := 0
 	for id in order:
 		expected += order[id] * inv.catalog[id].sell_price
-	shop.get_node("%SellAll").pressed.emit()
-	check(shop.get_node("%Total").text.contains("%d원" % expected), "혼합 일괄 판매 견적")
-	shop.get_node("%Submit").pressed.emit()
-	shop.get_node("%Submit").pressed.emit()
+	shop.controls.get_node("%SellAll").pressed.emit()
+	check(shop.controls.get_node("%Total").text.contains("%d원" % expected), "혼합 일괄 판매 견적")
+	shop.controls.get_node("%Submit").pressed.emit()
+	shop.controls.get_node("%Submit").pressed.emit()
 	check(inv.money == before_sales + expected and shop.slots.is_empty() and inv.quantity("fertilizer") == 1, "일괄 판매 한 번 정산, 비판매 재고 보존")
 	game.free()
 	# 씬 해제 후 Dummy 오디오 믹서가 진행 중인 효과음 참조를 정리한다.

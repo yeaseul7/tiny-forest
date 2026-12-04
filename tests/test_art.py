@@ -71,6 +71,48 @@ class ArtTests(unittest.TestCase):
             self.assertEqual(alpha.crop((0, 46 * 32, 32, 47 * 32)).getextrema(), (255, 255))
             self.assertEqual(alpha.crop((0, 0, 32, 32)).getextrema(), (0, 255))
 
+    def test_seasonal_world_sheets(self):
+        assets = ROOT / 'assets'
+        paths = [
+            'terrain/terrain.png', 'terrain/footpath.png', 'terrain/bed_rim.png',
+            'structures/woodland_trees.png', 'structures/cherry_blossom_trees.png',
+            'terrain/meadow_details.png', 'terrain/spring_wildflowers.png',
+            'effects/oak_leaf.png', 'effects/cherry_petal.png', 'terrain/forage/vine.png',
+        ]
+        for source in map(Path, paths):
+            with Image.open(assets / source) as spring:
+                variants = {spring.tobytes()}
+                for season in ('summer', 'autumn', 'winter'):
+                    path = assets / source.parent / 'seasons' / season / source.name
+                    with self.subTest(path=path), Image.open(path) as image:
+                        self.assertEqual(image.size, spring.size)
+                        self.assertIsNotNone(image.getbbox())
+                        variants.add(image.tobytes())
+                        if source.name in ('footpath.png', 'bed_rim.png'):
+                            self.assertEqual(image.getchannel('A').tobytes(), spring.getchannel('A').tobytes())
+                        if source.name in ('terrain.png', 'meadow_details.png'):
+                            rect = (0, 32, 128, 96) if source.name == 'terrain.png' else (64, 0, 96, 32)
+                            self.assertEqual(image.crop(rect).tobytes(), spring.crop(rect).tobytes())
+                self.assertEqual(len(variants), 4, source)
+
+    def test_repeat_harvest_frames_at_game_size(self):
+        for resource in (ROOT / 'config/crops').glob('*.tres'):
+            text = resource.read_text()
+            cycles = re.search(r'^harvests_per_plant = ([23])$', text, re.M)
+            if not cycles:
+                continue
+            path = re.search(r'path="res://([^"]+_stages.png)"', text)[1]
+            with self.subTest(crop=resource.stem), Image.open(ROOT / path) as sheet:
+                for cut in range(5, 5 + 3 * (int(cycles[1]) - 1), 3):
+                    frames = []
+                    for frame in range(cut, cut + 3):
+                        side = sheet.height
+                        tile = sheet.crop((frame * side, 0, (frame + 1) * side, side))
+                        tile = tile.resize((24, 24), Image.Resampling.NEAREST)
+                        self.assertIsNotNone(tile.getchannel('A').getbbox())
+                        frames.append(tile.tobytes())
+                    self.assertEqual(len(set(frames)), 3, '밑동·재성장·재성숙 원화')
+
     def test_validation_does_not_import_legacy_generator(self):
         self.assertNotIn('ImageDraw', Path(__file__).read_text().split('class ArtTests')[0])
         self.assertEqual(CONTRACT['selected_front_design'], 'C')

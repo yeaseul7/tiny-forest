@@ -4,5 +4,5 @@
 
 [resource]
 script = ExtResource("rules")
-unfertilized_percent = 1
-sell_multiplier = 5
+unfertilized_percent = 5
+sell_multiplier = 2

@@ -1,6 +1,6 @@
 extends Resource
 
-enum Kind { TOOL, SEED, SEEDLING, FERTILIZER, CROP, MATERIAL, STORAGE }
+enum Kind { TOOL, SEED, SEEDLING, FERTILIZER, CROP, MATERIAL, STORAGE, WORKBENCH }
 
 @export var id: String
 @export var display_name: String
@@ -9,8 +9,9 @@ enum Kind { TOOL, SEED, SEEDLING, FERTILIZER, CROP, MATERIAL, STORAGE }
 const CropDefinition = preload("res://config/crops/crop_definition.gd")
 
 var is_rare_produce := false
-var shelf_life_seconds := 0
 
+const PlacementShape := preload("res://config/placement_shape.gd")
+@export var placement: PlacementShape
 @export var crop: CropDefinition
 @export var icon: Texture2D
 @export var held_texture: Texture2D
@@ -19,10 +20,13 @@ var shelf_life_seconds := 0
 @export_range(0.25, 8.0) var art_density: float = 1.0
 @export var held_foot := Vector2(24, 52)
 @export var work_foot := Vector2(24, 52)
-# 0이면 별도 총량 제한 없이 보관 공간을 사용한다.
-@export_range(0, 9999) var max_quantity: int = 1
+# 도구는 한 칸에 하나, 0이면 인벤토리의 기본 중첩 수를 사용한다.
+@export_range(0, 9999) var stack_limit: int = 0
 @export_range(0, 99999) var buy_price: int = 0
 @export_range(0, 99999) var sell_price: int = 0
 @export var consumable: bool = false
 # 기존 리소스 필드명으로 경작·파종·물·비료 공통 작업 설정을 참조한다.
 @export var tilling_tool: Resource
+
+func max_stack(default_limit: int) -> int:
+	return 1 if kind == Kind.TOOL else (stack_limit if stack_limit > 0 else default_limit)

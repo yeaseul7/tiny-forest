@@ -1,22 +1,27 @@
 extends RefCounted
 
 signal changed
-signal produce_spoiled(counts: Dictionary[String, int])
 
+const ForageItem := preload("res://config/forage_item.gd")
 const SHOP = preload("res://config/shop/farm_shop.tres")
+const Seasons := preload("res://config/season_catalog.gd")
+const SEASONAL_SEEDS := "seasonal_seeds"
+const SEASONAL_SEEDS_TITLE := "제철 씨앗"
+const LOGGING_POWER_TITLE := "팔힘 증가"
 const MISSING_MATERIALS := "재료 부족"
-const PRODUCT_LIMIT := "보유 한도 도달"
-const SLOT_COUNT := 4
+const SLOT_COUNT := 6
+const LEGACY_SLOT_COUNT := 4
 const BAG_COLUMNS := 6
 const INITIAL_BAG_ROWS := 3
+const LOG_PILE_ID := "log_pile"
 var _bag_level := 1
+var _restoring := false
 var progression := preload("res://features/progression/progression.gd").new()
 var catalog: Dictionary[String, Resource] = {}
 const StackStore = preload("res://features/inventory/stack_store.gd")
 var store: StackStore
 var _waiting_rewards: Dictionary[String, int] = {}
 
-var _storage_clock := 0.0
 var selected_slot: int = 0
 var money: int = 0
 
@@ -26,15 +31,18 @@ func _init(settings: Resource) -> void:
 		catalog[item.id] = item
 		if item.crop != null:
 			var crop = item.crop
-			_register_produce(crop.id, crop.display_name, crop.produce_icon, crop.produce_sell_price, crop.shelf_life_seconds)
+			_register_produce(crop.id, crop.display_name, crop.produce_icon, crop.produce_sell_price)
 			if not crop.rare_id.is_empty():
-				_register_produce(crop.rare_id, crop.rare_display_name, crop.rare_art, crop.produce_sell_price * settings.rarity.sell_multiplier, crop.shelf_life_seconds, true)
-	store = StackStore.new(SLOT_COUNT + BAG_COLUMNS * INITIAL_BAG_ROWS, settings.stack_limit, SLOT_COUNT)
+				_register_produce(crop.rare_id, crop.rare_display_name, crop.rare_icon if crop.rare_icon != null else crop.rare_art, crop.produce_sell_price * settings.rarity.sell_multiplier, true)
+	var item_limits := {}
+	for id in catalog:
+		item_limits[id] = catalog[id].max_stack(settings.stack_limit)
+	store = StackStore.new(SLOT_COUNT + BAG_COLUMNS * INITIAL_BAG_ROWS, settings.stack_limit, SLOT_COUNT, item_limits)
 	progression.changed.connect(_sync_bag_level)
 	for id in settings.initial_quantities:
 		var added := add_item(id, settings.initial_quantities[id])
 		assert(added)
-	for slot in SLOT_COUNT:
+	for slot in mini(SLOT_COUNT, settings.initial_slots.size()):
 		var assigned := assign_slot(slot, settings.initial_slots[slot])
 		assert(assigned)
 
@@ -42,7 +50,7 @@ func _init(settings: Resource) -> void:
 	selected_slot = settings.initial_selected_slot
 	money = settings.initial_money
 
-func _register_produce(id: String, title: String, icon: Texture2D, price: int, shelf_life: int, rare := false) -> void:
+func _register_produce(id: String, title: String, icon: Texture2D, price: int, rare := false) -> void:
 	assert(not catalog.has(id))
 	var produce := preload("res://config/item_definition.gd").new()
 	produce.id = id
@@ -50,45 +58,17 @@ func _register_produce(id: String, title: String, icon: Texture2D, price: int, s
 	produce.icon = icon
 	produce.sell_price = price
 	produce.kind = produce.Kind.CROP
-	produce.max_quantity = 99
 	produce.is_rare_produce = rare
-	produce.shelf_life_seconds = shelf_life
 	catalog[id] = produce
-
-func _dates(id: String, count: int) -> Array:
-	var dates := []
-	if catalog[id].shelf_life_seconds > 0:
-		dates.resize(count)
-		dates.fill(_storage_clock + catalog[id].shelf_life_seconds)
-	return dates
-
-func remaining_fresh_seconds(id: String, source: StackStore = null, index := -1) -> int:
-	if source == null:
-		source = store
-	if index < 0:
-		index = source.oldest(id)
-	if index < 0 or source.item(index) != id or source.slots[index].dates.is_empty():
-		return 0
-	return maxi(0, ceili(source.slots[index].dates[0] - _storage_clock))
-
-func advance_storage(delta: float, chests: Dictionary = {}) -> void:
-	if delta <= 0:
-		return
-	_storage_clock += delta
-	var expired := store.expire(_storage_clock)
-	for chest in chests.values():
-		var losses: Dictionary = chest.store.expire(_storage_clock)
-		for id: String in losses:
-			expired[id] = expired.get(id, 0) + losses[id]
-	if not expired.is_empty():
-		_finish_change()
-		produce_spoiled.emit(expired)
 
 func bag_reward_slots(skill: String, level: int) -> int:
 	return BAG_COLUMNS if skill == "foraging" and level > 1 else 0
 
 func _sync_bag_level() -> void:
 	var level: int = progression.level("foraging")
+	if _restoring:
+		_bag_level = level
+		return
 	if level > _bag_level:
 		store.slots.resize(store.slots.size() + (level - _bag_level) * bag_reward_slots("foraging", level))
 		_bag_level = level
@@ -116,7 +96,7 @@ func move_to_bag(id: String, target: int, from_quick := -1, from_bag := -1) -> b
 	if store.item(dest) == id and source != dest:
 		if from_quick >= 0:
 			return assign_slot(from_quick, "")
-		var count := mini(store.count_at(source), store.limit - store.count_at(dest))
+		var count := mini(store.count_at(source), store.max_stack(id) - store.count_at(dest))
 		if not store.move_inside(source, dest, count):
 			return false
 		_finish_change()
@@ -174,8 +154,8 @@ func assign_slot(slot: int, id: String, bag_source := -1) -> bool:
 		var amount := store.count_at(slot)
 		if store.room(displaced, SLOT_COUNT) < amount:
 			return false
-		var dates := store.take_at(slot, amount)
-		store.put(displaced, amount, dates, SLOT_COUNT)
+		store.take_at(slot, amount)
+		store.put(displaced, amount, SLOT_COUNT)
 		_finish_change()
 		return true
 	var previous := quick_index(id)
@@ -195,8 +175,7 @@ func available(id: String) -> int:
 	var item: Resource = catalog.get(id)
 	if item == null:
 		return 0
-	var space := store.room(id)
-	return mini(space, item.max_quantity - quantity(id)) if item.max_quantity > 0 else space
+	return store.room(id)
 
 func can_store(id: String, amount: int) -> bool:
 	return amount > 0 and amount <= available(id)
@@ -204,7 +183,7 @@ func can_store(id: String, amount: int) -> bool:
 func add_item(id: String, amount := 1) -> bool:
 	if not can_store(id, amount):
 		return false
-	store.put(id, amount, _dates(id, amount))
+	store.put(id, amount)
 	changed.emit()
 	return true
 
@@ -222,57 +201,94 @@ func _finish_change() -> void:
 	for id: String in _waiting_rewards.keys():
 		var count := mini(_waiting_rewards[id], available(id))
 		if count > 0:
-			store.put(id, count, _dates(id, count))
+			store.put(id, count)
 			_waiting_rewards[id] -= count
 			if _waiting_rewards[id] == 0:
 				_waiting_rewards.erase(id)
 	changed.emit()
 
 func required_skill(id: String) -> String:
+	var item: Resource = catalog.get(id)
+	if item != null and item.crop != null:
+		return "farming"
 	var recipe: Resource = progression.recipes.get(id, progression.product_recipes.get(id))
 	return recipe.skill if recipe else SHOP.required_skills.get(id, "")
 
 func required_level(id: String) -> int:
+	var item: Resource = catalog.get(id)
+	if item != null and item.crop != null:
+		return item.crop.planting_level
 	var recipe: Resource = progression.recipes.get(id, progression.product_recipes.get(id))
 	return recipe.required_level if recipe else SHOP.required_levels.get(id, 1)
 
 func unlock_ids(skill: String, at_level: int) -> Array[String]:
 	var ids: Array[String] = []
 	for id in catalog:
-		if SHOP.offers(catalog[id]) and required_skill(id) == skill and required_level(id) == at_level:
+		var recipe: Resource = progression.product_recipes.get(id)
+		if recipe != null and not recipe.available:
+			continue
+		if (SHOP.offers(catalog[id]) or (recipe and recipe.auto_learn)) and required_skill(id) == skill and required_level(id) == at_level:
 			ids.append(id)
-			if progression.product_recipes.has(id):
-				ids.append(progression.product_recipes[id].id)
+			if recipe:
+				ids.append(recipe.id)
 	return ids
+
+func mastery_reward_ids(skill: String, at_level: int) -> Array[String]:
+	var rewards: Array[String] = []
+	for id in unlock_ids(skill, at_level):
+		var item: Resource = catalog.get(id)
+		if skill == "farming" and item != null and item.crop != null and item.crop.seasons.size() < Seasons.SEASONS.size():
+			if SEASONAL_SEEDS not in rewards:
+				rewards.append(SEASONAL_SEEDS)
+		else:
+			rewards.append(id)
+	return rewards
+
+func forage_unlocks(at_level: int) -> Array[Resource]:
+	var items: Array[Resource] = []
+	for item: Resource in catalog.values():
+		if item is ForageItem and item.required_gather_level == at_level:
+			items.append(item)
+	return items
 
 func unlock_names(skill: String, at_level: int) -> PackedStringArray:
 	var names := PackedStringArray()
-	for id in unlock_ids(skill, at_level):
+	for id in mastery_reward_ids(skill, at_level):
+		if id == SEASONAL_SEEDS:
+			names.append(tr(SEASONAL_SEEDS_TITLE))
+			continue
 		var recipe: Resource = progression.recipes.get(id)
-		names.append(recipe.product.display_name + " 제작법" if recipe else catalog[id].display_name)
+		if (recipe and recipe.auto_learn) or (not recipe and not SHOP.offers(catalog[id])):
+			continue
+		names.append(tr(recipe.product.display_name) + tr(" 제작법") if recipe else tr(catalog[id].display_name))
+	if skill == "logging" and at_level == 2:
+		names.append_array([tr(LOGGING_POWER_TITLE), tr("통나무 더미 묶기")])
 	return names
 
 func purchase_error(id: String, amount: int = 1) -> String:
 	var skill := required_skill(id)
 	if not skill.is_empty() and progression.level(skill) < required_level(id):
-		return "%s Lv.%d 필요" % [progression.skills[skill].title, required_level(id)]
+		return tr("%s Lv.%d 필요") % [tr(progression.skills[skill].title), required_level(id)]
+	var product_recipe: Resource = progression.product_recipes.get(id)
+	if product_recipe != null and not product_recipe.available and not progression.learned.has(product_recipe.id):
+		return tr("현재 해금되지 않은 품목입니다.")
 	if progression.recipes.has(id):
+		if not progression.recipes[id].available:
+			return tr("현재 구매할 수 없는 제작법입니다.")
 		if progression.learned.has(id):
-			return "이미 습득한 제작법이야."
+			return tr("이미 습득한 제작법이야.")
 		if amount != 1:
-			return "제작법은 한 번만 살 수 있어."
+			return tr("제작법은 한 번만 살 수 있어.")
 		if money < progression.recipes[id].price:
-			return "돈이 조금 부족한 것 같은데?"
+			return tr("잔액 부족")
 		return ""
 	var item: Resource = catalog.get(id)
 	if not SHOP.offers(item) or amount <= 0:
-		return "구매할 수 없는 품목 또는 수량입니다."
-	if item.kind == item.Kind.TOOL and quantity(id) >= item.max_quantity:
-		return "이미 가지고 있는 농기구야."
+		return tr("구매할 수 없는 품목 또는 수량입니다.")
 	if not can_store(id, amount):
-		return "인벤토리에 담을 공간이 부족해."
+		return tr("소지품 공간 부족")
 	if money < item.buy_price * amount:
-		return "돈이 조금 부족한 것 같은데?"
+		return tr("잔액 부족")
 	return ""
 
 func can_purchase(id: String, amount: int = 1) -> bool:
@@ -319,21 +335,105 @@ func consume(id: String, amount: int = 1) -> bool:
 	_finish_change()
 	return true
 
+func _bag_total(id: String) -> int:
+	var total := 0
+	for index in range(SLOT_COUNT, store.slots.size()):
+		if store.item(index) == id:
+			total += store.count_at(index)
+	return total
+
+# 가장 작은 재료 스택부터 비워 가방이 가득 찬 경우에도 가능한 교환을 찾는다.
+func _converted_bag(input_id: String, needed: int, output_id: String, amount: int) -> StackStore:
+	var simulated := StackStore.new(0, store.limit, SLOT_COUNT, store.item_limits)
+	simulated.slots = store.slots.duplicate(true)
+	var sources: Array[int] = []
+	for slot in range(SLOT_COUNT, store.slots.size()):
+		if store.item(slot) == input_id:
+			sources.append(slot)
+	sources.sort_custom(func(a: int, b: int): return store.count_at(a) < store.count_at(b))
+	for slot in sources:
+		var removed := mini(needed, simulated.count_at(slot))
+		simulated.take_at(slot, removed)
+		needed -= removed
+		if needed == 0:
+			break
+	if needed > 0 or not simulated.put(output_id, amount, SLOT_COUNT):
+		return null
+	return simulated
+
+func _bag_conversion(index: int, input_id: String, input_count: int, output_id: String, output_count: int, skill: String) -> bool:
+	if index < 0 or index >= bag_size() or bag_item(index) != input_id or progression.level(skill) < 2:
+		return false
+	var converted := _converted_bag(input_id, input_count, output_id, output_count)
+	if converted == null:
+		return false
+	store.slots = converted.slots
+	_finish_change()
+	return true
+
+func pack_wood(bag_index: int) -> bool:
+	return _bag_conversion(bag_index, "wood", 100, LOG_PILE_ID, 1, "logging")
+
+func unpack_wood(bag_index: int) -> bool:
+	return _bag_conversion(bag_index, LOG_PILE_ID, 1, "wood", 100, "logging")
+
+func bag_conversion(index: int) -> Dictionary:
+	var id := bag_item(index)
+	if id not in ["wood", LOG_PILE_ID]:
+		return {}
+	var packing := id == "wood"
+	var required := 100 if packing else 1
+	var count := _bag_total(id)
+	var enabled := progression.level("logging") >= 2 and count >= required
+	if enabled:
+		enabled = _converted_bag(id, required, LOG_PILE_ID if packing else "wood", 1 if packing else 100) != null
+	return {
+		"action": "pack_wood" if packing else "unpack_wood",
+		"title": tr("목재 100개 더미 만들기") if packing else tr("통나무 더미 풀기"),
+		"skill": "logging", "required_level": 2, "enabled": enabled,
+		"count": count, "required_count": required,
+	}
+
+func apply_bag_conversion(index: int, action: String) -> bool:
+	match action:
+		"pack_wood": return pack_wood(index)
+		"unpack_wood": return unpack_wood(index)
+	return false
+
+# 재료를 꺼낸 뒤 비는 스택까지 포함한다. 작은 수량이 실패해도 큰 수량은 들어갈 수 있다.
+func max_craft_batches(id: String) -> int:
+	if not progression.learned.has(id) or not progression.recipes.has(id):
+		return 0
+	var recipe: Resource = progression.recipes[id]
+	var upper: int = store.slots.size() * store.max_stack(recipe.product.id) / recipe.output_count
+	if recipe.product.kind == recipe.product.Kind.TOOL:
+		upper = mini(upper, 1)
+	if recipe.batch_limit > 0:
+		upper = mini(upper, recipe.batch_limit)
+	for material: String in recipe.materials:
+		upper = mini(upper, quantity(material) / recipe.materials[material])
+	for count in range(upper, 0, -1):
+		if craft_error(id, count).is_empty():
+			return count
+	return 0
+
 func craft_error(id: String, batches: int) -> String:
 	if batches < 1 or not progression.learned.has(id) or not progression.recipes.has(id):
-		return "습득한 제작법을 선택하세요."
+		return tr("습득한 제작법을 선택하세요.")
 	var recipe: Resource = progression.recipes[id]
 	var product: Resource = recipe.product
-	if product.max_quantity > 0 and batches > (product.max_quantity - quantity(product.id)) / recipe.output_count:
-		return PRODUCT_LIMIT
-	var simulated := StackStore.new(0, store.limit, SLOT_COUNT)
+	if product.kind == product.Kind.TOOL and (batches != 1 or recipe.output_count != 1):
+		return tr("도구는 한 개씩 제작합니다.")
+	if recipe.batch_limit > 0 and batches > recipe.batch_limit:
+		return tr("제작 수량 한도")
+	var simulated := StackStore.new(0, store.limit, SLOT_COUNT, store.item_limits)
 	simulated.slots = store.slots.duplicate(true)
 	for material: String in recipe.materials:
 		var needed: int = recipe.materials[material] * batches
 		if quantity(material) < needed:
-			return MISSING_MATERIALS
+			return tr(MISSING_MATERIALS)
 		simulated.take(material, needed)
-	return "" if simulated.room(product.id) >= batches * recipe.output_count else "인벤토리에 빈칸이 필요합니다."
+	return "" if simulated.room(product.id) >= batches * recipe.output_count else tr("인벤토리에 빈칸이 필요합니다.")
 
 func craft(id: String, batches: int) -> bool:
 	if not craft_error(id, batches).is_empty():
@@ -349,6 +449,7 @@ func craft(id: String, batches: int) -> bool:
 
 # 목적지 검사를 끝낸 후 두 저장소를 함께 갱신하고 마지막에만 UI에 알린다.
 func transfer(chest: StackStore, deposit: bool, source: int, amount: int, dest := -1) -> bool:
+	chest.item_limits = store.item_limits.duplicate()
 	var origin := store if deposit else chest
 	var target := chest if deposit else store
 	var id := origin.item(source)
@@ -359,20 +460,20 @@ func transfer(chest: StackStore, deposit: bool, source: int, amount: int, dest :
 	if dest != -1:
 		if dest < target.reserved or dest >= target.slots.size() or (target.item(dest) != id and not target.item(dest).is_empty()):
 			return false
-	var dates := origin.take_for_transfer(source, amount)
+	origin.take_at(source, amount)
 	if dest >= 0:
-		var first := mini(amount, target.limit - target.count_at(dest))
+		var first := mini(amount, target.max_stack(id) - target.count_at(dest))
 		if first > 0:
-			target.put_at(dest, id, first, dates.slice(0, first))
+			target.put_at(dest, id, first)
 		amount -= first
-		dates = dates.slice(first)
 	if amount > 0:
-		target.put(id, amount, dates)
+		target.put(id, amount)
 	_finish_change()
 	return true
 
 func deposit_all(chest: StackStore) -> bool:
-	var planned := StackStore.new(0, chest.limit)
+	chest.item_limits = store.item_limits.duplicate()
+	var planned := StackStore.new(0, chest.limit, 0, chest.item_limits)
 	planned.slots = chest.slots.duplicate(true)
 	for i in range(SLOT_COUNT, store.slots.size()):
 		if not store.item(i).is_empty() and not planned.put(store.item(i), store.count_at(i)):
@@ -381,6 +482,101 @@ func deposit_all(chest: StackStore) -> bool:
 		var id := store.item(i)
 		if not id.is_empty():
 			var count := store.count_at(i)
-			chest.put(id, count, store.take_for_transfer(i, count))
+			store.take_at(i, count)
+			chest.put(id, count)
 	_finish_change()
+	return true
+
+func snapshot() -> Dictionary:
+	return {
+		"money": money,
+		"quick_slot_count": SLOT_COUNT,
+		"selected_slot": selected_slot,
+		"slots": store.slots.duplicate(true),
+		"waiting_rewards": _waiting_rewards.duplicate(),
+		"progression": progression.snapshot(),
+	}
+
+static func saved_quick_slot_count(data: Dictionary) -> int:
+	var count: Variant = data.get("quick_slot_count", LEGACY_SLOT_COUNT)
+	return count if count is int and count in [LEGACY_SLOT_COUNT, SLOT_COUNT] else 0
+
+func validate_snapshot(data: Dictionary) -> bool:
+	var quick_count := saved_quick_slot_count(data)
+	if typeof(data.get("money")) != TYPE_INT or data.money < 0 or typeof(data.get("selected_slot")) != TYPE_INT or data.selected_slot < 0 or data.selected_slot >= quick_count:
+		return false
+	var progression_data: Variant = data.get("progression")
+	if not progression_data is Dictionary or not progression_data.get("xp") is Dictionary or not progression_data.get("recipes") is Array or typeof(progression_data.get("requested_recipe")) != TYPE_STRING:
+		return false
+	var saved_xp: Dictionary = progression_data.xp
+	var saved_recipes: Array = progression_data.recipes
+	for skill_id in saved_xp:
+		if not progression.skills.has(String(skill_id)) or typeof(saved_xp[skill_id]) != TYPE_INT or saved_xp[skill_id] < 0:
+			return false
+	var recipe_seen := {}
+	for id in saved_recipes:
+		if typeof(id) != TYPE_STRING or not progression.recipes.has(id) or recipe_seen.has(id):
+			return false
+		recipe_seen[id] = true
+	var requested: String = progression_data.requested_recipe
+	if not requested.is_empty() and not progression.recipes.has(requested):
+		return false
+	var foraging_xp: int = int(saved_xp.get("foraging", 0))
+	var foraging_level: int = progression.skills.foraging.level_for_xp(foraging_xp)
+	var slots: Variant = data.get("slots")
+	var base_capacity := quick_count + BAG_COLUMNS * INITIAL_BAG_ROWS
+	var expected_capacity := base_capacity + BAG_COLUMNS * (foraging_level - 1)
+	# 이전 저장 파일은 같은 누적 XP에서도 가방 행이 더 적을 수 있다.
+	if not slots is Array or slots.size() < base_capacity or slots.size() > expected_capacity or (slots.size() - base_capacity) % BAG_COLUMNS != 0:
+		return false
+	var quick_ids := {}
+	for i in slots.size():
+		var entry: Variant = slots[i]
+		if not entry is Dictionary:
+			return false
+		var id := String(entry.get("id", ""))
+		var count: Variant = entry.get("count", 0)
+		if id.is_empty():
+			if int(count) != 0:
+				return false
+			continue
+		if not catalog.has(id) or typeof(count) != TYPE_INT or count < 1 or count > store.max_stack(id):
+			return false
+		if i < quick_count:
+			if quick_ids.has(id):
+				return false
+			quick_ids[id] = true
+	var waiting: Variant = data.get("waiting_rewards")
+	if not waiting is Dictionary:
+		return false
+	for id in waiting:
+		if not catalog.has(String(id)) or typeof(waiting[id]) != TYPE_INT or waiting[id] <= 0:
+			return false
+	return true
+
+func restore_snapshot(data: Dictionary) -> bool:
+	data = data.duplicate(true)
+	var quick_count := saved_quick_slot_count(data)
+	if data.get("slots") is Array:
+		data.slots = store.separated_tools(data.slots, quick_count)
+	if not validate_snapshot(data):
+		return false
+	# 가방 첫 칸 앞에 새 퀵슬롯을 끼워서 가방 안의 순서를 보존한다.
+	for index in range(quick_count, SLOT_COUNT):
+		data.slots.insert(index, {})
+	_restoring = true
+	progression.restore(data.progression)
+	_restoring = false
+	_bag_level = progression.level("foraging")
+	store.slots.clear()
+	store.slots.resize(SLOT_COUNT + BAG_COLUMNS * (INITIAL_BAG_ROWS + _bag_level - 1))
+	for i in data.slots.size():
+		var entry: Dictionary = data.slots[i]
+		store.slots[i] = entry.duplicate(true)
+	money = data.money
+	selected_slot = data.selected_slot
+	_waiting_rewards.clear()
+	for id in data.waiting_rewards:
+		_waiting_rewards[String(id)] = data.waiting_rewards[id]
+	changed.emit()
 	return true

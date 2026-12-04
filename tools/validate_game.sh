@@ -26,7 +26,7 @@ run art python3 tests/test_art.py
 for script in tests/test_*.gd; do
   [[ "$script" == tests/test_screenshots.gd ]] && continue
   name=$(basename "$script" .gd)
-  run "$name" "$godot" --headless --audio-driver Dummy --script "res://$script"
+  run "$name" "$godot" --headless --language ko --audio-driver Dummy --script "res://$script"
   check_game_log "$out/logs/$name.log"
 done
 run export "$godot" --headless --export-release Web "$out/web/index.html"

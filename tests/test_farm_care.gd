@@ -41,10 +41,12 @@ func run() -> void:
 		check(not grid.call(action, cell), "경작 전 작업 거절")
 	check(not grid.is_watered(cell) and not grid.is_fertilized(cell), "초기에는 마르고 비료 없는 흙이다")
 	inventory.select_slot(3)
-	check(not work.try_start(), "물뿌리개는 경작 전에 사용할 수 없다")
+	check(work.try_start() and work.active_action == "till" and not grid.is_watered(cell), "물뿌리개 선택 중 미경작 칸은 맨손 경작")
+	work.cancel()
 	inventory.assign_slot(1, "fertilizer")
 	inventory.select_slot(1)
-	check(not work.try_start() and inventory.quantity("fertilizer") == 9, "실패한 비료 사용은 소비하지 않는다")
+	check(work.try_start() and work.active_action == "till" and inventory.quantity("fertilizer") == 9, "경작 전에는 비료를 소비하지 않는다")
+	work.cancel()
 	check(grid.till(cell), "경작 준비")
 	updates.clear()
 	check(work.try_start(), "비료 작업 시작")
@@ -130,7 +132,7 @@ func run() -> void:
 		body.pause()
 		body.frame = 3
 		check(held._direction == [Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP].find(direction), "손 아이템 방향 동기화")
-		check(held.z_index == (0 if direction == Vector2i.UP else 2), "위쪽 작업은 본체 뒤로 그린다")
+		check((held.get_index() < player.get_node("Visual").get_index()) == (direction == Vector2i.UP), "위쪽 작업은 본체 뒤로 그린다")
 		work.cancel()
 		check(not held._working and String(body.animation).begins_with("idle_"), "취소 시 기울인 물뿌리개와 물줄기가 즉시 정리된다")
 	Fixture.stand_by(player, cell + Vector2i.UP)
@@ -147,6 +149,7 @@ func run() -> void:
 	player.is_moving = false
 	check(not grid.is_watered(cell + Vector2i.RIGHT) and grid.can_till(cell + Vector2i.RIGHT), "주변 칸은 변경하지 않는다")
 	check_grades(scene, cell + Vector2i.RIGHT)
+	check_spring_maturity(inventory)
 	scene.free()
 	print("물·비료 검증: %d개, 실패: %d" % [checks, failures])
 	quit(1 if failures else 0)
@@ -161,7 +164,7 @@ func check_grades(scene: Node, cell: Vector2i) -> void:
 	inv.money = 210
 	for id in ["fertilizer", "bone_meal", "bat_guano"]:
 		check(inv.add_item(id, 2), "%s 두 개 준비" % id)
-	for sample in [["fertilizer", "bone_meal", 54.0], ["bone_meal", "bat_guano", 51.0], ["bat_guano", "fertilizer", 48.0]]:
+	for sample in [["fertilizer", "bone_meal", 0.90], ["bone_meal", "bat_guano", 0.85], ["bat_guano", "fertilizer", 0.80]]:
 		var id: String = sample[0]
 		var other: String = sample[1]
 		grid.plant(cell, "lettuce_seed")
@@ -183,13 +186,32 @@ func check_grades(scene: Node, cell: Vector2i) -> void:
 		grid.advance_growth(120)
 		check(grid.growth_stage(cell) == 0, "마른 땅에서는 비료와 무관하게 성장 정지")
 		grid.water(cell)
-		grid.advance_growth(sample[2] - 0.25)
+		grid.advance_growth(grid.planted_crop(cell).growth_seconds * sample[2] - 0.25)
 		check(not grid.can_harvest(cell), "%s 성숙 직전" % id)
 		grid.advance_growth(0.25)
 		check(grid.harvest(cell) and grid.can_fertilize(cell) and grid.can_water(cell), "%s 지정 시간에 성숙하고 수확하면 비료와 물 초기화" % id)
 	grid.plant(cell, "lettuce_seed")
 	grid.water(cell)
-	grid.advance_growth(59.75)
+	grid.advance_growth(grid.planted_crop(cell).growth_seconds - 0.25)
 	check(not grid.can_harvest(cell), "다음 작물에 이전 비료 효과가 남지 않는다")
 	grid.advance_growth(0.25)
 	check(grid.can_harvest(cell), "무비료 상추는 60초에 성숙한다")
+
+func check_spring_maturity(inventory: RefCounted) -> void:
+	var grid := Grid.new(Vector2i(3, 3), 32)
+	var cell := Vector2i.ONE
+	grid.till(cell)
+	var multipliers := {"": 1.0, "fertilizer": 0.9, "bone_meal": 0.85, "bat_guano": 0.8}
+	for crop: String in ["spinach", "lettuce", "young_radish", "pea", "scallion", "cucumber", "autumn_radish", "bomdong", "strawberry", "zucchini", "sweet_potato", "winter_carrot"]:
+		grid.season_id = inventory.catalog[crop + "_seed"].crop.seasons[0]
+		for feed: String in multipliers:
+			grid.remove_crop(cell) # 각 비료에서 첫 수확까지의 시간을 측정한다.
+			grid.plant(cell, crop + "_seed")
+			if not feed.is_empty():
+				grid.fertilize(cell, inventory.catalog[feed])
+			grid.water(cell)
+			var seconds: float = inventory.catalog[crop + "_seed"].crop.growth_seconds * multipliers[feed]
+			grid.advance_growth(seconds - 0.01)
+			check(not grid.can_harvest(cell), "%s / %s · %.2f초 직전" % [crop, feed, seconds])
+			grid.advance_growth(0.01)
+			check(grid.harvest(cell), "%s / %s · %.2f초에 성숙" % [crop, feed, seconds])

@@ -52,8 +52,6 @@
 | footpath.png | 128×32, 길 진행 방향으로 반복하는 다진 흙과 가장자리의 풀잎 |
 | untilled.png | 128×32: 4변형 |
 | tilled_natural.png, wet_natural.png | 256×1536: 8변형×48행, 47 연결 형태와 미사용 1행 |
-| grass_soil.png | 256×192: 8열×6행, 47 연결 형태와 미사용 1칸 |
-| grass_corners.png | 32×32: 16px 조각 4개 |
 | crops의 두 파종 시트, fertilizer_overlay.png | 128×32: 4변형 |
 | woodland_trees.png | 192×112: 96×112 두 장, 발 (48,102) |
 | wooden_fence.png | 64×72px. 두 줄 가로대 (0,0,48,20), 측면 보 (0,20,8,52), 일반·코너·입구 기둥 (16/32/48,20,16,24) |
@@ -102,6 +100,24 @@ Godot의 draw_texture_rect_region은 외부 PNG를 화면에 배치하는 표시
 
 ## 봄 고정 장식
 
-`cherry_blossom_trees.png`는 structures/의 192×112px 시트(96×112 셀 2개, 발 48,102), `spring_wildflowers.png`는 terrain/의 128×32px 시트(32×32 셀 4개)다. FarmArt의 cherry_trees/spring_flowers에서 참조하며 나무는 structure_density, 꽃은 terrain_density를 따른다. 기존 나무 후보·충돌 위치 중 좌표 해시로 일부만 벚꽃 외형을 사용한다. 꽃은 잔디 바닥에 배치하고 밭·상점·통로를 피한다. 월드 청크에도 같은 외형 선택과 별도 꽃 아틀라스를 사용해 재방문 순서와 무관하게 유지한다. 자원 획득이나 계절 상태는 추가하지 않는다.
+`cherry_blossom_trees.png`는 structures/의 192×112px 시트(96×112 셀 2개, 발 48,102), `spring_wildflowers.png`는 terrain/의 128×32px 시트(32×32 셀 4개)다. FarmArt의 cherry_trees/spring_flowers에서 참조하며 나무는 structure_density, 꽃은 terrain_density를 따른다. 기존 나무 후보·충돌 위치 중 좌표 해시로 일부만 벚꽃 외형을 사용한다. 꽃은 잔디 바닥에 배치하고 밭·상점·통로를 피한다. 월드 청크에도 같은 외형 선택과 별도 꽃 아틀라스를 사용해 재방문 순서와 무관하게 유지한다. 같은 좌표의 수종은 사계절 유지된다.
 
 출처·라이선스·요청 기록은 asset_contract.json, 제작 원본·프롬프트와 검수 조건은 concepts/spring-sources/README.md에 있다. tests/test_spring_scenery.gd로 밭·충돌·배치 유지, tests/render_spring_preview.gd로 농장·숲을 검수한다.
+
+## 사계절 월드 원화
+
+봄 기준 PNG는 기존 위치에 둔다. 같은 디렉터리의 `seasons/summer`, `seasons/autumn`, `seasons/winter`에 같은 파일명으로 각 계절 원화를 둔다. 달력의 계절 ID와 텍스처 연결은 `config/art/default_farm_art.tres`에서 관리한다.
+
+| 종류 | 원본 파일 | 시트와 기준점 |
+|---|---|---|
+| 바닥 | terrain.png | 128×96, 32px 셀 4열. 첫 줄 잔디를 교체하고 아래 흙 두 줄은 원본을 복사한다. |
+| 오솔길·밭 경계 | footpath.png, bed_rim.png | 128×32 가로 반복, 96×96 외곽 8px 9분할. 봄의 알파 마스크를 유지한다. |
+| 일반 나무·벚나무 | woodland_trees.png, cherry_blossom_trees.png | 192×112, 96×112 두 변형. 발 (48,102), 벌목 절단선 y=94에 줄기를 맞춘다. |
+| 초지 장식 | meadow_details.png | 192×32, 기존 6열 순서. 세 번째 자갈 칸은 봄과 픽셀 단위로 동일하다. |
+| 들꽃 | spring_wildflowers.png | 128×32, 32px 셀 4종. 각 셀의 바닥 높이를 보존한다. |
+| 착지 입자 | oak_leaf.png, cherry_petal.png | 4×3. 여름 잎, 가을 낙엽, 겨울 눈가루와 눈 조각이다. |
+| 바닥 덩굴 | forage/vine.png | 32×32, 기존 접지·여백. 소지품 아이콘은 별도 리소스다. |
+
+내장 이미지 생성 도구에 각 봄 시트를 개별 참조로 제공했다. 제작 지시는 좌상단 광원의 픽셀 아트, 같은 원근과 실루엣 비율, 여름 녹음·가을 단풍·겨울 맨가지와 눈, 오솔길 중앙 및 밭 안쪽의 노출된 흙이다. 생성 시트는 셀 분리, 투명 배경 정리, Nearest 리사이즈와 팔레트 정리 후 배치했다. 실행 화면은 `tests/render_spring_preview.gd -- --seasons`로 재현한다.
+
+구형 `grass_soil.png`와 `grass_corners.png`의 런타임 사본과 가져오기 설정을 정리했다. 실제 밭 경계는 `bed_rim.png`를 사용한다. 경작 및 수분 표시용 47종 시트, 제작 시안, 참조 이미지와 기존 테스트 기준은 유지한다.

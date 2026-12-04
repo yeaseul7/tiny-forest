@@ -11,11 +11,10 @@
 script = ExtResource("item")
 id = "mattock"
 display_name = "괭이"
-description = "넓은 날로 한 칸의 흙을 빠르게 고릅니다."
+description = "넓은 날로 흙을 고르고, 잘 익은 작물을 한 포기씩 거둡니다."
 icon = ExtResource("icon")
 tilling_tool = ExtResource("tool")
 held_texture = ExtResource("held")
 work_texture = ExtResource("work")
 sprite_frames = ExtResource("frames")
-buy_price = 250
-max_quantity = 99
+buy_price = 200

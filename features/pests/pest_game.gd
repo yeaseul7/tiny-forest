@@ -163,8 +163,8 @@ func _open(cell: Vector2i) -> void:
 	remaining = ROUND_SECONDS
 	next_warning = rng.randf_range(0.3, 0.55)
 	showing_result = false
-	%Title.text = "%s 해충 잡기" % crop.display_name
-	%Hint.text = "통과 기준 %d%%" % rules.good_percent
+	%Title.text = tr("%s 해충 잡기") % tr(crop.display_name)
+	%Hint.text = tr("통과 기준 %d%%") % rules.good_percent
 	last_second = ceili(ROUND_SECONDS)
 	%Clock.text = str(last_second)
 	%Clock.add_theme_color_override("font_color", CLOCK_GOLD)
@@ -296,3 +296,52 @@ func _close() -> void:
 	cooldown = cooldown_seconds
 	player.pest_game_open = false
 	player.refresh_visual()
+
+func snapshot() -> Dictionary:
+	var pending := pending_cell
+	if active_cell != NO_CELL and not showing_result:
+		pending = active_cell
+	elif showing_result:
+		pending = NO_CELL
+	return {
+		"pending_cell": [pending.x, pending.y],
+		"cooldown": cooldown,
+		"seen_intro": seen_intro,
+		"rng": str(rng.state),
+	}
+
+func validate_snapshot(data: Dictionary, model: RefCounted = null) -> bool:
+	if model == null:
+		model = grid
+	var cell: Variant = data.get("pending_cell")
+	if not cell is Array or cell.size() != 2 or typeof(cell[0]) != TYPE_INT or typeof(cell[1]) != TYPE_INT:
+		return false
+	var pending := Vector2i(cell[0], cell[1])
+	if pending != NO_CELL and (not model.contains(pending) or model.planted_crop(pending) == null):
+		return false
+	var wait: Variant = data.get("cooldown")
+	return typeof(wait) in [TYPE_INT, TYPE_FLOAT] and is_finite(float(wait)) and float(wait) >= 0.0 and typeof(data.get("seen_intro")) == TYPE_BOOL and typeof(data.get("rng")) == TYPE_STRING and String(data.rng).is_valid_int()
+
+func restore_snapshot(data: Dictionary) -> bool:
+	if not validate_snapshot(data):
+		return false
+	var saved_cell := Vector2i(data.pending_cell[0], data.pending_cell[1])
+	pending_cell = saved_cell if saved_cell == NO_CELL or not grid.can_harvest(saved_cell) else NO_CELL
+	active_cell = NO_CELL
+	cooldown = float(data.cooldown)
+	seen_intro = data.seen_intro
+	rng.state = int(data.rng)
+	remaining = 0.0
+	caught = 0
+	missed = 0
+	combo = 0
+	max_combo = 0
+	next_warning = 0.0
+	showing_result = false
+	cue = Cue.NONE
+	cue_left = 0.0
+	if visible:
+		hide()
+	player.pest_game_open = false
+	player.refresh_visual()
+	return true

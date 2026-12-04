@@ -49,7 +49,7 @@ func run() -> void:
 	work = player.get_node("Tilling")
 	game.get_node("HUD/PestGame").encounter_chance = 0
 	if skill == "farming":
-		inv.add_item("lettuce_seed", 35)
+		inv.add_item("spinach_seed", 40 - inv.quantity("spinach_seed"))
 	if tool != "hands":
 		inv.add_item(tool)
 		inv.assign_slot(1, tool)
@@ -87,7 +87,7 @@ func run() -> void:
 				action = ""
 			continue
 		if not action.is_empty():
-			var id: String = {"plant":"lettuce_seed","water":"watering_can","fertilize":feed,"harvest":"","till":tool,"chop":tool,"gather":""}[action]
+			var id: String = {"plant":"spinach_seed","water":"watering_can","fertilize":feed,"harvest":tool,"till":tool,"chop":tool,"gather":""}[action]
 			if id == "hands":
 				id = ""
 			if id.is_empty():
@@ -113,7 +113,11 @@ func run() -> void:
 				blocked.clear()
 	var wall := (Time.get_ticks_msec()-start_ms)/1000.0
 	print("숙련도 측정 ", [skill,tool,feed,inv.progression.totals[skill],wall,working,travel,waiting,search_time,samples])
-	game.free()
+	var chime: AudioStreamPlayer = game.get_node("HUD/LevelChime")
+	if chime.playing:
+		await chime.finished
+	game.queue_free()
+	await process_frame
 	quit()
 
 func plan() -> bool:

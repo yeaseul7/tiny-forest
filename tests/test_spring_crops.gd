@@ -3,9 +3,9 @@ extends SceneTree
 const Fixture = preload("res://tests/work_fixture.gd")
 
 const CROPS := ["lettuce", "spinach", "young_radish", "pea"]
-const SECONDS := [60, 60, 90, 120]
 var failures := 0
 var checks := 0
+var game_instance := 0
 
 func check(condition: bool, message: String) -> void:
 	checks += 1
@@ -16,19 +16,169 @@ func check(condition: bool, message: String) -> void:
 func _initialize() -> void:
 	call_deferred("run")
 
+func key_event(key: Key, pressed: bool, echo := false) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	event.keycode = key
+	event.pressed = pressed
+	event.echo = echo
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+func new_test_game() -> Node:
+	game_instance += 1
+	var game = preload("res://game/main.tscn").instantiate()
+	var path := "user://test-spring-%d-%d.save" % [OS.get_process_id(), game_instance]
+	game.save_path = path
+	game.legacy_calendar_path = path + ".legacy"
+	root.add_child(game)
+	game._save_enabled = false
+	return game
+
+func check_harvest_grade(id: String, slot: int, seconds: float, rare: bool) -> void:
+	var game = new_test_game()
+	var grid = game.grid
+	var inv = game.inventory
+	var player = game.get_node("Farm/Player")
+	var work = player.get_node("Tilling")
+	var cell: Vector2i = grid.bed_rect.get_center()
+	var neighbor := cell + Vector2i.RIGHT
+	var label := "%s · %d등급 · %s" % [id, slot, "희귀" if rare else "일반"]
+	inv.add_item("hoe")
+	inv.add_item("mattock")
+	if slot > 0:
+		inv.assign_slot(slot, ["", "hoe", "mattock"][slot])
+	var xp: int = inv.progression.totals.farming
+	grid.season_id = inv.catalog[id + "_seed"].crop.seasons[0]
+	for tile in [cell, neighbor]:
+		grid.till(tile)
+		grid.plant(tile, id + "_seed")
+		grid.water(tile)
+		grid.fertilize(tile)
+	# 첫 성숙 판정은 시드 7에서 4, 시드 35에서 61이다.
+	grid.rarity_rng.seed = 7 if rare else 35
+	grid.advance_growth(120)
+	Fixture.stand_by(player, cell)
+	var crop: Resource = grid.planted_crop(cell)
+	var produce := String(crop.rare_id if rare else crop.id)
+	check(grid.harvest_id(cell) == produce, label + " · 성숙 때 결정한 수확물")
+	inv.select_slot(slot)
+	work.clear_mouse_target()
+	work.update_target()
+	check(work.selected_cell == cell, label + " · 시선으로 한 포기 선택")
+	key_event(KEY_SPACE, true)
+	check(inv.selected_slot == slot and work.is_working() == (seconds > 0), label + " · 직접 선택한 슬롯과 Space 판정")
+	if seconds == 0:
+		key_event(KEY_SPACE, false)
+		game._process(0)
+		check(game.get_node("HUD/WorkStatus").text == "%s 수확 · %s 필요" % [grid.planted_crop(cell).display_name, grid.planted_crop(cell).harvest_requirement()], label + " · 필드 도구 안내")
+		work.advance(10)
+		check(grid.harvest_id(cell) == produce and inv.quantity(produce) == 0 and inv.progression.totals.farming == xp, label + " · 실패 시 작물·보상 보존")
+	else:
+		player._physics_process(seconds / 2)
+		check(is_equal_approx(player.get_node("WorkIndicator/%Meter").value, 0.5), label + " · 실제 수확 시간의 절반")
+		key_event(KEY_SPACE, false)
+		key_event(KEY_4, true)
+		key_event(KEY_4, false)
+		work.advance(10)
+		check(work.state == work.State.CANCELLED and work.progress == 0 and grid.can_harvest(cell) and grid.harvest_id(cell) == produce and grid.is_watered(cell) and grid.is_fertilized(cell), label + " · 도구 교체 시 작물 상태 보존")
+		check(inv.quantity(produce) == 0 and inv.progression.totals.farming == xp, label + " · 취소 후 지급 없음")
+		inv.select_slot(slot)
+		work.select_cell(cell)
+		key_event(KEY_SPACE, true)
+		player._physics_process(seconds - 0.01)
+		check(work.is_working() and inv.quantity(produce) == 0, label + " · 완료 직전")
+		player._physics_process(0.010001)
+		var after_harvest: bool = (grid.harvest_count(cell) == 1 and grid.can_water(cell)) if id == "pea" else grid.can_plant(cell)
+		check(work.state == work.State.COMPLETED and after_harvest, label + " · 지정 시간에 완료")
+		Fixture.stand_by(player, neighbor)
+		key_event(KEY_SPACE, true, true)
+		player._physics_process(10)
+		key_event(KEY_SPACE, false)
+		check(not work.is_working() and grid.can_harvest(neighbor), label + " · 계속 눌러도 옆 포기는 보존")
+		check(inv.quantity(produce) == 1 and inv.progression.totals.farming == xp + 10, label + " · 한 포기와 경험치 한 번 지급")
+		var funds: int = inv.money
+		var price: int = crop.produce_sell_price * (2 if rare else 1)
+		check(inv.sell({produce: 1}) and inv.money == funds + price, label + " · 수확물 판매 대금")
+	if id == "pea" and slot == 0 and not rare:
+		inv.add_item("axe")
+		for item_id in ["spinach_seed", "watering_can", "axe"]:
+			inv.assign_slot(3, item_id)
+			inv.select_slot(3)
+			work.select_cell(cell)
+			key_event(KEY_SPACE, true)
+			key_event(KEY_SPACE, false)
+			game._process(0)
+			check(not work.is_working() and inv.selected_id() == item_id and grid.can_harvest(cell) and inv.progression.totals.farming == xp and game.get_node("HUD/WorkStatus").text == "완두콩 수확 · 괭이 필요", item_id + " · 도구 안내와 실패 상태 보존")
+	game.free()
+
+func check_seasonal_planting() -> void:
+	var game = new_test_game()
+	game.set_process(false)
+	var grid = game.grid
+	var inventory = game.inventory
+	var player = game.get_node("Farm/Player")
+	var work = player.get_node("Tilling")
+	player.set_physics_process(false)
+	var cell: Vector2i = grid.bed_rect.get_center()
+	grid.till(cell)
+	inventory.progression.totals.farming = 1260
+	inventory.add_item("pea_seed")
+	inventory.assign_slot(0, "pea_seed")
+	inventory.select_slot(0)
+	Fixture.stand_by(player, cell)
+	game.calendar.advance(game.calendar.DAY_SECONDS * game.calendar.DAYS_PER_SEASON)
+	game._process(0.0)
+	var xp: int = inventory.progression.totals.farming
+	check(work.selected_cell == cell and work.action_hint() == "완두콩은 봄에 심을 수 있어요.", "비제철에도 밭을 대상으로 안내한다")
+	check(not work.try_start(), "비제철 파종 시작 거절")
+	game._process(0.0)
+	check(game.get_node("HUD/WorkStatus").text == "완두콩은 봄에 심을 수 있어요.", "필드 작업 안내에 계절 안내 표시")
+	check(inventory.quantity("pea_seed") == 1 and grid.planted_crop(cell) == null and inventory.progression.totals.farming == xp, "비제철 거절은 씨앗·작물·경험치 보존")
+	grid.season_id = "spring"
+	check(work.try_start(), "제철 파종 시작")
+	work.advance(0.99)
+	grid.season_id = "summer"
+	work.advance(0.02)
+	check(not work.is_working() and grid.planted_crop(cell) == null and inventory.quantity("pea_seed") == 1 and inventory.progression.totals.farming == xp, "파종 중 계절 경계에서 완료 거절")
+	grid.season_id = "spring"
+	check(grid.plant(cell, "pea_seed"), "봄에는 완두콩을 심는다")
+	grid.season_id = "winter"
+	check(grid.water(cell), "이미 심은 작물은 계절과 무관하게 물을 준다")
+	grid.advance_growth(120.0)
+	check(grid.can_harvest(cell) and grid.harvest_id(cell) == "pea", "기존 작물은 계절이 바뀌어도 성장·성숙한다")
+	game.free()
+
 func run() -> void:
-	var scene = load("res://game/main.tscn").instantiate()
-	root.add_child(scene)
+	check_seasonal_planting()
+	if "--play" not in OS.get_cmdline_user_args():
+		var times := {
+			"scallion": [3.0, 1.5, 1.125], "spinach": [3.0, 1.5, 1.125],
+			"bomdong": [3.0, 1.5, 1.125], "cucumber": [3.0, 1.5, 1.125],
+			"lettuce": [4.0, 2.0, 1.5], "young_radish": [4.0, 2.0, 1.5],
+			"autumn_radish": [5.0, 2.5, 1.875], "pea": [0.0, 0.0, 1.875],
+			"strawberry": [3.0, 1.5, 1.125], "zucchini": [4.0, 2.0, 1.5],
+			"sweet_potato": [5.0, 2.5, 1.875], "winter_carrot": [4.0, 2.0, 1.5],
+		}
+		for id: String in times:
+			for slot in 3:
+				for rare: bool in [false, true]:
+					check_harvest_grade(id, slot, times[id][slot], rare)
+	var scene = new_test_game()
 	var inv = scene.inventory
 	var grid = scene.grid
 	var player = scene.get_node("Farm/Player")
 	var work = player.get_node("Tilling")
 	var ui = scene.get_node("HUD/Inventory")
 	var args := OS.get_cmdline_user_args()
+	inv.progression.totals.farming = 1260
+	var seconds: Array[int] = []
+	for id: String in CROPS:
+		seconds.append(inv.catalog[id + "_seed"].crop.growth_seconds)
 	for i in range(CROPS.size()):
 		var seed: String = CROPS[i] + "_seed"
-		check(inv.quantity(seed) == (5 if i == 0 else 0), seed + " 기본 수량")
-		if i > 0:
+		check(inv.quantity(seed) == (5 if seed == "spinach_seed" else 0), seed + " 기본 수량")
+		if seed != "spinach_seed":
 			inv.add_item(seed, 5)
 		else:
 			inv.assign_slot(2, "")
@@ -47,8 +197,11 @@ func run() -> void:
 		Fixture.stand_by(player, cell)
 		inv.select_slot(i)
 		var crop = inv.selected_item().crop
-		check(crop.id == StringName(CROPS[i]) and crop.growth_seconds == SECONDS[i], seed + " 설정")
-		check(not work.try_start(), seed + " 미경작 칸 거절")
+		check(crop.id == StringName(CROPS[i]) and crop.growth_seconds == seconds[i], "%s 설정 · id=%s growth=%d expected=%d" % [seed, crop.id, crop.growth_seconds, seconds[i]])
+		check(inv.selected_item().buy_price > 0 and inv.catalog[CROPS[i]].sell_price == crop.produce_sell_price, seed + " 거래 단가")
+		check(work.try_start() and work.active_action == "till" and work.active_tool == player.bare_hands_tool and inv.selected_slot == i, seed + " 미경작 칸은 선택 슬롯 유지 후 맨손 경작")
+		work.cancel()
+		check(grid.can_till(cell) and inv.quantity(seed) == 5, seed + " 맨손 경작 취소 후 씨앗 보존")
 		grid.till(cell)
 		if i == 0:
 			grid.water(cell)
@@ -69,22 +222,27 @@ func run() -> void:
 		check(not work.try_start(), seed + " 중복 파종 거절")
 		for j in range(CROPS.size()):
 			check(inv.quantity(CROPS[j] + "_seed") == (4 if j <= i else 5), seed + " 독립 수량")
-	# 물을 먼저 준 상추만 발아한 뒤 나머지 세 작물에 물을 준다.
-	scene._process(15.0)
+	# 급수한 상추의 첫 성장 경계를 바로 전과 도달 시점에서 비교한다.
 	var start: Vector2i = grid.bed_rect.position
-	check(grid.growth_stage(start) == 1, "파종 전에 물을 준 상추가 15초에 발아한다")
+	var first_stage: float = seconds[0] * 0.25
+	scene._process(first_stage - 0.01)
+	check(grid.growth_stage(start) == 0, "상추는 첫 성장 경계 직전까지 파종 상태")
+	scene._process(0.01)
+	check(grid.growth_stage(start) == 1, "상추는 성장 시간의 25%에서 발아")
 	for i in range(1, CROPS.size()):
 		var cell := start + Vector2i(i % 3, floori(i / 3.0))
 		check(grid.growth_stage(cell) == 0, "마른 흙에서 기다린 시간은 성장 시간에 포함하지 않는다")
 		grid.water(cell)
-	var elapsed := 0.0
-	for target: float in [15.0, 22.5, 30.0, 44.99, 45.0, 59.99, 60.0, 67.5, 89.99, 90.0, 119.99, 120.0]:
+	var elapsed := first_stage
+	for target: float in [15.0, 27.5, 30.0, 35.0, 41.25, 45.0, 52.49, 52.5, 54.99, 55.0, 59.99, 60.0, 69.99, 70.0, 119.99, 120.0, 134.99, 135.0, 137.5]:
+		if target <= elapsed:
+			continue
 		scene._process(target - elapsed)
 		elapsed = target
 		for i in range(CROPS.size()):
 			var cell := start + Vector2i(i % 3, floori(i / 3.0))
-			var age := target + 15.0 if i == 0 else target
-			var expected := mini(4, floori(4.0 * age / SECONDS[i]))
+			var age := target if i == 0 else target - first_stage
+			var expected := mini(4, floori(4.0 * age / seconds[i]))
 			check(grid.growth_stage(cell) == expected, "%s 경과 %.2f초 단계 %d" % [CROPS[i], age, expected])
 	var updates: Array[Vector2i] = []
 	grid.tile_updated.connect(func(cell: Vector2i): updates.append(cell))
@@ -117,19 +275,21 @@ func check_fertilizer(view: Node2D, original: RefCounted) -> void:
 	check(grid.growth_stage(early) == 0, "비료가 있어도 마른 칸에서는 성장하지 않는다")
 	for cell in [early, late, plain]:
 		grid.water(cell)
-	grid.advance_growth(30.0)
+	var full: float = grid.planted_crop(plain).growth_seconds
+	var half := full / 2.0
+	grid.advance_growth(half)
 	grid.fertilize(late)
-	check(grid.growth_stage(late) == 2 and grid.growth_stage(early) == 2, "비료 이전의 경과 시간은 기본 배율이다")
-	grid.advance_growth(23.5)
-	check(view._ripe_glints.is_empty(), "성숙 전에는 반짝임이 없다")
-	grid.advance_growth(0.5)
-	check(grid.growth_stage(early) == 4 and grid.growth_stage(plain) == 3, "처음부터 비료를 준 상추만 54초에 성숙한다")
+	check(grid.growth_stage(late) == 2 and grid.growth_stage(early) == 2, "시비 전의 성장량 유지")
+	grid.advance_growth(full * 0.9 - half - 0.01)
+	check(view._ripe_glints.is_empty(), "성숙 직전에는 반짝임이 없다")
+	grid.advance_growth(0.01001)
+	check(grid.can_harvest(early) and not grid.can_harvest(plain), "파종 직후 시비한 상추가 먼저 성숙")
 	var glint: AnimatedSprite2D = view._ripe_glints[early]
-	check(glint.is_playing() and glint.sprite_frames.get_animation_loop(glint.animation), "성숙 반짝임이 반복 재생된다")
-	check(glint.position.y < grid.cell_center(early).y, "반짝임은 작물 위에 놓인다")
-	grid.advance_growth(2.5)
-	check(grid.growth_stage(late) == 3, "성장 도중 비료를 주면 남은 시간에만 적용된다")
-	grid.advance_growth(0.5)
-	check(grid.growth_stage(late) == 4 and view._ripe_glints.size() == 2, "30초에 비료를 준 상추는 57초에 성숙한다")
+	check(glint.is_playing() and glint.sprite_frames.get_animation_loop(glint.animation), "성숙 반짝임 반복")
+	check(glint.position.y < grid.cell_center(early).y, "작물 위 반짝임 위치")
+	grid.advance_growth(half * 0.1 - 0.01)
+	check(not grid.can_harvest(late), "성장 도중 시비는 남은 시간에만 적용")
+	grid.advance_growth(0.01001)
+	check(grid.can_harvest(late) and view._ripe_glints.size() == 2, "중간 시비한 포기 성숙")
 	view.configure(original)
 	check(view._ripe_glints.size() == CROPS.size(), "이미 성숙한 밭을 다시 표시해도 작물마다 한 번만 표시한다")

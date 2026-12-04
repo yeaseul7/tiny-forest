@@ -1,0 +1,357 @@
+extends SceneTree
+
+const MAIN := preload("res://game/main.tscn")
+const Save := preload("res://game/game_save.gd")
+var failures := 0
+var checks := 0
+var path := ""
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error(label)
+
+func open_farm() -> Node:
+	var game = MAIN.instantiate()
+	game.save_path = path
+	game.legacy_calendar_path = path + ".legacy"
+	# 실제 경과 프레임을 고정하고 필요한 플레이 시간만 주입한다.
+	game.process_mode = Node.PROCESS_MODE_DISABLED
+	change_scene_to_node(game)
+	await scene_changed
+	return game
+
+func plant(grid: RefCounted, cell: Vector2i, seed_id: String) -> void:
+	check(grid.till(cell) and grid.plant(cell, seed_id), "경작과 파종")
+
+func prepare() -> void:
+	var legacy := FileAccess.open(path + ".legacy", FileAccess.WRITE)
+	legacy.store_double(899.5)
+	legacy.close()
+	var game = await open_farm()
+	var inv = game.inventory
+	var grid = game.grid
+	var cell: Vector2i = grid.bed_rect.get_center()
+	check(game.calendar.played_seconds == 899.5, "이전 달력 파일에서 경과 시간 이관")
+	plant(grid, cell, "lettuce_seed")
+	grid.water(cell)
+	grid.fertilize(cell, inv.catalog.bat_guano)
+	var rng := RandomNumberGenerator.new()
+	var seed_value := 0
+	while true:
+		rng.seed = seed_value
+		if rng.randi_range(1, 100) <= 30:
+			break
+		seed_value += 1
+	grid.rarity_rng.seed = seed_value
+	game._process(70)
+	check(grid.is_rare(cell), "성숙한 희귀 작물 준비")
+	plant(grid, cell + Vector2i.LEFT, "spinach_seed")
+	grid.water(cell + Vector2i.LEFT)
+	grid.fertilize(cell + Vector2i.LEFT)
+	plant(grid, cell + Vector2i.RIGHT, "pea_seed")
+	game._process(9)
+	inv.assign_slot(0, "workbench")
+	check(grid.place_workbench(Vector2i(7, 6), Vector2i(7, 7), inv, grid.BenchFacing.WEST), "방향이 있는 제작대 설치")
+	var standing: Vector2i = grid.home.position + Vector2i(2, 2)
+	inv.add_item("wooden_chest", 2)
+	inv.assign_slot(0, "wooden_chest")
+	check(grid.place_chest(standing + Vector2i.RIGHT, standing, inv) and grid.place_chest(standing + Vector2i.UP, standing, inv), "상자 2개 설치")
+	if grid.chests.size() == 2:
+		grid.chests[standing + Vector2i.RIGHT].store.put_at(5, "vine", 11)
+		grid.chests[standing + Vector2i.RIGHT].store.put_at(6, "wild_raspberry", 2)
+		grid.chests[standing + Vector2i.UP].store.put_at(9, "wood", 25)
+	for id in ["spinach", "lettuce", "young_radish", "cucumber_seed"]:
+		inv.add_item(id)
+	# 즉시 종료하는 시험에서는 숙련도 모델만 갱신하고 레벨업 음원은 재생하지 않는다.
+	inv.progression.level_up.disconnect(game._show_level)
+	for i in 110:
+		inv.progression.complete_action("gather:twig")
+	for i in 15:
+		inv.progression.complete_action("chop")
+	for i in 40:
+		inv.progression.complete_action("harvest")
+	inv.money = 100
+	check(inv.progression.request_recipe("recipe_mattock") and inv.purchase("recipe_mattock"), "추가 제작법 의뢰·구매")
+	inv.add_item("wood", 67)
+	inv.assign_slot(1, "wood")
+	inv.select_slot(1)
+	inv.grant_reward("fertilizer", 100)
+	check(inv.quantity("fertilizer") == 100 and inv._waiting_rewards.is_empty(), "비료 100개 보상을 총량 제한 없이 수령")
+	var forage = game.get_node("Farm/Forage")
+	var picked: Vector2i = grid.forage.find_key(inv.catalog.shepherds_purse)
+	check(grid.gather(picked, inv) and forage._pending.size() == 1, "채집물 재생성 대기")
+	var stone: Vector2i = grid.forage.find_key(inv.catalog.pebble)
+	check(grid.gather(stone, inv), "공통 채집물 재생성 대기")
+	inv.add_item("pebble", 1)
+	check(inv.transfer(grid.chests[standing + Vector2i.RIGHT].store, true, inv.SLOT_COUNT + inv.bag_index("pebble"), 1, 2), "저장 전 돌멩이를 상자와 가방에 하나씩 분리")
+	var tree: Vector2i = grid.tree_feet.keys()[0]
+	check(grid.fell_tree(tree, grid.cell_center(cell)), "벌목과 나무 재생성 대기")
+	game.get_node("Farm/Player").position = grid.cell_center(standing) + Vector2(1.25, 2.5)
+	game.get_node("Farm/Player").facing = Vector2i.LEFT
+	game.get_node("HUD/PestGame").pending_cell = cell + Vector2i.LEFT
+	game.get_node("HUD/PestGame").seen_intro = true
+	inv.money = 187
+	game.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	check(Save.new().read(path).get("inventory", {}).get("money") == 187, "포커스 이탈 저장")
+	inv.money = 193
+	if "--prepare" in OS.get_cmdline_user_args():
+		return # 운영 경로와 동일하게 프로세스 종료 알림으로 최종 저장한다.
+	unload_current_scene()
+	await process_frame
+
+func verify(expected_money := 193) -> void:
+	var game = await open_farm()
+	var grid = game.grid
+	var inv = game.inventory
+	var cell: Vector2i = grid.bed_rect.get_center()
+	var standing: Vector2i = grid.home.position + Vector2i(2, 2)
+	var growing := cell + Vector2i.LEFT
+	var dry := cell + Vector2i.RIGHT
+	check(game.calendar.played_seconds == 978.5 and game.calendar.day == 2, "오프라인 시간 제외")
+	check(grid.planted_seed(growing) == "spinach_seed" and grid.is_watered(growing) and grid.is_fertilized(growing) and is_equal_approx(grid._growth_elapsed.get(growing, -1.0), 10.0), "성장량과 물·비료")
+	check(game.get_node("HUD/PestGame").pending_cell == growing and game.get_node("HUD/PestGame").seen_intro, "자라는 작물의 해충 예약 보존")
+	check(grid.planted_seed(dry) == "pea_seed" and not grid.is_watered(dry) and grid._growth_elapsed.get(dry) == 0.0, "급수 전 씨앗")
+	check(grid.can_harvest(cell) and grid.is_rare(cell) and grid.harvest_id(cell) == "giant_lettuce", "희귀 성숙 결과")
+	check(game.get_node("Farm/FarmView")._ripe_glints.has(cell), "성숙 표시 재구성")
+	check(inv.money == expected_money and inv.bag_size() == 30 and inv.selected_slot == 1 and inv.selected_id() == "wood", "최종 소지금·확장 가방·선택 퀵슬롯")
+	check(inv.store.count_at(1) == 50 and inv.quantity("wood") == 67 and inv.slot_item(2) == "spinach_seed" and inv.slot_item(3) == "watering_can", "스택·나머지 퀵슬롯 보존")
+	check(inv.progression.totals.logging == 120 and inv.progression.totals.farming == 400 and inv.progression.learned.has("recipe_mattock") and inv.progression.requested_recipe_id == "recipe_mattock", "숙련도·제작법")
+	check(inv.quantity("fertilizer") == 100 and inv._waiting_rewards.is_empty(), "99개 초과 비료를 중복 지급 없이 복원")
+	check(game.get_node("Farm/Player").position == grid.cell_center(standing) + Vector2(1.25, 2.5) and game.get_node("Farm/Player").facing == Vector2i.LEFT, "플레이어 위치와 방향")
+	check(grid.bench_facing == grid.BenchFacing.WEST and game.get_node("Farm/Workbench").visible and not grid.can_move(Vector2i(8, 6), Vector2i(7, 6)) and inv.quantity("workbench") == 0, "설치한 제작대 표시·충돌·아이템 보존")
+	check(grid.chests.size() == 2 and grid._next_chest_id == 3 and inv.quantity("wooden_chest") == 0, "상자 ID와 설치 수량")
+	if grid.chests.size() == 2:
+		var first = grid.chests[standing + Vector2i.RIGHT]
+		var second = grid.chests[standing + Vector2i.UP]
+		check(first.id == 1 and first.store.item(5) == "vine" and first.store.count_at(5) == 11 and second.id == 2 and second.store.item(9) == "wood" and second.store.count_at(9) == 25, "상자별 슬롯 위치·품목·수량")
+		check(inv.transfer(first.store, false, 6, 2) and inv.sell({"wild_raspberry": 2}) and inv.money == expected_money + 12, "재실행 후 봄에 상자의 여름 산딸기 판매")
+	check(inv.sell({"spinach": 1, "lettuce": 1, "young_radish": 1}) and inv.money == expected_money + 12 + 76, "기존 품목 ID로 복원한 작물의 새 판매가")
+	check(game.get_node("Farm/Forage")._pending.any(func(entry): return entry.item.id == "shepherds_purse"), "제철 채집물 재생성 예약 복원")
+	var forage = game.get_node("Farm/Forage")
+	check(inv.quantity("pebble") == 1 and grid.chests[standing + Vector2i.RIGHT].store.total("pebble") == 1, "재실행 후 가방·상자 돌멩이 수량")
+	check(grid.forage.values().count(inv.catalog.pebble) == 3 and forage._pending.any(func(entry): return entry.item == inv.catalog.pebble and is_equal_approx(entry.remaining, grid.layout.forage_respawn_seconds)), "저장된 돌멩이 3개와 남은 재생성 시간")
+	check(grid.felled_cells.size() == 1 and grid.pending_tree_regrowth.size() == 1 and forage._pending.size() == 2, "숲과 채집물 대기 보존")
+	game._process(44.99)
+	check(not grid.can_harvest(growing), "남은 실제 플레이 45초 전")
+	game._process(0.02)
+	check(grid.can_harvest(growing) and grid.is_rare(cell) and grid._growth_elapsed.get(dry) == 0.0, "남은 시간 후 성숙·희귀 결과 고정·마른 작물 정지")
+	unload_current_scene()
+	await process_frame
+
+# 파일 형식이 같아도 예전 작물에는 성장 시간 필드가 없었다.
+func prepare_legacy_copy() -> void:
+	var save := Save.new()
+	var data := save.read(path)
+	for plot: Dictionary in data.farm.crops:
+		plot.erase("growth_seconds")
+		if plot.seed == "lettuce_seed":
+			plot.growth = 70.0
+	path += ".oldformat"
+	save.path = path
+	check(save.write(data), "이전 작물 필드로 저장 파일 작성")
+
+# 사계절에 오이를 심던 버전의 봄 저장 파일을 재현한다.
+func check_preseason_crop_file() -> void:
+	var original := path
+	var save := Save.new()
+	var data := save.read(original)
+	for plot: Dictionary in data.farm.crops:
+		if plot.seed == "spinach_seed":
+			plot.seed = "cucumber_seed"
+			plot.growth = 32.5
+			plot.growth_seconds = 65
+	path += ".spring-cucumber"
+	save.path = path
+	check(save.write(data), "이전 버전 봄 오이 저장 파일 작성")
+	var game = await open_farm()
+	var grid = game.grid
+	var cell: Vector2i = grid.bed_rect.get_center() + Vector2i.LEFT
+	check(grid.season_id == "spring" and grid.planted_seed(cell) == "cucumber_seed" and game.inventory.quantity("cucumber_seed") == 1, "파종 계절 변경 후 기존 밭·가방 오이 복원")
+	check(grid.is_watered(cell) and grid.is_fertilized(cell) and is_equal_approx(grid._growth_elapsed[cell], 37.5), "65초 기준 절반 자란 오이를 75초 기준으로 복원")
+	grid.advance_growth(33.75)
+	check(grid.can_harvest(cell) and grid.harvest(cell) and not grid.plant(cell, "cucumber_seed"), "봄에 이전 오이 수확 후 재파종 거절")
+	unload_current_scene()
+	await process_frame
+	for suffix in ["", ".bak"]:
+		if FileAccess.file_exists(path + suffix):
+			DirAccess.remove_absolute(path + suffix)
+	path = original
+
+# 회차가 없던 120초 완두콩 파일을 열고, 이후 각 시점에서 실제 파일을 다시 연다.
+func check_repeat_crop_file() -> void:
+	var original := path
+	var save := Save.new()
+	var data := save.read(original)
+	var cell := Vector2i.ZERO
+	for plot: Dictionary in data.farm.crops:
+		if plot.seed == "pea_seed":
+			cell = Vector2i(plot.cell[0], plot.cell[1])
+			plot.erase("harvest_count")
+			plot.erase("growth_seconds")
+			plot.growth = 120.0
+			plot.rare = true
+			data.farm.watered.append(plot.cell)
+	data.inventory.progression.recipes.append("recipe_felling_axe")
+	data.inventory.progression.xp.farming = 240
+	var legacy_items := ["pea_seed", "felling_axe"]
+	for index in range(data.inventory.quick_slot_count, data.inventory.slots.size()):
+		if data.inventory.slots[index].is_empty():
+			data.inventory.slots[index] = {"id": legacy_items.pop_back(), "count": 1}
+			if legacy_items.is_empty():
+				break
+	path = original + ".repeat"
+	save.path = path
+	check(save.write(data), "회차가 없는 이전 완두콩·도끼 저장")
+	var game = await open_farm()
+	var grid = game.grid
+	check(grid.can_harvest(cell) and grid.is_rare(cell) and grid.harvest_count(cell) == 0, "구버전 완두콩 성숙도와 희귀 판정 유지")
+	check(game.inventory.progression.totals.farming == 240 and game.inventory.quantity("pea_seed") == 1 and game.inventory.purchase_error("pea_seed").contains("Lv.4"), "이전 경험치·보유 씨앗 복원과 새 구매 조건 적용")
+	check(game.inventory.quantity("felling_axe") == 1 and game.inventory.progression.learned.has("recipe_felling_axe"), "구버전 도끼와 배운 제작법 유지")
+	check(grid.harvest(cell), "이전 포기의 첫 수확")
+	unload_current_scene()
+	await process_frame
+	game = await open_farm()
+	grid = game.grid
+	check(not grid.is_watered(cell) and not grid.is_rare(cell) and grid.harvest_count(cell) == 1, "중간 수확 후 재접속 · 재급수 대기와 남은 1회")
+	check(grid.water(cell), "재급수")
+	grid.advance_growth(12.5)
+	unload_current_scene()
+	await process_frame
+	game = await open_farm()
+	grid = game.grid
+	check(grid.is_watered(cell) and grid.harvest_count(cell) == 1 and is_equal_approx(grid._growth_elapsed[cell], 12.5), "재성장 시간과 급수 상태 복원")
+	grid.rarity_rules = grid.rarity_rules.duplicate()
+	grid.rarity_rules.unfertilized_percent = 100
+	grid.advance_growth(22.5)
+	var rng_state: int = grid.rarity_rng.state
+	unload_current_scene()
+	await process_frame
+	game = await open_farm()
+	grid = game.grid
+	grid.advance_growth(0.1)
+	check(grid.can_harvest(cell) and grid.is_rare(cell) and grid.rarity_rng.state == rng_state and grid.harvest_id(cell) == "golden_pea", "다시 연 성숙 회차의 희귀 결과와 난수 보존")
+	check(grid.harvest(cell) and grid.can_plant(cell), "마지막 수확 후 빈 경작지")
+	unload_current_scene()
+	await process_frame
+	for suffix in ["", ".bak"]:
+		DirAccess.remove_absolute(path + suffix)
+	path = original
+
+func check_legacy_bag_files() -> void:
+	var original := path
+	var save := Save.new()
+	for sample in [[18, 0, 18], [18, 54, 24], [24, 125, 30]]:
+		var data := save.read(original)
+		data.inventory.slots = data.inventory.slots.slice(0, 4) + data.inventory.slots.slice(data.inventory.quick_slot_count)
+		data.inventory.erase("quick_slot_count")
+		var slots: Array = data.inventory.slots
+		check(slots.slice(4 + sample[0]).all(func(entry): return entry.is_empty()), "구버전 가방 픽스처의 원래 슬롯 보존")
+		slots.resize(4 + sample[0])
+		for i in range(4, slots.size()):
+			if slots[i].is_empty():
+				slots[i] = {"id": "wooden_chest", "count": 1}
+				break
+		data.farm.erase("bundles")
+		data.inventory.progression.recipes.erase("recipe_twig_bundle")
+		if "recipe_wooden_chest" not in data.inventory.progression.recipes:
+			data.inventory.progression.recipes.append("recipe_wooden_chest")
+		data.inventory.progression.xp.foraging = sample[1]
+		path = original + ".bag%d" % sample[0]
+		save.path = path
+		check(save.write(data), "구버전 가방 파일 기록")
+		var legacy_file := FileAccess.open(path, FileAccess.READ_WRITE)
+		legacy_file.seek(4)
+		legacy_file.store_32(1)
+		legacy_file.close()
+		for launch in 2:
+			var game = await open_farm()
+			var inv = game.inventory
+			var unlocked: bool = inv.progression.level("foraging") >= 2
+			check(inv.progression.learned.has("recipe_twig_bundle") == unlocked and inv.progression.learned.has("recipe_wooden_chest") == unlocked, "기존 저장의 채집 레벨로 두 제작법 복원")
+			var chest_cell: Vector2i = game.grid.home.position + Vector2i(3, 2)
+			check(inv.quantity("wooden_chest") == 1 and game.grid.chests.size() == 2 and game.grid.chests[chest_cell].store.total("vine") == 11 and game.grid.bundles.is_empty(), "소지 상자와 설치한 상자 내용물 보존")
+			check(inv.bag_size() == sample[2] and inv.progression.totals.foraging == sample[1] and inv.selected_id() == "wood" and inv.store.slots.slice(0, 6) == slots.slice(0, 4) + [{}, {}] and inv.store.slots.slice(6, 6 + sample[0]) == slots.slice(4), "%d칸 저장의 %d번째 실행 · 누적 XP·가방·퀵슬롯" % [sample[0], launch + 1])
+			unload_current_scene()
+			await process_frame
+		DirAccess.remove_absolute(path)
+		DirAccess.remove_absolute(path + ".bak")
+	path = original
+
+func check_old_twig_bundles() -> void:
+	var original := path
+	var save := Save.new()
+	var data := save.read(path)
+	path += ".old-twigs"
+	save.path = path
+	data.inventory.slots = data.inventory.slots.slice(0, 4) + data.inventory.slots.slice(data.inventory.quick_slot_count)
+	data.inventory.erase("quick_slot_count")
+	var bag: Array = data.inventory.slots
+	for i in range(4, bag.size()):
+		bag[i] = {"id": "vine", "count": 50}
+	bag[0] = {"id": "twig", "count": 47}
+	bag[1] = {"id": "twig_bundle_5", "count": 1}
+	bag[4] = {"id": "twig_bundle_5", "count": 11}
+	data.inventory.waiting_rewards = {"twig_bundle_5": 2, "twig": 1}
+	var chest: Dictionary = data.farm.chests[0]
+	for i in chest.slots.size():
+		chest.slots[i] = {"id": "vine", "count": 50}
+	chest.slots[0] = {"id": "twig_bundle_5", "count": 12}
+	var chest_cell := Vector2i(chest.x, chest.y)
+	check(save.write(data), "이전 가지 묶음이 있는 가득 찬 가방·퀵슬롯·상자 저장")
+	for launch in 2:
+		var game = await open_farm()
+		var inv = game.inventory
+		check(inv.quantity("twig") == 100 and inv.slot_item(0) == "twig" and inv.slot_item(1).is_empty(), "기존 가지 퀵슬롯을 유지하고 중복 없이 가방으로 환원")
+		check(game.grid.chests.has(chest_cell) and game.grid.chests[chest_cell].store.total("twig") == 50, "상자에 풀 수 있는 가지는 상자에 유지")
+		check(inv._waiting_rewards.get("twig") == 28 and not inv.catalog.has("twig_bundle_5"), "공간이 부족한 가지와 기존 대기분을 보존")
+		if launch == 1:
+			check(inv.sell({"vine": 50}) and inv.quantity("twig") == 128 and inv._waiting_rewards.is_empty(), "다시 연 뒤 빈칸이 생기면 초과분을 한 번만 지급")
+		unload_current_scene()
+		await process_frame
+	for suffix in ["", ".bak"]:
+		DirAccess.remove_absolute(path + suffix)
+	path = original
+
+func run() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size() == 2 and args[0] in ["--prepare", "--resume", "--resume-legacy"]:
+		path = args[1]
+		if args[0] == "--prepare":
+			await prepare()
+		else:
+			if args[0] == "--resume-legacy":
+				prepare_legacy_copy()
+			await verify()
+	else:
+		path = args[1] if args.size() == 2 and args[0] == "--roundtrip" else "user://test-farm-%d.save" % OS.get_process_id()
+		await prepare()
+		await check_preseason_crop_file()
+		await check_repeat_crop_file()
+		await check_legacy_bag_files()
+		await check_old_twig_bundles()
+		var good := FileAccess.get_file_as_bytes(path)
+		# 최신 파일이 잘린 경우에도 마지막 정상본을 보존하고 복원한다.
+		check(Save.new().read(path + ".bak").get("inventory", {}).get("money") == 187, "종료 직전 정상본을 백업에 보존")
+		var damaged := FileAccess.open(path, FileAccess.WRITE)
+		damaged.store_buffer(good.slice(0, good.size() / 2))
+		damaged.close()
+		await verify(187)
+		var future := FileAccess.open(path, FileAccess.READ_WRITE)
+		future.seek(4)
+		future.store_32(999)
+		future.close()
+		var original := FileAccess.get_file_as_bytes(path)
+		var game = await open_farm()
+		game._process(10)
+		unload_current_scene()
+		await process_frame
+		check(original == FileAccess.get_file_as_bytes(path), "미지원 버전 원본 보호")
+		for suffix in ["", ".bak", ".legacy"]:
+			DirAccess.remove_absolute(path + suffix)
+	print("농장 저장·복원 검증 %d개, 실패 %d개" % [checks, failures])
+	quit(int(failures > 0))

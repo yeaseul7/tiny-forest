@@ -8,9 +8,8 @@
 script = ExtResource("item")
 id = "vine"
 display_name = "덩굴"
-description = "잎이 달린 질긴 덩굴줄기입니다."
+description = "농장 주변과 숲의 풀밭에서 주울 수 있는 질긴 덩굴줄기입니다."
 kind = 5
 icon = ExtResource("icon")
 world_texture = ExtResource("world")
-max_quantity = 0
 sell_price = 5

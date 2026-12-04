@@ -57,18 +57,88 @@ func check_help(game: Node) -> void:
 	check(not popup.visible and button.is_visible_in_tree() and not paused, "닫기 버튼으로 농장 복귀")
 	tap(KEY_TAB)
 	check(not button.is_visible_in_tree() and game.get_node("HUD/Inventory/InventoryPanel").visible, "도움말을 닫은 뒤 가방 입력 복구")
-	click(game.get_node("HUD/Inventory/%SkillsTab"))
-	check(not button.is_visible_in_tree(), "숙련도 책갈피에서도 도움말 숨김")
-	click(game.get_node("HUD/Inventory/%Close"))
+	click(button)
+	var save_button: Button = popup.get_node("Frame/SaveAndExit")
+	check(save_button.text == "저장하고 나가기" and save_button.get_theme_stylebox("normal") == THEME.get_stylebox("normal", &"TradeButton"), "도움말에 목조 저장하고 나가기 버튼")
+	game._save_enabled = false
+	save_button.pressed.emit()
+	check(popup.get_node("Frame/SaveStatus").visible and popup.get_node("Frame/SaveStatus").text.contains("저장"), "저장 실패 안내를 표시하고 게임에 남음")
+	game.get_node("HUD/Controls").close_help()
+	tap(KEY_K)
+	check(not button.is_visible_in_tree(), "숙련도 창에서도 도움말 숨김")
+	click(game.get_node("HUD/Inventory/%SkillsClose"))
 	check(button.is_visible_in_tree(), "숙련도 닫기 버튼으로 도움말 복원")
+
+func check_world_notices(game: Node) -> void:
+	var notice := game.get_node("HUD/Notice") as Label
+	var hud := game.get_node("HUD")
+	var ui = hud.get_node("Inventory")
+	var shortcut: Button = ui.get_node("%SkillsButton")
+	var tip: Button = ui.get_node("%SkillTip")
+	var progress = game.inventory.progression
+	check(shortcut.is_visible_in_tree() and shortcut.get_global_rect().end.x == root.size.x - 12 and shortcut.get_global_rect().position.x > ui.quick_bar.get_global_rect().end.x and not tip.visible, "화면 오른쪽 끝의 숙련도 버튼과 초기 읽음 상태")
+	progress.complete_action("gather:twig")
+	check(not tip.visible, "일반 경험치 증가에는 알림 없음")
+	for i in 11:
+		progress.complete_action("gather:twig")
+	check(tip.is_visible_in_tree() and tip.text == "채집 Lv.2 레벨 업!", "새 레벨에만 숙련도 버튼 위에 알림")
+	await create_timer(3.0).timeout
+	check(tip.is_visible_in_tree() and is_equal_approx(tip.modulate.a, 1.0), "레벨업 문구를 3초 이상 선명하게 유지")
+	await create_timer(1.25).timeout
+	check(not tip.visible and shortcut.tooltip_text.contains("채집 숙련도 Lv.2"), "연출 후 문구는 사라지고 책에서 미확인 보상 확인 가능")
+	progress.complete_action("gather:twig")
+	check(not tip.visible, "같은 레벨에서 경험치를 얻어도 재생하지 않음")
+	check(tip.find_children("*", "TextureRect", true, false).is_empty() and tip.icon == null, "레벨업 문구와 명패에 아이콘 없음")
+	for i in 15:
+		progress.complete_action("chop")
+	check(tip.text == "벌목 Lv.2 레벨 업!" and shortcut.tooltip_text.contains("채집 숙련도 Lv.2") and shortcut.tooltip_text.contains("벌목 숙련도 Lv.2"), "확인 전 다른 숙련도가 오르면 알림에 함께 보존")
+	check(tip.is_visible_in_tree(), "다음 숙련도 달성 때 다시 축하 표시")
+	for resolution in [Vector2i(1408, 896), Vector2i(640, 360), Vector2i(480, 720), Vector2i(400, 300), Vector2i(704, 448)]:
+		root.size = resolution
+		for frame in 3:
+			await process_frame
+		var screen := Rect2(Vector2.ZERO, resolution)
+		var transform := root.get_final_transform()
+		var button_bounds := transform * shortcut.get_global_rect()
+		var slots_bounds: Rect2 = transform * ui.quick_bar.get_global_rect()
+		check(screen.encloses(button_bounds) and is_equal_approx(button_bounds.end.x, screen.end.x - 12 * transform.x.length()) and screen.encloses(transform * tip.get_global_rect()), "%s 오른쪽 끝에 버튼과 알림 표시" % resolution)
+		check(is_equal_approx(slots_bounds.get_center().x, screen.get_center().x) and not slots_bounds.intersects(button_bounds), "%s 가운데 퀵슬롯과 숙련도 분리" % resolution)
+	var saved: Dictionary = game.inventory.snapshot()
+	var slot := int(game.inventory.selected_slot)
+	click(tip)
+	tap(KEY_4)
+	check(ui.skills_panel.visible and not ui.panel.visible and not tip.visible and game.inventory.selected_slot == slot and ui.player.interaction_blocked, "레벨업 문구로 독립 창 열기·알림 확인·필드 조작 잠금")
+	tap(KEY_K)
+	check(not ui.skills_panel.visible and not tip.visible and not ui.player.interaction_blocked, "K로 닫으면 확인한 알림 해제")
+	check(game.inventory.restore_snapshot(saved) and not tip.visible and shortcut.tooltip_text.contains("채집 숙련도 Lv.2"), "미확인 보상 복원 시 연출 재생 없음")
+	for modal: Control in [hud.get_node("Workbench"), hud.get_node("SeedShop"), hud.get_node("Storage"), hud.get_node("PestGame"), ui.panel, hud.get_node("Controls/Popup")]:
+		game._show_notice("설치할 공간이 필요해요.")
+		modal.show()
+		check(not notice.visible and not tip.is_visible_in_tree(), "%s에서 필드 알림 숨김" % modal.name)
+		modal.hide()
+		check(not notice.visible and not tip.is_visible_in_tree() and shortcut.tooltip_text.contains("채집 숙련도 Lv.2"), "%s에서 돌아오면 미확인 숙련도 유지" % modal.name)
+	tap(KEY_TAB)
+	tap(KEY_K)
+	check(ui.skills_panel.visible and not ui.panel.visible, "가방에서 K로 독립 숙련도 창 전환")
+	tap(KEY_TAB)
+	check(ui.panel.visible and not ui.skills_panel.visible, "숙련도에서 Tab으로 가방 전환")
+	tap(KEY_ESCAPE)
+	var legacy: Dictionary = saved.duplicate(true)
+	legacy.progression.erase("unread_levels")
+	check(game.inventory.restore_snapshot(legacy) and not tip.visible, "이전 저장을 열어도 과거 레벨 알림 재생 없음")
 
 func run() -> void:
 	root.size = Vector2i(704, 448)
 	var game := preload("res://game/main.tscn").instantiate()
+	var save_path := "user://test-ui-theme-%d.save" % OS.get_process_id()
+	game.save_path = save_path
+	game.legacy_calendar_path = save_path + ".legacy"
 	root.add_child(game)
+	game._save_enabled = false
 	await process_frame
 	check(game.get_node("HUD/WorkStatus").text.is_empty(), "일반 농장 화면 왼쪽 상단에 상시 조작 안내 없음")
 	check_help(game)
+	await check_world_notices(game)
 	var shop := game.get_node("HUD/SeedShop")
 	var bag := game.get_node("HUD/Inventory")
 	var pests := game.get_node("HUD/PestGame")
@@ -83,7 +153,12 @@ func run() -> void:
 				continue
 			for state in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]:
 				var style := button.get_theme_stylebox(state)
-				check(style is StyleBoxTexture and style.texture != null, "%s %s의 PNG" % [button.get_path(), state])
+				if button.theme_type_variation == &"SkillTip":
+					check(style is StyleBoxEmpty, "레벨업 문구는 배경 없이 표시")
+				elif button.theme_type_variation == &"RecipeTab":
+					check(style is StyleBoxFlat and not style.anti_aliasing, "%s %s의 공통 픽셀 책갈피" % [button.get_path(), state])
+				else:
+					check(style is StyleBoxTexture and style.texture != null, "%s %s의 PNG" % [button.get_path(), state])
 				check(not button.has_theme_stylebox_override(state), "%s의 공통 스타일 상속" % button.name)
 			check(button.get_theme_stylebox("focus") != null, "키보드 포커스")
 			var initial := button.get_combined_minimum_size()
@@ -92,15 +167,15 @@ func run() -> void:
 			check(button.get_combined_minimum_size() == initial, "%s 비활성 전환 중 크기 유지" % button.name)
 			button.disabled = disabled
 
-	var left: Button = shop.get_node("%BuyTab")
-	var right: Button = shop.get_node("%SellTab")
+	var left: Button = shop.trade_tabs.get_node("%BuyTab")
+	var right: Button = shop.trade_tabs.get_node("%SellTab")
 	check(left.get_rect().end.x == right.position.x, "구매와 판매 탭 사이 이음새")
 	check(left.button_pressed and not right.button_pressed, "구매 선택")
 	check(left.get_theme_stylebox("pressed").texture != left.get_theme_stylebox("normal").texture, "선택 상태의 별도 금빛 원화")
-	for tab: Button in shop.get_node("%Tabs").get_children():
-		check(tab.theme_type_variation == &"CategoryTab", "동적 카테고리 탭")
+	for tab: Button in shop.catalog_view.get_node("%Tabs").get_children():
+		check(tab.theme_type_variation == &"RecipeTab", "상점도 제작대와 같은 책갈피 카테고리")
 	var close_style := left.get_theme_stylebox("normal", &"ShopClose")
-	for control in [shop.get_node("%Close"), shop.get_node("%Leave"), bag.get_node("%Close"), pests.get_node("%Dismiss")]:
+	for control in [shop.header.get_node("%Close"), shop.get_node("%Leave"), bag.get_node("%Close"), pests.get_node("%Dismiss")]:
 		check(control.get_theme_stylebox("normal") == close_style, "공통 닫기 명패")
 	var result := pests.get_node("%Result")
 	check(result.get_node("%Meter").get_theme_stylebox("background") == pests.get_node("%Gauge").get_theme_stylebox("background"), "두 게이지의 공통 홈")
@@ -114,5 +189,19 @@ func run() -> void:
 	root.add_child(tip)
 	check(tip.get_child(0).theme_type_variation == &"TooltipTitle", "아이템 툴팁 제목 강조")
 	tip.queue_free()
+	var seed: Resource = bag.inventory.catalog["pea_seed"]
+	var seed_tip := preload("res://features/inventory/item_tooltip.gd").new(seed.display_name, seed)
+	root.add_child(seed_tip)
+	var tip_text := ""
+	for label: Label in seed_tip.find_children("*", "Label", true, false):
+		tip_text += label.text + " "
+	var tip_tools := seed_tip.find_child("HarvestTools", true, false)
+	var tip_seasons := seed_tip.find_child("Seasons", true, false)
+	check(tip_text.count("수확 도구 및 계절") == 1 and tip_tools.get_parent() == tip_seasons.get_parent() and tip_tools.get_index() + 1 == tip_seasons.get_index() and tip_seasons.has_node("spring"), "씨앗 툴팁 한 행에 도구 다음 파종 계절 표시")
+	seed_tip.queue_free()
+	shop.detail_view.show_item(seed, bag.inventory, seed.icon, seed.id)
+	var shop_tools: Control = shop.detail_view.get_node("%HarvestTool")
+	var shop_seasons: Control = shop.detail_view.get_node("%PlantingSeasons")
+	check(shop.detail_view.get_node("%HarvestSeasonKey").text == "수확 도구 및 계절" and shop_tools.get_parent() == shop_seasons.get_parent() and shop_tools.get_index() + 1 == shop_seasons.get_index() and shop_seasons.has_node("spring"), "상점 씨앗 상세 한 행에 도구 다음 파종 계절 표시")
 	print("공통 UI 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(int(failures > 0))

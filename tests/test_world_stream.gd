@@ -92,6 +92,74 @@ func check_tree_activation() -> void:
 	stream._unload(key)
 	check(not is_instance_valid(tree) and not grid.tree_feet.has(cell) and not view.forest_trees.has(cell), "언로드 시 충돌과 표시 동시 제거")
 
+func check_regrowth(key: Vector2i, cut: Vector2i, replacement: Vector2i, survivor: Vector2i, population: int) -> void:
+	var opposite: Vector2i = grid.size - Vector2i.ONE
+	check(grid.fell_tree(replacement, player.position) and grid.fell_tree(survivor, player.position), "재생한 나무를 포함해 연속 두 그루 벌목")
+	check(not grid.fell_tree(survivor, player.position) and grid.pending_tree_regrowth.size() == 2, "중복 완료로 예약 추가 방지")
+	var camera := game.get_node("Farm/Camera2D") as Camera2D
+	var zoom := camera.zoom
+	camera.zoom = Vector2.ONE * 0.05
+	game._process(grid.tree_definition.regrowth_seconds)
+	check(grid.regrown_trees.is_empty() and grid.pending_tree_regrowth.size() == 2, "후보 수관이 모두 화면 안이면 두 건 모두 보류")
+	camera.zoom = zoom
+	visit(opposite)
+	var occupied: Array[Vector2i] = []
+	for y in stream.chunk_size:
+		for x in stream.chunk_size:
+			var cell := key * int(stream.chunk_size) + Vector2i(x, y)
+			if not grid.forage.has(cell):
+				grid.forage[cell] = game.inventory.catalog.twig
+				occupied.append(cell)
+	game._process(2.0)
+	check(grid.regrown_trees.is_empty() and grid.pending_tree_regrowth.size() == 2, "빈 잔디 부족 시 예약 두 건 유지")
+	for cell in occupied:
+		grid.forage.erase(cell)
+	var screen: Rect2 = stream.get_global_transform_with_canvas().affine_inverse() * game.get_viewport_rect()
+	game._process(1.0)
+	check(grid.regrown_trees.size() == 2 and grid.pending_tree_regrowth.is_empty(), "빈자리 확보 후 두 그루만 재생성")
+	var sites: Array = grid.regrown_trees.keys()
+	for revisit in 2:
+		visit(cut)
+		check(stream.chunks[key].tree_cells.size() == population, "재방문 후 총 나무 수 보존")
+		for cell: Vector2i in sites:
+			var at: Vector2 = grid.cell_center(cell)
+			check(cell / int(stream.chunk_size) == key and not grid.felled_cells.has(cell) and grid.tree_feet.has(cell) and stream._view.forest_trees.has(cell), "대체 나무 좌표·표시·충돌 일치")
+			check(not screen.intersects(stream._tree_bounds(at)) and grid.surface_at(cell) == grid.Surface.GRASS and not grid.forage.has(cell), "수관까지 화면 밖인 빈 잔디에 생성")
+			for other: Vector2i in grid.tree_feet:
+				if other != cell:
+					check(at.distance_to(grid.tree_feet[other]) >= grid.tile_size * grid.layout.canopy_spacing, "인접 청크 포함 줄기 3칸 간격")
+		visit(opposite)
+		game._process(120.0)
+	check(grid.regrown_trees.size() == 2 and grid.pending_tree_regrowth.is_empty(), "시간 경과·두 번 재진입 후 중복 재생성 없음")
+
+func check_passage() -> void:
+	var fence: Rect2 = grid.fence_rect()
+	var near := Vector2(fence.end.x + grid.tile_size, fence.get_center().y)
+	check(not grid.tree_has_passage(near), "울타리와 줄기 사이 한 칸 미만이면 제외")
+	var foot: Vector2 = near + Vector2.RIGHT * grid.tile_size
+	check(grid.tree_has_passage(foot), "줄기 충돌 경계 기준 한 칸 이상 확보")
+	grid.register_tree(foot, 0)
+	var start := Vector2(fence.end.x + grid.tile_size * 0.6, foot.y - grid.tile_size)
+	var end: Vector2 = start + Vector2.DOWN * grid.tile_size * 2
+	check(grid.walk_to(start, end).is_equal_approx(end), "울타리와 새 줄기 사이 실제 이동 경로")
+	grid.unload_tree(grid.cell_at(foot))
+	var bench_cell := Vector2i(7, 6)
+	var worker := bench_cell + Vector2i.DOWN
+	var inventory = game.inventory
+	inventory.assign_slot(0, grid.BENCH_ITEM)
+	check(grid.place_workbench(bench_cell, worker, inventory), "통로 검증용 실제 제작대 설치")
+	var bench: Rect2 = grid.bench_bounds
+	var beside := Vector2(bench.end.x + grid.tile_size, bench.get_center().y)
+	check(not grid.tree_has_passage(beside), "제작대와 줄기의 실제 경계 사이 한 칸 미만이면 제외")
+	beside.x += grid.tile_size
+	check(grid.tree_has_passage(beside), "제작대 옆 한 칸 통로 확보 후 허용")
+	grid.register_tree(beside, 0)
+	start = Vector2(bench.end.x + grid.tile_size * 0.6, bench.position.y - grid.tile_size)
+	end = Vector2(start.x, bench.end.y + grid.tile_size)
+	check(grid.walk_to(start, end).is_equal_approx(end), "새 줄기와 제작대 사이를 실제 이동 충돌로 통과")
+	grid.unload_tree(grid.cell_at(beside))
+	var path: Line2D = game.get_node("Farm/FarmView/ShopPath")
+	check(path.points.size() == 2 and grid.walk_to(path.points[0], path.points[1]).is_equal_approx(path.points[1]), "남문 오솔길 분기에서 상점까지 통행")
 func run() -> void:
 	game = preload("res://game/main.tscn").instantiate()
 	root.add_child(game)
@@ -130,14 +198,21 @@ func run() -> void:
 	visit(grid.size - Vector2i.ONE)
 	check(not stream.chunks.has(key) and not grid.tree_feet.has(survivor), "먼 청크의 줄기 충돌도 해제")
 	check(not stream.chunks.has(grid.size / stream.chunk_size), "월드 밖 청크 제외")
-	game._process(60.0)
+	game._process(59.0)
+	check(grid.regrown_trees.is_empty() and grid.pending_tree_regrowth.size() == 1, "벌목 59초에는 재생성 전")
+	game._process(1.0)
+	check(grid.regrown_trees.size() == 1 and grid.pending_tree_regrowth.is_empty(), "미로드 청크도 60초에 한 그루 복원")
+	var replacement: Vector2i = grid.regrown_trees.keys()[0]
+	check(replacement != cut and replacement / stream.chunk_size == key and not grid.tree_feet.has(replacement), "같은 숲 청크의 다른 좌표에 기록하고 미로드 충돌은 비활성")
+	game._process(10.0)
 	check(grid.can_harvest(bed) and view._ripe_glints.is_empty(), "농장 밖에서도 성장, 미로드 작물 효과 생략")
 	visit(Vector2i(3, 3))
 	chunk = stream.chunks[key]
 	check(grid.tree_feet[survivor] == foot and not grid.tree_feet.has(cut), "재진입 시 줄기 위치·벌목 이력 보존")
-	check(not view.forest_trees.has(cut) and chunk.tree_cells.size() == original.size() - 1, "베어낸 나무의 시각·충돌 복구 방지")
-	check(chunk.props.any(func(prop: Sprite2D): return prop.position == grid.felled_cells[cut] and prop.texture == view.FallingTree.STUMP), "숲에 다시 진입하면 같은 발밑 위치에 그루터기 복원")
+	check(not view.forest_trees.has(cut) and chunk.tree_cells.size() == original.size() and grid.tree_feet.has(replacement), "원래 총수 복원, 새 위치에서만 나무 활성")
+	check(not chunk.props.any(func(prop: Sprite2D): return prop.position == grid.felled_cells[cut]), "재방문해도 벤 자리에 그루터기 없음")
 	check(ground == chunk.ground.tile_map_data and detail == chunk.details.tile_map_data, "로드 순서와 무관한 원본 지형·덤불 재현")
+	check_regrowth(key, cut, replacement, survivor, original.size())
 	var near_edge := Vector2i(stream.chunk_size - 2, 3)
 	player.position = grid.cell_center(near_edge)
 	for frame in 100:
@@ -145,6 +220,7 @@ func run() -> void:
 	check(stream.chunks.has(Vector2i(2, 0)) and stream.chunks[Vector2i(2, 0)].is_inside_tree(), "경계 진입 전에 이동 방향 앞 청크 완성")
 	visit(bed)
 	check(view.visible and view._ripe_glints.has(bed) and grid.can_harvest(bed) and grid.shop_door == door, "돌아오면 작물 단계와 상점 복원")
+	check_passage()
 	if "--bench" in OS.get_cmdline_user_args():
 		await benchmark()
 	if "--soak" in OS.get_cmdline_user_args():

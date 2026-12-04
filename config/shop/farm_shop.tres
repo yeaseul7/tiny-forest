@@ -5,6 +5,8 @@
 [resource]
 script = ExtResource("1")
 buy_categories = Dictionary[int, String]({1: "씨앗", 3: "비료", 0: "도구", -2: "레시피", 6: "보관"})
-excluded = PackedStringArray("bat_guano")
-required_skills = {"fertilizer": "farming", "bone_meal": "farming"}
-required_levels = {"fertilizer": 1, "bone_meal": 2}
+category_overrides = {"wooden_fence": 0}
+excluded = PackedStringArray("felling_axe")
+required_skills = {"sprinkler": "farming", "fertilizer": "farming", "bone_meal": "farming", "bat_guano": "farming"}
+required_levels = {"sprinkler": 3, "fertilizer": 1, "bone_meal": 2, "bat_guano": 3}
+seasonal_seed_order = {"spring": PackedStringArray("young_radish_seed", "strawberry_seed", "pea_seed", "chives_seed"), "summer": PackedStringArray("cucumber_seed", "zucchini_seed", "eggplant_seed", "cherry_tomato_seed"), "autumn": PackedStringArray("autumn_radish_seed", "sweet_potato_seed", "broccoli_seed", "red_chard_seed"), "winter": PackedStringArray("bomdong_seed", "winter_carrot_seed", "winter_leek_seed", "kale_seed")}

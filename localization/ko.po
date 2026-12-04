@@ -1,0 +1,8 @@
+# 한국어는 게임 원문을 그대로 표시하며 지원 언어 목록에 등록한다.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ko\n"
+
+msgid "%s %d일차"
+msgstr "%s %d일차"

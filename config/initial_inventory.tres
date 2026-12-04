@@ -1,4 +1,4 @@
-[gd_resource type="Resource" load_steps=17 format=3]
+[gd_resource type="Resource" format=3]
 
 [ext_resource type="Script" path="res://config/inventory_settings.gd" id="1"]
 [ext_resource type="Resource" path="res://config/items/lettuce_seed.tres" id="2"]
@@ -18,6 +18,7 @@
 [ext_resource type="Resource" path="res://config/items/wood.tres" id="wood"]
 
 [ext_resource type="Resource" path="res://config/items/vine.tres" id="vine"]
+[ext_resource type="Resource" path="res://config/items/pebble.tres" id="pebble"]
 [ext_resource type="Resource" path="res://config/items/twig.tres" id="twig"]
 
 [ext_resource type="Resource" path="res://config/items/mattock.tres" id="mattock"]
@@ -25,13 +26,42 @@
 [ext_resource type="Resource" path="res://config/items/felling_axe.tres" id="felling_axe"]
 
 [ext_resource type="Resource" path="res://config/items/wooden_chest.tres" id="chest"]
+[ext_resource type="Resource" path="res://config/items/twig_bundle.tres" id="bundle"]
+
+[ext_resource type="Resource" path="res://config/items/workbench.tres" id="bench"]
+
+[ext_resource type="Resource" path="res://config/items/scallion_seed.tres" id="scallion_seed"]
+[ext_resource type="Resource" path="res://config/items/bomdong_seed.tres" id="bomdong_seed"]
+[ext_resource type="Resource" path="res://config/items/cucumber_seed.tres" id="cucumber_seed"]
+[ext_resource type="Resource" path="res://config/items/strawberry_seed.tres" id="strawberry_seed"]
+[ext_resource type="Resource" path="res://config/items/zucchini_seed.tres" id="zucchini_seed"]
+[ext_resource type="Resource" path="res://config/items/sweet_potato_seed.tres" id="sweet_potato_seed"]
+[ext_resource type="Resource" path="res://config/items/winter_carrot_seed.tres" id="winter_carrot_seed"]
+[ext_resource type="Resource" path="res://config/items/autumn_radish_seed.tres" id="autumn_radish_seed"]
+[ext_resource type="Resource" path="res://config/items/shepherds_purse.tres" id="shepherds_purse"]
+[ext_resource type="Resource" path="res://config/items/wild_raspberry.tres" id="wild_raspberry"]
+[ext_resource type="Resource" path="res://config/items/acorn.tres" id="acorn"]
+[ext_resource type="Resource" path="res://config/items/silvergrass.tres" id="silvergrass"]
+[ext_resource type="Resource" path="res://config/items/chives_seed.tres" id="chives"]
+[ext_resource type="Resource" path="res://config/items/eggplant_seed.tres" id="eggplant"]
+[ext_resource type="Resource" path="res://config/items/cherry_tomato_seed.tres" id="cherry_tomato"]
+[ext_resource type="Resource" path="res://config/items/broccoli_seed.tres" id="broccoli"]
+[ext_resource type="Resource" path="res://config/items/red_chard_seed.tres" id="red_chard"]
+[ext_resource type="Resource" path="res://config/items/winter_leek_seed.tres" id="winter_leek"]
+[ext_resource type="Resource" path="res://config/items/kale_seed.tres" id="kale"]
+[ext_resource type="Resource" path="res://config/items/log_pile.tres" id="log_pile"]
+
+[ext_resource type="Resource" path="res://config/items/sprinkler.tres" id="sprinkler"]
+
+[ext_resource type="Resource" path="res://config/items/clearing_mattock.tres" id="clearing"]
+[ext_resource type="Resource" path="res://config/items/wooden_fence.tres" id="fence"]
 
 [resource]
 script = ExtResource("1")
-items = Array[Resource]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("axe"), ExtResource("wood"), ExtResource("vine"), ExtResource("mattock"), ExtResource("felling_axe"), ExtResource("twig"), ExtResource("5"), ExtResource("bone_meal"), ExtResource("bat_guano"), ExtResource("spinach"), ExtResource("young_radish"), ExtResource("pea"), ExtResource("chest")])
+items = Array[Resource]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("axe"), ExtResource("wood"), ExtResource("vine"), ExtResource("mattock"), ExtResource("felling_axe"), ExtResource("twig"), ExtResource("5"), ExtResource("bone_meal"), ExtResource("bat_guano"), ExtResource("spinach"), ExtResource("young_radish"), ExtResource("pea"), ExtResource("chest"), ExtResource("bundle"), ExtResource("bench"), ExtResource("scallion_seed"), ExtResource("bomdong_seed"), ExtResource("cucumber_seed"), ExtResource("strawberry_seed"), ExtResource("zucchini_seed"), ExtResource("sweet_potato_seed"), ExtResource("winter_carrot_seed"), ExtResource("autumn_radish_seed"), ExtResource("shepherds_purse"), ExtResource("wild_raspberry"), ExtResource("acorn"), ExtResource("silvergrass"), ExtResource("pebble"), ExtResource("chives"), ExtResource("eggplant"), ExtResource("cherry_tomato"), ExtResource("broccoli"), ExtResource("red_chard"), ExtResource("winter_leek"), ExtResource("kale"), ExtResource("log_pile"), ExtResource("sprinkler"), ExtResource("clearing"), ExtResource("fence")])
 chest_slots = 12
 stack_limit = 50
-initial_quantities = {"lettuce_seed": 5, "watering_can": 1}
-initial_slots = Array[String](["", "", "lettuce_seed", "watering_can"])
+initial_quantities = {"spinach_seed": 5, "watering_can": 1, "workbench": 1}
+initial_slots = Array[String](["", "workbench", "spinach_seed", "watering_can", "", ""])
 initial_selected_slot = 0
 initial_money = 0

@@ -1,0 +1,127 @@
+extends RefCounted
+
+const VERSION := 2
+const MAX_BYTES := 4 * 1024 * 1024
+const INTERVAL := 5.0
+const OLD_TWIG_BUNDLE := "twig_bundle_5"
+const MAX_SAVED_COUNT := 0x7fff_ffff_ffff_ffff
+
+# 먼저 임시 파일을 완성하고, 마지막으로 읽은 정상본을 백업에 남긴다.
+var path := ""
+var rotate_primary := false
+
+# 삭제된 5개 묶음은 원래 보관함에서 먼저 푼다. 상자에 넘친 가지는 가방으로 보낸다.
+static func migrate_twig_bundles(bag: Dictionary, farm: Dictionary, quick_slots: int, limit: int) -> bool:
+	if not bag.get("slots") is Array or not bag.get("waiting_rewards") is Dictionary or not farm.get("chests", []) is Array:
+		return false
+	var waiting: Dictionary = bag.waiting_rewards
+	var extra := 0
+	for chest in farm.get("chests", []):
+		if not chest is Dictionary or not chest.get("slots") is Array:
+			return false
+		var overflow := _unpack_saved_slots(chest.slots, 0, limit, 0)
+		if overflow < 0:
+			return false
+		extra += overflow
+	extra = _unpack_saved_slots(bag.slots, quick_slots, limit, extra)
+	if extra < 0:
+		return false
+	if waiting.has(OLD_TWIG_BUNDLE):
+		var count: Variant = waiting[OLD_TWIG_BUNDLE]
+		if typeof(count) != TYPE_INT or count <= 0 or count > (MAX_SAVED_COUNT - extra) / 5:
+			return false
+		extra += count * 5
+		waiting.erase(OLD_TWIG_BUNDLE)
+	if extra > 0:
+		var pending: Variant = waiting.get("twig", 0)
+		if typeof(pending) != TYPE_INT or pending < 0 or pending > MAX_SAVED_COUNT - extra:
+			return false
+		waiting["twig"] = pending + extra
+	return true
+
+static func _unpack_saved_slots(slots: Array, reserved: int, limit: int, extra: int) -> int:
+	var registered := false
+	for entry in slots.slice(0, reserved):
+		if entry is Dictionary and entry.get("id") == "twig":
+			registered = true
+	for i in slots.size():
+		var entry: Variant = slots[i]
+		if not entry is Dictionary:
+			return -1
+		if entry.get("id") != OLD_TWIG_BUNDLE:
+			continue
+		var count: Variant = entry.get("count")
+		if typeof(count) != TYPE_INT or count <= 0 or count > limit:
+			return -1
+		var branches: int = count * 5
+		var keep := mini(branches, limit)
+		if i < reserved:
+			if registered:
+				keep = 0
+			registered = true
+		slots[i] = {"id": "twig", "count": keep} if keep else {}
+		extra += branches - keep
+	if extra == 0:
+		return 0
+	var store := preload("res://features/inventory/stack_store.gd").new(0, limit, reserved)
+	for entry: Dictionary in slots:
+		if not entry.get("id", "") is String or typeof(entry.get("count", 0)) != TYPE_INT:
+			return -1
+		if entry.get("id") == "twig" and (entry.get("count", 0) <= 0 or entry.get("count", 0) > limit):
+			return -1
+	store.slots.assign(slots)
+	var accepted := mini(extra, store.room("twig"))
+	if accepted > 0:
+		store.put("twig", accepted)
+		slots.assign(store.slots)
+	return extra - accepted
+
+func read(candidate: String) -> Dictionary:
+	var file := FileAccess.open(candidate, FileAccess.READ)
+	if file == null or file.get_length() < 12 or file.get_length() > MAX_BYTES:
+		return {}
+	var magic := file.get_buffer(4).get_string_from_ascii()
+	if magic != "TFRM":
+		file.close()
+		return {}
+	var version := file.get_32()
+	if version < 1 or version > VERSION:
+		file.close()
+		return {"unsupported_version": version}
+	var checksum := file.get_32()
+	var bytes := file.get_buffer(file.get_length() - file.get_position())
+	file.close()
+	if bytes.is_empty() or hash(bytes) != checksum:
+		return {}
+	var data = bytes_to_var(bytes)
+	return data if data is Dictionary else {}
+
+func write(data: Dictionary) -> bool:
+	var bytes := var_to_bytes(data)
+	var temporary := path + ".tmp"
+	var file := FileAccess.open(temporary, FileAccess.WRITE)
+	if file == null:
+		return false
+	file.store_buffer("TFRM".to_ascii_buffer())
+	file.store_32(VERSION)
+	file.store_32(hash(bytes))
+	file.store_buffer(bytes)
+	file.flush()
+	var ok := file.get_error() == OK
+	file.close()
+	if not ok:
+		DirAccess.remove_absolute(temporary)
+		return false
+	if read(temporary) != data:
+		DirAccess.remove_absolute(temporary)
+		return false
+	if rotate_primary and FileAccess.file_exists(path):
+		if DirAccess.rename_absolute(path, path + ".bak") != OK:
+			DirAccess.remove_absolute(temporary)
+			return false
+		rotate_primary = false
+	if DirAccess.rename_absolute(temporary, path) != OK:
+		DirAccess.remove_absolute(temporary)
+		return false
+	rotate_primary = true
+	return true

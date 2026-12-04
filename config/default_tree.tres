@@ -7,3 +7,4 @@
 script = ExtResource("tree")
 product = ExtResource("wood")
 yield_quantity = 3
+regrowth_seconds = 60

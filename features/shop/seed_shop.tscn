@@ -1,21 +1,19 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/ui/slot.png" id="range_icon"]
 [ext_resource type="PackedScene" path="res://features/ui/speech_frame.tscn" id="speech_frame"]
 [ext_resource type="PackedScene" path="res://features/ui/wood_frame.tscn" id="wood_frame"]
 [ext_resource type="Script" path="res://features/shop/seed_shop.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/ui/nameplate.png" id="plaque"]
-[ext_resource type="Texture2D" path="res://assets/ui/shop_coin.png" id="coin"]
 [ext_resource type="AudioStream" path="res://assets/audio/coin.wav" id="sound"]
 
 [ext_resource type="Texture2D" path="res://assets/ui/empty_basket.png" id="basket"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/tooltip_sprout.tres" id="sprout"]
-[ext_resource type="Texture2D" path="res://assets/ui/shop_clock.png" id="clock"]
+[ext_resource type="PackedScene" path="res://features/shop/trade_header.tscn" id="trade_header"]
 
-[ext_resource type="FontFile" path="res://assets/fonts/Galmuri11-Bold.ttf" id="close_font"]
+[ext_resource type="PackedScene" path="res://features/shop/trade_catalog.tscn" id="trade_catalog"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/recipe_check.png" id="check"]
+[ext_resource type="PackedScene" path="res://features/shop/trade_detail.tscn" id="trade_detail"]
+
+[ext_resource type="PackedScene" path="res://features/shop/trade_controls.tscn" id="trade_controls"]
 
 [node name="SeedShop" type="ColorRect"]
 visible = false
@@ -175,531 +173,85 @@ anchor_right = 0.5
 anchor_bottom = 0.5
 mouse_filter = 2
 visible = false
-offset_left = -314
-offset_top = -168
-offset_right = 314
-offset_bottom = 168
+offset_left = -322
+offset_top = -194
+offset_right = 322
+offset_bottom = 194
 
-[node name="Header" type="NinePatchRect" parent="Trade"]
-unique_name_in_owner = true
-mouse_filter = 2
-texture = ExtResource("plaque")
-patch_margin_left = 7
-patch_margin_top = 7
-patch_margin_right = 7
-patch_margin_bottom = 7
-offset_left = 16
-offset_top = 16
-offset_right = -16
-offset_bottom = 51
-anchor_right = 1.0
-
-[node name="Title" type="Label" parent="Trade/Header"]
-theme_type_variation = &"WoodTitle"
-unique_name_in_owner = true
-offset_left = 12.0
-offset_top = 0.0
-offset_right = 123.0
-offset_bottom = 35.0
-mouse_filter = 2
-vertical_alignment = 1
-text = "농장 상점"
-
-[node name="BuyTab" type="Button" parent="Trade/Header"]
-theme_type_variation = &"TradeLeft"
-unique_name_in_owner = true
-offset_left = 132.0
-offset_top = 4.0
-offset_right = 196.0
-offset_bottom = 31.0
-text = "구매"
-mouse_default_cursor_shape = 2
-toggle_mode = true
-
-[node name="SellTab" type="Button" parent="Trade/Header"]
-theme_type_variation = &"TradeRight"
-unique_name_in_owner = true
-offset_left = 196.0
-offset_top = 4.0
-offset_right = 260.0
-offset_bottom = 31.0
-text = "판매"
-mouse_default_cursor_shape = 2
-toggle_mode = true
-
-[node name="Wallet" type="HBoxContainer" parent="Trade/Header"]
-alignment = 2
-theme_override_constants/separation = 5
-offset_left = -232
-offset_top = 0
-offset_right = -50
-offset_bottom = 35
-anchor_left = 1.0
-anchor_right = 1.0
-
-[node name="Coin" type="TextureRect" parent="Trade/Header/Wallet"]
-mouse_filter = 2
-custom_minimum_size = Vector2(16,16)
-size_flags_vertical = 4
-texture = ExtResource("coin")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Funds" type="Label" parent="Trade/Header/Wallet"]
-unique_name_in_owner = true
-mouse_filter = 2
-theme_override_font_sizes/font_size = 12
-vertical_alignment = 1
-theme_override_colors/font_color = Color(1, 0.92, 0.72, 1)
-
-[node name="Close" type="Button" parent="Trade/Header"]
-unique_name_in_owner = true
-theme_type_variation = &"ShopClose"
-text = "×"
-mouse_default_cursor_shape = 2
-tooltip_text = "대화로 돌아가기 (Esc)"
-offset_left = -36
-offset_top = 6
-offset_right = -12
-offset_bottom = 30
-anchor_left = 1.0
-anchor_right = 1.0
-
-[node name="Content" type="Control" parent="Trade"]
-unique_name_in_owner = true
-mouse_filter = 2
-offset_left = 20
-offset_top = 67
-offset_right = -20
-offset_bottom = -16
+[node name="Margin" type="MarginContainer" parent="Trade"]
 anchor_right = 1.0
 anchor_bottom = 1.0
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_bottom = 16
 
-[node name="Catalog" type="VBoxContainer" parent="Trade/Content"]
-offset_right = 324
-theme_override_constants/separation = 6
-mouse_filter = 2
+[node name="Layout" type="VBoxContainer" parent="Trade/Margin"]
+theme_override_constants/separation = 12
 
-[node name="Tabs" type="HBoxContainer" parent="Trade/Content/Catalog"]
+[node name="Header" parent="Trade/Margin/Layout" instance=ExtResource("trade_header")]
 unique_name_in_owner = true
-theme_override_constants/separation = 6
 
-[node name="ListScroll" type="ScrollContainer" parent="Trade/Content/Catalog"]
+[node name="Content" type="HBoxContainer" parent="Trade/Margin/Layout"]
 unique_name_in_owner = true
-horizontal_scroll_mode = 0
-follow_focus = true
-custom_minimum_size = Vector2(0, 80)
+size_flags_vertical = 3
+theme_override_constants/separation = 10
 
-[node name="Offers" type="GridContainer" parent="Trade/Content/Catalog/ListScroll"]
+[node name="Catalog" parent="Trade/Margin/Layout/Content" instance=ExtResource("trade_catalog")]
 unique_name_in_owner = true
-columns = 4
-theme_override_constants/h_separation = 6
-theme_override_constants/v_separation = 6
-
-[node name="Details" type="Control" parent="Trade/Content"]
-unique_name_in_owner = true
-mouse_filter = 2
-offset_left = 340
-offset_top = 0
-offset_right = 0
-offset_bottom = 0
-anchor_right = 1.0
-anchor_bottom = 1.0
-
-[node name="DetailIcon" type="TextureRect" parent="Trade/Content/Details"]
-unique_name_in_owner = true
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-offset_left = 0
-offset_top = 0
-offset_right = 48
-offset_bottom = 48
-
-[node name="DetailName" type="Label" parent="Trade/Content/Details"]
-unique_name_in_owner = true
-mouse_filter = 2
-vertical_alignment = 1
-theme_override_fonts/font = ExtResource("close_font")
-offset_left = 56
-offset_top = 0
-offset_right = 0
-offset_bottom = 28
-anchor_right = 1.0
-
-[node name="DetailSubtitle" type="Label" parent="Trade/Content/Details"]
-unique_name_in_owner = true
-mouse_filter = 2
-vertical_alignment = 1
-theme_override_colors/font_color = Color(0.41, 0.28, 0.18, 1)
-offset_left = 56
-offset_top = 28
-offset_right = 0
-offset_bottom = 48
-anchor_right = 1.0
-
-[node name="Body" type="VBoxContainer" parent="Trade/Content/Details"]
-mouse_filter = 2
-offset_left = 0
-offset_top = 60
-offset_right = 0
-anchor_right = 1.0
-theme_override_constants/separation = 16
-
-[node name="Facts" type="VBoxContainer" parent="Trade/Content/Details/Body"]
-unique_name_in_owner = true
-mouse_filter = 2
-theme_override_constants/separation = 4
-
-[node name="GrowthFact" type="HBoxContainer" parent="Trade/Content/Details/Body/Facts"]
-unique_name_in_owner = true
-mouse_filter = 2
-theme_override_constants/separation = 6
-
-[node name="Icon" type="TextureRect" parent="Trade/Content/Details/Body/Facts/GrowthFact"]
-custom_minimum_size = Vector2(16, 18)
-size_flags_vertical = 4
-texture = ExtResource("clock")
-expand_mode = 1
-stretch_mode = 5
-mouse_filter = 2
-
-[node name="GrowthKey" type="Label" parent="Trade/Content/Details/Body/Facts/GrowthFact"]
-unique_name_in_owner = true
-text = "성장 시간"
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.37, 0.23, 0.13, 1)
-mouse_filter = 2
+size_flags_stretch_ratio = 0.55
 
-[node name="Growth" type="Label" parent="Trade/Content/Details/Body/Facts/GrowthFact"]
+[node name="Divider" type="ColorRect" parent="Trade/Margin/Layout/Content"]
 unique_name_in_owner = true
-theme_override_fonts/font = ExtResource("close_font")
-horizontal_alignment = 2
+custom_minimum_size = Vector2(1, 0)
 mouse_filter = 2
+color = Color(0.68, 0.48, 0.30, 0.58)
 
-[node name="ReductionFact" type="HBoxContainer" parent="Trade/Content/Details/Body/Facts"]
+[node name="Details" type="VBoxContainer" parent="Trade/Margin/Layout/Content"]
 unique_name_in_owner = true
-mouse_filter = 2
-theme_override_constants/separation = 6
-
-[node name="Icon" type="TextureRect" parent="Trade/Content/Details/Body/Facts/ReductionFact"]
-custom_minimum_size = Vector2(16, 16)
-size_flags_vertical = 4
-texture = ExtResource("sprout")
-expand_mode = 1
-stretch_mode = 5
-mouse_filter = 2
-
-[node name="ReductionKey" type="Label" parent="Trade/Content/Details/Body/Facts/ReductionFact"]
-text = "수확 시간 단축"
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.37, 0.23, 0.13, 1)
-mouse_filter = 2
-
-[node name="Reduction" type="Label" parent="Trade/Content/Details/Body/Facts/ReductionFact"]
-unique_name_in_owner = true
-theme_override_fonts/font = ExtResource("close_font")
-horizontal_alignment = 2
-mouse_filter = 2
-
-[node name="RangeFact" type="HBoxContainer" parent="Trade/Content/Details/Body/Facts"]
-unique_name_in_owner = true
-mouse_filter = 2
-theme_override_constants/separation = 6
-
-[node name="Icon" type="TextureRect" parent="Trade/Content/Details/Body/Facts/RangeFact"]
-custom_minimum_size = Vector2(16, 16)
-size_flags_vertical = 4
-texture = ExtResource("range_icon")
-expand_mode = 1
-stretch_mode = 5
-mouse_filter = 2
-
-[node name="RangeKey" type="Label" parent="Trade/Content/Details/Body/Facts/RangeFact"]
-unique_name_in_owner = true
-text = "작업 범위"
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.37, 0.23, 0.13, 1)
-mouse_filter = 2
-
-[node name="Reach" type="Label" parent="Trade/Content/Details/Body/Facts/RangeFact"]
-unique_name_in_owner = true
-theme_override_fonts/font = ExtResource("close_font")
-horizontal_alignment = 2
-mouse_filter = 2
-
-[node name="SeedPriceFact" type="HBoxContainer" parent="Trade/Content/Details/Body/Facts"]
-unique_name_in_owner = true
-mouse_filter = 2
-theme_override_constants/separation = 6
-
-[node name="Icon" type="TextureRect" parent="Trade/Content/Details/Body/Facts/SeedPriceFact"]
-custom_minimum_size = Vector2(16, 16)
-size_flags_vertical = 4
-texture = ExtResource("coin")
-expand_mode = 1
-stretch_mode = 5
-mouse_filter = 2
-
-[node name="SeedPriceKey" type="Label" parent="Trade/Content/Details/Body/Facts/SeedPriceFact"]
-unique_name_in_owner = true
-text = "씨앗 구매"
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.37, 0.23, 0.13, 1)
-mouse_filter = 2
-
-[node name="SeedPrice" type="Label" parent="Trade/Content/Details/Body/Facts/SeedPriceFact"]
-unique_name_in_owner = true
-theme_override_fonts/font = ExtResource("close_font")
-horizontal_alignment = 2
-mouse_filter = 2
-
-[node name="HarvestPriceFact" type="HBoxContainer" parent="Trade/Content/Details/Body/Facts"]
-unique_name_in_owner = true
-mouse_filter = 2
-theme_override_constants/separation = 6
-
-[node name="Icon" type="TextureRect" parent="Trade/Content/Details/Body/Facts/HarvestPriceFact"]
-custom_minimum_size = Vector2(16, 16)
-size_flags_vertical = 4
-texture = ExtResource("coin")
-expand_mode = 1
-stretch_mode = 5
-mouse_filter = 2
-
-[node name="HarvestPriceKey" type="Label" parent="Trade/Content/Details/Body/Facts/HarvestPriceFact"]
-unique_name_in_owner = true
-text = "판매 단가"
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.37, 0.23, 0.13, 1)
-mouse_filter = 2
-
-[node name="HarvestPrice" type="Label" parent="Trade/Content/Details/Body/Facts/HarvestPriceFact"]
-unique_name_in_owner = true
-theme_override_fonts/font = ExtResource("close_font")
-horizontal_alignment = 2
-mouse_filter = 2
-
-[node name="Info" type="Label" parent="Trade/Content/Details/Body"]
-unique_name_in_owner = true
-mouse_filter = 2
-vertical_alignment = 1
-autowrap_mode = 2
-
-[node name="RecipeMaterials" type="VBoxContainer" parent="Trade/Content/Details/Body"]
-unique_name_in_owner = true
-visible = false
-mouse_filter = 2
-theme_override_constants/separation = 2
-
-[node name="Title" type="Label" parent="Trade/Content/Details/Body/RecipeMaterials"]
-text = "제작 재료"
-mouse_filter = 2
-
-[node name="Ingredients" type="HFlowContainer" parent="Trade/Content/Details/Body/RecipeMaterials"]
-unique_name_in_owner = true
-mouse_filter = 2
-theme_override_constants/h_separation = 10
-
-[node name="Actions" type="VBoxContainer" parent="Trade/Content/Details/Body"]
-unique_name_in_owner = true
-mouse_filter = 2
+size_flags_stretch_ratio = 0.45
 theme_override_constants/separation = 8
 
-[node name="Quantity" type="HBoxContainer" parent="Trade/Content/Details/Body/Actions"]
+[node name="DetailScroll" type="ScrollContainer" parent="Trade/Margin/Layout/Content/Details"]
 unique_name_in_owner = true
-mouse_filter = 2
-theme_override_constants/separation = 6
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+follow_focus = true
 
-[node name="QuantityLabel" type="Label" parent="Trade/Content/Details/Body/Actions/Quantity"]
-text = "수량"
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.40, 0.26, 0.15, 1)
-
-[node name="Stepper" type="HBoxContainer" parent="Trade/Content/Details/Body/Actions/Quantity"]
-mouse_filter = 2
-theme_override_constants/separation = 0
-
-[node name="Less" type="Button" parent="Trade/Content/Details/Body/Actions/Quantity/Stepper"]
+[node name="ProductDetail" parent="Trade/Margin/Layout/Content/Details/DetailScroll" instance=ExtResource("trade_detail")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(26, 26)
-theme_type_variation = &"QuantityButton"
-text = "−"
-mouse_default_cursor_shape = 2
-tooltip_text = "수량 줄이기"
-
-[node name="Count" type="Label" parent="Trade/Content/Details/Body/Actions/Quantity/Stepper"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(36, 26)
-horizontal_alignment = 1
-vertical_alignment = 1
-mouse_filter = 2
-theme_override_fonts/font = ExtResource("close_font")
-
-[node name="More" type="Button" parent="Trade/Content/Details/Body/Actions/Quantity/Stepper"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(26, 26)
-theme_type_variation = &"QuantityButton"
-text = "+"
-mouse_default_cursor_shape = 2
-tooltip_text = "수량 늘리기"
-
-[node name="Max" type="Button" parent="Trade/Content/Details/Body/Actions/Quantity"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(44, 26)
-theme_type_variation = &"QuantityButton"
-text = "최대"
-mouse_default_cursor_shape = 2
-tooltip_text = "최대 수량"
-
-[node name="SellAll" type="Button" parent="Trade/Content/Details/Body/Actions/Quantity"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(72, 26)
-theme_type_variation = &"QuantityButton"
-text = "전체 판매"
-mouse_default_cursor_shape = 2
-
-[node name="Checkout" type="HBoxContainer" parent="Trade/Content/Details/Body/Actions"]
-alignment = 2
-theme_override_constants/separation = 6
-mouse_filter = 2
-
-[node name="Total" type="Label" parent="Trade/Content/Details/Body/Actions/Checkout"]
-unique_name_in_owner = true
-mouse_filter = 2
-vertical_alignment = 1
-theme_override_fonts/font = ExtResource("close_font")
 size_flags_horizontal = 3
 
-[node name="Submit" type="Button" parent="Trade/Content/Details/Body/Actions/Checkout"]
+[node name="Actions" parent="Trade/Margin/Layout/Content/Details" instance=ExtResource("trade_controls")]
 unique_name_in_owner = true
-text = "구매"
-mouse_default_cursor_shape = 2
-theme_override_fonts/font = ExtResource("close_font")
-theme_type_variation = &"TradeButton"
-custom_minimum_size = Vector2(128, 36)
 
-[node name="LearnedStatus" type="HBoxContainer" parent="Trade/Content/Details/Body/Actions/Checkout"]
+[node name="Empty" type="CenterContainer" parent="Trade/Margin/Layout"]
 unique_name_in_owner = true
+size_flags_vertical = 3
 visible = false
-mouse_filter = 2
-alignment = 2
-size_flags_horizontal = 3
-custom_minimum_size = Vector2(0, 36)
-theme_override_constants/separation = 4
 
-[node name="Check" type="TextureRect" parent="Trade/Content/Details/Body/Actions/Checkout/LearnedStatus"]
-texture = ExtResource("check")
-size_flags_vertical = 4
-stretch_mode = 5
-mouse_filter = 2
+[node name="Stack" type="VBoxContainer" parent="Trade/Margin/Layout/Empty"]
+theme_override_constants/separation = 12
 
-[node name="Text" type="Label" parent="Trade/Content/Details/Body/Actions/Checkout/LearnedStatus"]
-text = "습득 완료"
-mouse_filter = 2
-theme_override_fonts/font = ExtResource("close_font")
-theme_override_colors/font_color = Color(0.20, 0.32, 0.15, 1)
-
-[node name="Empty" type="Control" parent="Trade"]
+[node name="EmptyIcon" type="TextureRect" parent="Trade/Margin/Layout/Empty/Stack"]
 unique_name_in_owner = true
-mouse_filter = 2
-offset_left = -176
-offset_top = 67
-offset_right = 176
-offset_bottom = 203
-anchor_left = 0.5
-anchor_right = 0.5
-
-[node name="EmptyIcon" type="TextureRect" parent="Trade/Empty"]
-unique_name_in_owner = true
-mouse_filter = 2
+texture = ExtResource("basket")
+custom_minimum_size = Vector2(48, 48)
+size_flags_horizontal = 4
 expand_mode = 1
 stretch_mode = 5
-texture = ExtResource("basket")
-offset_left = -24
-offset_top = 0
-offset_right = 24
-offset_bottom = 48
-anchor_left = 0.5
-anchor_right = 0.5
 
-[node name="EmptyHint" type="Label" parent="Trade/Empty"]
+[node name="EmptyHint" type="Label" parent="Trade/Margin/Layout/Empty/Stack"]
 unique_name_in_owner = true
-mouse_filter = 2
-vertical_alignment = 1
-text = "판매할 수 있는 물건이 없습니다."
 horizontal_alignment = 1
-offset_left = 0
-offset_top = 56
-offset_right = 0
-offset_bottom = 84
-anchor_right = 1.0
 
-[node name="ReturnToBuy" type="Button" parent="Trade/Empty"]
+[node name="ReturnToBuy" type="Button" parent="Trade/Margin/Layout/Empty/Stack"]
 unique_name_in_owner = true
 text = "구매하러 가기"
-mouse_default_cursor_shape = 2
-offset_left = -65
-offset_top = 96
-offset_right = 65
-offset_bottom = 128
-anchor_left = 0.5
-anchor_right = 0.5
-
-[node name="Conversation" type="Control" parent="Trade"]
-anchor_top = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-offset_left = 20
-offset_top = -154
-offset_right = 320
-offset_bottom = -16
-
-[node name="Mood" type="TextureRect" parent="Trade/Conversation"]
-unique_name_in_owner = true
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-offset_left = 0
-offset_top = 0
-offset_right = 88
-offset_bottom = 138
-
-[node name="TradeBubble" parent="Trade/Conversation" instance=ExtResource("speech_frame")]
-unique_name_in_owner = true
-mouse_filter = 2
-offset_left = 86
-offset_top = 31
-offset_right = 242
-offset_bottom = 84
-
-[node name="Status" type="Label" parent="Trade/Conversation/TradeBubble"]
-unique_name_in_owner = true
-language = "ko-u-lw-phrase"
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 18.0
-offset_top = 7.0
-offset_right = -11.0
-offset_bottom = -7.0
-mouse_filter = 2
-vertical_alignment = 1
-autowrap_mode = 2
-
-[node name="CoinEffect" type="TextureRect" parent="Trade/Header"]
-unique_name_in_owner = true
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-visible = false
-texture = ExtResource("coin")
-offset_left = -252
-offset_top = 6
-offset_right = -236
-offset_bottom = 22
-anchor_left = 1.0
-anchor_right = 1.0
-
+custom_minimum_size = Vector2(128, 32)
+size_flags_horizontal = 4
 [node name="Chime" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true
 stream = ExtResource("sound")

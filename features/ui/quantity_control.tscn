@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/Galmuri11-Bold.ttf" id="close_font"]
+[ext_resource type="Script" path="res://features/ui/quantity_control.gd" id="stepper"]
+
+[node name="Quantity" type="HBoxContainer"]
+script = ExtResource("stepper")
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Stepper" type="HBoxContainer" parent="."]
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Less" type="Button" parent="Stepper"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(26, 26)
+theme_type_variation = &"QuantityButton"
+text = "−"
+mouse_default_cursor_shape = 2
+tooltip_text = "수량 줄이기"
+
+[node name="Count" type="Label" parent="Stepper"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 26)
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("close_font")
+
+[node name="More" type="Button" parent="Stepper"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(26, 26)
+theme_type_variation = &"QuantityButton"
+text = "+"
+mouse_default_cursor_shape = 2
+tooltip_text = "수량 늘리기"
+
+[node name="Max" type="Button" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 26)
+theme_type_variation = &"QuantityButton"
+text = "최대"
+mouse_default_cursor_shape = 2
+tooltip_text = "최대 수량"
+

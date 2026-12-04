@@ -37,17 +37,17 @@ func present(rank: String, caught: int, total: int, combo: int, rules: Resource,
 	var pass_anchor: float = rules.good_percent / 100.0
 	%Mark.anchor_left = pass_anchor
 	%Mark.anchor_right = pass_anchor
-	%Pass.text = "통과 기준 %d%%" % rules.good_percent
+	%Pass.text = tr("통과 기준 %d%%") % rules.good_percent
 	%MaxCombo.text = str(combo)
 	%FirstStar.visible = combo >= 5
 	%SecondStar.visible = combo >= 10
 	%ComboStamp.scale = Vector2.ONE
 	if perfect:
 		%Icon.texture = rules.reward_item.icon
-		%Icon.tooltip_text = rules.reward_item.display_name
+		%Icon.tooltip_text = tr(rules.reward_item.display_name)
 		%Prize.text = "+%d" % rules.reward_quantity
 		%PendingPrize.visible = waiting > 0
-		%PendingPrize.text = "%d개 수령 대기" % waiting
+		%PendingPrize.text = tr("%d개 수령 대기") % waiting
 	for part in [%Rank, %GlintLeft, %GlintRight, %Portrait, %Dialogue, %ComboStamp, %Reward, %PrizeGlint]:
 		part.hide()
 	%Rank.scale = Vector2.ONE

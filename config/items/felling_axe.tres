@@ -18,4 +18,3 @@ held_texture = ExtResource("held")
 work_texture = ExtResource("work")
 sprite_frames = ExtResource("frames")
 buy_price = 250
-max_quantity = 99

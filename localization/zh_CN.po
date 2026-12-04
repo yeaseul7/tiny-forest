@@ -1,0 +1,1306 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh_CN\n"
+
+msgid " 달성 시 자동 습득"
+msgstr " 达到后自动学会"
+
+msgid " 필요"
+msgstr " 未达到"
+
+msgid "의뢰 중"
+msgstr "已委托"
+
+msgid "의뢰 가능"
+msgstr "可委托"
+
+msgid "제작 가능"
+msgstr "可制作"
+
+msgid "습득 완료 · "
+msgstr "已学会 · "
+
+msgid "%s 제작법 · %s"
+msgstr "%s配方 · %s"
+
+msgid " · %s Lv.%d 자동 습득"
+msgstr " · %s Lv.%d 自动学会"
+
+msgid " · 의뢰 중"
+msgstr " · 已委托"
+
+msgid "제작대 닫기 (Esc)"
+msgstr "关闭工作台（Esc）"
+
+msgid "목조 제작대"
+msgstr "木制工作台"
+
+msgid "제작법이 없습니다."
+msgstr "暂无配方。"
+
+msgid "제작 취소"
+msgstr "取消制作"
+
+msgid "제작법 미습득"
+msgstr "尚未学会配方"
+
+msgid "제작 중"
+msgstr "制作中"
+
+msgid "기존 의뢰를 먼저 중단하세요."
+msgstr "请先取消当前委托。"
+
+msgid "회"
+msgstr "次"
+
+msgid "총 %s초"
+msgstr "共%s秒"
+
+msgid "제작 완료 · %s +%d"
+msgstr "制作完成 · %s +%d"
+
+msgid "제작"
+msgstr "制作"
+
+msgid "의뢰하기"
+msgstr "委托配方"
+
+msgid "의뢰 중단하기"
+msgstr "取消委托"
+
+msgid "나무줄기와 겹칩니다."
+msgstr "这里有树干。"
+
+msgid "그루터기와 겹칩니다."
+msgstr "这里有树桩。"
+
+msgid "채집물이 있습니다 · %s"
+msgstr "这里有可采集物 · %s"
+
+msgid "덤불과 겹칩니다."
+msgstr "这里有灌木。"
+
+msgid "보관 상자와 겹칩니다."
+msgstr "这里有储物箱。"
+
+msgid "나뭇가지 더미와 겹칩니다."
+msgstr "这里有树枝堆。"
+
+msgid "바로 앞 칸에 설치하세요."
+msgstr "请放在面前一格。"
+
+msgid "지도 경계를 벗어납니다."
+msgstr "超出地图边界。"
+
+msgid "농장 구역 밖입니다."
+msgstr "超出农场范围。"
+
+msgid "농지와 겹칩니다."
+msgstr "这里是农田。"
+
+msgid "울타리와 겹칩니다."
+msgstr "这里有围栏。"
+
+msgid "상점 건물과 겹칩니다."
+msgstr "这里是商店。"
+
+msgid "제작대와 겹칩니다."
+msgstr "这里有工作台。"
+
+msgid "흙길과 겹칩니다."
+msgstr "这里是土路。"
+
+msgid "설치하면 통로가 막힙니다."
+msgstr "放在这里会堵住去路。"
+
+msgid "이미 제작대가 설치되어 있습니다."
+msgstr "已放置工作台。"
+
+msgid "앞이 막혀 손이 닿지 않습니다."
+msgstr "有障碍物，够不到。"
+
+msgid "농사 Lv.3에 설치할 수 있어요."
+msgstr "需要农耕 Lv.3。"
+
+msgid "밭 네 칸이 만나는 곳으로 다가가세요."
+msgstr "请靠近四格农田的交点。"
+
+msgid "이미 스프링클러가 있어요."
+msgstr "这里已有洒水器。"
+
+msgid "상자가 없습니다."
+msgstr "这里没有箱子。"
+
+msgid "상자를 먼저 비워 주세요."
+msgstr "请先清空箱子。"
+
+msgid "인벤토리 공간이 부족해요."
+msgstr "背包空间不足。"
+
+msgid "Space · 스프링클러 설치 (2×2)"
+msgstr "Space · 放置洒水器（2×2）"
+
+msgid "제철 씨앗"
+msgstr "时令种子"
+
+msgid "팔힘 증가"
+msgstr "臂力提升"
+
+msgid "재료 부족"
+msgstr "材料不足"
+
+msgid " 제작법"
+msgstr "配方"
+
+msgid "통나무 더미 묶기"
+msgstr "捆扎木材"
+
+msgid "%s Lv.%d 필요"
+msgstr "需要%s Lv.%d"
+
+msgid "현재 해금되지 않은 품목입니다."
+msgstr "此物品尚未解锁。"
+
+msgid "현재 구매할 수 없는 제작법입니다."
+msgstr "目前无法购买此配方。"
+
+msgid "이미 습득한 제작법이야."
+msgstr "你已经学会这个配方啦。"
+
+msgid "제작법은 한 번만 살 수 있어."
+msgstr "配方只需购买一次。"
+
+msgid "잔액 부족"
+msgstr "余额不足"
+
+msgid "구매할 수 없는 품목 또는 수량입니다."
+msgstr "无法购买该物品或数量。"
+
+msgid "소지품 공간 부족"
+msgstr "背包已满"
+
+msgid "목재 100개 더미 만들기"
+msgstr "将100份木材堆好"
+
+msgid "통나무 더미 풀기"
+msgstr "拆开木材堆"
+
+msgid "습득한 제작법을 선택하세요."
+msgstr "请选择已学会的配方。"
+
+msgid "제작 수량 한도"
+msgstr "已达制作上限"
+
+msgid "인벤토리에 빈칸이 필요합니다."
+msgstr "背包需要一个空格。"
+
+msgid "%d번 · 맨손"
+msgstr "第%d格 · 徒手"
+
+msgid "빈 소지품 칸"
+msgstr "空背包格"
+
+msgid "드래그로 등록 · 우클릭으로 해제"
+msgstr "拖动分配 · 右键移除"
+
+msgid "소지품 선택 후 1–6 또는 드래그로 퀵슬롯 등록"
+msgstr "选中物品后按1–6或拖动至快捷栏"
+
+msgid "%d / %d칸"
+msgstr "%d / %d格"
+
+msgid "필요 수량 · %d / %d"
+msgstr "材料数量 · %d / %d"
+
+msgid "가방에 전부 담을 공간이 필요해요."
+msgstr "背包需要装下全部物品。"
+
+msgid "인벤토리 공간 부족"
+msgstr "背包已满"
+
+msgid "인벤토리"
+msgstr "背包"
+
+msgid "숙련도"
+msgstr "熟练度"
+
+msgid "인벤토리 닫기 (Esc)"
+msgstr "关闭背包（Esc）"
+
+msgid "퀵슬롯"
+msgstr "快捷栏"
+
+msgid "소지품"
+msgstr "随身物品"
+
+msgid "심는 계절"
+msgstr "播种季节"
+
+msgid "수확 도구"
+msgstr "收获工具"
+
+msgid "수확 도구 및 계절"
+msgstr "收获工具与季节"
+
+msgid "맨손 가능"
+msgstr "可徒手收获"
+
+msgid "성장"
+msgstr "生长"
+
+msgid "%d초"
+msgstr "%d秒"
+
+msgid "수확 횟수"
+msgstr "收获次数"
+
+msgid "%d회"
+msgstr "%d次"
+
+msgid "재성장"
+msgstr "再生长"
+
+msgid "비료"
+msgstr "肥料"
+
+msgid "필수"
+msgstr "必需"
+
+msgid "등급"
+msgstr "等级"
+
+msgid "희귀"
+msgstr "稀有"
+
+msgid "성장 시간 단축"
+msgstr "生长时间缩短"
+
+msgid "희귀 작물"
+msgstr "稀有作物概率"
+
+msgid "구매"
+msgstr "购买"
+
+msgid "%d원"
+msgstr "%d金币"
+
+msgid "판매"
+msgstr "出售"
+
+msgid "용도"
+msgstr "用途"
+
+msgid "경작 시간"
+msgstr "耕地时间"
+
+msgid "작업 시간"
+msgstr "作业时间"
+
+msgid "수확 가능 등급"
+msgstr "可收获等级"
+
+msgid "%d등급까지"
+msgstr "最高%d级"
+
+msgid "수확 시간 단축"
+msgstr "收获时间缩短"
+
+msgid "작업 범위"
+msgstr "作业范围"
+
+msgid "%s 해충 잡기"
+msgstr "保护%s"
+
+msgid "통과 기준 %d%%"
+msgstr "通过标准 %d%%"
+
+msgid "벌레를 클릭!"
+msgstr "点击害虫！"
+
+msgid "미니게임 중단 (Esc)"
+msgstr "退出小游戏（Esc）"
+
+msgid "정말 그만하시겠습니까?"
+msgstr "确定退出吗？"
+
+msgid "작물이 손상됩니다 ㅠㅠ"
+msgstr "作物会受损哦！"
+
+msgid "계속하기"
+msgstr "继续"
+
+msgid "그만하기"
+msgstr "退出"
+
+msgid "내 밭에 들어온 순간부터\n네놈들의 운명은 정해져 있었다."
+msgstr "踏进我的田那一刻，\n你们的命运就注定了。"
+
+msgid "감히 내 농작물을 건드려?\n다 몰살시켜 주지!!"
+msgstr "竟敢碰我的庄稼？\n一个都别想跑！"
+
+msgid "이번에는 봐준다.\n다음에 눈에 띄면 다 죽는다."
+msgstr "这次就放你们一马。\n下次别让我再看见！"
+
+msgid "내 농작물 ㅠㅠㅠ 벌레 녀석들...\n다음에 두고 보자."
+msgstr "我的庄稼啊……\n臭虫子们，给我等着！"
+
+msgid "%d개 수령 대기"
+msgstr "%d份待领取"
+
+msgid "농장으로 돌아가기"
+msgstr "返回农场"
+
+msgid " · 현재 레벨"
+msgstr " · 当前等级"
+
+msgid "기본 채집 %d종"
+msgstr "基础采集（%d种）"
+
+msgid "제철 채집"
+msgstr "时令采集"
+
+msgid "맨손으로 주울 수 있는 재료입니다."
+msgstr "可以徒手采集的材料。"
+
+msgid "계절에 따라 숲에서 채집할 수 있습니다."
+msgstr "可在相应季节的森林中采集。"
+
+msgid "%s %d회"
+msgstr "%s %d次"
+
+msgid "상점에서 살 수 있는 제철 씨앗입니다.\n계절별 작물과 한 포기당 수확 횟수\n"
+msgstr "农场商店按季出售的种子。\n各季作物与每株收获次数\n"
+
+msgid "손도끼로 나무 한 그루를 베는 시간이\n5초에서 4초로 줄어듭니다."
+msgstr "手斧砍伐一棵树的时间\n从5秒缩短至4秒。"
+
+msgid "통나무 더미 · 목재 100개"
+msgstr "木材堆 · 100份木材"
+
+msgid "가방의 목재 100개를 묶고, 풀 때 모두 돌려받습니다."
+msgstr "将背包中的100份木材捆在一起，拆开即可全部取回。"
+
+msgid "소지품 +%d칸"
+msgstr "背包 +%d格"
+
+msgid "소지품 한 행 확장"
+msgstr "背包增加一行"
+
+msgid "인벤토리 %d칸"
+msgstr "背包%d格"
+
+msgid "기본 소지품 공간"
+msgstr "初始背包容量"
+
+msgid "물 준 작물의 남은 성장 시간 %s 단축\n희귀 수확물 확률 %d%%"
+msgstr "浇水后剩余生长时间缩短%s\n稀有作物概率 %d%%"
+
+msgid "심는 계절 · %s\n첫 성장 · %d초 · %d회 수확"
+msgstr "播种季节 · %s\n首次生长 · %d秒 · 可收获%d次"
+
+msgid "\n재성장 · %d초"
+msgstr "\n再生长 · %d秒"
+
+msgid "\n경작 %s · 수확 %d등급까지"
+msgstr "\n耕地 %s · 最高收获等级%d"
+
+msgid "제작법 자동 습득 · "
+msgstr "自动学会配方 · "
+
+msgid "%s\n%s\n해금 조건 · %s Lv.%d"
+msgstr "%s\n%s\n解锁条件 · %s Lv.%d"
+
+msgid ", 습득 완료"
+msgstr "，已学会"
+
+msgid "습득 완료"
+msgstr "已学会"
+
+msgid "제작법"
+msgstr "配方"
+
+msgid "필요 숙련도"
+msgstr "所需熟练度"
+
+msgid "오늘은 무엇이 필요하니?"
+msgstr "今天需要点什么？"
+
+msgid "어서 와! 오늘은 무엇이 필요하니?"
+msgstr "欢迎！今天想买点什么？"
+
+msgid "처음 보는 얼굴이네!\n농사를 시작하려는 거니?"
+msgstr "新面孔呀！\n你也要开始种田了吗？"
+
+msgid "제작법은 준비됐단다. %d원이 더 필요해."
+msgstr "配方准备好啦，还差%d金币。"
+
+msgid "%s 제작법이 여기 있단다!\n"
+msgstr "你的%s配方在这里！\n"
+
+msgid "재료가 다 모였네. 제작대에서 만들어 보렴!"
+msgstr "材料齐了，去工作台做做看吧！"
+
+msgid "이 재료만 더 모아 오렴."
+msgstr "再收集这些材料就行了。"
+
+msgid "다음에 또 들러!"
+msgstr "下次再来！"
+
+msgid "판매할 수 있는 물건이 없습니다."
+msgstr "没有可出售的物品。"
+
+msgid "구매할 수 있는 품목이 없습니다."
+msgstr "没有可购买的物品。"
+
+msgid "%d개"
+msgstr "%d个"
+
+msgid "구매하기"
+msgstr "购买"
+
+msgid "판매하기"
+msgstr "出售"
+
+msgid "상점 둘러보기"
+msgstr "逛逛商店"
+
+msgid "나가기"
+msgstr "离开"
+
+msgid "상점 나가기 (Esc)"
+msgstr "离开商店（Esc）"
+
+msgid "상점 나가기"
+msgstr "离开商店"
+
+msgid "구매하러 가기"
+msgstr "去买东西"
+
+msgid "모두 팔기"
+msgstr "全部出售"
+
+msgid "합계   %d원"
+msgstr "合计   %d金币"
+
+msgid "전체 판매"
+msgstr "全部出售"
+
+msgid "%d분"
+msgstr "%d分钟"
+
+msgid "%d분 %d초"
+msgstr "%d分%d秒"
+
+msgid "보유 %d개"
+msgstr "持有%d个"
+
+msgid " · %d등급까지"
+msgstr " · 最高%d级"
+
+msgid "%s · 성장 시간 %s 단축"
+msgstr "%s · 生长时间缩短%s"
+
+msgid "%s 파종"
+msgstr "播种%s"
+
+msgid "희귀 수확물 · "
+msgstr "稀有收获物 · "
+
+msgid " · 희귀 %d%%"
+msgstr " · 稀有率%d%%"
+
+msgid "성장 시간"
+msgstr "生长时间"
+
+msgid "씨앗 구매"
+msgstr "购买种子"
+
+msgid "가격"
+msgstr "价格"
+
+msgid "%s 제작법"
+msgstr "%s配方"
+
+msgid "레시피 가격"
+msgstr "配方价格"
+
+msgid "구매 조건"
+msgstr "购买条件"
+
+msgid "판매 단가"
+msgstr "出售单价"
+
+msgid "제작 재료"
+msgstr "制作材料"
+
+msgid "나뭇가지 100개를 담을 공간이 부족해요."
+msgstr "需要能装下100根树枝的空间。"
+
+msgid "클릭 · 반대편으로 이동\n드래그 · 위치 선택\n수량 지정 후 같은 쪽 빈칸으로 드래그 · 나누기"
+msgstr "点击 · 移到另一侧\n拖动 · 选择位置\n选择数量后拖至本侧空格可拆分"
+
+msgid "%s   %d / %d칸"
+msgstr "%s   %d / %d格"
+
+msgid "상자"
+msgstr "箱子"
+
+msgid "옮길 공간과 수량을 확인해 주세요."
+msgstr "请确认空间和移动数量。"
+
+msgid "나무 상자"
+msgstr "木箱"
+
+msgid "닫기 (Esc)"
+msgstr "关闭（Esc）"
+
+msgid "수량 지정"
+msgstr "指定数量"
+
+msgid "끄면 선택한 묶음 전체를 이동합니다."
+msgstr "关闭后将移动整组物品。"
+
+msgid "양쪽 소지품을 품목별로 정렬"
+msgstr "按物品整理两边的物品栏"
+
+msgid "자동 정렬"
+msgstr "自动整理"
+
+msgid "퀵슬롯을 제외한 소지품 일괄 보관"
+msgstr "将快捷栏以外的物品全部存入"
+
+msgid "일괄 보관"
+msgstr "一键存入"
+
+msgid "상자 회수"
+msgstr "收回箱子"
+
+msgid "빈 상자를 철거하여 인벤토리로 회수"
+msgstr "拆除空箱并收回背包"
+
+msgid "금빛 모서리가 표시된 칸에 Space로 작업하세요."
+msgstr "按Space在金色边角标记的地块上作业。"
+
+msgid "이 아이템으로는 작업할 수 없습니다."
+msgstr "无法用此物品作业。"
+
+msgid "수확 중"
+msgstr "正在收获"
+
+msgid "%s 작업 중"
+msgstr "正在使用%s"
+
+msgid "나무 흔드는 중"
+msgstr "正在摇树"
+
+msgid "벌목 중"
+msgstr "正在伐木"
+
+msgid "%s 채집 중"
+msgstr "正在采集%s"
+
+msgid "나무 흔들기 완료"
+msgstr "摇树完成"
+
+msgid "채집 완료"
+msgstr "采集完成"
+
+msgid "벌목 완료 · 목재 획득"
+msgstr "伐木完成 · 获得木材"
+
+msgid "경작 완료"
+msgstr "耕地完成"
+
+msgid "물 주기 완료"
+msgstr "浇水完成"
+
+msgid "비료 주기 완료"
+msgstr "施肥完成"
+
+msgid "씨앗 심기 완료"
+msgstr "播种完成"
+
+msgid "수확 완료"
+msgstr "收获完成"
+
+msgid "Tab / I로 인벤토리를 닫은 뒤 작업하세요."
+msgstr "按Tab或I关闭背包后再作业。"
+
+msgid "이동을 멈추면 작업할 농지가 표시됩니다."
+msgstr "停下后会显示目标地块。"
+
+msgid "%s 줍기 · 인벤토리 공간이 부족해요."
+msgstr "拾取%s · 背包已满"
+
+msgid "나무줄기 가까이에서 Space로 벌목하세요."
+msgstr "靠近树干并按Space伐木。"
+
+msgid "작업 가능한 칸을 향하세요 · 파종·물·비료는 먼저 경작하세요."
+msgstr "请面向可作业的地块。播种、浇水或施肥前需先耕地。"
+
+msgid "인접한 농지를 향하거나 작업할 칸을 클릭하세요."
+msgstr "面向附近农田，或点击要作业的地块。"
+
+msgid "%s · 채집 Lv.%d 필요"
+msgstr "%s · 需要采集Lv.%d"
+
+msgid "인벤토리에 수확물을 담을 공간이 필요합니다."
+msgstr "请在背包中留出空间收获作物。"
+
+msgid "%s 수확 · %s 필요"
+msgstr "收获%s · 需要%s"
+
+msgid "%s · 다시 자라는 중"
+msgstr "%s · 正在再生长"
+
+msgid "%s · 물을 주면 다시 자라요"
+msgstr "%s · 浇水后可再生长"
+
+msgid "%s · 농사 Lv.%d 필요"
+msgstr "%s · 需要农耕Lv.%d"
+
+msgid "물뿌리개를 선택하세요."
+msgstr "请选择洒水壶。"
+
+msgid "비료를 선택하세요."
+msgstr "请选择肥料。"
+
+msgid "이 대상에서 지금 할 수 있는 작업이 없습니다."
+msgstr "这个目标目前无法作业。"
+
+msgid "Space · %s 줍기"
+msgstr "Space · 拾取%s"
+
+msgid "Space · %s · %d회 중 %d회째 수확 가능 · %s초"
+msgstr "Space · %s · 共%d次，第%d次收获 · %s秒"
+
+msgid "%s · 물을 주면 다시 자라요 · Space로 물 주기"
+msgstr "%s · 浇水后可再生长 · Space浇水"
+
+msgid "Space · 나무 흔들기 · 나뭇가지 대기 %d초"
+msgstr "Space · 摇树 · 树枝还需%d秒"
+
+msgid "나무 흔들기"
+msgstr "摇树"
+
+msgid "벌목"
+msgstr "伐木"
+
+msgid "Space %s · 대상 (%d, %d) · %.1f초"
+msgstr "Space：%s · 目标（%d，%d）· %.1f秒"
+
+msgid "작업 취소 · 진행률 초기화"
+msgstr "已取消 · 进度重置"
+
+msgid "농장 상점"
+msgstr "农场商店"
+
+msgid "대화로 돌아가기 (Esc)"
+msgstr "返回对话（Esc）"
+
+msgid "조작법"
+msgstr "操作说明"
+
+msgid "조작법 닫기"
+msgstr "关闭操作说明"
+
+msgid "WASD · 방향키\n클릭\nSpace\nEsc\n1–6\nTab · I\nK"
+msgstr "WASD / 方向键\n点击\nSpace\nEsc\n1–6\nTab / I\nK"
+
+msgid "이동\n대상 선택\n작업 · 상점 열기\n취소\n장비 선택\n인벤토리\n숙련도"
+msgstr "移动\n选择目标\n作业 / 进入商店\n取消\n选择工具\n背包\n熟练度"
+
+msgid "저장하고 나가기"
+msgstr "保存并退出"
+
+msgid "진열된 상품이 없습니다."
+msgstr "暂无商品。"
+
+msgid "%s %d개"
+msgstr "%s ×%d"
+
+msgid "%s · 보유 %d / 필요 %d"
+msgstr "%s · 持有%d / 需要%d"
+
+msgid " 부족"
+msgstr " 不足"
+
+msgid "개"
+msgstr "个"
+
+msgid "수량 줄이기"
+msgstr "减少数量"
+
+msgid "수량 늘리기"
+msgstr "增加数量"
+
+msgid "최대"
+msgstr "最大"
+
+msgid "최대 수량"
+msgstr "最大数量"
+
+msgid "%d년차 · %s %d일차"
+msgstr "第%d年 · %s第%d天"
+
+msgid "이전 달력 기록을 읽을 수 없습니다."
+msgstr "无法读取旧日历记录。"
+
+msgid "현재 저장 형식은 읽기 전용으로 불러왔습니다. 게임을 업데이트한 뒤 다시 저장해 주세요."
+msgstr "此存档以只读模式打开。请更新游戏后再保存。"
+
+msgid "기본 저장을 읽지 못해 백업에서 농장을 복원했습니다."
+msgstr "主存档读取失败，已从备份恢复农场。"
+
+msgid "저장 파일을 복원하지 못했습니다. 원본을 보존하고 새 농장을 열었습니다."
+msgstr "无法恢复存档。已保留原文件并打开新农场。"
+
+msgid "이전 달력 기록을 읽지 못해 새 달력으로 시작합니다."
+msgstr "无法读取旧日历，将使用新日历。"
+
+msgid "농장을 저장하지 못했습니다. 다음 저장 시 다시 시도합니다."
+msgstr "农场保存失败，将在下次保存时重试。"
+
+msgid "저장하지 못했습니다. 저장 공간을 확인하고 다시 시도해 주세요."
+msgstr "保存失败。请检查剩余空间后重试。"
+
+msgid "저장 원본을 보호 중이라 덮어쓸 수 없습니다. 게임을 업데이트하거나 저장 파일을 확인해 주세요."
+msgstr "原存档受保护，无法覆盖。请更新游戏或检查存档文件。"
+
+msgid "미경작 · 마른 흙"
+msgstr "未耕 · 干土"
+
+msgid "경작 · 젖은 흙"
+msgstr "已耕 · 湿土"
+
+msgid "경작 · 마른 흙"
+msgstr "已耕 · 干土"
+
+msgid "대상 (%d, %d) · %s"
+msgstr "地块（%d，%d）· %s"
+
+msgid " · 비료 완료"
+msgstr " · 已施肥"
+
+msgid "물 필요"
+msgstr "需要浇水"
+
+msgid "재성장 중"
+msgstr "正在再生长"
+
+msgid "Space · 나무 상자 열기"
+msgstr "Space · 打开木箱"
+
+msgid "Space · 나뭇가지 100개 풀기"
+msgstr "Space · 拆出100根树枝"
+
+msgid "Space · %s 설치"
+msgstr "Space · 放置%s"
+
+msgid "R · 회전   Space · 제작대 설치"
+msgstr "R · 旋转   Space · 放置工作台"
+
+msgid "Space · 제작대"
+msgstr "Space · 使用工作台"
+
+msgid "Space · 농장 상점 열기"
+msgstr "Space · 打开农场商店"
+
+msgid "%s 숙련도 Lv.%d 달성!"
+msgstr "%s熟练度升至Lv.%d！"
+
+msgid "\n소지품 +%d칸"
+msgstr "\n背包 +%d格"
+
+msgid " · 제철 채집 해금"
+msgstr " · 已解锁时令采集"
+
+msgid "숙련도 보상"
+msgstr "熟练度奖励"
+
+msgid "상점 구매 해금"
+msgstr "商店解锁"
+
+msgid "\n제작법 습득 · "
+msgstr "\n学会配方 · "
+
+msgid "맨손"
+msgstr "徒手"
+
+msgid "경작 · 수확 · 자연 채집 · 나무 흔들기"
+msgstr "耕地、收获、采集、摇树"
+
+msgid "가을무"
+msgstr "秋萝卜"
+
+msgid "두갈래 가을무"
+msgstr "双叉秋萝卜"
+
+msgid "봄동"
+msgstr "春白菜"
+
+msgid "금심 봄동"
+msgstr "金心春白菜"
+
+msgid "브로콜리"
+msgstr "西兰花"
+
+msgid "거대 브로콜리"
+msgstr "巨型西兰花"
+
+msgid "방울토마토"
+msgstr "小番茄"
+
+msgid "황금 방울토마토"
+msgstr "黄金小番茄"
+
+msgid "부추"
+msgstr "韭菜"
+
+msgid "황금 부추"
+msgstr "黄金韭菜"
+
+msgid "파종"
+msgstr "已播种"
+
+msgid "발아"
+msgstr "萌发"
+
+msgid "새싹"
+msgstr "幼芽"
+
+msgid "성장 중"
+msgstr "生长中"
+
+msgid "성숙"
+msgstr "成熟"
+
+msgid "호미"
+msgstr "手锄"
+
+msgid "괭이"
+msgstr "鹤嘴锄"
+
+msgid "희귀 수확물"
+msgstr "稀有收获物"
+
+msgid "호미 또는 괭이"
+msgstr "手锄或鹤嘴锄"
+
+msgid "오이"
+msgstr "黄瓜"
+
+msgid "갈고리 오이"
+msgstr "钩形黄瓜"
+
+msgid "가지"
+msgstr "茄子"
+
+msgid "거대 가지"
+msgstr "巨型茄子"
+
+msgid "케일"
+msgstr "羽衣甘蓝"
+
+msgid "거대 케일"
+msgstr "巨型羽衣甘蓝"
+
+msgid "상추"
+msgstr "生菜"
+
+msgid "거대 상추"
+msgstr "巨型生菜"
+
+msgid "완두콩"
+msgstr "豌豆"
+
+msgid "황금 완두콩"
+msgstr "黄金豌豆"
+
+msgid "적근대"
+msgstr "红梗甜菜"
+
+msgid "거대 적근대"
+msgstr "巨型红梗甜菜"
+
+msgid "쪽파"
+msgstr "小葱"
+
+msgid "다복쪽파"
+msgstr "福气小葱"
+
+msgid "시금치"
+msgstr "菠菜"
+
+msgid "붉은 시금치"
+msgstr "红菠菜"
+
+msgid "딸기"
+msgstr "草莓"
+
+msgid "백설 딸기"
+msgstr "白雪草莓"
+
+msgid "고구마"
+msgstr "红薯"
+
+msgid "쌍둥이 고구마"
+msgstr "双生红薯"
+
+msgid "겨울당근"
+msgstr "冬胡萝卜"
+
+msgid "루비 겨울당근"
+msgstr "红宝石胡萝卜"
+
+msgid "겨울대파"
+msgstr "冬大葱"
+
+msgid "거대 겨울대파"
+msgstr "巨型冬大葱"
+
+msgid "열무"
+msgstr "小萝卜"
+
+msgid "쌍둥이 열무"
+msgstr "双生小萝卜"
+
+msgid "애호박"
+msgstr "西葫芦"
+
+msgid "황금 애호박"
+msgstr "黄金西葫芦"
+
+msgid "손도끼"
+msgstr "手斧"
+
+msgid "인접한 나무 벌목"
+msgstr "砍伐邻近的树"
+
+msgid "경작 · 작물 수확"
+msgstr "耕地、收获作物"
+
+msgid "벌목용 도끼"
+msgstr "伐木斧"
+
+msgid "비료 주기"
+msgstr "施肥"
+
+msgid "도토리"
+msgstr "橡子"
+
+msgid "가을무 씨앗"
+msgstr "秋萝卜种子"
+
+msgid "나무를 베어 목재를 얻습니다."
+msgstr "砍倒树木以获得木材。"
+
+msgid "박쥐똥 비료"
+msgstr "蝙蝠粪肥"
+
+msgid "상급"
+msgstr "高级"
+
+msgid "봄동 씨앗"
+msgstr "春白菜种子"
+
+msgid "뼛가루 비료"
+msgstr "骨粉肥料"
+
+msgid "중급"
+msgstr "中级"
+
+msgid "브로콜리 씨앗"
+msgstr "西兰花种子"
+
+msgid "방울토마토 씨앗"
+msgstr "小番茄种子"
+
+msgid "부추 씨앗"
+msgstr "韭菜种子"
+
+msgid "오이 씨앗"
+msgstr "黄瓜种子"
+
+msgid "가지 씨앗"
+msgstr "茄子种子"
+
+msgid "소똥 비료"
+msgstr "牛粪肥料"
+
+msgid "하급"
+msgstr "初级"
+
+msgid "단단한 흙을 뒤집어 씨앗 심을 자리를 만듭니다."
+msgstr "翻松硬土，准备播种。"
+
+msgid "케일 씨앗"
+msgstr "羽衣甘蓝种子"
+
+msgid "상추 씨앗"
+msgstr "生菜种子"
+
+msgid "통나무 더미"
+msgstr "木材堆"
+
+msgid "목재 100개를 묶은 더미입니다."
+msgstr "用100份木材捆成的一堆。"
+
+msgid "넓은 날로 흙을 고르고, 잘 익은 작물을 한 포기씩 거둡니다."
+msgstr "用宽刃整地，每次收获一株成熟作物。"
+
+msgid "완두콩 씨앗"
+msgstr "豌豆种子"
+
+msgid "돌멩이"
+msgstr "小石子"
+
+msgid "오솔길 가장자리와 공터에서 줍는 납작한 회갈색 돌입니다."
+msgstr "在小径边和空地上捡到的扁平灰褐色石子。"
+
+msgid "적근대 씨앗"
+msgstr "红梗甜菜种子"
+
+msgid "씨쪽파"
+msgstr "小葱种球"
+
+msgid "냉이"
+msgstr "荠菜"
+
+msgid "마른 억새 이삭"
+msgstr "干芒草穗"
+
+msgid "시금치 씨앗"
+msgstr "菠菜种子"
+
+msgid "스프링클러"
+msgstr "洒水器"
+
+msgid "밭 네 칸이 만나는 곳에 설치하면 주변 2×2의 마른 경작지에 자동으로 물을 줍니다."
+msgstr "放在四格农田的交点，自动浇灌周围2×2格的干耕地。"
+
+msgid "딸기 씨앗"
+msgstr "草莓种子"
+
+msgid "고구마 씨앗"
+msgstr "红薯种苗"
+
+msgid "나뭇가지"
+msgstr "树枝"
+
+msgid "땅에 떨어진 단단한 나뭇가지입니다."
+msgstr "掉在地上的结实树枝。"
+
+msgid "나뭇가지 더미"
+msgstr "树枝堆"
+
+msgid "바닥에 놓은 뒤 풀면 나뭇가지 100개를 돌려받습니다."
+msgstr "放在地上后拆开，即可取回100根树枝。"
+
+msgid "덩굴"
+msgstr "藤蔓"
+
+msgid "농장 주변과 숲의 풀밭에서 주울 수 있는 질긴 덩굴줄기입니다."
+msgstr "可在农场周边与森林草地采集的坚韧藤蔓。"
+
+msgid "물뿌리개"
+msgstr "洒水壶"
+
+msgid "경작한 땅 한 칸에 물을 줍니다."
+msgstr "给一格耕地浇水。"
+
+msgid "산딸기"
+msgstr "野覆盆子"
+
+msgid "겨울당근 씨앗"
+msgstr "冬胡萝卜种子"
+
+msgid "겨울대파 씨앗"
+msgstr "冬大葱种子"
+
+msgid "목재"
+msgstr "木材"
+
+msgid "나무를 베어 얻은 목재입니다."
+msgstr "砍伐树木获得的木材。"
+
+msgid "농장에 놓아 아이템을 12칸에 보관합니다."
+msgstr "放在农场，可存放12格物品。"
+
+msgid "울타리 밖 빈 땅 2칸 · R로 회전 · Space로 설치"
+msgstr "围栏外空两格 · R旋转 · Space放置"
+
+msgid "열무 씨앗"
+msgstr "小萝卜种子"
+
+msgid "애호박 씨앗"
+msgstr "西葫芦种子"
+
+msgid "씨앗 심기"
+msgstr "播种"
+
+msgid "농사"
+msgstr "农耕"
+
+msgid "채집"
+msgstr "采集"
+
+msgid "벌목 도구"
+msgstr "伐木工具"
+
+msgid "숲에서 모은 재료로 만드는 손도끼."
+msgstr "用森林里收集的材料制成的手斧。"
+
+msgid "긴 자루에 묵직한 날을 단 벌목용 도끼."
+msgstr "配有长柄和厚重斧刃的伐木斧。"
+
+msgid "농기구"
+msgstr "农具"
+
+msgid "나뭇가지와 덩굴로 날을 고정하는 기본 호미."
+msgstr "用树枝和藤蔓固定锄刃的基础手锄。"
+
+msgid "단단한 자루와 넓은 날을 갖춘 괭이."
+msgstr "配有结实握柄和宽刃的鹤嘴锄。"
+
+msgid "자원 가공품"
+msgstr "资源加工品"
+
+msgid "나뭇가지 100개를 한 더미로 묶습니다."
+msgstr "将100根树枝码成一堆。"
+
+msgid "보관 시설"
+msgstr "储物设施"
+
+msgid "목재를 덩굴로 묶어 만든 보관 상자."
+msgstr "用藤蔓固定木材制成的储物箱。"
+
+msgid "봄"
+msgstr "春"
+
+msgid "여름"
+msgstr "夏"
+
+msgid "가을"
+msgstr "秋"
+
+msgid "겨울"
+msgstr "冬"
+
+msgid "사계절"
+msgstr "四季"
+
+msgid "씨앗"
+msgstr "种子"
+
+msgid "도구"
+msgstr "工具"
+
+msgid "레시피"
+msgstr "配方"
+
+msgid "보관"
+msgstr "储物"
+
+msgid "%s초"
+msgstr "%s秒"
+
+msgid "%d칸 거리"
+msgstr "%d格"
+
+msgid "가로 %d칸 · 세로 %d칸"
+msgstr "横%d格 × 纵%d格"
+
+msgid "물 주기"
+msgstr "浇水"
+
+msgid "%s은 %s에 심을 수 있어요."
+msgstr "%s可在%s播种。"
+
+msgid "%s는 %s에 심을 수 있어요."
+msgstr "%s可在%s播种。"
+
+msgid "도구는 한 개씩 제작합니다."
+msgstr "工具每次只能制作一件。"
+
+msgid "숙련도 (K)"
+msgstr "熟练度 (K)"
+
+msgid "%s Lv.%d 달성!"
+msgstr "%s 达到 Lv.%d！"
+
+msgid "새 숙련도 %d개"
+msgstr "%d 项新熟练度"
+
+msgid "%s %d일차"
+msgstr "%s第%d天"
+
+msgid "%s Lv.%d 레벨 업!"
+msgstr "%s升至 Lv.%d！"
+
+msgid "개간괭이"
+msgstr "开垦镐"
+
+msgid "밭 가장자리 한 칸 개간"
+msgstr "在田边开垦一格"
+
+msgid "밭 안에서 바로 옆 잔디를 향해 한 칸씩 개간합니다. 사이의 울타리는 회수합니다."
+msgstr "站在田里，面向相邻的草地开垦一格，并收回中间的篱笆。"
+
+msgid "나무 울타리"
+msgstr "木篱笆"
+
+msgid "울타리 설치"
+msgstr "设置篱笆"
+
+msgid "밭 가장자리에서 원하는 변을 향해 설치합니다."
+msgstr "在田边面向想要设置篱笆的一侧。"
+
+msgid "밭 안에서 바로 옆 잔디를 향하세요."
+msgstr "请站在田里，面向紧邻的草地。"
+
+msgid "농장 안 빈 잔디만 개간할 수 있어요."
+msgstr "请选择农场内的空草地。"
+
+msgid "시설과 겹칩니다."
+msgstr "与设施重叠。"
+
+msgid "밭 가장자리의 변을 향하세요."
+msgstr "请面向田地的外缘。"
+
+msgid "남쪽 출입구는 비워 두세요."
+msgstr "请留出南边的出入口。"
+
+msgid "이미 울타리가 있어요."
+msgstr "这里已有篱笆。"
+
+msgid "한 칸 개간 완료"
+msgstr "已开垦一格"
+
+msgid "울타리 설치 완료"
+msgstr "已设置篱笆"
+
+msgid "울타리 회수 완료"
+msgstr "已收回篱笆"
+
+msgid "Space · 밭 한 칸 개간"
+msgstr "空格 · 开垦一格田地"
+
+msgid "Space · 이 변에 울타리 설치"
+msgstr "空格 · 在这一侧设置篱笆"
+
+msgid "Space · 떨어진 울타리 줍기"
+msgstr "空格 · 捡起掉落的篱笆"
+
+msgid "울타리를 담을 공간이 필요해요."
+msgstr "背包需要空间收起篱笆。"
+
+msgid "울타리 %d개를 가방에 담았어요."
+msgstr "已将%d段篱笆放入背包。"
+
+msgid "가방이 가득 차 울타리 %d개가 밭에 떨어졌어요."
+msgstr "背包已满，%d段篱笆留在田里。"
+
+msgid "울타리 %d개 회수 · %d개는 밭에 떨어졌어요."
+msgstr "已收回%d段篱笆，%d段留在田里。"

@@ -27,34 +27,6 @@
       "license": "사용자 제공 이미지. 별도 라이선스 정보 없음."
     },
     {
-      "path": "assets/terrain/grass_corners.png",
-      "category": "terrain",
-      "size": [
-        32,
-        32
-      ],
-      "mode": "RGBA",
-      "alpha": "hard",
-      "status": "차분한 녹색 잔디와 다진 황토 원화 적용",
-      "source": "assets/concepts/rested-ground/source.png",
-      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화.",
-      "approval": "2026-12-01 잔디 밀도와 대비 완화 및 평탄한 오솔길로 수정 요청"
-    },
-    {
-      "path": "assets/terrain/grass_soil.png",
-      "category": "terrain",
-      "size": [
-        256,
-        192
-      ],
-      "mode": "RGBA",
-      "alpha": "hard",
-      "status": "차분한 녹색 잔디와 다진 황토 원화 적용",
-      "source": "assets/concepts/rested-ground/source.png",
-      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화.",
-      "approval": "2026-12-01 잔디 밀도와 대비 완화 및 평탄한 오솔길로 수정 요청"
-    },
-    {
       "path": "assets/terrain/soil.png",
       "category": "terrain",
       "size": [
@@ -1363,6 +1335,20 @@
       "approval": "괭이·벌목용 도끼·목조 제작대 및 숙련도·레시피 아이콘 신규 제작 요청"
     },
     {
+      "path": "assets/structures/workbench_views.png",
+      "category": "structures",
+      "size": [
+        256,
+        72
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/crafting/workbench_directions.png",
+      "license": "프로젝트용 ImageGen 제작 원화.",
+      "status": "설치용 목조 제작대 4방향 시트 · 남/서/북/동 순서",
+      "approval": "기존 제작대 원화를 기준으로 동서남북 회전 및 두 칸 배치 요청"
+    },
+    {
       "path": "assets/structures/workbench.png",
       "category": "structures",
       "size": [
@@ -1403,6 +1389,20 @@
       "license": "프로젝트용 ImageGen 제작 원화.",
       "status": "제작 시스템용 게임 에셋",
       "approval": "괭이·벌목용 도끼·목조 제작대 및 숙련도·레시피 아이콘 신규 제작 요청"
+    },
+    {
+      "path": "assets/ui/skill_arm_strength.png",
+      "category": "ui",
+      "size": [
+        24,
+        24
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/crafting/arm_strength_source.png",
+      "license": "프로젝트용 ImageGen 제작 원화.",
+      "status": "벌목 Lv.2 팔힘 증가 보상 아이콘",
+      "approval": "굽힌 팔과 알통 픽셀아트 시안에 사용자 ‘이 팔 아이콘으로 적용’ 승인"
     },
     {
       "path": "assets/ui/skill_foraging.png",
@@ -1585,6 +1585,1648 @@
       "source": "대화 내 이미지 생성 원화 중 나무 상자와 보관 조작 아이콘",
       "license": "프로젝트용 생성 원화",
       "approval": "사용자의 나무 상자 및 아이콘 제작 요청"
+    },
+    {
+      "path": "assets/terrain/seasons/summer/terrain.png",
+      "category": "terrain",
+      "size": [
+        128,
+        96
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "봄 기준 assets/terrain/terrain.png · 내장 이미지 생성 도구의 계절 원화",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 계절 표시 적용"
+    },
+    {
+      "path": "assets/terrain/seasons/summer/footpath.png",
+      "category": "terrain",
+      "size": [
+        128,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "봄 기준 assets/terrain/footpath.png · 내장 이미지 생성 도구의 계절 원화",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 계절 표시 적용"
+    },
+    {
+      "path": "assets/terrain/seasons/summer/bed_rim.png",
+      "category": "terrain",
+      "size": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "봄 기준 assets/terrain/bed_rim.png · 내장 이미지 생성 도구의 계절 원화",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 계절 표시 적용"
+    },
+    {
+      "path": "assets/structures/seasons/summer/woodland_trees.png",
+      "category": "structures",
+      "size": [
+        192,
+        112
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "봄 기준 assets/structures/woodland_trees.png · 내장 이미지 생성 도구의 계절 원화",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 계절 표시 적용"
+    },
+    {
+      "path": "assets/structures/seasons/summer/cherry_blossom_trees.png",
+      "category": "structures",
+      "size": [
+        192,
+        112
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "봄 기준 assets/structures/cherry_blossom_trees.png · 내장 이미지 생성 도구의 계절 원화",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 계절 표시 적용"
+    },
+    {
+      "path": "assets/terrain/seasons/summer/meadow_details.png",
+      "category": "terrain",
+      "size": [
+        192,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "봄 기준 assets/terrain/meadow_details.png · 내장 이미지 생성 도구의 계절 원화",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 계절 표시 적용"
+    },
+    {
+      "path": "assets/terrain/seasons/summer/spring_wildflowers.png",
+      "category": "terrain",
+      "size": [
+        128,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "봄 기준 assets/terrain/spring_wildflowers.png · 내장 이미지 생성 도구의 계절 원화",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 계절 표시 적용"
+    },
+    {
+      "path": "assets/effects/seasons/summer/oak_leaf.png",
+      "category": "effects",
+      "size": [
+        4,
+        3
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "봄 기준 assets/effects/oak_leaf.png · 내장 이미지 생성 도구의 계절 원화",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 계절 표시 적용"
+    },
+    {
+      "path": "assets/effects/seasons/summer/cherry_petal.png",
+      "category": "effects",
+      "size": [
+        4,
+        3
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "봄 기준 assets/effects/cherry_petal.png · 내장 이미지 생성 도구의 계절 원화",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 계절 표시 적용"
+    },
+    {
+      "path": "assets/terrain/forage/seasons/summer/vine.png",
+      "category": "terrain",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "봄 기준 assets/terrain/forage/vine.png · 내장 이미지 생성 도구의 계절 원화",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 계절 표시 적용"
+    },
+    {
+      "path": "assets/terrain/seasons/autumn/terrain.png",
+      "category": "terrain",
+      "size": [
+        128,
+        96
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "봄 기준 assets/terrain/terrain.png · 내장 이미지 생성 도구의 계절 원화",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 계절 표시 적용"
+    },
+    {
+      "path": "assets/terrain/seasons/autumn/footpath.png",
+      "category": "terrain",
+      "size": [
+        128,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "봄 기준 assets/terrain/footpath.png · 내장 이미지 생성 도구의 계절 원화",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 계절 표시 적용"
+    },
+    {
+      "path": "assets/terrain/seasons/autumn/bed_rim.png",
+      "category": "terrain",
+      "size": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "봄 기준 assets/terrain/bed_rim.png · 내장 이미지 생성 도구의 계절 원화",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 계절 표시 적용"
+    },
+    {
+      "path": "assets/structures/seasons/autumn/woodland_trees.png",
+      "category": "structures",
+      "size": [
+        192,
+        112
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "봄 기준 assets/structures/woodland_trees.png · 내장 이미지 생성 도구의 계절 원화",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 계절 표시 적용"
+    },
+    {
+      "path": "assets/structures/seasons/autumn/cherry_blossom_trees.png",
+      "category": "structures",
+      "size": [
+        192,
+        112
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "봄 기준 assets/structures/cherry_blossom_trees.png · 내장 이미지 생성 도구의 계절 원화",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 계절 표시 적용"
+    },
+    {
+      "path": "assets/terrain/seasons/autumn/meadow_details.png",
+      "category": "terrain",
+      "size": [
+        192,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "봄 기준 assets/terrain/meadow_details.png · 내장 이미지 생성 도구의 계절 원화",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 계절 표시 적용"
+    },
+    {
+      "path": "assets/terrain/seasons/autumn/spring_wildflowers.png",
+      "category": "terrain",
+      "size": [
+        128,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "봄 기준 assets/terrain/spring_wildflowers.png · 내장 이미지 생성 도구의 계절 원화",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 계절 표시 적용"
+    },
+    {
+      "path": "assets/effects/seasons/autumn/oak_leaf.png",
+      "category": "effects",
+      "size": [
+        4,
+        3
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "봄 기준 assets/effects/oak_leaf.png · 내장 이미지 생성 도구의 계절 원화",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 계절 표시 적용"
+    },
+    {
+      "path": "assets/effects/seasons/autumn/cherry_petal.png",
+      "category": "effects",
+      "size": [
+        4,
+        3
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "봄 기준 assets/effects/cherry_petal.png · 내장 이미지 생성 도구의 계절 원화",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 계절 표시 적용"
+    },
+    {
+      "path": "assets/terrain/forage/seasons/autumn/vine.png",
+      "category": "terrain",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "봄 기준 assets/terrain/forage/vine.png · 내장 이미지 생성 도구의 계절 원화",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 계절 표시 적용"
+    },
+    {
+      "path": "assets/terrain/seasons/winter/terrain.png",
+      "category": "terrain",
+      "size": [
+        128,
+        96
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "봄 기준 assets/terrain/terrain.png · 내장 이미지 생성 도구의 계절 원화",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 계절 표시 적용"
+    },
+    {
+      "path": "assets/terrain/seasons/winter/footpath.png",
+      "category": "terrain",
+      "size": [
+        128,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "봄 기준 assets/terrain/footpath.png · 내장 이미지 생성 도구의 계절 원화",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 계절 표시 적용"
+    },
+    {
+      "path": "assets/terrain/seasons/winter/bed_rim.png",
+      "category": "terrain",
+      "size": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "봄 기준 assets/terrain/bed_rim.png · 내장 이미지 생성 도구의 계절 원화",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 계절 표시 적용"
+    },
+    {
+      "path": "assets/structures/seasons/winter/woodland_trees.png",
+      "category": "structures",
+      "size": [
+        192,
+        112
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "봄 기준 assets/structures/woodland_trees.png · 내장 이미지 생성 도구의 계절 원화",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 계절 표시 적용"
+    },
+    {
+      "path": "assets/structures/seasons/winter/cherry_blossom_trees.png",
+      "category": "structures",
+      "size": [
+        192,
+        112
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "봄 기준 assets/structures/cherry_blossom_trees.png · 내장 이미지 생성 도구의 계절 원화",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 계절 표시 적용"
+    },
+    {
+      "path": "assets/terrain/seasons/winter/meadow_details.png",
+      "category": "terrain",
+      "size": [
+        192,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "봄 기준 assets/terrain/meadow_details.png · 내장 이미지 생성 도구의 계절 원화",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 계절 표시 적용"
+    },
+    {
+      "path": "assets/terrain/seasons/winter/spring_wildflowers.png",
+      "category": "terrain",
+      "size": [
+        128,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "봄 기준 assets/terrain/spring_wildflowers.png · 내장 이미지 생성 도구의 계절 원화",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 계절 표시 적용"
+    },
+    {
+      "path": "assets/effects/seasons/winter/oak_leaf.png",
+      "category": "effects",
+      "size": [
+        4,
+        3
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "봄 기준 assets/effects/oak_leaf.png · 내장 이미지 생성 도구의 계절 원화",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 계절 표시 적용"
+    },
+    {
+      "path": "assets/effects/seasons/winter/cherry_petal.png",
+      "category": "effects",
+      "size": [
+        4,
+        3
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "봄 기준 assets/effects/cherry_petal.png · 내장 이미지 생성 도구의 계절 원화",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 계절 표시 적용"
+    },
+    {
+      "path": "assets/terrain/forage/seasons/winter/vine.png",
+      "category": "terrain",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "봄 기준 assets/terrain/forage/vine.png · 내장 이미지 생성 도구의 계절 원화",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 계절 표시 적용"
+    },
+    {
+      "path": "assets/crops/year_round/scallion_stages.png",
+      "category": "crops",
+      "size": [
+        160,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen · scallion 원화 SHA-256 15c41cc052131e8250384e3a35a3a78a17a7509a81c79afce87621c1d11053c3 · 기존 봄 작물과 채집 PNG 참조, 셀 분리·최근접 리샘플링",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 Lv.1 품목 적용"
+    },
+    {
+      "path": "assets/items/year_round/scallion_seed.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen · scallion 원화 SHA-256 15c41cc052131e8250384e3a35a3a78a17a7509a81c79afce87621c1d11053c3 · 기존 봄 작물과 채집 PNG 참조, 셀 분리·최근접 리샘플링",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 Lv.1 품목 적용"
+    },
+    {
+      "path": "assets/items/year_round/scallion_produce.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen · scallion 원화 SHA-256 15c41cc052131e8250384e3a35a3a78a17a7509a81c79afce87621c1d11053c3 · 기존 봄 작물과 채집 PNG 참조, 셀 분리·최근접 리샘플링",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 Lv.1 품목 적용"
+    },
+    {
+      "path": "assets/crops/rare/rare_scallion.png",
+      "category": "crops",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen · scallion 원화 SHA-256 15c41cc052131e8250384e3a35a3a78a17a7509a81c79afce87621c1d11053c3 · 기존 봄 작물과 채집 PNG 참조, 셀 분리·최근접 리샘플링",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 Lv.1 품목 적용"
+    },
+    {
+      "path": "assets/crops/year_round/cucumber_stages.png",
+      "category": "crops",
+      "size": [
+        160,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen · cucumber 원화 SHA-256 ea2d071c40bdebcfeb8f629cb574aaea524ee1e2e01ed84730a10bc4ace35e52 · 기존 봄 작물과 채집 PNG 참조, 셀 분리·최근접 리샘플링",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 Lv.1 품목 적용"
+    },
+    {
+      "path": "assets/items/year_round/cucumber_seed.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen · cucumber 원화 SHA-256 ea2d071c40bdebcfeb8f629cb574aaea524ee1e2e01ed84730a10bc4ace35e52 · 기존 봄 작물과 채집 PNG 참조, 셀 분리·최근접 리샘플링",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 Lv.1 품목 적용"
+    },
+    {
+      "path": "assets/items/year_round/cucumber_produce.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen · cucumber 원화 SHA-256 ea2d071c40bdebcfeb8f629cb574aaea524ee1e2e01ed84730a10bc4ace35e52 · 기존 봄 작물과 채집 PNG 참조, 셀 분리·최근접 리샘플링",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 Lv.1 품목 적용"
+    },
+    {
+      "path": "assets/crops/rare/rare_cucumber.png",
+      "category": "crops",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen · cucumber 원화 SHA-256 ea2d071c40bdebcfeb8f629cb574aaea524ee1e2e01ed84730a10bc4ace35e52 · 기존 봄 작물과 채집 PNG 참조, 셀 분리·최근접 리샘플링",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 Lv.1 품목 적용"
+    },
+    {
+      "path": "assets/crops/year_round/autumn_radish_stages.png",
+      "category": "crops",
+      "size": [
+        160,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen · autumn_radish 원화 SHA-256 c28edebc7b082a04251a780daa71a03caf243c980ac622a2342f4432ae534419 · 기존 봄 작물과 채집 PNG 참조, 셀 분리·최근접 리샘플링",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 Lv.1 품목 적용"
+    },
+    {
+      "path": "assets/items/year_round/autumn_radish_seed.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen · autumn_radish 원화 SHA-256 c28edebc7b082a04251a780daa71a03caf243c980ac622a2342f4432ae534419 · 기존 봄 작물과 채집 PNG 참조, 셀 분리·최근접 리샘플링",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 Lv.1 품목 적용"
+    },
+    {
+      "path": "assets/items/year_round/autumn_radish_produce.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen · autumn_radish 원화 SHA-256 c28edebc7b082a04251a780daa71a03caf243c980ac622a2342f4432ae534419 · 기존 봄 작물과 채집 PNG 참조, 셀 분리·최근접 리샘플링",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 Lv.1 품목 적용"
+    },
+    {
+      "path": "assets/crops/rare/rare_autumn_radish.png",
+      "category": "crops",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen · autumn_radish 원화 SHA-256 c28edebc7b082a04251a780daa71a03caf243c980ac622a2342f4432ae534419 · 기존 봄 작물과 채집 PNG 참조, 셀 분리·최근접 리샘플링",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 Lv.1 품목 적용"
+    },
+    {
+      "path": "assets/crops/year_round/bomdong_stages.png",
+      "category": "crops",
+      "size": [
+        160,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen · bomdong 원화 SHA-256 7fa8c549f79b43dabad01f392f85edd0b22a276f4af2f671e9adb9640ae31a68 · 기존 봄 작물과 채집 PNG 참조, 셀 분리·최근접 리샘플링",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 Lv.1 품목 적용"
+    },
+    {
+      "path": "assets/items/year_round/bomdong_seed.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen · bomdong 원화 SHA-256 7fa8c549f79b43dabad01f392f85edd0b22a276f4af2f671e9adb9640ae31a68 · 기존 봄 작물과 채집 PNG 참조, 셀 분리·최근접 리샘플링",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 Lv.1 품목 적용"
+    },
+    {
+      "path": "assets/items/year_round/bomdong_produce.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen · bomdong 원화 SHA-256 7fa8c549f79b43dabad01f392f85edd0b22a276f4af2f671e9adb9640ae31a68 · 기존 봄 작물과 채집 PNG 참조, 셀 분리·최근접 리샘플링",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 Lv.1 품목 적용"
+    },
+    {
+      "path": "assets/crops/rare/rare_bomdong.png",
+      "category": "crops",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen · bomdong 원화 SHA-256 7fa8c549f79b43dabad01f392f85edd0b22a276f4af2f671e9adb9640ae31a68 · 기존 봄 작물과 채집 PNG 참조, 셀 분리·최근접 리샘플링",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 Lv.1 품목 적용"
+    },
+    {
+      "path": "assets/terrain/forage/shepherds_purse.png",
+      "category": "terrain",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen · shepherds_purse 원화 SHA-256 93448f8904c3d68b9c87e075a64f5473104f576fe3e757c6657764ccf1bdc757 · 기존 봄 작물과 채집 PNG 참조, 셀 분리·최근접 리샘플링",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 Lv.1 품목 적용"
+    },
+    {
+      "path": "assets/items/forage/shepherds_purse.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen · shepherds_purse 원화 SHA-256 93448f8904c3d68b9c87e075a64f5473104f576fe3e757c6657764ccf1bdc757 · 기존 봄 작물과 채집 PNG 참조, 셀 분리·최근접 리샘플링",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 Lv.1 품목 적용"
+    },
+    {
+      "path": "assets/terrain/forage/wild_raspberry.png",
+      "category": "terrain",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen · wild_raspberry 원화 SHA-256 94e59b2de7592c5642c60551364939bf4c65907b0b9342091e0cc7ba6cd27390 · 기존 봄 작물과 채집 PNG 참조, 셀 분리·최근접 리샘플링",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 Lv.1 품목 적용"
+    },
+    {
+      "path": "assets/items/forage/wild_raspberry.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen · wild_raspberry 원화 SHA-256 94e59b2de7592c5642c60551364939bf4c65907b0b9342091e0cc7ba6cd27390 · 기존 봄 작물과 채집 PNG 참조, 셀 분리·최근접 리샘플링",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 Lv.1 품목 적용"
+    },
+    {
+      "path": "assets/terrain/forage/raspberry_bush.png",
+      "category": "terrain",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen · wild_raspberry 원화 SHA-256 94e59b2de7592c5642c60551364939bf4c65907b0b9342091e0cc7ba6cd27390 · 기존 봄 작물과 채집 PNG 참조, 셀 분리·최근접 리샘플링",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 Lv.1 품목 적용"
+    },
+    {
+      "path": "assets/terrain/forage/acorn.png",
+      "category": "terrain",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen · acorn 원화 SHA-256 2fe37187f1e199cee39a04334bab257bb419a1bb4f4223d4a92e01131034f359 · 기존 봄 작물과 채집 PNG 참조, 셀 분리·최근접 리샘플링",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 Lv.1 품목 적용"
+    },
+    {
+      "path": "assets/items/forage/acorn.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen · acorn 원화 SHA-256 2fe37187f1e199cee39a04334bab257bb419a1bb4f4223d4a92e01131034f359 · 기존 봄 작물과 채집 PNG 참조, 셀 분리·최근접 리샘플링",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 Lv.1 품목 적용"
+    },
+    {
+      "path": "assets/terrain/forage/silvergrass.png",
+      "category": "terrain",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen · silvergrass 원화 SHA-256 c9c7cb93d4a3352eda1123695b89f6bcff59f625da2ba87b82302d56f5fe0549 · 기존 봄 작물과 채집 PNG 참조, 셀 분리·최근접 리샘플링",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 Lv.1 품목 적용"
+    },
+    {
+      "path": "assets/items/forage/silvergrass.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen · silvergrass 원화 SHA-256 c9c7cb93d4a3352eda1123695b89f6bcff59f625da2ba87b82302d56f5fe0549 · 기존 봄 작물과 채집 PNG 참조, 셀 분리·최근접 리샘플링",
+      "license": "프로젝트용 생성 원화",
+      "status": "사용자 요청에 따라 Lv.1 품목 적용"
+    },
+    {
+      "path": "assets/terrain/forage/pebble.png",
+      "category": "terrain",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen · 회갈색 납작돌 · 원본 SHA-256 06c9d9d9527f6ee8ef64c9ff9f8136718469084458ad975ab7788407b8e98264",
+      "license": "프로젝트용 생성 원화",
+      "status": "돌멩이 채집물 원화 제작 요청 반영"
+    },
+    {
+      "path": "assets/items/forage/pebble.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen · 회갈색 납작돌 · 원본 SHA-256 06c9d9d9527f6ee8ef64c9ff9f8136718469084458ad975ab7788407b8e98264",
+      "license": "프로젝트용 생성 원화",
+      "status": "돌멩이 채집물 원화 제작 요청 반영"
+    },
+    {
+      "path": "assets/crops/seasonal/strawberry_stages.png",
+      "category": "crops",
+      "size": [
+        160,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "신규 작물 제작·적용 요청에 따라 연결. 개별 원화에 대한 사용자 검수 기록 없음.",
+      "source": "OpenAI ImageGen · 딸기 원본 시트 SHA-256 829fe0ba82c698dc3d84d453c58ab868fdedd7619e93a740dfc6f7af7a6f4dc6",
+      "license": "이 프로젝트용 생성 원화"
+    },
+    {
+      "path": "assets/items/seasonal/strawberry_seed.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "신규 작물 제작·적용 요청에 따라 연결. 개별 원화에 대한 사용자 검수 기록 없음.",
+      "source": "OpenAI ImageGen · 딸기 원본 시트 SHA-256 829fe0ba82c698dc3d84d453c58ab868fdedd7619e93a740dfc6f7af7a6f4dc6",
+      "license": "이 프로젝트용 생성 원화"
+    },
+    {
+      "path": "assets/items/seasonal/strawberry_produce.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "신규 작물 제작·적용 요청에 따라 연결. 개별 원화에 대한 사용자 검수 기록 없음.",
+      "source": "OpenAI ImageGen · 딸기 원본 시트 SHA-256 829fe0ba82c698dc3d84d453c58ab868fdedd7619e93a740dfc6f7af7a6f4dc6",
+      "license": "이 프로젝트용 생성 원화"
+    },
+    {
+      "path": "assets/crops/rare/rare_strawberry.png",
+      "category": "crops",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "신규 작물 제작·적용 요청에 따라 연결. 개별 원화에 대한 사용자 검수 기록 없음.",
+      "source": "OpenAI ImageGen · 딸기 원본 시트 SHA-256 829fe0ba82c698dc3d84d453c58ab868fdedd7619e93a740dfc6f7af7a6f4dc6",
+      "license": "이 프로젝트용 생성 원화"
+    },
+    {
+      "path": "assets/crops/seasonal/zucchini_stages.png",
+      "category": "crops",
+      "size": [
+        160,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "신규 작물 제작·적용 요청에 따라 연결. 개별 원화에 대한 사용자 검수 기록 없음.",
+      "source": "OpenAI ImageGen · 애호박 원본 시트 SHA-256 342acc7815e67dbf8b73dd6d37c3bab2f91ab17858522477f63437d7f19e28fb",
+      "license": "이 프로젝트용 생성 원화"
+    },
+    {
+      "path": "assets/items/seasonal/zucchini_seed.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "신규 작물 제작·적용 요청에 따라 연결. 개별 원화에 대한 사용자 검수 기록 없음.",
+      "source": "OpenAI ImageGen · 애호박 원본 시트 SHA-256 342acc7815e67dbf8b73dd6d37c3bab2f91ab17858522477f63437d7f19e28fb",
+      "license": "이 프로젝트용 생성 원화"
+    },
+    {
+      "path": "assets/items/seasonal/zucchini_produce.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "신규 작물 제작·적용 요청에 따라 연결. 개별 원화에 대한 사용자 검수 기록 없음.",
+      "source": "OpenAI ImageGen · 애호박 원본 시트 SHA-256 342acc7815e67dbf8b73dd6d37c3bab2f91ab17858522477f63437d7f19e28fb",
+      "license": "이 프로젝트용 생성 원화"
+    },
+    {
+      "path": "assets/crops/rare/rare_zucchini.png",
+      "category": "crops",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "신규 작물 제작·적용 요청에 따라 연결. 개별 원화에 대한 사용자 검수 기록 없음.",
+      "source": "OpenAI ImageGen · 애호박 원본 시트 SHA-256 342acc7815e67dbf8b73dd6d37c3bab2f91ab17858522477f63437d7f19e28fb",
+      "license": "이 프로젝트용 생성 원화"
+    },
+    {
+      "path": "assets/crops/seasonal/sweet_potato_stages.png",
+      "category": "crops",
+      "size": [
+        160,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "신규 작물 제작·적용 요청에 따라 연결. 개별 원화에 대한 사용자 검수 기록 없음.",
+      "source": "OpenAI ImageGen · 고구마 원본 시트 SHA-256 06f415bed0def86e9d04433c0f5caeb184bb7b442f8b62a49ab92a7c364c0863",
+      "license": "이 프로젝트용 생성 원화"
+    },
+    {
+      "path": "assets/items/seasonal/sweet_potato_seed.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "신규 작물 제작·적용 요청에 따라 연결. 개별 원화에 대한 사용자 검수 기록 없음.",
+      "source": "OpenAI ImageGen · 고구마 원본 시트 SHA-256 06f415bed0def86e9d04433c0f5caeb184bb7b442f8b62a49ab92a7c364c0863",
+      "license": "이 프로젝트용 생성 원화"
+    },
+    {
+      "path": "assets/items/seasonal/sweet_potato_produce.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "신규 작물 제작·적용 요청에 따라 연결. 개별 원화에 대한 사용자 검수 기록 없음.",
+      "source": "OpenAI ImageGen · 고구마 원본 시트 SHA-256 06f415bed0def86e9d04433c0f5caeb184bb7b442f8b62a49ab92a7c364c0863",
+      "license": "이 프로젝트용 생성 원화"
+    },
+    {
+      "path": "assets/crops/rare/rare_sweet_potato.png",
+      "category": "crops",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "신규 작물 제작·적용 요청에 따라 연결. 개별 원화에 대한 사용자 검수 기록 없음.",
+      "source": "OpenAI ImageGen · 고구마 원본 시트 SHA-256 06f415bed0def86e9d04433c0f5caeb184bb7b442f8b62a49ab92a7c364c0863",
+      "license": "이 프로젝트용 생성 원화"
+    },
+    {
+      "path": "assets/crops/seasonal/winter_carrot_stages.png",
+      "category": "crops",
+      "size": [
+        160,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "신규 작물 제작·적용 요청에 따라 연결. 개별 원화에 대한 사용자 검수 기록 없음.",
+      "source": "OpenAI ImageGen · 겨울당근 원본 시트 SHA-256 cfc53da632c1f4b927eac2b4eb9c19dcc5900472c3b568946b0463aaf32d2ffa",
+      "license": "이 프로젝트용 생성 원화"
+    },
+    {
+      "path": "assets/items/seasonal/winter_carrot_seed.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "신규 작물 제작·적용 요청에 따라 연결. 개별 원화에 대한 사용자 검수 기록 없음.",
+      "source": "OpenAI ImageGen · 겨울당근 원본 시트 SHA-256 cfc53da632c1f4b927eac2b4eb9c19dcc5900472c3b568946b0463aaf32d2ffa",
+      "license": "이 프로젝트용 생성 원화"
+    },
+    {
+      "path": "assets/items/seasonal/winter_carrot_produce.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "신규 작물 제작·적용 요청에 따라 연결. 개별 원화에 대한 사용자 검수 기록 없음.",
+      "source": "OpenAI ImageGen · 겨울당근 원본 시트 SHA-256 cfc53da632c1f4b927eac2b4eb9c19dcc5900472c3b568946b0463aaf32d2ffa",
+      "license": "이 프로젝트용 생성 원화"
+    },
+    {
+      "path": "assets/crops/rare/rare_winter_carrot.png",
+      "category": "crops",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "신규 작물 제작·적용 요청에 따라 연결. 개별 원화에 대한 사용자 검수 기록 없음.",
+      "source": "OpenAI ImageGen · 겨울당근 원본 시트 SHA-256 cfc53da632c1f4b927eac2b4eb9c19dcc5900472c3b568946b0463aaf32d2ffa",
+      "license": "이 프로젝트용 생성 원화"
+    },
+    {
+      "path": "assets/items/twig_bundle.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "요청한 가지 더미 제작·적용. 개별 원화 사용자 검수 전.",
+      "source": "OpenAI ImageGen · 나뭇가지 더미 SHA-256 f320d438bbc665516be195411657ea5672b792c8e99da304dbb3376439f338d2",
+      "license": "이 프로젝트용 생성 원화"
+    },
+    {
+      "path": "assets/structures/twig_bundle.png",
+      "category": "structures",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "요청한 가지 더미 제작·적용. 개별 원화 사용자 검수 전.",
+      "source": "OpenAI ImageGen · 나뭇가지 더미 SHA-256 f320d438bbc665516be195411657ea5672b792c8e99da304dbb3376439f338d2",
+      "license": "이 프로젝트용 생성 원화"
+    },
+    {
+      "path": "assets/crops/spring/chives_stages.png",
+      "category": "crops",
+      "size": [
+        352,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/chives_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/crops/spring/chives_rare.png",
+      "category": "crops",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/chives_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/items/seasonal/chives_seed.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/chives_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/items/seasonal/chives_produce.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/chives_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/items/seasonal/chives_rare_produce.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/chives_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/crops/summer/eggplant_stages.png",
+      "category": "crops",
+      "size": [
+        352,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/eggplant_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/crops/summer/eggplant_rare.png",
+      "category": "crops",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/eggplant_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/items/seasonal/eggplant_seed.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/eggplant_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/items/seasonal/eggplant_produce.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/eggplant_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/items/seasonal/eggplant_rare_produce.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/eggplant_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/crops/summer/cherry_tomato_stages.png",
+      "category": "crops",
+      "size": [
+        352,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/cherry_tomato_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/crops/summer/cherry_tomato_rare.png",
+      "category": "crops",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/cherry_tomato_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/items/seasonal/cherry_tomato_seed.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/cherry_tomato_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/items/seasonal/cherry_tomato_produce.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/cherry_tomato_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/items/seasonal/cherry_tomato_rare_produce.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/cherry_tomato_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/crops/autumn/broccoli_stages.png",
+      "category": "crops",
+      "size": [
+        352,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/broccoli_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/crops/autumn/broccoli_rare.png",
+      "category": "crops",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/broccoli_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/items/seasonal/broccoli_seed.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/broccoli_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/items/seasonal/broccoli_produce.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/broccoli_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/items/seasonal/broccoli_rare_produce.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/broccoli_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/crops/autumn/red_chard_stages.png",
+      "category": "crops",
+      "size": [
+        352,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/red_chard_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/crops/autumn/red_chard_rare.png",
+      "category": "crops",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/red_chard_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/items/seasonal/red_chard_seed.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/red_chard_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/items/seasonal/red_chard_produce.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/red_chard_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/items/seasonal/red_chard_rare_produce.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/red_chard_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/crops/winter/winter_leek_stages.png",
+      "category": "crops",
+      "size": [
+        352,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/winter_leek_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/crops/winter/winter_leek_rare.png",
+      "category": "crops",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/winter_leek_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/items/seasonal/winter_leek_seed.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/winter_leek_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/items/seasonal/winter_leek_produce.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/winter_leek_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/items/seasonal/winter_leek_rare_produce.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/winter_leek_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/crops/winter/kale_stages.png",
+      "category": "crops",
+      "size": [
+        352,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/kale_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/crops/winter/kale_rare.png",
+      "category": "crops",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/kale_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/items/seasonal/kale_seed.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/kale_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/items/seasonal/kale_produce.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/kale_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/items/seasonal/kale_rare_produce.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/kale_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/crops/spring/pea_repeat_stages.png",
+      "category": "crops",
+      "size": [
+        256,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/pea_repeat_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/items/log_pile.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "Lv.2 반복 수확·보관용 원화를 정리해 적용",
+      "source": "assets/concepts/crops/lv2/log_pile_source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화. 외부 원본 사용 없음.",
+      "approval": "2026-12-04 사용자 요청에 따른 Lv.2 기능용 원화 제작 및 적용"
+    },
+    {
+      "path": "assets/structures/sprinkler.png",
+      "category": "structures",
+      "size": [
+        12,
+        7
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "게임 표시 크기용 PNG",
+      "source": "assets/concepts/sprinkler/intersection-sprinkler-v4.png",
+      "license": "승인 시안을 참조해 내장 imagegen으로 제작한 프로젝트 원화.",
+      "approval": "2026-12-05 중앙 교차점 스프링클러 시안 적용 요청",
+      "prompt": "낮은 흑연색 원통 노즐, 타원형 윗면과 작은 분사구"
+    },
+    {
+      "path": "assets/items/sprinkler.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "게임 표시 크기용 PNG",
+      "source": "assets/concepts/sprinkler/intersection-sprinkler-v4.png",
+      "license": "승인 시안을 참조해 내장 imagegen으로 제작한 프로젝트 원화.",
+      "approval": "2026-12-05 중앙 교차점 스프링클러 시안 적용 요청",
+      "prompt": "낮은 흑연색 원통 노즐, 타원형 윗면과 작은 분사구"
+    },
+    {
+      "path": "assets/effects/sprinkler_spray.png",
+      "category": "effects",
+      "size": [
+        192,
+        20
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "게임 표시 크기용 PNG",
+      "source": "assets/concepts/sprinkler/intersection-sprinkler-v4.png",
+      "license": "승인 시안을 참조해 내장 imagegen으로 제작한 프로젝트 원화.",
+      "approval": "2026-12-05 중앙 교차점 스프링클러 시안 적용 요청",
+      "prompt": "노즐 입구에서 넓어지는 낮은 부채꼴 물살과 가장자리의 잔물방울"
+    },
+    {
+      "path": "assets/ui/crafting_lock.png",
+      "category": "ui",
+      "size": [
+        14,
+        17
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/ui/crafting_lock_source.png · OpenAI image_gen 생성 · assets/concepts/ui/crafting_lock.prompt.md",
+      "license": "OpenAI 생성 결과 · 프로젝트 UI용",
+      "status": "제작대·상점 공통 황동 자물쇠 · 원본 검수 후 Nearest 축소·8색 정리",
+      "approval": "2026-12-05 사용자 요청: 제작대에서 잠김 열쇄 에셋 더 보완해줘 · 상점 자물쇠도 같은 에셋으로 교체 요청",
+      "processing": "투명 여백 자르기, Nearest로 14×17 축소, 8색 양자화, 알파 0/255 정리 · 새 픽셀 도형 생성 없음"
+    },
+    {
+      "path": "assets/ui/seasons/spring.png",
+      "category": "ui",
+      "size": [
+        16,
+        16
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/seasons/spring_source.png · 내장 image_gen · 제작 프롬프트는 assets/concepts/seasons/README.md",
+      "license": "프로젝트용 생성 에셋",
+      "status": "달력·파종 계절 공통 PNG · 원본 및 16px 후처리 검수",
+      "approval": "2026-12-05 사용자 요청: 계절을 글씨로 표현하지 말고 아이콘으로 표현해줘 만들어서",
+      "processing": "투명 여백 자르기, Nearest 축소, 무디더 12색 정리, 알파 0/255, 투명 16×16 캔버스 정렬"
+    },
+    {
+      "path": "assets/ui/seasons/summer.png",
+      "category": "ui",
+      "size": [
+        16,
+        16
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/seasons/summer_source.png · 내장 image_gen · 제작 프롬프트는 assets/concepts/seasons/README.md",
+      "license": "프로젝트용 생성 에셋",
+      "status": "달력·파종 계절 공통 PNG · 원본 및 16px 후처리 검수",
+      "approval": "2026-12-05 사용자 요청: 계절을 글씨로 표현하지 말고 아이콘으로 표현해줘 만들어서",
+      "processing": "투명 여백 자르기, Nearest 축소, 무디더 12색 정리, 알파 0/255, 투명 16×16 캔버스 정렬"
+    },
+    {
+      "path": "assets/ui/seasons/autumn.png",
+      "category": "ui",
+      "size": [
+        16,
+        16
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/seasons/autumn_source.png · 내장 image_gen · 제작 프롬프트는 assets/concepts/seasons/README.md",
+      "license": "프로젝트용 생성 에셋",
+      "status": "달력·파종 계절 공통 PNG · 원본 및 16px 후처리 검수",
+      "approval": "2026-12-05 사용자 요청: 계절을 글씨로 표현하지 말고 아이콘으로 표현해줘 만들어서",
+      "processing": "투명 여백 자르기, Nearest 축소, 무디더 12색 정리, 알파 0/255, 투명 16×16 캔버스 정렬"
+    },
+    {
+      "path": "assets/ui/seasons/winter.png",
+      "category": "ui",
+      "size": [
+        16,
+        16
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/seasons/winter_source.png · 내장 image_gen · 제작 프롬프트는 assets/concepts/seasons/README.md",
+      "license": "프로젝트용 생성 에셋",
+      "status": "달력·파종 계절 공통 PNG · 원본 및 16px 후처리 검수",
+      "approval": "2026-12-05 사용자 요청: 계절을 글씨로 표현하지 말고 아이콘으로 표현해줘 만들어서",
+      "processing": "투명 여백 자르기, Nearest 축소, 무디더 12색 정리, 알파 0/255, 투명 16×16 캔버스 정렬"
+    },
+    {
+      "path": "assets/ui/season_calendar_paper.png",
+      "category": "ui",
+      "size": [
+        104,
+        26
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/ui/season_calendar_b_source.png · 내장 image_gen으로 제작한 B안의 종이 달력",
+      "license": "프로젝트용 생성 에셋",
+      "approval": "2026-12-05 사용자 선택 · B안으로 적용",
+      "processing": "승인 원본 자르기, Nearest 축소, 꽃 자리에 같은 원본의 빈 종이 적용, 무디더 24색 정리, 알파 0/255. 계절 아이콘과 날짜는 실행 중 표시."
+    },
+    {
+      "path": "assets/ui/harvest_hand.png",
+      "category": "ui",
+      "size": [
+        16,
+        16
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/harvest_tools/hand_source.png · 내장 image_gen · assets/concepts/harvest_tools/README.md",
+      "license": "프로젝트용 생성 에셋",
+      "status": "맨손 수확 표시용 PNG · 원본과 16px 후처리 검수",
+      "approval": "2026-12-05 사용자 요청: 수확도구도 아이콘(에셋)으로 표현해줘",
+      "processing": "투명 여백 자르기, Nearest 축소, 무디더 8색 정리, 알파 0/255, 투명 16×16 캔버스 정렬"
     }
   ]
 }

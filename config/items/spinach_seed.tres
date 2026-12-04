@@ -24,7 +24,6 @@ display_name = "시금치 씨앗"
 kind = 1
 icon = ExtResource("2")
 held_texture = SubResource("Held")
-max_quantity = 99
 consumable = true
 tilling_tool = ExtResource("4")
 work_texture = ExtResource("5")

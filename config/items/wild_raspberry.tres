@@ -1,0 +1,20 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/forage_item.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/items/forage/wild_raspberry.png" id="icon"]
+[ext_resource type="Texture2D" path="res://assets/terrain/forage/wild_raspberry.png" id="world"]
+
+[ext_resource type="Texture2D" path="res://assets/terrain/forage/raspberry_bush.png" id="bush"]
+
+[resource]
+script = ExtResource("item")
+picked_texture = ExtResource("bush")
+id = "wild_raspberry"
+display_name = "산딸기"
+required_gather_level = 3
+season = "summer"
+habitat = &"woodland_edge"
+kind = 5
+icon = ExtResource("icon")
+world_texture = ExtResource("world")
+sell_price = 6

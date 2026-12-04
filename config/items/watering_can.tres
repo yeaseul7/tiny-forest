@@ -22,7 +22,6 @@ description = "경작한 땅 한 칸에 물을 줍니다."
 kind = 0
 icon = ExtResource("2")
 held_texture = SubResource("Held")
-max_quantity = 1
 consumable = false
 tilling_tool = ExtResource("4")
 work_texture = ExtResource("5")
