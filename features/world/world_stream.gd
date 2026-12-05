@@ -3,11 +3,15 @@ extends Node2D
 var chunk_size: int
 var tree_spacing: int
 const BUILD_BUDGET_USEC := 1400
+const NatureRules := preload("res://config/art/undergrowth_rules.gd")
 const UNSET := Vector2i(-100, -100)
 
 class Chunk extends Node2D:
 	var ground := TileMapLayer.new()
 	var details := TileMapLayer.new()
+	# 값은 지형 종류와 길가·숲 가장자리 표시를 담는다. 시야 밖에서는 청크와 함께 해제한다.
+	var cover_sites: Dictionary[Vector2i, int] = {}
+	var cover_types: Dictionary[Vector2i, int] = {}
 	var tree_cells: Array[Vector2i] = []
 	var props: Array[Sprite2D] = []
 	var rows := 0
@@ -30,14 +34,16 @@ func configure(grid: RefCounted, view: Node2D) -> void:
 	tree_spacing = grid.layout.canopy_spacing
 	_view = view
 	view.season_art_changed.connect(_refresh_season)
+	view.cover_obstacles_changed.connect(_refresh_clearance)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	y_sort_enabled = true
 	var art: Resource = view.art
 	_tiles.tile_size = Vector2i.ONE * roundi(32 * art.terrain_density)
-	_add_atlas(art.terrain, 4)
-	_add_atlas(art.meadow_details, 6)
+	_add_atlas(0, art.terrain, 4)
+	_add_atlas(1, art.meadow_details, 6)
 	if art.spring_flowers != null:
-		_add_atlas(art.spring_flowers, 4)
+		_add_atlas(2, art.spring_flowers, 4)
+	_add_atlas(3, art.undergrowth, 4, 5)
 	_original_home_trees.assign(grid.tree_feet)
 	for y in range(grid.home.position.y, grid.home.end.y):
 		for x in range(grid.home.position.x, grid.home.end.x):
@@ -52,21 +58,24 @@ func _refresh_season() -> void:
 	_tiles.get_source(1).texture = art.meadow_details
 	if _tiles.has_source(2):
 		_tiles.get_source(2).texture = art.spring_flowers
-	for chunk in chunks.values():
+	_tiles.get_source(3).texture = art.undergrowth
+	for chunk: Chunk in chunks.values():
+		for cell: Vector2i in chunk.cover_sites:
+			_choose_cover(chunk, cell)
 		for tree: Sprite2D in chunk.props:
 			_view.refresh_tree_texture(tree, _grid.cell_at(tree.position))
 		for node in chunk.get_children():
 			if node is Line2D:
 				node.texture = art.footpath
 
-func _add_atlas(texture: Texture2D, columns: int) -> void:
+func _add_atlas(id: int, texture: Texture2D, columns: int, rows := 1) -> void:
 	var atlas := TileSetAtlasSource.new()
 	atlas.texture = texture
 	atlas.texture_region_size = _tiles.tile_size
-	_tiles.add_source(atlas)
-	for x in columns:
-		var coords := Vector2i(x, 0)
-		atlas.create_tile(coords)
+	_tiles.add_source(atlas, id)
+	for y in rows:
+		for x in columns:
+			atlas.create_tile(Vector2i(x, y))
 
 func update_focus(foot: Vector2, direction: Vector2) -> void:
 	var cell: Vector2i = _grid.cell_at(foot)
@@ -224,7 +233,7 @@ func _native_foot(cell: Vector2i, bits: int) -> Vector2:
 
 func _make_tree(chunk: Chunk, cell: Vector2i, foot: Vector2, variant: int) -> Sprite2D:
 	var sprite := Sprite2D.new()
-	sprite.texture = _view.art.tree_texture(cell - _grid.home.position)
+	sprite.texture = _view.tree_texture(cell)
 	sprite.region_enabled = true
 	sprite.region_rect = _view.art.source_region(sprite.texture, Rect2(96 * variant, 0, 96, 112))
 	sprite.centered = false
@@ -234,6 +243,9 @@ func _make_tree(chunk: Chunk, cell: Vector2i, foot: Vector2, variant: int) -> Sp
 	sprite.position = foot
 	chunk.add_child(sprite)
 	chunk.props.append(sprite)
+	_view.set_root_cover(sprite, cell)
+	# 미리 있던 장식 자리로 나무가 재생된 경우에도 뿌리 한 종류만 남긴다.
+	chunk.details.erase_cell(cell)
 	return sprite
 
 func _activate_tree(chunk: Chunk, tree: Sprite2D) -> void:
@@ -263,12 +275,29 @@ func _fill_cell(chunk: Chunk, cell: Vector2i) -> void:
 				_make_tree(chunk, cell, foot, (bits >> 23) & 1)
 	elif _has_ground_detail(bits):
 		var kind := (bits >> 24) % 4
-		if chance < grove * 0.48:
-			kind = 4 + (kind % 2)
-		var source := 1
-		if kind < 4 and _view.art.spring_flowers != null and ((bits >> 10) & 3) == 0:
-			source = 2
-		chunk.details.set_cell(cell, source, Vector2i(kind, 0))
+		var verge: bool = _grid.near_trail(point, 3.1)
+		var wooded := chance < grove * 0.48
+		chunk.cover_sites[cell] = kind + (4 if verge else 0) + (8 if wooded else 0)
+		_choose_cover(chunk, cell)
+
+func _choose_cover(chunk: Chunk, cell: Vector2i) -> void:
+	var site := chunk.cover_sites[cell]
+	var index: int = _view.nature_index(cell, site & 3, (site & 4) != 0, (site & 8) != 0)
+	chunk.cover_types[cell] = index
+	_display_cover(chunk, cell, index)
+
+func _display_cover(chunk: Chunk, cell: Vector2i, index: int) -> void:
+	if index < 0 or _grid.regrown_trees.has(cell) or _view.cover_blocked(cell):
+		chunk.details.erase_cell(cell)
+	else:
+		chunk.details.set_cell(cell, NatureRules.source(index), NatureRules.coords(index))
+
+func _refresh_clearance() -> void:
+	for chunk: Chunk in chunks.values():
+		for cell: Vector2i in chunk.cover_types:
+			_display_cover(chunk, cell, chunk.cover_types[cell])
+		for tree: Sprite2D in chunk.props:
+			tree.get_node("RootCover").visible = not _view.cover_blocked(_grid.cell_at(tree.position))
 
 func _add_trails(chunk: Chunk, key: Vector2i) -> void:
 	for route in 3:

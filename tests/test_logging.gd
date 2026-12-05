@@ -205,7 +205,7 @@ func run() -> void:
 	work.advance(0.02)
 	work.advance(5)
 	check(not grid.tree_feet.has(cell) and inv.quantity("wood") == amount and inv.quantity("axe") == 1, "목재 한 번 획득·도끼 보존")
-	check(inv.progression.totals.logging == 8 and inv.progression.totals.foraging == 0, "손도끼 성공 8 XP")
+	check(inv.progression.history.count("chop") == 1 and inv.progression.history.count("gather") == 0, "손도끼 벌목 한 번 기록")
 	check(not grid.walk_to(approach, foot).is_equal_approx(foot), "낙하 중에는 밑동 충돌 유지")
 	var fall = view._falling[cell]
 	var stump: Sprite2D = fall.get_parent()
@@ -278,7 +278,7 @@ func run() -> void:
 	work.advance(0.01)
 	check(not work.is_working() and grid.forage.size() == before.size() + 1, "1초 완료 시 판정값 60에서 가지 1개 드롭")
 	game._process(0.0)
-	check(game.get_node("HUD/WorkStatus").text == "Space · 나무 흔들기 · 나뭇가지 대기 60초", "선택한 나무에 남은 시간 표시")
+	check(game.get_node("HUD/WorkStatus").text == "클릭 / Space · 나무 흔들기 · 나뭇가지 대기 60초", "선택한 나무에 남은 시간 표시")
 	tap(KEY_SPACE)
 	check(work.is_working() and work.active_action == "shake", "대기 중에도 Space로 같은 나무 흔들기")
 	visual.set_frame_and_progress(1, 0.5)
@@ -292,15 +292,15 @@ func run() -> void:
 	check(work.state == work.State.COMPLETED and is_zero_approx(shaken_tree.get_node("StandingBody").rotation), "추가 흔들기도 정상 완료 후 원위치")
 	var drops: Array = grid.forage.keys().filter(func(c): return not before.has(c))
 	check(drops.size() == 1 and grid.tree_feet.has(next_cell) and not grid.felled_cells.has(next_cell), "나무를 보존하고 대기 중에는 가지 추가 드롭 없음")
-	check(inv.quantity("wood") == amount and inv.quantity("twig") == 0 and inv.progression.totals.logging == 8, "흔들기에 목재·벌목 경험치 없음")
+	check(inv.quantity("wood") == amount and inv.quantity("twig") == 0 and inv.progression.history.count("chop") == 1, "흔들기에 목재·벌목 행동 기록 없음")
 	if "--capture" in OS.get_cmdline_user_args():
 		await process_frame
 		await process_frame
 		await capture("shake_drop")
-	check(inv.quantity("vine") == 0 and inv.progression.totals.foraging == 0, "나무 흔들기로 덩굴이나 채집 XP를 지급하지 않는다")
+	check(inv.quantity("vine") == 0 and inv.progression.history.count("gather") == 0, "나무 흔들기로 덩굴이나 채집 기록이 생기지 않는다")
 	for dropped: Vector2i in drops:
 		check(grid.forage[dropped].id == "twig" and grid.gather(dropped, inv), "떨어진 나뭇가지 한 개씩 수집")
-	check(inv.progression.totals.foraging == 3, "떨어진 가지를 주운 뒤 3 XP")
+	check(inv.progression.history.count("gather") == 1, "떨어진 가지를 주운 뒤 채집 한 건 기록")
 	check(forage._pending.is_empty(), "흔들어 얻은 가지는 자연 채집물로 재생성되지 않는다")
 	var tree_foot: Vector2 = grid.tree_feet[next_cell]
 	var variant: int = grid.tree_variants[next_cell]
@@ -376,7 +376,7 @@ func run() -> void:
 	player.facing = Vector2i.RIGHT
 	player.refresh_visual()
 	inv.select_slot(1)
-	inv.progression.totals.logging = 120
+	inv.progression.levels.logging = 2
 	inv.progression.changed.emit()
 	work.select_cell(fast_cell)
 	check(work.try_start() and is_equal_approx(work._duration, 4.0), "벌목 Lv.2 손도끼는 실제 작업 시간을 4초로 단축")

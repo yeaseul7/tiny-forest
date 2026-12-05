@@ -1,5 +1,6 @@
 extends Resource
 
+@export var rotatable := false
 @export var tiles := Vector2i.ONE
 @export var home_only := true
 @export var draw_offset := Vector2.ZERO
@@ -8,7 +9,7 @@ extends Resource
 
 func area(target: Vector2i, standing: Vector2i, rotation: int = 0) -> Rect2i:
 	var size := tiles if rotation % 2 == 0 else Vector2i(tiles.y, tiles.x)
-	var look := target - standing
+	var look := (target - standing).sign()
 	var step := Vector2i(look.x if look.x != 0 else -look.y, look.y if look.y != 0 else look.x)
 	var last := target + (size - Vector2i.ONE) * step
 	return Rect2i(target.min(last), size)

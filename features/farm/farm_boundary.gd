@@ -5,6 +5,7 @@ var bed: Rect2i
 var home: Rect2i
 var extra: Dictionary[Vector2i, bool] = {}
 var posts: Dictionary[Vector2i, bool] = {}
+var peak_posts := 0
 var drops: Dictionary[Vector2i, int] = {}
 var bounds: Rect2i
 
@@ -12,12 +13,6 @@ func _init(starting_bed: Rect2i, farm_area: Rect2i) -> void:
 	bed = starting_bed
 	home = farm_area
 	bounds = bed
-	var ring := bed.grow(1).intersection(home)
-	for y in range(ring.position.y, ring.end.y):
-		for x in range(ring.position.x, ring.end.x):
-			var cell := Vector2i(x, y)
-			if not bed.has_point(cell) and cell != gate_cell():
-				posts[cell] = true
 
 func gate_cell() -> Vector2i:
 	return Vector2i(bed.get_center().x, bed.end.y)
@@ -39,7 +34,7 @@ func add_cell(cell: Vector2i) -> bool:
 	return posts.erase(cell)
 
 func snapshot() -> Dictionary:
-	return {"cells": extra.keys(), "posts": posts.keys(), "drops": drops.duplicate()}
+	return {"cells": extra.keys(), "posts": posts.keys(), "peak_posts": peak_posts, "drops": drops.duplicate()}
 
 # 새 모델에 먼저 읽는다. 실패한 저장이 현재 밭이나 가방을 부분 변경하지 않는다.
 func read_saved(data: Variant) -> bool:
@@ -74,13 +69,20 @@ func read_saved(data: Variant) -> bool:
 		drops[cell] = count
 	posts.clear()
 	if not data.has("posts"):
-		return _read_old_edges(data.get("fences"))
+		if not _read_old_edges(data.get("fences")):
+			return false
+		peak_posts = posts.size()
+		return true
 	if not data.posts is Array or data.has("fences"):
 		return false
 	for cell in data.posts:
 		if not cell is Vector2i or not home.has_point(cell) or has_cell(cell) or cell == gate_cell() or posts.has(cell):
 			return false
 		posts[cell] = true
+	var peak: Variant = data.get("peak_posts", posts.size())
+	if not peak is int or peak < posts.size() or peak > home.get_area():
+		return false
+	peak_posts = peak
 	return true
 
 # 옛 저장은 한 변당 한 개였다. 같은 바깥 칸을 공유하는 변의 여분도 보존한다.

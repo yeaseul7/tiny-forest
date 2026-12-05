@@ -1,0 +1,50 @@
+extends RefCounted
+
+# 완료된 행동을 종류·품목·도구 또는 출처별로 합산한다. 플레이 시간에 따라 로그 행이 늘지 않는다.
+var records: Dictionary[String, int] = {}
+
+func record(action: String, item := "", detail := "", amount := 1) -> void:
+	var key := "/".join([action, item, detail])
+	records[key] = records.get(key, 0) + amount
+
+func count(action: String, item := "", detail := "") -> int:
+	return evaluate({"action": action, "items": [item] if item != "" else [], "detail": detail})
+
+func evaluate(condition: Dictionary) -> int:
+	var total := 0
+	var distinct := {}
+	for key in records:
+		var parts := key.split("/")
+		var action: Variant = condition.action
+		if (action is Array and parts[0] not in action) or (action is String and parts[0] != action):
+			continue
+		var items: Array = condition.get("items", [])
+		if not items.is_empty() and parts[1] not in items:
+			continue
+		if condition.get("detail", "") != "" and parts[2] != condition.detail:
+			continue
+		total += records[key]
+		distinct[parts[1]] = true
+	return distinct.size() if condition.get("distinct", false) else total
+
+func record_removal(action: String, item: String, amount: int) -> void:
+	var grown := mini(amount, maxi(0, count("harvest", "", item) - count("sell", item, "harvested") - count("discard", item, "harvested")))
+	if grown > 0:
+		record(action, item, "harvested", grown)
+	var gathered := mini(amount - grown, gathered_available(item))
+	if gathered > 0:
+		record(action, item, "gathered", gathered)
+	if grown + gathered < amount:
+		record(action, item, "", amount - grown - gathered)
+
+func gathered_available(item: String) -> int:
+	return maxi(0, count("gather", item) - count("material", item) - count("sell", item, "gathered") - count("discard", item, "gathered"))
+
+func record_craft(item: String, amount: int, materials: Dictionary, batches: int) -> void:
+	var from_field := false
+	for material: String in materials:
+		var used := mini(gathered_available(material), materials[material] * batches)
+		if used > 0:
+			from_field = true
+			record("material", material, "", used)
+	record("craft", item, "gathered" if from_field else "", amount)

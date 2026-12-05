@@ -33,6 +33,11 @@ func prepare() -> void:
 	legacy.store_double(899.5)
 	legacy.close()
 	var game = await open_farm()
+	check(game.get_node("HUD/WorkbenchGoal").visible and game._save_game(), "설치 전 첫 목표와 시작 소지품 저장")
+	unload_current_scene()
+	await process_frame
+	game = await open_farm()
+	check(game.get_node("HUD/WorkbenchGoal").visible, "설치 전 재접속에서 첫 목표 이어가기")
 	var inv = game.inventory
 	var grid = game.grid
 	var cell: Vector2i = grid.bed_rect.get_center()
@@ -69,12 +74,8 @@ func prepare() -> void:
 		inv.add_item(id)
 	# 즉시 종료하는 시험에서는 숙련도 모델만 갱신하고 레벨업 음원은 재생하지 않는다.
 	inv.progression.level_up.disconnect(game._show_level)
-	for i in 110:
-		inv.progression.complete_action("gather:twig")
-	for i in 15:
-		inv.progression.complete_action("chop")
-	for i in 40:
-		inv.progression.complete_action("harvest")
+	inv.progression.restore({"levels": {"foraging": 3, "logging": 2, "farming": 2}})
+	inv.progression.record_action("harvest", "spinach", "spinach")
 	inv.money = 100
 	check(inv.progression.request_recipe("recipe_mattock") and inv.purchase("recipe_mattock"), "추가 제작법 의뢰·구매")
 	inv.add_item("wood", 67)
@@ -106,6 +107,7 @@ func prepare() -> void:
 
 func verify(expected_money := 193) -> void:
 	var game = await open_farm()
+	check(not game.get_node("HUD/WorkbenchGoal").visible, "제작대가 있는 농장 재접속 시 첫 목표 종료 유지")
 	var grid = game.grid
 	var inv = game.inventory
 	var cell: Vector2i = grid.bed_rect.get_center()
@@ -120,7 +122,7 @@ func verify(expected_money := 193) -> void:
 	check(game.get_node("Farm/FarmView")._ripe_glints.has(cell), "성숙 표시 재구성")
 	check(inv.money == expected_money and inv.bag_size() == 30 and inv.selected_slot == 1 and inv.selected_id() == "wood", "최종 소지금·확장 가방·선택 퀵슬롯")
 	check(inv.store.count_at(1) == 50 and inv.quantity("wood") == 67 and inv.slot_item(2) == "spinach_seed" and inv.slot_item(3) == "watering_can", "스택·나머지 퀵슬롯 보존")
-	check(inv.progression.totals.logging == 120 and inv.progression.totals.farming == 400 and inv.progression.learned.has("recipe_mattock") and inv.progression.requested_recipe_id == "recipe_mattock", "숙련도·제작법")
+	check(inv.progression.level("logging") == 2 and inv.progression.history.count("harvest") == 1 and inv.progression.learned.has("recipe_mattock") and inv.progression.requested_recipe_id == "recipe_mattock", "숙련도·제작법")
 	check(inv.quantity("fertilizer") == 100 and inv._waiting_rewards.is_empty(), "99개 초과 비료를 중복 지급 없이 복원")
 	check(game.get_node("Farm/Player").position == grid.cell_center(standing) + Vector2(1.25, 2.5) and game.get_node("Farm/Player").facing == Vector2i.LEFT, "플레이어 위치와 방향")
 	check(grid.bench_facing == grid.BenchFacing.WEST and game.get_node("Farm/Workbench").visible and not grid.can_move(Vector2i(8, 6), Vector2i(7, 6)) and inv.quantity("workbench") == 0, "설치한 제작대 표시·충돌·아이템 보존")
@@ -197,7 +199,10 @@ func check_repeat_crop_file() -> void:
 			plot.rare = true
 			data.farm.watered.append(plot.cell)
 	data.inventory.progression.recipes.append("recipe_felling_axe")
-	data.inventory.progression.xp.farming = 240
+	data.inventory.progression.recipes.erase("recipe_fertilizer")
+	data.inventory.progression.erase("levels")
+	data.inventory.progression.erase("history")
+	data.inventory.progression.xp = {"farming": 240, "logging": 120, "foraging": 108}
 	var legacy_items := ["pea_seed", "felling_axe"]
 	for index in range(data.inventory.quick_slot_count, data.inventory.slots.size()):
 		if data.inventory.slots[index].is_empty():
@@ -209,14 +214,19 @@ func check_repeat_crop_file() -> void:
 	check(save.write(data), "회차가 없는 이전 완두콩·도끼 저장")
 	var game = await open_farm()
 	var grid = game.grid
+	var evidence: Dictionary = game.inventory.progression.history.records.duplicate()
+	check(evidence.get("chop//", 0) > 0 and not evidence.has("chop//axe") and evidence.get("gather/pebble/", 0) == 1, "확인된 벌목·채집 기록과 알 수 없는 도구 구분")
+	check(evidence.get("fertilize/spinach/planted", 0) == 1 and game.inventory.progression.history.count("craft") == 0, "작물의 비료 기록만 복원하고 보유 도끼로 제작을 추정하지 않음")
 	check(grid.can_harvest(cell) and grid.is_rare(cell) and grid.harvest_count(cell) == 0, "구버전 완두콩 성숙도와 희귀 판정 유지")
-	check(game.inventory.progression.totals.farming == 240 and game.inventory.quantity("pea_seed") == 1 and game.inventory.purchase_error("pea_seed").contains("Lv.4"), "이전 경험치·보유 씨앗 복원과 새 구매 조건 적용")
+	check(game.inventory.progression.level("farming") == 2 and game.inventory.quantity("pea_seed") == 1 and game.inventory.purchase_error("pea_seed").contains("Lv.4"), "이전 경험치·보유 씨앗 복원과 새 구매 조건 적용")
 	check(game.inventory.quantity("felling_axe") == 1 and game.inventory.progression.learned.has("recipe_felling_axe"), "구버전 도끼와 배운 제작법 유지")
+	check(game.inventory.progression.learned.has("recipe_fertilizer") and game.inventory.quantity("fertilizer") == 100, "이전 저장에 시작 비료 제작법을 추가하고 기존 수량 보존")
 	check(grid.harvest(cell), "이전 포기의 첫 수확")
 	unload_current_scene()
 	await process_frame
 	game = await open_farm()
 	grid = game.grid
+	check(game.inventory.progression.history.records == evidence, "새 형식 재접속에서 이전 행동 기록 중복 반영 방지")
 	check(not grid.is_watered(cell) and not grid.is_rare(cell) and grid.harvest_count(cell) == 1, "중간 수확 후 재접속 · 재급수 대기와 남은 1회")
 	check(grid.water(cell), "재급수")
 	grid.advance_growth(12.5)
@@ -260,7 +270,9 @@ func check_legacy_bag_files() -> void:
 		data.inventory.progression.recipes.erase("recipe_twig_bundle")
 		if "recipe_wooden_chest" not in data.inventory.progression.recipes:
 			data.inventory.progression.recipes.append("recipe_wooden_chest")
-		data.inventory.progression.xp.foraging = sample[1]
+		data.inventory.progression.erase("levels")
+		data.inventory.progression.erase("history")
+		data.inventory.progression.xp = {"foraging": sample[1], "logging": 120, "farming": 400}
 		path = original + ".bag%d" % sample[0]
 		save.path = path
 		check(save.write(data), "구버전 가방 파일 기록")
@@ -272,10 +284,10 @@ func check_legacy_bag_files() -> void:
 			var game = await open_farm()
 			var inv = game.inventory
 			var unlocked: bool = inv.progression.level("foraging") >= 2
-			check(inv.progression.learned.has("recipe_twig_bundle") == unlocked and inv.progression.learned.has("recipe_wooden_chest") == unlocked, "기존 저장의 채집 레벨로 두 제작법 복원")
+			check(inv.progression.learned.has("recipe_twig_bundle") == unlocked and inv.progression.learned.has("recipe_wooden_chest"), "기존 저장의 채집 레벨로 두 제작법 복원")
 			var chest_cell: Vector2i = game.grid.home.position + Vector2i(3, 2)
 			check(inv.quantity("wooden_chest") == 1 and game.grid.chests.size() == 2 and game.grid.chests[chest_cell].store.total("vine") == 11 and game.grid.bundles.is_empty(), "소지 상자와 설치한 상자 내용물 보존")
-			check(inv.bag_size() == sample[2] and inv.progression.totals.foraging == sample[1] and inv.selected_id() == "wood" and inv.store.slots.slice(0, 6) == slots.slice(0, 4) + [{}, {}] and inv.store.slots.slice(6, 6 + sample[0]) == slots.slice(4), "%d칸 저장의 %d번째 실행 · 누적 XP·가방·퀵슬롯" % [sample[0], launch + 1])
+			check(inv.bag_size() == sample[2] and not inv.progression.snapshot().has("xp") and inv.selected_id() == "wood" and inv.store.slots.slice(0, 6) == slots.slice(0, 4) + [{}, {}] and inv.store.slots.slice(6, 6 + sample[0]) == slots.slice(4), "%d칸 저장의 %d번째 실행 · 누적 XP·가방·퀵슬롯" % [sample[0], launch + 1])
 			unload_current_scene()
 			await process_frame
 		DirAccess.remove_absolute(path)

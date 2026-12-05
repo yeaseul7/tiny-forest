@@ -20,6 +20,8 @@ func run() -> void:
 	player.set_physics_process(false)
 	var farm_view = scene.get_node("Farm/FarmView")
 	check(farm_view.bed_rect.size == Vector2i(3, 3), "Default bed is 3 by 3")
+	check(farm_view.get_children().all(func(node): return not node is Sprite2D or node.texture != farm_view.FENCE), "새 게임 화면에 기둥과 난간이 없다")
+	check(preload("res://tests/work_fixture.gd").restore_fenced_bed(scene.grid, scene.inventory.catalog), "울타리가 있는 기존 저장 복원")
 	var bed_center_x: float = farm_view.bed_rect.get_center().x * scene.grid.tile_size + scene.grid.tile_size / 2.0
 	var north_rails := 0
 	var south_rails := 0
@@ -109,7 +111,12 @@ func run() -> void:
 				check(held.animation == StringName(state + "_" + entry[1]), "아이템별 방향·동작 시트를 선택한다")
 				check(held.frame == 3 and is_equal_approx(held.frame_progress, 0.5), "도구가 본체 프레임과 진행률을 따른다")
 				check(held.position == visual.position and held.rotation == 0.0, "도구 포즈는 노드 이동·회전 대신 프레임에 들어 있다")
-				check(held.sprite_frames.get_frame_texture(held.animation, 3).get_size() == Vector2(48, 64), "도구는 48×64px 프레임을 표시한다")
+				var atlas: AtlasTexture = held.sprite_frames.get_frame_texture(held.animation, 3)
+				check((atlas.get_size() * held.scale).is_equal_approx(Vector2(48, 64)), "도구의 논리 프레임은 48×64px이다")
+				if id == "hoe":
+					var sheet: Texture2D = item.work_texture if state == "work" else item.held_texture
+					check(atlas.atlas == sheet and held.scale == visual.scale, "호미는 본체와 같은 밀도의 동작별 시트를 사용한다")
+					check(held.offset == Vector2(0, -30), "호미의 모든 방향과 자세는 발 (36,78)을 기준으로 정렬한다")
 	scene.free()
 	print("Animation checks: %d, failures: %d" % [checks, failures])
 	quit(1 if failures else 0)

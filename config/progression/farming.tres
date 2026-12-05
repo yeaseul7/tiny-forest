@@ -9,5 +9,29 @@ id = "farming"
 title = "농사"
 icon = ExtResource("icon")
 level_cap = 4
-requirements = PackedInt32Array(180, 360, 720)
-action_xp = {"till": 2, "plant": 2, "harvest": 10}
+missions = {2: [
+  {
+    "id": "farming_first_harvest",
+    "label": "첫 작물 수확",
+    "action": "harvest"
+  },
+  {
+    "id": "farming_crop_variety",
+    "label": "작물 3종 수확",
+    "action": "harvest",
+    "distinct": true,
+    "goal": 3
+  },
+  {
+    "id": "farming_feed_crop",
+    "label": "작물에 비료 주기",
+    "action": ["fertilize", "plant"],
+    "detail": "planted"
+  },
+  {
+    "id": "farming_sell_harvest",
+    "label": "수확한 작물 판매",
+    "action": "sell",
+    "detail": "harvested"
+  }
+]}

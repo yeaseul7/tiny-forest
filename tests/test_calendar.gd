@@ -36,6 +36,7 @@ func run() -> void:
 	game.legacy_calendar_path = path + ".legacy"
 	change_scene_to_node(game)
 	await scene_changed
+	preload("res://tests/work_fixture.gd").finish_first_greeting(game)
 	game.set_process(false)
 	check(game.calendar.played_seconds == 0 and game.get_node("HUD/Calendar/%Date").text == "봄 1일차", "저장 없는 실행의 첫 날짜")
 	var spring: AudioStreamMP3 = game.get_node("SeasonMusic").stream
@@ -66,8 +67,11 @@ func run() -> void:
 	check(grid.growth_stage(cell) == 1 and next.calendar.day == 80, "봄에 누적된 시금치 성장")
 	next._process(1)
 	check(next.get_node("HUD/Calendar/%Date").text == "여름 1일차", "계절 경계에서 달력 표시 갱신")
-	var default_music: AudioStreamMP3 = next.get_node("SeasonMusic").stream
-	check(default_music.resource_path == "res://assets/audio/sunlight_on_the_furrows.mp3", "여름 첫날 기존 배경음악으로 전환")
+	var summer_player: AudioStreamPlayer = next.get_node("SeasonMusic")
+	var summer: AudioStreamMP3 = summer_player.stream
+	check(summer.resource_path == "res://assets/audio/morning_on_the_porch.mp3" and summer.loop, "여름 첫날 여름 곡으로 전환하고 반복 재생")
+	if AudioServer.get_driver_name() != "Dummy":
+		check(summer_player.playing, "여름 첫날 음악 재생 시작")
 	var shop = next.get_node("HUD/SeedShop")
 	await shop._enter()
 	next._process(38.99)
@@ -100,13 +104,33 @@ func run() -> void:
 	await scene_changed
 	resumed.set_process(false)
 	var music: AudioStreamPlayer = resumed.get_node("SeasonMusic")
-	check(resumed.calendar.season_id == "summer" and music.stream == default_music, "여름에 재개하면 기존 곡 선택")
-	for season_id: String in ["autumn", "winter", "spring"]:
+	check(resumed.calendar.season_id == "summer" and music.stream == summer, "여름에 재개하면 여름 곡 선택")
+	if AudioServer.get_driver_name() != "Dummy":
+		check(music.playing, "여름 저장 복원 직후 음악 재생")
+	var expected_tracks := {
+		"autumn": preload("res://assets/audio/sunlight_on_the_furrows_autumn.mp3"),
+		"winter": preload("res://assets/audio/fireside_carol.mp3"),
+	}
+	for season_id: String in ["autumn", "winter"]:
 		resumed.calendar.advance(Calendar.DAY_SECONDS * Calendar.DAYS_PER_SEASON)
-		var expected := spring if season_id == "spring" else default_music
-		check(resumed.calendar.season_id == season_id and music.stream == expected, "계절 전환 시 배경음악 선택 · " + season_id)
+		var track: AudioStreamMP3 = expected_tracks[season_id]
+		check(resumed.calendar.season_id == season_id and music.stream == track and track.loop, "계절 전환 시 전용 곡 반복 재생 · " + season_id)
 		if AudioServer.get_driver_name() != "Dummy":
-			check(music.playing, "선택한 배경음악 재생 중 · " + season_id)
+			check(music.playing, "계절 전환 직후 음악 재생 · " + season_id)
+		resumed = MAIN.instantiate()
+		resumed.save_path = path
+		resumed.legacy_calendar_path = path + ".legacy"
+		change_scene_to_node(resumed)
+		await scene_changed
+		resumed.set_process(false)
+		music = resumed.get_node("SeasonMusic")
+		check(resumed.calendar.season_id == season_id and music.stream == track, "저장 복원 시 제철 곡 선택 · " + season_id)
+		if AudioServer.get_driver_name() != "Dummy":
+			check(music.playing, "저장 복원 직후 음악 재생 · " + season_id)
+	resumed.calendar.advance(Calendar.DAY_SECONDS * Calendar.DAYS_PER_SEASON)
+	check(resumed.calendar.year == 2 and resumed.calendar.season_id == "spring" and music.stream == spring, "다음 해 봄 배경음악으로 전환")
+	if AudioServer.get_driver_name() != "Dummy":
+		check(music.playing, "다음 해 봄 음악 재생")
 	unload_current_scene()
 	await process_frame
 	DirAccess.remove_absolute(path)

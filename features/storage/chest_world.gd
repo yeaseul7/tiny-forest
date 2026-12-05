@@ -30,6 +30,7 @@ func configure(model: RefCounted, actor: Node2D, items: RefCounted) -> void:
 	add_child(_guide)
 	_guide.hide()
 	add_child(preview)
+	player.placement.preview_cleared.connect(_clear_preview)
 	grid.workbench_placed.connect(_invalidate)
 	grid.tree_collisions_changed.connect(_invalidate)
 	grid.boundary_changed.connect(_invalidate)
@@ -76,6 +77,11 @@ func _sync_sprites() -> void:
 func _foot(cell: Vector2i) -> Vector2:
 	return grid.cell_center(cell) + grid.CRATE.placement.draw_offset
 
+func _clear_preview() -> void:
+	preview.hide()
+	_guide.hide()
+	_invalidate()
+
 func _invalidate() -> void:
 	_last_target = NONE
 
@@ -83,13 +89,13 @@ func _process(_delta: float) -> void:
 	if player == null:
 		return
 	var id: String = inventory.selected_id()
-	preview.visible = id in [grid.Chest.ITEM, grid.BUNDLE_ITEM] and not player.interaction_blocked and not player.is_moving
+	preview.visible = id in [grid.Chest.ITEM, grid.BUNDLE_ITEM] and player.placement.can_preview() and player.get_node("Tilling").field_action == &"place"
 	_guide.visible = preview.visible
 	if not preview.visible:
 		_invalidate()
 		return
 	var standing: Vector2i = player.occupied_cell()
-	var target: Vector2i = standing + player.facing
+	var target: Vector2i = player.placement.target_cell()
 	var occupied: bool = grid.workbench_cell_occupied(target)
 	preview.texture = CLOSED if id == grid.Chest.ITEM else BUNDLE
 	preview.position = _foot(target) if id == grid.Chest.ITEM else grid.cell_center(target)
@@ -102,22 +108,9 @@ func _process(_delta: float) -> void:
 		preview.self_modulate = Color(Guide.ALLOWED if _allowed else Guide.BLOCKED, 0.58)
 		_guide.present(inventory.catalog[id].placement.area(target, standing), grid.tile_size, _allowed)
 
-func _input(event: InputEvent) -> void:
-	if player == null or player.interaction_blocked or player.is_moving or player.get_node("Tilling").is_working():
-		return
-	if not event.is_action_pressed("use_tool") or event.is_echo():
-		return
-	var standing: Vector2i = player.occupied_cell()
-	var target: Vector2i = standing + player.facing
+func interact(target: Vector2i) -> void:
 	if grid.chests.has(target):
 		open_requested.emit(target)
 	elif grid.bundles.has(target):
 		if not grid.unpack_bundle(target, inventory):
 			notice.emit(tr("나뭇가지 100개를 담을 공간이 부족해요."))
-	elif inventory.selected_id() == grid.Chest.ITEM:
-		grid.place_chest(target, standing, inventory)
-	elif inventory.selected_id() == grid.BUNDLE_ITEM:
-		grid.place_bundle(target, standing, inventory)
-	else:
-		return
-	get_viewport().set_input_as_handled()

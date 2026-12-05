@@ -24,7 +24,10 @@ extends Resource
 @export var seasonal_textures: Dictionary[String, Dictionary]
 @export var bed_rim: Texture2D
 @export var footpath: Texture2D
+@export var undergrowth: Texture2D
 @export var meadow_details: Texture2D
+@export var snowman: Texture2D
+@export var christmas_trees: Texture2D
 @export var cherry_trees: Texture2D
 @export var spring_flowers: Texture2D
 @export var trees: Texture2D
@@ -36,7 +39,7 @@ extends Resource
 func density(texture: Texture2D) -> float:
 	if texture == shopkeeper:
 		return shopkeeper_density
-	if texture == fence or texture == trees or texture == cherry_trees or texture == seed_shop:
+	if texture == fence or texture == trees or texture == cherry_trees or texture == christmas_trees or texture == snowman or texture == seed_shop:
 		return structure_density
 	if texture == planted or texture == wet_planted:
 		return crop_density

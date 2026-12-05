@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://game/main.gd" id="1"]
 [ext_resource type="PackedScene" path="res://features/ui/calendar_view.tscn" id="calendar_view"]
@@ -19,8 +19,12 @@
 
 [ext_resource type="Script" path="res://features/farm/sprinkler_world.gd" id="sprinklers"]
 [ext_resource type="Script" path="res://features/storage/chest_world.gd" id="chests"]
+[ext_resource type="Script" path="res://features/world/structure_placement.gd" id="placement"]
+[ext_resource type="Script" path="res://features/ui/work_target_corners.gd" id="click_focus"]
 
 [ext_resource type="PackedScene" path="res://features/storage/storage_ui.tscn" id="storage_ui"]
+[ext_resource type="PackedScene" path="res://features/greeting/headman.tscn" id="headman"]
+[ext_resource type="PackedScene" path="res://features/greeting/first_greeting.tscn" id="greeting"]
 
 [sub_resource type="Shader" id="viewport_rim_shader"]
 code = "shader_type canvas_item;
@@ -70,6 +74,13 @@ script = ExtResource("sprinklers")
 
 [node name="Player" parent="Farm" instance=ExtResource("3")]
 
+[node name="Headman" parent="Farm" instance=ExtResource("headman")]
+
+[node name="ClickFocus" type="Node2D" parent="Farm"]
+visible = false
+z_index = 2
+script = ExtResource("click_focus")
+
 [node name="Camera2D" type="Camera2D" parent="Farm"]
 position = Vector2(320, 192)
 
@@ -105,6 +116,35 @@ theme_type_variation = &"HudText"
 offset_left = 8.0
 offset_top = 20.0
 
+[node name="WorkbenchGoal" type="PanelContainer" parent="HUD"]
+visible = false
+offset_left = 8.0
+offset_top = 8.0
+mouse_filter = 2
+theme_type_variation = &"SeasonCalendar"
+
+[node name="Row" type="HBoxContainer" parent="HUD/WorkbenchGoal"]
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Icon" type="TextureRect" parent="HUD/WorkbenchGoal/Row"]
+custom_minimum_size = Vector2(32, 32)
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="VBoxContainer" parent="HUD/WorkbenchGoal/Row"]
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="Title" type="Label" parent="HUD/WorkbenchGoal/Row/Text"]
+theme_type_variation = &"CalendarDate"
+text = "첫 목표 · 목조 제작대 설치"
+
+[node name="WorkbenchStep" type="Label" parent="HUD/WorkbenchGoal/Row/Text"]
+unique_name_in_owner = true
+
 [node name="Inventory" parent="HUD" instance=ExtResource("4")]
 
 [node name="Controls" parent="HUD" instance=ExtResource("help")]
@@ -136,3 +176,8 @@ stream = ExtResource("level_sound")
 volume_db = -10
 
 [node name="Storage" parent="HUD" instance=ExtResource("storage_ui")]
+
+[node name="StructurePlacement" type="Node" parent="."]
+script = ExtResource("placement")
+
+[node name="FirstGreeting" parent="." instance=ExtResource("greeting")]

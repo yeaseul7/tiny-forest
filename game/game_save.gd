@@ -1,6 +1,6 @@
 extends RefCounted
 
-const VERSION := 2
+const VERSION := 3
 const MAX_BYTES := 4 * 1024 * 1024
 const INTERVAL := 5.0
 const OLD_TWIG_BUNDLE := "twig_bundle_5"
@@ -75,6 +75,26 @@ static func _unpack_saved_slots(slots: Array, reserved: int, limit: int, extra: 
 		store.put("twig", accepted)
 		slots.assign(store.slots)
 	return extra - accepted
+
+# 구버전의 검증된 월드 기록만 사용한다. 소지품은 구매·이동 경로를 구분할 수 없다.
+static func restore_action_evidence(progress: RefCounted, grid: RefCounted, farm: Dictionary, forage: Dictionary) -> void:
+	var data: Dictionary = progress.snapshot()
+	var history := preload("res://features/progression/action_history.gd").new()
+	for entry: Dictionary in forage.pending:
+		history.record("gather", entry.id)
+	var cut: int = grid.felled_cells.size() + grid.regrown_trees.size()
+	if cut > 0:
+		history.record("chop", "", "", cut)
+	for entry: Dictionary in farm.crops:
+		var cell := Vector2i(entry.cell[0], entry.cell[1])
+		var crop: Resource = grid.planted_crop(cell)
+		if grid.is_fertilized(cell):
+			history.record("fertilize", crop.id, "planted")
+		var picked: int = grid.harvest_count(cell)
+		if picked > 0:
+			history.record("harvest", crop.id, "", picked)
+	data.history = history.records
+	progress.restore(data)
 
 func read(candidate: String) -> Dictionary:
 	var file := FileAccess.open(candidate, FileAccess.READ)

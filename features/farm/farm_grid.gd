@@ -214,7 +214,7 @@ func gather(cell: Vector2i, inventory: RefCounted) -> bool:
 		forage[cell] = item
 		return false
 	forage_gathered.emit(cell, item)
-	inventory.progression.complete_action("gather:" + item.id)
+	inventory.progression.record_action("gather", item.id)
 	return true
 
 func _add_structure_walls(box: Rect2) -> void:
@@ -283,7 +283,7 @@ func footprint_obstacle_reason(area: Rect2i) -> String:
 
 func _shape_placement_error(shape: Resource, target: Vector2i, standing: Vector2i, rotation: int) -> String:
 	if not contains(standing) or standing.distance_squared_to(target) != 1:
-		return tr("바로 앞 칸에 설치하세요.")
+		return tr("상하좌우로 인접한 칸에 설치하세요.")
 	var area: Rect2i = shape.area(target, standing, rotation)
 	if not Rect2i(Vector2i.ZERO, size).encloses(area):
 		return tr("지도 경계를 벗어납니다.")
@@ -395,6 +395,9 @@ func install_fence(cell: Vector2i, standing: Vector2i, inventory: RefCounted) ->
 	if not inventory.consume(FENCE_ITEM):
 		boundary.posts.erase(cell)
 		return false
+	if boundary.posts.size() > boundary.peak_posts:
+		boundary.peak_posts = boundary.posts.size()
+		inventory.progression.record_action("expand_fence", FENCE_ITEM)
 	_update_boundary()
 	return true
 
@@ -430,6 +433,7 @@ func clear_legacy_post_conflicts(foot: Vector2, active_forage: Array) -> void:
 			boundary.posts.erase(cell)
 			recovered += 1
 	if recovered > 0:
+		boundary.peak_posts = boundary.posts.size()
 		var center := bed_rect.get_center()
 		boundary.drops[center] = boundary.drops.get(center, 0) + recovered
 		_update_boundary()

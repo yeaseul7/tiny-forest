@@ -152,7 +152,7 @@ func depth_case(cherry: bool, front: bool) -> void:
 		player.set_physics_process(false)
 		player.position = grid.cell_center(standing)
 		player.facing = first - standing
-		bench._facing = rotation
+		player.placement.rotation_index = rotation
 		bench._process(0)
 		if not grid.place_workbench(first, standing, inv, rotation):
 			failed = true

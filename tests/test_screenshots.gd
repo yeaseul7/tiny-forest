@@ -44,8 +44,11 @@ func run() -> void:
 		return
 	await capture("inventory")
 	tap(KEY_ESCAPE)
-	for i in 12:
-		scene.inventory.progression.complete_action("gather:twig")
+	scene.inventory.progression.record_action("fertilize", "spinach", "planted")
+	tap(KEY_K)
+	await capture("growth_missions")
+	tap(KEY_ESCAPE)
+	preload("res://tests/mission_fixture.gd").foraging(scene.inventory.progression)
 	await create_timer(3.00).timeout
 	await capture("skills_level_up", Rect2i(515, 295, 189, 81))
 	await create_timer(1.25).timeout
@@ -65,6 +68,10 @@ func tap(key: Key) -> void:
 		root.push_input(event, true)
 
 func capture(label: String, region := Rect2i(Vector2i.ZERO, SIZE)) -> void:
+	# 창 포커스가 바뀔 때 실제 포인터가 슬롯 위로 돌아와도 툴팁이 배경을 가리지 않게 한다.
+	var mouse := InputEventMouseMotion.new()
+	mouse.position = Vector2(1, 1)
+	root.push_input(mouse, true)
 	await process_frame
 	await process_frame
 	RenderingServer.force_draw(false)

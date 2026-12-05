@@ -64,14 +64,13 @@ func run() -> void:
 	await create_timer(0.16).timeout
 	check(visual.frame != previous_frame, "Engine advances hoe animation")
 	player._physics_process(0.6)
-	check(player.position == stance and not player.is_moving, "Movement is locked during work")
+	check(player.position == stance and not player.is_moving, "이동 입력이 없으면 작업 위치 유지")
 	check(is_equal_approx(work.progress, 0.4), "Progress follows work duration")
 	check(grid.surface_at(start) == FarmGrid.Surface.SOIL and updates.is_empty(), "Partial work does not change soil")
 	for press in range(30):
 		check(not work.try_start(), "Duplicate work cannot start")
 	work._unhandled_input(key_event(KEY_SPACE, true, true))
 	check(is_equal_approx(work.progress, 0.4), "Duplicate and echo input cannot reset progress")
-	Input.action_press("move_right")
 	player._physics_process(0.899)
 	check(work.is_working() and grid.can_till(start), "No commit before 1.5 seconds")
 	player._physics_process(0.0011)
@@ -82,6 +81,7 @@ func run() -> void:
 	check(not work.try_start(), "Already tilled cell rejects duplicate work")
 	work.advance(100.0)
 	check(updates.size() == 1, "Completed operation cannot commit again")
+	Input.action_press("move_right")
 	player._physics_process(0.2)
 	Input.action_release("move_right")
 	player._physics_process(0.0)

@@ -103,11 +103,11 @@ func run() -> void:
 		check(not work.try_start() and grid.can_harvest(cell), "희귀 수확물의 수납 공간이 없으면 수확 보류")
 		inv.sell({id: inv.quantity(id)})
 		check(work.try_start(), "희귀 수확 시작")
-		var xp: int = inv.progression.totals.farming
+		var prior_count: int = inv.progression.history.count("harvest")
 		work.advance(0.1)
 		inv.select_slot(0)
 		work.advance(10)
-		check(work.state == work.State.CANCELLED and inv.progression.totals.farming == xp, "장비 변경으로 희귀 수확 취소 시 경험치 보존")
+		check(work.state == work.State.CANCELLED and inv.progression.history.count("harvest") == prior_count, "장비 변경으로 희귀 수확 취소 시 행동 기록 보존")
 		inv.select_slot(1)
 		check(grid.harvest_id(cell) == id and inv.quantity(id) == 0 and pickups.size() == before, "수확 취소 시 판정 유지·연출 없음")
 		check(work.try_start(), "취소 후 같은 희귀 작물 수확")

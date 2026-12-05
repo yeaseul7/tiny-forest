@@ -3,6 +3,118 @@
   "selected_front_design": "C",
   "assets": [
     {
+      "path": "assets/npcs/village_headman.png",
+      "category": "npcs",
+      "size": [
+        48,
+        105
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/village_headman/field_greeting_v2.png",
+      "license": "프로젝트용 이미지 생성 원화.",
+      "approval": "2026-12-05 수정한 필드 얼굴로 첫 인사 적용 승인",
+      "status": "농지 입구 이장님. 기준점 (24,105), 표시 높이 42px. 같은 원화의 장화를 나누어 걸음을 표현한다."
+    },
+    {
+      "path": "assets/portraits/village_headman.png",
+      "category": "portraits",
+      "size": [
+        128,
+        133
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "첫 인사 시안의 남색 모자 이장님 상반신. assets/concepts/village_headman/first_greeting_v2.png",
+      "license": "프로젝트용 이미지 생성 원화.",
+      "approval": "2026-12-05 첫 인사 시안의 게임 적용 요청",
+      "status": "대화창에 원본 크기로 표시하는 이장님 초상화."
+    },
+    {
+      "path": "assets/structures/seasons/winter/christmas_trees.png",
+      "category": "structures",
+      "size": [
+        192,
+        112
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/winter-festival/tree.png",
+      "license": "프로젝트를 위해 내장 이미지 생성 도구로 제작한 원화.",
+      "approval": "2026-12-05 사용자의 겨울 눈사람 및 12월 크리스마스 트리 제작·배치 요청",
+      "status": "실제 12월과 게임 겨울에 표시하는 96×112px 나무 두 변형, 접지 (48,102), 절단선 y=94."
+    },
+    {
+      "path": "assets/structures/seasons/winter/snowman.png",
+      "category": "structures",
+      "size": [
+        32,
+        40
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/winter-festival/snowman.png",
+      "license": "프로젝트를 위해 내장 이미지 생성 도구로 제작한 원화.",
+      "approval": "2026-12-05 사용자의 겨울 눈사람 및 12월 크리스마스 트리 제작·배치 요청",
+      "status": "게임 겨울에 농장 가장자리에 표시하는 빨간 방울모자 눈사람, 접지 (16,38)."
+    },
+    {
+      "path": "assets/terrain/undergrowth.png",
+      "category": "terrain",
+      "size": [
+        128,
+        160
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/seasonal-undergrowth/spring.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화.",
+      "approval": "2026-12-05 사용자의 계절별 자연환경 및 장식 개선 요청으로 제작·적용",
+      "status": "봄 지면 장식 4열 5행, 32px 투명 셀"
+    },
+    {
+      "path": "assets/terrain/seasons/summer/undergrowth.png",
+      "category": "terrain",
+      "size": [
+        128,
+        160
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/seasonal-undergrowth/summer.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화.",
+      "approval": "2026-12-05 사용자의 계절별 자연환경 및 장식 개선 요청으로 제작·적용",
+      "status": "여름 지면 장식 4열 5행, 32px 투명 셀"
+    },
+    {
+      "path": "assets/terrain/seasons/autumn/undergrowth.png",
+      "category": "terrain",
+      "size": [
+        128,
+        160
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/seasonal-undergrowth/autumn.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화.",
+      "approval": "2026-12-05 사용자의 계절별 자연환경 및 장식 개선 요청으로 제작·적용",
+      "status": "가을 지면 장식 4열 5행, 32px 투명 셀"
+    },
+    {
+      "path": "assets/terrain/seasons/winter/undergrowth.png",
+      "category": "terrain",
+      "size": [
+        128,
+        160
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/seasonal-undergrowth/winter.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트 원화.",
+      "approval": "2026-12-05 사용자의 계절별 자연환경 및 장식 개선 요청으로 제작·적용",
+      "status": "겨울 지면 장식 4열 5행, 32px 투명 셀"
+    },
+    {
       "path": "assets/player/shadow.png",
       "category": "player",
       "size": [
@@ -215,10 +327,10 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "status": "가방 리디자인 적용",
-      "source": "assets/concepts/inventory/tools.png",
-      "license": "대화 내 이미지 생성 도구로 제작한 원본. 별도 라이선스 표기 없음.",
-      "approval": "2026-12-01 사용자 요청에 따라 픽셀아트 인벤토리용으로 제작·적용"
+      "status": "한쪽 삼각날과 굽은 쇠목이 있는 한국식 호미 아이콘",
+      "source": "assets/concepts/homi/source.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 원본.",
+      "approval": "2026-12-05 사용자 요청에 따라 호미 형태를 새로 제작"
     },
     {
       "path": "assets/items/hoe_held.png",
@@ -381,15 +493,29 @@
       "status": "C안 이미지 생성 원본 후처리 · 게임 적용"
     },
     {
+      "path": "assets/player/c_farmer/hoe_carry.png",
+      "category": "items",
+      "size": [576, 384],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/homi/source.png · assets/player/c_farmer/movement.png의 손 접점과 가림 영역",
+      "license": "대화 내 이미지 생성 원본의 후처리.",
+      "approval": "2026-12-05 사용자 요청에 따라 새 호미를 휴대 자세에 적용",
+      "status": "C안 대기·걷기 방향별 4프레임 · 72×96 · 발 (36,78) · 밀도 1.5"
+    },
+    {
       "path": "assets/player/c_farmer/hoe_tool.png",
       "category": "items",
       "size": [
-        288,
-        256
+        432,
+        384
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "status": "기존 PNG 접점 정렬 후처리"
+      "source": "assets/concepts/homi/source.png · assets/player/c_farmer/hoe.png의 손 접점",
+      "license": "대화 내 이미지 생성 원본의 후처리.",
+      "approval": "2026-12-05 사용자 요청에 따라 새 호미를 경작 자세에 적용",
+      "status": "C안 경작 방향별 6프레임 · 72×96 · 발 (36,78) · 밀도 1.5"
     },
     {
       "path": "assets/terrain/meadow_details.png",
@@ -1431,6 +1557,34 @@
       "license": "프로젝트용 ImageGen 제작 원화.",
       "status": "제작 시스템용 게임 에셋",
       "approval": "괭이·벌목용 도끼·목조 제작대 및 숙련도·레시피 아이콘 신규 제작 요청"
+    },
+    {
+      "path": "assets/ui/placement_rotate.png",
+      "category": "ui",
+      "size": [
+        18,
+        18
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "https://github.com/halfmage/pixelarticons/blob/v1.8.1/svg/redo.svg",
+      "license": "MIT · Gerrit Halfmann · assets/ui/Pixelarticons-MIT.txt",
+      "status": "설치 회전 조작과 방향 표식",
+      "approval": "설치 모드 픽셀 아이콘 요청"
+    },
+    {
+      "path": "assets/ui/placement_mouse.png",
+      "category": "ui",
+      "size": [
+        14,
+        20
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "https://github.com/halfmage/pixelarticons/blob/v1.8.1/svg/mouse.svg",
+      "license": "MIT · Gerrit Halfmann · assets/ui/Pixelarticons-MIT.txt",
+      "status": "설치 좌클릭 입력",
+      "approval": "설치 모드 픽셀 아이콘 요청"
     },
     {
       "path": "assets/ui/recipe_check.png",

@@ -25,9 +25,12 @@ var _window_size := Vector2i.ZERO
 
 func _ready() -> void:
 	resized.connect(_fit_layout)
+	%PlacementPanel.visibility_changed.connect(_fit_skill_shortcut, CONNECT_DEFERRED)
+	%PlacementPanel.get_node("Plaque").item_rect_changed.connect(_fit_skill_shortcut, CONNECT_DEFERRED)
 	quick_bar.columns = Inventory.SLOT_COUNT
 	for index in quick_bar.columns:
 		quick_slots.append(_add_slot(quick_bar, true, index))
+	%Skills.category_changed.connect(_refresh_skills)
 	%SkillsButton.pressed.connect(_set_modal.bind(skills_panel))
 	%SkillTip.pressed.connect(_set_modal.bind(skills_panel))
 	%SkillsClose.pressed.connect(_set_modal.bind(null))
@@ -54,9 +57,12 @@ func _add_slot(parent: Container, quick: bool, index: int) -> Slot:
 	slot.name = "Slot%d" % (index + 1)
 	parent.add_child(slot)
 	slot.setup(self, quick, index)
+	if not quick:
+		slot.discard_requested.connect(_open_discard_menu.bind(slot))
 	return slot
 
 func configure(model: RefCounted, actor: Node2D) -> void:
+	$DiscardMenu.hide()
 	if inventory != null:
 		inventory.changed.disconnect(_refresh)
 		inventory.progression.changed.disconnect(_refresh_skills)
@@ -74,6 +80,7 @@ func set_inventory_open(open: bool) -> void:
 	_set_modal(panel if open else null)
 
 func _set_modal(target: Control) -> void:
+	$DiscardMenu.hide()
 	if get_viewport().gui_is_dragging():
 		get_viewport().gui_cancel_drag()
 	var unread: Array = inventory.progression.unread_levels.keys()
@@ -93,9 +100,9 @@ func _set_modal(target: Control) -> void:
 		quick_bar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	quick_bar.visible = not skills_panel.visible
 	_fit_layout()
-	_refresh_skills()
 	if skills_panel.visible:
-		%Skills.scroll_to_current.call_deferred("" if unread.is_empty() else unread.back())
+		%Skills.open_to("" if unread.is_empty() else unread.back())
+	_refresh_skills()
 	_refresh()
 
 func _refresh() -> void:
@@ -103,14 +110,13 @@ func _refresh() -> void:
 		bag_slots.append(_add_slot(%BagGrid, false, bag_slots.size()))
 	if panel.visible:
 		_fit_layout()
-	var occupied := 0
+	if $DiscardMenu.visible and not $DiscardMenu.matches_stack():
+		$DiscardMenu.hide()
+	%BagFullNotice.hide()
 	for slot in bag_slots:
 		slot.visible = slot.index < inventory.bag_size()
 		var id: String = inventory.bag_item(slot.index)
-		if not id.is_empty():
-			occupied += 1
 		slot.refresh(id, inventory.catalog.get(id), inventory.store.count_at(inventory.SLOT_COUNT + slot.index), slot.index == _bag_cursor)
-	%Capacity.text = tr("%d / %d칸") % [occupied, inventory.bag_size()]
 	_refresh_conversion()
 	for slot in quick_slots:
 		var id: String = inventory.slot_item(slot.index)
@@ -150,12 +156,16 @@ func choose(slot: Slot) -> void:
 	_refresh()
 	slot.flash()
 
+func _open_discard_menu(slot: Slot) -> void:
+	choose(slot)
+	$DiscardMenu.open(inventory, slot, $FieldHUD.get_global_rect())
+
 func unregister(slot: Slot) -> void:
 	if not slot.item_id.is_empty():
 		if inventory.assign_slot(slot.index, ""):
 			slot.flash()
 		else:
-			%Capacity.text = tr("인벤토리 공간 부족")
+			%BagFullNotice.show()
 
 func move_item(source: Slot, target: Slot) -> void:
 	if not panel.visible or source.item_id.is_empty():
@@ -189,6 +199,11 @@ func _shortcut(slot_index: int) -> void:
 
 func _input(event: InputEvent) -> void:
 	if inventory == null or not is_visible_in_tree() or player.storage_open or player.shop_open or player.pest_game_open or player.crafting_open or event.is_echo():
+		return
+	if $DiscardMenu.visible:
+		if event.is_action_pressed("cancel_work"):
+			$DiscardMenu.hide()
+			get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("inventory_toggle"):
 		set_inventory_open(not panel.visible)
@@ -234,16 +249,14 @@ func _fit_layout() -> void:
 	if not is_node_ready() or inventory == null:
 		return
 	# 정수 배율에서 창이 기본 해상도보다 작으면 논리 뷰포트 일부가 잘린다.
+	if _window_size != get_window().size:
+		$DiscardMenu.hide()
 	_window_size = get_window().size
 	var window_rect := Rect2(Vector2.ZERO, _window_size)
 	var visible_area := get_global_rect().intersection(get_viewport().get_final_transform().affine_inverse() * window_rect)
 	$FieldHUD.global_position = visible_area.position
 	$FieldHUD.size = visible_area.size
-	var button: Button = %SkillsButton
-	var frame: Control = %QuickSlotFrame
-	var bottom := -10.0 if button.position.x >= frame.get_rect().end.x + 6 else frame.offset_top - 6
-	button.offset_top = bottom - 57
-	button.offset_bottom = bottom
+	_fit_skill_shortcut()
 	if not (panel.visible or skills_panel.visible):
 		return
 	var center := visible_area.get_center()
@@ -261,11 +274,29 @@ func _fit_layout() -> void:
 		panel.size = Vector2(380, half_height * 2)
 		panel.global_position = (center - panel.size * 0.5).floor()
 
+func _fit_skill_shortcut() -> void:
+	if not is_node_ready():
+		return
+	var button: Button = %SkillsButton
+	var frame: Control = %QuickSlotFrame
+	var bottom := -10.0 if button.position.x >= frame.get_rect().end.x + 6 else frame.offset_top - 6
+	if bottom < -10 and %PlacementPanel.is_visible_in_tree():
+		var guide := %PlacementPanel.get_node("Plaque") as Control
+		if button.global_position.x < guide.get_global_rect().end.x + 6:
+			bottom = minf(bottom, guide.global_position.y - $FieldHUD.get_global_rect().end.y - 6)
+	button.offset_top = bottom - 57
+	button.offset_bottom = bottom
+
 func _refresh_skills() -> void:
 	var progress = inventory.progression
 	if skills_panel.visible:
 		%Skills.refresh(inventory)
-		progress.unread_levels.clear()
+		var selected: String = %Skills.selected_id
+		progress.unread_levels.erase(selected)
+		for missions: Array in progress.skills[selected].missions.values():
+			for mission: Dictionary in missions:
+				progress.unread_missions.erase(mission.id)
+	%SkillsButton.get_node("Unread").visible = not progress.unread_missions.is_empty() or not progress.unread_levels.is_empty()
 	if progress.unread_levels.is_empty():
 		%SkillTip.hide()
 	%SkillsButton.tooltip_text = tr("숙련도 (K)")

@@ -57,7 +57,8 @@ func run() -> void:
 		inv.add_item(feed, 30)
 	await process_frame
 	start_ms = Time.get_ticks_msec()
-	while inv.progression.level(skill) == 1:
+	var activity: String = {"farming": "harvest", "logging": "chop", "foraging": "gather"}[skill]
+	while inv.progression.history.count(activity) < 3:
 		await physics_frame
 		var dt: float = 1.0 / Engine.physics_ticks_per_second
 		if working + travel + waiting > 1800:
@@ -112,7 +113,7 @@ func run() -> void:
 			if int(waiting * 60) % 60 == 0:
 				blocked.clear()
 	var wall := (Time.get_ticks_msec()-start_ms)/1000.0
-	print("숙련도 측정 ", [skill,tool,feed,inv.progression.totals[skill],wall,working,travel,waiting,search_time,samples])
+	print("숙련도 측정 ", [skill,tool,feed,inv.progression.history.count(activity),wall,working,travel,waiting,search_time,samples])
 	var chime: AudioStreamPlayer = game.get_node("HUD/LevelChime")
 	if chime.playing:
 		await chime.finished

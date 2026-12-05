@@ -42,12 +42,12 @@ func run() -> void:
 	check(work.is_working() and inv.quantity("pebble") == 0, "1초 이전 미지급")
 	tap(KEY_ESCAPE)
 	work.advance(2.0)
-	check(grid.forage.get(first) == pebble and inv.progression.totals.foraging == 0, "취소 시 돌멩이와 경험치 보존")
+	check(grid.forage.get(first) == pebble and inv.progression.history.count("gather") == 0, "취소 시 돌멩이와 행동 기록 보존")
 	tap(KEY_SPACE)
 	var full: int = inv.available("wood")
 	inv.add_item("wood", full)
 	work.advance(1)
-	check(not work.is_working() and grid.forage.get(first) == pebble and inv.quantity("pebble") == 0 and inv.progression.totals.foraging == 0, "도중 가방 포화 시 지급·제거 없음")
+	check(not work.is_working() and grid.forage.get(first) == pebble and inv.quantity("pebble") == 0 and inv.progression.history.count("gather") == 0, "도중 가방 포화 시 지급·제거 없음")
 	check(inv.sell({"wood": full}), "가방 여유 복구")
 	for cell: Vector2i in [first, second]:
 		Fixture.stand_by(player, cell, Vector2i.LEFT)
@@ -55,7 +55,7 @@ func run() -> void:
 		check(work.is_working() and work.active_tool == player.bare_hands_tool, "Space로 맨손 줍기")
 		work.advance(1.0)
 		work.advance(1.0)
-	check(inv.quantity("pebble") == 2 and inv.progression.totals.foraging == 6 and not grid.forage.has(first) and not grid.forage.has(second), "두 번 완료해 2개·6 XP만 지급")
+	check(inv.quantity("pebble") == 2 and inv.progression.history.count("gather") == 2 and not grid.forage.has(first) and not grid.forage.has(second), "두 번 완료해 두 개와 채집 두 건 기록")
 	var standing: Vector2i = grid.home.position + Vector2i(2, 2)
 	var chest_cell := standing + Vector2i.RIGHT
 	inv.add_item("wooden_chest")

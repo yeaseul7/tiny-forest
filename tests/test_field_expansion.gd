@@ -57,6 +57,7 @@ func open_farm() -> Node:
 	game.legacy_calendar_path = path + ".legacy"
 	change_scene_to_node(game)
 	await scene_changed
+	preload("res://tests/work_fixture.gd").finish_first_greeting(game)
 	game.get_node("Farm/Player").set_physics_process(false)
 	return game
 
@@ -74,14 +75,28 @@ func run() -> void:
 	var inside := center + Vector2i.LEFT
 	var added := inside + Vector2i.LEFT
 	var outside := added + Vector2i.LEFT
-	var original_count: int = grid.boundary.posts.size()
-	inv.money = 110
+	check(grid.bed_rect.size == Vector2i(3, 3) and grid.boundary.posts.is_empty() and grid.fence_segments().is_empty(), "새 밭은 울타리와 충돌벽 없이 3×3으로 시작")
+	check(inv.quantity(grid.FENCE_ITEM) == 0 and grid.boundary.drops.is_empty(), "시작 가방과 바닥에 무료 울타리가 없음")
+	for side: Vector2i in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+		check(grid.can_move(center + side, center + side * 2) and grid.can_move(center + side * 2, center + side), "빈 밭의 네 방향으로 드나들 수 있음")
+	await capture("00-new-farm")
+	inv.money = 140
 	check(inv.purchase("clearing_mattock"), "개간괭이 상점 구매")
 	inv.assign_slot(0, "clearing_mattock")
+	check(inv.purchase(grid.FENCE_ITEM, 3), "첫 울타리는 상점에서 구매")
+	inv.assign_slot(4, grid.FENCE_ITEM)
+	inv.select_slot(4)
+	aim(game, inside, Vector2i.LEFT)
+	tap(KEY_SPACE)
+	work.advance(1.0)
+	check(grid.boundary.posts.size() == 1 and grid.boundary.posts.has(added) and inv.quantity(grid.FENCE_ITEM) == 2, "첫 수동 설치가 한 칸에 기둥 한 개만 생성")
+	for neighbor: Vector2i in [added + Vector2i.UP, added + Vector2i.UP * 2]:
+		check(grid.install_fence(neighbor, neighbor + Vector2i.LEFT, inv), "연결과 회수를 검증할 이웃 기둥 설치")
+	var original_count: int = grid.boundary.posts.size()
 	inv.select_slot(0)
 	check(grid.till(center) and grid.plant(center, "spinach_seed") and grid.water(center), "기존 밭 작물 준비")
 	aim(game, inside, Vector2i.LEFT)
-	check(grid.boundary.posts.has(added) and grid.crosses_fence(grid.cell_center(inside), grid.cell_center(added)), "초기 울타리와 충돌")
+	check(grid.boundary.posts.has(added) and grid.crosses_fence(grid.cell_center(inside), grid.cell_center(added)), "직접 설치한 울타리와 충돌")
 	await capture("01-before")
 	tap(KEY_SPACE)
 	check(work.is_working() and work.active_action == "expand", "울타리 안에서 Space로 개간 시작")
@@ -155,7 +170,7 @@ func run() -> void:
 	check(not fresh.restore_snapshot(corrupted, inv.catalog) and fresh.boundary.extra.is_empty(), "떨어져 있는 농지 저장 거절")
 	var old: Dictionary = fresh.snapshot()
 	old.erase("boundary")
-	check(fresh.restore_snapshot(old, inv.catalog) and fresh.boundary.extra.is_empty() and fresh.boundary.posts.size() == original_count, "구버전 저장 기본 3×3과 울타리 복원")
+	check(fresh.restore_snapshot(old, inv.catalog) and fresh.boundary.extra.is_empty() and fresh.boundary.posts.is_empty(), "울타리 기록이 없는 저장은 열린 3×3으로 복원")
 	check_edge_migration(grid, inv, center)
 	unload_current_scene()
 	await process_frame
@@ -199,6 +214,8 @@ func check_post_building(game: Node) -> void:
 	work.advance(0.5)
 	tap(KEY_ESCAPE)
 	check(not grid.boundary.posts.has(site) and inv.quantity("wooden_fence") == count, "설치 취소 시 기둥·난간·소비 없음")
+	check(not game.get_node("StructurePlacement").active(), "Esc로 진행 중 울타리 작업과 설치 모드를 함께 종료")
+	tap(KEY_5)
 	for dir: Vector2i in [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.UP, Vector2i.LEFT, Vector2i.DOWN]:
 		var cell := site + dir
 		var approach := dir if dir != Vector2i.ZERO else Vector2i.DOWN

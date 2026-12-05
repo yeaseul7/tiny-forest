@@ -8,5 +8,24 @@ script = ExtResource("1")
 id = "logging"
 title = "벌목"
 icon = ExtResource("icon")
-requirements = PackedInt32Array(120, 240, 480, 960)
-action_xp = {"chop": 8}
+missions = {2: [
+  {
+    "id": "logging_first_tree",
+    "label": "첫 나무 베기",
+    "action": "chop"
+  },
+  {
+    "id": "logging_make_hatchet",
+    "label": "손도끼 제작",
+    "action": "craft",
+    "items": [
+      "axe"
+    ]
+  },
+  {
+    "id": "logging_use_hatchet",
+    "label": "손도끼로 나무 베기",
+    "action": "chop",
+    "detail": "axe"
+  }
+]}

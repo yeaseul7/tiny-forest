@@ -9,5 +9,31 @@ id = "foraging"
 title = "채집"
 icon = ExtResource("icon")
 level_cap = 3
-requirements = PackedInt32Array(36, 72)
-action_xp = {"gather:vine": 3, "gather:twig": 3, "gather:pebble": 3, "gather:shepherds_purse": 5, "gather:wild_raspberry": 5, "gather:acorn": 5, "gather:silvergrass": 5}
+missions = {2: [
+  {
+    "id": "foraging_find_twig",
+    "label": "나뭇가지 줍기",
+    "action": "gather",
+    "items": [
+      "twig"
+    ]
+  },
+  {
+    "id": "foraging_find_vine",
+    "label": "덩굴 줍기",
+    "action": "gather",
+    "items": [
+      "vine"
+    ]
+  },
+  {
+    "id": "foraging_make_basic_tool",
+    "label": "채집 재료로 호미나 손도끼 제작",
+    "action": "craft",
+    "items": [
+      "axe",
+      "hoe"
+    ],
+    "detail": "gathered"
+  }
+]}

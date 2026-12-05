@@ -2,6 +2,7 @@ extends SceneTree
 
 const MAIN := preload("res://game/main.tscn")
 const Grid := preload("res://features/farm/farm_grid.gd")
+const Fixture := preload("res://tests/work_fixture.gd")
 var failures := 0
 var checks := 0
 
@@ -47,6 +48,7 @@ func run() -> void:
 	game.legacy_calendar_path = save_path + ".legacy"
 	change_scene_to_node(game)
 	await scene_changed
+	preload("res://tests/work_fixture.gd").finish_first_greeting(game)
 	game.get_node("HUD/PestGame").encounter_chance = 0
 	await process_frame
 	var grid = game.grid
@@ -56,7 +58,7 @@ func run() -> void:
 	var shop = game.get_node("HUD/SeedShop")
 	var id: String = grid.SPRINKLER_ITEM
 	inv.money = 900
-	inv.progression.restore({"xp": {"farming": 538}})
+	inv.progression.restore({"levels": {"farming": 2}})
 	check(not inv.can_purchase(id), "농사 Lv.2에서는 구매 불가")
 	var vertex: Vector2i = grid.bed_rect.position + Vector2i.ONE
 	var corner: Vector2i = vertex - Vector2i.ONE
@@ -64,8 +66,8 @@ func run() -> void:
 	inv.assign_slot(0, id)
 	check(not grid.place_sprinkler(vertex, corner, inv) and inv.quantity(id) == 1, "레벨 미달 설치 차단과 수량 보존")
 	tap(KEY_4)
-	inv.progression.complete_action("plant")
-	check(inv.progression.level("farming") == 3 and inv.unlock_names("farming", 3).has("스프링클러"), "누적 540 XP 경계에서 상점·숙련도 보상 해금")
+	inv.progression.restore({"levels": {"farming": 3}})
+	check(inv.progression.level("farming") == 3 and inv.unlock_names("farming", 3).has("스프링클러"), "기존 농사 Lv.3 복원 후 상점·숙련도 보상 해금")
 
 	player.position = grid.shop_door
 	tap(KEY_SPACE)
@@ -98,8 +100,9 @@ func run() -> void:
 	grid.advance_growth(90.0)
 	grid.harvest(vertex)
 	grid.fertilize(corner)
-	var xp: int = inv.progression.totals.farming
+	var prior_count: int = inv.progression.history.count("harvest")
 	player.position = grid.cell_center(corner) + Vector2(-5, -4)
+	Fixture.point_at(game, Vector2(vertex) * grid.tile_size)
 	await process_frame
 	await process_frame
 	check(world.target_vertex() == vertex and world.guide.visible and world.guide.allowed, "가까운 교차점의 2×2 설치 미리보기")
@@ -109,9 +112,11 @@ func run() -> void:
 	check(grid.sprinklers.is_empty(), "가방 열린 중 설치 차단")
 	tap(KEY_ESCAPE)
 	player.position = grid.cell_center(grid.bed_rect.position - Vector2i.ONE)
+	Fixture.point_at(game, Vector2(vertex) * grid.tile_size)
 	tap(KEY_SPACE)
 	check(grid.sprinklers.is_empty() and inv.quantity(id) == 2, "밭 외곽 설치 실패와 아이템 보존")
 	player.position = grid.cell_center(corner) + Vector2(-5, -4)
+	Fixture.point_at(game, Vector2(vertex) * grid.tile_size)
 	await process_frame
 	await capture("placement")
 	tap(KEY_SPACE)
@@ -135,9 +140,10 @@ func run() -> void:
 	check(grid.can_harvest(corner) and grid.harvest(corner), "두 번째 수확")
 	grid.advance_growth(35)
 	check(grid.harvest(corner) and grid.can_plant(corner) and grid.is_watered(corner), "마지막 수확 뒤 빈 경작지 재급수")
-	check(inv.progression.totals.farming == xp, "자동 급수에 추가 농사 경험치 없음")
+	check(inv.progression.history.count("harvest") == prior_count, "자동 급수에 추가 농사 행동 기록 없음")
 	tap(KEY_1)
 	player.position = grid.cell_center(outside) + Vector2.UP * 6
+	Fixture.point_at(game, Vector2(outside) * grid.tile_size)
 	tap(KEY_SPACE)
 	check(grid.sprinklers.size() == 2 and grid.is_watered(outside) and inv.quantity(id) == 0, "겹치는 이웃 교차점 설치와 새 범위 급수")
 	var later := outside + Vector2i.UP

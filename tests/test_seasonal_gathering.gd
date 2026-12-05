@@ -41,7 +41,7 @@ func run() -> void:
 	var grid = game.grid
 	var forage = game.get_node("Farm/Forage")
 	var inv = game.inventory
-	inv.progression.restore({"xp": {"foraging": 108}})
+	inv.progression.restore({"levels": {"foraging": 3}})
 	var player = game.get_node("Farm/Player")
 	var stream = game.get_node("Farm/WorldStream")
 	var work = player.get_node("Tilling")
@@ -68,14 +68,14 @@ func run() -> void:
 		var cell: Vector2i = picked
 		Fixture.stand_by(player, cell, Vector2i.LEFT)
 		inv.select_slot(0)
-		var xp: int = inv.progression.totals.foraging
+		var prior_count: int = inv.progression.history.count("gather")
 		var room: int = inv.available("wood")
-		check(inv.add_item("wood", room) and not work.try_start() and grid.forage.get(cell) == item and inv.progression.totals.foraging == xp, id + " 가방 포화 시 바닥과 경험치 보존")
+		check(inv.add_item("wood", room) and not work.try_start() and grid.forage.get(cell) == item and inv.progression.history.count("gather") == prior_count, id + " 가방 포화 시 바닥과 행동 기록 보존")
 		inv.sell({"wood": room})
 		check(work.try_start(), id + " 맨손 채집 시작")
 		work.advance(1)
 		work.advance(1)
-		check(inv.quantity(id) == 1 and inv.progression.totals.foraging == xp + 5 and not grid.forage.has(cell), id + " 한 개와 경험치 한 번")
+		check(inv.quantity(id) == 1 and inv.progression.history.count("gather") == prior_count + 1 and not grid.forage.has(cell), id + " 한 개와 행동 기록 한 번")
 		if id == "wild_raspberry":
 			check(forage._bushes.has(cell) and forage._bushes[cell].texture == item.picked_texture and grid.workbench_cell_occupied(cell), "열매가 사라진 덤불의 표시와 설치 점유")
 			forage._process(grid.layout.forage_respawn_seconds)

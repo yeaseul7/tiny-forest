@@ -45,13 +45,15 @@ func check_level_boundaries() -> void:
 		work.advance(1)
 		farm.get_node("Farm/Forage")._process(grid.layout.forage_respawn_seconds)
 		if count in [11, 12, 35, 36]:
-			var level := 1 if count < 12 else (2 if count < 36 else 3)
+			if count == 12:
+				check(inv.craft("recipe_hoe", 1), "채집한 가지와 덩굴로 호미 제작")
+			var level := 1 if count < 12 else 2
 			Fixture.stand_by(player, seasonal)
-			check(inv.progression.totals.foraging == count * 3 and inv.progression.level("foraging") == level and inv.bag_size() == 18 + (level - 1) * 6, "%d회 XP·레벨·가방" % count)
+			check(inv.progression.history.count("gather") == count and inv.progression.level("foraging") == level and inv.bag_size() == 18 + (level - 1) * 6, "%d회 채집 기록·레벨·가방" % count)
 			check(grid.forage.has(seasonal) and work.try_start() == (level == 3), "%d회 최초 배치된 냉이 채집 가능 여부" % count)
 	work.advance(1)
 	work.advance(1)
-	check(inv.quantity("shepherds_purse") == 1 and inv.progression.totals.foraging == 113 and notices == [2, 3], "MAX 이후 XP 누적·레벨 알림 각 한 번")
+	check(inv.quantity("shepherds_purse") == 0 and inv.progression.history.count("gather") == 36 and notices == [2], "반복 채집만으로 상위 단계 해금 방지")
 	farm.free()
 
 func check_vine_respawn_sites() -> void:
@@ -127,7 +129,7 @@ func run() -> void:
 			check(game.get_node("Farm/FarmView").is_open_meadow(cell), "농장 진입로와 구조물 외부")
 	check(nearby.has("vine") and nearby.has("twig"), "농장 주변에서 두 종류를 발견 가능")
 	for id in ["vine", "twig"]:
-		var before_xp: int = inv.progression.totals.foraging
+		var previous_count: int = inv.progression.history.count("gather")
 		var cell: Vector2i = nearby[id]
 		Fixture.stand_by(player, cell, Vector2i.RIGHT)
 		inv.select_slot(3)
@@ -141,7 +143,7 @@ func run() -> void:
 			inv.assign_slot(5, "axe")
 			check(inv.first_empty_slot() < 0, "빈 퀵슬롯 없이 채집")
 		work.update_target()
-		check(work.selected_cell == cell and work.action_hint() == "Space · %s 줍기" % grid.forage[cell].display_name, "도구를 든 상태로 채집 대상 선택")
+		check(work.selected_cell == cell and work.action_hint() == "클릭 / Space · %s 줍기" % grid.forage[cell].display_name, "도구를 든 상태로 채집 대상 선택")
 		tap(KEY_SPACE)
 		check(inv.selected_slot == 3 and not player.get_node("HeldItem").visible, "채집 중 물뿌리개를 잠시 내려놓고 슬롯 유지")
 		check(work.is_working() and work.active_action == "gather" and player.get_node("Visual").animation == &"plant_right", "Space로 맨손 줍기 동작 시작")
@@ -160,7 +162,7 @@ func run() -> void:
 		work.advance(0.02)
 		work.advance(1.0)
 		check(inv.selected_id() == "watering_can" and player.get_node("HeldItem").visible, "채집 완료 후 물뿌리개 복귀")
-		check(inv.progression.totals.foraging == before_xp + 3 and inv.progression.totals.logging == 0, "자연 채집 성공 시 독립 3 XP")
+		check(inv.progression.history.count("gather") == previous_count + 1 and inv.progression.history.count("chop") == 0, "자연 채집 성공 한 건 기록")
 		check(not grid.forage.has(cell) and inv.quantity(id) == 1 and inv.bag_index(id) >= 0, "완료 시 정확히 한 개 채집")
 	forage.set_process(false)
 	check(grid.forage.size() == count - 2, "두 개를 채집하면 월드 개수가 두 개 줄어든다")

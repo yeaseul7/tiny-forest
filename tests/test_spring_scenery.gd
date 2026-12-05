@@ -49,7 +49,7 @@ func run() -> void:
 		for x in range(grid.bed_rect.position.x, grid.bed_rect.end.x):
 			check(grid.can_till(Vector2i(x, y)), "초기 농사 상태를 바꾸지 않는다")
 	var stream = scene.get_node("Farm/WorldStream")
-	check(stream._tiles.get_source_count() == 3, "스트리밍 숲에도 별도 야생화 PNG 아틀라스를 등록한다")
+	check(stream._tiles.get_source_count() == 4, "스트리밍 숲에도 야생화 및 계절 식생 PNG 아틀라스를 등록한다")
 	scene.free()
 	print("봄 장식 검증: %d개, 실패: %d" % [checks, failures])
 	quit(1 if failures else 0)
