@@ -39,8 +39,21 @@ func click() -> void:
 		event.pressed = pressed
 		root.push_input(event, true)
 
+func check_marker_sizes(game: Node) -> void:
+	var field: Sprite2D = game.get_node("Farm/Headman/RequestMarker")
+	var room = game.get_node("FirstGreeting/Interior")
+	var indoors: Sprite2D = room.request_marker
+	room.fit(Rect2(Vector2.ZERO, Vector2(704, 448)))
+	var field_bounds := field.get_global_transform_with_canvas() * field.get_rect()
+	var room_bounds := indoors.get_global_transform_with_canvas() * indoors.get_rect()
+	check(field.texture == preload("res://assets/ui/skill_unread_bubble.png") and indoors.texture == field.texture, "밭과 실내에서 같은 느낌표 말풍선 사용")
+	check(field_bounds.size.round() == Vector2(16, 19) and room_bounds.size.round() == Vector2(14, 17), "기본 화면에서 승인된 밭·실내 말풍선 크기")
+	check(not field.visible and not indoors.visible, "첫 인사 전에는 두 말풍선을 숨김")
+
 func run() -> void:
+	root.size = Vector2i(704, 448)
 	var game = await open_farm()
+	check_marker_sizes(game)
 	var intro = game.get_node("FirstGreeting")
 	var npc = game.get_node("Farm/Headman")
 	var player = game.get_node("Farm/Player")

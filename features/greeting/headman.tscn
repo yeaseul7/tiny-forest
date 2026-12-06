@@ -5,6 +5,8 @@
 [ext_resource type="Texture2D" path="res://assets/player/shadow.png" id="shadow"]
 [ext_resource type="Script" path="res://features/greeting/headman.gd" id="script"]
 
+[ext_resource type="Texture2D" path="res://assets/ui/skill_unread_bubble.png" id="request_marker"]
+
 [node name="Headman" type="Node2D"]
 visible = false
 texture_filter = 1
@@ -39,3 +41,9 @@ sprite_frames = ExtResource("body")
 animation = &"idle"
 centered = false
 offset = Vector2(-24, -105)
+
+[node name="RequestMarker" type="Sprite2D" parent="."]
+visible = false
+z_index = 2
+position = Vector2(4, -52)
+texture = ExtResource("request_marker")

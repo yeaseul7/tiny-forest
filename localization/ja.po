@@ -1480,3 +1480,6 @@ msgstr "クリック / スペース · 次へ"
 
 msgid "클릭 / Space · 닫기"
 msgstr "クリック / スペース · 閉じる"
+
+msgid "클릭 / Space · 밖으로 나가기"
+msgstr "クリック / Space · 外に出る"

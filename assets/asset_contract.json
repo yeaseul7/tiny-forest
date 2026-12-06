@@ -3398,6 +3398,20 @@
       "license": "프로젝트 제공 UI 시안 발췌",
       "approval": "2026-12-06 사용자 요청에 따라 버튼 위에 얹는 작은 말풍선과 금빛·다홍색 참고 배색 적용",
       "processing": "기존 원화의 풀색 배경 제거, Nearest로 10×12px 축소, 말풍선과 느낌표를 금빛·다홍색으로 재배색, 알파 0/255"
+    },
+    {
+      "path": "assets/structures/headman_room.png",
+      "category": "structures",
+      "size": [
+        384,
+        256
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/structures/headman_house.png 참조, assets/concepts/village_headman/room_source.png",
+      "license": "프로젝트용 이미지 생성 원화.",
+      "approval": "2026-12-06 기존 주민 디자인을 기준으로 집 출입·보행 및 자택 보고 구현 요청. 신규 이미지의 개별 시각 승인은 대기 중.",
+      "status": "자택에서 보고할 때의 실내 배경."
     }
   ]
 }

@@ -1480,3 +1480,6 @@ msgstr "点击 / 空格 · 继续"
 
 msgid "클릭 / Space · 닫기"
 msgstr "点击 / 空格 · 关闭"
+
+msgid "클릭 / Space · 밖으로 나가기"
+msgstr "点击 / Space · 出门"

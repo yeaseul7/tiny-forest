@@ -1480,3 +1480,6 @@ msgstr "Click / Space · Next"
 
 msgid "클릭 / Space · 닫기"
 msgstr "Click / Space · Close"
+
+msgid "클릭 / Space · 밖으로 나가기"
+msgstr "Click / Space · Go outside"

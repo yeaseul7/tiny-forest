@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/greeting/headman_room.gd" id="room"]
+[ext_resource type="Texture2D" path="res://assets/structures/headman_room.png" id="background"]
+[ext_resource type="Texture2D" path="res://assets/npcs/village_headman.png" id="host"]
+[ext_resource type="Texture2D" path="res://assets/ui/skill_unread_bubble.png" id="request_marker"]
+[ext_resource type="Script" path="res://features/player/player_visual.gd" id="visual"]
+
+[sub_resource type="Shader" id="soft_room_edges"]
+code = "shader_type canvas_item;
+render_mode unshaded;
+
+void fragment() {
+	vec2 inset = min(UV, vec2(1.0) - UV) / TEXTURE_PIXEL_SIZE;
+	vec2 fade = smoothstep(vec2(0.5), vec2(22.0), inset);
+	float coverage = fade.x * fade.y;
+	if (coverage < 1.0) {
+		vec2 dx = vec2(2.0 * TEXTURE_PIXEL_SIZE.x, 0.0);
+		vec2 dy = vec2(0.0, 2.0 * TEXTURE_PIXEL_SIZE.y);
+		vec4 sides = texture(TEXTURE, UV + dx) + texture(TEXTURE, UV - dx)
+				+ texture(TEXTURE, UV + dy) + texture(TEXTURE, UV - dy);
+		vec4 corners = texture(TEXTURE, UV + dx + dy) + texture(TEXTURE, UV - dx - dy)
+				+ texture(TEXTURE, UV + dx - dy) + texture(TEXTURE, UV - dx + dy);
+		vec4 blurred = (4.0 * COLOR + 2.0 * sides + corners) / 16.0;
+		COLOR = mix(blurred, COLOR, coverage);
+		COLOR.a *= coverage;
+	}
+}"
+
+[sub_resource type="ShaderMaterial" id="room_edge_material"]
+shader = SubResource("soft_room_edges")
+
+[sub_resource type="Gradient" id="edge_shade"]
+offsets = PackedFloat32Array(0, 0.38, 0.62, 0.8, 1)
+colors = PackedColorArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.22, 0, 0, 0, 0.58, 0, 0, 0, 0.86)
+
+[sub_resource type="GradientTexture2D" id="room_vignette"]
+gradient = SubResource("edge_shade")
+width = 384
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 1)
+
+[node name="Interior" type="ColorRect"]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture_filter = 1
+color = Color(0.045, 0.028, 0.02, 1)
+script = ExtResource("room")
+
+[node name="Layout" type="Node2D" parent="."]
+
+[node name="Background" type="Sprite2D" parent="Layout"]
+material = SubResource("room_edge_material")
+centered = false
+texture = ExtResource("background")
+
+[node name="Actors" type="Node2D" parent="Layout"]
+y_sort_enabled = true
+
+[node name="Host" type="Sprite2D" parent="Layout/Actors"]
+position = Vector2(130, 93)
+texture = ExtResource("host")
+centered = false
+offset = Vector2(-24, -105)
+scale = Vector2(0.34, 0.34)
+
+[node name="RequestMarker" type="Sprite2D" parent="Layout/Actors/Host"]
+visible = false
+z_index = 2
+position = Vector2(0, -130)
+scale = Vector2(2.4, 2.4)
+texture = ExtResource("request_marker")
+
+[node name="Guest" type="AnimatedSprite2D" parent="Layout/Actors"]
+scale = Vector2(0.57, 0.57)
+script = ExtResource("visual")
+
+[node name="Vignette" type="Sprite2D" parent="Layout"]
+material = SubResource("room_edge_material")
+centered = false
+texture = SubResource("room_vignette")
+
+[node name="DoorHint" type="Label" parent="."]
+visible = false
+mouse_filter = 2
+theme_type_variation = &"HudText"
+text = "클릭 / Space · 밖으로 나가기"

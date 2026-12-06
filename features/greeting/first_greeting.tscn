@@ -5,10 +5,14 @@
 [ext_resource type="Texture2D" path="res://assets/portraits/village_headman.png" id="portrait"]
 [ext_resource type="Texture2D" path="res://assets/ui/nameplate.png" id="plaque"]
 
+[ext_resource type="PackedScene" path="res://features/greeting/headman_room.tscn" id="room"]
+
 [node name="FirstGreeting" type="CanvasLayer"]
 layer = 3
 visible = false
 script = ExtResource("script")
+
+[node name="Interior" parent="." instance=ExtResource("room")]
 
 [node name="Dialogue" parent="." instance=ExtResource("frame")]
 visible = false
