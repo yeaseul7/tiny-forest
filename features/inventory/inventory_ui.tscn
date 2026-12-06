@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/nameplate.png" id="plaque"]
 [ext_resource type="PackedScene" path="res://features/progression/skill_panel.tscn" id="skills"]
 [ext_resource type="Texture2D" path="res://assets/ui/recipe_book_open.png" id="book"]
+[ext_resource type="Texture2D" path="res://assets/ui/skill_unread_bubble.png" id="unread"]
 
 [ext_resource type="Script" path="res://features/progression/skill_notice.gd" id="notice"]
 
@@ -84,15 +85,14 @@ expand_mode = 1
 stretch_mode = 5
 mouse_filter = 2
 
-[node name="Unread" type="ColorRect" parent="FieldHUD/SkillsButton"]
+[node name="Unread" type="TextureRect" parent="FieldHUD/SkillsButton"]
 visible = false
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -9
-offset_top = 2
-offset_right = -3
-offset_bottom = 8
-color = Color(0.80, 0.22, 0.15, 1)
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 4
+offset_right = 14
+offset_bottom = 12
+texture = ExtResource("unread")
 mouse_filter = 2
 
 [node name="SkillTip" type="Button" parent="FieldHUD/SkillsButton"]

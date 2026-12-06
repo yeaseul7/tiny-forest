@@ -100,7 +100,10 @@ func check_world_notices(game: Node) -> void:
 	var progress = game.inventory.progression
 	check(shortcut.is_visible_in_tree() and shortcut.get_global_rect().end.x == root.size.x - 12 and shortcut.get_global_rect().position.x > ui.quick_bar.get_global_rect().end.x and not tip.visible, "화면 오른쪽 끝의 숙련도 버튼과 초기 읽음 상태")
 	progress.record_action("gather", "twig")
-	check(not tip.visible and shortcut.get_node("Unread").visible, "미션 달성 시 빨간 표시만 켜짐")
+	var bubble: TextureRect = shortcut.get_node("Unread")
+	var key := shortcut.get_node("Key") as Label
+	check(not tip.visible and bubble.visible and bubble.size == Vector2(10, 12), "미션 달성 시 10×12px 느낌표 말풍선 표시")
+	check(bubble.get_global_rect().has_point(Vector2(key.get_global_rect().end.x, key.get_global_rect().position.y)) and not bubble.get_global_rect().has_point(key.get_global_rect().get_center()), "말풍선 꼬리가 K 키캡 우상단에 걸치고 글자 중심은 보임")
 	preload("res://tests/mission_fixture.gd").foraging(progress)
 	check(tip.is_visible_in_tree() and tip.text == "채집 Lv.2 레벨 업!", "새 레벨에만 숙련도 버튼 위에 알림")
 	await create_timer(3.0).timeout

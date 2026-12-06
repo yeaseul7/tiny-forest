@@ -495,7 +495,10 @@
     {
       "path": "assets/player/c_farmer/hoe_carry.png",
       "category": "items",
-      "size": [576, 384],
+      "size": [
+        576,
+        384
+      ],
       "mode": "RGBA",
       "alpha": "hard",
       "source": "assets/concepts/homi/source.png · assets/player/c_farmer/movement.png의 손 접점과 가림 영역",
@@ -3381,6 +3384,20 @@
       "status": "맨손 수확 표시용 PNG · 원본과 16px 후처리 검수",
       "approval": "2026-12-05 사용자 요청: 수확도구도 아이콘(에셋)으로 표현해줘",
       "processing": "투명 여백 자르기, Nearest 축소, 무디더 8색 정리, 알파 0/255, 투명 16×16 캔버스 정렬"
+    },
+    {
+      "path": "assets/ui/skill_unread_bubble.png",
+      "category": "ui",
+      "size": [
+        10,
+        12
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/ui/skill_unread_bubble_source.png · 기존 느낌표 말풍선 원화",
+      "license": "프로젝트 제공 UI 시안 발췌",
+      "approval": "2026-12-06 사용자 요청에 따라 버튼 위에 얹는 작은 말풍선과 금빛·다홍색 참고 배색 적용",
+      "processing": "기존 원화의 풀색 배경 제거, Nearest로 10×12px 축소, 말풍선과 느낌표를 금빛·다홍색으로 재배색, 알파 0/255"
     }
   ]
 }
