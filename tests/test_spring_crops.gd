@@ -146,7 +146,7 @@ func check_seasonal_planting() -> void:
 	grid.season_id = "winter"
 	check(grid.water(cell), "이미 심은 작물은 계절과 무관하게 물을 준다")
 	grid.advance_growth(120.0)
-	check(grid.can_harvest(cell) and grid.harvest_id(cell) == "pea", "기존 작물은 계절이 바뀌어도 성장·성숙한다")
+	check(grid.can_harvest(cell) and grid.harvest_id(cell) in ["pea", "golden_pea"], "봄에 심은 완두콩은 겨울에도 일반 또는 희귀 완두콩으로 성숙한다")
 	game.free()
 
 func run() -> void:
