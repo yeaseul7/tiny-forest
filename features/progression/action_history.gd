@@ -10,7 +10,7 @@ func record(action: String, item := "", detail := "", amount := 1) -> void:
 func count(action: String, item := "", detail := "") -> int:
 	return evaluate({"action": action, "items": [item] if item != "" else [], "detail": detail})
 
-func evaluate(condition: Dictionary) -> int:
+func evaluate(condition: Dictionary, delivery_crops: Dictionary[String, Resource] = {}) -> int:
 	var total := 0
 	var distinct := {}
 	for key in records:
@@ -18,17 +18,36 @@ func evaluate(condition: Dictionary) -> int:
 		var action: Variant = condition.action
 		if (action is Array and parts[0] not in action) or (action is String and parts[0] != action):
 			continue
+		var item := parts[1]
+		if parts[0] == "deliver" and delivery_crops.has(item):
+			item = delivery_crops[item].id
 		var items: Array = condition.get("items", [])
-		if not items.is_empty() and parts[1] not in items:
+		if not items.is_empty() and item not in items:
 			continue
 		if condition.get("detail", "") != "" and parts[2] != condition.detail:
 			continue
 		total += records[key]
-		distinct[parts[1]] = true
+		distinct[item] = true
 	return distinct.size() if condition.get("distinct", false) else total
 
+func harvested_available(item: String) -> int:
+	return maxi(0, count("harvest", "", item) - count("sell", item, "harvested") - count("discard", item, "harvested") - count("deliver", item) - count("stored_harvest", item))
+
+# 상자 안에 있는 동안에는 이 수량을 가방의 판매·폐기·의뢰 판정에서 제외한다.
+func move_stored_harvest(item: String, storage_key: String, quantity: int, deposit: bool) -> void:
+	var key := "/".join(["stored_harvest", item, storage_key])
+	var stored: int = records.get(key, 0)
+	var moved := mini(quantity, harvested_available(item) if deposit else stored)
+	if moved == 0:
+		return
+	var balance := stored + moved if deposit else stored - moved
+	if balance > 0:
+		records[key] = balance
+	else:
+		records.erase(key)
+
 func record_removal(action: String, item: String, amount: int) -> void:
-	var grown := mini(amount, maxi(0, count("harvest", "", item) - count("sell", item, "harvested") - count("discard", item, "harvested")))
+	var grown := mini(amount, harvested_available(item))
 	if grown > 0:
 		record(action, item, "harvested", grown)
 	var gathered := mini(amount - grown, gathered_available(item))

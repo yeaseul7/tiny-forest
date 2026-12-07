@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://features/progression/mission_row.gd" id="row"]
 
 [ext_resource type="Texture2D" path="res://assets/ui/recipe_check.png" id="check"]
+[ext_resource type="Texture2D" path="res://assets/ui/shop_coin.png" id="coin"]
 
 [node name="Mission" type="HBoxContainer"]
 script = ExtResource("row")
@@ -24,7 +25,30 @@ stretch_mode = 5
 texture = ExtResource("check")
 mouse_filter = 2
 
-[node name="Goal" type="Label" parent="."]
+[node name="Body" type="VBoxContainer" parent="."]
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 11
+theme_override_constants/separation = 2
+mouse_filter = 2
+
+[node name="Goal" type="Label" parent="Body"]
+size_flags_horizontal = 3
 autowrap_mode = 3
+
+[node name="Reward" type="HBoxContainer" parent="Body"]
+visible = false
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Coin" type="TextureRect" parent="Body/Reward"]
+custom_minimum_size = Vector2(10, 16)
+size_flags_vertical = 0
+texture = ExtResource("coin")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="Amount" type="Label" parent="Body/Reward"]
+theme_type_variation = &"MissionReward"
+size_flags_horizontal = 3
+autowrap_mode = 3
+mouse_filter = 2

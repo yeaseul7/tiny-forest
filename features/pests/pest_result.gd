@@ -31,6 +31,8 @@ func present(rank: String, caught: int, total: int, combo: int, rules: Resource,
 	%GlintRight.position.x = size.x / 2 + half_title + 9
 	%Rank.pivot_offset = (%Rank.size / 2).round()
 	%Quote.text = reaction[0]
+	%ResultHint.show()
+	%Return.hide()
 	%Portrait.frame = reaction[2]
 	%Score.text = "%d/%d" % [caught, total]
 	percent = 100.0 * caught / total if total > 0 else 0.0
@@ -54,6 +56,7 @@ func present(rank: String, caught: int, total: int, combo: int, rules: Resource,
 	_set_meter(0)
 	_shift_card(6)
 	show()
+	%RankSound.trigger(&"escape" if rank == "FAIL" else &"protected")
 
 	# 단일 타임라인만 진행하며 건너뛰면 남은 효과음과 콜백도 함께 취소한다.
 	var strength: int = 3 - int(reaction[2])
@@ -62,12 +65,9 @@ func present(rank: String, caught: int, total: int, combo: int, rules: Resource,
 	entrance.tween_callback(_show_reaction.bind(strength))
 	entrance.tween_property(%Rank, "scale", Vector2.ONE * (1 + 0.015 * strength * strength), 0.13)
 	entrance.parallel().tween_property(%Portrait, "position:y", 88.0, 0.13)
-	if perfect:
-		entrance.tween_callback(%PerfectSound.play)
 	entrance.tween_property(%Rank, "scale", Vector2.ONE, 0.15)
 	entrance.parallel().tween_property(%Portrait, "position:y", 89.0, 0.15)
 	entrance.tween_method(_set_meter, 0.0, percent, 0.46)
-	entrance.tween_callback(%GaugeSound.play)
 	entrance.tween_callback(%ComboStamp.show)
 	entrance.tween_property(%ComboStamp, "scale", Vector2.ONE * 1.06, 0.06)
 	entrance.tween_property(%ComboStamp, "scale", Vector2.ONE, 0.08)
@@ -82,9 +82,6 @@ func _show_reaction(strength: int) -> void:
 	%Dialogue.show()
 	%Portrait.position.y = 91 + strength
 	%Portrait.show()
-	%RankSound.pitch_scale = 0.83 + 0.07 * strength
-	%RankSound.volume_db = -14 + strength
-	%RankSound.play()
 	if strength >= 2:
 		_twinkle(%GlintLeft)
 	if perfect:
@@ -118,6 +115,8 @@ func skip_intro() -> bool:
 
 func _settle() -> void:
 	entrance = null
+	%ResultHint.hide()
+	%Return.show()
 	_shift_card(0)
 	%Rank.show()
 	%Rank.scale = Vector2.ONE
@@ -141,5 +140,5 @@ func _stop_intro() -> void:
 	if entrance:
 		entrance.kill()
 		entrance = null
-	for sound: AudioStreamPlayer in [%RankSound, %PerfectSound, %GaugeSound, %RewardSound]:
+	for sound: AudioStreamPlayer in [%RankSound, %RewardSound]:
 		sound.stop()

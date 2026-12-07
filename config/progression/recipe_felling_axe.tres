@@ -15,6 +15,5 @@ required_level = 2
 price = 100
 available = false
 materials = {"wood": 5, "vine": 2}
-seconds = 3.0
 icon = ExtResource("icon")
 description = "긴 자루에 묵직한 날을 단 벌목용 도끼."

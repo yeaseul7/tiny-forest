@@ -19,7 +19,7 @@ func _initialize() -> void:
 	inv.money = 150
 	check(not inv.purchase("wooden_chest") and not inv.progression.learned.has(recipe.id), "Lv.1 상자 잠김")
 	preload("res://tests/mission_fixture.gd").foraging(inv.progression)
-	check(recipe.seconds == 3 and inv.progression.learned.has(recipe.id) and inv.money == 150, "채집 Lv.2 상자 제작법 무료 습득")
+	check(not inv.progression.learned.has(recipe.id) and inv.purchase(recipe.id) and inv.money == 150, "채집 Lv.2가 된 뒤 상자 제작법을 0원에 직접 습득")
 	inv.add_item("wood", 12)
 	inv.add_item("vine", 4)
 	check(inv.craft(recipe.id, 2) and inv.quantity("wooden_chest") == 2 and inv.quantity("wood") == 0, "같은 상자 2개 제작")
@@ -29,6 +29,10 @@ func _initialize() -> void:
 	var standing := grid.home.position + Vector2i(2, 2)
 	var a := standing + Vector2i.RIGHT
 	var b := standing + Vector2i.UP
+	check(grid.can_place_chest(a, a + Vector2i(15, 0)), "직선 거리 15칸인 잔디에 상자 설치 가능")
+	check(grid.can_place_chest(a, a + Vector2i(12, 9)), "대각선 거리 15칸인 잔디에 상자 설치 가능")
+	check(grid.can_place_chest(a, a - Vector2i(12, 9)), "농장 밖에서도 반경 안에 있는 농장 잔디에 상자 설치 가능")
+	check(not grid.place_chest(a, a + Vector2i(15, 1), inv) and not grid.place_chest(a, a + Vector2i(16, 0), inv) and inv.quantity("wooden_chest") == 3, "반경을 초과하면 설치와 소비 차단")
 	check(not grid.can_place_chest(standing, standing) and not grid.can_place_chest(grid.bed_rect.get_center(), standing), "플레이어와 농지 보호")
 	check(grid.place_chest(a, standing, inv) and grid.place_chest(b, standing, inv), "같은 상자를 여러 곳에 설치")
 	if grid.chests.size() == 2:
@@ -65,6 +69,14 @@ func _initialize() -> void:
 	for cell: Vector2i in [inside + Vector2i.UP, inside + Vector2i.LEFT, inside + Vector2i.DOWN]:
 		isolated.chests[cell] = isolated.Chest.new(10, cell, 12, 50)
 	check(not isolated.can_place_chest(inside + Vector2i.RIGHT, inside), "마지막 통로를 막아 시설에 갈 수 없는 배치 차단")
+	var edge: Vector2i = grid.bed_rect.get_center() + Vector2i.UP
+	var target := edge + Vector2i.UP
+	for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP]:
+		var neighbor := target + side
+		grid.chests[neighbor] = grid.Chest.new(100, neighbor, 12, 50)
+	check(not grid.can_place_chest(target, edge), "상자를 농지 쪽에서만 열 수 있게 되는 배치 차단")
+	grid.chests.erase(target + Vector2i.RIGHT)
+	check(grid.can_place_chest(target, edge), "잔디에서 접근할 수 있으면 농지 옆에 상자 설치 가능")
 	for blocked: Vector2i in [isolated.cell_at(isolated.shop_door), isolated.bed_rect.get_center(), corner - Vector2i.ONE]:
 		check(not isolated.can_place_chest(blocked, blocked + Vector2i.LEFT), "시설·농지·농장 밖 배치 제한")
 	print("나무 상자 제작·구매·설치·철거 검증 %d개, 실패 %d개" % [checks, failures])

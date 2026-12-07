@@ -9,3 +9,13 @@ const RarityRules = preload("res://config/crops/rarity_rules.gd")
 @export var initial_slots: Array[String] = ["", "", "spinach_seed", "watering_can", "", ""]
 @export_range(0, 5) var initial_selected_slot: int = 0
 @export_range(0, 99999999) var initial_money: int = 0
+
+func crops_by_produce() -> Dictionary[String, Resource]:
+	var crops: Dictionary[String, Resource] = {}
+	for item in items:
+		var crop: Resource = item.crop
+		if crop != null:
+			crops[crop.id] = crop
+			if not crop.rare_id.is_empty():
+				crops[crop.rare_id] = crop
+	return crops

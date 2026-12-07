@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://features/inventory/discard_menu.gd" id="script"]
 [ext_resource type="PackedScene" path="res://features/ui/wood_frame.tscn" id="frame"]
-[ext_resource type="FontFile" path="res://assets/fonts/Galmuri11-Bold.ttf" id="bold"]
+[ext_resource type="FontVariation" path="res://assets/fonts/locale_emphasis.tres" id="bold"]
 
 [node name="DiscardMenu" type="Control"]
 visible = false

@@ -45,7 +45,7 @@ func configure(model: RefCounted, view: Node2D, world: Node2D, player: Node2D, c
 	_twig = catalog.get("twig")
 	player.get_node("Tilling").tree_shaken.connect(_on_tree_shaken)
 	grid.forage_gathered.connect(_on_gathered)
-	player.get_node("Tilling").target_changed.connect(_select)
+	player.get_node("Tilling").preview_changed.connect(_select)
 	set_process(false)
 	if items.is_empty() and _season_items.is_empty():
 		return
@@ -55,11 +55,12 @@ func configure(model: RefCounted, view: Node2D, world: Node2D, player: Node2D, c
 	for y in range(grid.home.position.y, grid.home.end.y):
 		for x in range(grid.home.position.x, grid.home.end.x):
 			var cell := Vector2i(x, y)
-			if view.is_open_meadow(cell):
+			# 지형 후보의 순서를 유지하고, 이장님 댁처럼 저장마다 자리가 다른 시설은 생성 시 검사한다.
+			if view.is_open_meadow(cell, false):
 				_home_sites.append(cell)
 				if not decorated.has(cell):
 					_home_vine_sites.append(cell)
-					if view.near_home_path(cell, grid.tile_size * 1.5):
+					if view.near_home_path(cell, grid.tile_size * 1.5, false):
 						_trail_edges.append(cell)
 	var pebble: Resource = catalog.get("pebble")
 	if pebble != null:
@@ -126,7 +127,7 @@ func _spawn(item: Resource, near_home: bool, previous: Vector2i) -> bool:
 			if grid.home.has_point(cell):
 				continue
 		if grid.home.has_point(cell):
-			if stone and not _home_sites.has(cell):
+			if (stone and not _home_sites.has(cell)) or not _view.is_open_meadow(cell):
 				continue
 		elif not stream.is_open_grass(cell, stone or vine):
 			continue
@@ -134,7 +135,7 @@ func _spawn(item: Resource, near_home: bool, previous: Vector2i) -> bool:
 			continue
 		if grid.felled_cells.has(cell) or grid.regrown_trees.has(cell) or grid.has_ground_object(cell):
 			continue
-		if grid.bench_bounds.has_point(grid.cell_center(cell)):
+		if grid.is_headman_site(cell) or grid.village_paths.headman_cells.has(cell) or grid.bench_bounds.has_point(grid.cell_center(cell)):
 			continue
 		if vine and grid.size != grid.home.size and stream.tree_covers_ground(cell):
 			continue
@@ -215,10 +216,10 @@ func _spawn_seasonal(item: Resource, previous: Vector2i) -> bool:
 	var start := posmod(hash([grid.world_seed, item.id, previous, grid.forage.size()]), _sites.size())
 	for i in _sites.size():
 		var cell := _sites[(start + i) % _sites.size()]
-		if grid.is_farmland(cell) or _bushes.has(cell) or grid.forage.has(cell) or grid.has_ground_object(cell) or cell == _player.occupied_cell() or grid.bench_bounds.has_point(grid.cell_center(cell)):
+		if grid.is_headman_site(cell) or grid.village_paths.headman_cells.has(cell) or grid.is_farmland(cell) or _bushes.has(cell) or grid.forage.has(cell) or grid.has_ground_object(cell) or cell == _player.occupied_cell() or grid.bench_bounds.has_point(grid.cell_center(cell)):
 			continue
 		if grid.home.has_point(cell):
-			if not _home_sites.has(cell):
+			if not _home_sites.has(cell) or not _view.is_open_meadow(cell):
 				continue
 		elif not stream.is_open_grass(cell) or _standing_tree(cell):
 			continue
@@ -279,7 +280,7 @@ func _on_tree_shaken(tree: Vector2i) -> void:
 				if _bushes.has(cell) or grid.has_ground_object(cell) or not grid.contains(cell) or grid.forage.has(cell) or grid.tree_feet.has(cell) or grid.is_farmland(cell):
 					continue
 				var at: Vector2 = grid.cell_center(cell)
-				if grid.shop_bounds.has_point(at) or grid.at_shop_door(at) or grid.bench_bounds.has_point(at) or not grid.walk_to(_player.position, at).is_equal_approx(at):
+				if grid.is_headman_site(cell) or grid.village_paths.headman_cells.has(cell) or grid.shop_bounds.has_point(at) or grid.at_shop_door(at) or grid.bench_bounds.has_point(at) or not grid.walk_to(_player.position, at).is_equal_approx(at):
 					continue
 				cells.append(cell)
 		if cells.size() >= quantity:
@@ -343,11 +344,11 @@ func _process(delta: float) -> void:
 			regrowth.remaining = _respawn_seconds(regrowth.item)
 	set_process(_season_retry > 0.0 or not _pending.is_empty())
 
-func _select(cell: Vector2i) -> void:
+func _select(cell: Vector2i, is_tree: bool) -> void:
 	if _sprites.has(_selected):
 		_sprites[_selected].self_modulate = Color.WHITE
 	_selected = cell
-	if _sprites.has(cell):
+	if not is_tree and _sprites.has(cell):
 		_sprites[cell].self_modulate = Color(1.3, 1.25, 1.05)
 
 func snapshot() -> Dictionary:

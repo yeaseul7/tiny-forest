@@ -3,6 +3,8 @@ extends RefCounted
 signal failed(reason: String)
 signal finished(item: Resource, amount: int)
 
+const DURATION_SECONDS := 2.0
+
 var inventory: RefCounted
 var recipe_id := ""
 var batches := 0
@@ -14,7 +16,7 @@ func start(id: String, count: int) -> bool:
 		return false
 	recipe_id = id
 	batches = count
-	duration = inventory.progression.recipes[id].seconds * count
+	duration = DURATION_SECONDS
 	elapsed = 0.0
 	return true
 

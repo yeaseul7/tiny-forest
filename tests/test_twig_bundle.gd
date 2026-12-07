@@ -77,6 +77,13 @@ func check_chest_shop() -> void:
 	check(not buy.disabled and inv.money == 150, "채집 Lv.2 달성 즉시 상자 구매 가능")
 	click(buy)
 	check(inv.quantity("wooden_chest") == 1 and inv.money == 0, "상점 버튼으로 상자 1개에 150원 결제")
+	shop._choose_category(shop.CATALOG.RECIPES)
+	await process_frame
+	click(shop.slots[RECIPE])
+	check(not inv.progression.learned.has(RECIPE) and not buy.disabled and shop.detail_view.get_node("%SeedPrice").text == "0원", "잔액 0원에서도 더미 제작법을 직접 선택해 습득 가능")
+	await create_timer(0.35).timeout
+	click(buy)
+	check(inv.progression.learned.has(RECIPE) and not inv.progression.learned.has(CHEST) and inv.money == 0, "상점에서 선택한 더미 제작법만 습득")
 	farm.free()
 
 func capture(label: String) -> void:
@@ -115,7 +122,8 @@ func unlock_and_craft() -> void:
 	inv.progression.record_action("gather", "twig")
 	check(inv.bag_size() == 18 and not inv.progression.learned.has(RECIPE), "Lv.2 직전")
 	preload("res://tests/mission_fixture.gd").foraging(inv.progression)
-	check(inv.progression.learned.has_all([CHEST, RECIPE]) and inv.money == 150 and inv.bag_size() == 24, "Lv.2 무료 두 제작법과 6칸")
+	check(not inv.progression.learned.has(CHEST) and not inv.progression.learned.has(RECIPE) and inv.bag_size() == 24, "Lv.2 승급 직후 가방은 늘고 두 제작법은 미습득")
+	check(inv.purchase(CHEST) and inv.purchase(RECIPE) and inv.money == 150, "각 제작법을 직접 선택하면 무료로 습득")
 	check(inv.add_item("twig", 99) and inv.assign_slot(0, "twig"), "퀵슬롯 50개와 가방 49개")
 	check(not bench.job.start(RECIPE, 1) and inv.quantity("twig") == 99, "가지 99개일 때 제작 거절")
 	inv.add_item("twig")
@@ -133,10 +141,10 @@ func unlock_and_craft() -> void:
 	tap(KEY_ESCAPE)
 	var bagged: Dictionary = inv.snapshot()
 	var copy = inv.get_script().new(game.settings.inventory_settings)
-	check(copy.restore_snapshot(bagged) and copy.quantity(BUNDLE) == 1, "가방 속 더미 저장 복원")
+	check(copy.restore_snapshot(bagged) and copy.progression.learned.has_all([CHEST, RECIPE]) and copy.quantity(BUNDLE) == 1, "배운 제작법과 가방 속 더미 저장 복원")
 	bagged.progression.recipes.erase(CHEST)
 	bagged.progression.recipes.erase(RECIPE)
-	check(copy.restore_snapshot(bagged) and copy.progression.learned.has_all([CHEST, RECIPE]), "이전 Lv.2 저장의 두 제작법 소급 습득")
+	check(copy.restore_snapshot(bagged) and not copy.progression.learned.has(CHEST) and not copy.progression.learned.has(RECIPE), "가방에 완성품이 있는 이전 Lv.2 저장도 미습득 제작법을 지급하지 않는다")
 	bagged.progression.levels.foraging = 1
 	bagged.progression.history.clear()
 	bagged.progression.completed.clear()
@@ -157,7 +165,7 @@ func place() -> void:
 	player.facing = Vector2i.UP
 	Fixture.point_at(game, grid.cell_center(player.occupied_cell() + player.facing))
 	world._process(0)
-	check(world.preview.visible and not world._allowed and world.preview.self_modulate == Color(world.Guide.BLOCKED, 0.58), "농지의 붉은 한 칸 미리보기")
+	check(world.preview.visible and world._guide.visible and not world._guide.allowed and world.preview.self_modulate == Color.WHITE, "농지의 붉은 한 칸 바닥 표시")
 	tap(KEY_SPACE)
 	check(inv.quantity(BUNDLE) == 1 and grid.bundles.is_empty(), "설치 실패 시 소비 없음")
 	if "--capture" in OS.get_cmdline_user_args() and not game.get_node("HUD/Notice/Timer").is_stopped():
@@ -168,7 +176,7 @@ func place() -> void:
 	game._process(0)
 	Fixture.point_at(game, grid.cell_center(target))
 	world._process(0)
-	check(world._allowed and world.preview.self_modulate == Color(world.Guide.ALLOWED, 0.58), "빈 칸의 녹색 미리보기")
+	check(world._guide.visible and world._guide.allowed and world.preview.self_modulate == Color.WHITE, "빈 칸의 녹색 바닥 표시")
 	await capture("placement")
 	tap(KEY_SPACE)
 	check(grid.bundles.size() == 1 and grid.bundles.has(target) and inv.quantity(BUNDLE) == 0, "Space로 한 개 설치")

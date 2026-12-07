@@ -33,6 +33,7 @@ func new_test_game() -> Node:
 	game.legacy_calendar_path = path + ".legacy"
 	root.add_child(game)
 	game._save_enabled = false
+	game.grid.events.draw = func(): return 100
 	return game
 
 func check_harvest_grade(id: String, slot: int, seconds: float, rare: bool) -> void:
@@ -89,7 +90,7 @@ func check_harvest_grade(id: String, slot: int, seconds: float, rare: bool) -> v
 		player._physics_process(seconds - 0.01)
 		check(work.is_working() and inv.quantity(produce) == 0, label + " · 완료 직전")
 		player._physics_process(0.010001)
-		var after_harvest: bool = (grid.harvest_count(cell) == 1 and grid.can_water(cell)) if id == "pea" else grid.can_plant(cell)
+		var after_harvest: bool = (grid.harvest_count(cell) == 1 and grid.can_water(cell)) if crop.harvests_per_plant > 1 else grid.can_plant(cell)
 		check(work.state == work.State.COMPLETED and after_harvest, label + " · 지정 시간에 완료")
 		Fixture.stand_by(player, neighbor)
 		key_event(KEY_SPACE, true, true)
@@ -153,7 +154,7 @@ func run() -> void:
 	check_seasonal_planting()
 	if "--play" not in OS.get_cmdline_user_args():
 		var times := {
-			"scallion": [3.0, 1.5, 1.125], "spinach": [3.0, 1.5, 1.125],
+			"minari": [3.0, 1.5, 1.125], "scallion": [3.0, 1.5, 1.125], "spinach": [3.0, 1.5, 1.125],
 			"bomdong": [3.0, 1.5, 1.125], "cucumber": [3.0, 1.5, 1.125],
 			"lettuce": [4.0, 2.0, 1.5], "young_radish": [4.0, 2.0, 1.5],
 			"autumn_radish": [5.0, 2.5, 1.875], "pea": [0.0, 0.0, 1.875],

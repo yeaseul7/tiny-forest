@@ -61,7 +61,7 @@ func run() -> void:
 	scene.inventory.assign_slot(1, "hoe")
 	scene.inventory.select_slot(1)
 	work.try_start()
-	player._physics_process(0.75)
+	player._physics_process(work.tool.duration_for("till") * 0.5)
 	visual.pause()
 	visual.frame = 3
 	dust.pause()

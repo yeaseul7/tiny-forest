@@ -8,7 +8,6 @@
 [ext_resource type="PackedScene" path="res://features/ui/item_catalog.tscn" id="catalog"]
 [ext_resource type="PackedScene" path="res://features/ui/catalog_header.tscn" id="header"]
 [ext_resource type="PackedScene" path="res://features/ui/quantity_control.tscn" id="quantity"]
-[ext_resource type="Texture2D" path="res://assets/ui/shop_clock.png" id="clock"]
 
 [node name="Workbench" type="ColorRect"]
 visible = false
@@ -69,7 +68,7 @@ mouse_filter = 0
 unique_name_in_owner = true
 size_flags_horizontal = 3
 autowrap_mode = 3
-theme_override_font_sizes/font_size = 16
+theme_type_variation = &"PageTitle"
 
 [node name="MaterialScroll" type="ScrollContainer" parent="Frame/Margin/Layout/Body/Detail"]
 unique_name_in_owner = true
@@ -87,19 +86,6 @@ autowrap_mode = 3
 visible = false
 
 [node name="Quantity" parent="Frame/Margin/Layout/Body/Detail" instance=ExtResource("quantity")]
-unique_name_in_owner = true
-
-[node name="Duration" type="HBoxContainer" parent="Frame/Margin/Layout/Body/Detail"]
-unique_name_in_owner = true
-theme_override_constants/separation = 5
-
-[node name="Clock" type="TextureRect" parent="Frame/Margin/Layout/Body/Detail/Duration"]
-custom_minimum_size = Vector2(16,16)
-texture = ExtResource("clock")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Time" type="Label" parent="Frame/Margin/Layout/Body/Detail/Duration"]
 unique_name_in_owner = true
 
 [node name="Feedback" type="VBoxContainer" parent="Frame/Margin/Layout/Body/Detail"]
@@ -150,20 +136,6 @@ unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(112, 30)
 text = "제작 취소"
-theme_type_variation = &"QuantityButton"
-
-[node name="RequestRecipe" type="Button" parent="Frame/Margin/Layout/Body/Detail/Actions"]
-unique_name_in_owner = true
-visible = false
-custom_minimum_size = Vector2(112, 30)
-text = "의뢰하기"
-theme_type_variation = &"TradeButton"
-
-[node name="CancelRequest" type="Button" parent="Frame/Margin/Layout/Body/Detail/Actions"]
-unique_name_in_owner = true
-visible = false
-custom_minimum_size = Vector2(112, 30)
-text = "의뢰 중단하기"
 theme_type_variation = &"QuantityButton"
 
 [node name="Chime" type="AudioStreamPlayer" parent="."]

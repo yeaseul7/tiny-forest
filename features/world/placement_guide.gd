@@ -7,10 +7,13 @@ var bounds := Rect2()
 var allowed := false
 var _tile_size := 0.0
 
-# 월드 좌표의 발자국은 개별 스프라이트의 원점과 배율에 영향받지 않는다.
+# 배치 중인 가구를 조금 들어 지면의 앞쪽 경계를 드러낸다.
+static func furniture_lift(tile_size: float) -> Vector2:
+	return Vector2.UP * roundf(tile_size * 0.25)
+
+# 지면 레이어는 농장 원점을 공유하며 설치물의 높이와 배율에 영향을 받지 않는다.
 func present(tiles: Rect2i, tile_size: float, valid: bool) -> void:
-	top_level = true
-	global_transform = Transform2D(0, Vector2(tiles.position) * tile_size)
+	position = Vector2(tiles.position) * tile_size
 	bounds = Rect2(Vector2.ZERO, Vector2(tiles.size) * tile_size)
 	_tile_size = tile_size
 	allowed = valid

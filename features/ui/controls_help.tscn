@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://features/ui/controls_help.gd" id="help"]
 [ext_resource type="PackedScene" path="res://features/ui/wood_frame.tscn" id="frame"]
 [ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Regular.ttf" id="pixel"]
-[ext_resource type="FontFile" path="res://assets/fonts/Galmuri11-Bold.ttf" id="bold"]
+[ext_resource type="FontVariation" path="res://assets/fonts/locale_emphasis.tres" id="bold"]
 
 [node name="Controls" type="Control"]
 process_mode = 3
@@ -52,7 +52,7 @@ offset_left = 20
 offset_top = 15
 offset_right = 140
 offset_bottom = 41
-theme_override_fonts/font = ExtResource("bold")
+theme_type_variation = &"PageTitle"
 text = "조작법"
 vertical_alignment = 1
 
@@ -72,6 +72,7 @@ mouse_default_cursor_shape = 2
 
 [node name="Keys" type="Label" parent="Popup/Frame"]
 offset_left = 20
+offset_right = 142
 offset_top = 48
 theme_override_fonts/font = ExtResource("bold")
 theme_override_constants/line_spacing = 4
@@ -81,10 +82,12 @@ text = "WASD · 방향키
 Esc
 1–6
 Tab · I
-K"
+K
+B"
 
 [node name="Actions" type="Label" parent="Popup/Frame"]
-offset_left = 115
+offset_left = 148
+offset_right = 300
 offset_top = 48
 theme_override_constants/line_spacing = 4
 text = "이동 · 작업 취소
@@ -93,16 +96,16 @@ text = "이동 · 작업 취소
 취소
 장비 선택
 인벤토리
-숙련도"
+숙련도
+설치물 편집"
 
 [node name="SaveStatus" type="Label" parent="Popup/Frame"]
 visible = false
 offset_left = 20
-offset_top = 182
+offset_top = 203
 offset_right = 296
-offset_bottom = 200
+offset_bottom = 221
 theme_override_fonts/font = ExtResource("bold")
-theme_override_font_sizes/font_size = 10
 theme_override_colors/font_color = Color(0.45, 0.18, 0.12, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -112,9 +115,9 @@ mouse_filter = 2
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -86
-offset_top = 208
+offset_top = 228
 offset_right = 86
-offset_bottom = 240
+offset_bottom = 260
 theme_type_variation = &"TradeButton"
 theme_override_fonts/font = ExtResource("bold")
 theme_override_font_sizes/font_size = 12

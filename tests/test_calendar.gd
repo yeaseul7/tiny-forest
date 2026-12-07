@@ -2,6 +2,7 @@ extends SceneTree
 
 const MAIN := preload("res://game/main.tscn")
 const Calendar := preload("res://game/game_calendar.gd")
+const SEASON_SECONDS := 30 * 15 * 60
 var failures := 0
 var checks := 0
 
@@ -21,12 +22,12 @@ func run() -> void:
 	check(clock.day == 1, "14분 59초")
 	clock.advance(1)
 	check(clock.day == 2 and clock.season == "봄", "15분에 날짜 전환")
-	clock.advance(71999 - 900)
-	check(clock.season == "봄" and clock.day == 80, "19시간 59분 59초")
+	clock.advance(SEASON_SECONDS - 1 - clock.played_seconds)
+	check(clock.season == "봄" and clock.day == 30, "7시간 29분 59초까지 봄 30일차")
 	clock.advance(1)
 	for season: String in ["여름", "가을", "겨울"]:
 		check(clock.season == season and clock.day == 1 and clock.year == 1, season + " 첫날")
-		clock.advance(72000)
+		clock.advance(SEASON_SECONDS)
 	check(clock.date_text() == "2년차 · 봄 1일차", "겨울 뒤 다음 해 봄")
 
 	var args := OS.get_cmdline_user_args()
@@ -57,14 +58,14 @@ func run() -> void:
 	check(next.calendar.day == 2 and next.calendar.played_seconds == 900 and not next.get_node("HUD/Calendar").visible, "가방에서 남은 5분 경과")
 	bag.set_inventory_open(false)
 
-	next._process(71979 - 900)
+	next._process(SEASON_SECONDS - 21 - next.calendar.played_seconds)
 	var grid = next.grid
 	var cell: Vector2i = grid.bed_rect.get_center()
 	grid.till(cell)
 	grid.plant(cell, "spinach_seed")
 	grid.water(cell)
 	next._process(20)
-	check(grid.growth_stage(cell) == 1 and next.calendar.day == 80, "봄에 누적된 시금치 성장")
+	check(grid.growth_stage(cell) == 1 and next.calendar.day == 30, "봄에 누적된 시금치 성장")
 	next._process(1)
 	check(next.get_node("HUD/Calendar/%Date").text == "여름 1일차", "계절 경계에서 달력 표시 갱신")
 	var summer_player: AudioStreamPlayer = next.get_node("SeasonMusic")
@@ -77,7 +78,7 @@ func run() -> void:
 	next._process(38.99)
 	check(not grid.can_harvest(cell) and next.calendar.season == "여름", "상점에서 기존 작물이 계속 성장")
 	next._process(0.011)
-	check(grid.can_harvest(cell) and next.calendar.played_seconds > 72039, "계절 경계를 가로질러 60초에 성숙")
+	check(grid.can_harvest(cell) and next.calendar.played_seconds > SEASON_SECONDS + 39, "계절 경계를 가로질러 60초에 성숙")
 	await shop._leave()
 	var help = next.get_node("HUD/Controls")
 	next.set_process(true)
@@ -125,12 +126,29 @@ func run() -> void:
 		resumed.set_process(false)
 		music = resumed.get_node("SeasonMusic")
 		check(resumed.calendar.season_id == season_id and music.stream == track, "저장 복원 시 제철 곡 선택 · " + season_id)
+		var seasonal_seed := "autumn_radish_seed" if season_id == "autumn" else "bomdong_seed"
+		check(resumed.inventory.purchase_lock_reason(seasonal_seed).is_empty() and resumed.inventory.purchase_lock_reason("cucumber_seed").is_empty(), "저장 복원 직후 비제철에도 해금된 씨앗 구매 · " + season_id)
 		if AudioServer.get_driver_name() != "Dummy":
 			check(music.playing, "저장 복원 직후 음악 재생 · " + season_id)
 	resumed.calendar.advance(Calendar.DAY_SECONDS * Calendar.DAYS_PER_SEASON)
 	check(resumed.calendar.year == 2 and resumed.calendar.season_id == "spring" and music.stream == spring, "다음 해 봄 배경음악으로 전환")
 	if AudioServer.get_driver_name() != "Dummy":
 		check(music.playing, "다음 해 봄 음악 재생")
+	unload_current_scene()
+	await process_frame
+	# 이전 규칙에서 누적 20시간은 여름 첫날이었다.
+	var save := preload("res://game/game_save.gd").new()
+	save.path = path
+	restored.played = 20.0 * 3600
+	check(save.write(restored), "이전 달력의 여름 저장 준비")
+	var existing = MAIN.instantiate()
+	existing.save_path = path
+	existing.legacy_calendar_path = path + ".legacy"
+	change_scene_to_node(existing)
+	await scene_changed
+	existing.set_process(false)
+	check(existing.calendar.played_seconds == restored.played and existing.calendar.year == 1 and existing.get_node("HUD/Calendar/%Date").text == "가을 21일차", "기존 저장의 누적 시간을 30일제 달력으로 환산")
+	check(existing.grid.season_id == "autumn" and existing.grid.can_harvest(cell), "변경된 계절로 복원하고 익은 작물 보존")
 	unload_current_scene()
 	await process_frame
 	DirAccess.remove_absolute(path)

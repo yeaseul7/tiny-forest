@@ -8,14 +8,15 @@ var skills: Dictionary[String, Resource] = {}
 var recipes: Dictionary[String, Resource] = {}
 var product_recipes: Dictionary[String, Resource] = {}
 var levels: Dictionary[String, int] = {}
+var _crops_by_produce: Dictionary[String, Resource]
 var history := preload("res://features/progression/action_history.gd").new()
 var completed: Dictionary[String, bool] = {}
 var unread_missions: Dictionary[String, bool] = {}
 var learned: Dictionary[String, bool] = {}
-var requested_recipe_id := ""
 var unread_levels: Dictionary[String, int] = {}
 
-func _init() -> void:
+func _init(crops_by_produce: Dictionary[String, Resource] = preload("res://config/initial_inventory.tres").crops_by_produce()) -> void:
+	_crops_by_produce = crops_by_produce
 	for skill in RULES.skills:
 		skills[skill.id] = skill
 		levels[skill.id] = 1
@@ -28,12 +29,50 @@ func _init() -> void:
 func level(id: String) -> int:
 	return levels[id]
 
+func learn_recipe(id: String) -> bool:
+	if not recipes.has(id) or learned.has(id):
+		return false
+	var recipe: Resource = recipes[id]
+	if recipe.learn_on_level and level(recipe.skill) < recipe.required_level:
+		return false
+	learned[id] = true
+	changed.emit()
+	return true
+
 func active_missions(id: String) -> Array:
-	return skills[id].missions.get(level(id) + 1, []) if level(id) < skills[id].level_cap else []
+	if level(id) >= skills[id].level_cap:
+		return []
+	return skills[id].missions.get(level(id) + 1, [])
+
+func goal_timeline(id: String, requests: Dictionary) -> Dictionary[int, Array]:
+	var groups: Dictionary[int, Array] = {}
+	var current := level(id)
+	for issued_level in range(1, current + 1):
+		for mission: Dictionary in skills[id].missions.get(issued_level + 1, []):
+			var done: bool = completed.has(mission.id) or requests.get(mission.id, false)
+			if mission.get("on_request", false) and not done and not requests.has(mission.id):
+				continue
+			var goal: int = mission.get("goal", 1)
+			var value := goal if done else progress_for(mission)
+			# 레벨만 남은 옛 저장은 플레이하지 않은 목표에 완료 표시를 만들지 않는다.
+			if issued_level < current and value < goal and not requests.has(mission.id):
+				continue
+			if not groups.has(issued_level):
+				groups[issued_level] = []
+			var entry := mission.duplicate()
+			entry.value = value
+			entry.complete = value == goal
+			groups[issued_level].append(entry)
+	return groups
 
 func progress_for(mission: Dictionary) -> int:
 	var goal: int = mission.get("goal", 1)
-	return goal if completed.has(mission.id) else mini(history.evaluate(mission), goal)
+	if completed.has(mission.id):
+		return goal
+	return mini(history.evaluate(mission, _crops_by_produce), goal) if mission.has("action") else 0
+
+func delivered_crop_quantity(crop_id: String, recipient: String) -> int:
+	return history.evaluate({"action": "deliver", "items": [crop_id], "detail": recipient}, _crops_by_produce)
 
 func completed_count(id: String) -> int:
 	var result := 0
@@ -51,6 +90,19 @@ func record_action(action: String, item := "", detail := "", amount := 1, materi
 		"craft": history.record_craft(item, amount, materials, batches)
 		_: history.record(action, item, detail, amount)
 	_resolve(before, true)
+
+func record_delivery(items: Dictionary[String, int], recipient: String) -> void:
+	var before := _progress_values()
+	for id: String in items:
+		history.record("deliver", id, recipient, items[id])
+	_resolve(before, true)
+
+func complete_request(id: String, notify := true) -> void:
+	if completed.has(id):
+		return
+	var before := _progress_values()
+	completed[id] = true
+	_resolve(before, notify)
 
 func _progress_values() -> Dictionary:
 	var values := {}
@@ -84,30 +136,15 @@ func _resolve(before: Dictionary, notify: bool) -> void:
 				var first: int = unread_levels.get(id, levels[id])
 				unread_levels.erase(id)
 				unread_levels[id] = first
-			for recipe in recipes.values():
-				if recipe.available and recipe.auto_learn and recipe.skill == id and recipe.required_level <= levels[id]:
-					learned[recipe.id] = true
 			missions = active_missions(id)
+	if not notify or not promotions.is_empty():
+		for recipe: Resource in recipes.values():
+			if recipe.learn_on_level and level(recipe.skill) >= recipe.required_level:
+				learned[recipe.id] = true
 	if notify and (dirty or not promotions.is_empty()):
 		changed.emit()
 		for id: String in promotions:
 			level_up.emit(id, promotions[id])
-
-func eligible_for_request(id: String) -> bool:
-	var recipe: Resource = recipes.get(id)
-	return recipe != null and recipe.available and not learned.has(id) and level(recipe.skill) >= recipe.required_level
-
-func request_recipe(id: String) -> bool:
-	if not requested_recipe_id.is_empty() or not eligible_for_request(id):
-		return false
-	requested_recipe_id = id
-	changed.emit()
-	return true
-
-func clear_request() -> void:
-	if not requested_recipe_id.is_empty():
-		requested_recipe_id = ""
-		changed.emit()
 
 func snapshot() -> Dictionary:
 	var recipe_ids := learned.keys()
@@ -118,7 +155,6 @@ func snapshot() -> Dictionary:
 		"completed": completed.keys(),
 		"unread_missions": unread_missions.keys(),
 		"recipes": recipe_ids,
-		"requested_recipe": requested_recipe_id,
 		"unread_levels": unread_levels.duplicate(),
 	}
 
@@ -157,13 +193,19 @@ func valid_records(data: Dictionary) -> bool:
 func restore(data: Dictionary) -> void:
 	var known: Array = data.get("recipes", [])
 	history.records.assign(data.get("history", {}))
+	var mission_ids := {}
+	for skill: Resource in skills.values():
+		for missions: Array in skill.missions.values():
+			for mission: Dictionary in missions:
+				mission_ids[mission.id] = true
 	completed.clear()
 	for id in data.get("completed", []):
-		completed[id] = true
+		if mission_ids.has(id):
+			completed[id] = true
 	unread_missions.clear()
-	for mission in data.get("unread_missions", []):
-		if mission is String:
-			unread_missions[mission] = true
+	for id in data.get("unread_missions", []):
+		if mission_ids.has(id):
+			unread_missions[id] = true
 	for id in skills:
 		levels[id] = saved_level(data, id)
 	unread_levels.clear()
@@ -174,14 +216,7 @@ func restore(data: Dictionary) -> void:
 				unread_levels[id] = unread[id]
 	learned.clear()
 	for recipe in recipes.values():
-		if recipe.auto_learn:
-			if recipe.id in known or (recipe.available and level(recipe.skill) >= recipe.required_level):
-				learned[recipe.id] = true
-		elif recipe.initial or recipe.id in known:
+		if recipe.initial or (not recipe.learn_on_level and recipe.id in known):
 			learned[recipe.id] = true
 	_resolve({}, false)
-	var request = data.get("requested_recipe", "")
-	requested_recipe_id = ""
-	if request is String and (learned.has(request) or eligible_for_request(request)):
-		requested_recipe_id = request
 	changed.emit()

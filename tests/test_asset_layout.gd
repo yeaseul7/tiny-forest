@@ -19,7 +19,7 @@ func run() -> void:
 	player.set_physics_process(false)
 	var visual: AnimatedSprite2D = player.get_node("Visual")
 	var cell: Vector2i = player.current_cell
-	for id in ["hoe", "lettuce_seed", "watering_can", "fertilizer"]:
+	for id in ["hoe", "lettuce_seed", "watering_can", "fertilizer", "iron_hoe", "pitchfork", "wheel_hoe"]:
 		var item = scene.inventory.catalog[id]
 		check(item.sprite_frames != null, "아이템은 외부 SpriteFrames를 참조한다")
 		for working in [false, true]:

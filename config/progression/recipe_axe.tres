@@ -15,6 +15,5 @@ required_level = 1
 price = 0
 initial = true
 materials = {"twig": 2, "vine": 1}
-seconds = 2.0
 icon = ExtResource("icon")
 description = "숲에서 모은 재료로 만드는 손도끼."

@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="FontFile" path="res://assets/fonts/Galmuri11-Bold.ttf" id="close_font"]
+[ext_resource type="FontVariation" path="res://assets/fonts/locale_emphasis.tres" id="close_font"]
 [ext_resource type="Texture2D" path="res://assets/ui/recipe_check.png" id="check"]
 [ext_resource type="Script" path="res://features/shop/trade_controls.gd" id="view"]
 [ext_resource type="PackedScene" path="res://features/ui/quantity_control.tscn" id="quantity"]
@@ -14,7 +14,16 @@ theme_override_constants/separation = 4
 [node name="Quantity" parent="." instance=ExtResource("quantity")]
 unique_name_in_owner = true
 
-[node name="SellAll" type="Button" parent="Quantity"]
+[node name="Sale" type="HBoxContainer" parent="."]
+visible = false
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="SaleCount" type="Label" parent="Sale"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+
+[node name="SellAll" type="Button" parent="Sale"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(72, 26)
 theme_type_variation = &"QuantityButton"

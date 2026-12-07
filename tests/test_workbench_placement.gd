@@ -35,7 +35,7 @@ func check_first_walk() -> void:
 	preview._process(0)
 	check(preview.visible and preview._allowed, "시작 지점에서 왼쪽으로 한 칸 걸으면 바로 설치할 수 있다")
 	tap(KEY_SPACE)
-	check(game.grid.bench_bounds.has_area() and not game.get_node("HUD/WorkbenchGoal").visible, "첫 목표 안내대로 이동 후 Space로 설치 완료")
+	check(game.grid.bench_bounds.has_area(), "이동 후 Space로 제작대 설치 완료")
 	game.free()
 
 func check_gate() -> void:
@@ -46,18 +46,6 @@ func check_gate() -> void:
 	var preview = game.get_node("Farm/Workbench")
 	var reason: Label = game.get_node("HUD/PlacementReason")
 	var post: Vector2i = grid.bed_rect.end + Vector2i.LEFT
-	var goal: Control = game.get_node("HUD/WorkbenchGoal")
-	var step: Label = game.get_node("%WorkbenchStep")
-	check(goal.visible and step.text.contains("2번"), "새 게임의 첫 목표가 시작 제작대 슬롯을 가리킨다")
-	tap(KEY_I)
-	check(not goal.visible, "가방에서 필드 목표 숨김")
-	tap(KEY_ESCAPE)
-	check(goal.visible, "필드 복귀 시 목표 복원")
-	game.inventory.assign_slot(1, "")
-	check(step.text.contains("가방"), "제작대가 가방에 있으면 등록 안내")
-	game.inventory.assign_slot(5, grid.BENCH_ITEM)
-	check(step.text.contains("6번"), "옮긴 퀵슬롯 번호로 안내")
-	game.inventory.assign_slot(1, grid.BENCH_ITEM)
 	game.inventory.add_item(grid.FENCE_ITEM)
 	game.inventory.assign_slot(4, grid.FENCE_ITEM)
 	game.inventory.select_slot(4)
@@ -67,10 +55,12 @@ func check_gate() -> void:
 	tap(KEY_2)
 	preview._process(0)
 	check(not preview._allowed and reason.visible and reason.text == "울타리와 겹칩니다.", "입구 오른쪽 울타리의 빨간 테두리와 사유")
-	check(step.text.contains("잔디 두 칸"), "선택한 뒤 설치 장소 안내")
+	game._process(0)
+	var plaque: Control = game.get_node("HUD/Inventory/%PlacementPanel/Plaque")
+	check(plaque.tooltip_text.contains("잔디나 흙길"), "선택한 뒤 명패에 마우스를 올리면 설치 장소 안내")
 	tap(KEY_SPACE)
 	check(not grid.bench_bounds.has_area() and game.inventory.quantity(grid.BENCH_ITEM) == 1, "울타리 설치 거절 시 제작대 보존")
-	check(goal.visible, "설치가 거절되면 첫 목표 유지")
+	check(plaque.is_visible_in_tree() and not plaque.tooltip_text.is_empty(), "설치가 거절되면 설치 안내 유지")
 	player.position = grid.cell_center(grid.bed_rect.get_center())
 	preview._process(0)
 	check(reason.visible and reason.text == "농지와 겹칩니다.", "농지에서는 농지 사유 표시")
@@ -87,21 +77,20 @@ func tap(key: Key) -> void:
 		event.pressed = pressed
 		root.push_input(event, true)
 
-func check_installed_focus(game: Node, cells: Array[Vector2i], bounds: Rect2, label: String) -> void:
+func check_installed_focus(game: Node, cells: Array[Vector2i], label: String) -> void:
 	var farm: Node2D = game.get_node("Farm")
 	var player = farm.get_node("Player")
 	var marker = farm.get_node("ClickFocus")
+	var view = farm.get_node("FarmView")
 	var work = player.get_node("Tilling")
 	game._follow_player()
 	work.update_target()
-	var tile := Rect2(-16, -16, 32, 32)
-	check(work.field_action == &"bench" and marker.visible and marker.transform * tile == bounds, label + "시선 미리보기는 설치된 두 칸 전체")
+	check(work.field_action == &"bench" and not marker.visible and view.work_target == work.NO_CELL, label + "가까운 제작대는 바닥 강조 없이 선택")
 	for cell in cells:
 		var motion := InputEventMouseMotion.new()
 		motion.position = farm.get_global_transform_with_canvas() * game.grid.cell_center(cell)
 		root.push_input(motion, true)
-		check(work.field_action == &"bench" and marker.visible and marker.transform * tile == bounds, label + "각 칸을 가리켜도 같은 두 칸")
-		check(marker._style == work.FocusStyle.PREVIEW and not marker.is_processing(), label + "금색 모서리 없이 미리보기")
+		check(work.field_action == &"bench" and not marker.visible and view.work_target == work.NO_CELL, label + "어느 칸을 가리켜도 바닥 강조 없음")
 		for down in [true, false]:
 			var click := InputEventMouseButton.new()
 			click.button_index = MOUSE_BUTTON_LEFT
@@ -112,7 +101,7 @@ func check_installed_focus(game: Node, cells: Array[Vector2i], bounds: Rect2, la
 		tap(KEY_ESCAPE)
 	work.clear_mouse_target()
 	tap(KEY_SPACE)
-	check(player.crafting_open, label + "시선 미리보기에서 Space로 열기")
+	check(player.crafting_open, label + "가까운 제작대를 Space로 열기")
 	tap(KEY_ESCAPE)
 
 func check_placement(look: Vector2i, rotation: int) -> void:
@@ -139,7 +128,7 @@ func check_placement(look: Vector2i, rotation: int) -> void:
 	for blocked: Vector2i in [first, second]:
 		grid.forage[blocked] = inv.catalog.twig
 		preview._process(0)
-		check(preview._footprint == area and preview.self_modulate == Color(preview.BLOCKED, 0.58), label + "한 칸 막히면 같은 두 칸에 빨간 표시")
+		check(preview._footprint == area and not preview._overlay.allowed and preview.self_modulate == Color.WHITE, label + "한 칸 막히면 같은 두 칸의 지면에 빨간 표시")
 		check(reason.is_visible_in_tree() and reason.text == "채집물이 있습니다 · 나뭇가지", label + "막힌 칸의 실제 채집물 이름 표시")
 		grid.forage[blocked] = inv.catalog.vine
 		preview._process(0)
@@ -149,10 +138,11 @@ func check_placement(look: Vector2i, rotation: int) -> void:
 		grid.forage.erase(blocked)
 	preview._process(0)
 	check(not reason.visible, label + "설치 가능하면 사유 숨김")
-	check(preview._footprint == area and preview.self_modulate == Color(preview.ALLOWED, 0.58), label + "실제 두 칸에 초록 표시")
-	check(preview.position + preview.offset * preview.scale == bounds.get_center() and preview.scale == Vector2.ONE * grid.tile_size / 32.0 * 0.75, label + "그림 중심과 75% 배율")
+	check(preview._footprint == area and preview._overlay.allowed and preview.self_modulate == Color.WHITE, label + "실제 두 칸의 지면에 초록 표시")
+	var lifted_center := bounds.get_center() + Vector2.UP * roundf(grid.tile_size * 0.25)
+	check(preview.position + preview.offset * preview.scale == lifted_center and preview.scale == Vector2.ONE * grid.tile_size / 32.0 * 0.75, label + "바닥 앞쪽이 보이는 미리보기 높이와 75% 배율")
 	check(preview._overlay.global_position == bounds.position and preview._overlay.bounds.size == bounds.size and preview._overlay.global_scale == Vector2.ONE, label + "실제 월드 점유 영역 전체에 가이드 정렬")
-	check(preview.position.y == bounds.get_center().y + preview.texture.get_height() * preview.scale.y / 2.0, label + "회전 원화의 다리 끝으로 정렬")
+	check(preview.position.y == lifted_center.y + preview.texture.get_height() * preview.scale.y / 2.0, label + "회전 원화의 다리 끝으로 정렬")
 	check(preview.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, label + "Nearest 필터")
 	tap(KEY_1)
 	preview._process(0)
@@ -165,13 +155,12 @@ func check_placement(look: Vector2i, rotation: int) -> void:
 		check(grid.can_move(cell + side, cell), label + "설치 전 두 칸에 진입 가능")
 	tap(KEY_SPACE)
 	check(grid.bench_bounds == bounds and inv.quantity(grid.BENCH_ITEM) == 0, label + "Space 설치 위치와 소비")
-	check(not game.get_node("HUD/WorkbenchGoal").visible, label + "설치 성공 즉시 첫 목표 종료")
 	check(inv.slot_item(1).is_empty() and inv.bag_index(grid.BENCH_ITEM) == -1, label + "설치 후 2번 슬롯과 가방에 제작대가 남지 않는다")
 	check(preview.texture == frame and preview.position + preview.offset * preview.scale == bounds.get_center() and not preview._overlay.visible, label + "설치 후 원화와 중심 유지")
 	for cell: Vector2i in [first, second]:
 		check(not grid.can_move(cell + side, cell), label + "설치 후 두 칸에 진입 차단")
 	check(grid.can_move(first + side, second + side), label + "제작대 옆 두 칸은 통행 가능")
-	check_installed_focus(game, [first, second], bounds, label)
+	check_installed_focus(game, [first, second], label)
 	game.free()
 
 func check(condition: bool, message: String) -> void:

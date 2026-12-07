@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://features/progression/skill_column.gd" id="tree"]
 [ext_resource type="PackedScene" path="res://features/progression/skill_row.tscn" id="status"]
 [ext_resource type="Script" path="res://features/progression/skill_goals.gd" id="goals"]
-[ext_resource type="FontFile" path="res://assets/fonts/Galmuri11-Bold.ttf" id="bold"]
+[ext_resource type="FontVariation" path="res://assets/fonts/locale_emphasis.tres" id="bold"]
 
 [node name="Skills" type="VBoxContainer"]
 script = ExtResource("panel")
@@ -31,7 +31,6 @@ theme_override_constants/separation = 12
 
 [node name="Left" type="VBoxContainer" parent="Body"]
 size_flags_horizontal = 3
-size_flags_stretch_ratio = 1.86
 theme_override_constants/separation = 4
 
 [node name="Heading" type="Label" parent="Body/Left"]
@@ -82,9 +81,9 @@ size_flags_horizontal = 3
 
 [node name="Rows" type="VBoxContainer" parent="Body/Right/Goals/Gutter/Contents"]
 unique_name_in_owner = true
-theme_override_constants/separation = 7
+theme_override_constants/separation = 0
 
 [node name="Empty" type="Label" parent="Body/Right/Goals/Gutter/Contents"]
 unique_name_in_owner = true
-text = "다음 목표 준비 중"
+text = "아직 받은 목표가 없어요."
 autowrap_mode = 3

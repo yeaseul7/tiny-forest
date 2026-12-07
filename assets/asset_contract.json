@@ -1,7 +1,258 @@
 {
   "description": "실제 PNG 조사 결과와 교체 시 검증할 현재 원본 규격. 그림을 생성하는 파일이 아니다.",
   "selected_front_design": "C",
+  "concepts": [
+    {
+      "path": "assets/concepts/farm-shop/shopkeeper_farmer_style_comparison.png",
+      "size": [
+        712,
+        632
+      ],
+      "source": "ImageGen 원화 assets/concepts/farm-shop/shopkeeper_farmer_style_source.png. 주인공 정면 대기와 초상화를 함께 놓고 비교한 정면 시안.",
+      "license": "프로젝트용 생성 원화와 기존 프로젝트 스프라이트를 사용한 비교 시안.",
+      "approval": "2026-12-07 사용자가 이 디자인을 승인하고 실제 게임 적용과 누락 에셋 제작을 요청.",
+      "status": "왼쪽은 실제 주인공, 오른쪽은 상점 주인. 초상화는 높이 70px, 전신은 각각 56px와 60px로 발밑을 맞춘 뒤 최근접 4배로 표시."
+    }
+  ],
   "assets": [
+    {
+      "path": "assets/items/iron_hoe.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/tillage-tools-v1/iron_hoe.png · 내장 이미지 생성 원화",
+      "license": "프로젝트용 생성 원화.",
+      "approval": "2026-12-07 사용자가 기존 괭이와 비교한 세 도구 시안의 적용을 승인.",
+      "status": "승인 PNG 원본 아이콘."
+    },
+    {
+      "path": "assets/items/iron_hoe_held.png",
+      "category": "items",
+      "size": [
+        1280,
+        512
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/tillage-tools-v1/iron_hoe.png · 내장 이미지 생성 원화",
+      "license": "프로젝트용 생성 원화.",
+      "approval": "2026-12-07 사용자가 기존 괭이와 비교한 세 도구 시안의 적용을 승인.",
+      "status": "승인 PNG를 대기·걷기 손 위치에 정렬."
+    },
+    {
+      "path": "assets/items/iron_hoe_work.png",
+      "category": "items",
+      "size": [
+        960,
+        512
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/tillage-tools-v1/iron_hoe.png · 내장 이미지 생성 원화",
+      "license": "프로젝트용 생성 원화.",
+      "approval": "2026-12-07 사용자가 기존 괭이와 비교한 세 도구 시안의 적용을 승인.",
+      "status": "승인 PNG를 방향별 작업 손 위치에 정렬."
+    },
+    {
+      "path": "assets/items/pitchfork.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/tillage-tools-v1/pitchfork.png · 내장 이미지 생성 원화",
+      "license": "프로젝트용 생성 원화.",
+      "approval": "2026-12-07 사용자가 기존 괭이와 비교한 세 도구 시안의 적용을 승인.",
+      "status": "승인 PNG 원본 아이콘."
+    },
+    {
+      "path": "assets/items/pitchfork_held.png",
+      "category": "items",
+      "size": [
+        1280,
+        512
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/tillage-tools-v1/pitchfork.png · 내장 이미지 생성 원화",
+      "license": "프로젝트용 생성 원화.",
+      "approval": "2026-12-07 사용자가 기존 괭이와 비교한 세 도구 시안의 적용을 승인.",
+      "status": "승인 PNG를 대기·걷기 손 위치에 정렬."
+    },
+    {
+      "path": "assets/items/pitchfork_work.png",
+      "category": "items",
+      "size": [
+        960,
+        512
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/tillage-tools-v1/pitchfork.png · 내장 이미지 생성 원화",
+      "license": "프로젝트용 생성 원화.",
+      "approval": "2026-12-07 사용자가 기존 괭이와 비교한 세 도구 시안의 적용을 승인.",
+      "status": "승인 PNG를 방향별 작업 손 위치에 정렬."
+    },
+    {
+      "path": "assets/items/wheel_hoe.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/tillage-tools-v1/wheel_hoe.png · 내장 이미지 생성 원화",
+      "license": "프로젝트용 생성 원화.",
+      "approval": "2026-12-07 사용자가 기존 괭이와 비교한 세 도구 시안의 적용을 승인.",
+      "status": "승인 PNG 원본 아이콘."
+    },
+    {
+      "path": "assets/items/wheel_hoe_held.png",
+      "category": "items",
+      "size": [
+        1280,
+        512
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/tillage-tools-v1/wheel_hoe.png · 내장 이미지 생성 원화",
+      "license": "프로젝트용 생성 원화.",
+      "approval": "2026-12-07 사용자가 기존 괭이와 비교한 세 도구 시안의 적용을 승인.",
+      "status": "승인 PNG를 대기·걷기 손 위치에 정렬."
+    },
+    {
+      "path": "assets/items/wheel_hoe_work.png",
+      "category": "items",
+      "size": [
+        960,
+        512
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/tillage-tools-v1/wheel_hoe.png · 내장 이미지 생성 원화",
+      "license": "프로젝트용 생성 원화.",
+      "approval": "2026-12-07 사용자가 기존 괭이와 비교한 세 도구 시안의 적용을 승인.",
+      "status": "승인 PNG를 방향별 작업 손 위치에 정렬."
+    },
+    {
+      "path": "assets/ui/pesticide_bubble.png",
+      "category": "ui",
+      "size": [
+        22,
+        26
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "2026-12-07 대화의 해충 금지 말풍선 승인 시안 (exec-6512b145-a67a-43d0-9dda-cc1dbb7c9db5.png)에서 분리.",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트용 시안.",
+      "approval": "2026-12-07 사용자가 이 시안으로 게임 적용 요청.",
+      "status": "말풍선의 좌우 테두리와 아래쪽 꼬리를 보존하는 9분할 프레임."
+    },
+    {
+      "path": "assets/ui/pesticide_ban.png",
+      "category": "ui",
+      "size": [
+        36,
+        36
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "2026-12-07 대화의 해충 금지 말풍선 승인 시안 (exec-6512b145-a67a-43d0-9dda-cc1dbb7c9db5.png)에서 분리.",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트용 시안.",
+      "approval": "2026-12-07 사용자가 이 시안으로 게임 적용 요청.",
+      "status": "붉은 금지 사선과 딱정벌레를 원형 게이지 중앙에 표시."
+    },
+    {
+      "path": "assets/ui/pesticide_ring.png",
+      "category": "ui",
+      "size": [
+        36,
+        36
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "2026-12-07 대화의 해충 금지 말풍선 승인 시안 (exec-6512b145-a67a-43d0-9dda-cc1dbb7c9db5.png)에서 분리.",
+      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트용 시안.",
+      "approval": "2026-12-07 사용자가 이 시안으로 게임 적용 요청.",
+      "status": "원본 게이지의 명암을 분리한 색조 적용용 고리."
+    },
+    {
+      "path": "assets/npcs/village_headman_walk.png",
+      "category": "npcs",
+      "size": [
+        256,
+        432
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/npcs/village_headman.png 참조, assets/concepts/village_headman/walk_source.png",
+      "license": "프로젝트용 이미지 생성 원화.",
+      "approval": "2026-12-06 기존 주민 디자인을 기준으로 집 출입·보행 및 자택 보고 구현 요청. 신규 이미지의 개별 시각 승인은 대기 중.",
+      "status": "64×108px, 아래·왼쪽·오른쪽·위 각 4프레임. 발 기준점 (32,106)."
+    },
+    {
+      "path": "assets/npcs/shopkeeper_walk.png",
+      "category": "npcs",
+      "size": [
+        256,
+        432
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/farm-shop/shopkeeper_pink_walk_source.png 및 shopkeeper_pink_front_step_source.png. 승인 디자인을 기준으로 ImageGen에서 방향별 보행과 반대발 디딤을 제작.",
+      "license": "프로젝트용 이미지 생성 원화.",
+      "approval": "2026-12-07 사용자가 정면 디자인을 승인하고 게임 적용 및 부족한 에셋 제작을 요청.",
+      "status": "아래·왼쪽·오른쪽·위 각 4프레임, 64×108px, 발 (32,106)."
+    },
+    {
+      "path": "assets/structures/headman_room.png",
+      "category": "structures",
+      "size": [
+        384,
+        256
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/structures/headman_house.png 참조, assets/concepts/village_headman/room_source.png",
+      "license": "프로젝트용 이미지 생성 원화.",
+      "approval": "2026-12-06 기존 주민 디자인을 기준으로 집 출입·보행 및 자택 보고 구현 요청. 신규 이미지의 개별 시각 승인은 대기 중.",
+      "status": "자택에서 보고할 때의 실내 배경."
+    },
+    {
+      "path": "assets/structures/headman_house.png",
+      "category": "structures",
+      "size": [
+        96,
+        86
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/village_headman/house_source.png, assets/concepts/village_headman/navy_roof_source.png",
+      "license": "프로젝트를 위해 이미지 생성 도구로 제작한 원화.",
+      "approval": "2026-12-06 정면 출입문이 있는 3칸 폭 벽돌집과 현관 앞 깃발 승인. 상점 형태의 짙은 남색 맞배지붕을 게임 화면으로 확인한 뒤 적용 승인.",
+      "status": "밭 동쪽 이장님 댁. 정면 출입문의 접지점 (48,86). 남색 기와와 목재 박공 아래에 기존 벽돌 외벽을 사용한다."
+    },
+    {
+      "path": "assets/structures/headman_flag.png",
+      "category": "structures",
+      "size": [
+        23,
+        31
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/village_headman/house_flag_source.png",
+      "license": "프로젝트를 위해 이미지 생성 도구로 제작한 원화.",
+      "approval": "2026-12-06 기존 마을 깃발을 이장님 댁 앞에 세워 달라는 요청",
+      "status": "현관 왼쪽 지면에 세우는 깃대 한 개. 접지점 (2,31)."
+    },
     {
       "path": "assets/npcs/village_headman.png",
       "category": "npcs",
@@ -14,7 +265,7 @@
       "source": "assets/concepts/village_headman/field_greeting_v2.png",
       "license": "프로젝트용 이미지 생성 원화.",
       "approval": "2026-12-05 수정한 필드 얼굴로 첫 인사 적용 승인",
-      "status": "농지 입구 이장님. 기준점 (24,105), 표시 높이 42px. 같은 원화의 장화를 나누어 걸음을 표현한다."
+      "status": "농지 입구 이장님. 기준점 (24,105), 표시 높이 42px. 대기 자세에 사용하고 보행 시 방향별 걷기 시트로 전환한다."
     },
     {
       "path": "assets/portraits/village_headman.png",
@@ -394,12 +645,15 @@
       "path": "assets/items/watering_can_held.png",
       "category": "items",
       "size": [
-        384,
-        256
+        576,
+        384
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "status": "기존 임시 PNG · 승인 에셋으로 교체 대기"
+      "status": "C안 대기·걷기 4방향 손 위치에 정렬",
+      "source": "assets/concepts/inventory/tools.png 중앙 물뿌리개 · tools/prepare_watering_can_carry.py로 가방 팔레트·크기·좌우 방향·손가락 가림 후처리",
+      "license": "가방 물뿌리개와 같은 이미지 생성 원본",
+      "approval": "가방에 적용한 물뿌리개 원화를 사용자 요청에 따라 휴대 자세에 재사용"
     },
     {
       "path": "assets/items/watering_can_work.png",
@@ -550,14 +804,15 @@
       "path": "assets/crops/spring/lettuce_stages.png",
       "category": "crops",
       "size": [
-        160,
+        256,
         32
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "status": "2026-12-01 네 작물 디자인 적용 승인",
-      "source": "assets/concepts/spring-crops/source.png",
-      "license": "이 프로젝트용 이미지 생성 원화 · 별도 외부 라이선스 표기 없음"
+      "status": "기존 5프레임 보존, 재성장 회차 추가",
+      "source": "assets/concepts/spring-crops/source.png (첫 5프레임). 추가 프레임: 내장 ImageGen 원화 SHA-256 ab6dd7eaf847f66aa54ade8bc74f3ea6f051ccde79419281cf48c460f550e7e0",
+      "license": "이 프로젝트용 이미지 생성 원화 · 별도 외부 라이선스 표기 없음",
+      "approval": "첫 5프레임은 2026-12-01 적용 승인. 신규 재성장 3프레임은 제작·적용 요청, 시각 승인 대기."
     },
     {
       "path": "assets/items/spring/lettuce_produce.png",
@@ -811,10 +1066,10 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "assets/concepts/farm-shop/grandfather-world.png",
-      "license": "대화 내 이미지 생성 도구로 제작한 원본.",
-      "status": "가게 주인 대기",
-      "approval": "사용자가 실제 상점 앞 미리보기에서 콧등 아래로 안경을 내린 얼굴을 승인함"
+      "source": "assets/concepts/farm-shop/shopkeeper_farmer_style_comparison.png의 승인된 정면 전신을 원본 픽셀로 분리.",
+      "license": "프로젝트용 이미지 생성 원화.",
+      "status": "48×72px 대기 자세. 인물 높이 60px.",
+      "approval": "2026-12-07 사용자가 정면 디자인을 승인하고 게임 적용 및 부족한 에셋 제작을 요청."
     },
     {
       "path": "assets/portraits/shopkeeper.png",
@@ -825,10 +1080,10 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "assets/concepts/farm-shop/grandfather-counter.png",
-      "license": "대화 내 이미지 생성 도구로 제작한 원본.",
-      "status": "거래·대화용 상반신과 표정 4종",
-      "approval": "승인된 할아버지 디자인을 기준으로 요청한 상반신 확대를 적용"
+      "source": "assets/concepts/farm-shop/shopkeeper_pink_moods_source.png. 승인된 초상화를 기준으로 ImageGen에서 네 표정을 제작.",
+      "license": "프로젝트용 이미지 생성 원화.",
+      "status": "상점·농장 방문 공용. 평상·기쁨·놀람·걱정 순서의 144×224px 초상화.",
+      "approval": "2026-12-07 사용자가 정면 디자인을 승인하고 게임 적용 및 부족한 에셋 제작을 요청."
     },
     {
       "path": "assets/ui/shop_coin.png",
@@ -855,8 +1110,8 @@
       "alpha": "hard",
       "source": "assets/concepts/pests/leaf_beetle.png",
       "license": "대화 내 이미지 생성 도구로 제작한 원본.",
-      "status": "잎 위를 기어 다니는 포획 대상",
-      "approval": "사용자가 주황색 줄무늬 딱정벌레 적용을 승인함"
+      "status": "포획·결과 공용. 32×26px 캔버스에 둥근 주황색 딱정벌레를 27×21px로 배치한다.",
+      "approval": "사용자가 기존 딱정벌레를 더 귀엽고 조금 작게 변경하도록 요청함"
     },
     {
       "path": "assets/ui/empty_basket.png",
@@ -1003,20 +1258,6 @@
       "status": "2026-12-01 네 작물 디자인 적용 승인",
       "source": "assets/concepts/spring-crops/source.png",
       "license": "이 프로젝트용 이미지 생성 원화 · 별도 외부 라이선스 표기 없음"
-    },
-    {
-      "path": "assets/portraits/shopkeeper_trade.png",
-      "category": "portraits",
-      "size": [
-        704,
-        276
-      ],
-      "mode": "RGBA",
-      "alpha": "hard",
-      "source": "assets/concepts/farm-shop/grandfather-counter.png",
-      "license": "대화 내 이미지 생성 도구로 제작한 원본.",
-      "status": "거래·대화용 상반신과 표정 4종",
-      "approval": "승인된 할아버지 디자인을 기준으로 요청한 상반신 확대를 적용"
     },
     {
       "path": "assets/portraits/farmer_pest_reactions.png",
@@ -1646,6 +1887,20 @@
       "approval": "펼친 책·닫힌 책 형태의 제작법 슬롯 표시 요청"
     },
     {
+      "path": "assets/structures/chest_turns.png",
+      "category": "structures",
+      "size": [
+        120,
+        120
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "40×40px 프레임. 행은 서·북·동, 열은 닫힘·반열림·열림",
+      "source": "정면 나무 상자 PNG 3장을 참고한 ImageGen 방향별 원화",
+      "license": "프로젝트용 생성 원화",
+      "approval": "기존 나무 상자의 설치 방향 회전 요청"
+    },
+    {
       "path": "assets/structures/chest_closed.png",
       "category": "structures",
       "size": [
@@ -2137,14 +2392,15 @@
       "path": "assets/crops/year_round/scallion_stages.png",
       "category": "crops",
       "size": [
-        160,
+        352,
         32
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "내장 ImageGen · scallion 원화 SHA-256 15c41cc052131e8250384e3a35a3a78a17a7509a81c79afce87621c1d11053c3 · 기존 봄 작물과 채집 PNG 참조, 셀 분리·최근접 리샘플링",
+      "source": "내장 ImageGen · scallion 원화 SHA-256 15c41cc052131e8250384e3a35a3a78a17a7509a81c79afce87621c1d11053c3 · 기존 봄 작물과 채집 PNG 참조, 셀 분리·최근접 리샘플링 (첫 5프레임). 추가 프레임: 내장 ImageGen 원화 SHA-256 4364b4a736167f92826e6b6a30a235e10809994e15d8175ab814dba992ec7a64 · 각 회차의 32px 칸 중앙에 투명 여백 정렬",
       "license": "프로젝트용 생성 원화",
-      "status": "사용자 요청에 따라 Lv.1 품목 적용"
+      "status": "기존 5프레임 보존, 재성장 회차 추가",
+      "approval": "제작·적용 요청. 신규 원화 시각 승인 대기."
     },
     {
       "path": "assets/items/year_round/scallion_seed.png",
@@ -2155,9 +2411,9 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "내장 ImageGen · scallion 원화 SHA-256 15c41cc052131e8250384e3a35a3a78a17a7509a81c79afce87621c1d11053c3 · 기존 봄 작물과 채집 PNG 참조, 셀 분리·최근접 리샘플링",
+      "source": "내장 ImageGen · 쪽파 그림 씨앗 봉투 원화 SHA-256 9ec7daad5bbd65fd1e05d68181c8792a501ccd70da5af6ec8161788a07fffa76 · 상점 검수용 32px PNG",
       "license": "프로젝트용 생성 원화",
-      "status": "사용자 요청에 따라 Lv.1 품목 적용"
+      "status": "상점 씨쪽파에 기존 봉투 시안 적용 요청"
     },
     {
       "path": "assets/items/year_round/scallion_produce.png",
@@ -2168,7 +2424,7 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "내장 ImageGen · scallion 원화 SHA-256 15c41cc052131e8250384e3a35a3a78a17a7509a81c79afce87621c1d11053c3 · 기존 봄 작물과 채집 PNG 참조, 셀 분리·최근접 리샘플링",
+      "source": "내장 ImageGen · scallion 원화 SHA-256 15c41cc052131e8250384e3a35a3a78a17a7509a81c79afce87621c1d11053c3 · 승인 원본의 일반 수확물 한 포기 영역만 분리하고 최근접 리샘플링해 32px 슬롯 중앙에 정렬",
       "license": "프로젝트용 생성 원화",
       "status": "사용자 요청에 따라 Lv.1 품목 적용"
     },
@@ -3400,18 +3656,144 @@
       "processing": "기존 원화의 풀색 배경 제거, Nearest로 10×12px 축소, 말풍선과 느낌표를 금빛·다홍색으로 재배색, 알파 0/255"
     },
     {
-      "path": "assets/structures/headman_room.png",
-      "category": "structures",
+      "path": "assets/pests/leaf_beetle_field.png",
+      "category": "pests",
       "size": [
-        384,
-        256
+        11,
+        9
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "assets/structures/headman_house.png 참조, assets/concepts/village_headman/room_source.png",
-      "license": "프로젝트용 이미지 생성 원화.",
-      "approval": "2026-12-06 기존 주민 디자인을 기준으로 집 출입·보행 및 자택 보고 구현 요청. 신규 이미지의 개별 시각 승인은 대기 중.",
-      "status": "자택에서 보고할 때의 실내 배경."
+      "source": "assets/concepts/pests/leaf_beetle_field.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 원본.",
+      "status": "32px 타일에서 원래 크기로 표시하는 필드 전용 딱정벌레. 등·얼굴·눈을 다섯 색으로 구분한다.",
+      "approval": "사용자가 작은 크기의 해충 가독성 개선을 요청함"
+    },
+    {
+      "path": "assets/items/shop/minari_seed.png",
+      "category": "items",
+      "size": [
+        192,
+        192
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen. 시금치·상추 상점 봉투와 미나리 수확물 참조. 원화 SHA-256 06a900520f1d9b8ec8fbcc609626e6417b7da6e06ae7bf4d3516272fe5922ccd",
+      "license": "프로젝트용 생성 원화",
+      "approval": "제작 및 적용 요청. 완성본 사용자 시각 승인 대기.",
+      "status": "미나리 씨앗 상점 진열·상품 상세 전용 봉투."
+    },
+    {
+      "path": "assets/crops/year_round/minari_stages.png",
+      "category": "crops",
+      "mode": "RGBA",
+      "alpha": "hard",
+      "license": "프로젝트용 생성 원화",
+      "source": "내장 ImageGen 원화 SHA-256 5d70372b07b32da42eb07ddd968487f948e504d16f7f52f25600af8ee61598d7",
+      "size": [
+        352,
+        32
+      ],
+      "approval": "제작·적용 요청. 신규 원화 시각 승인 대기.",
+      "status": "미나리 사계절 공통 작물"
+    },
+    {
+      "path": "assets/items/year_round/minari_seed.png",
+      "category": "items",
+      "mode": "RGBA",
+      "alpha": "hard",
+      "license": "프로젝트용 생성 원화",
+      "source": "내장 ImageGen 원화 SHA-256 fa69f7e32ff87e95ea397de487e430a0d730d73efc40a020314fa8c56b45d68b",
+      "size": [
+        32,
+        32
+      ],
+      "approval": "제작·적용 요청. 신규 원화 시각 승인 대기.",
+      "status": "미나리 사계절 공통 작물"
+    },
+    {
+      "path": "assets/items/year_round/minari_produce.png",
+      "category": "items",
+      "mode": "RGBA",
+      "alpha": "hard",
+      "license": "프로젝트용 생성 원화",
+      "source": "내장 ImageGen 원화 SHA-256 7aa5da15e54c61626739d91f0aef03ec0aa8642275bbd6949fe14dae920da4e9",
+      "size": [
+        32,
+        32
+      ],
+      "approval": "제작·적용 요청. 신규 원화 시각 승인 대기.",
+      "status": "미나리 사계절 공통 작물"
+    },
+    {
+      "path": "assets/crops/year_round/minari_rare.png",
+      "category": "crops",
+      "mode": "RGBA",
+      "alpha": "hard",
+      "license": "프로젝트용 생성 원화",
+      "source": "내장 ImageGen 원화 SHA-256 c25b614196773e7536ec23b4112bb122602c4d711193325a09b24abbf26d7ab2",
+      "size": [
+        32,
+        32
+      ],
+      "approval": "제작·적용 요청. 신규 원화 시각 승인 대기.",
+      "status": "미나리 사계절 공통 작물"
+    },
+    {
+      "path": "assets/items/year_round/minari_rare_produce.png",
+      "category": "items",
+      "mode": "RGBA",
+      "alpha": "hard",
+      "license": "프로젝트용 생성 원화",
+      "source": "내장 ImageGen 원화 SHA-256 66ffa0457b7a387497ad09e94ed9058c01d4cfb4392e0531df477f576c511440",
+      "size": [
+        32,
+        32
+      ],
+      "approval": "제작·적용 요청. 신규 원화 시각 승인 대기.",
+      "status": "미나리 사계절 공통 작물"
+    },
+    {
+      "path": "assets/field_events/sparrow.png",
+      "category": "field_events",
+      "size": [
+        256,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen · exec-bbcf2070-04f6-44b9-9dfd-df0351160793.png · SHA-256 bf521ea51893ab58169c61ed75117231dca641c462ca7f60397263730b8a7f40",
+      "license": "프로젝트용 생성 원화",
+      "approval": "제작·적용 요청. 완성 원화 사용자 시각 승인 대기.",
+      "status": "32px 셀 참새 착지·깡충뛰기·쪼기·이륙"
+    },
+    {
+      "path": "assets/field_events/green_strawberry.png",
+      "category": "field_events",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen · exec-de221cbb-cffc-4ea7-a63c-3b12634c6417.png · SHA-256 879bc6ceea190ef3356af62b856203c8df5f203a13a76bace1b51e4a99917a28",
+      "license": "프로젝트용 생성 원화",
+      "approval": "제작·적용 요청. 완성 원화 사용자 시각 승인 대기.",
+      "status": "딸기 피해 후 회복 중인 포기"
+    },
+    {
+      "path": "assets/field_events/weed.png",
+      "category": "field_events",
+      "size": [
+        9,
+        6
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/terrain/meadow_details.png · 첫 셀의 짧은 들풀에서 투명 여백만 제거(시트 좌표 x=11, y=26, 9×6px).",
+      "license": "프로젝트용 생성 원화",
+      "approval": "기존 필드 원화 재사용. 밭 배치 시각 승인 대기.",
+      "status": "짧은 들풀의 온전한 촉과 좌우 잎을 흙 세 곳에 띄워 표시. 원본 픽셀 배율 유지."
     }
   ]
 }

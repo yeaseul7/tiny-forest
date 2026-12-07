@@ -55,7 +55,7 @@ func run() -> void:
 	reward.free()
 	game.calendar.played_seconds = season_seconds * 4 - game.calendar.DAY_SECONDS - 1
 	game._process(1)
-	var expected := {"ko": "겨울 80일차", "en": "Winter, Day 80", "zh_CN": "冬第80天", "ja": "冬80日"}
+	var expected := {"ko": "겨울 30일차", "en": "Winter, Day 30", "zh_CN": "冬第30天", "ja": "冬30日"}
 	var paper: Control = calendar.get_node("Paper")
 	var help: Control = game.get_node("HUD/Controls/HelpButton")
 	for locale: String in expected:

@@ -13,24 +13,59 @@ const Grid := preload("res://features/farm/farm_grid.gd")
 # 화면 좌표를 보관해야 카메라가 움직여도 같은 마우스 위치의 월드 칸을 찾는다.
 var _pointer := Vector2.INF
 var rotation_index := 0
+var editing := false
+var shopkeeper_away := false
 var _cancelled_item := ""
 var _in_field := true
+var _finished_item := ""
+var _finished_aim := Vector2i.ZERO
 
 func bind_inventory(inventory: RefCounted) -> void:
+	$Residents.grid = player.grid
+	$Residents.player = player
+	player.residents = $Residents
+	player.grid.structure_placed.connect(_placement_finished)
 	inventory.quick_slot_selected.connect(_resume_selection)
 	inventory.changed.connect(_check_selection)
+	_update_residents()
+
+func _placement_aim() -> Vector2i:
+	return sprinklers.target_vertex() if player.inventory.selected_id() == Grid.SPRINKLER_ITEM else target_cell()
+
+func _placement_finished() -> void:
+	_finished_item = player.inventory.selected_id()
+	_finished_aim = _placement_aim()
+	$Residents.placement_finished()
+
+func _process(_delta: float) -> void:
+	_update_residents()
+
+func _update_residents() -> void:
+	var placing := active()
+	if placing and not _finished_item.is_empty():
+		if _finished_aim == _placement_aim():
+			placing = false
+		else:
+			_finished_item = ""
+	$Residents.set_placing(placing)
 
 func _resume_selection() -> void:
+	_finished_item = ""
 	if not _cancelled_item.is_empty():
 		_cancelled_item = ""
 		work.update_target()
+	_update_residents()
 
 func _check_selection() -> void:
 	if player.inventory.selected_id() != _cancelled_item:
 		_cancelled_item = ""
+	if player.inventory.selected_id() != _finished_item:
+		_finished_item = ""
+	_update_residents()
 
 func set_field_visible(enabled: bool) -> void:
 	_in_field = enabled
+	_update_residents()
 	if not enabled:
 		preview_cleared.emit()
 
@@ -47,6 +82,9 @@ func using_mouse() -> bool:
 func pointer_in_farm() -> Vector2:
 	return farm.get_global_transform_with_canvas().affine_inverse() * _pointer
 
+func pointer_over_field() -> bool:
+	return get_viewport().get_visible_rect().has_point(_pointer) and get_viewport().gui_get_hovered_control() == null
+
 func target_cell() -> Vector2i:
 	if using_mouse():
 		if work.tool != null and work.tool.supported_actions.has("lift_post") and not player.grid.is_farmland(player.occupied_cell()):
@@ -57,10 +95,22 @@ func target_cell() -> Vector2i:
 func can_preview() -> bool:
 	if not _in_field or player.interaction_blocked or player.is_moving:
 		return false
-	return not using_mouse() or (get_viewport().get_visible_rect().has_point(_pointer) and get_viewport().gui_get_hovered_control() == null)
+	return not using_mouse() or pointer_over_field()
+
+func pointed_work_cell(ground: Vector2i, candidates: Array[Vector2i]) -> Vector2i:
+	# 발밑의 채집물이나 두둑을 직접 가리킨 입력을 보존한다.
+	if candidates.has(ground) and not work.is_tree_target(ground):
+		return ground
+	for cell in candidates:
+		if work.is_tree_target(cell):
+			var tree: Vector2i = farm.get_node("FarmView").pick_tree(pointer_in_farm())
+			if tree != work.NO_CELL:
+				return tree if work.is_tree_target(tree) else work.NO_CELL
+			break
+	return work.NO_CELL if player.grid.tree_feet.has(ground) else ground
 
 func active() -> bool:
-	if player.inventory == null or not _in_field or selection_cancelled():
+	if editing or player.inventory == null or not _in_field or selection_cancelled():
 		return false
 	var item: Resource = player.inventory.selected_item()
 	return item != null and item.placement != null and (item.id != Grid.BENCH_ITEM or not player.grid.bench_bounds.has_area())
@@ -71,20 +121,70 @@ func can_rotate() -> bool:
 func use_facing() -> void:
 	_pointer = Vector2.INF
 
+func _resident_in_reach(actor: Node2D) -> bool:
+	if actor == null or not actor.is_visible_in_tree():
+		return false
+	var grid: RefCounted = player.grid
+	return player.position.distance_to(actor.position) <= grid.tile_size * 1.6 and not grid.crosses_fence(player.position, actor.position)
+
+func can_talk_to_headman() -> bool:
+	return _in_field and not editing and not player.interaction_blocked and not work.is_working() and not active() and _headman_at_farm() and _resident_in_reach(farm.get_node("Headman"))
+
+func _headman_at_farm() -> bool:
+	var visit = farm.get_node("Headman/Visit")
+	return visit.place == visit.Place.FARM
+
+func _points_at_home(aim: Vector2i) -> bool:
+	var grid: RefCounted = player.grid
+	var visit = farm.get_node("Headman/Visit")
+	if visit.place != visit.Place.HOME or not grid.headman_lot.has_area():
+		return false
+	var door: Vector2 = grid.headman_door
+	if player.position.distance_to(door) > grid.tile_size * 1.6 or grid.crosses_fence(player.position, door):
+		return false
+	if using_mouse():
+		var door_box := Rect2(door - Vector2(0.55, 1.35) * grid.tile_size, Vector2(1.1, 1.65) * grid.tile_size)
+		return door_box.has_point(pointer_in_farm())
+	return aim == grid.cell_at(door) or (player.occupied_cell() == grid.cell_at(door) and player.facing == Vector2i.UP)
+
+func _targets_resident(actor: Node2D, aim: Vector2i) -> bool:
+	if not _resident_in_reach(actor):
+		return false
+	var grid: RefCounted = player.grid
+	if not using_mouse():
+		return aim == grid.cell_at(actor.position)
+	var scale_factor: float = grid.tile_size / 32.0
+	var hitbox := Rect2(actor.position - Vector2(11, 41) * scale_factor, Vector2(22, 44) * scale_factor)
+	return hitbox.has_point(pointer_in_farm())
+
 func field_action(aim: Vector2i, work_cell: Vector2i) -> StringName:
 	var grid: RefCounted = player.grid
+	var standing: Vector2i = player.occupied_cell()
+	if not active():
+		if _points_at_home(aim):
+			return &"headman_home"
+		if _headman_at_farm() and _targets_resident(farm.get_node("Headman"), aim):
+			return &"headman"
+		if not shopkeeper_away and _targets_resident(farm.get_node("FarmView").shopkeeper, aim):
+			return &"shop"
+		if work_cell != work.NO_CELL and work_cell == grid.events.pest_cell and not work.using_pesticide():
+			return &"pest"
+	if grid.is_farmland(standing) or (aim == standing + player.facing and grid.is_farmland(aim)):
+		if active():
+			return &"place"
+		return &"work" if work_cell != work.NO_CELL else &""
 	var id: String = player.inventory.selected_id()
-	var stored: bool = grid.has_storage_at(aim) and player.occupied_cell().distance_squared_to(aim) == 1 and not grid.crosses_fence(player.position, grid.cell_center(aim))
+	var stored: bool = grid.has_storage_at(aim) and standing.distance_squared_to(aim) == 1 and not grid.crosses_fence(player.position, grid.cell_center(aim))
 	var priority_work: bool = grid.forage.has(work_cell) or grid.can_harvest(work_cell)
 	if active() and not (stored and id in [Grid.BENCH_ITEM, Grid.Chest.ITEM, Grid.BUNDLE_ITEM]):
 		return &"place"
 	if stored:
 		return &"storage"
-	if work_cell != work.NO_CELL and (using_mouse() or work.uses_boundary_tool() or priority_work or grid.boundary.drops.has(work_cell)):
+	if work_cell != work.NO_CELL and (using_mouse() or work.uses_boundary_target(work_cell) or priority_work or grid.boundary.drops.has(work_cell)):
 		return &"work"
 	if grid.at_workbench(player.position) and (not using_mouse() or grid.bench_bounds.has_point(pointer_in_farm())):
 		return &"bench"
-	if grid.at_shop_door(player.position) and (not using_mouse() or grid.shop_bounds.has_point(pointer_in_farm()) or aim == grid.cell_at(grid.shop_door)):
+	if not shopkeeper_away and grid.at_shop_door(player.position) and (not using_mouse() or grid.shop_bounds.has_point(pointer_in_farm()) or aim == grid.cell_at(grid.shop_door)):
 		return &"shop"
 	return &"work" if work_cell != work.NO_CELL else &""
 
@@ -93,10 +193,14 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
 		_pointer = event.position
+		_update_residents()
+	elif editing:
+		return
 	elif event.is_action_pressed("cancel_work") and active():
 		_cancelled_item = player.inventory.selected_id()
 		work.cancel()
 		work.update_target()
+		_update_residents()
 		preview_cleared.emit()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("rotate_placement") and can_rotate() and work.field_action != &"storage":
@@ -115,7 +219,7 @@ func confirm() -> void:
 		Grid.BENCH_ITEM:
 			grid.place_workbench(target, standing, inventory, rotation_index)
 		Grid.Chest.ITEM:
-			grid.place_chest(target, standing, inventory)
+			grid.place_chest(target, standing, inventory, rotation_index)
 		Grid.BUNDLE_ITEM:
 			grid.place_bundle(target, standing, inventory)
 		Grid.SPRINKLER_ITEM:

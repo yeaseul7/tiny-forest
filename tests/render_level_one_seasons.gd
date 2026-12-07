@@ -2,7 +2,7 @@ extends SceneTree
 
 const SEASONS := ["spring", "summer", "autumn", "winter"]
 const WILD := ["shepherds_purse", "wild_raspberry", "acorn", "silvergrass"]
-const COMMON := ["scallion", "spinach", "lettuce"]
+const COMMON := ["spinach"]
 const OUT := "res://assets/previews/level_one"
 var game: Node
 
@@ -30,7 +30,7 @@ func run() -> void:
 	var player = game.get_node("Farm/Player")
 	player.set_physics_process(false)
 	var grid = game.grid
-	game.get_node("HUD/PestGame").encounter_chance = 0
+	game.grid.events.draw = func(): return 100
 	var center: Vector2i = grid.bed_rect.get_center()
 	for i in SEASONS.size():
 		if i > 0:

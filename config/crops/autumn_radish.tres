@@ -18,5 +18,5 @@ stages = ExtResource("2")
 produce_icon = ExtResource("3")
 produce_sell_price = 32
 rare_id = &"rare_autumn_radish"
-rare_display_name = "두갈래 가을무"
+rare_display_name = "두 갈래 가을무"
 rare_art = ExtResource("rare")

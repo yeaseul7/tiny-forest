@@ -3,7 +3,7 @@ extends RefCounted
 signal season_changed(new_season_id: String)
 
 const DAY_SECONDS := 15 * 60
-const DAYS_PER_SEASON := 80
+const DAYS_PER_SEASON := 30
 const SeasonCatalog = preload("res://config/season_catalog.gd")
 
 var played_seconds := 0.0

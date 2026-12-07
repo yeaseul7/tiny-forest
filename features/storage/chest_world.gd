@@ -3,7 +3,7 @@ extends Node2D
 signal open_requested(cell: Vector2i)
 signal notice(text: String)
 const FRAMES := preload("res://assets/structures/chest_frames.tres")
-const CLOSED := preload("res://assets/structures/chest_closed.png")
+const FACING_ANIMATIONS: Array[StringName] = [&"open", &"open_west", &"open_north", &"open_east"]
 const Guide := preload("res://features/world/placement_guide.gd")
 const BUNDLE := preload("res://assets/structures/twig_bundle.png")
 const NONE := Vector2i(-1, -1)
@@ -21,17 +21,17 @@ var preview := Sprite2D.new()
 var _last_target := NONE
 var _last_item := ""
 
-func configure(model: RefCounted, actor: Node2D, items: RefCounted) -> void:
+func configure(model: RefCounted, actor: Node2D, items: RefCounted, ground: Node2D) -> void:
 	grid = model
 	player = actor
 	inventory = items
-	preview.texture = CLOSED
 	preview.hide()
-	add_child(_guide)
+	ground.add_child(_guide)
 	_guide.hide()
 	add_child(preview)
 	player.placement.preview_cleared.connect(_clear_preview)
-	grid.workbench_placed.connect(_invalidate)
+	player.placement.rotated.connect(_update_preview)
+	grid.workbench_changed.connect(_invalidate)
 	grid.tree_collisions_changed.connect(_invalidate)
 	grid.boundary_changed.connect(_invalidate)
 	grid.chests_changed.connect(_sync_sprites)
@@ -64,15 +64,18 @@ func _sync_sprites() -> void:
 			add_child(bundle)
 			bundle_sprites[cell] = bundle
 	for cell: Vector2i in grid.chests:
-		if sprites.has(cell):
-			continue
-		var sprite := AnimatedSprite2D.new()
-		sprite.sprite_frames = FRAMES
-		sprite.animation = &"open"
-		sprite.offset = -grid.CRATE.placement.foot_offset(CLOSED.get_height())
-		sprite.position = _foot(cell) - sprite.offset
-		add_child(sprite)
-		sprites[cell] = sprite
+		var animation := FACING_ANIMATIONS[grid.chests[cell].facing]
+		var sprite: AnimatedSprite2D = sprites.get(cell)
+		if sprite == null:
+			sprite = AnimatedSprite2D.new()
+			sprite.sprite_frames = FRAMES
+			sprite.offset = -grid.CRATE.placement.foot_offset(FRAMES.get_frame_texture(animation, 0).get_height())
+			sprite.position = _foot(cell) - sprite.offset
+			add_child(sprite)
+			sprites[cell] = sprite
+		if sprite.animation != animation:
+			sprite.stop()
+			sprite.animation = animation
 
 func _foot(cell: Vector2i) -> Vector2:
 	return grid.cell_center(cell) + grid.CRATE.placement.draw_offset
@@ -86,6 +89,9 @@ func _invalidate() -> void:
 	_last_target = NONE
 
 func _process(_delta: float) -> void:
+	_update_preview()
+
+func _update_preview() -> void:
 	if player == null:
 		return
 	var id: String = inventory.selected_id()
@@ -97,15 +103,15 @@ func _process(_delta: float) -> void:
 	var standing: Vector2i = player.occupied_cell()
 	var target: Vector2i = player.placement.target_cell()
 	var occupied: bool = grid.workbench_cell_occupied(target)
-	preview.texture = CLOSED if id == grid.Chest.ITEM else BUNDLE
+	preview.texture = FRAMES.get_frame_texture(FACING_ANIMATIONS[player.placement.rotation_index], 0) if id == grid.Chest.ITEM else BUNDLE
 	preview.position = _foot(target) if id == grid.Chest.ITEM else grid.cell_center(target)
+	preview.position += Guide.furniture_lift(grid.tile_size)
 	if id != _last_item or target != _last_target or standing != _standing or occupied != _occupied:
 		_last_item = id
 		_last_target = target
 		_standing = standing
 		_occupied = occupied
 		_allowed = grid.can_place_shape(inventory.catalog[id].placement, target, standing)
-		preview.self_modulate = Color(Guide.ALLOWED if _allowed else Guide.BLOCKED, 0.58)
 		_guide.present(inventory.catalog[id].placement.area(target, standing), grid.tile_size, _allowed)
 
 func interact(target: Vector2i) -> void:

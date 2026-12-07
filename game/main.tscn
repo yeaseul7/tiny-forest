@@ -1,8 +1,10 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/main.gd" id="1"]
 [ext_resource type="PackedScene" path="res://features/ui/calendar_view.tscn" id="calendar_view"]
+[ext_resource type="Script" path="res://features/farm/field_sparrow.gd" id="sparrow"]
 [ext_resource type="Script" path="res://features/farm/farm_view.gd" id="2"]
+[ext_resource type="Script" path="res://features/farm/pesticide_markers.gd" id="pesticide_markers"]
 [ext_resource type="PackedScene" path="res://features/player/player.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://features/inventory/inventory_ui.tscn" id="4"]
 
@@ -24,7 +26,15 @@
 
 [ext_resource type="PackedScene" path="res://features/storage/storage_ui.tscn" id="storage_ui"]
 [ext_resource type="PackedScene" path="res://features/greeting/headman.tscn" id="headman"]
+[ext_resource type="Script" path="res://features/world/placement_residents.gd" id="residents"]
 [ext_resource type="PackedScene" path="res://features/greeting/first_greeting.tscn" id="greeting"]
+[ext_resource type="Texture2D" path="res://assets/ui/shop_coin.png" id="coin"]
+[ext_resource type="Script" path="res://features/greeting/house_entry_iris.gd" id="house_entry"]
+[ext_resource type="Shader" path="res://features/greeting/house_entry_iris.gdshader" id="iris_shader"]
+
+[sub_resource type="ShaderMaterial" id="house_entry_mask"]
+resource_local_to_scene = true
+shader = ExtResource("iris_shader")
 
 [sub_resource type="Shader" id="viewport_rim_shader"]
 code = "shader_type canvas_item;
@@ -56,6 +66,12 @@ script = ExtResource("world")
 y_sort_enabled = true
 script = ExtResource("2")
 
+[node name="PesticideMarkers" type="Node2D" parent="Farm/FarmView"]
+z_index = 5
+script = ExtResource("pesticide_markers")
+
+[node name="PlacementGround" type="Node2D" parent="Farm"]
+
 [node name="Forage" type="Node2D" parent="Farm"]
 y_sort_enabled = true
 script = ExtResource("forage")
@@ -71,6 +87,10 @@ script = ExtResource("bench_world")
 [node name="Sprinklers" type="Node2D" parent="Farm"]
 y_sort_enabled = true
 script = ExtResource("sprinklers")
+
+[node name="FieldSparrow" type="AnimatedSprite2D" parent="Farm"]
+visible = false
+script = ExtResource("sparrow")
 
 [node name="Player" parent="Farm" instance=ExtResource("3")]
 
@@ -116,35 +136,6 @@ theme_type_variation = &"HudText"
 offset_left = 8.0
 offset_top = 20.0
 
-[node name="WorkbenchGoal" type="PanelContainer" parent="HUD"]
-visible = false
-offset_left = 8.0
-offset_top = 8.0
-mouse_filter = 2
-theme_type_variation = &"SeasonCalendar"
-
-[node name="Row" type="HBoxContainer" parent="HUD/WorkbenchGoal"]
-mouse_filter = 2
-theme_override_constants/separation = 6
-
-[node name="Icon" type="TextureRect" parent="HUD/WorkbenchGoal/Row"]
-custom_minimum_size = Vector2(32, 32)
-size_flags_vertical = 4
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Text" type="VBoxContainer" parent="HUD/WorkbenchGoal/Row"]
-mouse_filter = 2
-theme_override_constants/separation = 1
-
-[node name="Title" type="Label" parent="HUD/WorkbenchGoal/Row/Text"]
-theme_type_variation = &"CalendarDate"
-text = "첫 목표 · 목조 제작대 설치"
-
-[node name="WorkbenchStep" type="Label" parent="HUD/WorkbenchGoal/Row/Text"]
-unique_name_in_owner = true
-
 [node name="Inventory" parent="HUD" instance=ExtResource("4")]
 
 [node name="Controls" parent="HUD" instance=ExtResource("help")]
@@ -180,4 +171,44 @@ volume_db = -10
 [node name="StructurePlacement" type="Node" parent="."]
 script = ExtResource("placement")
 
+[node name="Residents" type="Node" parent="StructurePlacement"]
+script = ExtResource("residents")
+
 [node name="FirstGreeting" parent="." instance=ExtResource("greeting")]
+
+[node name="HouseEntry" type="CanvasLayer" parent="."]
+layer = 4
+script = ExtResource("house_entry")
+
+[node name="Mask" type="ColorRect" parent="HouseEntry"]
+visible = false
+material = SubResource("house_entry_mask")
+
+[node name="RequestPayment" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="Receipt" type="HBoxContainer" parent="RequestPayment"]
+visible = false
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -110.0
+offset_right = 110.0
+offset_top = 30.0
+offset_bottom = 50.0
+alignment = 1
+mouse_filter = 2
+
+[node name="Coin" type="TextureRect" parent="RequestPayment/Receipt"]
+texture = ExtResource("coin")
+stretch_mode = 3
+mouse_filter = 2
+
+[node name="Amount" type="Label" parent="RequestPayment/Receipt"]
+theme_type_variation = &"HudText"
+mouse_filter = 2
+
+[node name="Timer" type="Timer" parent="RequestPayment"]
+one_shot = true
+wait_time = 2.5
+
+[connection signal="timeout" from="RequestPayment/Timer" to="RequestPayment/Receipt" method="hide"]

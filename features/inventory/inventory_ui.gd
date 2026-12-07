@@ -25,8 +25,14 @@ var _window_size := Vector2i.ZERO
 
 func _ready() -> void:
 	resized.connect(_fit_layout)
-	%PlacementPanel.visibility_changed.connect(_fit_skill_shortcut, CONNECT_DEFERRED)
-	%PlacementPanel.get_node("Plaque").item_rect_changed.connect(_fit_skill_shortcut, CONNECT_DEFERRED)
+	%FieldShortcuts.minimum_size_changed.connect(_fit_field_shortcuts, CONNECT_DEFERRED)
+	%PlacementPanel.visibility_changed.connect(_fit_field_shortcuts, CONNECT_DEFERRED)
+	%PlacementPanel.get_node("Plaque").item_rect_changed.connect(_fit_field_shortcuts, CONNECT_DEFERRED)
+	for button: Button in [%EditButton, %SkillsButton]:
+		var hint: Label = button.get_node("Hint")
+		button.mouse_entered.connect(hint.show)
+		button.mouse_exited.connect(hint.hide)
+		button.visibility_changed.connect(hint.hide)
 	quick_bar.columns = Inventory.SLOT_COUNT
 	for index in quick_bar.columns:
 		quick_slots.append(_add_slot(quick_bar, true, index))
@@ -65,12 +71,14 @@ func configure(model: RefCounted, actor: Node2D) -> void:
 	$DiscardMenu.hide()
 	if inventory != null:
 		inventory.changed.disconnect(_refresh)
+		inventory.request_rewards_changed.disconnect(_refresh_skills)
 		inventory.progression.changed.disconnect(_refresh_skills)
 		inventory.progression.level_up.disconnect(_celebrate_skill)
 	inventory = model
 	%BagGrid.columns = inventory.BAG_COLUMNS
 	player = actor
 	inventory.changed.connect(_refresh)
+	inventory.request_rewards_changed.connect(_refresh_skills)
 	inventory.progression.changed.connect(_refresh_skills)
 	inventory.progression.level_up.connect(_celebrate_skill)
 	_refresh()
@@ -104,6 +112,12 @@ func _set_modal(target: Control) -> void:
 		%Skills.open_to("" if unread.is_empty() else unread.back())
 	_refresh_skills()
 	_refresh()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and inventory != null and is_node_ready():
+		_refresh()
+		if skills_panel.visible:
+			%Skills.refresh(inventory)
 
 func _refresh() -> void:
 	while bag_slots.size() < inventory.bag_size():
@@ -198,7 +212,7 @@ func _shortcut(slot_index: int) -> void:
 		quick_slots[slot_index].flash()
 
 func _input(event: InputEvent) -> void:
-	if inventory == null or not is_visible_in_tree() or player.storage_open or player.shop_open or player.pest_game_open or player.crafting_open or event.is_echo():
+	if inventory == null or not is_visible_in_tree() or player.placement.editing or player.storage_open or player.shop_open or player.pest_game_open or player.crafting_open or event.is_echo():
 		return
 	if $DiscardMenu.visible:
 		if event.is_action_pressed("cancel_work"):
@@ -256,7 +270,8 @@ func _fit_layout() -> void:
 	var visible_area := get_global_rect().intersection(get_viewport().get_final_transform().affine_inverse() * window_rect)
 	$FieldHUD.global_position = visible_area.position
 	$FieldHUD.size = visible_area.size
-	_fit_skill_shortcut()
+	$FieldHUD/RequestCorner.offset_right = minf(230, floorf(visible_area.size.x * 0.48))
+	_fit_field_shortcuts()
 	if not (panel.visible or skills_panel.visible):
 		return
 	var center := visible_area.get_center()
@@ -274,18 +289,23 @@ func _fit_layout() -> void:
 		panel.size = Vector2(380, half_height * 2)
 		panel.global_position = (center - panel.size * 0.5).floor()
 
-func _fit_skill_shortcut() -> void:
+func _fit_field_shortcuts() -> void:
 	if not is_node_ready():
 		return
-	var button: Button = %SkillsButton
+	var dock: PanelContainer = %FieldShortcuts
+	var dock_size := dock.get_combined_minimum_size().ceil()
+	var corner: Vector2 = $FieldHUD.size - Vector2(7, 6)
+	var left: float = corner.x - dock_size.x
 	var frame: Control = %QuickSlotFrame
-	var bottom := -10.0 if button.position.x >= frame.get_rect().end.x + 6 else frame.offset_top - 6
-	if bottom < -10 and %PlacementPanel.is_visible_in_tree():
-		var guide := %PlacementPanel.get_node("Plaque") as Control
-		if button.global_position.x < guide.get_global_rect().end.x + 6:
-			bottom = minf(bottom, guide.global_position.y - $FieldHUD.get_global_rect().end.y - 6)
-	button.offset_top = bottom - 57
-	button.offset_bottom = bottom
+	if left < frame.get_rect().end.x + 6:
+		corner.y = frame.position.y - 6
+		if %PlacementPanel.is_visible_in_tree():
+			var guide := %PlacementPanel.get_node("Plaque") as Control
+			var guide_rect := guide.get_global_rect()
+			if $FieldHUD.global_position.x + left < guide_rect.end.x + 6:
+				corner.y = minf(corner.y, guide_rect.position.y - $FieldHUD.global_position.y - 6)
+	dock.size = dock_size
+	dock.position = (corner - dock_size).floor()
 
 func _refresh_skills() -> void:
 	var progress = inventory.progression
@@ -296,33 +316,11 @@ func _refresh_skills() -> void:
 		for missions: Array in progress.skills[selected].missions.values():
 			for mission: Dictionary in missions:
 				progress.unread_missions.erase(mission.id)
-	%SkillsButton.get_node("Unread").visible = not progress.unread_missions.is_empty() or not progress.unread_levels.is_empty()
-	if progress.unread_levels.is_empty():
+	var has_unread_level: bool = not progress.unread_levels.is_empty()
+	%SkillsButton.get_node("Unread").visible = has_unread_level
+	if not has_unread_level:
 		%SkillTip.hide()
-	%SkillsButton.tooltip_text = tr("숙련도 (K)")
-	for id: String in progress.unread_levels:
-		for level in range(progress.unread_levels[id], progress.level(id) + 1):
-			%SkillsButton.tooltip_text += "\n" + _level_description(id, level)
 
 func _celebrate_skill(id: String, level: int) -> void:
 	if inventory.progression.unread_levels.has(id):
-		%SkillTip.celebrate(inventory.progression.skills[id], level, %SkillsButton.tooltip_text)
-
-func _level_description(id: String, level: int) -> String:
-	var skill: Resource = inventory.progression.skills[id]
-	var names: PackedStringArray = inventory.unlock_names(id, level)
-	var line := tr("%s 숙련도 Lv.%d 달성!") % [tr(skill.title), level]
-	if inventory.bag_reward_slots(id, level) > 0:
-		line += tr("\n소지품 +%d칸") % inventory.bag_reward_slots(id, level)
-	if id == "foraging" and level > 1 and not inventory.forage_unlocks(level).is_empty():
-		line += tr(" · 제철 채집 해금")
-	if not names.is_empty():
-		var heading := tr("숙련도 보상") if id == "logging" else tr("상점 구매 해금")
-		line += "\n%s · %s" % [heading, " · ".join(names)]
-	var learned := PackedStringArray()
-	for recipe in inventory.progression.recipes.values():
-		if recipe.auto_learn and recipe.skill == id and recipe.required_level == level:
-			learned.append(tr(recipe.product.display_name))
-	if not learned.is_empty():
-		line += tr("\n제작법 습득 · ") + " · ".join(learned)
-	return line
+		%SkillTip.celebrate(inventory.progression.skills[id], level)

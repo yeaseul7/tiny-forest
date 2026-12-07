@@ -31,7 +31,7 @@ func check_world(game: Node, season: String) -> void:
 	for field: String in settings:
 		check(art.get(field) == settings[field] and ("/seasons/%s/" % season) in settings[field].resource_path, season + " 원화 " + field)
 	check(art.tilled == SPRING.tilled and art.wet_tilled == SPRING.wet_tilled, "마른·젖은 고랑 원본")
-	check(view._footpath.texture == art.footpath and view._shop_path.texture == art.footpath and view._bed_rim.texture == art.bed_rim, "농장 경계·양쪽 길")
+	check(view._footpath.texture == art.footpath and view._shop_path.texture == art.footpath and view._headman_path.texture == art.footpath and view._bed_rim.texture == art.bed_rim, "농장 경계와 상점·이장님 댁 계절 길")
 	check(stream._tiles.get_source(0).texture == art.terrain and stream._tiles.get_source(1).texture == art.meadow_details and stream._tiles.get_source(2).texture == art.spring_flowers, "숲 공용 아틀라스")
 	for chunk in stream.chunks.values():
 		check(chunk.ground.tile_set == stream._tiles and chunk.details.tile_set == stream._tiles, "부분·완성 청크의 지면과 장식")
@@ -66,7 +66,7 @@ func open_farm(path: String) -> Node:
 	return game
 
 func run() -> void:
-	var path := "user://season-art-%d.save" % OS.get_process_id()
+	var path := OS.get_temp_dir().path_join("season-art-%d.save" % OS.get_process_id())
 	var game = await open_farm(path)
 	var grid = game.grid
 	var view = game.get_node("Farm/FarmView")
@@ -132,13 +132,23 @@ func run() -> void:
 	check(regrown, "숲에 대체 나무 생성")
 	await process_frame
 	var winter_cover := home_cover(game)
-	game._save_game()
+	var inside: Vector2i = grid.bed_rect.get_center() + Vector2i.LEFT
+	var added := inside + Vector2i.LEFT
+	game.inventory.add_item("mattock")
+	game.inventory.assign_slot(0, "mattock")
+	game.inventory.select_slot(0)
+	check(grid.expand_field(added, inside, game.inventory), "겨울 밭 한 칸 개간")
+	for position: Vector2 in winter_cover.keys():
+		if grid.cell_at(position) == added:
+			winter_cover.erase(position)
+	check(home_cover(game) == winter_cover, "개간한 칸 바깥의 기존 장식 유지")
+	check(game._save_game(), "개간한 겨울 농장 저장")
 	unload_current_scene()
 	await process_frame
 	game = await open_farm(path)
 	check(game.calendar.season_id == "winter", "저장된 겨울 날짜 복원")
 	check_world(game, "winter")
-	check(home_cover(game) == winter_cover and not winter_cover.is_empty(), "저장을 불러와도 겨울의 장식 종류·위치·채집물 여백이 같다")
+	check(home_cover(game) == winter_cover and not winter_cover.is_empty(), "저장을 불러와도 겨울의 장식 종류와 위치가 같다")
 	game.calendar.advance(duration)
 	check(game.get_node("Farm/FarmView").art == SPRING, "다음 해 봄 원본 복귀")
 	unload_current_scene()

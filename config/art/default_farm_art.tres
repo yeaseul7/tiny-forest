@@ -1,6 +1,7 @@
 [gd_resource type="Resource" format=3]
 
 [ext_resource type="Script" path="res://config/art/farm_art.gd" id="1"]
+[ext_resource type="Shader" path="res://config/art/building_tone.gdshader" id="building_tone"]
 [ext_resource type="Texture2D" path="res://assets/terrain/terrain.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/terrain/tilled_natural.png" id="3"]
 [ext_resource type="Texture2D" path="res://assets/terrain/wet_natural.png" id="4"]
@@ -21,6 +22,8 @@
 [ext_resource type="SpriteFrames" path="res://assets/effects/ripe_glint_frames.tres" id="glint"]
 
 [ext_resource type="Texture2D" path="res://assets/structures/seed_shop.png" id="shop"]
+[ext_resource type="Texture2D" path="res://assets/structures/headman_house.png" id="headman_house"]
+[ext_resource type="Texture2D" path="res://assets/structures/headman_flag.png" id="headman_flag"]
 [ext_resource type="Texture2D" path="res://assets/npcs/shopkeeper.png" id="owner"]
 
 [ext_resource type="Texture2D" path="res://assets/structures/cherry_blossom_trees.png" id="cherry"]
@@ -73,12 +76,21 @@
 [ext_resource type="Texture2D" path="res://assets/structures/seasons/winter/snowman.png" id="snowman"]
 [ext_resource type="Texture2D" path="res://assets/structures/seasons/winter/christmas_trees.png" id="christmas"]
 
+[sub_resource type="ShaderMaterial" id="village_buildings"]
+shader = ExtResource("building_tone")
+shader_parameter/saturation = 0.78
+shader_parameter/shadow_color = Color(0.065, 0.052, 0.030, 1)
+shader_parameter/highlight_color = Color(0.96, 0.94, 0.85, 1)
+
 [resource]
 script = ExtResource("1")
 seed_shop = ExtResource("shop")
+headman_house = ExtResource("headman_house")
+headman_flag = ExtResource("headman_flag")
 shopkeeper = ExtResource("owner")
 shopkeeper_density = 1.5
 background_tint = Color(0.90, 0.92, 0.88, 1)
+building_material = SubResource("village_buildings")
 sprinkler_head = ExtResource("sprinkler")
 sprinkler_spray = ExtResource("spray")
 ripe_glint = ExtResource("glint")

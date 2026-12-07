@@ -1,11 +1,17 @@
 extends ColorRect
 
+signal order_filled
+
+const ShopOrder := preload("res://features/greeting/shop_order.gd")
+var first_order: ShopOrder
+
 const MaterialList := preload("res://features/ui/material_list.gd")
 const CATALOG = preload("res://config/shop/farm_shop.tres")
 const PORTRAITS = preload("res://assets/portraits/shopkeeper.png")
 const SHOP_ICONS = {
 	"lettuce_seed": preload("res://assets/items/shop/lettuce_seed.png"),
 	"spinach_seed": preload("res://assets/items/shop/spinach_seed.png"),
+	"minari_seed": preload("res://assets/items/shop/minari_seed.png"),
 	"young_radish_seed": preload("res://assets/items/shop/young_radish_seed.png"),
 	"pea_seed": preload("res://assets/items/shop/pea_seed.png"),
 	"lettuce": preload("res://assets/items/shop/lettuce_produce.png"),
@@ -15,15 +21,18 @@ const SHOP_ICONS = {
 }
 enum Page { CLOSED, ENTERING, TALK, BUY, SELL, LEAVING }
 enum Mood { NEUTRAL, HAPPY, SURPRISED, WORRIED }
+enum Conversation { GREETING, THANKS, HOE_LESSON, HOE_FOLLOWUP }
 
 var inventory: RefCounted
 var player: Node2D
 var page := Page.CLOSED
 var visited := false
+var _customer_name := ""
+var _conversation := Conversation.GREETING
 var category: int = -1
 var selected := ""
 var amount := 1
-var bulk_order := {}
+var selling_all := false
 var next_trade_ms := 0
 var coin_tween: Tween
 var slots: Dictionary[String, Button]:
@@ -37,7 +46,11 @@ var slots: Dictionary[String, Button]:
 @onready var controls = %Actions
 @onready var greeting_center_y: float = %GreetingBubble.get_rect().get_center().y
 
-func configure(model: RefCounted, actor: Node2D) -> void:
+func configure(model: RefCounted, actor: Node2D, request: ShopOrder) -> void:
+	first_order = request
+	%DeliverOrder.pressed.connect(_deliver_order)
+	%HoeLesson.pressed.connect(_hear_hoe_lesson)
+	%AcceptHoeLesson.pressed.connect(_accept_hoe_lesson)
 	inventory = model
 	player = actor
 	catalog_view.offer_selected.connect(_select)
@@ -49,14 +62,11 @@ func configure(model: RefCounted, actor: Node2D) -> void:
 	trade_tabs.get_node("%SellTab").pressed.connect(_open_trade.bind(Page.SELL))
 	%ReturnToBuy.pressed.connect(_open_trade.bind(Page.BUY))
 	%Leave.pressed.connect(_leave)
-	%Browse.pressed.connect(_open_trade.bind(Page.BUY))
-	%Abandon.pressed.connect(_abandon_request)
-	%ExitRequest.pressed.connect(_leave)
 	header.get_node("%Close").pressed.connect(_back)
 	controls.get_node("%Quantity/%Less").pressed.connect(_adjust.bind(-1))
 	controls.get_node("%Quantity/%More").pressed.connect(_adjust.bind(1))
 	controls.get_node("%Quantity/%Max").pressed.connect(_set_max)
-	controls.get_node("%SellAll").pressed.connect(_prepare_bulk)
+	controls.get_node("%SellAll").pressed.connect(_toggle_sell_all)
 	controls.get_node("%Submit").pressed.connect(_submit)
 	inventory.changed.connect(_inventory_changed)
 	inventory.progression.changed.connect(_inventory_changed)
@@ -64,6 +74,14 @@ func configure(model: RefCounted, actor: Node2D) -> void:
 	categories.add_theme_constant_override("h_separation", 1)
 	categories.configure(CATALOG.buy_categories, &"RecipeTab")
 	categories.category_chosen.connect(_choose_category)
+
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_TRANSLATION_CHANGED or not is_node_ready():
+		return
+	if page in [Page.BUY, Page.SELL]:
+		_refresh()
+	elif page == Page.TALK:
+		_greeting()
 
 func _input(event: InputEvent) -> void:
 	if player == null or event.is_echo():
@@ -84,64 +102,93 @@ func _say(line: String, face: Mood) -> void:
 	var text_width := font.get_multiline_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
 	bubble.size.x = minf(231, ceilf(text_width) + padding.x + 1)
 	bubble.size.y = label.get_minimum_size().y + padding.y
-	%MissingMaterials.hide()
 	bubble.position.y = maxf(12, roundf(greeting_center_y - bubble.size.y / 2.0))
+	%Portrait.texture = portrait_for(face)
+
+static func portrait_for(face: Mood) -> AtlasTexture:
 	var sheet: Texture2D = PORTRAITS
-	var portrait: TextureRect = %Portrait
 	var region := AtlasTexture.new()
 	region.atlas = sheet
 	var frame_width := sheet.get_width() / 4
 	region.region = Rect2(face * frame_width, 0, frame_width, sheet.get_height())
-	portrait.texture = region
+	return region
 
 func _choices(enabled: bool) -> void:
-	var has_request: bool = not inventory.progression.requested_recipe_id.is_empty()
-	%BuyMenu.get_parent().visible = enabled and not has_request
-	%Leave.visible = enabled and not has_request
-	%Browse.get_parent().visible = enabled and has_request
-	if enabled:
-		var first: Button = %Browse if has_request else %BuyMenu
-		first.grab_focus()
+	var confirming := _conversation == Conversation.HOE_LESSON
+	%Choices.visible = enabled
+	%BuyMenu.visible = not confirming
+	%SellMenu.visible = not confirming
+	%AcceptHoeLesson.visible = confirming
+	%Leave.visible = enabled
+	%DeliverOrder.visible = enabled and first_order.active(inventory)
+	%HoeLesson.visible = enabled and not confirming and first_order.can_offer_hoe_lesson(inventory)
+	if %DeliverOrder.visible:
+		_present_order()
+	if enabled and confirming:
+		%AcceptHoeLesson.grab_focus()
+	elif %HoeLesson.visible:
+		%HoeLesson.grab_focus()
+	elif enabled:
+		%BuyMenu.grab_focus()
 
-func _abandon_request() -> void:
+func _present_order() -> void:
+	var count := first_order.count_items(first_order.basket(inventory))
+	var crop: Resource = inventory.catalog[first_order.seed_id()].crop
+	var crop_name := tr(crop.display_name)
+	%DeliverOrder.disabled = count < ShopOrder.QUANTITY
+	if count == ShopOrder.QUANTITY:
+		%DeliverOrder.text = tr(first_order.terms.handover) % ShopOrder.QUANTITY
+		_say(tr("어서 오세요, %s님~\n부탁드린 %s 가져오셨나요?") % [_customer(), crop_name], Mood.HAPPY)
+	else:
+		%DeliverOrder.text = tr("%s 건네기 %d/%d") % [crop_name, count, ShopOrder.QUANTITY]
+		var line := tr(first_order.terms.one_more) if count == ShopOrder.QUANTITY - 1 else tr("어서 오세요! 오늘은 어떤 걸 찾으세요?")
+		_say(line, Mood.NEUTRAL)
+
+func _customer() -> String:
+	return _customer_name if not _customer_name.is_empty() else tr("농부")
+
+func _deliver_order() -> void:
 	if page != Page.TALK:
 		return
-	inventory.progression.clear_request()
-	_say(tr("오늘은 무엇이 필요하니?"), Mood.NEUTRAL)
-	_choices(true)
+	if inventory.fulfill_shop_order(first_order) > 0:
+		_conversation = Conversation.THANKS
+		_choices(true)
+		_greeting()
+		order_filled.emit()
+		%Chime.play()
+
+func _hear_hoe_lesson() -> void:
+	if page == Page.TALK and first_order.can_offer_hoe_lesson(inventory):
+		_conversation = Conversation.HOE_LESSON
+		_greeting()
+		_choices(true)
+
+func _accept_hoe_lesson() -> void:
+	if page == Page.TALK and _conversation == Conversation.HOE_LESSON and first_order.start_hoe_lesson(inventory):
+		_conversation = Conversation.GREETING
+		_greeting()
+		_choices(true)
 
 func _greeting() -> void:
-	var id: String = inventory.progression.requested_recipe_id
-	if id.is_empty():
-		_say(tr("어서 와! 오늘은 무엇이 필요하니?") if visited else tr("처음 보는 얼굴이네!\n농사를 시작하려는 거니?"), Mood.NEUTRAL if visited else Mood.SURPRISED)
-		return
-	var recipe: Resource = inventory.progression.recipes[id]
-	var item_name: String = tr(recipe.product.display_name)
-	var intro := ""
-	%Abandon.show()
-	if not inventory.progression.learned.has(id):
-		var shortfall: int = recipe.price - inventory.money
-		if shortfall > 0:
-			_say(tr("제작법은 준비됐단다. %d원이 더 필요해.") % shortfall, Mood.WORRIED)
-			return
-		if not inventory.purchase(id):
-			_say(inventory.purchase_error(id), Mood.WORRIED)
-			return
-		intro = tr("%s 제작법이 여기 있단다!\n") % item_name
-	var missing: Dictionary[String, int] = {}
-	for material: String in recipe.materials:
-		var deficit: int = recipe.materials[material] - inventory.quantity(material)
-		if deficit > 0:
-			missing[material] = deficit
-	MaterialList.populate(%MissingMaterials, inventory, missing, MaterialList.Mode.DEFICIT)
-	if missing.is_empty():
-		%Abandon.hide()
-		_say(intro + tr("재료가 다 모였네. 제작대에서 만들어 보렴!"), Mood.HAPPY)
+	if _conversation == Conversation.THANKS:
+		_say(tr("고마워요, %s님!\n이만큼이면 오늘 주문은 딱 맞겠어요.") % _customer(), Mood.HAPPY)
+	elif _conversation == Conversation.HOE_LESSON:
+		var line := tr("%s님, 다음 수확 땐 호미를 한번 써 보세요. 손으로 거둘 때보다 일이 훨씬 빨라요.") % _customer()
+		if inventory.quantity("hoe") == 0:
+			line += " " + tr("마침 가게에도 있고, 직접 만들고 싶으시면 나뭇가지 두 개랑 덩굴 하나면 돼요.")
+		_say(line, Mood.HAPPY)
+	elif _conversation == Conversation.HOE_FOLLOWUP:
+		_say(tr("호미 써 보셨어요? 손에 익으면 밭에 나갈 때 꼭 챙기게 된다니까요."), Mood.HAPPY)
+	elif first_order.active(inventory):
+		_present_order()
+	elif visited:
+		_say(tr("어서 오세요! 오늘은 어떤 걸 찾으세요?"), Mood.NEUTRAL)
 	else:
-		_say(intro + tr("이 재료만 더 모아 오렴."), Mood.NEUTRAL)
-		%MissingMaterials.show()
+		_say(tr("처음 뵙네요. 반가워요!\n이 마을에서 농사를 시작하셨나요?"), Mood.SURPRISED)
 
-func _enter() -> void:
+func _enter(customer_name := "") -> void:
+	_customer_name = customer_name
+	_conversation = Conversation.GREETING
 	page = Page.ENTERING
 	player.shop_open = true
 	player.refresh_visual()
@@ -153,6 +200,8 @@ func _enter() -> void:
 	var dim := create_tween()
 	dim.tween_property(self, "color:a", 0.55, 0.25)
 	await dim.finished
+	if first_order.has_hoe_followup():
+		_conversation = Conversation.HOE_FOLLOWUP
 	_greeting()
 	visited = true
 	%Dialogue.show()
@@ -165,6 +214,8 @@ func _enter() -> void:
 	greet.parallel().tween_property(%Speech, "modulate:a", 1.0, 0.12)
 	await greet.finished
 	page = Page.TALK
+	if _conversation == Conversation.HOE_FOLLOWUP:
+		first_order.acknowledge_hoe_followup()
 	_choices(true)
 
 func _leave() -> void:
@@ -172,7 +223,7 @@ func _leave() -> void:
 		return
 	page = Page.LEAVING
 	_choices(false)
-	_say(tr("다음에 또 들러!"), Mood.HAPPY)
+	_say(tr("다음에 또 들러 주세요!"), Mood.HAPPY)
 	var fade := create_tween()
 	fade.tween_interval(0.5)
 	fade.tween_property(self, "modulate:a", 0.0, 0.25)
@@ -186,7 +237,8 @@ func _leave() -> void:
 func _back() -> void:
 	if page not in [Page.BUY, Page.SELL]:
 		return
-	bulk_order.clear()
+	selling_all = false
+	_conversation = Conversation.GREETING
 	page = Page.TALK
 	%Trade.hide()
 	%Dialogue.show()
@@ -217,13 +269,14 @@ func _choose_category(kind: int) -> void:
 	catalog_view.get_node("%ListScroll").scroll_vertical = 0
 	selected = ""
 	amount = 1
-	bulk_order.clear()
+	selling_all = false
 	catalog_view.get_node("%Tabs").select(kind)
 	_refresh()
 
 func _inventory_changed() -> void:
+	if page == Page.TALK and first_order.active(inventory):
+		_present_order()
 	if page in [Page.BUY, Page.SELL]:
-		bulk_order.clear()
 		_refresh()
 
 func refresh_seed_order(_season: String) -> void:
@@ -240,7 +293,7 @@ func _refresh() -> void:
 			available.append(id)
 	if page == Page.BUY and category == CATALOG.RECIPES:
 		for recipe in inventory.progression.recipes.values():
-			if not recipe.auto_learn and (recipe.available or inventory.progression.learned.has(recipe.id)):
+			if recipe.listed_in_shop and (recipe.available or inventory.progression.learned.has(recipe.id)):
 				available.append(recipe.id)
 	if page == Page.BUY and category == CATALOG.Item.Kind.SEED:
 		var preferred: PackedStringArray = CATALOG.seasonal_seed_order.get(player.grid.season_id, PackedStringArray())
@@ -249,6 +302,7 @@ func _refresh() -> void:
 				available.erase(preferred[i])
 				available.push_front(preferred[i])
 	if selected not in available:
+		selling_all = false
 		selected = available[0] if not available.is_empty() else ""
 		amount = 1
 	catalog_view.show_offers(available, inventory, page == Page.BUY, SHOP_ICONS)
@@ -257,7 +311,6 @@ func _refresh() -> void:
 	%Divider.visible = not available.is_empty()
 	%Content.visible = not %Empty.visible
 	%Actions.visible = not %Empty.visible
-	controls.get_node("%SellAll").visible = page == Page.SELL and not %Empty.visible
 	%ReturnToBuy.visible = page == Page.SELL
 	%EmptyHint.text = tr("판매할 수 있는 물건이 없습니다.") if page == Page.SELL else tr("구매할 수 있는 품목이 없습니다.")
 	_show_details()
@@ -266,7 +319,7 @@ func _select(id: String) -> void:
 	%DetailScroll.scroll_vertical = 0
 	selected = id
 	amount = 1
-	bulk_order.clear()
+	selling_all = false
 	_show_details()
 
 func _limit() -> int:
@@ -282,19 +335,25 @@ func _limit() -> int:
 	return mini(inventory.available(selected), floori(float(inventory.money) / item.buy_price))
 
 func _adjust(step: int) -> void:
+	if page != Page.BUY:
+		return
 	amount = clampi(amount + step, 1, maxi(1, _limit()))
 	_show_details()
 
 func _set_max() -> void:
+	if page != Page.BUY:
+		return
 	amount = maxi(1, _limit())
 	_show_details()
 
 func _show_details() -> void:
 	var recipe: Resource = inventory.progression.recipes.get(selected)
 	var item: Resource = recipe.product if recipe else inventory.catalog.get(selected)
-	var bulk := not bulk_order.is_empty()
 	var limit := _limit()
-	amount = clampi(amount, 1, maxi(1, limit))
+	if page == Page.SELL:
+		amount = limit if selling_all else 1
+	else:
+		amount = clampi(amount, 1, maxi(1, limit))
 	header.get_node("%Funds").text = tr("%d원") % inventory.money
 	for id in slots:
 		slots[id].set_pressed_no_signal(selected == id)
@@ -309,18 +368,12 @@ func _show_details() -> void:
 	var reason := ""
 	if page == Page.BUY and not learned:
 		reason = inventory.purchase_error(selected, amount)
-	var total: int = inventory.sale_quote(bulk_order) if bulk else amount * unit
-	controls.present(page == Page.BUY, recipe != null, learned, bulk, amount, limit, total, reason)
+	controls.present(page == Page.BUY, recipe != null, learned, selling_all, amount, limit, amount * unit, reason)
 
-func _prepare_bulk() -> void:
-	if page != Page.SELL or selected.is_empty():
-		return
-	var units := 0
-	for id in slots:
-		bulk_order[id] = inventory.quantity(id)
-		units += int(bulk_order[id])
-	_show_details()
-	controls.get_node("%Quantity/%Count").text = tr("%d개") % units
+func _toggle_sell_all() -> void:
+	if page == Page.SELL and not selected.is_empty():
+		selling_all = not selling_all
+		_show_details()
 
 func _submit() -> void:
 	if page not in [Page.BUY, Page.SELL] or selected.is_empty() or Time.get_ticks_msec() < next_trade_ms:
@@ -330,10 +383,7 @@ func _submit() -> void:
 	if buying:
 		success = inventory.purchase(selected, amount)
 	else:
-		var order := bulk_order.duplicate()
-		if order.is_empty():
-			order[selected] = amount
-		success = inventory.sell(order)
+		success = inventory.sell({selected: amount})
 	if not success:
 		_show_details()
 		return

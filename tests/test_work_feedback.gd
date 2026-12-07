@@ -40,8 +40,8 @@ func run() -> void:
 		player.facing = entry[0]
 		check(work.try_start(), "Start work for dust verification")
 		check(indicator.visible and meter.value == 0.0, "시작하면 빈 게이지 표시")
-		player._physics_process(0.75)
-		check(meter.value == 0.5 and meter.value == work.progress, "호미 0.75초에 절반")
+		player._physics_process(1.0)
+		check(meter.value == 0.5 and meter.value == work.progress, "호미 1초에 절반")
 		check(not indicator.is_processing(), "진행률은 작업의 시간만 사용한다")
 		visual.pause()
 		visual.frame = 2
@@ -77,7 +77,7 @@ func run() -> void:
 	work.try_start()
 	visual.pause()
 	visual.frame = 3
-	player._physics_process(1.5)
+	player._physics_process(2.0)
 	check(not work.is_working() and not dust.visible and not dust.is_playing(), "Completion also clears dust")
 	check(indicator.visible and meter.value == 1.0 and meter.theme_type_variation == &"WorkGaugeComplete", "완료하면 꽉 찬 금색 게이지 표시")
 	await create_timer(0.3).timeout

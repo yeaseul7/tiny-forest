@@ -1,18 +1,19 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://features/ui/wood_frame.tscn" id="wood_frame"]
+[ext_resource type="PackedScene" path="res://features/ui/dialogue_hint.tscn" id="hint"]
 [ext_resource type="Script" path="res://features/pests/pest_result.gd" id="script"]
 [ext_resource type="SpriteFrames" path="res://assets/effects/ripe_glint_frames.tres" id="glints"]
 [ext_resource type="Texture2D" path="res://assets/portraits/farmer_pest_reactions.png" id="portraits"]
 
 [ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Regular.ttf" id="rank_font"]
 [ext_resource type="Texture2D" path="res://assets/pests/leaf_beetle.png" id="bug"]
-[ext_resource type="AudioStream" path="res://assets/audio/result_rank.wav" id="rank_sound"]
-[ext_resource type="AudioStream" path="res://assets/audio/result_gauge.wav" id="gauge_sound"]
-[ext_resource type="AudioStream" path="res://assets/audio/result_perfect.wav" id="perfect_sound"]
-[ext_resource type="AudioStream" path="res://assets/audio/result_reward.wav" id="reward_sound"]
+[ext_resource type="Script" path="res://features/audio/cue_player.gd" id="cue_player"]
+[ext_resource type="AudioStream" path="res://assets/audio/pests/protected.wav" id="protected"]
+[ext_resource type="AudioStream" path="res://assets/audio/pests/escape.wav" id="escape"]
+[ext_resource type="AudioStream" path="res://assets/audio/pests/wood_tick.wav" id="reward_sound"]
 
-[ext_resource type="FontFile" path="res://assets/fonts/Galmuri11-Bold.ttf" id="bold"]
+[ext_resource type="FontVariation" path="res://assets/fonts/locale_emphasis.tres" id="bold"]
 
 [sub_resource type="Shader" id="gold_type"]
 code = "shader_type canvas_item;
@@ -89,6 +90,7 @@ mouse_filter = 2
 
 [node name="Bubble" type="PanelContainer" parent="Dialogue"]
 theme_type_variation = &"SpeechBubble"
+size_flags_horizontal = 3
 size_flags_vertical = 4
 unique_name_in_owner = true
 mouse_filter = 2
@@ -98,7 +100,7 @@ unique_name_in_owner = true
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.26, 0.16, 0.09, 1)
 theme_override_font_sizes/font_size = 12
-language = "ko"
+autowrap_mode = 3
 
 [node name="Catch" type="HBoxContainer" parent="."]
 offset_left = 24
@@ -256,6 +258,19 @@ unique_name_in_owner = true
 theme_override_colors/font_color = Color(0.42, 0.29, 0.18, 1)
 theme_override_font_sizes/font_size = 12
 
+[node name="ResultHint" parent="." instance=ExtResource("hint")]
+unique_name_in_owner = true
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1
+anchor_bottom = 1
+offset_left = -100
+offset_right = 100
+offset_top = -44
+offset_bottom = -14
+alignment = 1
+caption = "건너뛰기"
+
 [node name="Return" type="Button" parent="."]
 theme_type_variation = &"DialogueChoice"
 unique_name_in_owner = true
@@ -271,20 +286,11 @@ text = "농장으로 돌아가기"
 
 [node name="RankSound" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true
-stream = ExtResource("rank_sound")
-volume_db = -9.0
-
-[node name="GaugeSound" type="AudioStreamPlayer" parent="."]
-unique_name_in_owner = true
-stream = ExtResource("gauge_sound")
-volume_db = -11.0
-
-[node name="PerfectSound" type="AudioStreamPlayer" parent="."]
-unique_name_in_owner = true
-stream = ExtResource("perfect_sound")
-volume_db = -8.0
+volume_db = -10.0
+script = ExtResource("cue_player")
+cues = {&"protected": ExtResource("protected"), &"escape": ExtResource("escape")}
 
 [node name="RewardSound" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true
 stream = ExtResource("reward_sound")
-volume_db = -9.0
+volume_db = -17.0

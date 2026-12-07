@@ -19,9 +19,9 @@ func configure(model: RefCounted, actor: Node2D) -> void:
 	player = actor
 	job.inventory = model
 	%Header.get_node("%Close").pressed.connect(close)
-	%Header.get_node("%Close").tooltip_text = tr("제작대 닫기 (Esc)")
-	%Header.get_node("%Title").text = tr("목조 제작대")
-	catalog.get_node("%NoOffers").text = tr("제작법이 없습니다.")
+	%Header.get_node("%Close").tooltip_text = "제작대 닫기 (Esc)"
+	%Header.get_node("%Title").text = "목조 제작대"
+	catalog.get_node("%NoOffers").text = "제작법이 없습니다."
 	var categories := {}
 	for recipe: Resource in inventory.progression.recipes.values():
 		if (recipe.available or inventory.progression.learned.has(recipe.id)) and not recipe.category.is_empty():
@@ -38,8 +38,6 @@ func configure(model: RefCounted, actor: Node2D) -> void:
 	tabs.select(category)
 	%Make.pressed.connect(_make)
 	%CancelCraft.pressed.connect(_cancel_craft)
-	%RequestRecipe.pressed.connect(_request_recipe.bind(""))
-	%CancelRequest.pressed.connect(inventory.progression.clear_request)
 	quantity.get_node("%Less").pressed.connect(_adjust.bind(-1))
 	quantity.get_node("%More").pressed.connect(_adjust.bind(1))
 	quantity.get_node("%Max").pressed.connect(_set_max)
@@ -48,6 +46,10 @@ func configure(model: RefCounted, actor: Node2D) -> void:
 	job.finished.connect(_received)
 	job.failed.connect(_craft_failed)
 	set_process(false)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and inventory != null:
+		_refresh()
 
 func _input(event: InputEvent) -> void:
 	if player == null or event.is_echo():
@@ -144,29 +146,14 @@ func _refresh() -> void:
 		card.set_pressed_no_signal(id == selected)
 		card.get_node("Slot/Selection").visible = card.button_pressed
 	var recipe: Resource = inventory.progression.recipes[selected]
-	%Result.get_node("Tool").texture = recipe.product.icon
-	%Result.tooltip_text = ""
-	if not %Result.mouse_entered.is_connected(_show_result_hint):
-		%Result.mouse_entered.connect(_show_result_hint)
-		%Result.mouse_exited.connect(_clear_hint)
+	%Result.present(recipe, inventory, slots[selected].requirement)
 	MaterialList.populate(%Materials, inventory, recipe.materials, MaterialList.Mode.STOCK, batches)
-	%Status.text = ""
-	if not inventory.progression.learned.has(selected):
-		%Status.text = slots[selected].requirement if not slots[selected].requirement.is_empty() else tr("제작법 미습득")
-	if inventory.progression.requested_recipe_id == selected and not inventory.progression.learned.has(selected):
-		%Status.text = tr("의뢰 중")
-	if busy:
-		%Status.text = tr("제작 중")
 	for tab in catalog.get_node("%Tabs").get_children():
 		tab.disabled = busy
 	var progress = inventory.progression
-	var requested: bool = progress.requested_recipe_id == selected
-	var eligible: bool = progress.eligible_for_request(selected)
-	%CancelRequest.visible = requested and not busy
 	%CancelCraft.visible = busy
 	%Quantity.visible = progress.learned.has(selected) and recipe.product.kind != recipe.product.Kind.TOOL and recipe.batch_limit != 1
-	if eligible and not requested and not progress.requested_recipe_id.is_empty():
-		%Status.text = tr("기존 의뢰를 먼저 중단하세요.")
+	%Status.text = slots[selected].requirement
 	%Status.visible = not %Status.text.is_empty()
 	%Meter.visible = busy
 	%Meter.value = job.elapsed / job.duration if busy else 0.0
@@ -175,28 +162,15 @@ func _refresh() -> void:
 	%Status.add_theme_color_override("font_color", Color("#486338") if reason.is_empty() else Color("#973d26"))
 	%Title.text = tr(recipe.product.display_name)
 	%Make.disabled = busy or not reason.is_empty()
-	%Make.visible = not busy and (progress.learned.has(selected) or not eligible)
-	%RequestRecipe.visible = not busy and eligible and not requested
-	%RequestRecipe.disabled = not progress.requested_recipe_id.is_empty()
-	%Time.text = tr("총 %s초") % String.num(recipe.seconds * batches, 1).trim_suffix(".0")
+	%Make.visible = not busy
 	%Hint.hide()
 
-func _request_recipe(id: String) -> void:
-	var recipe_id := selected if id.is_empty() else id
-	if job.recipe_id.is_empty() and inventory.progression.request_recipe(recipe_id):
-		_select(recipe_id)
-		slots[recipe_id].grab_focus()
-
-func _show_result_hint() -> void:
-	if inventory != null and inventory.progression.recipes.has(selected):
-		%Hint.text = tr(inventory.progression.recipes[selected].description)
-		%Hint.show()
-
 func _show_recipe_hint(id: String) -> void:
-	if inventory != null and inventory.progression.recipes.has(id):
-		var card: Button = slots[id]
-		%Hint.text = card.accessibility_name
-		%Hint.show()
+	if slots[id].requirement.is_empty():
+		%Hint.hide()
+		return
+	%Hint.text = slots[id].accessibility_name
+	%Hint.show()
 
 func _clear_hint() -> void:
 	%Hint.hide()

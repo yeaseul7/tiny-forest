@@ -25,6 +25,17 @@ func run() -> void:
 	inv.assign_slot(0, "wooden_chest")
 	check(grid.place_chest(target, anchor, inv), "유효한 위치에 상자 배치")
 	var chest = grid.chests[target]
+	check(not inv.add_item("spinach", 5, "lettuce") and inv.quantity("spinach") == 0, "품종과 맞지 않는 수확 출처 거절")
+	inv.add_item("spinach", 5, "spinach")
+	check(inv.deposit_all(chest.store), "직접 기른 시금치를 모두 상자에 보관")
+	inv.add_item("spinach", 5)
+	check(not inv.deliver_harvest("spinach", 5, "headman"), "상자에 맡긴 수확 기록으로 가방의 지급품을 전달할 수 없음")
+	check(inv.sell({"spinach": 5}) and inv.progression.history.count("sell", "spinach", "harvested") == 0, "지급품 판매 시 상자 속 수확분 보존")
+	var saved: Dictionary = inv.snapshot()
+	check(inv.restore_snapshot(saved) and inv.harvested_quantity("spinach") == 0, "재접속 후에도 상자 보관분 제외")
+	check(inv.transfer(chest.store, false, chest.store.find("spinach"), 2) and inv.harvested_quantity("spinach") == 2, "꺼낸 두 포기만 의뢰에 사용 가능")
+	check(inv.transfer(chest.store, false, chest.store.find("spinach"), 3) and inv.deliver_harvest("spinach", 5, "headman"), "상자에서 돌려받은 수확물 전달")
+	var spinach_income: int = inv.money
 	inv.add_item("lettuce", 49)
 	inv.add_item("giant_lettuce", 1)
 	inv.add_item("lettuce", 5)
@@ -51,7 +62,7 @@ func run() -> void:
 	for i in chest.store.slots.size():
 		if chest.store.count_at(i) > 0:
 			check(inv.transfer(chest.store, false, i, chest.store.count_at(i)), "오래 보관한 수확물 꺼내기")
-	check(inv.sell({"lettuce": 53, "giant_lettuce": 1}) and inv.money == 54 * 24 + 48, "보존된 전체 수확물 판매와 희귀 가격 정산")
+	check(inv.sell({"lettuce": 53, "giant_lettuce": 1}) and inv.money == spinach_income + 54 * 24 + 48, "보존된 전체 수확물 판매와 희귀 가격 정산")
 	check(grid.remove_chest(target, inv) and not grid.remove_chest(target, inv), "내용물을 꺼낸 상자 한 번만 회수")
 	game.free()
 	await process_frame

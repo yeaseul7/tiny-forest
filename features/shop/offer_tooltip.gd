@@ -29,11 +29,14 @@ func show_offer(icon: Texture2D, price: int, learned: bool, requirement: String)
 func _make_custom_tooltip(title: String) -> Object:
 	if item == null or title.is_empty():
 		return null
-	var tip := ItemTooltip.new(title, item, null, recipe == null)
+	var context := ItemTooltip.Context.SHOP_RECIPE if recipe else ItemTooltip.Context.ITEM
+	var tip := ItemTooltip.new(title, item, null, context)
 	if recipe:
 		var price := tr("습득 완료") if inventory.progression.learned.has(recipe.id) else tr("%d원") % recipe.price
 		tip.add_stat(recipe.icon, tr("제작법"), price)
-	if not required_skill.is_empty():
+	if item.crop != null and $Locked.visible:
+		tip.add_stat($Locked/Mark.texture, tr("구매 조건"), inventory.purchase_lock_reason(item.id))
+	elif not required_skill.is_empty():
 		var id: String = recipe.id if recipe else item.id
 		var level: int = inventory.required_level(id)
 		if recipe or inventory.progression.level(required_skill) < level:

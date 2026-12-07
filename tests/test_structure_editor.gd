@@ -1,0 +1,162 @@
+extends "res://tests/test_mouse_placement.gd"
+
+const Grid := preload("res://features/farm/farm_grid.gd")
+var editor: PanelContainer
+var shots := ""
+
+func button(control: Button) -> void:
+	await process_frame
+	var at := control.get_global_rect().get_center()
+	hover(at)
+	click(at)
+	await process_frame
+
+func point_use(cell: Vector2i) -> void:
+	hover(screen_at(cell))
+	click(screen_at(cell))
+
+func capture(label: String) -> void:
+	if shots.is_empty():
+		return
+	await process_frame
+	RenderingServer.force_draw(false)
+	check(root.get_texture().get_image().save_png(shots.path_join(label + ".png")) == OK, "화면 캡처 " + label)
+
+func run() -> void:
+	var args := OS.get_cmdline_user_args()
+	shots = args[0] if not args.is_empty() else ""
+	root.size = Vector2i(704, 448) * (int(args[1]) if args.size() > 1 else 1)
+	start_game()
+	await process_frame
+	await create_timer(0.4).timeout
+	var inv = game.inventory
+	var grid = game.grid
+	var standing: Vector2i = grid.home.position + Vector2i(4, 3)
+	var old := standing + Vector2i.LEFT
+	var dest := standing + Vector2i.UP
+	stand(standing)
+	equip(grid.Chest.ITEM, 2)
+	check(grid.place_chest(old, standing, inv), "상자 설치")
+	var chest = grid.chests[old]
+	chest.store.put("wood", 3)
+	editor = game.get_node("HUD/Inventory/%StructureEditor")
+	var shortcut: Button = game.get_node("HUD/Inventory/%EditButton")
+	await button(shortcut)
+	check(editor.visible and not game.get_node("HUD/Inventory/%QuickSlotFrame").visible, "편집 단추로 열고 퀵슬롯 교체")
+	point_use(old)
+	check(editor.item_id == grid.Chest.ITEM and not player.storage_open and editor.get_node("%Store").disabled and editor.get_node("%Discard").disabled, "내용물이 있는 상자는 이동만 허용")
+	await capture("selected")
+	await button(editor.get_node("%Move"))
+	hover(screen_at(dest))
+	key(KEY_R)
+	editor._process(0)
+	check(editor.facing_index == 1 and editor.guide.allowed and editor.ghost.visible and grid.chests.has(old), "회전된 미리보기와 원본 상자 유지")
+	var preview_save: Dictionary = grid.snapshot()
+	check(preview_save.chests[0].x == old.x and preview_save.chests[0].facing == 0, "미리보기 중 저장은 기존 위치·방향")
+	await capture("move")
+	key(KEY_ESCAPE)
+	check(editor.step == editor.Step.SELECTED and grid.chests[old] == chest and chest.facing == 0, "이동 취소")
+	await button(editor.get_node("%Move"))
+	point_use(standing)
+	check(editor.step == editor.Step.MOVE and grid.chests.has(old), "막힌 자리 확정 거절")
+	hover(screen_at(dest))
+	key(KEY_R)
+	key(KEY_SPACE)
+	check(grid.chests.has(dest) and not grid.chests.has(old), "Space로 새 위치 확정")
+	if not grid.chests.has(dest):
+		game.free()
+		quit(1)
+		return
+	check(grid.chests[dest] == chest and chest.facing == 1 and chest.store.total("wood") == 3 and editor.step == editor.Step.PICK, "상자 ID·내용물과 편집 모드 보존")
+	var restored := Grid.new(grid.size, grid.tile_size)
+	check(restored.restore_snapshot(grid.snapshot(), inv.catalog) and restored.chests[dest].snapshot() == chest.snapshot(), "이동한 상자의 저장 왕복")
+	point_use(dest)
+	await button(editor.get_node("%Move"))
+	hover(screen_at(dest))
+	key(KEY_R)
+	point_use(dest)
+	check(chest.facing == 2 and chest.cell == dest, "제자리 회전")
+	chest.store.take("wood", 3)
+	point_use(dest)
+	await button(editor.get_node("%Discard"))
+	check(editor.step == editor.Step.DISCARD and editor.get_node("%Title").text.contains("나무 상자"), "폐기 전 대상 이름 확인")
+	await capture("discard")
+	await button(editor.get_node("%Cancel"))
+	check(grid.chests.has(dest) and editor.step == editor.Step.SELECTED, "폐기 취소로 원본 유지")
+	var count: int = inv.quantity(grid.Chest.ITEM)
+	await button(editor.get_node("%Store"))
+	check(not grid.chests.has(dest) and inv.quantity(grid.Chest.ITEM) == count + 1 and inv.bag_index(grid.Chest.ITEM) >= 0, "같은 상자가 퀵슬롯에 있어도 가방으로 회수")
+	inv.assign_slot(0, grid.Chest.ITEM)
+	inv.select_slot(0)
+	check(grid.place_chest(old, standing, inv), "회수한 상자 다시 설치")
+	inv.add_item("wood", inv.available("wood"))
+	point_use(old)
+	check(inv.available(grid.Chest.ITEM) > 0 and editor.get_node("%Store").disabled and not grid.remove_structure(grid.Chest.ITEM, old, inv, true) and grid.chests.has(old), "가방 가득 찼을 때 상자 보존")
+	await button(editor.get_node("%Discard"))
+	await button(editor.get_node("%Confirm"))
+	check(not grid.chests.has(old) and inv.quantity(grid.Chest.ITEM) == count and editor.visible, "폐기 한 번만 실행하고 편집 계속")
+	var start: Vector2 = player.position
+	Input.action_press("move_right")
+	player._physics_process(0.1)
+	Input.action_release("move_right")
+	player._physics_process(0.0)
+	check(player.position != start, "편집 중 보행")
+	key(KEY_B)
+	check(not editor.visible and game.get_node("HUD/Inventory/%QuickSlotFrame").visible, "B로 종료")
+	key(KEY_K)
+	check(player.inventory_open and not editor.visible, "K 숙련도 화면 유지")
+	key(KEY_ESCAPE)
+	key(KEY_B)
+	check(editor.visible, "B로 다시 진입")
+	await button(editor.get_node("%Done"))
+	check(not editor.visible, "완료 단추로 종료")
+	game.free()
+	check_other_structures()
+	await process_frame
+	print("설치물 편집 검증 %d개, 실패 %d개" % [checks, failures])
+	quit(int(failures > 0))
+
+func check_other_structures() -> void:
+	var grid := Grid.new(Vector2i(64, 64), 32)
+	var inv := preload("res://features/inventory/inventory.gd").new(preload("res://config/initial_inventory.tres"))
+	var standing := grid.home.position + Vector2i(4, 3)
+	var start := standing + Vector2i.UP
+	var end := standing + Vector2i.RIGHT
+	inv.assign_slot(0, grid.BENCH_ITEM)
+	inv.select_slot(0)
+	check(grid.place_workbench(start, standing, inv), "목조 제작대 설치")
+	var history := inv.progression.history.count("place", grid.BENCH_ITEM)
+	check(not grid.remove_structure(grid.BENCH_ITEM, start, inv, false), "제작대 폐기 차단")
+	var beside := start + Vector2i.LEFT
+	check(grid.move_structure(grid.BENCH_ITEM, start, start, beside, 1, inv) and grid.bench_bounds.size == Vector2(32, 64), "원래 점유 칸과 겹쳐도 제작대 회전")
+	check(grid.move_structure(grid.BENCH_ITEM, start, end, standing, 0, inv) and grid.can_move(standing, start) and not grid.can_move(standing, end), "제작대 이동 후 옛 충돌 해제")
+	var overlap := end + Vector2i.RIGHT
+	check(grid.move_structure(grid.BENCH_ITEM, end, overlap, overlap + Vector2i.DOWN, 0, inv) and grid.structure_kind_at(end).is_empty(), "두 칸 제작대를 기존 점유 칸에 걸쳐 한 칸 밀기")
+	check(inv.progression.history.count("place", grid.BENCH_ITEM) == history and grid.remove_structure(grid.BENCH_ITEM, overlap, inv, true) and grid.can_move(standing, end), "설치 기록 중복 없이 제작대 보관")
+	for id: String in [grid.BUNDLE_ITEM, grid.FENCE_ITEM]:
+		inv.add_item(id)
+		inv.assign_slot(0, id)
+		inv.select_slot(0)
+		if id == grid.BUNDLE_ITEM:
+			check(grid.place_bundle(start, standing, inv), "더미 설치")
+		else:
+			check(grid.install_fence(start, standing, inv), "기둥 설치")
+			inv.add_item(id)
+			inv.assign_slot(0, id)
+			inv.select_slot(0)
+			check(grid.install_fence(start + Vector2i.UP, start, inv) and not grid.boundary.connections(start).is_empty(), "인접 기둥 설치와 난간 연결")
+		check(grid.move_structure(id, start, end, standing, 0, inv) and grid.structure_kind_at(start).is_empty(), "위치 변경 " + id)
+		if id == grid.FENCE_ITEM:
+			check(grid.boundary.connections(start + Vector2i.UP).is_empty() and grid.boundary.peak_posts == 2, "옛 난간 해제와 기록 유지")
+		check(grid.remove_structure(id, end, inv, true) and inv.quantity(id) == 1, "하나로 보관 " + id)
+	var plot := grid.bed_rect.get_center()
+	inv.progression.levels.installation = 2
+	inv.add_item(grid.SPRINKLER_ITEM)
+	inv.assign_slot(0, grid.SPRINKLER_ITEM)
+	inv.select_slot(0)
+	for cell: Vector2i in [plot + Vector2i.LEFT, plot + Vector2i.RIGHT]:
+		grid.till(cell)
+	check(grid.place_sprinkler(plot, plot, inv) and grid.is_watered(plot + Vector2i.LEFT), "스프링클러 기존 급수")
+	var vertex := plot + Vector2i.RIGHT
+	check(grid.move_structure(grid.SPRINKLER_ITEM, plot, vertex, plot, 0, inv) and grid.is_watered(plot + Vector2i.RIGHT) and grid.is_watered(plot + Vector2i.LEFT), "이전 물기 유지와 새 범위 급수")
+	check(grid.remove_structure(grid.SPRINKLER_ITEM, vertex, inv, true) and grid.sprinklers.is_empty(), "스프링클러 보관")

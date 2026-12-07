@@ -49,6 +49,7 @@ func run() -> void:
 	player.configure(scene.grid, 5.0, player.current_cell)
 	var work = player.get_node("Tilling")
 	var grid = scene.grid
+	grid.events.draw = func(): return 100
 	var inventory = scene.inventory
 	var ui = scene.get_node("HUD/Inventory")
 	var body = player.get_node("Visual")

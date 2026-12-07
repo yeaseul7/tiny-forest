@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/shop_coin.png" id="coin"]
 [ext_resource type="Texture2D" path="res://assets/ui/tooltip_sprout.tres" id="sprout"]
 [ext_resource type="Texture2D" path="res://assets/ui/shop_clock.png" id="clock"]
-[ext_resource type="FontFile" path="res://assets/fonts/Galmuri11-Bold.ttf" id="close_font"]
+[ext_resource type="FontVariation" path="res://assets/fonts/locale_emphasis.tres" id="close_font"]
 [ext_resource type="Script" path="res://features/shop/trade_detail.gd" id="view"]
 [ext_resource type="Script" path="res://features/ui/season_icons.gd" id="seasons"]
 [ext_resource type="Script" path="res://features/ui/harvest_tool_icons.gd" id="harvest_tools"]
@@ -33,8 +33,7 @@ theme_override_constants/separation = 3
 [node name="DetailName" type="Label" parent="Heading/Identity"]
 unique_name_in_owner = true
 autowrap_mode = 3
-theme_override_fonts/font = ExtResource("close_font")
-theme_override_font_sizes/font_size = 16
+theme_type_variation = &"PageTitle"
 
 [node name="Owned" type="Label" parent="Heading/Identity"]
 unique_name_in_owner = true

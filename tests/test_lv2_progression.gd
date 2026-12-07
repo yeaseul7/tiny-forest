@@ -24,7 +24,7 @@ func new_game() -> Node:
 	game.legacy_calendar_path = game.save_path + ".legacy"
 	root.add_child(game)
 	game._save_enabled = false
-	game.get_node("HUD/PestGame").encounter_chance = 0.0
+	game.grid.events.draw = func(): return 100
 	game.set_process(false)
 	game.get_node("Farm/Player").set_physics_process(false)
 	return game
@@ -99,10 +99,12 @@ func check_crop_data(game: Node) -> void:
 		check(crop.stages.get_width() >= (5 + 3 * (crop.harvests_per_plant - 1)) * crop.stages.get_height(), id + " 재성숙까지 모든 프레임 연결")
 		check(inventory.catalog[String(crop.rare_id)].sell_price == row[3] * 2, id + " 희귀 판매가")
 		season_count[row[0]] = int(season_count.get(row[0], 0)) + 1
+		preload("res://tests/work_fixture.gd").advance_to_season(game, row[0])
 		check(inventory.purchase(seed_id), id + " Lv.4 씨앗 구매")
+	preload("res://tests/work_fixture.gd").advance_to_season(game, "spring")
 	check(season_count == {"spring": 2, "summer": 2, "autumn": 2, "winter": 2}, "Lv.4 계절별 두 작물, 총 8종")
 	check(inventory.catalog.pea_seed.crop.min_harvest_grade == 2 and inventory.catalog.chives_seed.crop.min_harvest_grade == 0, "완두콩 괭이 조건 유지, 신규 작물 맨손 수확")
-	check(not inventory.can_purchase("felling_axe") and not inventory.progression.eligible_for_request("recipe_felling_axe"), "벌목용 도끼의 새 해금·구매 보류")
+	check(not inventory.can_purchase("felling_axe") and not inventory.can_purchase("recipe_felling_axe"), "벌목용 도끼의 새 해금·구매 보류")
 
 func check_pea_cycles(game: Node) -> void:
 	var grid = game.grid

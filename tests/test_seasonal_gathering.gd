@@ -94,7 +94,7 @@ func run() -> void:
 		var before: int = inv.quantity(id)
 		var previous: Dictionary = forage.snapshot()
 		var key: Vector2i = cell / int(stream.chunk_size)
-		game.calendar.advance(72000)
+		game.calendar.advance(game.calendar.DAY_SECONDS * game.calendar.DAYS_PER_SEASON)
 		stream.update_focus(grid.cell_center(Vector2i(1, 1)), Vector2.ZERO)
 		stream.update_focus(grid.cell_center(cell), Vector2.ZERO)
 		forage._process(grid.layout.forage_respawn_seconds + 1)

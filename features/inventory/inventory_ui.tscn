@@ -2,9 +2,9 @@
 
 [ext_resource type="PackedScene" path="res://features/ui/wood_frame.tscn" id="wood_frame"]
 [ext_resource type="Script" path="res://features/inventory/inventory_ui.gd" id="ui"]
+[ext_resource type="PackedScene" path="res://features/ui/field_shortcut_hint.tscn" id="shortcut_hint"]
 [ext_resource type="Texture2D" path="res://assets/ui/nameplate.png" id="plaque"]
 [ext_resource type="PackedScene" path="res://features/progression/skill_panel.tscn" id="skills"]
-[ext_resource type="Texture2D" path="res://assets/ui/recipe_book_open.png" id="book"]
 [ext_resource type="Texture2D" path="res://assets/ui/skill_unread_bubble.png" id="unread"]
 
 [ext_resource type="Script" path="res://features/progression/skill_notice.gd" id="notice"]
@@ -12,6 +12,9 @@
 [ext_resource type="PackedScene" path="res://features/inventory/discard_menu.tscn" id="discard"]
 
 [ext_resource type="PackedScene" path="res://features/ui/placement_panel.tscn" id="placement_panel"]
+[ext_resource type="PackedScene" path="res://features/greeting/active_request_panel.tscn" id="active_request"]
+
+[ext_resource type="PackedScene" path="res://features/ui/structure_editor.tscn" id="editor"]
 
 [node name="Inventory" type="Control"]
 anchor_right = 1.0
@@ -24,6 +27,16 @@ script = ExtResource("ui")
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
+
+[node name="RequestCorner" type="VBoxContainer" parent="FieldHUD"]
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 230.0
+offset_bottom = 8.0
+mouse_filter = 2
+
+[node name="ActiveRequest" parent="FieldHUD/RequestCorner" instance=ExtResource("active_request")]
+unique_name_in_owner = true
 
 [node name="QuickSlotFrame" type="NinePatchRect" parent="FieldHUD"]
 unique_name_in_owner = true
@@ -45,57 +58,99 @@ mouse_filter = 2
 [node name="PlacementPanel" parent="FieldHUD/QuickSlotFrame" instance=ExtResource("placement_panel")]
 unique_name_in_owner = true
 
-[node name="SkillsButton" type="Button" parent="FieldHUD"]
+[node name="EditorMount" type="CenterContainer" parent="FieldHUD"]
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -80
+mouse_filter = 2
+
+[node name="StructureEditor" parent="FieldHUD/EditorMount" instance=ExtResource("editor")]
+unique_name_in_owner = true
+
+[node name="FieldShortcuts" type="PanelContainer" parent="FieldHUD"]
 unique_name_in_owner = true
 anchor_left = 1.0
 anchor_right = 1.0
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = -64
-offset_right = -12
-offset_top = -67
-offset_bottom = -10
-tooltip_text = "숙련도 (K)"
+offset_right = -7
+offset_bottom = -6
+grow_horizontal = 0
+grow_vertical = 0
+theme_type_variation = &"PlacementPlaque"
+mouse_filter = 0
+
+[node name="Rows" type="VBoxContainer" parent="FieldHUD/FieldShortcuts"]
+theme_override_constants/separation = 0
+mouse_filter = 2
+
+[node name="EditButton" type="Button" parent="FieldHUD/FieldShortcuts/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(26, 23)
+theme_type_variation = &"FieldShortcut"
+accessibility_name = "설치물 편집 (B)"
+mouse_default_cursor_shape = 2
+focus_mode = 0
+
+[node name="Key" type="Label" parent="FieldHUD/FieldShortcuts/Rows/EditButton"]
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 4
+offset_right = 22
+offset_top = -8
+offset_bottom = 8
+theme_type_variation = &"QuickKey"
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "B"
+mouse_filter = 2
+
+[node name="Hint" parent="FieldHUD/FieldShortcuts/Rows/EditButton" instance=ExtResource("shortcut_hint")]
+text = "설치물 편집"
+
+[node name="Divider" type="ColorRect" parent="FieldHUD/FieldShortcuts/Rows"]
+custom_minimum_size = Vector2(0, 1)
+color = Color(0.85, 0.61, 0.32, 0.3)
+mouse_filter = 2
+
+[node name="SkillsButton" type="Button" parent="FieldHUD/FieldShortcuts/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(26, 23)
+theme_type_variation = &"FieldShortcut"
 accessibility_name = "숙련도 (K)"
 mouse_default_cursor_shape = 2
 focus_mode = 0
 
-[node name="Key" type="Label" parent="FieldHUD/SkillsButton"]
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -10
-offset_right = 10
-offset_top = 3
-offset_bottom = 20
+[node name="Key" type="Label" parent="FieldHUD/FieldShortcuts/Rows/SkillsButton"]
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 4
+offset_right = 22
+offset_top = -8
+offset_bottom = 8
 theme_type_variation = &"QuickKey"
 horizontal_alignment = 1
 vertical_alignment = 1
 text = "K"
 mouse_filter = 2
 
-[node name="Book" type="TextureRect" parent="FieldHUD/SkillsButton"]
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -22
-offset_right = 22
-offset_top = 21
-offset_bottom = 53
-texture = ExtResource("book")
-expand_mode = 1
-stretch_mode = 5
-mouse_filter = 2
+[node name="Hint" parent="FieldHUD/FieldShortcuts/Rows/SkillsButton" instance=ExtResource("shortcut_hint")]
+text = "숙련도"
 
-[node name="Unread" type="TextureRect" parent="FieldHUD/SkillsButton"]
+[node name="Unread" type="TextureRect" parent="FieldHUD/FieldShortcuts/Rows/SkillsButton"]
 visible = false
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = 4
-offset_right = 14
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -10
 offset_bottom = 12
 texture = ExtResource("unread")
 mouse_filter = 2
 
-[node name="SkillTip" type="Button" parent="FieldHUD/SkillsButton"]
+[node name="NoticeAnchor" type="Control" parent="FieldHUD/FieldShortcuts"]
+mouse_filter = 2
+
+[node name="SkillTip" type="Button" parent="FieldHUD/FieldShortcuts/NoticeAnchor"]
 unique_name_in_owner = true
 visible = false
 anchor_left = 1.0
@@ -169,7 +224,7 @@ offset_right = 150
 offset_bottom = 40
 text = "퀵슬롯"
 vertical_alignment = 1
-theme_override_font_sizes/font_size = 16
+theme_type_variation = &"PageTitle"
 
 [node name="EquipMount" type="Control" parent="InventoryPanel/BagPage"]
 unique_name_in_owner = true
@@ -186,7 +241,7 @@ offset_right = 150
 offset_bottom = 157
 text = "소지품"
 vertical_alignment = 1
-theme_override_font_sizes/font_size = 16
+theme_type_variation = &"PageTitle"
 
 [node name="BagFullNotice" type="Label" parent="InventoryPanel/BagPage"]
 unique_name_in_owner = true
@@ -242,7 +297,7 @@ offset_left = 20
 offset_top = 12
 offset_right = 180
 offset_bottom = 38
-theme_override_font_sizes/font_size = 16
+theme_type_variation = &"PageTitle"
 text = "숙련도"
 vertical_alignment = 1
 mouse_filter = 2

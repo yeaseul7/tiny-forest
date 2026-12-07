@@ -40,7 +40,7 @@ func run() -> void:
 	var stream = game.get_node("Farm/WorldStream")
 	forage.set_process(false)
 	player.set_physics_process(false)
-	game.get_node("HUD/PestGame").encounter_chance = 0
+	game.grid.events.draw = func(): return 100
 	for i in CROPS.size():
 		var plot: Vector2i = grid.bed_rect.position + Vector2i(i % 3, i / 3)
 		grid.till(plot)
@@ -87,7 +87,7 @@ func run() -> void:
 			root.push_input(key, true)
 			check(work.selected_cell == cell and not work.is_working() and not grid.gather(cell, inv) and grid.forage[cell] == item and inv.quantity(id) == 0 and inv.progression.history.count("gather") == 0, label + "클릭·Space·직접 획득 모두 잠김")
 		inv.progression.restore({"levels": {"foraging": 3}, "unread_levels": {"foraging": 3}})
-		check(inv.progression.level("foraging") == 3 and game.get_node("HUD/Inventory/%SkillsButton").tooltip_text.contains("제철 채집 해금") and work.action_hint() == "클릭 / Space · %s 줍기" % item.display_name, label + "같은 대상이 레벨 도달 직후 해금")
+		check(inv.progression.level("foraging") == 3 and inv.forage_unlocks(3).has(item) and work.action_hint() == "클릭 / Space · %s 줍기" % item.display_name, label + "같은 대상이 레벨 도달 직후 해금")
 		var prior_count: int = inv.progression.history.count("gather")
 		var start := InputEventAction.new()
 		start.action = "use_tool"
@@ -113,7 +113,7 @@ func run() -> void:
 		if id == "wild_raspberry":
 			check(forage._bushes.has(cell) and forage._bushes[cell].texture == item.picked_texture, label + "빈 덤불 유지")
 		var cash: int = inv.money
-		check(inv.sell({id: 2}) and inv.money == cash + 2 * PRICES[index] and inv.purchase("scallion_seed") and inv.money == cash + 2 * PRICES[index] - inv.catalog.scallion_seed.buy_price, label + "두 개 판매 후 씨쪽파 구매")
+		check(inv.sell({id: 2}) and inv.money == cash + 2 * PRICES[index] and inv.purchase("spinach_seed") and inv.money == cash + 2 * PRICES[index] - inv.catalog.spinach_seed.buy_price, label + "두 개 판매 후 시금치 씨앗 구매")
 		forage._process(grid.layout.forage_respawn_seconds)
 		check(grid.forage.values().count(item) == cells.size(), label + "제철 재생성")
 		if id == "wild_raspberry":

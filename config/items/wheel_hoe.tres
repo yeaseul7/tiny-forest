@@ -1,0 +1,23 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/item_definition.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/items/wheel_hoe.png" id="icon"]
+[ext_resource type="Resource" path="res://config/wheel_hoe.tres" id="tool"]
+[ext_resource type="SpriteFrames" path="res://assets/items/wheel_hoe_frames.tres" id="frames"]
+[ext_resource type="Texture2D" path="res://assets/items/wheel_hoe_held.png" id="held"]
+[ext_resource type="Texture2D" path="res://assets/items/wheel_hoe_work.png" id="work"]
+
+[resource]
+script = ExtResource("item")
+id = "wheel_hoe"
+display_name = "수동 경운기"
+description = "두 손잡이를 잡고 바퀴를 밀어 흙을 일굽니다."
+icon = ExtResource("icon")
+tilling_tool = ExtResource("tool")
+held_texture = ExtResource("held")
+work_texture = ExtResource("work")
+sprite_frames = ExtResource("frames")
+art_density = 1.5
+held_foot = Vector2(80, 94)
+work_foot = Vector2(80, 94)
+buy_price = 850

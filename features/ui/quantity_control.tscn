@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="FontFile" path="res://assets/fonts/Galmuri11-Bold.ttf" id="close_font"]
+[ext_resource type="FontVariation" path="res://assets/fonts/locale_emphasis.tres" id="close_font"]
 [ext_resource type="Script" path="res://features/ui/quantity_control.gd" id="stepper"]
 
 [node name="Quantity" type="HBoxContainer"]

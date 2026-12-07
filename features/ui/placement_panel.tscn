@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://features/ui/placement_panel.gd" id="script"]
 [ext_resource type="PackedScene" path="res://features/ui/placement_action.tscn" id="action"]
 [ext_resource type="Texture2D" path="res://assets/ui/placement_mouse.png" id="mouse"]
+[ext_resource type="Texture2D" path="res://assets/ui/placement_rotate.png" id="rotate"]
 
 [node name="PlacementPanel" type="CenterContainer"]
 visible = false
@@ -10,8 +11,8 @@ anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -220
 offset_right = 220
-offset_top = -38
-offset_bottom = -4
+offset_top = -50
+offset_bottom = -10
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
@@ -21,21 +22,44 @@ script = ExtResource("script")
 theme_type_variation = &"PlacementPlaque"
 mouse_filter = 0
 
-[node name="Actions" type="HBoxContainer" parent="Plaque"]
-alignment = 1
-theme_override_constants/separation = 12
+[node name="Contents" type="PanelContainer" parent="Plaque"]
+theme_type_variation = &"PlacementFace"
 mouse_filter = 2
 
-[node name="Rotate" parent="Plaque/Actions" instance=ExtResource("action")]
+[node name="Actions" type="HBoxContainer" parent="Plaque/Contents"]
+alignment = 1
+theme_override_constants/separation = 15
+mouse_filter = 2
+
+[node name="Rotate" parent="Plaque/Contents/Actions" instance=ExtResource("action")]
 unique_name_in_owner = true
 action = &"rotate_placement"
+caption = "회전"
+icon = ExtResource("rotate")
+icon_color = Color(0.682, 0.851, 0.435, 1)
 
-[node name="Place" parent="Plaque/Actions" instance=ExtResource("action")]
+[node name="RotateDivider" type="ColorRect" parent="Plaque/Contents/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(1, 17)
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.557, 0.443, 0.267, 1)
+
+[node name="Place" parent="Plaque/Contents/Actions" instance=ExtResource("action")]
 action = &"use_tool"
 caption = "설치"
+caption_context = &"placement_command"
 icon = ExtResource("mouse")
 mouse_alternative = true
+key_width = 47
 
-[node name="Cancel" parent="Plaque/Actions" instance=ExtResource("action")]
+[node name="PlaceDivider" type="ColorRect" parent="Plaque/Contents/Actions"]
+custom_minimum_size = Vector2(1, 17)
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.557, 0.443, 0.267, 1)
+
+[node name="Cancel" parent="Plaque/Contents/Actions" instance=ExtResource("action")]
 action = &"cancel_work"
 caption = "취소"
+key_width = 32

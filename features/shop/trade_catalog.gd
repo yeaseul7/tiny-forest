@@ -26,9 +26,7 @@ func _show_slot(id: String, inventory: RefCounted, buying: bool, icons: Dictiona
 		offer.pressed.connect(offer_selected.emit.bind(id))
 		slots[id] = offer
 	var skill: String = inventory.required_skill(id) if buying else ""
-	var requirement := ""
-	if not skill.is_empty() and inventory.progression.level(skill) < inventory.required_level(id):
-		requirement = inventory.purchase_error(id)
+	var requirement: String = inventory.purchase_lock_reason(id) if buying else ""
 	var learned: bool = recipe != null and inventory.progression.learned.has(id)
 	var price: int = recipe.price if recipe else (item.buy_price if buying else item.sell_price)
 	offer.bind_tooltip(item, recipe, inventory, skill)

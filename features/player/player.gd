@@ -4,6 +4,8 @@ signal tree_grip_changed(cell: Vector2i, lean: float)
 
 signal tile_changed(cell: Vector2i)
 
+const MOVE_ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down"]
+
 var current_cell: Vector2i:
 	get: return occupied_cell()
 var is_moving := false
@@ -23,16 +25,21 @@ var interaction_blocked: bool:
 	get: return storage_open or inventory_open or shop_open or pest_game_open or crafting_open or greeting_open
 var inventory: RefCounted
 var placement: Node
+var residents: Node
 var bare_hands_tool: Resource = preload("res://config/bare_hands.tres")
 var _gripping_tree := false
 var _equipped_id: String = ""
+var _held_move_keys: Dictionary[Key, StringName] = {}
 
 func _ready() -> void:
+	get_window().focus_exited.connect(_clear_movement_input)
 	$Visual.frame_changed.connect(_sync_held_item)
 	$Visual.frame_changed.connect($Tilling.on_work_frame_changed)
 
 func configure(farm_grid: RefCounted, speed: float, start_cell: Vector2i, equipment: Resource = null) -> void:
 	assert(speed > 0.0 and farm_grid.contains(start_cell))
+	if grid != farm_grid:
+		residents = null
 	grid = farm_grid
 	tiles_per_second = speed
 	is_moving = false
@@ -65,12 +72,60 @@ func _sync_equipment() -> void:
 		_equipped_id = id
 	refresh_visual()
 
+func finish_dialogue() -> void:
+	_clear_movement_input()
+	greeting_open = false
+
+func _clear_movement_input() -> void:
+	_held_move_keys.clear()
+	for action in MOVE_ACTIONS:
+		Input.action_release(action)
+
+func _input(event: InputEvent) -> void:
+	if not event is InputEventKey:
+		return
+	var key: Key = event.physical_keycode
+	if not event.pressed:
+		_held_move_keys.erase(key)
+		return
+	for action in MOVE_ACTIONS:
+		if event.is_action(action):
+			if not event.echo and not interaction_blocked:
+				_held_move_keys[key] = action
+				if not is_moving and placement != null and placement.active() and not $Tilling.is_working():
+					# 짧은 탭도 다음 물리 프레임 전에 설치 방향에 반영한다.
+					var direction := input_direction()
+					if direction != Vector2i.ZERO:
+						_face_movement(direction)
+						refresh_visual()
+			elif event.echo and (not _held_move_keys.has(key) or not Input.is_physical_key_pressed(key)):
+				# Godot은 키를 뗀 뒤 도착한 반복 이벤트로도 액션을 켠다.
+				Input.action_release(action)
+			return
+
+func _move_pressed(action: StringName) -> bool:
+	if Input.is_action_pressed(action):
+		return true
+	# 같은 방향에 묶인 다른 키가 해제되어도 아직 누르고 있는 키는 유효하다.
+	for key in _held_move_keys:
+		if _held_move_keys[key] == action and Input.is_physical_key_pressed(key):
+			return true
+	return false
+
 func input_direction() -> Vector2i:
 	if interaction_blocked:
 		return Vector2i.ZERO
-	var horizontal := int(Input.is_action_pressed("move_right")) - int(Input.is_action_pressed("move_left"))
-	var vertical := int(Input.is_action_pressed("move_down")) - int(Input.is_action_pressed("move_up"))
+	var horizontal := int(_move_pressed(&"move_right")) - int(_move_pressed(&"move_left"))
+	var vertical := int(_move_pressed(&"move_down")) - int(_move_pressed(&"move_up"))
 	return Vector2i(horizontal, vertical)
+
+func _face_movement(direction: Vector2i) -> void:
+	$Tilling.clear_mouse_target()
+	diagonal_aim = direction if direction.x != 0 and direction.y != 0 else Vector2i.ZERO
+	if diagonal_aim == Vector2i.ZERO:
+		facing = direction
+	elif Vector2i(direction.x, 0) != facing and Vector2i(0, direction.y) != facing:
+		facing = Vector2i(direction.x, 0)
 
 func _physics_process(delta: float) -> void:
 	if grid == null:
@@ -79,15 +134,12 @@ func _physics_process(delta: float) -> void:
 	if direction != Vector2i.ZERO:
 		if $Tilling.is_working():
 			$Tilling.cancel()
-		$Tilling.clear_mouse_target()
-		diagonal_aim = direction if direction.x != 0 and direction.y != 0 else Vector2i.ZERO
-		if diagonal_aim == Vector2i.ZERO:
-			facing = direction
-		elif Vector2i(direction.x, 0) != facing and Vector2i(0, direction.y) != facing:
-			facing = Vector2i(direction.x, 0)
+		_face_movement(direction)
 	var before := position
 	var previous_cell := occupied_cell()
-	position = grid.walk_to(position, position + Vector2(direction).normalized() * tiles_per_second * grid.tile_size * delta)
+	if direction != Vector2i.ZERO:
+		var destination: Vector2 = position + Vector2(direction).normalized() * tiles_per_second * grid.tile_size * delta
+		position = residents.walk_actor(self, position, destination) if residents != null else grid.walk_to(position, destination)
 	is_moving = not position.is_equal_approx(before)
 	if occupied_cell() != previous_cell:
 		tile_changed.emit(occupied_cell())

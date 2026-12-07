@@ -6,26 +6,28 @@
 custom_minimum_size = Vector2(0, 20)
 size_flags_vertical = 4
 mouse_filter = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 6
 script = ExtResource("script")
 
-[node name="Icon" type="TextureRect" parent="."]
-stretch_mode = 4
+[node name="Key" type="Label" parent="."]
+custom_minimum_size = Vector2(0, 21)
+size_flags_vertical = 1
+theme_type_variation = &"QuickKey"
+horizontal_alignment = 1
+vertical_alignment = 1
 mouse_filter = 2
 
 [node name="Or" type="Label" parent="."]
 theme_type_variation = &"TooltipLabel"
+theme_override_colors/font_color = Color(0.831, 0.722, 0.557, 1)
 text = "/"
 size_flags_vertical = 1
 vertical_alignment = 1
 mouse_filter = 2
 
-[node name="Key" type="Label" parent="."]
-custom_minimum_size = Vector2(19, 20)
-size_flags_vertical = 1
-theme_type_variation = &"QuickKey"
-horizontal_alignment = 1
-vertical_alignment = 1
+[node name="Icon" type="TextureRect" parent="."]
+stretch_mode = 4
+size_flags_vertical = 4
 mouse_filter = 2
 
 [node name="Caption" type="Label" parent="."]

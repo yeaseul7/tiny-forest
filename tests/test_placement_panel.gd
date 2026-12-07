@@ -40,8 +40,26 @@ func frames() -> void:
 	await process_frame
 	await process_frame
 
+func check_ground_pixels() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var guide: Node2D = bench._overlay
+	RenderingServer.force_draw(false)
+	var with_guide := root.get_texture().get_image()
+	guide.hide()
+	RenderingServer.force_draw(false)
+	var without_guide := root.get_texture().get_image()
+	guide.show()
+	var pixels := Vector2(with_guide.get_size()) / root.get_visible_rect().size
+	var tile: Rect2 = guide.get_global_transform_with_canvas() * guide.bounds
+	# 불투명한 제작대 몸통과 그 왼쪽의 드러난 잔디를 같은 지면 영역에서 비교한다.
+	var body := Vector2i(tile.get_center() * pixels)
+	var grass := Vector2i((tile.position + Vector2(2, tile.size.y * 0.5)) * pixels)
+	check(with_guide.get_pixelv(body) == without_guide.get_pixelv(body), "바닥 표시를 켜도 제작대 몸통 픽셀 유지")
+	check(with_guide.get_pixelv(grass) != without_guide.get_pixelv(grass), "제작대 옆 잔디에 바닥 표시 렌더링")
+
 func check_alignment(plaque: Control, row: HBoxContainer) -> void:
-	var center := plaque.get_global_rect().get_center()
+	var center := Vector2(plaque.get_global_rect().get_center().x, row.get_global_rect().get_center().y)
 	var spacing := row.get_theme_constant("separation")
 	var first_edge := 0.0
 	var last_edge := 0.0
@@ -86,17 +104,23 @@ func run() -> void:
 	await frames()
 	var plaque := panel.get_node("Plaque") as Control
 	var frame := game.get_node("HUD/Inventory/%QuickSlotFrame") as Control
-	var goal := game.get_node("HUD/WorkbenchGoal") as Control
-	var row := plaque.get_node("Actions") as HBoxContainer
-	check(panel.is_visible_in_tree() and goal.visible, "설치 가이드와 첫 목표 동시 표시")
-	check(plaque.get_child_count() == 1 and row.get_child_count() == 3 and row.get_node("Place/Icon").is_visible_in_tree() and row.get_node("Place/Or").is_visible_in_tree() and not row.get_node("Rotate/Icon").visible, "품목 소개 없이 회전·좌클릭/Space 설치·취소만 한 줄 표시")
+	var row := plaque.get_node("Contents/Actions") as HBoxContainer
+	check(panel.is_visible_in_tree() and plaque.tooltip_text == tr("밭 밖의 잔디나 흙길에서 빈 두 칸을 선택하세요."), "첫 제작대의 설치 장소를 명패 툴팁에 안내")
+	var rotate_icon: TextureRect = row.get_node("Rotate/Icon")
+	check(rotate_icon.is_visible_in_tree() and rotate_icon.texture == preload("res://assets/ui/placement_rotate.png") and row.get_node("RotateDivider").visible, "회전 가능한 제작대에 회전 아이콘과 구분선 표시")
+	check(row.get_node("Place/Icon").is_visible_in_tree() and row.get_node("Place/Or").is_visible_in_tree(), "Space와 마우스 설치 안내")
+	var rotating_width := plaque.size.x
 	check(row.get_node("Rotate").visible and row.get_node("Rotate/Key").text == "R" and row.get_node("Place/Key").text == "Space" and row.get_node("Cancel/Key").text == "ESC", "회전과 확인·취소 키캡")
-	check(not row.get_node("Rotate/Caption").visible and row.get_node("Rotate").size.x == row.get_node("Rotate/Key").size.x, "R 키캡 옆에 문구와 잔여 여백 없음")
+	var rotate_caption := row.get_node("Rotate/Caption") as Label
+	check(rotate_caption.is_visible_in_tree() and rotate_caption.text == tr("회전"), "R 키캡 옆에 현재 언어의 회전 문구 표시")
 	check_alignment(plaque, row)
 	check(plaque.get_global_rect().end.y <= frame.global_position.y - 3 and absf(plaque.get_global_rect().get_center().x - frame.get_global_rect().get_center().x) <= 1, "퀵슬롯 바로 위 중앙 정렬")
 	check(not game.get_node("HUD/Inventory/%SkillsButton").get_global_rect().intersects(plaque.get_global_rect()), "숙련도 버튼과 설치 안내 분리")
-	check(not goal.get_global_rect().intersects(plaque.get_global_rect()) and game.get_node("HUD/WorkStatus").text.is_empty(), "첫 목표와 분리하고 이전 설치 안내 제거")
+	check(game.get_node("HUD/WorkStatus").text.is_empty(), "설치 중 중복 조작 안내 숨김")
 	check(not bench._allowed and not bench._overlay.allowed and bench._overlay.is_visible_in_tree(), "농지에서는 빨간 점유 영역 표시")
+	var ground := game.get_node("Farm/PlacementGround") as Node2D
+	for guide: Node2D in [bench._overlay, game.get_node("Farm/Chests")._guide, game.get_node("Farm/Sprinklers").guide, game.get_node("Farm/FarmView")._fence_guide]:
+		check(guide.get_parent() == ground and not guide.top_level, "모든 설치 영역은 농장 지면 레이어에 표시")
 	await capture("blocked")
 	Input.action_press("move_left")
 	for step in 20:
@@ -105,6 +129,7 @@ func run() -> void:
 	actor._physics_process(0)
 	await frames()
 	check(bench._allowed and bench._overlay.allowed, "빈 잔디에서는 초록색 미리보기")
+	check_ground_pixels()
 	var footprint: Rect2 = bench._overlay.get_global_transform_with_canvas() * bench._overlay.bounds
 	check(not footprint.intersects(plaque.get_global_rect()) and not footprint.intersects(frame.get_global_rect()), "시작 밭 옆의 미리보기와 설치 안내·퀵슬롯 분리")
 	await capture("allowed")
@@ -122,7 +147,7 @@ func run() -> void:
 	actor.get_node("Tilling").clear_mouse_target()
 	key(KEY_ESCAPE)
 	await frames()
-	check(not panel.visible and not bench.is_visible_in_tree() and inv.quantity("workbench") == 1, "Esc로 아이템을 보존하고 패널·미리보기 해제")
+	check(not panel.visible and not bench.is_visible_in_tree() and not bench._overlay.is_visible_in_tree() and inv.quantity("workbench") == 1, "Esc로 아이템을 보존하고 패널·미리보기·지면 안내 해제")
 	key(KEY_SPACE)
 	check(not game.grid.bench_bounds.has_area(), "취소한 설치가 이어지지 않음")
 	key(KEY_2)
@@ -133,17 +158,32 @@ func run() -> void:
 	key(KEY_ESCAPE)
 	await frames()
 	check(panel.visible and bench.visible, "도움말을 닫으면 설치 모드 복귀")
-	for id in ["wooden_chest", "wooden_fence", "sprinkler", "twig_bundle"]:
+	inv.add_item("wooden_chest")
+	inv.assign_slot(4, "wooden_chest")
+	key(KEY_5)
+	await frames()
+	check(panel.visible and rotate_icon.is_visible_in_tree() and plaque.tooltip_text.is_empty(), "상자 설치 가이드에 R 회전 표시")
+	check_alignment(plaque, row)
+	var chests = game.get_node("Farm/Chests")
+	var chest_cell: Vector2i = actor.placement.target_cell()
+	for facing in [2, 3, 0, 1]:
+		key(KEY_R)
+		var animation: StringName = chests.FACING_ANIMATIONS[facing]
+		check(chests.preview.visible and chests.preview.texture == chests.FRAMES.get_frame_texture(animation, 0), "R로 상자의 네 방향 미리보기 순환")
+		check(chests._guide.bounds.size == Vector2.ONE * game.grid.tile_size and actor.placement.target_cell() == chest_cell, "회전 중 점유 영역과 설치 칸 유지")
+	await capture("chest")
+	key(KEY_ESCAPE)
+	await frames()
+	check(not panel.visible and inv.quantity("wooden_chest") == 1, "상자 회전 후 취소 시 수량 보존")
+	for id in ["wooden_fence", "sprinkler", "twig_bundle"]:
 		inv.add_item(id)
 		inv.assign_slot(4, id)
 		key(KEY_5)
 		await frames()
 		check(panel.visible and not row.get_node("Rotate").is_visible_in_tree() and row.get_node("Place").is_visible_in_tree() and row.get_node("Cancel").is_visible_in_tree(), "고정 설치물의 설치·취소 가이드 · " + id)
+		check(not rotate_icon.is_visible_in_tree() and not row.get_node("RotateDivider").visible and plaque.size.x < rotating_width, "고정 설치물은 회전 안내 자리까지 접음 · " + id)
 		key(KEY_R)
 		check(actor.placement.rotation_index == 1, "고정 설치물 회전 방지")
-		if id == "wooden_chest":
-			check_alignment(plaque, row)
-			await capture("chest")
 		key(KEY_ESCAPE)
 		await frames()
 		check(not panel.visible and inv.quantity(id) == 1, "고정 설치물 취소 시 수량 보존")
