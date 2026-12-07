@@ -31,7 +31,20 @@ func evaluate(condition: Dictionary, delivery_crops: Dictionary[String, Resource
 	return distinct.size() if condition.get("distinct", false) else total
 
 func harvested_available(item: String) -> int:
-	return maxi(0, count("harvest", "", item) - count("sell", item, "harvested") - count("discard", item, "harvested") - count("deliver", item))
+	return maxi(0, count("harvest", "", item) - count("sell", item, "harvested") - count("discard", item, "harvested") - count("deliver", item) - count("stored_harvest", item))
+
+# 상자 안에 있는 동안에는 이 수량을 가방의 판매·폐기·의뢰 판정에서 제외한다.
+func move_stored_harvest(item: String, storage_key: String, quantity: int, deposit: bool) -> void:
+	var key := "/".join(["stored_harvest", item, storage_key])
+	var stored: int = records.get(key, 0)
+	var moved := mini(quantity, harvested_available(item) if deposit else stored)
+	if moved == 0:
+		return
+	var balance := stored + moved if deposit else stored - moved
+	if balance > 0:
+		records[key] = balance
+	else:
+		records.erase(key)
 
 func record_removal(action: String, item: String, amount: int) -> void:
 	var grown := mini(amount, harvested_available(item))

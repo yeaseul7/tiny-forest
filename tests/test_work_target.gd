@@ -82,6 +82,7 @@ func run() -> void:
 	player.set_physics_process(false)
 	var grid = scene.grid
 	grid.rarity_rng.seed = 42
+	grid.events.draw = func(): return 100
 	var inv = scene.inventory
 	var work = player.get_node("Tilling")
 	var view = scene.get_node("Farm/FarmView")
@@ -292,7 +293,9 @@ func run() -> void:
 	work.advance(1.5)
 	check(inv.quantity("lettuce") == 1 and inv.bag_index("lettuce") >= 0, "가득 찬 슬롯의 새 수확물은 가방에 보관된다")
 	check([inv.slot_item(0), inv.slot_item(1), inv.slot_item(2), inv.slot_item(3)] == ["pea", "mattock", "spinach_seed", "watering_can"], "기존 퀵슬롯 배치 보존")
-	grid.plant(above_crop, "pea_seed")
+	check(grid.water(above_crop), "상추 밑동 재급수")
+	grid.advance_growth(35)
+	check(grid.harvest(above_crop) and grid.plant(above_crop, "pea_seed"), "최종 수확 뒤 같은 칸에 완두콩 파종")
 	grid.water(above_crop)
 	grid.advance_growth(120)
 	hover_cell(scene, above_crop)

@@ -52,6 +52,7 @@ func run() -> void:
 	root.add_child(game)
 	await process_frame
 	grid = game.grid
+	grid.events.draw = func(): return 100
 	inv = game.inventory
 	player = game.get_node("Farm/Player")
 	work = player.get_node("Tilling")
@@ -74,8 +75,10 @@ func run() -> void:
 		check(button.theme_type_variation == &"CategoryTab", "분야 선택에 공통 목재 버튼 사용")
 	var greeting = game.get_node("FirstGreeting")
 	greeting.player_name = "나리"
+	# 상점 주인이 방문을 마치고 가게에 돌아와 있는 농장에서 거래를 검증한다.
+	greeting.shop_intro = greeting.ShopIntro.DONE
 	var expected := {
-		"farming": [["hoe", "fertilizer", "spinach_seed", "lettuce_seed", "scallion_seed", "seasonal_seeds_lv1"], ["mattock", "bone_meal", "seasonal_seeds_lv2"], ["bat_guano", "sprinkler"], ["seasonal_seeds_lv4"]],
+		"farming": [["hoe", "fertilizer", "spinach_seed", "seasonal_seeds_lv1"], ["mattock", "bone_meal", "lettuce_seed", "seasonal_seeds_lv2"], ["bat_guano", "sprinkler", "scallion_seed"], ["minari_seed", "seasonal_seeds_lv4"]],
 		"logging": [["axe", "twig"], ["logging_power", "log_pile_reward"]],
 		"foraging": [["base_inventory", "basic_gather"], ["wooden_chest", "twig_bundle", "bag_row_2"], ["seasonal_gather", "bag_row_3"]],
 		"installation": [["wooden_fence"], []]

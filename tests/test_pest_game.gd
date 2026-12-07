@@ -1,5 +1,7 @@
 extends SceneTree
 
+const Fixture := preload("res://tests/work_fixture.gd")
+
 var checks := 0
 var failures := 0
 
@@ -63,8 +65,7 @@ func run() -> void:
 	var cell: Vector2i = grid.bed_rect.get_center()
 	var next := cell + Vector2i.RIGHT
 	var last := cell + Vector2i.DOWN
-	check(is_equal_approx(pests.encounter_chance, 0.35), "일반 게임은 기본 해충 발생 확률 사용")
-	pests.encounter_chance = 1.0
+	grid.events.draw = func(): return 1
 	pests.rng.seed = 23
 	check(pests.beetle_texture == preload("res://assets/pests/leaf_beetle.png"), "기본 게임에 승인된 딱정벌레 PNG 연결")
 	grid.till(cell)
@@ -72,6 +73,7 @@ func run() -> void:
 	grid.advance_growth(60)
 	pests._process(0)
 	check(not pests.visible and pests.pending_cell == pests.NO_CELL, "마른 칸은 해충 추첨 대상에서 제외")
+	grid.events.trigger_stages[cell] = 2
 	grid.water(cell)
 	grid.advance_growth(grid.current_growth_seconds(cell) * 0.5 - 1.0)
 	pests._process(0)
@@ -79,23 +81,56 @@ func run() -> void:
 	bag.set_inventory_open(true)
 	grid.advance_growth(1)
 	pests._process(0)
-	check(not pests.visible and pests.pending_cell == cell, "가방을 열었다면 발생을 보류")
+	tap(KEY_SPACE)
+	check(not pests.visible and pests.pending_cell == cell, "가방에서 Space를 눌러도 해충이 밭에 대기")
 	bag.set_inventory_open(false)
 	work.select_cell(last)
 	check(work.try_start(), "농사 작업 시작")
 	pests._process(0)
+	tap(KEY_SPACE)
 	check(not pests.visible and work.is_working(), "농사 작업 도중에는 열리지 않는다")
 	work.cancel()
 	actor.shop_open = true
 	pests._process(0)
 	check(not pests.visible, "상점 이용 도중에는 열리지 않는다")
 	actor.shop_open = false
-	actor.position = grid.shop_door
+	actor.position = grid.cell_center(cell + Vector2i.DOWN * 3) + Vector2.DOWN
+	work.select_cell(cell)
+	tap(KEY_SPACE)
 	pests._process(0)
-	check(not pests.visible, "밭을 벗어나면 보류")
-	actor.position = grid.cell_center(cell)
-	pests._process(0)
-	check(pests.visible and actor.interaction_blocked and pests.sites.size() == 6, "밭에 돌아오면 작물 여섯 포기에서 시작")
+	check(not pests.visible, "감염 칸을 겨냥해도 3칸보다 한 픽셀 멀면 보류")
+	Fixture.stand_by(actor, cell)
+	work.clear_mouse_target()
+	pests._process(2.0)
+	check(not pests.visible and not actor.interaction_blocked and pests.pending_cell == cell, "감염 작물 바로 앞에서도 입력 전에는 필드 유지")
+	actor.facing = Vector2i.UP
+	tap(KEY_SPACE)
+	check(not pests.visible and pests.pending_cell == cell, "같은 거리에서 다른 칸을 겨냥하면 시작하지 않는다")
+	work.cancel()
+	Fixture.stand_by(actor, cell, Vector2i.RIGHT)
+	actor.position = grid.cell_center(cell + Vector2i.LEFT)
+	work.clear_mouse_target()
+	scene._process(0)
+	check(work.field_action == &"pest" and scene.get_node("HUD/WorkStatus").text == "Space · 해충 잡기", "감염 작물을 겨냥하면 해충 잡기 안내")
+	if "--field-capture" in OS.get_cmdline_user_args():
+		await process_frame
+		RenderingServer.force_draw()
+		check(root.get_texture().get_image().save_png("res://assets/previews/pest_field.png") == OK, "잎 위 딱정벌레 실행 화면 저장")
+	actor.position = grid.cell_center(cell + Vector2i.LEFT * 3)
+	work.select_cell(cell)
+	check(work.field_action == &"pest" and not pests.visible, "정확히 3칸에서도 해당 포기 선택만으로 시작하지 않는다")
+	var mouse_click := InputEventMouseButton.new()
+	mouse_click.button_index = MOUSE_BUTTON_LEFT
+	mouse_click.pressed = true
+	mouse_click.position = scene.get_node("Farm").get_global_transform_with_canvas() * grid.cell_center(cell)
+	root.push_input(mouse_click, true)
+	mouse_click.pressed = false
+	root.push_input(mouse_click, true)
+	check(not pests.visible and pests.pending_cell == cell, "감염 포기 좌클릭은 해충 잡기를 시작하지 않는다")
+	work.select_cell(cell)
+	var encounter_foot: Vector2 = actor.position
+	tap(KEY_SPACE)
+	check(pests.visible and pests.pending_cell == pests.NO_CELL and pests.active_cell == cell and not work.is_working(), "Space 한 번으로 해당 포기의 해충 잡기만 시작")
 	check(pests.remaining == 10 and pests.get_node("%Gauge").value == 10 and pests.sites.all(func(site): return not site.bug.visible), "처음에는 시간이 가득 차고 벌레가 없다")
 	if "--play" in OS.get_cmdline_user_args():
 		return
@@ -118,7 +153,7 @@ func run() -> void:
 	Input.action_press("move_right")
 	actor._physics_process(0.2)
 	Input.action_release("move_right")
-	check(not bag.panel.visible and scene.inventory.selected_slot == 0 and not work.is_working() and actor.position == grid.cell_center(cell), "미니게임 중 이동·농사·가방·퀵슬롯 입력 차단")
+	check(not bag.panel.visible and scene.inventory.selected_slot == 0 and not work.is_working() and actor.position == encounter_foot, "미니게임 중 이동·농사·가방·퀵슬롯 입력 차단")
 	pests._process(pests.next_warning + 0.05)
 	var warned = pests.sites.filter(func(site): return site.escape_at < INF)[0]
 	check(warned.position != warned.home and not warned.bug.visible, "벌레가 나오기 전에 해당 잎만 흔들린다")
@@ -209,27 +244,30 @@ func run() -> void:
 	check(not pests.visible and not actor.interaction_blocked and grid.planted_seed(cell) == "lettuce_seed" and scene.inventory.money == 0, "성공 후 밭 복귀와 재배·소지금 보존")
 	grid.till(next)
 	grid.plant(next, "spinach_seed")
+	grid.events.trigger_stages[next] = 2
 	grid.water(next)
 	grid.advance_growth(35)
 	pests._process(0)
 	check(not pests.visible and pests.pending_cell == pests.NO_CELL, "재발생 대기 중 다른 작물은 추첨하지 않는다")
 	pests._process(pests.cooldown_seconds)
-	grid.harvest(cell)
-	grid.plant(cell, "lettuce_seed")
-	grid.water(cell)
+	check(grid.harvest(cell) and grid.water(cell), "보호한 상추의 첫 수확과 재급수")
 	grid.advance_growth(35)
-	pests._process(0)
+	check(grid.harvest(cell) and grid.plant(cell, "lettuce_seed"), "두 번째 수확 뒤 새 포기 파종")
+	grid.water(cell)
+	grid.advance_growth(60)
+	Fixture.stand_by(actor, cell)
+	tap(KEY_SPACE)
 	check(pests.visible, "재파종한 작물에서 새 이벤트 발생")
 	check(not pests.get_node("%FirstHint").visible, "재도전에는 최초 안내 생략")
 	grid.fertilize(cell)
 	check(pests.caught == 0 and pests.missed == 0 and pests.max_combo == 0, "새 라운드에서 모든 집계 초기화")
-	while pests.caught < 2 and not pests.showing_result:
+	while pests.visible and pests.caught < 2 and not pests.showing_result:
 		pests._process(0.04)
 		for site in pests.sites:
 			if site.bug.visible:
 				click(site.bug)
 	check(pests.combo == 2 and pests.get_node("%Effects").get_child(-1).get_node("Point").text == "COMBO 2!", "연속 포획 시 현장 콤보 표시")
-	while pests.missed == 0 and not pests.showing_result:
+	while pests.visible and pests.missed == 0 and not pests.showing_result:
 		pests._process(0.04)
 	check(pests.combo == 0 and pests.max_combo == 2, "도망간 벌레는 놓침으로 집계하고 콤보 초기화")
 	check(leaves.playing and leaves.stream == leaves.cues[&"escape"], "도주 확정 시 하강음 재생")
@@ -245,27 +283,30 @@ func run() -> void:
 	check(not actor.interaction_blocked, "실패 결과를 닫으면 농사 입력 복구")
 	pests._process(pests.cooldown_seconds)
 	check(grid.plant(cell, "lettuce_seed") and grid.growth_stage(cell) == 0, "피해 칸에 다시 심으면 파종 단계부터 시작")
-	grid.advance_growth(31.5)
-	pests._process(0)
+	grid.advance_growth(60)
+	Fixture.stand_by(actor, cell)
+	tap(KEY_SPACE)
 	click(pests.get_node("%Dismiss"))
 	click(pests.get_node("%Quit"))
 	check(not pests.visible and not actor.interaction_blocked and grid.can_plant(cell), "진행 중 포기 버튼을 누르면 작물 손실")
 	pests._process(pests.cooldown_seconds)
 	grid.plant(cell, "lettuce_seed")
-	grid.advance_growth(31.5)
-	pests._process(0)
-	grid.advance_growth(31.5)
-	check(grid.can_harvest(cell) and pests.visible, "미니게임이 열린 사이에도 작물은 성숙한다")
+	grid.advance_growth(60)
+	Fixture.stand_by(actor, cell)
+	tap(KEY_SPACE)
+	grid.advance_growth(60)
+	check(not grid.can_harvest(cell) and pests.visible, "퇴치 진행 중에도 성장 정지")
 	tap(KEY_ESCAPE)
 	check(pests.get_node("%Confirm").visible, "Esc도 중단 확인을 거친다")
 	click(pests.get_node("%Continue"))
 	check(not pests.get_node("%Confirm").visible and pests.visible, "계속하기 버튼으로 같은 라운드 재개")
 	tap(KEY_ESCAPE)
 	click(pests.get_node("%Quit"))
-	check(not pests.visible and grid.can_plant(cell), "진행 중 Esc로 포기하면 그 사이 성숙한 작물도 손실")
+	check(not pests.visible and grid.can_plant(cell), "진행 중 Esc로 포기하면 감염된 작물 손실")
 	pests._process(pests.cooldown_seconds)
 	grid.till(last)
 	grid.plant(last, "pea_seed")
+	grid.events.trigger_stages[last] = 2
 	grid.water(last)
 	bag.set_inventory_open(true)
 	grid.advance_growth(60)
@@ -273,10 +314,17 @@ func run() -> void:
 	grid.advance_growth(60)
 	bag.set_inventory_open(false)
 	pests._process(0)
-	check(pests.pending_cell == pests.NO_CELL and not pests.visible, "이미 성숙한 작물의 대기 이벤트 폐기")
+	check(pests.pending_cell == last and not pests.visible and not grid.can_harvest(last), "대기 시간과 관계없이 감염 포기는 성장 정지")
+	Fixture.stand_by(actor, last)
+	tap(KEY_SPACE)
+	pests.caught = 2
+	pests.missed = 1
+	pests._finish()
+	pests._close()
+	grid.advance_growth(60)
 	check(grid.harvest(last) and grid.harvest_count(last) == 1, "완두콩 두 번째 회차로 진입")
 	grid.water(last)
-	pests.encounter_chance = 0
+	grid.events.draw = func(): return 100
 	grid.advance_growth(grid.current_growth_seconds(last) * 0.5)
 	pests._process(0)
 	check(not pests.visible, "확률이 0이면 발생하지 않는다")

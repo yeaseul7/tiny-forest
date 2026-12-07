@@ -47,6 +47,7 @@ func _ready() -> void:
 	$Farm/FarmView.configure(grid, placement_ground)
 	$Farm/Sprinklers.configure(grid, $Farm/Player, inventory, $Farm/FarmView.art, placement_ground)
 	$Farm/Chests.configure(grid, $Farm/Player, inventory, placement_ground)
+	$Farm/FieldSparrow.configure(grid)
 	$Farm/FarmView.visibility_changed.connect(func(): $Farm/Chests.set_loaded($Farm/FarmView.visible))
 	$Farm/Chests.notice.connect(_show_notice)
 	$Farm/Workbench.configure(grid, $Farm/Player, inventory, $Farm/FarmView.art, $HUD/PlacementReason, placement_ground)
@@ -287,7 +288,7 @@ func _update_season_music(season_id: String) -> void:
 
 func _new_models() -> void:
 	grid = FarmGrid.new(Vector2i(settings.farm_width, settings.farm_height), settings.tile_size, settings.bed_size, settings.inventory_settings, settings.world_seed, settings.world_layout)
-	inventory = Inventory.new(settings.inventory_settings, calendar)
+	inventory = Inventory.new(settings.inventory_settings)
 
 func _load_game() -> Dictionary:
 	_save.path = save_path
@@ -353,7 +354,7 @@ func _load_game() -> Dictionary:
 				damaged_primary = true
 			continue
 		var quick_count := Inventory.saved_quick_slot_count(data.inventory)
-		var migrated := quick_count > 0 and Save.migrate_twig_bundles(data.inventory, data.farm, quick_count, inventory.store.max_stack("twig"))
+		var migrated := quick_count > 0 and Save.migrate_items(data.inventory, data.farm, quick_count, inventory.store.max_stack("twig"))
 		if not migrated or not inventory.restore_snapshot(data.inventory) or not $Farm/Forage.validate_snapshot(data.forage, inventory.catalog, grid):
 			if path == save_path:
 				damaged_primary = true
@@ -373,6 +374,7 @@ func _load_game() -> Dictionary:
 			continue
 		if not data.inventory.progression.has("levels"):
 			Save.restore_action_evidence(inventory.progression, grid, data.farm, data.forage)
+		inventory.restore_stored_harvest(grid.chests)
 		# 이전 저장에는 제작대와 잔치 의뢰의 결과만 남아 있다.
 		var progress = inventory.progression
 		if not data.has("fertilizer_lesson"):
@@ -387,6 +389,11 @@ func _load_game() -> Dictionary:
 			progress.complete_request("farming_deliver_lettuce", false)
 		if data.get("fertilizer_lesson") == Greeting.Lesson.COMPLETE:
 			progress.complete_request(Greeting.FERTILIZER_MISSION, false)
+		if not data.farm.has("first_harvest"):
+			grid.events.first_harvest = inventory.progression.history.count("harvest") > 0
+		if not data.farm.has("strawberry_planted"):
+			var history = inventory.progression.history
+			grid.events.strawberry_planted = grid.events.strawberry_planted or history.count("plant", "strawberry") > 0 or history.count("harvest", "strawberry") > 0
 		var old_boundary: Variant = data.farm.get("boundary")
 		if not old_boundary is Dictionary or not old_boundary.has("posts"):
 			grid.clear_legacy_post_conflicts(data.position, data.forage.active)
@@ -545,6 +552,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	work.update_target()
 	match &"headman" if talk else work.field_action:
+		&"pest":
+			if event.is_action_pressed("use_tool"):
+				$HUD/PestGame.start_pending(work.selected_cell)
 		&"place": player.placement.confirm()
 		&"storage": $Farm/Chests.interact(work.selected_cell)
 		&"bench": $HUD/Workbench.open()
@@ -553,7 +563,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		&"headman_home":
 			player.greeting_open = true
 			$HouseEntry.play(_open_headman_conversation.bind(true))
-		&"work": work.try_start()
+		&"work": work.try_start(clicked)
 	get_viewport().set_input_as_handled()
 
 func _open_headman_conversation(at_home: bool) -> void:
@@ -624,6 +634,7 @@ func _process(delta: float) -> void:
 	if calendar.elapsed_days != previous_day:
 		$HUD/Calendar.present(calendar)
 	grid.advance_growth(delta)
+	$Farm/FieldSparrow.advance(grid, $Farm/Player.position, delta, $Farm/Player.interaction_blocked or not _world_feedback_visible())
 	grid.advance_tree_cooldowns(delta)
 	_follow_player()
 	if grid.size != grid.home.size:
@@ -643,6 +654,8 @@ func _process(delta: float) -> void:
 			var status: String = tr(crop.STAGE_NAMES[grid.growth_stage(cell)]) if grid.is_watered(cell) else tr("물 필요")
 			if grid.harvest_count(cell) > 0 and grid.is_watered(cell) and not grid.can_harvest(cell):
 				status = tr("재성장 중")
+			if grid.events.blocks_growth(cell):
+				status = tr("성장 멈춤")
 			$HUD/Position.text += "\n%s · %s" % [tr(crop.rare_display_name) if grid.is_rare(cell) else tr(crop.display_name), status]
 	var player = $Farm/Player
 	var placement: Node = player.placement
@@ -659,8 +672,9 @@ func _process(delta: float) -> void:
 				prompt = tr("클릭 / Space · 시금치 5포기 건네기") if aimed else tr("Space · 시금치 5포기 건네기")
 			else:
 				prompt = tr("클릭 / Space · 이장님과 대화") if aimed else tr("Space · 이장님과 대화")
+		&"pest": prompt = tr("Space · 해충 잡기")
 		&"work": prompt = work.action_hint()
-	var guiding: bool = placement.active() and not player.interaction_blocked and work.field_action != &"storage"
+	var guiding: bool = placement.active() and not player.interaction_blocked and work.field_action not in [&"storage", &"pest"]
 	$HUD/Inventory/%PlacementPanel.present(inventory.selected_item() if guiding else null)
 	$HUD/Position.visible = _world_feedback_visible() and not editor.visible and not guiding
 	var fence_cell: Vector2i = work.NO_CELL

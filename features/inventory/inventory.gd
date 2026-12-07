@@ -8,7 +8,6 @@ const ForageItem := preload("res://config/forage_item.gd")
 const SHOP = preload("res://config/shop/farm_shop.tres")
 const RequestRewards := preload("res://config/request_rewards.gd")
 const Seasons := preload("res://config/season_catalog.gd")
-const Calendar := preload("res://game/game_calendar.gd")
 const SEASONAL_SEEDS := "seasonal_seeds"
 const SEASONAL_SEEDS_TITLE := "제철 씨앗"
 const LOGGING_POWER_TITLE := "팔힘 증가"
@@ -31,10 +30,8 @@ var _paid_request_rewards: Dictionary[String, int] = {}
 
 var selected_slot: int = 0
 var money: int = 0
-var _calendar: Calendar
 
-func _init(settings: Resource, calendar: Calendar = Calendar.new()) -> void:
-	_calendar = calendar
+func _init(settings: Resource) -> void:
 	_crops_by_produce = settings.crops_by_produce()
 	progression = Progression.new(_crops_by_produce)
 	for item in settings.items:
@@ -193,6 +190,10 @@ func can_store(id: String, amount: int) -> bool:
 	return amount > 0 and amount <= available(id)
 
 func add_item(id: String, amount := 1, harvested_crop := "") -> bool:
+	if not harvested_crop.is_empty():
+		var crop: Resource = _crops_by_produce.get(id)
+		if crop == null or crop.id != harvested_crop:
+			return false
 	if not can_store(id, amount):
 		return false
 	store.put(id, amount)
@@ -351,9 +352,6 @@ func purchase_lock_reason(id: String) -> String:
 	var recipe: Resource = progression.recipes.get(id)
 	if recipe != null and not recipe.learning_hint.is_empty() and not progression.learned.has(id):
 		conditions.append(tr(recipe.learning_hint))
-	var item: Resource = catalog.get(id)
-	if item != null and item.crop != null and not item.crop.seasons.has(_calendar.season_id):
-		conditions.append(tr("%s에만 구매 가능") % Seasons.planting_label(item.crop.seasons))
 	var skill := required_skill(id)
 	if not skill.is_empty() and progression.level(skill) < required_level(id):
 		conditions.append(tr("%s Lv.%d 필요") % [tr(progression.skills[skill].title), required_level(id)])
@@ -567,6 +565,8 @@ func transfer(chest: StackStore, deposit: bool, source: int, amount: int, dest :
 	if dest != -1:
 		if dest < target.reserved or dest >= target.slots.size() or (target.item(dest) != id and not target.item(dest).is_empty()):
 			return false
+	if _crops_by_produce.has(id):
+		progression.history.move_stored_harvest(id, chest.storage_key, amount, deposit)
 	origin.take_at(source, amount)
 	if dest >= 0:
 		var first := mini(amount, target.max_stack(id) - target.count_at(dest))
@@ -589,10 +589,26 @@ func deposit_all(chest: StackStore) -> bool:
 		var id := store.item(i)
 		if not id.is_empty():
 			var count := store.count_at(i)
+			if _crops_by_produce.has(id):
+				progression.history.move_stored_harvest(id, chest.storage_key, count, true)
 			store.take_at(i, count)
 			chest.put(id, count)
 	_finish_change()
 	return true
+
+# 상자별 기록이 없던 저장은 가방의 기존 인정 수량을 먼저 보존한다.
+func restore_stored_harvest(chests: Dictionary) -> void:
+	var history = progression.history
+	for chest in chests.values():
+		var store_key: String = chest.store.storage_key
+		for slot: Dictionary in chest.store.slots:
+			var id: String = slot.get("id", "")
+			if not _crops_by_produce.has(id):
+				continue
+			var surplus: int = history.harvested_available(id) - quantity(id)
+			var untracked: int = chest.store.total(id) - history.count("stored_harvest", id, store_key)
+			if surplus > 0 and untracked > 0:
+				history.move_stored_harvest(id, store_key, mini(surplus, untracked), true)
 
 func snapshot() -> Dictionary:
 	return {

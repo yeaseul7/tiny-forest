@@ -49,7 +49,7 @@ func run() -> void:
 	change_scene_to_node(game)
 	await scene_changed
 	preload("res://tests/work_fixture.gd").finish_first_greeting(game)
-	game.get_node("HUD/PestGame").encounter_chance = 0
+	game.grid.events.draw = func(): return 100
 	await process_frame
 	var grid = game.grid
 	var inv = game.inventory

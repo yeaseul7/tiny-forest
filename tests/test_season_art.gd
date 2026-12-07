@@ -134,8 +134,8 @@ func run() -> void:
 	var winter_cover := home_cover(game)
 	var inside: Vector2i = grid.bed_rect.get_center() + Vector2i.LEFT
 	var added := inside + Vector2i.LEFT
-	game.inventory.add_item("clearing_mattock")
-	game.inventory.assign_slot(0, "clearing_mattock")
+	game.inventory.add_item("mattock")
+	game.inventory.assign_slot(0, "mattock")
 	game.inventory.select_slot(0)
 	check(grid.expand_field(added, inside, game.inventory), "겨울 밭 한 칸 개간")
 	for position: Vector2 in winter_cover.keys():

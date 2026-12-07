@@ -264,6 +264,9 @@ msgstr "収穫時間短縮"
 msgid "작업 범위"
 msgstr "作業範囲"
 
+msgid "Space · 해충 잡기"
+msgstr "Space · 害虫を捕まえる"
+
 msgid "%s 해충 잡기"
 msgstr "%sの害虫退治"
 
@@ -1294,8 +1297,8 @@ msgstr "目標 %d / %d"
 msgid "첫 작물 수확"
 msgstr "初めての収穫"
 
-msgid "작물 3종 수확"
-msgstr "作物を3種収穫"
+msgid "작물 2종 수확"
+msgstr "作物を2種収穫"
 
 msgid "작물에 비료 주기"
 msgstr "作物に施肥"
@@ -1585,3 +1588,29 @@ msgstr "村の皆さんが育てた作物は、うちで買い取って、隣村
 
 msgid "참, 이번 철에 심기 좋은 씨앗도 들여놨어요. 시간 나실 때 한번 놀러 오세요!"
 msgstr "そうそう、今の季節にぴったりの種も仕入れました。お暇なときに遊びに来てくださいね！"
+msgid "개간 · 경작 · 수확"
+msgstr "開墾・耕作・収穫"
+
+msgid "밭 옆 잔디를 3초에 개간하고, 농지를 갈거나 익은 작물을 수확합니다."
+msgstr "畑の隣の草地を3秒で開墾し、土を耕したり熟した作物を収穫したりできます。"
+
+msgid "미나리"
+msgstr "セリ"
+
+msgid "꽃미나리"
+msgstr "花セリ"
+
+msgid "미나리 씨앗"
+msgstr "セリの種"
+
+msgid "잡초 제거 완료"
+msgstr "雑草を抜いた"
+
+msgid "잡초 뽑는 중"
+msgstr "草むしり中"
+
+msgid "Space · 잡초 뽑기"
+msgstr "Space · 雑草を抜く"
+
+msgid "성장 멈춤"
+msgstr "成長停止中"

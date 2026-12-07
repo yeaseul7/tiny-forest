@@ -25,6 +25,7 @@ const STAGE_NAMES := ["파종", "발아", "새싹", "성장 중", "성숙"]
 @export var rare_id: StringName
 @export var rare_display_name: String
 @export var rare_art: Texture2D
+@export var show_rare_art_on_regrowth := false
 
 func harvest_requirement() -> String:
 	return [tr("맨손"), tr("호미 또는 괭이"), tr("괭이")][min_harvest_grade]

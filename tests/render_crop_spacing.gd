@@ -6,6 +6,7 @@ func _initialize() -> void:
 func run() -> void:
 	var scene = load("res://game/main.tscn").instantiate()
 	root.add_child(scene)
+	scene.grid.events.draw = func(): return 100
 	scene.set_process(false)
 	var player = scene.get_node("Farm/Player")
 	player.set_physics_process(false)

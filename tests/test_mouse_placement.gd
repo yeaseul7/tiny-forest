@@ -181,7 +181,7 @@ func check_bed_side_workbench() -> void:
 	key(KEY_6)
 	key(KEY_SPACE)
 	check(work.field_action == &"" and not player.storage_open, "밭에서는 맨손으로도 상자를 열지 않음")
-	equip("clearing_mattock")
+	equip("mattock")
 	check(grid.remove_chest(grass, game.inventory) and grid.expand_field(grass, next_plot, game.inventory), "제작대 옆 잔디를 개간")
 	key(KEY_6)
 	stand(grass)

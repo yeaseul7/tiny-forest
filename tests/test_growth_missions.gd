@@ -56,7 +56,7 @@ func run() -> void:
 	inv = game.inventory
 	grid = game.grid
 	check(not game.has_node("HUD/Inventory/FieldHUD/FieldNotes"), "새 농장의 필드에 목표 목록 없음")
-	game.get_node("HUD/PestGame").encounter_chance = 0
+	game.grid.events.draw = func(): return 100
 	inv.progression.level_up.disconnect(game._show_level)
 	var notices: Array[String] = []
 	inv.progression.level_up.connect(func(skill, _rank): notices.append(skill))
@@ -139,8 +139,6 @@ func check_fence_growth() -> void:
 	inv.add_item("twig", 8)
 	check(inv.craft("recipe_wooden_fence", 4) and inv.quantity(grid.FENCE_ITEM) == 8, "설치 Lv.1에서 울타리 제작")
 	check(inv.progression.progress_for(mission) == 0, "제작으로는 설치 목표가 오르지 않음")
-	inv.add_item("clearing_mattock")
-	inv.assign_slot(3, "clearing_mattock")
 	inv.assign_slot(4, grid.FENCE_ITEM)
 	inv.select_slot(4)
 	var sites: Array[Vector2i] = []
@@ -151,7 +149,7 @@ func check_fence_growth() -> void:
 				sites.append(cell)
 	var first := sites[0]
 	check(grid.install_fence(first, first + Vector2i.DOWN, inv) and not grid.install_fence(first, first + Vector2i.DOWN, inv), "성공한 첫 기둥만 반영")
-	inv.select_slot(3)
+	inv.select_slot(5)
 	check(grid.lift_post(first, first + Vector2i.DOWN, inv), "회수 후 최고 기록 유지")
 	var farm_save: Dictionary = grid.snapshot()
 	var bag_save: Dictionary = inv.snapshot()

@@ -264,6 +264,9 @@ msgstr "Harvest time saved"
 msgid "작업 범위"
 msgstr "Reach"
 
+msgid "Space · 해충 잡기"
+msgstr "Space · Catch pests"
+
 msgid "%s 해충 잡기"
 msgstr "Protect the %s"
 
@@ -1294,8 +1297,8 @@ msgstr "Goals %d / %d"
 msgid "첫 작물 수확"
 msgstr "Harvest a crop"
 
-msgid "작물 3종 수확"
-msgstr "Harvest 3 crop types"
+msgid "작물 2종 수확"
+msgstr "Harvest 2 crop types"
 
 msgid "작물에 비료 주기"
 msgstr "Fertilize a crop"
@@ -1585,3 +1588,29 @@ msgstr "I buy what folks grow here and send some to the market in the next villa
 
 msgid "참, 이번 철에 심기 좋은 씨앗도 들여놨어요. 시간 나실 때 한번 놀러 오세요!"
 msgstr "Oh, and I’ve stocked up on seeds for this season. Drop by when you have a moment!"
+msgid "개간 · 경작 · 수확"
+msgstr "Clear · Till · Harvest"
+
+msgid "밭 옆 잔디를 3초에 개간하고, 농지를 갈거나 익은 작물을 수확합니다."
+msgstr "Clears an adjacent grass tile in 3 seconds, tills soil, and harvests ripe crops."
+
+msgid "미나리"
+msgstr "Water Dropwort"
+
+msgid "꽃미나리"
+msgstr "Flowering Water Dropwort"
+
+msgid "미나리 씨앗"
+msgstr "Water Dropwort Seeds"
+
+msgid "잡초 제거 완료"
+msgstr "Weed removed"
+
+msgid "잡초 뽑는 중"
+msgstr "Pulling weeds"
+
+msgid "Space · 잡초 뽑기"
+msgstr "Space · Pull weed"
+
+msgid "성장 멈춤"
+msgstr "Growth paused"

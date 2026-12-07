@@ -1,4 +1,5 @@
 """외부 제작 PNG와 AtlasTexture의 읽기 전용 규격 검증. 원화를 생성하지 않는다."""
+import hashlib
 import json
 import re
 import unittest
@@ -23,7 +24,7 @@ class ArtTests(unittest.TestCase):
                     self.assertIsNotNone(alpha.getbbox(), '아이템 그림이 완전히 투명함')
 
     def test_atlas_regions_fit_source(self):
-        resources = list((ROOT / 'assets/player').rglob('*.tres')) + list((ROOT / 'assets/npcs').glob('*_frames.tres')) + list((ROOT / 'assets/items').glob('*_frames.tres')) + list((ROOT / 'assets/effects').glob('*.tres'))
+        resources = list((ROOT / 'assets/player').rglob('*.tres')) + list((ROOT / 'assets/npcs').glob('*_frames.tres')) + list((ROOT / 'assets/items').glob('*_frames.tres')) + list((ROOT / 'assets/field_events').glob('*.tres')) + list((ROOT / 'assets/effects').glob('*.tres'))
         for path in resources:
             text = path.read_text()
             textures = dict((id, target) for target, id in re.findall(r'\[ext_resource type="Texture2D" path="res://([^"]+)" id="([^"]+)"\]', text))
@@ -65,7 +66,7 @@ class ArtTests(unittest.TestCase):
     def test_scallion_stage_alignment(self):
         with Image.open(ROOT / 'assets/crops/year_round/scallion_stages.png') as sheet:
             side = sheet.height
-            for stage in range(5):
+            for stage in range(sheet.width // side):
                 frame = sheet.crop((stage * side, 0, (stage + 1) * side, side))
                 left, top, right, bottom = frame.getchannel('A').getbbox()
                 with self.subTest(stage=stage):
@@ -136,6 +137,16 @@ class ArtTests(unittest.TestCase):
                             rect = (0, 32, 128, 96) if source.name == 'terrain.png' else (64, 0, 96, 32)
                             self.assertEqual(image.crop(rect).tobytes(), spring.crop(rect).tobytes())
                 self.assertEqual(len(variants), 4, source)
+
+    def test_original_common_crop_frames(self):
+        sheets = {
+            'spring/lettuce_stages.png': 'efe9a5094d51462224da19d19d46322f8cfee47c463d5678ab9ce4145c4f34ef',
+            'year_round/scallion_stages.png': '3e7bdaab916b48c653cd613ccdaae9f6a2b2b2dad6a9bc08ebb75563245d1810',
+        }
+        for path, expected in sheets.items():
+            with self.subTest(path=path), Image.open(ROOT / 'assets/crops' / path) as sheet:
+                original = sheet.crop((0, 0, 160, 32))
+                self.assertEqual(hashlib.sha256(original.tobytes()).hexdigest(), expected)
 
     def test_repeat_harvest_frames_at_game_size(self):
         for resource in (ROOT / 'config/crops').glob('*.tres'):

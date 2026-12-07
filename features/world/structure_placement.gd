@@ -164,6 +164,8 @@ func field_action(aim: Vector2i, work_cell: Vector2i) -> StringName:
 			return &"headman"
 		if not shopkeeper_away and _targets_resident(farm.get_node("FarmView").shopkeeper, aim):
 			return &"shop"
+		if work_cell != work.NO_CELL and work_cell == grid.events.pest_cell:
+			return &"pest"
 	if grid.is_farmland(standing) or (aim == standing + player.facing and grid.is_farmland(aim)):
 		if active():
 			return &"place"
@@ -175,7 +177,7 @@ func field_action(aim: Vector2i, work_cell: Vector2i) -> StringName:
 		return &"place"
 	if stored:
 		return &"storage"
-	if work_cell != work.NO_CELL and (using_mouse() or work.uses_boundary_tool() or priority_work or grid.boundary.drops.has(work_cell)):
+	if work_cell != work.NO_CELL and (using_mouse() or work.uses_boundary_target(work_cell) or priority_work or grid.boundary.drops.has(work_cell)):
 		return &"work"
 	if grid.at_workbench(player.position) and (not using_mouse() or grid.bench_bounds.has_point(pointer_in_farm())):
 		return &"bench"

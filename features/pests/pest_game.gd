@@ -1,6 +1,5 @@
 extends ColorRect
 
-@export_range(0.0, 1.0) var encounter_chance := 0.35
 @export_range(1.0, 300.0) var cooldown_seconds := 60.0
 @export var beetle_texture: Texture2D
 
@@ -23,7 +22,9 @@ const SITES := [Vector2(85, 45), Vector2(225, 45), Vector2(365, 45),
 var grid: RefCounted
 var inventory: RefCounted
 var player: Node2D
-var pending_cell := NO_CELL
+var pending_cell: Vector2i:
+	get: return grid.events.pest_cell if grid != null and active_cell == NO_CELL else NO_CELL
+	set(value): grid.events.pest_cell = value
 var active_cell := NO_CELL
 var cooldown := 0.0
 var remaining := 0.0
@@ -45,7 +46,7 @@ func configure(farm_grid: RefCounted, actor: Node2D, bag: RefCounted) -> void:
 	inventory = bag
 	grid = farm_grid
 	player = actor
-	grid.crop_sprouted.connect(_roll_encounter)
+	grid.events.pest_selected.connect(_reserve_encounter)
 	grid.tile_updated.connect(_check_pending)
 	%Dismiss.pressed.connect(_ask_quit)
 	%Continue.pressed.connect(_resume_round)
@@ -60,22 +61,18 @@ func configure(farm_grid: RefCounted, actor: Node2D, bag: RefCounted) -> void:
 		site.bug.pressed.connect(_catch.bind(site))
 		sites.append(site)
 
-func _roll_encounter(cell: Vector2i) -> void:
-	if beetle_texture == null or visible or pending_cell != NO_CELL or cooldown > 0 or encounter_chance <= 0:
+func _reserve_encounter(cell: Vector2i) -> void:
+	if beetle_texture == null or visible or pending_cell != NO_CELL or cooldown > 0:
 		return
-	if encounter_chance >= 1 or rng.randf() < encounter_chance:
-		pending_cell = cell
+	pending_cell = cell
 
 func _check_pending(cell: Vector2i) -> void:
-	if cell == pending_cell and (grid.planted_crop(cell) == null or grid.can_harvest(cell)):
+	if cell == grid.events.pest_cell and grid.planted_crop(cell) == null:
 		pending_cell = NO_CELL
 
 func _process(delta: float) -> void:
 	if not visible:
 		cooldown = maxf(0.0, cooldown - delta)
-		if pending_cell != NO_CELL and not player.interaction_blocked and not player.is_moving and not player.get_node("Tilling").is_working():
-			if player.position.distance_to(grid.cell_center(pending_cell)) <= grid.tile_size * 3:
-				_open(pending_cell)
 		return
 	if showing_result or %Confirm.visible:
 		return
@@ -153,9 +150,13 @@ func _advance_sites(at: float) -> void:
 		elif not was_visible and site.bug.visible:
 			%Leaves.trigger(&"appear")
 
+func start_pending(cell: Vector2i) -> void:
+	if not visible and not player.interaction_blocked and not player.is_moving and grid.events.can_target_pest(grid, player.position, cell):
+		_open(cell)
+
 func _open(cell: Vector2i) -> void:
 	var crop: Resource = grid.planted_crop(cell)
-	pending_cell = NO_CELL
+	grid.events.pest_cell = cell
 	active_cell = cell
 	player.pest_game_open = true
 	player.refresh_visual()
@@ -244,10 +245,13 @@ func _finish() -> void:
 	var total := caught + missed
 	var grade := rules.grade(caught, total)
 	var waiting := 0
+	grid.events.pest_cell = NO_CELL
 	if grade == "FAIL":
 		grid.remove_crop(active_cell)
-	elif grade == "PERFECT":
-		waiting = inventory.grant_reward(rules.reward_item.id, rules.reward_quantity)
+	else:
+		grid.tile_updated.emit(active_cell)
+		if grade == "PERFECT":
+			waiting = inventory.grant_reward(rules.reward_item.id, rules.reward_quantity)
 	$Panel.hide()
 	%Result.present(grade, caught, total, max_combo, rules, waiting)
 
@@ -334,6 +338,8 @@ func validate_snapshot(data: Dictionary, model: RefCounted = null) -> bool:
 	var pending := Vector2i(cell[0], cell[1])
 	if pending != NO_CELL and (not model.contains(pending) or model.planted_crop(pending) == null):
 		return false
+	if pending != NO_CELL and model.events.states.get(pending, model.events.State.DONE) > model.events.State.DONE:
+		return false
 	var wait: Variant = data.get("cooldown")
 	return typeof(wait) in [TYPE_INT, TYPE_FLOAT] and is_finite(float(wait)) and float(wait) >= 0.0 and typeof(data.get("seen_intro")) == TYPE_BOOL and typeof(data.get("rng")) == TYPE_STRING and String(data.rng).is_valid_int()
 
@@ -342,8 +348,11 @@ func restore_snapshot(data: Dictionary) -> bool:
 		return false
 	_stop_round_audio()
 	var saved_cell := Vector2i(data.pending_cell[0], data.pending_cell[1])
-	pending_cell = saved_cell if saved_cell == NO_CELL or not grid.can_harvest(saved_cell) else NO_CELL
 	active_cell = NO_CELL
+	pending_cell = saved_cell
+	if pending_cell != NO_CELL:
+		grid.events.finish(grid, pending_cell)
+		grid.tile_updated.emit(pending_cell)
 	cooldown = float(data.cooldown)
 	seen_intro = data.seen_intro
 	rng.state = int(data.rng)

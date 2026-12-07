@@ -4,6 +4,8 @@ extends RefCounted
 var slots: Array[Dictionary] = []
 var limit: int
 var reserved: int
+# 설치한 상자는 저장된 고유 번호를 사용한다. 독립 보관함은 인스턴스별로 구분한다.
+var storage_key := "temp_%d" % get_instance_id()
 var item_limits: Dictionary = {}
 
 func _init(capacity: int, stack_limit: int, quick_count := 0, limits: Dictionary = {}) -> void:

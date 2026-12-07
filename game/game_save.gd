@@ -11,18 +11,26 @@ var path := ""
 var rotate_primary := false
 
 # 삭제된 5개 묶음은 원래 보관함에서 먼저 푼다. 상자에 넘친 가지는 가방으로 보낸다.
-static func migrate_twig_bundles(bag: Dictionary, farm: Dictionary, quick_slots: int, limit: int) -> bool:
+static func migrate_items(bag: Dictionary, farm: Dictionary, quick_slots: int, limit: int) -> bool:
 	if not bag.get("slots") is Array or not bag.get("waiting_rewards") is Dictionary or not farm.get("chests", []) is Array:
 		return false
 	var waiting: Dictionary = bag.waiting_rewards
+	if waiting.has("clearing_mattock"):
+		if not _queue_mattocks(waiting, waiting.clearing_mattock):
+			return false
+		waiting.erase("clearing_mattock")
 	var extra := 0
 	for chest in farm.get("chests", []):
 		if not chest is Dictionary or not chest.get("slots") is Array:
+			return false
+		if not _rename_mattocks(chest.slots, 0, -1, waiting):
 			return false
 		var overflow := _unpack_saved_slots(chest.slots, 0, limit, 0)
 		if overflow < 0:
 			return false
 		extra += overflow
+	if not _rename_mattocks(bag.slots, quick_slots, bag.get("selected_slot", -1), waiting):
+		return false
 	extra = _unpack_saved_slots(bag.slots, quick_slots, limit, extra)
 	if extra < 0:
 		return false
@@ -37,6 +45,41 @@ static func migrate_twig_bundles(bag: Dictionary, farm: Dictionary, quick_slots:
 		if typeof(pending) != TYPE_INT or pending < 0 or pending > MAX_SAVED_COUNT - extra:
 			return false
 		waiting["twig"] = pending + extra
+	return true
+
+# 두 도구가 모두 퀵슬롯에 있으면 선택 중인 등록을 남기고 다른 실물은 가방에 돌려놓는다.
+static func _rename_mattocks(slots: Array, quick_count: int, selected: Variant, waiting: Dictionary) -> bool:
+	var previous := -1
+	var legacy := -1
+	for i in slots.size():
+		var entry: Variant = slots[i]
+		if not entry is Dictionary:
+			return false
+		match entry.get("id", ""):
+			"clearing_mattock":
+				if entry.get("count") != 1:
+					return false
+				entry.id = "mattock"
+				if i < quick_count:
+					legacy = i
+			"mattock":
+				if i < quick_count:
+					previous = i
+	if legacy >= 0 and previous >= 0:
+		var index := previous if selected == legacy else legacy
+		var free := slots.find({}, quick_count)
+		if free >= 0:
+			slots[free] = slots[index]
+		elif not _queue_mattocks(waiting, slots[index].get("count", 0)):
+			return false
+		slots[index] = {}
+	return true
+
+static func _queue_mattocks(waiting: Dictionary, count: Variant) -> bool:
+	var current: Variant = waiting.get("mattock", 0)
+	if typeof(count) != TYPE_INT or count <= 0 or typeof(current) != TYPE_INT or current < 0 or count > MAX_SAVED_COUNT - current:
+		return false
+	waiting["mattock"] = current + count
 	return true
 
 static func _unpack_saved_slots(slots: Array, reserved: int, limit: int, extra: int) -> int:

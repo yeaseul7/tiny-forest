@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://game/main.gd" id="1"]
 [ext_resource type="PackedScene" path="res://features/ui/calendar_view.tscn" id="calendar_view"]
+[ext_resource type="Script" path="res://features/farm/field_sparrow.gd" id="sparrow"]
 [ext_resource type="Script" path="res://features/farm/farm_view.gd" id="2"]
 [ext_resource type="PackedScene" path="res://features/player/player.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://features/inventory/inventory_ui.tscn" id="4"]
@@ -81,6 +82,10 @@ script = ExtResource("bench_world")
 [node name="Sprinklers" type="Node2D" parent="Farm"]
 y_sort_enabled = true
 script = ExtResource("sprinklers")
+
+[node name="FieldSparrow" type="AnimatedSprite2D" parent="Farm"]
+visible = false
+script = ExtResource("sparrow")
 
 [node name="Player" parent="Farm" instance=ExtResource("3")]
 

@@ -80,7 +80,7 @@ func run() -> void:
 	await create_timer(0.8).timeout
 	shop.get_node("%SellMenu").pressed.emit()
 	shop.slots.pebble.pressed.emit()
-	shop.controls.get_node("%Quantity/%More").pressed.emit()
+	shop.controls.get_node("%SellAll").pressed.emit()
 	check(shop.slots.pebble.get_node("Icon").texture == pebble.icon and shop.controls.get_node("%Total").text.contains("6원"), "돌멩이 아이콘과 두 개 판매 견적")
 	var before: int = inv.money
 	shop.controls.get_node("%Submit").pressed.emit()
