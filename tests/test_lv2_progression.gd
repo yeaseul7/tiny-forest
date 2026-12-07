@@ -24,7 +24,7 @@ func new_game() -> Node:
 	game.legacy_calendar_path = game.save_path + ".legacy"
 	root.add_child(game)
 	game._save_enabled = false
-	game.get_node("HUD/PestGame").encounter_chance = 0.0
+	game.grid.events.draw = func(): return 100
 	game.set_process(false)
 	game.get_node("Farm/Player").set_physics_process(false)
 	return game

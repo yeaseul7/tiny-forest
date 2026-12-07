@@ -12,4 +12,5 @@ work_duration = 1.5
 work_method = 0
 work_range = Vector2i(1, 1)
 animation_prefix = &"hoe"
-supported_actions = PackedStringArray("till", "harvest")
+action_durations = Dictionary[String, float]({"weed": 0.5})
+supported_actions = PackedStringArray("till", "harvest", "weed")

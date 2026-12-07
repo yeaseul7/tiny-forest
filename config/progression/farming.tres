@@ -17,10 +17,10 @@ missions = {2: [
   },
   {
     "id": "farming_crop_variety",
-    "label": "작물 3종 수확",
+    "label": "작물 2종 수확",
     "action": "harvest",
     "distinct": true,
-    "goal": 3
+    "goal": 2
   },
   {
     "id": "farming_feed_crop",

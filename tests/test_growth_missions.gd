@@ -55,7 +55,7 @@ func run() -> void:
 	work.rare_harvested.disconnect(game.get_node("Farm/FarmView").show_rare_harvest)
 	inv = game.inventory
 	grid = game.grid
-	game.get_node("HUD/PestGame").encounter_chance = 0
+	game.grid.events.draw = func(): return 100
 	inv.progression.level_up.disconnect(game._show_level)
 	var notices: Array[String] = []
 	inv.progression.level_up.connect(func(skill, _rank): notices.append(skill))
@@ -71,10 +71,9 @@ func run() -> void:
 	ui._set_modal(ui.skills_panel)
 	check(ui.get_node("%Skills/%Status/Summary").text == "목표 2 / 4" and not badge.visible and inv.progression.unread_missions.is_empty(), "숙련도 창을 열면 수확·판매 목표 확인 후 알림 해제")
 	ui._set_modal(null)
-	check(inv.purchase("fertilizer") and inv.purchase("lettuce_seed") and inv.purchase("young_radish_seed"), "초기 시금치 판매 대금으로 비료와 두 품종 구매")
-	grow(cell, "lettuce", true)
-	grow(cell, "young_radish", false)
-	check(inv.progression.level("farming") == 2 and inv.can_purchase("bone_meal"), "다양한 재배와 판매 후 농사 보상")
+	check(inv.purchase("fertilizer") and not inv.can_purchase("lettuce_seed") and inv.purchase("young_radish_seed"), "초기 시금치 판매 대금으로 비료·열무 구매와 상추 잠금")
+	grow(cell, "young_radish", true)
+	check(inv.progression.level("farming") == 2 and grid.season_id == "spring" and inv.purchase("lettuce_seed") and inv.can_purchase("bone_meal"), "다양한 재배와 판매 후 농사 보상")
 	for item in ["twig", "vine", "twig"]:
 		var target: Vector2i = grid.forage.find_key(inv.catalog[item])
 		act(target, "", "gather")
@@ -105,8 +104,6 @@ func check_fence_growth() -> void:
 	inv.add_item("twig", 8)
 	check(inv.craft("recipe_wooden_fence", 4) and inv.quantity(grid.FENCE_ITEM) == 8, "설치 Lv.1에서 울타리 제작")
 	check(inv.progression.progress_for(mission) == 0, "제작으로는 설치 목표가 오르지 않음")
-	inv.add_item("clearing_mattock")
-	inv.assign_slot(3, "clearing_mattock")
 	inv.assign_slot(4, grid.FENCE_ITEM)
 	inv.select_slot(4)
 	var sites: Array[Vector2i] = []
@@ -117,7 +114,7 @@ func check_fence_growth() -> void:
 				sites.append(cell)
 	var first := sites[0]
 	check(grid.install_fence(first, first + Vector2i.DOWN, inv) and not grid.install_fence(first, first + Vector2i.DOWN, inv), "성공한 첫 기둥만 반영")
-	inv.select_slot(3)
+	inv.select_slot(5)
 	check(grid.lift_post(first, first + Vector2i.DOWN, inv), "회수 후 최고 기록 유지")
 	var farm_save: Dictionary = grid.snapshot()
 	var bag_save: Dictionary = inv.snapshot()
@@ -143,6 +140,17 @@ func check_rules() -> void:
 	check(progress.progress_for(progress.active_missions("farming")[3]) == 0, "수확 전 판매와 등급이 다른 품목은 제외")
 	progress.record_action("sell", "red_spinach")
 	check(progress.progress_for(progress.active_missions("farming")[3]) == 1, "직접 수확한 희귀 품목 판매")
+	progress.record_action("harvest", "spinach", "spinach")
+	check(progress.progress_for(progress.active_missions("farming")[1]) == 1, "같은 품종의 일반·희귀 수확은 한 종류")
+	# 이전 3종 목표에서 두 품종까지 마친 저장은 복원 시 새 목표를 충족한다.
+	var legacy: Dictionary = progress.snapshot()
+	legacy.history["harvest/young_radish/young_radish"] = 1
+	legacy.history["fertilize/spinach/planted"] = 1
+	var resumed := Progress.new()
+	resumed.restore(legacy)
+	check(resumed.level("farming") == 2 and resumed.completed.has("farming_crop_variety") and resumed.history.records == legacy.history, "목표 변경 후 이전 기록으로 승급")
+	resumed.restore(resumed.snapshot())
+	check(resumed.level("farming") == 2 and resumed.history.records == legacy.history, "재접속 후 기존 승급·행동 기록 보존")
 	var skill: Resource = progress.skills.foraging.duplicate(true)
 	progress.skills.foraging = skill
 	skill.missions[3] = [{"id": "test_gather_three", "action": "gather", "goal": 4}]

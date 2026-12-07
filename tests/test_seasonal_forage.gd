@@ -40,7 +40,7 @@ func run() -> void:
 	var stream = game.get_node("Farm/WorldStream")
 	forage.set_process(false)
 	player.set_physics_process(false)
-	game.get_node("HUD/PestGame").encounter_chance = 0
+	game.grid.events.draw = func(): return 100
 	for i in CROPS.size():
 		var plot: Vector2i = grid.bed_rect.position + Vector2i(i % 3, i / 3)
 		grid.till(plot)
@@ -113,7 +113,7 @@ func run() -> void:
 		if id == "wild_raspberry":
 			check(forage._bushes.has(cell) and forage._bushes[cell].texture == item.picked_texture, label + "빈 덤불 유지")
 		var cash: int = inv.money
-		check(inv.sell({id: 2}) and inv.money == cash + 2 * PRICES[index] and inv.purchase("scallion_seed") and inv.money == cash + 2 * PRICES[index] - inv.catalog.scallion_seed.buy_price, label + "두 개 판매 후 씨쪽파 구매")
+		check(inv.sell({id: 2}) and inv.money == cash + 2 * PRICES[index] and inv.purchase("spinach_seed") and inv.money == cash + 2 * PRICES[index] - inv.catalog.spinach_seed.buy_price, label + "두 개 판매 후 시금치 씨앗 구매")
 		forage._process(grid.layout.forage_respawn_seconds)
 		check(grid.forage.values().count(item) == cells.size(), label + "제철 재생성")
 		if id == "wild_raspberry":

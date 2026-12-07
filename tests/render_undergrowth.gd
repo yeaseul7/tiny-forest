@@ -37,6 +37,7 @@ func run() -> void:
 	game.get_node("Farm/Player").set_physics_process(false)
 	game.get_node("HUD").hide()
 	var grid = game.grid
+	grid.events.draw = func(): return 100
 	var home: Vector2i = grid.bed_rect.get_center()
 	for i in 3:
 		var cell := home + Vector2i(i-1, -1)

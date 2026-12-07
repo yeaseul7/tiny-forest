@@ -6,6 +6,7 @@ const PORTRAITS = preload("res://assets/portraits/shopkeeper.png")
 const SHOP_ICONS = {
 	"lettuce_seed": preload("res://assets/items/shop/lettuce_seed.png"),
 	"spinach_seed": preload("res://assets/items/shop/spinach_seed.png"),
+	"minari_seed": preload("res://assets/items/shop/minari_seed.png"),
 	"young_radish_seed": preload("res://assets/items/shop/young_radish_seed.png"),
 	"pea_seed": preload("res://assets/items/shop/pea_seed.png"),
 	"lettuce": preload("res://assets/items/shop/lettuce_produce.png"),

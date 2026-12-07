@@ -303,6 +303,9 @@ msgstr "收获时间缩短"
 msgid "작업 범위"
 msgstr "作业范围"
 
+msgid "Space · 해충 잡기"
+msgstr "Space · 捉害虫"
+
 msgid "%s 해충 잡기"
 msgstr "保护%s"
 
@@ -1375,8 +1378,8 @@ msgstr "目标 %d / %d"
 msgid "첫 작물 수확"
 msgstr "收获作物"
 
-msgid "작물 3종 수확"
-msgstr "收获3种作物"
+msgid "작물 2종 수확"
+msgstr "收获2种作物"
 
 msgid "작물에 비료 주기"
 msgstr "给作物施肥"
@@ -1483,3 +1486,30 @@ msgstr "点击 / 空格 · 关闭"
 
 msgid "클릭 / Space · 밖으로 나가기"
 msgstr "点击 / Space · 出门"
+
+msgid "개간 · 경작 · 수확"
+msgstr "开垦 · 耕地 · 收获"
+
+msgid "밭 옆 잔디를 3초에 개간하고, 농지를 갈거나 익은 작물을 수확합니다."
+msgstr "可在3秒内开垦农田旁的草地，也可耕地或收获成熟作物。"
+
+msgid "미나리"
+msgstr "水芹"
+
+msgid "꽃미나리"
+msgstr "花水芹"
+
+msgid "미나리 씨앗"
+msgstr "水芹种子"
+
+msgid "잡초 제거 완료"
+msgstr "已拔除杂草"
+
+msgid "잡초 뽑는 중"
+msgstr "正在拔草"
+
+msgid "Space · 잡초 뽑기"
+msgstr "空格 · 拔草"
+
+msgid "성장 멈춤"
+msgstr "生长暂停"

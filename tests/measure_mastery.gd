@@ -47,7 +47,7 @@ func run() -> void:
 	inv = game.inventory
 	player = game.get_node("Farm/Player")
 	work = player.get_node("Tilling")
-	game.get_node("HUD/PestGame").encounter_chance = 0
+	game.grid.events.draw = func(): return 100
 	if skill == "farming":
 		inv.add_item("spinach_seed", 40 - inv.quantity("spinach_seed"))
 	if tool != "hands":

@@ -38,6 +38,7 @@ func _ready() -> void:
 	calendar.season_changed.connect($HUD/SeedShop.refresh_seed_order)
 	$Farm/FarmView.set_season(calendar.season_id)
 	$Farm/FarmView.configure(grid)
+	$Farm/FieldSparrow.configure(grid)
 	$Farm/Sprinklers.configure(grid, $Farm/Player, inventory, $Farm/FarmView.art)
 	$Farm/Chests.configure(grid, $Farm/Player, inventory)
 	$Farm/FarmView.visibility_changed.connect(func(): $Farm/Chests.set_loaded($Farm/FarmView.visible))
@@ -166,7 +167,7 @@ func _load_game() -> Dictionary:
 				damaged_primary = true
 			continue
 		var quick_count := Inventory.saved_quick_slot_count(data.inventory)
-		var migrated := quick_count > 0 and Save.migrate_twig_bundles(data.inventory, data.farm, quick_count, inventory.store.max_stack("twig"))
+		var migrated := quick_count > 0 and Save.migrate_items(data.inventory, data.farm, quick_count, inventory.store.max_stack("twig"))
 		if not migrated or not inventory.restore_snapshot(data.inventory) or not grid.restore_snapshot(data.farm, inventory.catalog) or not $Farm/Forage.validate_snapshot(data.forage, inventory.catalog, grid):
 			if path == save_path:
 				damaged_primary = true
@@ -177,6 +178,11 @@ func _load_game() -> Dictionary:
 			continue
 		if not data.inventory.progression.has("levels"):
 			Save.restore_action_evidence(inventory.progression, grid, data.farm, data.forage)
+		if not data.farm.has("first_harvest"):
+			grid.events.first_harvest = inventory.progression.history.count("harvest") > 0
+		if not data.farm.has("strawberry_planted"):
+			var history = inventory.progression.history
+			grid.events.strawberry_planted = grid.events.strawberry_planted or history.count("plant", "strawberry") > 0 or history.count("harvest", "strawberry") > 0
 		var old_boundary: Variant = data.farm.get("boundary")
 		if not old_boundary is Dictionary or not old_boundary.has("posts"):
 			grid.clear_legacy_post_conflicts(data.position, data.forage.active)
@@ -304,11 +310,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	work.update_target()
 	match work.field_action:
+		&"pest":
+			if event.is_action_pressed("use_tool"):
+				$HUD/PestGame.start_pending(work.selected_cell)
 		&"place": player.placement.confirm()
 		&"storage": $Farm/Chests.interact(work.selected_cell)
 		&"bench": $HUD/Workbench.open()
 		&"shop": $HUD/SeedShop._enter()
-		&"work": work.try_start()
+		&"work": work.try_start(clicked)
 	get_viewport().set_input_as_handled()
 
 func _set_starting_zoom() -> void:
@@ -351,6 +360,7 @@ func _process(delta: float) -> void:
 	if calendar.elapsed_days != previous_day:
 		$HUD/Calendar.present(calendar)
 	grid.advance_growth(delta)
+	$Farm/FieldSparrow.advance(grid, $Farm/Player.position, delta, $Farm/Player.interaction_blocked or not _world_feedback_visible())
 	grid.advance_tree_cooldowns(delta)
 	_follow_player()
 	if grid.size != grid.home.size:
@@ -370,6 +380,8 @@ func _process(delta: float) -> void:
 			var status: String = tr(crop.STAGE_NAMES[grid.growth_stage(cell)]) if grid.is_watered(cell) else tr("물 필요")
 			if grid.harvest_count(cell) > 0 and grid.is_watered(cell) and not grid.can_harvest(cell):
 				status = tr("재성장 중")
+			if grid.events.blocks_growth(cell):
+				status = tr("성장 멈춤")
 			$HUD/Position.text += "\n%s · %s" % [tr(crop.rare_display_name) if grid.is_rare(cell) else tr(crop.display_name), status]
 	var player = $Farm/Player
 	var prompt := ""
@@ -378,9 +390,10 @@ func _process(delta: float) -> void:
 			prompt = tr("클릭 / Space · 나무 상자 열기") if grid.chests.has(cell) else tr("클릭 / Space · 나뭇가지 100개 풀기")
 		&"bench": prompt = tr("클릭 / Space · 제작대 열기")
 		&"shop": prompt = tr("클릭 / Space · 농장 상점 열기")
+		&"pest": prompt = tr("Space · 해충 잡기")
 		&"work": prompt = work.action_hint()
 	var placement: Node = player.placement
-	var guiding: bool = placement.active() and not player.interaction_blocked and work.field_action != &"storage"
+	var guiding: bool = placement.active() and not player.interaction_blocked and work.field_action not in [&"storage", &"pest"]
 	$HUD/Inventory/%PlacementPanel.present(inventory.selected_item() if guiding else null)
 	$HUD/Position.visible = _world_feedback_visible() and not guiding
 	var fence_cell: Vector2i = work.NO_CELL

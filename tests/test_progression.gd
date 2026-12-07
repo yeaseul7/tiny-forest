@@ -52,6 +52,7 @@ func run() -> void:
 	root.add_child(game)
 	await process_frame
 	grid = game.grid
+	grid.events.draw = func(): return 100
 	inv = game.inventory
 	player = game.get_node("Farm/Player")
 	work = player.get_node("Tilling")
@@ -73,7 +74,7 @@ func run() -> void:
 	for button: Button in tabs.get_children():
 		check(button.theme_type_variation == &"CategoryTab", "분야 선택에 공통 목재 버튼 사용")
 	var expected := {
-		"farming": [["hoe", "fertilizer", "spinach_seed", "lettuce_seed", "scallion_seed", "seasonal_seeds_lv1"], ["mattock", "bone_meal", "seasonal_seeds_lv2"], ["bat_guano", "sprinkler"], ["seasonal_seeds_lv4"]],
+		"farming": [["hoe", "fertilizer", "spinach_seed", "seasonal_seeds_lv1"], ["mattock", "bone_meal", "lettuce_seed", "seasonal_seeds_lv2"], ["bat_guano", "sprinkler", "scallion_seed"], ["minari_seed", "seasonal_seeds_lv4"]],
 		"logging": [["axe"], ["logging_power", "log_pile_reward"]],
 		"foraging": [["base_inventory", "basic_gather"], ["wooden_chest", "twig_bundle", "bag_row_2"], ["seasonal_gather", "bag_row_3"]],
 		"installation": [["wooden_fence"], []]
@@ -116,7 +117,7 @@ func run() -> void:
 	var initial: Dictionary = inv.progression.snapshot()
 	inv.progression.record_action("harvest","spinach")
 	check(status.get_node("Summary").text == "목표 1 / 4" and is_equal_approx(status.get_node("Gauge").ratio,0.25), "목표 1개 완료 시 즉시 25퍼센트")
-	check(summary.get_node("%Rows/farming_first_harvest/Mark/Check").visible and summary.get_node("%Rows/farming_crop_variety/Goal").text.ends_with("1/3"), "체크와 수량 동시 갱신")
+	check(summary.get_node("%Rows/farming_first_harvest/Mark/Check").visible and summary.get_node("%Rows/farming_crop_variety/Goal").text.ends_with("1/2"), "체크와 수량 동시 갱신")
 	click(tabs.get_node("foraging"))
 	preload("res://tests/mission_fixture.gd").foraging(inv.progression)
 	check(status.get_node("Title").text == "채집  Lv.2" and tabs.get_node("foraging").text.ends_with("Lv.2"), "창을 연 상태에서 모든 목표 달성 즉시 현재 레벨과 탭 갱신")
@@ -345,7 +346,7 @@ func check_rules(harvest_id: String) -> void:
 	check(not inv.purchase("pea_seed") and inv.money == pea_funds and inv.quantity("pea_seed") == 0, "농사 Lv.1 완두콩 구매 차단과 자금 보존")
 	var count := [0]
 	progress.level_up.connect(func(_s,_l): count[0] += 1)
-	progress.record_action("harvest", "lettuce", "lettuce")
+	progress.record_action("harvest", "spinach", "spinach")
 	progress.record_action("sell", harvest_id)
 	check(progress.level("farming") == 1 and progress.history.count("harvest") == 2, "농사 경계 직전")
 	progress.record_action("harvest", "young_radish", "young_radish")

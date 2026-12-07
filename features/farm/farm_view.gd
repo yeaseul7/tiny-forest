@@ -255,6 +255,7 @@ func _leaf_for(tree: Texture2D) -> Texture2D:
 func configure(farm_grid: RefCounted) -> void:
 	if grid != null:
 		grid.boundary_changed.disconnect(_refresh_boundary)
+		grid.events.pest_changed.disconnect(queue_redraw)
 		grid.tile_updated.disconnect(_on_tile_updated)
 		grid.tree_felled.disconnect(_on_tree_felled)
 		grid.workbench_placed.disconnect(schedule_cover_refresh)
@@ -272,6 +273,7 @@ func configure(farm_grid: RefCounted) -> void:
 	_target_opacity.clear()
 	set_process(false)
 	grid.boundary_changed.connect(_refresh_boundary)
+	grid.events.pest_changed.connect(queue_redraw)
 	grid.tile_updated.connect(_on_tile_updated)
 	grid.tree_felled.connect(_on_tree_felled)
 	grid.workbench_placed.connect(schedule_cover_refresh)
@@ -561,8 +563,7 @@ func _on_tile_updated(cell: Vector2i) -> void:
 	queue_redraw()
 
 func _sync_ripe_glint(cell: Vector2i) -> void:
-	var crop: Resource = grid.planted_crop(cell)
-	if crop == null or grid.growth_stage(cell) != crop.Stage.MATURE:
+	if not grid.can_harvest(cell):
 		if _ripe_glints.has(cell):
 			_ripe_glints[cell].free()
 			_ripe_glints.erase(cell)
@@ -740,6 +741,20 @@ func texture_variant(cell: Vector2i) -> int:
 	noise ^= noise >> 16
 	return posmod(noise, 8)
 
+func _draw_weeds(tile: Rect2, variant: int) -> void:
+	const GRASS := preload("res://assets/field_events/weed.png")
+	# 왼쪽 잎, 온전한 풀, 오른쪽 잎. 각각의 밑동 사이에 흙이 드러난다.
+	const REGIONS := [Rect2(0, 1, 4, 5), Rect2(0, 0, 9, 6), Rect2(5, 1, 4, 5)]
+	const ORIGINS := [Vector2(3, 16), Vector2(18, 23), Vector2(25, 5)]
+	var pixel := tile.size.x / 32.0
+	for index in REGIONS.size():
+		var region: Rect2 = REGIONS[index]
+		var origin: Vector2 = ORIGINS[index]
+		if variant % 2 == 1:
+			origin.x = 32 - region.size.x - origin.x
+		var target := Rect2((tile.position + origin * pixel).round(), region.size * pixel)
+		draw_texture_rect_region(GRASS, target, region, art.background_tint)
+
 func _draw() -> void:
 	if grid == null:
 		return
@@ -769,14 +784,22 @@ func _draw() -> void:
 				_draw_work_target(cell, tile)
 				var crop: Resource = grid.planted_crop(cell)
 				if crop != null:
+					if grid.events.has_weed(cell):
+						_draw_weeds(tile, variant)
 					var side: int = crop.stages.get_height()
 					var stage: int = grid.visual_stage(cell)
 					var crop_rect := tile.grow(-tile.size.x / 8.0)
-					# 두 번째 회차부터는 곁꽃과 새 송이의 실루엣을 유지한다. 희귀 여부는 겹반짝임으로 표시한다.
-					if grid.is_rare(cell) and grid.harvest_count(cell) == 0:
+					# 제철 작물은 재성숙 시 회차별 곁꽃과 새 송이를 보여 준다.
+					if grid.events.recovering(cell):
+						draw_texture_rect(preload("res://assets/field_events/green_strawberry.png"), crop_rect, false)
+					elif grid.is_rare(cell) and (grid.harvest_count(cell) == 0 or crop.show_rare_art_on_regrowth):
 						draw_texture_rect(crop.rare_art, crop_rect, false)
 					else:
 						draw_texture_rect_region(crop.stages, crop_rect, Rect2(stage * side, 0, side, side))
+					if cell == grid.events.pest_cell:
+						var beetle := preload("res://assets/pests/leaf_beetle_field.png")
+						var size := (Vector2(beetle.get_size()) * tile.size.x / 32.0).round()
+						draw_texture_rect(beetle, Rect2((tile.position + tile.size * Vector2(0.66, 0.38) - size * 0.5).round(), size), false)
 				continue
 			if grid.is_farmland(cell):
 				_draw_art_region(UNTILLED, tile, Rect2((variant % 4) * 32, 0, 32, 32))

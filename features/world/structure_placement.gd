@@ -74,13 +74,15 @@ func use_facing() -> void:
 func field_action(aim: Vector2i, work_cell: Vector2i) -> StringName:
 	var grid: RefCounted = player.grid
 	var id: String = player.inventory.selected_id()
+	if work_cell != work.NO_CELL and work_cell == grid.events.pest_cell:
+		return &"pest"
 	var stored: bool = grid.has_storage_at(aim) and player.occupied_cell().distance_squared_to(aim) == 1 and not grid.crosses_fence(player.position, grid.cell_center(aim))
 	var priority_work: bool = grid.forage.has(work_cell) or grid.can_harvest(work_cell)
 	if active() and not (stored and id in [Grid.BENCH_ITEM, Grid.Chest.ITEM, Grid.BUNDLE_ITEM]):
 		return &"place"
 	if stored:
 		return &"storage"
-	if work_cell != work.NO_CELL and (using_mouse() or work.uses_boundary_tool() or priority_work or grid.boundary.drops.has(work_cell)):
+	if work_cell != work.NO_CELL and (using_mouse() or work.uses_boundary_target(work_cell) or priority_work or grid.boundary.drops.has(work_cell)):
 		return &"work"
 	if grid.at_workbench(player.position) and (not using_mouse() or grid.bench_bounds.has_point(pointer_in_farm())):
 		return &"bench"

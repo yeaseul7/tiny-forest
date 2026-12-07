@@ -11,7 +11,7 @@
 script = ExtResource("item")
 id = "mattock"
 display_name = "괭이"
-description = "넓은 날로 흙을 고르고, 잘 익은 작물을 한 포기씩 거둡니다."
+description = "밭 옆 잔디를 3초에 개간하고, 농지를 갈거나 익은 작물을 수확합니다."
 icon = ExtResource("icon")
 tilling_tool = ExtResource("tool")
 held_texture = ExtResource("held")

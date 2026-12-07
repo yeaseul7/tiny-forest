@@ -550,14 +550,15 @@
       "path": "assets/crops/spring/lettuce_stages.png",
       "category": "crops",
       "size": [
-        160,
+        256,
         32
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "status": "2026-12-01 네 작물 디자인 적용 승인",
-      "source": "assets/concepts/spring-crops/source.png",
-      "license": "이 프로젝트용 이미지 생성 원화 · 별도 외부 라이선스 표기 없음"
+      "status": "기존 5프레임 보존, 재성장 회차 추가",
+      "source": "assets/concepts/spring-crops/source.png (첫 5프레임). 추가 프레임: 내장 ImageGen 원화 SHA-256 ab6dd7eaf847f66aa54ade8bc74f3ea6f051ccde79419281cf48c460f550e7e0",
+      "license": "이 프로젝트용 이미지 생성 원화 · 별도 외부 라이선스 표기 없음",
+      "approval": "첫 5프레임은 2026-12-01 적용 승인. 신규 재성장 3프레임은 제작·적용 요청, 시각 승인 대기."
     },
     {
       "path": "assets/items/spring/lettuce_produce.png",
@@ -845,6 +846,20 @@
       "approval": "사용자가 농장 상점 시트 적용을 승인함"
     },
     {
+      "path": "assets/pests/leaf_beetle_field.png",
+      "category": "pests",
+      "size": [
+        11,
+        9
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/pests/leaf_beetle_field.png",
+      "license": "대화 내 이미지 생성 도구로 제작한 원본.",
+      "status": "32px 타일에서 원래 크기로 표시하는 필드 전용 딱정벌레. 등·얼굴·눈을 다섯 색으로 구분한다.",
+      "approval": "사용자가 작은 크기의 해충 가독성 개선을 요청함"
+    },
+    {
       "path": "assets/pests/leaf_beetle.png",
       "category": "pests",
       "size": [
@@ -855,8 +870,8 @@
       "alpha": "hard",
       "source": "assets/concepts/pests/leaf_beetle.png",
       "license": "대화 내 이미지 생성 도구로 제작한 원본.",
-      "status": "잎 위를 기어 다니는 포획 대상",
-      "approval": "사용자가 주황색 줄무늬 딱정벌레 적용을 승인함"
+      "status": "포획·결과 공용. 32×26px 캔버스에 둥근 주황색 딱정벌레를 27×21px로 배치한다.",
+      "approval": "사용자가 기존 딱정벌레를 더 귀엽고 조금 작게 변경하도록 요청함"
     },
     {
       "path": "assets/ui/empty_basket.png",
@@ -938,6 +953,20 @@
       "status": "2026-12-01 네 작물 디자인 적용 승인",
       "source": "assets/concepts/spring-crops/source.png",
       "license": "이 프로젝트용 이미지 생성 원화 · 별도 외부 라이선스 표기 없음"
+    },
+    {
+      "path": "assets/items/shop/minari_seed.png",
+      "category": "items",
+      "size": [
+        192,
+        192
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen. 시금치·상추 상점 봉투와 미나리 수확물 참조. 원화 SHA-256 06a900520f1d9b8ec8fbcc609626e6417b7da6e06ae7bf4d3516272fe5922ccd",
+      "license": "프로젝트용 생성 원화",
+      "approval": "제작 및 적용 요청. 완성본 사용자 시각 승인 대기.",
+      "status": "미나리 씨앗 상점 진열·상품 상세 전용 봉투."
     },
     {
       "path": "assets/items/shop/spinach_produce.png",
@@ -2137,14 +2166,15 @@
       "path": "assets/crops/year_round/scallion_stages.png",
       "category": "crops",
       "size": [
-        160,
+        352,
         32
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "내장 ImageGen · scallion 원화 SHA-256 15c41cc052131e8250384e3a35a3a78a17a7509a81c79afce87621c1d11053c3 · 기존 봄 작물과 채집 PNG 참조, 셀 분리·최근접 리샘플링",
+      "source": "내장 ImageGen · scallion 원화 SHA-256 15c41cc052131e8250384e3a35a3a78a17a7509a81c79afce87621c1d11053c3 · 기존 봄 작물과 채집 PNG 참조, 셀 분리·최근접 리샘플링 (첫 5프레임). 추가 프레임: 내장 ImageGen 원화 SHA-256 4364b4a736167f92826e6b6a30a235e10809994e15d8175ab814dba992ec7a64",
       "license": "프로젝트용 생성 원화",
-      "status": "사용자 요청에 따라 Lv.1 품목 적용"
+      "status": "기존 5프레임 보존, 재성장 회차 추가",
+      "approval": "제작·적용 요청. 신규 원화 시각 승인 대기."
     },
     {
       "path": "assets/items/year_round/scallion_seed.png",
@@ -3412,6 +3442,118 @@
       "license": "프로젝트용 이미지 생성 원화.",
       "approval": "2026-12-06 기존 주민 디자인을 기준으로 집 출입·보행 및 자택 보고 구현 요청. 신규 이미지의 개별 시각 승인은 대기 중.",
       "status": "자택에서 보고할 때의 실내 배경."
+    },
+    {
+      "path": "assets/crops/year_round/minari_stages.png",
+      "category": "crops",
+      "mode": "RGBA",
+      "alpha": "hard",
+      "license": "프로젝트용 생성 원화",
+      "source": "내장 ImageGen 원화 SHA-256 5d70372b07b32da42eb07ddd968487f948e504d16f7f52f25600af8ee61598d7",
+      "size": [
+        352,
+        32
+      ],
+      "approval": "제작·적용 요청. 신규 원화 시각 승인 대기.",
+      "status": "미나리 사계절 공통 작물"
+    },
+    {
+      "path": "assets/items/year_round/minari_seed.png",
+      "category": "items",
+      "mode": "RGBA",
+      "alpha": "hard",
+      "license": "프로젝트용 생성 원화",
+      "source": "내장 ImageGen 원화 SHA-256 fa69f7e32ff87e95ea397de487e430a0d730d73efc40a020314fa8c56b45d68b",
+      "size": [
+        32,
+        32
+      ],
+      "approval": "제작·적용 요청. 신규 원화 시각 승인 대기.",
+      "status": "미나리 사계절 공통 작물"
+    },
+    {
+      "path": "assets/items/year_round/minari_produce.png",
+      "category": "items",
+      "mode": "RGBA",
+      "alpha": "hard",
+      "license": "프로젝트용 생성 원화",
+      "source": "내장 ImageGen 원화 SHA-256 7aa5da15e54c61626739d91f0aef03ec0aa8642275bbd6949fe14dae920da4e9",
+      "size": [
+        32,
+        32
+      ],
+      "approval": "제작·적용 요청. 신규 원화 시각 승인 대기.",
+      "status": "미나리 사계절 공통 작물"
+    },
+    {
+      "path": "assets/crops/year_round/minari_rare.png",
+      "category": "crops",
+      "mode": "RGBA",
+      "alpha": "hard",
+      "license": "프로젝트용 생성 원화",
+      "source": "내장 ImageGen 원화 SHA-256 c25b614196773e7536ec23b4112bb122602c4d711193325a09b24abbf26d7ab2",
+      "size": [
+        32,
+        32
+      ],
+      "approval": "제작·적용 요청. 신규 원화 시각 승인 대기.",
+      "status": "미나리 사계절 공통 작물"
+    },
+    {
+      "path": "assets/items/year_round/minari_rare_produce.png",
+      "category": "items",
+      "mode": "RGBA",
+      "alpha": "hard",
+      "license": "프로젝트용 생성 원화",
+      "source": "내장 ImageGen 원화 SHA-256 66ffa0457b7a387497ad09e94ed9058c01d4cfb4392e0531df477f576c511440",
+      "size": [
+        32,
+        32
+      ],
+      "approval": "제작·적용 요청. 신규 원화 시각 승인 대기.",
+      "status": "미나리 사계절 공통 작물"
+    },
+    {
+      "path": "assets/field_events/sparrow.png",
+      "category": "field_events",
+      "size": [
+        256,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen · exec-bbcf2070-04f6-44b9-9dfd-df0351160793.png · SHA-256 bf521ea51893ab58169c61ed75117231dca641c462ca7f60397263730b8a7f40",
+      "license": "프로젝트용 생성 원화",
+      "approval": "제작·적용 요청. 완성 원화 사용자 시각 승인 대기.",
+      "status": "32px 셀 참새 착지·깡충뛰기·쪼기·이륙"
+    },
+    {
+      "path": "assets/field_events/green_strawberry.png",
+      "category": "field_events",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen · exec-de221cbb-cffc-4ea7-a63c-3b12634c6417.png · SHA-256 879bc6ceea190ef3356af62b856203c8df5f203a13a76bace1b51e4a99917a28",
+      "license": "프로젝트용 생성 원화",
+      "approval": "제작·적용 요청. 완성 원화 사용자 시각 승인 대기.",
+      "status": "딸기 피해 후 회복 중인 포기"
+    },
+    {
+      "path": "assets/field_events/weed.png",
+      "category": "field_events",
+      "size": [
+        9,
+        6
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/terrain/meadow_details.png · 첫 셀의 짧은 들풀에서 투명 여백만 제거(시트 좌표 x=11, y=26, 9×6px).",
+      "license": "프로젝트용 생성 원화",
+      "approval": "기존 필드 원화 재사용. 밭 배치 시각 승인 대기.",
+      "status": "짧은 들풀의 온전한 촉과 좌우 잎을 흙 세 곳에 띄워 표시. 원본 픽셀 배율 유지."
     }
   ]
 }

@@ -1,4 +1,5 @@
 """외부 제작 PNG와 AtlasTexture의 읽기 전용 규격 검증. 원화를 생성하지 않는다."""
+import hashlib
 import json
 import re
 import unittest
@@ -20,7 +21,7 @@ class ArtTests(unittest.TestCase):
                 self.assertLessEqual(set(image.getchannel('A').getdata()), allowed)
 
     def test_atlas_regions_fit_source(self):
-        resources = list((ROOT / 'assets/player').rglob('*.tres')) + list((ROOT / 'assets/items').glob('*_frames.tres')) + list((ROOT / 'assets/effects').glob('*.tres'))
+        resources = list((ROOT / 'assets/player').rglob('*.tres')) + list((ROOT / 'assets/items').glob('*_frames.tres')) + list((ROOT / 'assets/effects').glob('*.tres')) + list((ROOT / 'assets/field_events').glob('*.tres'))
         for path in resources:
             text = path.read_text()
             textures = dict((id, target) for target, id in re.findall(r'\[ext_resource type="Texture2D" path="res://([^"]+)" id="([^"]+)"\]', text))
@@ -112,6 +113,16 @@ class ArtTests(unittest.TestCase):
                             rect = (0, 32, 128, 96) if source.name == 'terrain.png' else (64, 0, 96, 32)
                             self.assertEqual(image.crop(rect).tobytes(), spring.crop(rect).tobytes())
                 self.assertEqual(len(variants), 4, source)
+
+    def test_original_common_crop_frames(self):
+        sheets = {
+            'spring/lettuce_stages.png': 'efe9a5094d51462224da19d19d46322f8cfee47c463d5678ab9ce4145c4f34ef',
+            'year_round/scallion_stages.png': 'e9bc094bc9fa257e61bb01cd831a9a5e9f53b3a46e7add940f79b147c7097deb',
+        }
+        for path, expected in sheets.items():
+            with self.subTest(path=path), Image.open(ROOT / 'assets/crops' / path) as sheet:
+                original = sheet.crop((0, 0, 160, 32))
+                self.assertEqual(hashlib.sha256(original.tobytes()).hexdigest(), expected)
 
     def test_repeat_harvest_frames_at_game_size(self):
         for resource in (ROOT / 'config/crops').glob('*.tres'):

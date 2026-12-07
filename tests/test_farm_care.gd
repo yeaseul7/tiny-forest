@@ -28,6 +28,7 @@ func run() -> void:
 	var ui = scene.get_node("HUD/Inventory")
 	var inventory = scene.inventory
 	var grid = scene.grid
+	grid.events.draw = func(): return 100
 	player.set_physics_process(false)
 	var cell: Vector2i = player.current_cell
 	Fixture.stand_by(player, cell)
@@ -167,7 +168,7 @@ func check_grades(scene: Node, cell: Vector2i) -> void:
 	for sample in [["fertilizer", "bone_meal", 0.90], ["bone_meal", "bat_guano", 0.85], ["bat_guano", "fertilizer", 0.80]]:
 		var id: String = sample[0]
 		var other: String = sample[1]
-		grid.plant(cell, "lettuce_seed")
+		grid.plant(cell, "spinach_seed")
 		inv.assign_slot(1, id)
 		inv.select_slot(1)
 		var stock: int = inv.quantity(id)
@@ -190,19 +191,19 @@ func check_grades(scene: Node, cell: Vector2i) -> void:
 		check(not grid.can_harvest(cell), "%s 성숙 직전" % id)
 		grid.advance_growth(0.25)
 		check(grid.harvest(cell) and grid.can_fertilize(cell) and grid.can_water(cell), "%s 지정 시간에 성숙하고 수확하면 비료와 물 초기화" % id)
-	grid.plant(cell, "lettuce_seed")
+	grid.plant(cell, "spinach_seed")
 	grid.water(cell)
 	grid.advance_growth(grid.planted_crop(cell).growth_seconds - 0.25)
 	check(not grid.can_harvest(cell), "다음 작물에 이전 비료 효과가 남지 않는다")
 	grid.advance_growth(0.25)
-	check(grid.can_harvest(cell), "무비료 상추는 60초에 성숙한다")
+	check(grid.can_harvest(cell), "무비료 시금치는 60초에 성숙한다")
 
 func check_spring_maturity(inventory: RefCounted) -> void:
 	var grid := Grid.new(Vector2i(3, 3), 32)
 	var cell := Vector2i.ONE
 	grid.till(cell)
 	var multipliers := {"": 1.0, "fertilizer": 0.9, "bone_meal": 0.85, "bat_guano": 0.8}
-	for crop: String in ["spinach", "lettuce", "young_radish", "pea", "scallion", "cucumber", "autumn_radish", "bomdong", "strawberry", "zucchini", "sweet_potato", "winter_carrot"]:
+	for crop: String in ["spinach", "lettuce", "young_radish", "pea", "scallion", "minari", "cucumber", "autumn_radish", "bomdong", "strawberry", "zucchini", "sweet_potato", "winter_carrot"]:
 		grid.season_id = inventory.catalog[crop + "_seed"].crop.seasons[0]
 		for feed: String in multipliers:
 			grid.remove_crop(cell) # 각 비료에서 첫 수확까지의 시간을 측정한다.
