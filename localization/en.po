@@ -87,8 +87,8 @@ msgstr "A chest is in the way."
 msgid "나뭇가지 더미와 겹칩니다."
 msgstr "A pile of twigs is in the way."
 
-msgid "바로 앞 칸에 설치하세요."
-msgstr "Place it one tile in front of you."
+msgid "상하좌우로 인접한 칸에 설치하세요."
+msgstr "Place it one tile above, below, left, or right of you."
 
 msgid "지도 경계를 벗어납니다."
 msgstr "Outside the map."
@@ -137,9 +137,6 @@ msgstr "Empty the chest first."
 
 msgid "인벤토리 공간이 부족해요."
 msgstr "Your bag is full."
-
-msgid "Space · 스프링클러 설치 (2×2)"
-msgstr "Space · Place sprinkler (2×2)"
 
 msgid "제철 씨앗"
 msgstr "Seasonal seeds"
@@ -206,9 +203,6 @@ msgstr "Drag to assign · Right-click to remove"
 
 msgid "소지품 선택 후 1–6 또는 드래그로 퀵슬롯 등록"
 msgstr "Select an item and press 1–6 or drag to assign"
-
-msgid "%d / %d칸"
-msgstr "%d / %d slots"
 
 msgid "필요 수량 · %d / %d"
 msgstr "Materials · %d / %d"
@@ -795,11 +789,6 @@ msgstr "Space · Open chest"
 msgid "Space · 나뭇가지 100개 풀기"
 msgstr "Space · Unpack 100 twigs"
 
-msgid "Space · %s 설치"
-msgstr "Space · Place %s"
-
-msgid "R · 회전   Space · 제작대 설치"
-msgstr "R · Rotate   Space · Place workbench"
 
 msgid "Space · 제작대"
 msgstr "Space · Use workbench"
@@ -1029,6 +1018,9 @@ msgstr "Eggplant seeds"
 msgid "소똥 비료"
 msgstr "Cow manure"
 
+msgid "덩굴 1개로 소똥 비료 1개를 만듭니다."
+msgstr "Craft one unit of cow manure from one vine."
+
 msgid "하급"
 msgstr "Basic"
 
@@ -1128,8 +1120,8 @@ msgstr "Wood gathered from a felled tree."
 msgid "농장에 놓아 아이템을 12칸에 보관합니다."
 msgstr "Place on the farm for 12 storage slots."
 
-msgid "울타리 밖 빈 땅 2칸 · R로 회전 · Space로 설치"
-msgstr "2 free tiles outside the fence · R to rotate · Space to place"
+msgid "밭 밖 빈 땅 2칸 · R로 회전 · 클릭 또는 Space로 설치"
+msgstr "2 free tiles outside the field · R to rotate · Click or press Space to place"
 
 msgid "열무 씨앗"
 msgstr "Young radish seeds"
@@ -1304,3 +1296,190 @@ msgstr "Bag full. Fences left on the field: %d"
 
 msgid "울타리 %d개 회수 · %d개는 밭에 떨어졌어요."
 msgstr "Fences recovered: %d · Left on the field: %d"
+
+msgid "밭 안에서는 옆 잔디 한 칸을 개간하고 그 칸의 울타리를 회수합니다. 밭 밖에서는 기둥만 회수합니다."
+msgstr "From the field, clear an adjacent grass tile and recover its fence post. From outside, lift just the post."
+
+msgid "빈 잔디 한 칸에 기둥을 세우면 상하좌우의 울타리와 이어집니다."
+msgstr "Place a post on empty grass. It joins fences directly north, south, east or west."
+
+msgid "바로 옆의 빈 잔디 칸을 향하세요."
+msgstr "Face an adjacent empty grass tile."
+
+msgid "클릭 / Space · 이 칸에 울타리 설치"
+msgstr "Click / Space · Place fence on this tile"
+
+msgid "Space · 울타리 기둥 회수"
+msgstr "Space · Lift fence post"
+
+msgid "클릭 / Space · %s 줍기"
+msgstr "Click / Space · Pick up %s"
+
+msgid "클릭 / Space · %s · %d회 중 %d회째 수확 가능 · %s초"
+msgstr "Click / Space · %s · %d harvests, now #%d · %s s"
+
+msgid "클릭 / Space · 나무 흔들기 · 나뭇가지 대기 %d초"
+msgstr "Click / Space · Shake tree · Twigs in %d s"
+
+msgid "클릭 / Space · 나무 상자 열기"
+msgstr "Click / Space · Open chest"
+
+msgid "클릭 / Space · 나뭇가지 100개 풀기"
+msgstr "Click / Space · Unpack 100 twigs"
+
+msgid "클릭 / Space · 제작대 열기"
+msgstr "Click / Space · Use workbench"
+
+msgid "클릭 / Space · 농장 상점 열기"
+msgstr "Click / Space · Enter farm shop"
+
+msgid "클릭 / Space · 밭 한 칸 개간"
+msgstr "Click / Space · Clear one field tile"
+
+msgid "클릭 / Space · 떨어진 울타리 줍기"
+msgstr "Click / Space · Pick up dropped fence"
+
+msgid "클릭 / Space · 울타리 기둥 회수"
+msgstr "Click / Space · Lift fence post"
+
+msgid "표시된 대상에 클릭 또는 Space로 작업하세요."
+msgstr "Click or press Space to use the marked target."
+
+msgid "벌목하려면 나무줄기 가까이 다가가세요."
+msgstr "Stand near the trunk to chop."
+
+msgid "%s · 물을 주면 다시 자라요 · 클릭 / Space로 물 주기"
+msgstr "%s · Water to regrow · Click / Space to water"
+
+msgid "땅 갈기"
+msgstr "Till soil"
+
+msgid "%s 심기"
+msgstr "Plant %s"
+
+msgid "클릭 / Space · %s"
+msgstr "Click / Space · %s"
+
+msgid "WASD · 방향키\n마우스 이동\n클릭 / Space\nEsc\n1–6\nTab · I\nK"
+msgstr "WASD / Arrows\nHover\nClick / Space\nEsc\n1–6\nTab / I\nK"
+
+msgid "이동 · 작업 취소\n대상 미리보기\n표시된 대상 사용\n취소\n장비 선택\n인벤토리\n숙련도"
+msgstr "Move / Cancel work\nPreview target\nUse marked target\nCancel\nSelect tool\nInventory\nSkills"
+
+msgid "성장 목표"
+msgstr "Growth goals"
+
+msgid "목표 %d / %d"
+msgstr "Goals %d / %d"
+
+msgid "첫 작물 수확"
+msgstr "Harvest a crop"
+
+msgid "작물 3종 수확"
+msgstr "Harvest 3 crop types"
+
+msgid "작물에 비료 주기"
+msgstr "Fertilize a crop"
+
+msgid "수확한 작물 판매"
+msgstr "Sell your harvest"
+
+msgid "나뭇가지 줍기"
+msgstr "Gather a twig"
+
+msgid "덩굴 줍기"
+msgstr "Gather a vine"
+
+msgid "채집 재료로 호미나 손도끼 제작"
+msgstr "Craft a hoe or hatchet with gathered materials"
+
+msgid "첫 나무 베기"
+msgstr "Fell a tree"
+
+msgid "손도끼 제작"
+msgstr "Craft a hatchet"
+
+msgid "손도끼로 나무 베기"
+msgstr "Fell a tree with a hatchet"
+
+msgid "다음 목표 준비 중"
+msgstr "More goals to come"
+
+msgid "설치"
+msgstr "Building"
+
+msgid "울타리 늘리기"
+msgstr "Extend your fence"
+
+msgid "설치물"
+msgstr "Structures"
+
+msgid "목재와 나뭇가지로 울타리 두 개를 만듭니다."
+msgstr "Make two fences from wood and twigs."
+
+msgid "1개 폐기"
+msgstr "Discard one"
+
+msgid "묶음 폐기"
+msgstr "Discard stack"
+
+msgid "모두 폐기할까요?"
+msgstr "Discard the entire stack?"
+
+msgid "폐기할까요?"
+msgstr "Discard this item?"
+
+msgid "%d개 폐기"
+msgstr "Discard %d"
+
+msgid "취소"
+msgstr "Cancel"
+
+msgid "1–6 또는 드래그 · 퀵슬롯 등록\n우클릭 · 폐기 메뉴"
+msgstr "1–6 or drag · Assign to hotbar\nRight-click · Discard menu"
+
+msgid "첫 목표 · 목조 제작대 설치"
+msgstr "First goal · Place your workbench"
+
+msgid "가방에서 제작대를 퀵슬롯에 등록하세요."
+msgstr "Assign the workbench to a hotbar slot from your bag."
+
+msgid "%d번 슬롯에서 제작대를 선택하세요."
+msgstr "Select the workbench in slot %d."
+
+msgid "밭 밖의 빈 잔디 두 칸 옆에 서세요."
+msgstr "Stand beside two empty grass tiles outside the plot."
+
+msgid "회전"
+msgstr "Rotate"
+
+msgctxt "placement_command"
+msgid "설치"
+msgstr "Place"
+
+msgid "레벨별 해금"
+msgstr "Level unlocks"
+
+msgid "제작법 구매 · %d원"
+msgstr "Buy recipe · %d G"
+
+msgid "이장님"
+msgstr "Village Head"
+
+msgid "어서 오시게. 나는 이 마을 이장일세."
+msgstr "Welcome! I’m the head of this village."
+
+msgid "이 마을에서 농사를 짓겠다고?"
+msgstr "So you’re here to farm, are you?"
+
+msgid "당신 이름을 알려주겠나?"
+msgstr "What should I call you?"
+
+msgid "클릭 / Space · 다음"
+msgstr "Click / Space · Next"
+
+msgid "클릭 / Space · 닫기"
+msgstr "Click / Space · Close"
+
+msgid "클릭 / Space · 밖으로 나가기"
+msgstr "Click / Space · Go outside"

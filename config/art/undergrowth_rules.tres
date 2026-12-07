@@ -1,0 +1,31 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/art/undergrowth_rules.gd" id="rules"]
+
+[resource]
+script = ExtResource("rules")
+cover = {"spring": 88, "summer": 100, "autumn": 79, "winter": 62}
+meadow = {
+"spring": PackedInt32Array(0, 0, 2, 3, 3, 4),
+"summer": PackedInt32Array(0, 1, 2, 2, 3, 4),
+"autumn": PackedInt32Array(0, 1, 2, 3, 4, 4),
+"winter": PackedInt32Array(0, 2, 3, 4, 4)
+}
+verge = {
+"spring": PackedInt32Array(0, 3, 4, 4, 6),
+"summer": PackedInt32Array(0, 2, 3, 4, 6),
+"autumn": PackedInt32Array(0, 1, 4, 4, 6),
+"winter": PackedInt32Array(0, 3, 4, 6, 6)
+}
+edge = {
+"spring": PackedInt32Array(1, 2, 4, 5, 6),
+"summer": PackedInt32Array(1, 1, 2, 4, 5, 6),
+"autumn": PackedInt32Array(1, 2, 4, 4, 5, 6),
+"winter": PackedInt32Array(1, 2, 4, 5, 6)
+}
+litter = {
+"spring": PackedInt32Array(12, 13, 14, 15, 19),
+"summer": PackedInt32Array(12, 13, 14, 15),
+"autumn": PackedInt32Array(12, 13, 14, 15, 19),
+"winter": PackedInt32Array(12, 13, 14, 15, 19)
+}

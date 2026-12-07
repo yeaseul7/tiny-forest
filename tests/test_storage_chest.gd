@@ -18,8 +18,7 @@ func _initialize() -> void:
 	var recipe: Resource = inv.progression.recipes.recipe_wooden_chest
 	inv.money = 150
 	check(not inv.purchase("wooden_chest") and not inv.progression.learned.has(recipe.id), "Lv.1 상자 잠김")
-	for i in 12:
-		inv.progression.complete_action("gather:twig")
+	preload("res://tests/mission_fixture.gd").foraging(inv.progression)
 	check(recipe.seconds == 3 and inv.progression.learned.has(recipe.id) and inv.money == 150, "채집 Lv.2 상자 제작법 무료 습득")
 	inv.add_item("wood", 12)
 	inv.add_item("vine", 4)
@@ -43,7 +42,7 @@ func _initialize() -> void:
 		inv.add_item("wooden_chest", inv.available("wooden_chest"))
 		first.store.take("wood", 600)
 		check(not grid.remove_chest(a, inv) and grid.chests.has(a), "인벤토리 포화 시 철거 보류")
-	check(inv.progression.totals.foraging == 36, "상자 조작 경험치 없음")
+	check(inv.progression.level("foraging") == 2, "상자 조작 행동 기록 없음")
 	var isolated := Grid.new(Vector2i(64, 64), 32)
 	var installer := Inventory.new(Setup)
 	installer.assign_slot(0, isolated.BENCH_ITEM)

@@ -22,6 +22,7 @@ func configure(model: RefCounted, actor: Node2D, items: RefCounted, graphics: Re
 	preview.texture = art.sprinkler_head
 	preview.scale = Vector2.ONE * grid.tile_size / 32.0
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	player.placement.preview_cleared.connect(_clear_preview)
 	grid.sprinklers_changed.connect(_sync_heads)
 	_sync_heads()
 
@@ -52,21 +53,23 @@ func _update_sprays(delta: float) -> void:
 		head.advance_spray(delta, visible_area.has_point(head.position))
 
 func target_vertex() -> Vector2i:
+	if player.placement.using_mouse():
+		return Vector2i((player.placement.pointer_in_farm() / float(grid.tile_size)).round())
 	var look: Vector2i = player.diagonal_aim if player.diagonal_aim != Vector2i.ZERO else player.facing
 	var vertex := Vector2i((player.position / float(grid.tile_size) + Vector2(look) * 0.01).round())
 	if not grid.has_sprinkler_plots(vertex) and grid.bed_rect.has_point(player.occupied_cell()) and grid.bed_rect.size.x >= 2 and grid.bed_rect.size.y >= 2:
 		vertex = vertex.clamp(grid.bed_rect.position + Vector2i.ONE, grid.bed_rect.end - Vector2i.ONE)
 	return vertex
 
-func placement_hint() -> String:
-	var error: String = grid.sprinkler_placement_error(target_vertex(), player.occupied_cell(), inventory)
-	return tr("Space · 스프링클러 설치 (2×2)") if error.is_empty() else error
+func _clear_preview() -> void:
+	preview.hide()
+	guide.hide()
 
 func _process(delta: float) -> void:
 	if inventory == null:
 		return
 	_update_sprays(delta)
-	var placing: bool = inventory.selected_id() == grid.SPRINKLER_ITEM and not player.interaction_blocked and not player.is_moving
+	var placing: bool = inventory.selected_id() == grid.SPRINKLER_ITEM and player.placement.active() and player.placement.can_preview()
 	if not placing:
 		preview.hide()
 		guide.hide()
@@ -77,14 +80,6 @@ func _process(delta: float) -> void:
 	if preview.visible and preview.position == pos and guide.allowed == allowed:
 		return
 	preview.position = pos
-	preview.self_modulate = Guide.ALLOWED if allowed else Guide.BLOCKED
+	preview.self_modulate = Color(Guide.ALLOWED if allowed else Guide.BLOCKED, 0.58)
 	preview.show()
 	guide.present(grid.sprinkler_area(vertex), grid.tile_size, allowed)
-
-func _input(event: InputEvent) -> void:
-	if inventory == null or inventory.selected_id() != grid.SPRINKLER_ITEM or player.interaction_blocked:
-		return
-	if event.is_action_pressed("use_tool") and not event.is_echo():
-		if not player.is_moving and not player.get_node("Tilling").is_working():
-			grid.place_sprinkler(target_vertex(), player.occupied_cell(), inventory)
-		get_viewport().set_input_as_handled()

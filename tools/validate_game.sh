@@ -31,4 +31,7 @@ for script in tests/test_*.gd; do
 done
 run export "$godot" --headless --export-release Web "$out/web/index.html"
 check_game_log "$out/logs/export.log"
+# 실제 내보낸 리소스에서도 사계절 씨앗의 계절 목록이 보존되는지 확인한다.
+run exported_seasons "$godot" --headless --language ko --audio-driver Dummy --main-pack "$out/web/index.pck" --script "$PWD/tests/test_season_icons.gd"
+check_game_log "$out/logs/exported_seasons.log"
 run pack python3 tools/pack_pages.py "$out/web"

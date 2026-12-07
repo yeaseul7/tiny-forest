@@ -62,7 +62,7 @@ func check_forest_layout() -> void:
 	for y in grid.size.y:
 		for x in grid.size.x:
 			var cell := Vector2i(x, y)
-			if reached.has(cell) or feet.has(cell):
+			if reached.has(cell) or feet.has(cell) or model.boundary.posts.has(cell):
 				continue
 			if not grid.shop_bounds.has_point(grid.cell_center(cell)):
 				missed.append(cell)
@@ -193,7 +193,9 @@ func run() -> void:
 	var survivor: Vector2i = original[-1]
 	var foot: Vector2 = grid.tree_feet[survivor]
 	var ground: PackedByteArray = chunk.ground.tile_map_data
-	var detail: PackedByteArray = chunk.details.tile_map_data
+	var original_details := {}
+	for cell in chunk.details.get_used_cells():
+		original_details[cell] = [chunk.details.get_cell_source_id(cell), chunk.details.get_cell_atlas_coords(cell)]
 	check(grid.fell_tree(cut, player.position), "탐험 중 벌목")
 	visit(grid.size - Vector2i.ONE)
 	check(not stream.chunks.has(key) and not grid.tree_feet.has(survivor), "먼 청크의 줄기 충돌도 해제")
@@ -211,7 +213,12 @@ func run() -> void:
 	check(grid.tree_feet[survivor] == foot and not grid.tree_feet.has(cut), "재진입 시 줄기 위치·벌목 이력 보존")
 	check(not view.forest_trees.has(cut) and chunk.tree_cells.size() == original.size() and grid.tree_feet.has(replacement), "원래 총수 복원, 새 위치에서만 나무 활성")
 	check(not chunk.props.any(func(prop: Sprite2D): return prop.position == grid.felled_cells[cut]), "재방문해도 벤 자리에 그루터기 없음")
-	check(ground == chunk.ground.tile_map_data and detail == chunk.details.tile_map_data, "로드 순서와 무관한 원본 지형·덤불 재현")
+	original_details.erase(replacement)
+	var reloaded_details := {}
+	for cell in chunk.details.get_used_cells():
+		reloaded_details[cell] = [chunk.details.get_cell_source_id(cell), chunk.details.get_cell_atlas_coords(cell)]
+	check(chunk.details.get_cell_source_id(replacement) == -1, "재생한 나무의 밑동은 기존 초지 장식 대신 뿌리 원화를 사용한다")
+	check(ground == chunk.ground.tile_map_data and original_details == reloaded_details, "재생 위치 외에는 재방문 뒤 지형·장식 위치와 종류가 같다")
 	check_regrowth(key, cut, replacement, survivor, original.size())
 	var near_edge := Vector2i(stream.chunk_size - 2, 3)
 	player.position = grid.cell_center(near_edge)

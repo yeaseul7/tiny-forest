@@ -3,9 +3,17 @@ extends Node2D
 @export var art: Resource = preload("res://config/art/default_farm_art.tres")
 
 signal season_art_changed
+signal cover_obstacles_changed
+
+const NatureRules := preload("res://config/art/undergrowth_rules.gd")
+const NATURE := preload("res://config/art/undergrowth_rules.tres")
+var _cover_dirty := false
 
 var _spring_art: Resource
 var _season := ""
+var _december_trees := false
+@onready var _winter_clock := Timer.new()
+@onready var _snowman := Sprite2D.new()
 
 var TERRAIN: Texture2D:
 	get: return art.terrain
@@ -49,17 +57,60 @@ var grid: RefCounted
 var _scenery: Array[Sprite2D] = []
 var _ripe_glints: Dictionary[Vector2i, AnimatedSprite2D] = {}
 var tillable_cells: Array[Vector2i] = []
-var fence_preview := PackedVector2Array()
+const NO_FENCE := Vector2i(-1, -1)
+var fence_preview := NO_FENCE
+var _preview_allowed := false
+var _fence_ghost := Node2D.new()
+var _fence_guide := preload("res://features/world/placement_guide.gd").new()
+var _fence_posts: Dictionary[Vector2i, Sprite2D] = {}
 var work_target := Vector2i(-1, -1)
+var _world_focus_area := Rect2i()
+const FIELD_THEME := preload("res://assets/ui/farm_theme.tres")
 var _target_opacity: Dictionary[Vector2i, float] = {}
 const TARGET_FADE_IN := 0.14
 const TARGET_FADE_OUT := 0.10
-var fence_bounds: Rect2
 var bed_rect: Rect2i:
 	get: return grid.bed_rect
 
 func _ready() -> void:
 	get_viewport().size_changed.connect(queue_redraw)
+	_snowman.name = "WinterSnowman"
+	_snowman.hide()
+	add_child(_snowman)
+	_winter_clock.one_shot = true
+	_winter_clock.ignore_time_scale = true
+	_winter_clock.process_mode = Node.PROCESS_MODE_ALWAYS
+	_winter_clock.timeout.connect(_check_winter_clock)
+	add_child(_winter_clock)
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_APPLICATION_RESUMED] and is_node_ready():
+		_check_winter_clock()
+
+func _read_winter_month() -> int:
+	var now := Time.get_datetime_dict_from_system(false)
+	_winter_clock.start(60.0 - int(now.second))
+	return int(now.month)
+
+func _check_winter_clock() -> void:
+	if _season == "winter":
+		set_local_month(_read_winter_month())
+
+func set_local_month(month: int) -> void:
+	var festive := _season == "winter" and month == 12
+	if festive == _december_trees:
+		return
+	_december_trees = festive
+	if grid != null:
+		_refresh_tree_art()
+
+# 장식은 원래 수종과 줄기 위치를 보존한다. 도토리 서식지 판정은 FarmArt의 수종을 읽는다.
+func tree_texture(cell: Vector2i) -> Texture2D:
+	var local: Vector2i = cell - grid.home.position
+	var species: Texture2D = art.tree_texture(local)
+	if _december_trees and art.christmas_trees != null and species == art.trees and posmod(local.x + 3 * local.y, 11) == 3:
+		return art.christmas_trees
+	return species
 
 func set_season(season: String) -> void:
 	if _season == season:
@@ -69,6 +120,9 @@ func set_season(season: String) -> void:
 	var previous := art
 	art = _spring_art.for_season(season)
 	_season = season
+	_december_trees = season == "winter" and _read_winter_month() == 12
+	if season != "winter":
+		_winter_clock.stop()
 	if grid == null:
 		return
 	_bed_rim.texture = art.bed_rim
@@ -77,22 +131,123 @@ func set_season(season: String) -> void:
 	for sprite in _scenery:
 		if sprite.texture == previous.meadow_details:
 			sprite.texture = art.meadow_details
-	for sprite: Sprite2D in ground_details.get_children():
-		sprite.texture = art.spring_flowers if sprite.texture == previous.spring_flowers else art.meadow_details
+	_choose_home_cover()
+	refresh_cover_obstacles()
+	_refresh_tree_art()
+	queue_redraw()
+
+func _refresh_tree_art() -> void:
 	for cell in _trees:
 		refresh_tree_texture(_trees[cell], cell)
 	for cell in _falling:
 		var fall := _falling[cell] as FallingTree
-		fall.body.texture = art.tree_texture(cell - grid.home.position)
+		fall.body.texture = tree_texture(cell)
 		fall.get_node("Leaves").texture = _leaf_for(fall.body.texture)
 	season_art_changed.emit()
-	queue_redraw()
 
 func refresh_tree_texture(tree: Sprite2D, cell: Vector2i) -> void:
-	tree.texture = art.tree_texture(cell - grid.home.position)
+	tree.texture = tree_texture(cell)
 	var crown := tree.get_node_or_null("StandingBody") as Sprite2D
 	if crown != null:
 		crown.texture = tree.texture
+	set_root_cover(tree, cell)
+
+# 뿌리용 타일은 실제 줄기의 발에 붙여 흔들리는 수관과 분리한다.
+func set_root_cover(tree: Sprite2D, cell: Vector2i) -> void:
+	var root_cover := tree.get_node_or_null("RootCover") as Sprite2D
+	if root_cover == null:
+		root_cover = Sprite2D.new()
+		root_cover.name = "RootCover"
+		root_cover.region_enabled = true
+		root_cover.show_behind_parent = true
+		tree.add_child(root_cover)
+	root_cover.texture = art.undergrowth
+	root_cover.region_rect = art.source_region(art.undergrowth, Rect2(NatureRules.coords(NatureRules.ROOT) * 32, Vector2i(32, 32)))
+	root_cover.scale = Vector2.ONE * art.structure_density / art.terrain_density
+	root_cover.offset = Vector2(3, -2) * art.terrain_density
+	root_cover.self_modulate = art.background_tint
+	root_cover.visible = not cover_blocked(cell)
+
+func cover_blocked(cell: Vector2i) -> bool:
+	if grid.is_farmland(cell) or grid.has_ground_object(cell) or grid.is_shop_clearing(cell) or grid.bench_bounds.has_point(grid.cell_center(cell)):
+		return true
+	for y in range(cell.y - 1, cell.y + 2):
+		for x in range(cell.x - 1, cell.x + 2):
+			var nearby := Vector2i(x, y)
+			if grid.forage.has(nearby) or grid.picked_bush_cells.has(nearby):
+				return true
+	return false
+
+func nature_index(cell: Vector2i, variant: int, verge: bool, wooded: bool) -> int:
+	var patch: float = grid.woodland_noise.get_noise_2d(cell.x * 1.8 + 37, cell.y * 1.8 - 19)
+	var season := _season if NATURE.cover.has(_season) else "spring"
+	var index := NATURE.choose(cell, grid.world_seed ^ variant, season, patch, verge, wooded)
+	if art.spring_flowers == null and index >= NatureRules.FLOWERS and index < NatureRules.BUSHES:
+		return NatureRules.SHORT_GRASS
+	return index
+
+func _choose_home_cover() -> void:
+	for sprite: Sprite2D in ground_details.get_children():
+		var cell: Vector2i = grid.cell_at(sprite.position)
+		var verge := near_home_path(cell, grid.tile_size * 1.7)
+		var index := nature_index(cell, sprite.get_meta("variant"), verge, false)
+		if verge and near_home_path(cell, grid.tile_size * 0.4):
+			index = -1
+		sprite.set_meta("cover_index", index)
+		if index < 0:
+			continue
+		var source := NatureRules.source(index)
+		sprite.texture = art.undergrowth if source == 3 else (art.spring_flowers if source == 2 else art.meadow_details)
+		sprite.region_rect = art.source_region(sprite.texture, Rect2(NatureRules.coords(index) * 32, Vector2i(32, 32)))
+		# 잔디 셀 안에서만 그림을 흔들어 밭이나 길 경계를 넘어가지 않게 한다.
+		var center: Vector2 = grid.cell_center(cell)
+		var jitter: Vector2 = ((sprite.position - center) / sprite.scale).clamp(Vector2(-1,-1), Vector2(1,1))
+		sprite.offset = (center - sprite.position) / sprite.scale - sprite.region_rect.size / 2.0 + jitter
+
+func schedule_cover_refresh() -> void:
+	if not _cover_dirty and is_inside_tree():
+		_cover_dirty = true
+		refresh_cover_obstacles.call_deferred()
+
+func refresh_cover_obstacles() -> void:
+	_cover_dirty = false
+	if grid == null or not is_inside_tree():
+		return
+	for sprite: Sprite2D in ground_details.get_children():
+		var cell: Vector2i = grid.cell_at(sprite.position)
+		sprite.visible = int(sprite.get_meta("cover_index", -1)) >= 0 and not cover_blocked(cell)
+	for sprite in _scenery:
+		if sprite.texture == art.meadow_details:
+			var cell: Vector2i = grid.cell_at(sprite.position)
+			sprite.visible = not cover_blocked(cell) and not near_home_path(cell, grid.tile_size * 0.4)
+	for cell: Vector2i in _trees:
+		_trees[cell].get_node("RootCover").visible = not cover_blocked(cell)
+	_refresh_snowman()
+	cover_obstacles_changed.emit()
+
+func _refresh_snowman() -> void:
+	_snowman.hide()
+	if not visible or _season != "winter" or art.snowman == null:
+		return
+	# 밭 북동쪽 눈밭을 우선한다. 길·채집물·시설·수관을 피해 가장 가까운 빈자리 한 곳만 쓴다.
+	var preferred := Vector2i(bed_rect.end.x + 1, bed_rect.position.y)
+	var nearest := Vector2i.ZERO
+	var distance := INF
+	for y in range(grid.home.position.y, grid.home.end.y):
+		for x in range(grid.home.position.x, grid.home.end.x):
+			var cell := Vector2i(x, y)
+			var d := cell.distance_squared_to(preferred)
+			if d < distance and not cover_blocked(cell) and is_open_meadow(cell) and not grid.tree_feet.has(cell):
+				nearest = cell
+				distance = d
+	if distance == INF:
+		return
+	_snowman.texture = art.snowman
+	_snowman.scale = Vector2.ONE * grid.tile_size / (32.0 * art.structure_density)
+	_snowman.offset = art.snowman.get_size() / 2.0 - Vector2(16, 38) * art.structure_density
+	_snowman.position = grid.cell_center(nearest)
+	_snowman.self_modulate = art.background_tint
+	_snowman.show()
 
 func _leaf_for(tree: Texture2D) -> Texture2D:
 	return art.cherry_leaf if tree == art.cherry_trees else art.oak_leaf
@@ -102,7 +257,16 @@ func configure(farm_grid: RefCounted) -> void:
 		grid.boundary_changed.disconnect(_refresh_boundary)
 		grid.tile_updated.disconnect(_on_tile_updated)
 		grid.tree_felled.disconnect(_on_tree_felled)
+		grid.workbench_placed.disconnect(schedule_cover_refresh)
+		grid.chests_changed.disconnect(schedule_cover_refresh)
 	grid = farm_grid
+	if _fence_ghost.get_parent() == null:
+		_fence_ghost.name = "FencePreview"
+		_fence_ghost.y_sort_enabled = true
+		add_child(_fence_ghost)
+		_fence_guide.hide()
+		add_child(_fence_guide)
+	show_fence_preview(NO_FENCE, false)
 	work_target = Vector2i(-1, -1)
 	tillable_cells = []
 	_target_opacity.clear()
@@ -110,6 +274,8 @@ func configure(farm_grid: RefCounted) -> void:
 	grid.boundary_changed.connect(_refresh_boundary)
 	grid.tile_updated.connect(_on_tile_updated)
 	grid.tree_felled.connect(_on_tree_felled)
+	grid.workbench_placed.connect(schedule_cover_refresh)
+	grid.chests_changed.connect(schedule_cover_refresh)
 	_trees.clear()
 	_shakes.clear()
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -126,14 +292,14 @@ func configure(farm_grid: RefCounted) -> void:
 	_build_shop_path()
 	_scatter_ground_details()
 	var world_size: Vector2 = Vector2(grid.home.size) * grid.tile_size
-	var bed := Rect2(Vector2(bed_rect.position) * grid.tile_size, Vector2(bed_rect.size) * grid.tile_size)
 	var pixel_scale: float = grid.tile_size / 32.0
 	for cell: Vector2i in grid.tree_feet:
 		if not grid.home.has_point(cell) or grid.regrown_trees.has(cell):
 			continue
 		var foot: Vector2 = grid.tree_feet[cell]
 		var variant: int = grid.tree_variants[cell]
-		_trees[cell] = _add_scenery(art.tree_texture(cell - grid.home.position), Rect2(96 * variant, 0, 96, 112), foot / pixel_scale, Vector2(-48, -102))
+		_trees[cell] = _add_scenery(tree_texture(cell), Rect2(96 * variant, 0, 96, 112), foot / pixel_scale, Vector2(-48, -102))
+		set_root_cover(_trees[cell], cell)
 	for i in range(BUSH_FEET.size()):
 		var foot: Vector2 = Vector2(grid.home.position) * grid.tile_size + (Vector2(BUSH_FEET[i]) * world_size / Vector2(640, 384)).round()
 		var box := Rect2(foot - Vector2(16, 32) * pixel_scale, Vector2(32, 32) * pixel_scale)
@@ -145,8 +311,9 @@ func configure(farm_grid: RefCounted) -> void:
 		_add_scenery(art.seed_shop, Rect2(0, 0, 144, 130), shop_base, Vector2(0, -113))
 		if art.shopkeeper:
 			_add_scenery(art.shopkeeper, Rect2(0, 0, 32, 48), shop_base + Vector2(79, 17), Vector2(-16, -45))
-	fence_bounds = bed
 	_add_fence()
+	_choose_home_cover()
+	refresh_cover_obstacles()
 	_bed_rim.texture = art.bed_rim
 	_bed_rim.modulate_color = art.background_tint
 	_bed_rim.draw_center = false
@@ -171,6 +338,7 @@ func set_home_loaded(loaded: bool) -> void:
 	if loaded:
 		configure(grid)
 		return
+	_fence_posts.clear()
 	for sprite in _scenery:
 		sprite.free()
 	_scenery.clear()
@@ -195,23 +363,20 @@ func _scatter_ground_details() -> void:
 			if fence.has_point(foot) or grid.shop_bounds.has_point(foot) or _on_shop_path(foot):
 				continue
 			var sprite := Sprite2D.new()
-			sprite.texture = art.meadow_details
 			sprite.region_enabled = true
 			var kind := 0 if rng.randf() < 0.55 else rng.randi_range(1, 3)
 			if art.spring_flowers != null and rng.randf() < 0.48:
-				sprite.texture = art.spring_flowers
-				kind = rng.randi_range(0, 3)
-			sprite.region_rect = art.source_region(sprite.texture, Rect2(kind * 32, 0, 32, 32))
+				kind = 4 + rng.randi_range(0, 3)
+			sprite.set_meta("variant", kind)
 			sprite.centered = false
-			sprite.offset = Vector2(-16, -32) * art.density(sprite.texture)
-			sprite.scale = Vector2.ONE * scale_factor / art.density(sprite.texture)
+			sprite.scale = Vector2.ONE * scale_factor / art.terrain_density
 			sprite.position = foot
 			ground_details.add_child(sprite)
 
-func _add_scenery(texture: Texture2D, region: Rect2, foot: Vector2, offset: Vector2) -> Sprite2D:
+func _add_scenery(texture: Texture2D, region: Rect2, foot: Vector2, offset: Vector2, ghost := false) -> Sprite2D:
 	var sprite := Sprite2D.new()
 	sprite.self_modulate = art.background_tint
-	if texture == TREES or texture == art.cherry_trees:
+	if texture == TREES or texture == art.cherry_trees or texture == art.christmas_trees:
 		sprite.self_modulate *= art.tree_tint
 	sprite.texture = texture
 	sprite.region_enabled = true
@@ -220,10 +385,11 @@ func _add_scenery(texture: Texture2D, region: Rect2, foot: Vector2, offset: Vect
 	sprite.offset = offset * art.density(texture)
 	sprite.scale = Vector2.ONE * grid.tile_size / 32.0 / art.density(texture)
 	sprite.position = foot * grid.tile_size / 32.0
+	if ghost:
+		_fence_ghost.add_child(sprite)
+		return sprite
 	add_child(sprite)
 	_scenery.append(sprite)
-	if texture == FENCE:
-		fence_bounds = fence_bounds.merge(sprite.transform * sprite.get_rect())
 	return sprite
 
 func show_tree_grip(cell: Vector2i, lean: float) -> void:
@@ -274,6 +440,7 @@ func _on_tree_felled(cell: Vector2i, direction: float) -> void:
 	else:
 		_scenery.erase(tree)
 	# 낙하 연출은 청크와 별도로 끝까지 재생하고 부모 그루터기와 함께 정리한다.
+	tree.get_node("RootCover").free()
 	tree.reparent(get_parent())
 	grid.block_trunk(cell, grid.felled_cells[cell])
 	tree.tree_exiting.connect(grid.unload_tree.bind(cell), CONNECT_ONE_SHOT)
@@ -289,6 +456,7 @@ func _on_tree_felled(cell: Vector2i, direction: float) -> void:
 	fall.start(tree, direction, grid.tile_size / 32.0)
 
 func _refresh_boundary() -> void:
+	show_fence_preview(NO_FENCE, false)
 	if not visible:
 		return
 	for sprite in _scenery.duplicate():
@@ -298,54 +466,46 @@ func _refresh_boundary() -> void:
 	for detail in ground_details.get_children():
 		if grid.is_farmland(grid.cell_at(detail.position)):
 			detail.free()
-	fence_bounds = Rect2(Vector2(bed_rect.position) * grid.tile_size, Vector2(bed_rect.size) * grid.tile_size)
 	_add_fence()
+	schedule_cover_refresh()
 	queue_redraw()
 
 func _add_fence() -> void:
-	if not grid.boundary.extra.is_empty():
-		var posts := {}
-		var scale_factor: float = 32.0 / grid.tile_size
-		for edge: Vector3i in grid.boundary.fences:
-			var segment: PackedVector2Array = grid.fence_edge_segment(edge)
-			var start := (segment[0] * scale_factor).round()
-			var end := (segment[1] * scale_factor).round()
-			posts[start] = int(posts.get(start, 0)) | (1 << edge.z)
-			posts[end] = int(posts.get(end, 0)) | (1 << edge.z)
-			if edge.z == 0:
-				_add_scenery(FENCE, Rect2(0, 0, end.x - start.x, 20), start, Vector2(0, -18))
-			else:
-				_add_scenery(FENCE, Rect2(0, 20, 8, end.y - start.y), start, Vector2(-4, -14))
-		var gate: Vector2i = grid.boundary.gate_cell()
-		var entrance: PackedVector2Array = grid.fence_edge_segment(grid.Boundary.edge(gate, gate + Vector2i.UP))
-		for point: Vector2 in posts:
-			var gate_post := point == (entrance[0] * scale_factor).round() or point == (entrance[1] * scale_factor).round()
-			var variant := 2 if gate_post else int(posts[point] == 3)
-			_add_scenery(FENCE, Rect2(16 + variant * 16, 20, 16, 24), point, Vector2(-7, -22))
-		return
-	var outline: Rect2 = grid.fence_rect()
-	var start: Vector2 = outline.position * 32.0 / grid.tile_size
-	var span: Vector2 = outline.size * 32.0 / grid.tile_size
-	var columns: int = grid.fence_columns()
-	var rows := maxi(2, bed_rect.size.y)
-	var step := span / Vector2(columns, rows)
-	for row in range(rows + 1):
-		for col in range(columns + 1):
-			var side := col == 0 or col == columns
-			var end := row == 0 or row == rows
-			if not (side or end):
-				continue
-			var p := (start + Vector2(col, row) * step).round()
-			# 남쪽 중앙의 두 기둥 사이는 출입구로 비워 둔다.
-			if end and col < columns and not (row == rows and col == columns / 2):
-				var width := roundf(start.x + (col + 1) * step.x) - p.x
-				_add_scenery(FENCE, Rect2(0, 0, width, 20), p, Vector2(0, -18))
-			if side and row < rows:
-				var height := roundf(start.y + (row + 1) * step.y) - p.y
-				_add_scenery(FENCE, Rect2(0, 20, 8, height), p, Vector2(-4, -14))
-			var gate_post := row == rows and (col == columns / 2 or col == columns / 2 + 1)
-			var variant := 2 if gate_post else int(side and end)
-			_add_scenery(FENCE, Rect2(16 + variant * 16, 20, 16, 24), p, Vector2(-7, -22))
+	_fence_posts.clear()
+	for cell: Vector2i in grid.boundary.posts:
+		var directions: Array[Vector2i] = grid.boundary.connections(cell)
+		for dir in directions:
+			if dir == Vector2i.RIGHT or dir == Vector2i.DOWN:
+				_add_rail(cell, dir, false)
+	for cell: Vector2i in grid.boundary.posts:
+		_add_post(cell, grid.boundary.connections(cell), false)
+
+func _add_rail(cell: Vector2i, dir: Vector2i, ghost: bool) -> void:
+	var start := cell.min(cell + dir)
+	var foot := (Vector2(start) + Vector2.ONE * 0.5) * 32.0
+	if dir.x != 0:
+		_add_scenery(FENCE, Rect2(0, 0, 32, 20), foot, Vector2(0, -18), ghost)
+	else:
+		_add_scenery(FENCE, Rect2(0, 20, 8, 32), foot, Vector2(-4, -14), ghost)
+
+func _add_post(cell: Vector2i, directions: Array[Vector2i], ghost: bool) -> void:
+	var gate: Vector2i = grid.boundary.gate_cell()
+	var gate_post := cell == gate + Vector2i.LEFT or cell == gate + Vector2i.RIGHT
+	var corner := directions.size() == 2 and directions[0] != -directions[1]
+	var variant := 2 if gate_post else int(corner)
+	var foot := (Vector2(cell) + Vector2.ONE * 0.5) * 32.0
+	var sprite := _add_scenery(FENCE, Rect2(16 + variant * 16, 20, 16, 24), foot, Vector2(-7, -22), ghost)
+	if not ghost:
+		_fence_posts[cell] = sprite
+
+func pick_post_or_cell(point: Vector2) -> Vector2i:
+	var cell: Vector2i = grid.cell_at(point)
+	# 기둥 머리가 한 칸 위로 돌출된다. 겹치는 곳에서는 화면 앞쪽 기둥을 먼저 검사한다.
+	for candidate: Vector2i in [cell + Vector2i.DOWN, cell]:
+		var post := _fence_posts.get(candidate) as Sprite2D
+		if post != null and post.is_pixel_opaque(post.transform.affine_inverse() * point):
+			return candidate
+	return cell
 
 func show_tillable_cells(cells: Array[Vector2i]) -> void:
 	tillable_cells = cells
@@ -358,6 +518,10 @@ func show_work_target(cell: Vector2i) -> void:
 	if grid.home.has_point(cell) and not _target_opacity.has(cell):
 		_target_opacity[cell] = 0.0
 	set_process(true)
+
+func show_world_focus(area: Rect2i) -> void:
+	_world_focus_area = area
+	queue_redraw()
 
 func _process(delta: float) -> void:
 	var transitioning := false
@@ -375,24 +539,22 @@ func _process(delta: float) -> void:
 	set_process(transitioning)
 	queue_redraw()
 
-# 흙 위, 작물 아래에 그리는 선택 UI. 기본 32px 타일에서 모서리 한 팔은 4px이다.
+# 미리보기는 작물 아래의 흙빛만 바꾼다.
 func _draw_work_target(cell: Vector2i, tile: Rect2) -> void:
+	if _world_focus_area.has_point(cell):
+		return
 	var strength := smoothstep(0.0, 1.0, _target_opacity.get(cell, 0.0))
 	if cell in tillable_cells:
-		strength = maxf(strength, 0.42)
+		draw_rect(tile, Color(1.0, 0.86, 0.60, 0.032))
 	if strength <= 0.0:
 		return
-	draw_rect(tile, Color(1.0, 0.86, 0.60, 0.075 * strength))
-	var ink := Color(0.98, 0.85, 0.60, 0.90 * strength)
-	var pixel := tile.size.x / 32.0
-	for y in [2, 29]:
-		for x in [2, 29]:
-			var horizontal := Vector2(x if x == 2 else x - 3, y)
-			var vertical := Vector2(x, y + 1 if y == 2 else y - 3)
-			draw_rect(Rect2(tile.position + horizontal * pixel, Vector2(4, 1) * pixel), ink)
-			draw_rect(Rect2(tile.position + vertical * pixel, Vector2(1, 3) * pixel), ink)
+	var tint := FIELD_THEME.get_color(&"preview", &"WorkTarget")
+	tint.a *= strength
+	draw_rect(tile, tint)
 
 func _on_tile_updated(cell: Vector2i) -> void:
+	if not grid.is_farmland(cell):
+		schedule_cover_refresh()
 	if not visible:
 		return
 	_sync_ripe_glint(cell)
@@ -515,8 +677,7 @@ func _build_footpath() -> void:
 	_footpath.width = TRAIL_WIDTH * grid.tile_size
 
 	var fence: Rect2 = grid.fence_rect()
-	var columns: int = grid.fence_columns()
-	var gate_x := fence.position.x + fence.size.x * (floori(columns / 2.0) + 0.5) / columns
+	var gate_x: float = grid.cell_center(grid.boundary.gate_cell()).x
 	var exit_y: int = grid.home.end.y - 1
 	var ends := PackedInt32Array()
 	for x in range(grid.home.position.x, grid.home.end.x):
@@ -637,8 +798,6 @@ func _draw() -> void:
 		for cell: Vector2i in grid.boundary.drops:
 			var extent: Vector2 = Vector2(22, 14) * grid.tile_size / 32.0
 			draw_texture_rect(icon, Rect2(grid.cell_center(cell) - extent * 0.5, extent), false)
-	if not fence_preview.is_empty():
-		draw_line(fence_preview[0], fence_preview[1], Color("#e9bb60"), 3.0 * grid.tile_size / 32.0)
 	if grid.boundary.extra.is_empty():
 		_draw_original_rim()
 	if grid.size == grid.home.size and _footpath.get_point_count() > 0:
@@ -648,10 +807,24 @@ func _draw() -> void:
 		if end != _footpath.get_point_position(end_index):
 			_footpath.set_point_position(end_index, end)
 
-func show_fence_preview(segment: PackedVector2Array) -> void:
-	if segment != fence_preview:
-		fence_preview = segment
-		queue_redraw()
+func show_fence_preview(cell: Vector2i, allowed: bool) -> void:
+	if fence_preview == cell and _preview_allowed == allowed:
+		return
+	fence_preview = cell
+	_preview_allowed = allowed
+	_fence_guide.visible = cell != NO_FENCE
+	if _fence_guide.visible:
+		_fence_guide.present(Rect2i(cell, Vector2i.ONE), grid.tile_size, allowed)
+	for sprite in _fence_ghost.get_children():
+		sprite.free()
+	if cell != NO_FENCE and not grid.boundary.posts.has(cell):
+		var directions: Array[Vector2i] = grid.boundary.connections(cell)
+		if allowed:
+			for dir in directions:
+				_add_rail(cell, dir, true)
+		_add_post(cell, directions, true)
+		_fence_ghost.modulate = Color("#a5e98a") if allowed else Color("#e76550")
+	queue_redraw()
 
 func _draw_exposed_rim(cell: Vector2i) -> void:
 	# 승인된 96px 테두리 시트에서 외부와 맞닿은 면의 띠만 사용한다.

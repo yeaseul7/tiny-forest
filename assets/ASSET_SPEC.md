@@ -62,7 +62,7 @@
 
 - 캐릭터: `config/art/default_character_art.tres`의 frames, density, idle_foot, work_foot, shadow, shadow_foot, shadow_density.
 - 지형·구조물·파종: `config/art/default_farm_art.tres`의 PNG 참조와 terrain_density, structure_density, crop_density.
-- 아이템: `config/items/*.tres`의 icon, sprite_frames, art_density, held_foot, work_foot. 수량과 도구 설정 필드는 수정하지 않는다.
+- 아이템의 icon, sprite_frames, art_density, held_foot, work_foot은 `config/items/*.tres`에서 지정한다. 대기·걷기 전용 밀도가 필요하면 held_density를 지정하며 기본값 0은 art_density를 따른다.
 - density는 **원본 픽셀/논리 픽셀**이다. 2배 원본이면 density=2, 원본 발 기준점도 2배로 설정하고 AtlasTexture 영역은 실제 원본 좌표로 지정한다. 기본 32px 타일 설정에서 표시 배율은 1/density다. 캐릭터와 도구는 서로 다른 원본 해상도를 사용할 수 있지만 각각 같은 논리 접점에 정렬해야 한다.
 - 예: 기본 대기 32×48을 64×96으로 교체할 때 density=2, idle_foot=(32,88)로 설정하면 기존 화면 크기·접지가 유지된다. 새 48×64 캐릭터는 density만으로 가로·세로를 따로 왜곡하지 않는다. 원화 자체의 비율을 확정하고 동일 배율을 사용한다.
 - 카메라 줌·게임 격자 크기로 원본 규격을 보정하지 않는다. Nearest, mipmap 끄기, 무손실 임포트를 유지한다.
@@ -88,7 +88,7 @@ Godot의 draw_texture_rect_region은 외부 PNG를 화면에 배치하는 표시
 
 ## C안 적용 이후의 실제 규격
 
-캐릭터는 `player/c_farmer/frames.tres`를 사용한다. 대기·걷기 원본 48×72px, 발 (24,66), 작업 원본 72×96px, 발 (36,78), density=1.5다. 표시용 논리 규격은 기존 32×48 / 48×64와 같다. 원화는 image_gen, Python은 분리·알파·팔레트·접지 정렬 후처리에만 사용했다. 호미 PNG는 새 손 접점에 맞춰 평행 이동했으며 타격 접점은 CharacterArt의 hoe_contacts에 지정한다. 이전 표의 32×48/48×64는 호환·논리 규격으로 보존한다.
+캐릭터는 `player/c_farmer/frames.tres`를 사용한다. 대기·걷기 원본 48×72px, 발 (24,66), 작업 원본 72×96px, 발 (36,78), density=1.5다. 표시용 논리 규격은 기존 32×48 / 48×64와 같다. 원화는 image_gen, Python은 분리·알파·팔레트·접지 정렬 후처리에만 사용했다. 호미 아이콘과 휴대·경작 프레임은 같은 한국식 호미 원화를 사용한다. 손 시트는 원본 72×96px, 발 (36,78), density=1.5이며, 타격 프레임에서 날끝을 CharacterArt의 hoe_contacts에 맞춘다. 이전 표의 32×48/48×64는 호환·논리 규격으로 보존한다.
 
 ## 비료 아이콘
 
@@ -121,3 +121,13 @@ Godot의 draw_texture_rect_region은 외부 PNG를 화면에 배치하는 표시
 내장 이미지 생성 도구에 각 봄 시트를 개별 참조로 제공했다. 제작 지시는 좌상단 광원의 픽셀 아트, 같은 원근과 실루엣 비율, 여름 녹음·가을 단풍·겨울 맨가지와 눈, 오솔길 중앙 및 밭 안쪽의 노출된 흙이다. 생성 시트는 셀 분리, 투명 배경 정리, Nearest 리사이즈와 팔레트 정리 후 배치했다. 실행 화면은 `tests/render_spring_preview.gd -- --seasons`로 재현한다.
 
 구형 `grass_soil.png`와 `grass_corners.png`의 런타임 사본과 가져오기 설정을 정리했다. 실제 밭 경계는 `bed_rim.png`를 사용한다. 경작 및 수분 표시용 47종 시트, 제작 시안, 참조 이미지와 기존 테스트 기준은 유지한다.
+
+## 계절별 자연 장식
+
+`terrain/undergrowth.png`와 계절별 동명 시트는 32×32px 셀 4열 5행, 원본 128×160px이다. 기존 들꽃·덤불·풀과 조합하며, 시트 내역과 원본은 `concepts/seasonal-undergrowth/README.md`에 기록했다. `config/art/undergrowth_rules.tres`의 계절별 밀도와 초지·숲 가장자리·길가 분포를 바꾸면 배치에 반영된다. 분포표 종류 번호는 낮은 풀(0), 키 큰 풀(1), 잡초(2), 들꽃(3), 지면(4), 덤불(5), 돌틈(6)이다.
+
+채집 후보·구조물 충돌·저장 데이터는 기존 모델이 관리한다. 장식은 후보 좌표와 월드 시드로 외형을 결정하고 채집물 주변 3×3칸과 사용 중인 지면을 비운다. 숲은 청크의 기존 장식 TileMapLayer를 사용하고, 뿌리 무늬는 서 있는 나무의 밑동에 표시한다.
+
+## 겨울 눈사람과 12월 트리
+
+겨울 농장의 빨간 모자 눈사람은 32×40px, 발 (16,38)인 장식이다. 밭 북동쪽을 우선하여 채집물과 시설·통로를 피한다. 기기의 현지 달력이 12월이고 게임이 겨울이면 기존 일반 나무 일부를 크리스마스 전나무로 표시한다. 게임에 다시 포커스하거나 현지 분이 바뀌면 실제 월을 확인한다. 트리 시트는 192×112px, 발 (48,102), 절단선 y=94인 두 변형이며 기존 나무의 흔들기·벌목·그루터기·목재 지급·재생 경로를 공유한다. 겨울 PNG는 `assets/structures/seasons/winter/`, 생성 원본과 프롬프트는 `assets/concepts/winter-festival/`에 있다.

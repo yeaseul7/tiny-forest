@@ -27,6 +27,7 @@ mouse_cursor/tooltip_position_offset=Vector2(20, 24)
 
 [editor]
 
+export/convert_text_resources_to_binary=false
 import/use_multiple_threads=false
 
 [gui]

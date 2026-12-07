@@ -212,11 +212,11 @@ func check_starter_field_economy() -> void:
 			work.advance(3.0)
 		check(inv.sell({"spinach": plot_count}), "한 작기의 일반 시금치 전량 판매")
 		if plot_count == 5:
-			check(inv.money == 100 and inv.progression.totals.farming == 70 and not inv.can_purchase("strawberry_seed"), "첫 수확 100원·70 XP, 딸기 잠금")
+			check(inv.money == 100 and inv.progression.history.count("harvest") == 5 and not inv.can_purchase("strawberry_seed"), "다섯 포기 판매 후 100원과 딸기 잠금")
 			check(inv.purchase("spinach_seed", 9) and inv.assign_slot(2, "spinach_seed") and inv.money == 10, "시금치 아홉 칸에 재투자")
 		else:
-			check(inv.money == 190 and inv.progression.totals.farming == 186 and inv.progression.level("farming") == 2, "두 번째 수확 190원·186 XP에 농사 Lv.2")
-			check(inv.purchase("strawberry_seed", 7) and inv.purchase("spinach_seed", 2) and inv.money == 2, "딸기 일곱 칸과 시금치 두 칸 재구매")
+			check(inv.money == 190 and inv.progression.history.count("harvest") == 14 and inv.progression.level("farming") == 1, "한 품종만 반복 수확하면 190원과 농사 Lv.1")
+			check(not inv.purchase("strawberry_seed") and inv.purchase("spinach_seed", 2) and inv.money == 170, "딸기 구매는 계속 잠기고 시금치 두 봉지만 결제")
 	game.free()
 
 func check_pea_unlock() -> void:
@@ -241,8 +241,8 @@ func check_pea_unlock() -> void:
 	shop._select("pea_seed")
 	inv.add_item("mattock")
 	check(harvest_tool.get_node("mattock").self_modulate == Color.WHITE and unlock.get_theme_color("font_color") == red and shop.controls.get_node("%Submit").disabled, "괭이를 가방에 얻으면 수확 준비 상태만 갱신")
-	inv.progression.restore({"xp": {"farming": 1250}})
-	inv.progression.complete_action("harvest")
+	inv.progression.restore({"levels": {"farming": 3}})
+	inv.progression.restore({"levels": {"farming": 4}})
 	await process_frame
 	var card: Button = shop.slots.pea_seed
 	check(shop.selected == "pea_seed" and card.get_node("Price/Value").text == "80원" and not card.get_node("LearnedCheck").visible and not card.get_node("Locked").visible, "열린 상점에서 농사 Lv.4가 되면 완두콩 잠금이 가격으로 교체")
@@ -256,7 +256,7 @@ func check_bat_guano_unlock() -> void:
 	root.add_child(game)
 	var inv = game.inventory
 	var shop = game.get_node("HUD/SeedShop")
-	inv.progression.restore({"xp": {"farming": 538}})
+	inv.progression.restore({"levels": {"farming": 2}})
 	inv.money = 16
 	await shop._enter()
 	shop._open_trade(shop.Page.BUY)
@@ -271,9 +271,9 @@ func check_bat_guano_unlock() -> void:
 	var submit: Button = shop.controls.get_node("%Submit")
 	check(shop.selected == "bat_guano" and submit.disabled and shop.controls.get_node("%Status").text == "농사 Lv.3 필요", "농사 Lv.2에서 상급 비료 구매 잠금")
 	check(not inv.purchase("bat_guano") and inv.money == 16 and inv.quantity("bat_guano") == 0, "해금 전 자금과 수량 보존")
-	inv.progression.complete_action("till")
+	inv.progression.restore({"levels": {"farming": 3}})
 	await process_frame
-	check(inv.progression.totals.farming == 540 and not submit.disabled and not shop.slots.bat_guano.get_node("Locked").visible, "농사 Lv.3 도달 즉시 상급 비료 구매 가능")
+	check(inv.progression.level("farming") == 3 and not submit.disabled and not shop.slots.bat_guano.get_node("Locked").visible, "농사 Lv.3 도달 즉시 상급 비료 구매 가능")
 	check(inv.unlock_names("farming", 3).has("박쥐똥 비료") and inv.unlock_names("farming", 3).has("스프링클러"), "농사 Lv.3 두 품목 구매 해금 안내")
 	click(submit)
 	check(inv.money == 0 and inv.quantity("bat_guano") == 1, "박쥐똥 비료 1개에 16원 결제")
@@ -587,7 +587,7 @@ func run() -> void:
 	grid.till(cell)
 	inv.add_item("mattock")
 	inv.assign_slot(1, "mattock")
-	inv.progression.totals.farming = 1260
+	inv.progression.levels.farming = 4
 	inv.money = 200
 	for item in inv.catalog.values():
 		if item.crop == null:

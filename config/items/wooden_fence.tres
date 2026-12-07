@@ -4,17 +4,23 @@
 [ext_resource type="Texture2D" path="res://assets/structures/wooden_fence.png" id="atlas"]
 [ext_resource type="Resource" path="res://config/fence_tool.tres" id="tool"]
 
-[sub_resource type="AtlasTexture" id="rails"]
+[ext_resource type="Script" path="res://config/placement_shape.gd" id="shape"]
+
+[sub_resource type="AtlasTexture" id="post"]
 atlas = ExtResource("atlas")
-region = Rect2(0, 0, 32, 20)
+region = Rect2(32, 20, 16, 24)
+
+[sub_resource type="Resource" id="placement"]
+script = ExtResource("shape")
 
 [resource]
 script = ExtResource("1")
+placement = SubResource("placement")
 id = "wooden_fence"
 display_name = "나무 울타리"
-description = "밭 가장자리에서 원하는 변을 향해 설치합니다."
+description = "빈 잔디 한 칸에 기둥을 세우면 상하좌우의 울타리와 이어집니다."
 kind = 5
-icon = SubResource("rails")
+icon = SubResource("post")
 tilling_tool = ExtResource("tool")
 consumable = true
 buy_price = 10

@@ -18,6 +18,8 @@ const PlacementShape := preload("res://config/placement_shape.gd")
 @export var work_texture: Texture2D
 @export var sprite_frames: SpriteFrames
 @export_range(0.25, 8.0) var art_density: float = 1.0
+# 대기·걷기 시트의 픽셀 밀도가 작업 시트와 다를 때 지정한다.
+@export_range(0.0, 8.0, 0.25) var held_density: float = 0.0
 @export var held_foot := Vector2(24, 52)
 @export var work_foot := Vector2(24, 52)
 # 도구는 한 칸에 하나, 0이면 인벤토리의 기본 중첩 수를 사용한다.

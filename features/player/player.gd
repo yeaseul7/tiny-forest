@@ -18,9 +18,11 @@ var crafting_open := false
 var storage_open := false
 var shop_open := false
 var pest_game_open := false
+var greeting_open := false
 var interaction_blocked: bool:
-	get: return storage_open or inventory_open or shop_open or pest_game_open or crafting_open
+	get: return storage_open or inventory_open or shop_open or pest_game_open or crafting_open or greeting_open
 var inventory: RefCounted
+var placement: Node
 var bare_hands_tool: Resource = preload("res://config/bare_hands.tres")
 var _gripping_tree := false
 var _equipped_id: String = ""
@@ -64,7 +66,7 @@ func _sync_equipment() -> void:
 	refresh_visual()
 
 func input_direction() -> Vector2i:
-	if interaction_blocked or $Tilling.is_working():
+	if interaction_blocked:
 		return Vector2i.ZERO
 	var horizontal := int(Input.is_action_pressed("move_right")) - int(Input.is_action_pressed("move_left"))
 	var vertical := int(Input.is_action_pressed("move_down")) - int(Input.is_action_pressed("move_up"))
@@ -75,6 +77,8 @@ func _physics_process(delta: float) -> void:
 		return
 	var direction := input_direction()
 	if direction != Vector2i.ZERO:
+		if $Tilling.is_working():
+			$Tilling.cancel()
 		$Tilling.clear_mouse_target()
 		diagonal_aim = direction if direction.x != 0 and direction.y != 0 else Vector2i.ZERO
 		if diagonal_aim == Vector2i.ZERO:

@@ -59,7 +59,7 @@ func configure(model: RefCounted, actor: Node2D) -> void:
 	controls.get_node("%SellAll").pressed.connect(_prepare_bulk)
 	controls.get_node("%Submit").pressed.connect(_submit)
 	inventory.changed.connect(_inventory_changed)
-	inventory.progression.level_up.connect(func(_id, _level): _inventory_changed())
+	inventory.progression.changed.connect(_inventory_changed)
 	var categories = catalog_view.get_node("%Tabs")
 	categories.add_theme_constant_override("h_separation", 1)
 	categories.configure(CATALOG.buy_categories, &"RecipeTab")
@@ -68,13 +68,7 @@ func configure(model: RefCounted, actor: Node2D) -> void:
 func _input(event: InputEvent) -> void:
 	if player == null or event.is_echo():
 		return
-	if page == Page.CLOSED:
-		if event.is_action_pressed("use_tool") and not player.interaction_blocked and not player.get_node("Tilling").is_working() and player.grid.at_shop_door(player.position):
-			if not player.is_moving and (player.get_node("Tilling").targets_forage() or player.get_node("Tilling").targets_boundary_work() or inventory.selected_id() in [player.grid.Chest.ITEM, player.grid.BUNDLE_ITEM, player.grid.BENCH_ITEM, player.grid.SPRINKLER_ITEM] or player.grid.has_storage_at(player.occupied_cell() + player.facing) or player.grid.at_workbench(player.position)):
-				return
-			get_viewport().set_input_as_handled()
-			_enter()
-	elif event.is_action_pressed("cancel_work"):
+	if page != Page.CLOSED and event.is_action_pressed("cancel_work"):
 		get_viewport().set_input_as_handled()
 		if page in [Page.BUY, Page.SELL]:
 			_back()

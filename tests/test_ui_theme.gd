@@ -21,10 +21,12 @@ func click(button: Button) -> void:
 		event.pressed = down
 		root.push_input(event, true)
 
-func tap(key: Key) -> void:
+func tap(key: Key, reverse := false) -> void:
 	for down in [true, false]:
 		var event := InputEventKey.new()
+		event.keycode = key
 		event.physical_keycode = key
+		event.shift_pressed = reverse
 		event.pressed = down
 		root.push_input(event, true)
 
@@ -69,6 +71,26 @@ func check_help(game: Node) -> void:
 	click(game.get_node("HUD/Inventory/%SkillsClose"))
 	check(button.is_visible_in_tree(), "숙련도 닫기 버튼으로 도움말 복원")
 
+func check_workbench_focus(game: Node) -> void:
+	var bench := game.get_node("HUD/Workbench")
+	var close: Button = bench.get_node("%Header/%Close")
+	bench.open()
+	check(close.has_focus(), "제작대를 열면 닫기 버튼으로 키보드 입력")
+	tap(KEY_TAB)
+	check(not close.has_focus() and root.gui_get_focus_owner() != null, "Tab으로 다음 컨트롤 이동")
+	tap(KEY_TAB, true)
+	check(close.has_focus(), "Shift+Tab으로 닫기 버튼 복귀")
+	tap(KEY_ENTER)
+	check(not bench.visible, "Enter로 제작대 닫기")
+	for button: Button in game.get_node("HUD").find_children("*", "Button", true, false):
+		check(button.get_theme_stylebox("focus") is StyleBoxEmpty, "%s 버튼에 추가 포커스 테두리 없음" % button.get_path())
+	var storage := game.get_node("HUD/Storage")
+	check(storage.get_node("%Amount").get_line_edit().get_theme_stylebox("focus") is StyleBoxEmpty, "상자 수량 입력에 추가 포커스 테두리 없음")
+	var scroll: ScrollContainer = bench.get_node("%MaterialScroll")
+	check(scroll.get_theme_stylebox("focus") is StyleBoxEmpty, "목록 포커스 테두리 없음")
+	for bar: ScrollBar in [scroll.get_h_scroll_bar(), scroll.get_v_scroll_bar()]:
+		check(bar.get_theme_stylebox("scroll_focus") == bar.get_theme_stylebox("scroll"), "포커스 전후 같은 스크롤 트랙")
+
 func check_world_notices(game: Node) -> void:
 	var notice := game.get_node("HUD/Notice") as Label
 	var hud := game.get_node("HUD")
@@ -77,20 +99,22 @@ func check_world_notices(game: Node) -> void:
 	var tip: Button = ui.get_node("%SkillTip")
 	var progress = game.inventory.progression
 	check(shortcut.is_visible_in_tree() and shortcut.get_global_rect().end.x == root.size.x - 12 and shortcut.get_global_rect().position.x > ui.quick_bar.get_global_rect().end.x and not tip.visible, "화면 오른쪽 끝의 숙련도 버튼과 초기 읽음 상태")
-	progress.complete_action("gather:twig")
-	check(not tip.visible, "일반 경험치 증가에는 알림 없음")
-	for i in 11:
-		progress.complete_action("gather:twig")
+	progress.record_action("gather", "twig")
+	var bubble: TextureRect = shortcut.get_node("Unread")
+	var key := shortcut.get_node("Key") as Label
+	check(not tip.visible and bubble.visible and bubble.size == Vector2(10, 12), "미션 달성 시 10×12px 느낌표 말풍선 표시")
+	check(bubble.get_global_rect().has_point(Vector2(key.get_global_rect().end.x, key.get_global_rect().position.y)) and not bubble.get_global_rect().has_point(key.get_global_rect().get_center()), "말풍선 꼬리가 K 키캡 우상단에 걸치고 글자 중심은 보임")
+	preload("res://tests/mission_fixture.gd").foraging(progress)
 	check(tip.is_visible_in_tree() and tip.text == "채집 Lv.2 레벨 업!", "새 레벨에만 숙련도 버튼 위에 알림")
 	await create_timer(3.0).timeout
 	check(tip.is_visible_in_tree() and is_equal_approx(tip.modulate.a, 1.0), "레벨업 문구를 3초 이상 선명하게 유지")
 	await create_timer(1.25).timeout
 	check(not tip.visible and shortcut.tooltip_text.contains("채집 숙련도 Lv.2"), "연출 후 문구는 사라지고 책에서 미확인 보상 확인 가능")
-	progress.complete_action("gather:twig")
-	check(not tip.visible, "같은 레벨에서 경험치를 얻어도 재생하지 않음")
+	progress.record_action("gather", "twig")
+	check(not tip.visible, "완료한 목표를 반복해도 레벨업 알림 재생 없음")
 	check(tip.find_children("*", "TextureRect", true, false).is_empty() and tip.icon == null, "레벨업 문구와 명패에 아이콘 없음")
-	for i in 15:
-		progress.complete_action("chop")
+	progress.record_action("craft", "axe")
+	progress.record_action("chop", "", "axe")
 	check(tip.text == "벌목 Lv.2 레벨 업!" and shortcut.tooltip_text.contains("채집 숙련도 Lv.2") and shortcut.tooltip_text.contains("벌목 숙련도 Lv.2"), "확인 전 다른 숙련도가 오르면 알림에 함께 보존")
 	check(tip.is_visible_in_tree(), "다음 숙련도 달성 때 다시 축하 표시")
 	for resolution in [Vector2i(1408, 896), Vector2i(640, 360), Vector2i(480, 720), Vector2i(400, 300), Vector2i(704, 448)]:
@@ -138,6 +162,7 @@ func run() -> void:
 	await process_frame
 	check(game.get_node("HUD/WorkStatus").text.is_empty(), "일반 농장 화면 왼쪽 상단에 상시 조작 안내 없음")
 	check_help(game)
+	check_workbench_focus(game)
 	await check_world_notices(game)
 	var shop := game.get_node("HUD/SeedShop")
 	var bag := game.get_node("HUD/Inventory")
@@ -155,12 +180,14 @@ func run() -> void:
 				var style := button.get_theme_stylebox(state)
 				if button.theme_type_variation == &"SkillTip":
 					check(style is StyleBoxEmpty, "레벨업 문구는 배경 없이 표시")
+				elif button.theme_type_variation == &"DiscardChoice" and state in [&"normal", &"disabled"]:
+					check(style is StyleBoxEmpty, "폐기 메뉴의 대기 행은 목조 창 바탕을 사용")
 				elif button.theme_type_variation == &"RecipeTab":
 					check(style is StyleBoxFlat and not style.anti_aliasing, "%s %s의 공통 픽셀 책갈피" % [button.get_path(), state])
 				else:
 					check(style is StyleBoxTexture and style.texture != null, "%s %s의 PNG" % [button.get_path(), state])
 				check(not button.has_theme_stylebox_override(state), "%s의 공통 스타일 상속" % button.name)
-			check(button.get_theme_stylebox("focus") != null, "키보드 포커스")
+			check(button.get_theme_stylebox("focus") is StyleBoxEmpty, "상점 동적 버튼의 빈 포커스 스타일")
 			var initial := button.get_combined_minimum_size()
 			var disabled := button.disabled
 			button.disabled = not disabled

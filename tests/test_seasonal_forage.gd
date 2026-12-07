@@ -67,8 +67,8 @@ func run() -> void:
 		work.select_cell(cell)
 		await capture(game, grid.season_id + "_forage")
 		# 같은 위치에서 시선 선택과 마우스 선택을 각각 거친다.
-		for locked_xp in [0, 105]:
-			inv.progression.restore({"xp": {"foraging": locked_xp}})
+		for locked_level in [1, 2]:
+			inv.progression.restore({"levels": {"foraging": locked_level}})
 			player.facing = Vector2i.DOWN
 			work.clear_mouse_target()
 			work.update_target()
@@ -80,15 +80,15 @@ func run() -> void:
 			event.button_index = MOUSE_BUTTON_LEFT
 			event.pressed = true
 			root.push_input(event, true)
-			check(work.selected_cell == cell and work._mouse_selected and work._mouse_cell == cell, label + "마우스 입력으로 잠긴 대상 선택")
+			check(work.selected_cell == cell and player.placement.using_mouse() and not work.is_working(), label + "마우스 입력으로 잠긴 대상 선택")
 			var key := InputEventAction.new()
 			key.action = "use_tool"
 			key.pressed = true
 			root.push_input(key, true)
-			check(work.selected_cell == cell and not work.is_working() and not grid.gather(cell, inv) and grid.forage[cell] == item and inv.quantity(id) == 0 and inv.progression.totals.foraging == locked_xp, label + "클릭·Space·직접 획득 모두 잠김")
-		inv.progression.complete_action("gather:twig")
-		check(inv.progression.level("foraging") == 3 and game.get_node("HUD/Inventory/%SkillsButton").tooltip_text.contains("제철 채집 해금") and work.action_hint() == "Space · %s 줍기" % item.display_name, label + "같은 대상이 레벨 도달 직후 해금")
-		var xp: int = inv.progression.totals.foraging
+			check(work.selected_cell == cell and not work.is_working() and not grid.gather(cell, inv) and grid.forage[cell] == item and inv.quantity(id) == 0 and inv.progression.history.count("gather") == 0, label + "클릭·Space·직접 획득 모두 잠김")
+		inv.progression.restore({"levels": {"foraging": 3}, "unread_levels": {"foraging": 3}})
+		check(inv.progression.level("foraging") == 3 and game.get_node("HUD/Inventory/%SkillsButton").tooltip_text.contains("제철 채집 해금") and work.action_hint() == "클릭 / Space · %s 줍기" % item.display_name, label + "같은 대상이 레벨 도달 직후 해금")
+		var prior_count: int = inv.progression.history.count("gather")
 		var start := InputEventAction.new()
 		start.action = "use_tool"
 		start.pressed = true
@@ -97,7 +97,7 @@ func run() -> void:
 		work.advance(0.5)
 		check(not work.try_start(), label + "진행 중 중복 입력 거절")
 		work.cancel()
-		check(grid.forage.has(cell) and inv.quantity(id) == 0 and inv.progression.totals.foraging == xp, label + "취소 시 필드 보존")
+		check(grid.forage.has(cell) and inv.quantity(id) == 0 and inv.progression.history.count("gather") == prior_count, label + "취소 시 필드 보존")
 		check(work.try_start(), label + "재시도")
 		var filled: int = inv.available("wood")
 		inv.add_item("wood", filled)
@@ -109,7 +109,7 @@ func run() -> void:
 			check(work.try_start(), label + "채집")
 			work.advance(1)
 			work.advance(1)
-		check(inv.progression.totals.foraging == xp + 10 and inv.quantity(id) == 2, label + "두 번 완료하면 2개와 10 XP")
+		check(inv.progression.history.count("gather") == prior_count + 2 and inv.quantity(id) == 2, label + "두 번 완료하면 두 개와 채집 기록 두 건")
 		if id == "wild_raspberry":
 			check(forage._bushes.has(cell) and forage._bushes[cell].texture == item.picked_texture, label + "빈 덤불 유지")
 		var cash: int = inv.money

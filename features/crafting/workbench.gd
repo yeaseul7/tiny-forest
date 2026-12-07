@@ -54,16 +54,13 @@ func _input(event: InputEvent) -> void:
 		return
 	if visible and event.is_action_pressed("cancel_work"):
 		close()
-	elif not visible and event.is_action_pressed("use_tool") and not player.interaction_blocked and not player.get_node("Tilling").is_working() and player.grid.at_workbench(player.position):
-		if player.get_node("Tilling").targets_forage() or player.get_node("Tilling").targets_boundary_work() or inventory.selected_id() in [player.grid.Chest.ITEM, player.grid.BUNDLE_ITEM, player.grid.SPRINKLER_ITEM] or player.grid.has_storage_at(player.occupied_cell() + player.facing):
-			return
-		player.crafting_open = true
-		show()
-		_refresh()
-		%Header.get_node("%Close").grab_focus()
-	else:
-		return
-	get_viewport().set_input_as_handled()
+		get_viewport().set_input_as_handled()
+
+func open() -> void:
+	player.crafting_open = true
+	show()
+	_refresh()
+	%Header.get_node("%Close").grab_focus()
 
 func close() -> void:
 	job.cancel()

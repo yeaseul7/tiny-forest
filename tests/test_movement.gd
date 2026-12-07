@@ -139,6 +139,7 @@ func run() -> void:
 			check(not Input.is_action_pressed(action), "Physical key release")
 
 	# 안쪽·바깥쪽 양방향, 긴 프레임, 출입구와 모서리에서 울타리를 검증한다.
+	check(preload("res://tests/work_fixture.gd").restore_fenced_bed(grid, scene.inventory.catalog), "울타리가 설치된 밭에서 이동 검증")
 	for edge in [[(grid.home.position + Vector2i(9, 5)), Vector2i.UP], [(grid.home.position + Vector2i(9, 6)), Vector2i.LEFT],
 		[(grid.home.position + Vector2i(11, 6)), Vector2i.RIGHT], [(grid.home.position + Vector2i(9, 8)), Vector2i.DOWN],
 		[(grid.home.position + Vector2i(11, 8)), Vector2i.DOWN]]:
@@ -169,6 +170,8 @@ func run() -> void:
 	check(player.position.x < grid.fence_rect().end.x, "여러 칸 이동 잔여 시간으로도 울타리를 건너뛰지 않는다")
 	for tile_size in [16, 24, 64]:
 		var scaled = FarmGrid.new(Vector2i(20, 12), tile_size)
+		check(scaled.can_move(Vector2i(9, 6), Vector2i(8, 6)), "빈 밭의 서쪽은 열린다")
+		check(preload("res://tests/work_fixture.gd").restore_fenced_bed(scaled, scene.inventory.catalog), "다른 타일 크기에서도 저장된 울타리 복원")
 		check(not scaled.can_move(Vector2i(9, 6), Vector2i(8, 6)), "타일 크기를 바꿔도 서쪽 울타리가 막힌다")
 		check(scaled.can_move(Vector2i(10, 8), Vector2i(10, 9)), "타일 크기를 바꿔도 출입구가 열린다")
 

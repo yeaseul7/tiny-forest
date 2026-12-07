@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/progression/mission_row.gd" id="row"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/recipe_check.png" id="check"]
+
+[node name="Mission" type="HBoxContainer"]
+script = ExtResource("row")
+theme_override_constants/separation = 4
+
+[node name="Mark" type="Label" parent="."]
+custom_minimum_size = Vector2(14, 0)
+size_flags_vertical = 0
+horizontal_alignment = 1
+text = "□"
+
+[node name="Check" type="TextureRect" parent="Mark"]
+offset_left = 1
+offset_top = 2
+offset_right = 15
+offset_bottom = 16
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("check")
+mouse_filter = 2
+
+[node name="Goal" type="Label" parent="."]
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
+autowrap_mode = 3

@@ -106,9 +106,10 @@ func check_legacy_foraging_bags() -> void:
 		var saved := old.snapshot()
 		saved.erase("quick_slot_count")
 		saved.slots = saved.slots.slice(0, 4) + saved.slots.slice(old.SLOT_COUNT)
-		saved.progression.xp.foraging = sample[1]
+		saved.progression.erase("levels")
+		saved.progression.xp = {"foraging": sample[1]}
 		var inv := Inventory.new(Setup)
-		check(inv.restore_snapshot(saved) and inv.bag_size() == sample[2] and inv.progression.totals.foraging == sample[1], "구버전 %d칸·%d XP 가방 이관" % [sample[0], sample[1]])
+		check(inv.restore_snapshot(saved) and inv.bag_size() == sample[2] and not inv.progression.snapshot().has("xp"), "구버전 %d칸·%d XP 가방 이관" % [sample[0], sample[1]])
 		check(inv.store.slots.slice(0, old.store.slots.size()) == old.store.slots and inv.selected_id() == "watering_can", "기존 스택·퀵슬롯·선택 위치 보존")
 		check(inv.store.slots.slice(old.store.slots.size()).all(func(slot): return slot.is_empty()), "추가 행은 빈칸")
 		var migrated := inv.snapshot()
@@ -279,7 +280,7 @@ func run() -> void:
 	check(grid.columns == 6 and grid.get_child_count() == 18 and ui.quick_bar.columns == 6 and ui.quick_slots.size() == 6, "소지품 6열 18칸과 가로 퀵슬롯 여섯 칸")
 	check(ui.panel.get_global_rect().get_center().is_equal_approx(root.get_visible_rect().get_center()), "가방을 화면 중앙에 표시한다")
 	check(ui.get_node("Dimmer").visible and ui.panel.is_ancestor_of(ui.quick_bar), "배경을 어둡게 하고 장착 슬롯을 가방 안에 표시한다")
-	check_item_tip(seed_slot._make_custom_tooltip(seed_slot.tooltip_text), ["시금치 씨앗", "수확 도구 및 계절", "성장", "60초", "구매", "%d원" % inventory.catalog.spinach_seed.buy_price, "소지품 선택 후 1–6 또는 드래그로 퀵슬롯 등록"])
+	check_item_tip(seed_slot._make_custom_tooltip(seed_slot.tooltip_text), ["시금치 씨앗", "수확 도구 및 계절", "성장", "60초", "구매", "%d원" % inventory.catalog.spinach_seed.buy_price, "1–6 또는 드래그 · 퀵슬롯 등록\n우클릭 · 폐기 메뉴"])
 	var tooltip = preload("res://features/inventory/item_tooltip.gd")
 	check_item_tip(tooltip.new("호미", inventory.catalog.hoe), ["호미", "용도", "경작 · 작물 수확", "경작 시간", "1.5초", "수확 가능 등급", "1등급까지", "수확 시간 단축", "50%", "작업 범위", "1칸 거리", "구매", "%d원" % inventory.catalog.hoe.buy_price])
 	for sample in [["fertilizer", "소똥 비료", "하급", "10%", "5원"], ["bone_meal", "뼛가루 비료", "중급", "15%", "9원"], ["bat_guano", "박쥐똥 비료", "상급", "20%", "16원"]]:

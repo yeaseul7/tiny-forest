@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/npcs/village_headman_frames.tres" id="body"]
+[ext_resource type="Texture2D" path="res://assets/npcs/village_headman.png" id="headman"]
+[ext_resource type="Texture2D" path="res://assets/player/shadow.png" id="shadow"]
+[ext_resource type="Script" path="res://features/greeting/headman.gd" id="script"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/skill_unread_bubble.png" id="request_marker"]
+
+[node name="Headman" type="Node2D"]
+visible = false
+texture_filter = 1
+script = ExtResource("script")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+texture = ExtResource("shadow")
+offset = Vector2(0, -20)
+
+[node name="Art" type="Node2D" parent="."]
+scale = Vector2(0.4, 0.4)
+
+[node name="Boots" type="Node2D" parent="Art"]
+visible = false
+
+[node name="Far" type="Sprite2D" parent="Art/Boots"]
+texture = ExtResource("headman")
+centered = false
+offset = Vector2(0, -21)
+region_enabled = true
+region_rect = Rect2(24, 84, 24, 21)
+
+[node name="Near" type="Sprite2D" parent="Art/Boots"]
+texture = ExtResource("headman")
+centered = false
+offset = Vector2(-24, -21)
+region_enabled = true
+region_rect = Rect2(0, 84, 24, 21)
+
+[node name="Body" type="AnimatedSprite2D" parent="Art"]
+sprite_frames = ExtResource("body")
+animation = &"idle"
+centered = false
+offset = Vector2(-24, -105)
+
+[node name="RequestMarker" type="Sprite2D" parent="."]
+visible = false
+z_index = 2
+position = Vector2(4, -52)
+texture = ExtResource("request_marker")

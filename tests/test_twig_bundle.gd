@@ -1,6 +1,7 @@
 extends SceneTree
 
 const MAIN := preload("res://game/main.tscn")
+const Fixture := preload("res://tests/work_fixture.gd")
 const BUNDLE := "twig_bundle"
 const RECIPE := "recipe_twig_bundle"
 const CHEST := "recipe_wooden_chest"
@@ -41,6 +42,7 @@ func open_farm() -> void:
 	game.legacy_calendar_path = path + ".legacy"
 	change_scene_to_node(game)
 	await scene_changed
+	preload("res://tests/work_fixture.gd").finish_first_greeting(game)
 	await process_frame
 
 func check_partial_stacks() -> void:
@@ -71,8 +73,7 @@ func check_chest_shop() -> void:
 	await process_frame
 	var buy: Button = shop.find_child("Submit", true, false)
 	check(shop.selected == "wooden_chest" and buy.disabled and inv.purchase_error(shop.selected).contains("채집 Lv.2"), "보관 탭 · Lv.1 상자 잠금")
-	for i in 12:
-		inv.progression.complete_action("gather:twig")
+	preload("res://tests/mission_fixture.gd").foraging(inv.progression)
 	check(not buy.disabled and inv.money == 150, "채집 Lv.2 달성 즉시 상자 구매 가능")
 	click(buy)
 	check(inv.quantity("wooden_chest") == 1 and inv.money == 0, "상점 버튼으로 상자 1개에 150원 결제")
@@ -96,6 +97,7 @@ func unlock_and_craft() -> void:
 	var site: Vector2i = grid.home.position + Vector2i(4, 2)
 	player.position = grid.cell_center(site + Vector2i.DOWN)
 	player.facing = Vector2i.UP
+	Fixture.point_at(game, grid.cell_center(site))
 	tap(KEY_2)
 	tap(KEY_SPACE)
 	check(grid.bench_bounds.has_area(), "시작 제작대 설치")
@@ -110,10 +112,9 @@ func unlock_and_craft() -> void:
 	check(bench.get_node("%Status").text.contains("채집 Lv.2") and bench.get_node("%Make").disabled, "Lv.1 제작대에서 무료 해금 조건 확인")
 	inv.money = 150
 	check(not inv.can_purchase("wooden_chest") and not inv.progression.learned.has(CHEST), "Lv.1 상자 구매·제작 잠금")
-	for i in 11:
-		inv.progression.complete_action("gather:twig")
+	inv.progression.record_action("gather", "twig")
 	check(inv.bag_size() == 18 and not inv.progression.learned.has(RECIPE), "Lv.2 직전")
-	inv.progression.complete_action("gather:twig")
+	preload("res://tests/mission_fixture.gd").foraging(inv.progression)
 	check(inv.progression.learned.has_all([CHEST, RECIPE]) and inv.money == 150 and inv.bag_size() == 24, "Lv.2 무료 두 제작법과 6칸")
 	check(inv.add_item("twig", 99) and inv.assign_slot(0, "twig"), "퀵슬롯 50개와 가방 49개")
 	check(not bench.job.start(RECIPE, 1) and inv.quantity("twig") == 99, "가지 99개일 때 제작 거절")
@@ -128,7 +129,7 @@ func unlock_and_craft() -> void:
 	check(bench.job.recipe_id == RECIPE and inv.quantity("twig") == 100, "제작 시작 시 재료 보존")
 	await capture("craft")
 	await create_timer(2.2).timeout
-	check(inv.quantity("twig") == 0 and inv.quantity(BUNDLE) == 1 and inv.progression.totals.foraging == 36, "제작 완료 때 100개만 소비하고 한 더미 지급")
+	check(inv.quantity("twig") == 0 and inv.quantity(BUNDLE) == 1 and inv.progression.level("foraging") == 2, "제작 완료 때 100개만 소비하고 한 더미 지급")
 	tap(KEY_ESCAPE)
 	var bagged: Dictionary = inv.snapshot()
 	var copy = inv.get_script().new(game.settings.inventory_settings)
@@ -136,12 +137,14 @@ func unlock_and_craft() -> void:
 	bagged.progression.recipes.erase(CHEST)
 	bagged.progression.recipes.erase(RECIPE)
 	check(copy.restore_snapshot(bagged) and copy.progression.learned.has_all([CHEST, RECIPE]), "이전 Lv.2 저장의 두 제작법 소급 습득")
-	bagged.progression.xp.foraging = 0
+	bagged.progression.levels.foraging = 1
+	bagged.progression.history.clear()
+	bagged.progression.completed.clear()
 	bagged.slots = bagged.slots.slice(0, 4) + bagged.slots.slice(inv.SLOT_COUNT, inv.SLOT_COUNT + 18)
 	bagged.erase("quick_slot_count")
 	bagged.slots[4] = {"id": "wooden_chest", "count": 1}
 	bagged.progression.recipes.append(CHEST)
-	check(copy.restore_snapshot(bagged) and copy.quantity("wooden_chest") == 1 and not copy.progression.learned.has(CHEST), "이전 Lv.1 저장의 상자 보유량 보존")
+	check(copy.restore_snapshot(bagged) and copy.quantity("wooden_chest") == 1 and copy.progression.learned.has(CHEST), "이전 Lv.1 저장의 상자 보유량 보존")
 
 func place() -> void:
 	var grid = game.grid
@@ -152,6 +155,7 @@ func place() -> void:
 	tap(KEY_1)
 	player.position = grid.cell_center(grid.bed_rect.get_center())
 	player.facing = Vector2i.UP
+	Fixture.point_at(game, grid.cell_center(player.occupied_cell() + player.facing))
 	world._process(0)
 	check(world.preview.visible and not world._allowed and world.preview.self_modulate == Color(world.Guide.BLOCKED, 0.58), "농지의 붉은 한 칸 미리보기")
 	tap(KEY_SPACE)
@@ -162,13 +166,14 @@ func place() -> void:
 	player.facing = Vector2i.RIGHT
 	var target: Vector2i = player.occupied_cell() + player.facing
 	game._process(0)
+	Fixture.point_at(game, grid.cell_center(target))
 	world._process(0)
 	check(world._allowed and world.preview.self_modulate == Color(world.Guide.ALLOWED, 0.58), "빈 칸의 녹색 미리보기")
 	await capture("placement")
 	tap(KEY_SPACE)
 	check(grid.bundles.size() == 1 and grid.bundles.has(target) and inv.quantity(BUNDLE) == 0, "Space로 한 개 설치")
 	game._process(0)
-	check(game.get_node("HUD/WorkStatus").text == "Space · 나뭇가지 100개 풀기", "설치 후 회수 안내")
+	check(game.get_node("HUD/WorkStatus").text == "클릭 / Space · 나뭇가지 100개 풀기", "설치 후 회수 안내")
 	await capture("bundle")
 	# 제작으로 비워진 자리를 채워 회수 공간 부족 상태를 저장한다.
 	inv.add_item("wood", inv.available("wood"))
@@ -193,7 +198,7 @@ func resume_and_unpack() -> void:
 	check(grid.bundles.has(target) and inv.quantity("twig") == 0 and game.get_node("HUD/Notice").text.contains("공간"), "공간 부족 시 가지와 더미 보존")
 	inv.sell({"wood": 100})
 	tap(KEY_SPACE)
-	check(grid.bundles.is_empty() and inv.quantity("twig") == 100 and inv.quantity(BUNDLE) == 0 and inv.progression.totals.foraging == 36, "재실행 후 풀기 · 가지 100개, 경험치 증가 없음")
+	check(grid.bundles.is_empty() and inv.quantity("twig") == 100 and inv.quantity(BUNDLE) == 0 and inv.progression.level("foraging") == 2, "재실행 후 풀기 · 가지 100개, 행동 기록 증가 없음")
 	tap(KEY_SPACE)
 	check(inv.quantity("twig") == 100, "반복 입력으로 중복 지급 없음")
 	print("재실행 후 나뭇가지 ", inv.quantity("twig"), "개 · 설치된 더미 ", grid.bundles.size(), "개")

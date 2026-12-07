@@ -4,11 +4,13 @@ const PICK := "recipe_mattock"
 
 func open_bench() -> void:
 	player.position = Vector2(grid.bench_bounds.get_center().x, grid.bench_bounds.end.y + 8)
+	Fixture.point_at(game, grid.bench_bounds.get_center())
 	tap(KEY_SPACE)
 	await process_frame
 
 func visit() -> void:
 	player.position = grid.shop_door
+	Fixture.point_at(game, grid.shop_door)
 	tap(KEY_SPACE)
 	await create_timer(0.8).timeout
 	check(shop.page == shop.Page.TALK and player.shop_open, "상점 문에서 NPC 대화 열기")
@@ -30,7 +32,7 @@ func run() -> void:
 	shop = game.get_node("HUD/SeedShop")
 	var progress = inv.progression
 	check(not progress.request_recipe(PICK) and not progress.request_recipe("recipe_hoe") and not progress.request_recipe("unknown"), "잠긴 제작법·습득 제작법·없는 ID 거절")
-	progress.restore({"xp": {"logging": 120, "farming": 240}})
+	progress.restore({"levels": {"logging": 2, "farming": 2}})
 	install_bench()
 	await open_bench()
 	check(not bench.slots.has("recipe_felling_axe") and not progress.request_recipe("recipe_felling_axe"), "벌목 Lv.2에서도 이전 도끼 제작법 의뢰 불가")
@@ -119,7 +121,7 @@ func run() -> void:
 	click(bench.get_node("%Make"))
 	bench.job.advance(10)
 	check(inv.quantity("mattock") == 2 and progress.requested_recipe_id.is_empty() and progress.learned.has(PICK), "의뢰한 제작품의 실제 완료 시에만 의뢰 해제")
-	progress.restore({"xp": {"farming": 240}})
+	progress.restore({"levels": {"farming": 2}})
 	click(pick_card)
 	click(request_button)
 	tap(KEY_ESCAPE)

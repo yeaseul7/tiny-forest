@@ -1,0 +1,18 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/progression/recipe.gd" id="recipe"]
+[ext_resource type="Resource" path="res://config/items/fertilizer.tres" id="product"]
+[ext_resource type="Texture2D" path="res://assets/ui/recipe_scroll.png" id="icon"]
+
+[resource]
+script = ExtResource("recipe")
+id = "recipe_fertilizer"
+product = ExtResource("product")
+category = "자원 가공품"
+skill = "farming"
+initial = true
+auto_learn = true
+materials = {"vine": 1}
+seconds = 2.0
+icon = ExtResource("icon")
+description = "덩굴 1개로 소똥 비료 1개를 만듭니다."

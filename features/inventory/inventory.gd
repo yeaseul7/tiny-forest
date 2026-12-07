@@ -1,6 +1,7 @@
 extends RefCounted
 
 signal changed
+signal quick_slot_selected
 
 const ForageItem := preload("res://config/forage_item.gd")
 const SHOP = preload("res://config/shop/farm_shop.tres")
@@ -142,6 +143,7 @@ func select_slot(slot: int) -> bool:
 	if selected_slot != slot:
 		selected_slot = slot
 		changed.emit()
+	quick_slot_selected.emit()
 	return true
 
 func assign_slot(slot: int, id: String, bag_source := -1) -> bool:
@@ -325,6 +327,16 @@ func sell(order: Dictionary) -> bool:
 	for id in order:
 		store.take(id, order[id])
 	money += total
+	for id: String in order:
+		progression.record_action("sell", id, "", order[id])
+	_finish_change()
+	return true
+
+func discard_from_bag(index: int, id: String, amount: int) -> bool:
+	if id.is_empty() or bag_item(index) != id or amount < 1 or amount > store.count_at(SLOT_COUNT + index):
+		return false
+	store.take_at(SLOT_COUNT + index, amount)
+	progression.record_action("discard", id, "", amount)
 	_finish_change()
 	return true
 
@@ -442,6 +454,7 @@ func craft(id: String, batches: int) -> bool:
 	for material: String in recipe.materials:
 		store.take(material, recipe.materials[material] * batches)
 	store.put(recipe.product.id, recipe.output_count * batches)
+	progression.record_action("craft", recipe.product.id, "", recipe.output_count * batches, recipe.materials, batches)
 	if progression.requested_recipe_id == id:
 		progression.clear_request()
 	_finish_change()
@@ -506,13 +519,9 @@ func validate_snapshot(data: Dictionary) -> bool:
 	if typeof(data.get("money")) != TYPE_INT or data.money < 0 or typeof(data.get("selected_slot")) != TYPE_INT or data.selected_slot < 0 or data.selected_slot >= quick_count:
 		return false
 	var progression_data: Variant = data.get("progression")
-	if not progression_data is Dictionary or not progression_data.get("xp") is Dictionary or not progression_data.get("recipes") is Array or typeof(progression_data.get("requested_recipe")) != TYPE_STRING:
+	if not progression_data is Dictionary or not progression.valid_records(progression_data) or not progression_data.get("recipes") is Array or typeof(progression_data.get("requested_recipe")) != TYPE_STRING:
 		return false
-	var saved_xp: Dictionary = progression_data.xp
 	var saved_recipes: Array = progression_data.recipes
-	for skill_id in saved_xp:
-		if not progression.skills.has(String(skill_id)) or typeof(saved_xp[skill_id]) != TYPE_INT or saved_xp[skill_id] < 0:
-			return false
 	var recipe_seen := {}
 	for id in saved_recipes:
 		if typeof(id) != TYPE_STRING or not progression.recipes.has(id) or recipe_seen.has(id):
@@ -521,12 +530,11 @@ func validate_snapshot(data: Dictionary) -> bool:
 	var requested: String = progression_data.requested_recipe
 	if not requested.is_empty() and not progression.recipes.has(requested):
 		return false
-	var foraging_xp: int = int(saved_xp.get("foraging", 0))
-	var foraging_level: int = progression.skills.foraging.level_for_xp(foraging_xp)
+	var foraging_level: int = progression.saved_level(progression_data, "foraging")
 	var slots: Variant = data.get("slots")
 	var base_capacity := quick_count + BAG_COLUMNS * INITIAL_BAG_ROWS
 	var expected_capacity := base_capacity + BAG_COLUMNS * (foraging_level - 1)
-	# 이전 저장 파일은 같은 누적 XP에서도 가방 행이 더 적을 수 있다.
+	# 이전 저장 파일은 같은 숙련도에서도 가방 행이 더 적을 수 있다.
 	if not slots is Array or slots.size() < base_capacity or slots.size() > expected_capacity or (slots.size() - base_capacity) % BAG_COLUMNS != 0:
 		return false
 	var quick_ids := {}

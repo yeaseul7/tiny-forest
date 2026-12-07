@@ -1,5 +1,7 @@
 extends Button
 
+signal discard_requested
+
 const ItemTooltip := preload("res://features/inventory/item_tooltip.gd")
 const NORMAL := preload("res://assets/ui/slot.png")
 const GOLD := preload("res://assets/ui/slot_gold.png")
@@ -49,10 +51,14 @@ func flash() -> void:
 	_pulse.tween_property($Socket, "self_modulate", Color.WHITE, 0.18)
 
 func _on_slot_input(event: InputEvent) -> void:
-	if quick and controller.panel.visible and event is InputEventMouseButton:
-		if event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+	if not controller.panel.visible or not event is InputEventMouseButton:
+		return
+	if event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		if quick:
 			controller.unregister(self)
-			accept_event()
+		elif not item_id.is_empty():
+			discard_requested.emit()
+		accept_event()
 
 func _get_drag_data(_position: Vector2) -> Variant:
 	if not controller.panel.visible or item_id.is_empty():
@@ -88,7 +94,7 @@ func _make_custom_tooltip(value: String) -> Object:
 	if controller.panel.visible:
 		var hint := Label.new()
 		hint.theme_type_variation = &"TooltipLabel"
-		hint.text = tr("드래그로 등록 · 우클릭으로 해제") if quick else tr("소지품 선택 후 1–6 또는 드래그로 퀵슬롯 등록")
+		hint.text = tr("드래그로 등록 · 우클릭으로 해제") if quick else tr("1–6 또는 드래그 · 퀵슬롯 등록\n우클릭 · 폐기 메뉴")
 		if controller.has_method("slot_hint"):
 			hint.text = controller.slot_hint(self)
 		tip.add_child(hint)

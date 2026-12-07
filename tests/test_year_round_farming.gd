@@ -35,7 +35,7 @@ func check_seed_unlocks(game: Node, cell: Vector2i) -> void:
 	var original_season: String = grid.season_id
 	for total: int in xp_levels:
 		inv.progression.restore({"xp": {"farming": total}})
-		check(inv.progression.level("farming") == xp_levels[total], "농사 누적 경험치 경계 %d" % total)
+		check(inv.progression.level("farming") == xp_levels[total], "이전 누적 경험치의 이관 경계 %d" % total)
 		for level: int in levels:
 			for crop_id: String in levels[level]:
 				var id := crop_id + "_seed"
@@ -87,7 +87,7 @@ func run() -> void:
 	check_seed_unlocks(game, cell)
 	for season in SEASONS.size():
 		# 매 계절 동일한 Lv.1 조건에서 시작한다.
-		inv.progression.totals.farming = 0
+		inv.progression.levels.farming = 1
 		if season > 0:
 			game.calendar.advance(72000.0)
 		check(grid.season_id == SEASONS[season], "달력과 파종 계절")
@@ -111,7 +111,7 @@ func run() -> void:
 		check(offered.size() == 19 and offered.slice(0, RECOMMENDED[season].size()) == RECOMMENDED[season], "계절별 씨앗 탭 진열 순서")
 		shop._back()
 		await shop._leave()
-		inv.progression.totals.farming = 180
+		inv.progression.levels.farming = 2
 		var planted_count := 0
 		for index in CROPS.size():
 			var id: String = CROPS[index]
@@ -147,12 +147,12 @@ func run() -> void:
 			inv.select_slot(0)
 			work.select_cell(cell)
 			var produce: String = grid.harvest_id(cell)
-			var xp: int = inv.progression.totals.farming
+			var prior_count: int = inv.progression.history.count("harvest")
 			var quantity: int = inv.quantity(produce)
 			check(work.try_start(), label + "최소 등급 수확 입력")
 			work.advance(10)
 			work.advance(10)
-			check(inv.progression.totals.farming == xp + 10 and inv.quantity(produce) == quantity + 1 and grid.can_plant(cell), label + "한 포기와 경험치 한 번")
+			check(inv.progression.history.count("harvest") == prior_count + 1 and inv.quantity(produce) == quantity + 1 and grid.can_plant(cell), label + "한 포기와 행동 기록 한 번")
 			var price: int = PRICES[index] * (2 if produce == String(crop.rare_id) else 1)
 			cash = inv.money
 			check(inv.sell({produce: 1}) and inv.money == cash + price, label + "실제 판매가")

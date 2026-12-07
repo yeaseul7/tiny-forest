@@ -19,6 +19,7 @@ func run() -> void:
 	scene.inventory.assign_slot(0, "hoe")
 	var player = scene.get_node("Farm/Player")
 	var visual: AnimatedSprite2D = player.get_node("Visual")
+	var held: AnimatedSprite2D = player.get_node("HeldItem")
 	var dust: AnimatedSprite2D = player.get_node("HoeDust")
 	var indicator = player.get_node("WorkIndicator")
 	var work = player.get_node("Tilling")
@@ -48,6 +49,10 @@ func run() -> void:
 		visual.frame = 3
 		check(dust.visible and dust.is_playing(), "Ground impact starts dust")
 		check(dust.position - visual.position == entry[1], "Dust follows directional hoe contact")
+		var strike := held.sprite_frames.get_frame_texture(held.animation, held.frame).get_image()
+		var blade_tip := Vector2i(((dust.position - held.position) / held.scale - held.offset + Vector2(strike.get_size()) / 2.0).floor())
+		var contact_pixels := strike.get_region(Rect2i(blade_tip - Vector2i.ONE, Vector2i(3, 3)))
+		check(contact_pixels.get_used_rect().has_area(), "타격 시 호미날의 불투명 픽셀이 먼지 접점에 닿는다")
 		dust.pause()
 		dust.frame = 2
 		visual.frame = 3

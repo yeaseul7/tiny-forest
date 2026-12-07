@@ -1,0 +1,21 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/progression/skill_definition.gd" id="skill"]
+[ext_resource type="Texture2D" path="res://assets/structures/wooden_fence.png" id="fence"]
+
+[sub_resource type="AtlasTexture" id="post"]
+atlas = ExtResource("fence")
+region = Rect2(32, 20, 16, 24)
+
+[resource]
+script = ExtResource("skill")
+id = "installation"
+title = "설치"
+icon = SubResource("post")
+level_cap = 2
+missions = {2: [{
+  "id": "installation_expand_fence",
+  "label": "울타리 늘리기",
+  "action": "expand_fence",
+  "goal": 8
+}]}

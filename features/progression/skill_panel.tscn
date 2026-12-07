@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/progression/skill_panel.gd" id="panel"]
+[ext_resource type="Script" path="res://features/progression/skill_tabs.gd" id="tabs"]
+[ext_resource type="Script" path="res://features/progression/skill_column.gd" id="tree"]
+[ext_resource type="PackedScene" path="res://features/progression/skill_row.tscn" id="status"]
+[ext_resource type="Script" path="res://features/progression/skill_goals.gd" id="goals"]
+[ext_resource type="FontFile" path="res://assets/fonts/Galmuri11-Bold.ttf" id="bold"]
+
+[node name="Skills" type="VBoxContainer"]
+script = ExtResource("panel")
+theme_override_constants/separation = 8
+mouse_filter = 2
+
+[node name="TabScroll" type="ScrollContainer" parent="."]
+unique_name_in_owner = true
+horizontal_scroll_mode = 1
+vertical_scroll_mode = 0
+follow_focus = true
+
+[node name="Tabs" type="HBoxContainer" parent="TabScroll"]
+unique_name_in_owner = true
+script = ExtResource("tabs")
+alignment = 1
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="Body" type="HBoxContainer" parent="."]
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="Left" type="VBoxContainer" parent="Body"]
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.86
+theme_override_constants/separation = 4
+
+[node name="Heading" type="Label" parent="Body/Left"]
+theme_override_fonts/font = ExtResource("bold")
+text = "레벨별 해금"
+
+[node name="TreeScroll" type="ScrollContainer" parent="Body/Left"]
+unique_name_in_owner = true
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Gutter" type="MarginContainer" parent="Body/Left/TreeScroll"]
+size_flags_horizontal = 3
+size_flags_vertical = 0
+theme_override_constants/margin_right = 12
+
+[node name="Tree" type="VBoxContainer" parent="Body/Left/TreeScroll/Gutter"]
+unique_name_in_owner = true
+script = ExtResource("tree")
+size_flags_horizontal = 3
+size_flags_vertical = 0
+theme_override_constants/separation = 0
+mouse_filter = 2
+
+[node name="Right" type="VBoxContainer" parent="Body"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Status" parent="Body/Right" instance=ExtResource("status")]
+unique_name_in_owner = true
+
+[node name="Heading" type="Label" parent="Body/Right"]
+theme_override_fonts/font = ExtResource("bold")
+text = "성장 목표"
+
+[node name="Goals" type="ScrollContainer" parent="Body/Right"]
+unique_name_in_owner = true
+script = ExtResource("goals")
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Gutter" type="MarginContainer" parent="Body/Right/Goals"]
+size_flags_horizontal = 3
+theme_override_constants/margin_right = 12
+
+[node name="Contents" type="VBoxContainer" parent="Body/Right/Goals/Gutter"]
+size_flags_horizontal = 3
+
+[node name="Rows" type="VBoxContainer" parent="Body/Right/Goals/Gutter/Contents"]
+unique_name_in_owner = true
+theme_override_constants/separation = 7
+
+[node name="Empty" type="Label" parent="Body/Right/Goals/Gutter/Contents"]
+unique_name_in_owner = true
+text = "다음 목표 준비 중"
+autowrap_mode = 3

@@ -3,10 +3,15 @@
 [ext_resource type="PackedScene" path="res://features/ui/wood_frame.tscn" id="wood_frame"]
 [ext_resource type="Script" path="res://features/inventory/inventory_ui.gd" id="ui"]
 [ext_resource type="Texture2D" path="res://assets/ui/nameplate.png" id="plaque"]
-[ext_resource type="Script" path="res://features/progression/skill_panel.gd" id="skills"]
+[ext_resource type="PackedScene" path="res://features/progression/skill_panel.tscn" id="skills"]
 [ext_resource type="Texture2D" path="res://assets/ui/recipe_book_open.png" id="book"]
+[ext_resource type="Texture2D" path="res://assets/ui/skill_unread_bubble.png" id="unread"]
 
 [ext_resource type="Script" path="res://features/progression/skill_notice.gd" id="notice"]
+
+[ext_resource type="PackedScene" path="res://features/inventory/discard_menu.tscn" id="discard"]
+
+[ext_resource type="PackedScene" path="res://features/ui/placement_panel.tscn" id="placement_panel"]
 
 [node name="Inventory" type="Control"]
 anchor_right = 1.0
@@ -36,6 +41,9 @@ patch_margin_right = 8
 patch_margin_top = 6
 patch_margin_bottom = 6
 mouse_filter = 2
+
+[node name="PlacementPanel" parent="FieldHUD/QuickSlotFrame" instance=ExtResource("placement_panel")]
+unique_name_in_owner = true
 
 [node name="SkillsButton" type="Button" parent="FieldHUD"]
 unique_name_in_owner = true
@@ -75,6 +83,16 @@ offset_bottom = 53
 texture = ExtResource("book")
 expand_mode = 1
 stretch_mode = 5
+mouse_filter = 2
+
+[node name="Unread" type="TextureRect" parent="FieldHUD/SkillsButton"]
+visible = false
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 4
+offset_right = 14
+offset_bottom = 12
+texture = ExtResource("unread")
 mouse_filter = 2
 
 [node name="SkillTip" type="Button" parent="FieldHUD/SkillsButton"]
@@ -137,7 +155,7 @@ offset_right = -16
 offset_bottom = 39
 theme_type_variation = &"ShopClose"
 text = "×"
-tooltip_text = "인벤토리 닫기 (Esc)"
+accessibility_name = "인벤토리 닫기 (Esc)"
 
 [node name="BagPage" type="Control" parent="InventoryPanel"]
 anchor_right = 1.0
@@ -170,12 +188,14 @@ text = "소지품"
 vertical_alignment = 1
 theme_override_font_sizes/font_size = 16
 
-[node name="Capacity" type="Label" parent="InventoryPanel/BagPage"]
+[node name="BagFullNotice" type="Label" parent="InventoryPanel/BagPage"]
 unique_name_in_owner = true
+visible = false
 offset_left = 225
 offset_top = 135
 offset_right = 348
 offset_bottom = 155
+text = "인벤토리 공간 부족"
 horizontal_alignment = 2
 
 [node name="BagScroll" type="ScrollContainer" parent="InventoryPanel/BagPage"]
@@ -239,39 +259,13 @@ theme_type_variation = &"ShopClose"
 text = "×"
 tooltip_text = "닫기 (Esc)"
 
-[node name="Skills" type="Control" parent="SkillsPanel"]
+[node name="Skills" parent="SkillsPanel" instance=ExtResource("skills")]
 unique_name_in_owner = true
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 16
-offset_top = 43
-offset_right = -16
+offset_left = 20
+offset_top = 42
+offset_right = -20
 offset_bottom = -16
-mouse_filter = 2
-script = ExtResource("skills")
 
-[node name="Headers" type="HBoxContainer" parent="SkillsPanel/Skills"]
-offset_top = 0
-offset_bottom = 42
-theme_override_constants/separation = 8
-mouse_filter = 2
-
-[node name="SkillsScroll" type="ScrollContainer" parent="SkillsPanel/Skills"]
-unique_name_in_owner = true
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_right = 0
-offset_top = 47
-horizontal_scroll_mode = 0
-vertical_scroll_mode = 1
-
-[node name="TreeMargin" type="MarginContainer" parent="SkillsPanel/Skills/SkillsScroll"]
-size_flags_horizontal = 3
-size_flags_vertical = 3
-theme_override_constants/margin_right = 2
-mouse_filter = 2
-
-[node name="Columns" type="HBoxContainer" parent="SkillsPanel/Skills/SkillsScroll/TreeMargin"]
-size_flags_horizontal = 3
-theme_override_constants/separation = 8
-mouse_filter = 2
+[node name="DiscardMenu" parent="." instance=ExtResource("discard")]

@@ -48,7 +48,7 @@ func check_harvest_grade(id: String, slot: int, seconds: float, rare: bool) -> v
 	inv.add_item("mattock")
 	if slot > 0:
 		inv.assign_slot(slot, ["", "hoe", "mattock"][slot])
-	var xp: int = inv.progression.totals.farming
+	var prior_count: int = inv.progression.history.count("harvest")
 	grid.season_id = inv.catalog[id + "_seed"].crop.seasons[0]
 	for tile in [cell, neighbor]:
 		grid.till(tile)
@@ -73,7 +73,7 @@ func check_harvest_grade(id: String, slot: int, seconds: float, rare: bool) -> v
 		game._process(0)
 		check(game.get_node("HUD/WorkStatus").text == "%s 수확 · %s 필요" % [grid.planted_crop(cell).display_name, grid.planted_crop(cell).harvest_requirement()], label + " · 필드 도구 안내")
 		work.advance(10)
-		check(grid.harvest_id(cell) == produce and inv.quantity(produce) == 0 and inv.progression.totals.farming == xp, label + " · 실패 시 작물·보상 보존")
+		check(grid.harvest_id(cell) == produce and inv.quantity(produce) == 0 and inv.progression.history.count("harvest") == prior_count, label + " · 실패 시 작물·보상 보존")
 	else:
 		player._physics_process(seconds / 2)
 		check(is_equal_approx(player.get_node("WorkIndicator/%Meter").value, 0.5), label + " · 실제 수확 시간의 절반")
@@ -82,7 +82,7 @@ func check_harvest_grade(id: String, slot: int, seconds: float, rare: bool) -> v
 		key_event(KEY_4, false)
 		work.advance(10)
 		check(work.state == work.State.CANCELLED and work.progress == 0 and grid.can_harvest(cell) and grid.harvest_id(cell) == produce and grid.is_watered(cell) and grid.is_fertilized(cell), label + " · 도구 교체 시 작물 상태 보존")
-		check(inv.quantity(produce) == 0 and inv.progression.totals.farming == xp, label + " · 취소 후 지급 없음")
+		check(inv.quantity(produce) == 0 and inv.progression.history.count("harvest") == prior_count, label + " · 취소 후 지급 없음")
 		inv.select_slot(slot)
 		work.select_cell(cell)
 		key_event(KEY_SPACE, true)
@@ -96,7 +96,7 @@ func check_harvest_grade(id: String, slot: int, seconds: float, rare: bool) -> v
 		player._physics_process(10)
 		key_event(KEY_SPACE, false)
 		check(not work.is_working() and grid.can_harvest(neighbor), label + " · 계속 눌러도 옆 포기는 보존")
-		check(inv.quantity(produce) == 1 and inv.progression.totals.farming == xp + 10, label + " · 한 포기와 경험치 한 번 지급")
+		check(inv.quantity(produce) == 1 and inv.progression.history.count("harvest") == prior_count + 1, label + " · 한 포기와 행동 기록 한 번 지급")
 		var funds: int = inv.money
 		var price: int = crop.produce_sell_price * (2 if rare else 1)
 		check(inv.sell({produce: 1}) and inv.money == funds + price, label + " · 수확물 판매 대금")
@@ -109,7 +109,7 @@ func check_harvest_grade(id: String, slot: int, seconds: float, rare: bool) -> v
 			key_event(KEY_SPACE, true)
 			key_event(KEY_SPACE, false)
 			game._process(0)
-			check(not work.is_working() and inv.selected_id() == item_id and grid.can_harvest(cell) and inv.progression.totals.farming == xp and game.get_node("HUD/WorkStatus").text == "완두콩 수확 · 괭이 필요", item_id + " · 도구 안내와 실패 상태 보존")
+			check(not work.is_working() and inv.selected_id() == item_id and grid.can_harvest(cell) and inv.progression.history.count("harvest") == prior_count and game.get_node("HUD/WorkStatus").text == "완두콩 수확 · 괭이 필요", item_id + " · 도구 안내와 실패 상태 보존")
 	game.free()
 
 func check_seasonal_planting() -> void:
@@ -122,31 +122,31 @@ func check_seasonal_planting() -> void:
 	player.set_physics_process(false)
 	var cell: Vector2i = grid.bed_rect.get_center()
 	grid.till(cell)
-	inventory.progression.totals.farming = 1260
+	inventory.progression.levels.farming = 4
 	inventory.add_item("pea_seed")
 	inventory.assign_slot(0, "pea_seed")
 	inventory.select_slot(0)
 	Fixture.stand_by(player, cell)
 	game.calendar.advance(game.calendar.DAY_SECONDS * game.calendar.DAYS_PER_SEASON)
 	game._process(0.0)
-	var xp: int = inventory.progression.totals.farming
+	var prior_count: int = inventory.progression.history.count("harvest")
 	check(work.selected_cell == cell and work.action_hint() == "완두콩은 봄에 심을 수 있어요.", "비제철에도 밭을 대상으로 안내한다")
 	check(not work.try_start(), "비제철 파종 시작 거절")
 	game._process(0.0)
 	check(game.get_node("HUD/WorkStatus").text == "완두콩은 봄에 심을 수 있어요.", "필드 작업 안내에 계절 안내 표시")
-	check(inventory.quantity("pea_seed") == 1 and grid.planted_crop(cell) == null and inventory.progression.totals.farming == xp, "비제철 거절은 씨앗·작물·경험치 보존")
+	check(inventory.quantity("pea_seed") == 1 and grid.planted_crop(cell) == null and inventory.progression.history.count("harvest") == prior_count, "비제철 거절은 씨앗·작물·행동 기록 보존")
 	grid.season_id = "spring"
 	check(work.try_start(), "제철 파종 시작")
 	work.advance(0.99)
 	grid.season_id = "summer"
 	work.advance(0.02)
-	check(not work.is_working() and grid.planted_crop(cell) == null and inventory.quantity("pea_seed") == 1 and inventory.progression.totals.farming == xp, "파종 중 계절 경계에서 완료 거절")
+	check(not work.is_working() and grid.planted_crop(cell) == null and inventory.quantity("pea_seed") == 1 and inventory.progression.history.count("harvest") == prior_count, "파종 중 계절 경계에서 완료 거절")
 	grid.season_id = "spring"
 	check(grid.plant(cell, "pea_seed"), "봄에는 완두콩을 심는다")
 	grid.season_id = "winter"
 	check(grid.water(cell), "이미 심은 작물은 계절과 무관하게 물을 준다")
 	grid.advance_growth(120.0)
-	check(grid.can_harvest(cell) and grid.harvest_id(cell) == "pea", "기존 작물은 계절이 바뀌어도 성장·성숙한다")
+	check(grid.can_harvest(cell) and grid.harvest_id(cell) in ["pea", "golden_pea"], "봄에 심은 완두콩은 겨울에도 일반 또는 희귀 완두콩으로 성숙한다")
 	game.free()
 
 func run() -> void:
@@ -171,7 +171,7 @@ func run() -> void:
 	var work = player.get_node("Tilling")
 	var ui = scene.get_node("HUD/Inventory")
 	var args := OS.get_cmdline_user_args()
-	inv.progression.totals.farming = 1260
+	inv.progression.levels.farming = 4
 	var seconds: Array[int] = []
 	for id: String in CROPS:
 		seconds.append(inv.catalog[id + "_seed"].crop.growth_seconds)

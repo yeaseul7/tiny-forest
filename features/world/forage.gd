@@ -132,7 +132,7 @@ func _spawn(item: Resource, near_home: bool, previous: Vector2i) -> bool:
 			continue
 		if grid.is_farmland(cell) or cell == previous or cell == _player.occupied_cell() or _bushes.has(cell):
 			continue
-		if grid.felled_cells.has(cell) or grid.regrown_trees.has(cell) or grid.has_storage_at(cell):
+		if grid.felled_cells.has(cell) or grid.regrown_trees.has(cell) or grid.has_ground_object(cell):
 			continue
 		if grid.bench_bounds.has_point(grid.cell_center(cell)):
 			continue
@@ -215,7 +215,7 @@ func _spawn_seasonal(item: Resource, previous: Vector2i) -> bool:
 	var start := posmod(hash([grid.world_seed, item.id, previous, grid.forage.size()]), _sites.size())
 	for i in _sites.size():
 		var cell := _sites[(start + i) % _sites.size()]
-		if grid.is_farmland(cell) or _bushes.has(cell) or grid.forage.has(cell) or grid.has_storage_at(cell) or cell == _player.occupied_cell() or grid.bench_bounds.has_point(grid.cell_center(cell)):
+		if grid.is_farmland(cell) or _bushes.has(cell) or grid.forage.has(cell) or grid.has_ground_object(cell) or cell == _player.occupied_cell() or grid.bench_bounds.has_point(grid.cell_center(cell)):
 			continue
 		if grid.home.has_point(cell):
 			if not _home_sites.has(cell):
@@ -276,7 +276,7 @@ func _on_tree_shaken(tree: Vector2i) -> void:
 				if maxi(absi(x), absi(y)) != radius:
 					continue
 				var cell := tree + Vector2i(x, y)
-				if _bushes.has(cell) or grid.has_storage_at(cell) or not grid.contains(cell) or grid.forage.has(cell) or grid.tree_feet.has(cell) or grid.is_farmland(cell):
+				if _bushes.has(cell) or grid.has_ground_object(cell) or not grid.contains(cell) or grid.forage.has(cell) or grid.tree_feet.has(cell) or grid.is_farmland(cell):
 					continue
 				var at: Vector2 = grid.cell_center(cell)
 				if grid.shop_bounds.has_point(at) or grid.at_shop_door(at) or grid.bench_bounds.has_point(at) or not grid.walk_to(_player.position, at).is_equal_approx(at):
@@ -327,7 +327,7 @@ func _process(delta: float) -> void:
 		var regrown := false
 		var cell := regrowth.old_cell
 		if regrowth.item.picked_texture != null:
-			if not grid.has_storage_at(cell) and not grid.bench_bounds.has_point(grid.cell_center(cell)) and not _standing_tree(cell) and not grid.forage.has(cell):
+			if not grid.has_ground_object(cell) and not grid.bench_bounds.has_point(grid.cell_center(cell)) and not _standing_tree(cell) and not grid.forage.has(cell):
 				_clear_bush(cell)
 				_place(cell, regrowth.item)
 				regrown = true

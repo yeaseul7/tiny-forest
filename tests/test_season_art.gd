@@ -37,17 +37,24 @@ func check_world(game: Node, season: String) -> void:
 		check(chunk.ground.tile_set == stream._tiles and chunk.details.tile_set == stream._tiles, "부분·완성 청크의 지면과 장식")
 		for tree: Sprite2D in chunk.props:
 			var cell: Vector2i = game.grid.cell_at(tree.position)
-			check(tree.texture == art.tree_texture(cell - game.grid.home.position), "숲 수종·좌표")
+			check(tree.texture == view.tree_texture(cell), "숲 수종·좌표")
 		for node in chunk.get_children():
 			if node is Line2D:
 				check(node.texture == art.footpath, "바깥 숲길")
 	for cell in view._trees:
-		var expected: Texture2D = art.tree_texture(cell - game.grid.home.position)
+		var expected: Texture2D = view.tree_texture(cell)
 		check(view._trees[cell].texture == expected, "농장 수종·좌표")
 	for cell in forage._sprites:
 		var item: Resource = game.grid.forage[cell]
 		check(forage._sprites[cell].texture == (art.ground_vine if item.id == "vine" else item.world_texture), "덩굴·나뭇가지 지면 표시")
 	check(game.inventory.catalog.vine.icon == preload("res://assets/items/vine.png"), "가방 덩굴 원본")
+
+func home_cover(game: Node) -> Dictionary:
+	var result := {}
+	for sprite: Sprite2D in game.get_node("Farm/FarmView").ground_details.get_children():
+		if sprite.visible:
+			result[sprite.position] = [sprite.texture.resource_path, sprite.region_rect, sprite.offset]
+	return result
 
 func open_farm(path: String) -> Node:
 	var game = MAIN.instantiate()
@@ -91,7 +98,7 @@ func run() -> void:
 	stream._unload(key)
 	stream._queue.push_front(key)
 	stream._build_rows(key, stream.chunk_size)
-	check(view.forest_trees[tree_cell].position == foot and view.forest_trees[tree_cell].texture == view.art.tree_texture(tree_cell - grid.home.position), "재방문한 청크의 나무")
+	check(view.forest_trees[tree_cell].position == foot and view.forest_trees[tree_cell].texture == view.tree_texture(tree_cell), "재방문한 청크의 나무")
 	var sample_vine: Vector2i = grid.forage.find_key(game.inventory.catalog.vine)
 	check(grid.gather(sample_vine, game.inventory), "기존 덩굴 채집")
 	game.calendar.advance(duration)
@@ -109,7 +116,7 @@ func run() -> void:
 	game.calendar.advance(duration)
 	for site in cut:
 		var fall = view._falling[site]
-		var tree: Texture2D = view.art.tree_texture(site - grid.home.position)
+		var tree: Texture2D = view.tree_texture(site)
 		check(fall.body.texture == tree and fall.get_node("Leaves").texture == (view.art.cherry_leaf if tree == view.art.cherry_trees else view.art.oak_leaf), "넘어지는 중 겨울 수관과 눈 조각 갱신")
 		fall._impact()
 		check(fall.landed and fall.get_node("Leaves").emitting, "착지할 때 계절 파티클 방출")
@@ -121,14 +128,17 @@ func run() -> void:
 	for site: Vector2i in grid.regrown_trees:
 		if site / int(stream.chunk_size) == key:
 			regrown = true
-			check(view.forest_trees[site].texture == view.art.tree_texture(site - grid.home.position), "재생한 겨울 숲 나무")
+			check(view.forest_trees[site].texture == view.tree_texture(site), "재생한 겨울 숲 나무")
 	check(regrown, "숲에 대체 나무 생성")
+	await process_frame
+	var winter_cover := home_cover(game)
 	game._save_game()
 	unload_current_scene()
 	await process_frame
 	game = await open_farm(path)
 	check(game.calendar.season_id == "winter", "저장된 겨울 날짜 복원")
 	check_world(game, "winter")
+	check(home_cover(game) == winter_cover and not winter_cover.is_empty(), "저장을 불러와도 겨울의 장식 종류·위치·채집물 여백이 같다")
 	game.calendar.advance(duration)
 	check(game.get_node("Farm/FarmView").art == SPRING, "다음 해 봄 원본 복귀")
 	unload_current_scene()

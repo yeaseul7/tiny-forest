@@ -72,15 +72,6 @@ fill_to = Vector2(0, 1)
 [sub_resource type="StyleBoxTexture" id="sand"]
 texture = SubResource("gold_texture")
 
-[sub_resource type="StyleBoxFlat" id="focus"]
-draw_center = false
-anti_aliasing = false
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(1, 0.86, 0.52, 1)
-
 [sub_resource type="StyleBoxFlat" id="recipe_paper"]
 bg_color = Color(1, 1, 1, 1)
 corner_radius_top_left = 2
@@ -146,6 +137,18 @@ content_margin_right = 7
 content_margin_bottom = 2
 
 [sub_resource type="StyleBoxEmpty" id="empty"]
+
+[sub_resource type="StyleBoxFlat" id="horizontal_scroll_track"]
+content_margin_left = 0
+content_margin_top = 4
+content_margin_right = 0
+content_margin_bottom = 4
+bg_color = Color(0.1, 0.1, 0.1, 0.6)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+corner_detail = 6
 
 [sub_resource type="StyleBoxFlat" id="work_frame"]
 bg_color = Color(0.80, 0.65, 0.44, 1)
@@ -237,6 +240,23 @@ content_margin_right = 4
 texture_margin_bottom = 5
 content_margin_bottom = 0
 modulate_color = Color(0.80, 0.79, 0.76, 1)
+
+[sub_resource type="StyleBoxEmpty" id="menu_row_plain"]
+content_margin_left = 10
+content_margin_right = 10
+content_margin_top = 1
+content_margin_bottom = 1
+
+[sub_resource type="StyleBoxTexture" id="menu_row_highlight"]
+texture = ExtResource("birch")
+texture_margin_left = 6
+texture_margin_right = 6
+texture_margin_top = 5
+texture_margin_bottom = 5
+content_margin_left = 10
+content_margin_right = 10
+content_margin_top = 1
+content_margin_bottom = 1
 
 [sub_resource type="StyleBoxTexture" id="QuantityButton_normal"]
 texture = ExtResource("birch")
@@ -473,16 +493,6 @@ content_margin_top = 5
 content_margin_bottom = 3
 modulate_color = Color(0.92, 0.89, 0.85, 1)
 
-[sub_resource type="StyleBoxTexture" id="choice_focus"]
-texture = ExtResource("plaque")
-texture_margin_left = 7
-texture_margin_top = 7
-texture_margin_right = 7
-texture_margin_bottom = 7
-axis_stretch_horizontal = 1
-draw_center = false
-modulate_color = Color(1.65, 1.45, 1.15, 1)
-
 [sub_resource type="StyleBoxTexture" id="offer_gold"]
 texture = ExtResource("gold")
 texture_margin_left = 5
@@ -504,6 +514,19 @@ texture_margin_right = 12
 content_margin_right = 0
 texture_margin_bottom = 12
 content_margin_bottom = 0
+
+[sub_resource type="StyleBoxTexture" id="placement_plaque"]
+texture = ExtResource("plaque")
+axis_stretch_horizontal = 1
+texture_margin_left = 7
+texture_margin_top = 7
+texture_margin_right = 7
+texture_margin_bottom = 7
+content_margin_left = 10
+content_margin_right = 10
+content_margin_top = 6
+content_margin_bottom = 6
+modulate_color = Color(1.22, 1.12, 1.02, 1)
 
 [sub_resource type="StyleBoxTexture" id="quickslot_frame"]
 texture = ExtResource("plaque")
@@ -645,21 +668,15 @@ texture_margin_right = 6
 texture_margin_top = 5
 texture_margin_bottom = 5
 
-[sub_resource type="StyleBoxFlat" id="mastery_glow"]
-draw_center = false
-shadow_color = Color(1, 0.73, 0.23, 0.75)
-shadow_size = 4
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_left = 3
-corner_radius_bottom_right = 3
-anti_aliasing = false
-
 [sub_resource type="FontVariation" id="CompactOfferFont"]
 base_font = ExtResource("regular")
 spacing_glyph = -2
 
 [resource]
+WorkTarget/colors/preview = Color(0.98, 0.96, 0.88, 0.12)
+WorkTarget/colors/outline = Color(0.26, 0.15, 0.06, 1)
+WorkTarget/colors/gold = Color(1, 0.76, 0.26, 1)
+WorkTarget/colors/light = Color(1, 0.94, 0.77, 1)
 default_font = ExtResource("regular")
 default_font_size = 12
 Button/colors/font_color = Color(1.000, 0.941, 0.773, 1)
@@ -669,7 +686,7 @@ Button/colors/font_hover_color = Color(1.000, 0.941, 0.773, 1)
 Button/colors/font_hover_pressed_color = Color(1.000, 0.941, 0.773, 1)
 Button/colors/font_pressed_color = Color(1.000, 0.941, 0.773, 1)
 Button/styles/disabled = SubResource("Button_disabled")
-Button/styles/focus = SubResource("focus")
+Button/styles/focus = SubResource("empty")
 Button/styles/hover = SubResource("Button_hover")
 Button/styles/hover_pressed = SubResource("Button_pressed")
 Button/styles/normal = SubResource("Button_normal")
@@ -679,9 +696,14 @@ CategoryTab/colors/font_hover_pressed_color = Color(0.263, 0.157, 0.082, 1)
 CategoryTab/colors/font_pressed_color = Color(0.263, 0.157, 0.082, 1)
 CategoryTab/styles/hover_pressed = SubResource("CategoryTab_pressed")
 CategoryTab/styles/pressed = SubResource("CategoryTab_pressed")
+DiscardChoice/base_type = &"QuantityButton"
+DiscardChoice/styles/normal = SubResource("menu_row_plain")
+DiscardChoice/styles/disabled = SubResource("menu_row_plain")
+DiscardChoice/styles/hover = SubResource("menu_row_highlight")
+DiscardChoice/styles/hover_pressed = SubResource("menu_row_highlight")
+DiscardChoice/styles/pressed = SubResource("menu_row_highlight")
 DialogueChoice/base_type = &"Button"
 DialogueChoice/styles/disabled = SubResource("choice_disabled")
-DialogueChoice/styles/focus = SubResource("choice_focus")
 DialogueChoice/styles/hover = SubResource("choice_hover")
 DialogueChoice/styles/hover_pressed = SubResource("choice_pressed")
 DialogueChoice/styles/normal = SubResource("choice_wood")
@@ -697,6 +719,8 @@ HudText/base_type = &"Label"
 HudText/colors/font_color = Color(1.000, 0.941, 0.773, 1)
 HudText/colors/font_outline_color = Color(0.220, 0.157, 0.098, 1)
 HudText/constants/outline_size = 2
+HScrollBar/styles/scroll = SubResource("horizontal_scroll_track")
+HScrollBar/styles/scroll_focus = SubResource("horizontal_scroll_track")
 SeasonCalendar/base_type = &"PanelContainer"
 SeasonCalendar/styles/panel = SubResource("calendar_paper_style")
 CalendarDate/base_type = &"Label"
@@ -704,10 +728,12 @@ CalendarDate/fonts/font = ExtResource("bold")
 CompactOfferName/base_type = &"Label"
 CompactOfferName/fonts/font = SubResource("CompactOfferFont")
 Label/colors/font_color = Color(0.263, 0.157, 0.082, 1)
+LineEdit/styles/focus = SubResource("empty")
+MasteryTree/colors/reached_link = Color(0.46, 0.54, 0.27, 1)
+MasteryTree/colors/locked_link = Color(0.73, 0.58, 0.40, 1)
 MasteryTree/styles/inactive_outline = SubResource("mastery_inactive_outline")
 MasteryTree/styles/current_outline = SubResource("mastery_current_outline")
 MasteryTree/styles/reached_outline = SubResource("mastery_reached_outline")
-MasteryTree/styles/glow = SubResource("mastery_glow")
 MasteryTree/styles/wood_face = SubResource("QuantityButton_normal")
 OfferSlot/base_type = &"QuantityButton"
 OfferSlot/styles/normal = SubResource("offer_birch")
@@ -733,6 +759,8 @@ ShopClose/styles/hover = SubResource("ShopClose_hover")
 ShopClose/styles/hover_pressed = SubResource("ShopClose_pressed")
 ShopClose/styles/normal = SubResource("ShopClose_normal")
 ShopClose/styles/pressed = SubResource("ShopClose_pressed")
+PlacementPlaque/base_type = &"PanelContainer"
+PlacementPlaque/styles/panel = SubResource("placement_plaque")
 QuickKey/base_type = &"Label"
 QuickKey/fonts/font = ExtResource("bold")
 QuickKey/font_sizes/font_size = 12
@@ -761,11 +789,10 @@ RecipeChoice/base_type = &"SocketButton"
 RecipeChoice/colors/learned = Color(1, 0.92, 0.77, 1)
 RecipeChoice/colors/available = Color(0.84, 0.77, 0.63, 1)
 RecipeChoice/colors/locked = Color(0.69, 0.61, 0.51, 1)
-RecipeChoice/styles/focus = SubResource("recipe_underline")
 RecipeChoice/styles/hover = SubResource("recipe_underline")
+ScrollContainer/styles/focus = SubResource("empty")
 SocketButton/base_type = &"Button"
 SocketButton/styles/disabled = SubResource("empty")
-SocketButton/styles/focus = SubResource("empty")
 SocketButton/styles/hover = SubResource("empty")
 SocketButton/styles/hover_pressed = SubResource("empty")
 SocketButton/styles/normal = SubResource("empty")
@@ -820,6 +847,7 @@ VScrollBar/styles/grabber = SubResource("QuantityButton_normal")
 VScrollBar/styles/grabber_highlight = SubResource("QuantityButton_hover")
 VScrollBar/styles/grabber_pressed = SubResource("QuantityButton_pressed")
 VScrollBar/styles/scroll = SubResource("ShopClose_normal")
+VScrollBar/styles/scroll_focus = SubResource("ShopClose_normal")
 UnmetRequirement/base_type = &"Label"
 UnmetRequirement/colors/font_color = Color(0.64, 0.14, 0.09, 1)
 WoodTitle/base_type = &"Label"

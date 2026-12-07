@@ -8,6 +8,7 @@
 [sub_resource type="Resource" id="placement"]
 script = ExtResource("shape")
 tiles = Vector2i(2, 1)
+rotatable = true
 home_only = false
 
 [resource]
@@ -15,7 +16,7 @@ script = ExtResource("item")
 placement = SubResource("placement")
 id = "workbench"
 display_name = "목조 제작대"
-description = "울타리 밖 빈 땅 2칸 · R로 회전 · Space로 설치"
+description = "밭 밖 빈 땅 2칸 · R로 회전 · 클릭 또는 Space로 설치"
 kind = 7
 icon = ExtResource("icon")
 consumable = true
