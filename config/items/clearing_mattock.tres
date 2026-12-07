@@ -13,7 +13,7 @@ region = Rect2(100, 0, 32, 32)
 [resource]
 script = ExtResource("item")
 id = "clearing_mattock"
-display_name = "개간괭이"
+display_name = "개간용 괭이"
 description = "밭 안에서는 옆 잔디 한 칸을 개간하고 그 칸의 울타리를 회수합니다. 밭 밖에서는 기둥만 회수합니다."
 icon = SubResource("icon")
 tilling_tool = ExtResource("tool")

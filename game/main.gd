@@ -2,6 +2,7 @@ extends Node2D
 
 const FarmGrid = preload("res://features/farm/farm_grid.gd")
 const Inventory = preload("res://features/inventory/inventory.gd")
+const ResidentVisit := preload("res://features/greeting/resident_visit.gd")
 const Greeting := preload("res://features/greeting/first_greeting.gd")
 const SEASON_MUSIC := {
 	"spring": preload("res://assets/audio/sunday_morning_in_the_garden.mp3"),
@@ -19,15 +20,20 @@ var legacy_calendar_path := "user://calendar.dat"
 var _save := Save.new()
 var _save_enabled := false
 var _startup_notice := ""
-var _first_workbench_goal := false
+@onready var editor = $HUD/Inventory/%StructureEditor
+@onready var active_request = $HUD/Inventory/%ActiveRequest
 var grid: RefCounted
 var inventory: RefCounted
+var shop_visit: ResidentVisit
+var _shop_approach_retry := 0.0
+
+func _enter_tree() -> void:
+	preload("res://features/ui/locale_fonts.gd").apply(TranslationServer.get_locale())
 
 func _ready() -> void:
 	var saved := _load_game() if get_tree().current_scene == self else {}
 	if saved.is_empty():
 		_new_models()
-	_first_workbench_goal = saved.get("first_workbench_goal", saved.is_empty()) == true and not grid.bench_bounds.has_area()
 	grid.season_id = calendar.season_id
 	$HUD/Calendar.present(calendar)
 	calendar.season_changed.connect(_update_season_music)
@@ -37,12 +43,13 @@ func _ready() -> void:
 	calendar.season_changed.connect(Callable($Farm/Forage, "set_season"))
 	calendar.season_changed.connect($HUD/SeedShop.refresh_seed_order)
 	$Farm/FarmView.set_season(calendar.season_id)
-	$Farm/FarmView.configure(grid)
-	$Farm/Sprinklers.configure(grid, $Farm/Player, inventory, $Farm/FarmView.art)
-	$Farm/Chests.configure(grid, $Farm/Player, inventory)
+	var placement_ground: Node2D = $Farm/PlacementGround
+	$Farm/FarmView.configure(grid, placement_ground)
+	$Farm/Sprinklers.configure(grid, $Farm/Player, inventory, $Farm/FarmView.art, placement_ground)
+	$Farm/Chests.configure(grid, $Farm/Player, inventory, placement_ground)
 	$Farm/FarmView.visibility_changed.connect(func(): $Farm/Chests.set_loaded($Farm/FarmView.visible))
 	$Farm/Chests.notice.connect(_show_notice)
-	$Farm/Workbench.configure(grid, $Farm/Player, inventory, $Farm/FarmView.art, $HUD/PlacementReason)
+	$Farm/Workbench.configure(grid, $Farm/Player, inventory, $Farm/FarmView.art, $HUD/PlacementReason, placement_ground)
 	$HUD/Notice/Timer.timeout.connect($HUD/Notice.hide)
 	grid.fences_recovered.connect(_show_recovered_fences)
 	grid.forage_gathered.connect($Farm/FarmView.show_forage_pickup)
@@ -51,8 +58,8 @@ func _ready() -> void:
 	$Farm/Player/Tilling.axe_struck.connect($Farm/FarmView.show_axe_hit)
 	$Farm/Player/Tilling.tillable_changed.connect($Farm/FarmView.show_tillable_cells)
 	$Farm/Player/Tilling.rare_harvested.connect($Farm/FarmView.show_rare_harvest)
-	$Farm/Player/Tilling.target_changed.connect($Farm/FarmView.show_work_target)
-	$Farm/Player/Tilling.world_focus_changed.connect($Farm/FarmView.show_world_focus.unbind(1))
+	$Farm/Player/Tilling.preview_changed.connect($Farm/FarmView.show_work_target)
+	$Farm/Player/Tilling.world_focus_changed.connect($Farm/FarmView.show_world_focus)
 	$Farm/Player/Tilling.world_focus_changed.connect($Farm/ClickFocus.show_target.bind(grid))
 	$Farm/Player.configure(grid, settings.tiles_per_second, grid.size / 2, settings.bare_hands)
 	if not saved.is_empty():
@@ -60,10 +67,38 @@ func _ready() -> void:
 		$Farm/Player.facing = saved.facing
 	$Farm/Player.bind_inventory(inventory, settings.bare_hands)
 	$StructurePlacement.bind_inventory(inventory)
+	var resident_feet: Dictionary = saved.npc_positions if saved.get("npc_positions") is Dictionary else {}
+	var journeys: Dictionary = saved.resident_visits if saved.get("resident_visits") is Dictionary else {}
+	var keeper: Sprite2D = $Farm/FarmView.shopkeeper
+	if keeper != null:
+		shop_visit = ResidentVisit.new()
+		shop_visit.name = "Visit"
+		keeper.add_child(shop_visit)
+		var lane := PackedVector2Array()
+		var fork: Vector2 = grid.village_paths.junction_at(grid.shop_door.y)
+		if fork.is_finite():
+			lane.append(fork)
+		lane.append(grid.shop_door)
+		shop_visit.configure(keeper, $StructurePlacement/Residents, grid.shop_door, Greeting.meeting_foot(grid) + Vector2.RIGHT * grid.tile_size, lane)
+		var shop_journey: Dictionary = journeys.Shopkeeper if journeys.get("Shopkeeper") is Dictionary else {}
+		shop_visit.restore_place(resident_feet.get("Shopkeeper", keeper.position), shop_journey)
+		shop_visit.arrived.connect(_shopkeeper_arrived)
 	$StructurePlacement.preview_cleared.connect(_clear_placement_feedback)
 	$HUD/Storage.configure($Farm/Player, inventory, $Farm/Chests)
 	$HUD/Storage.visibility_changed.connect(_update_farm_hud)
+	$HUD/Inventory/%Skills.request_reward_amounts = $FirstGreeting.request_reward_amounts
+	$HUD/Inventory/%Skills.received_goals = $FirstGreeting.growth_goal_states
+	$FirstGreeting.finished.connect($HUD/Inventory._refresh_skills)
+	$FirstGreeting.feast_changed.connect($HUD/Inventory._refresh_skills)
+	$FirstGreeting.lesson_changed.connect($HUD/Inventory._refresh_skills)
 	$HUD/Inventory.configure(inventory, $Farm/Player)
+	editor.configure($Farm/Player)
+	editor.mode_changed.connect(_update_world_feedback)
+	editor.committed.connect(_save_game)
+	$HUD/Inventory/%EditButton.pressed.connect(_toggle_editor)
+	$HUD/Inventory/FieldHUD.item_rect_changed.connect(_refresh_work_hint)
+	active_request.visibility_changed.connect(_refresh_work_hint)
+	_refresh_work_hint()
 	$HUD/Inventory.panel.visibility_changed.connect(_update_farm_hud)
 	$HUD/Inventory.skills_panel.visibility_changed.connect(_update_farm_hud)
 	$HUD/Workbench.configure(inventory, $Farm/Player)
@@ -78,27 +113,67 @@ func _ready() -> void:
 	$HUD/PestGame.visibility_changed.connect(_update_farm_hud)
 	$HUD/Controls/Popup.visibility_changed.connect(_update_world_feedback)
 	$HUD/Controls.save_and_exit_requested.connect(_save_and_exit)
-	if _first_workbench_goal:
-		$HUD/WorkbenchGoal/Row/Icon.texture = inventory.catalog[grid.BENCH_ITEM].icon
-		inventory.changed.connect(_update_workbench_goal)
-		inventory.quick_slot_selected.connect(_update_workbench_goal)
-		grid.workbench_placed.connect(_finish_workbench_goal, CONNECT_ONE_SHOT)
-		_update_workbench_goal()
 	var fresh_farm := _save_enabled and saved.is_empty() and not FileAccess.file_exists(legacy_calendar_path)
 	var intro: int = saved.get("first_greeting", Greeting.Phase.APPROACH if fresh_farm else Greeting.Phase.DONE)
-	if intro >= Greeting.Phase.APPROACH and intro <= Greeting.Phase.NAME:
+	$FirstGreeting.player_name = saved.get("player_name", "")
+	$FirstGreeting.has_house = grid.headman_lot.has_area()
+	$FirstGreeting.feast = saved.get("feast_request", Greeting.Feast.NOT_OFFERED)
+	$FirstGreeting.shop_intro = saved.get("shop_intro", Greeting.ShopIntro.DONE if $FirstGreeting.feast == Greeting.Feast.DELIVERED else Greeting.ShopIntro.NOT_STARTED)
+	$FirstGreeting.feast_changed.connect(_invite_shopkeeper)
+	$FirstGreeting.shop_page_changed.connect(_save_game)
+	$FirstGreeting.shop_visit_finished.connect(_close_shopkeeper_conversation)
+	# 과거에 시금치를 이미 건넨 농장은 덩굴 설명부터 새 부탁을 받을 수 있다.
+	$FirstGreeting.lesson = saved.get("fertilizer_lesson", Greeting.Lesson.VINE if $FirstGreeting.feast == Greeting.Feast.DELIVERED else Greeting.Lesson.NONE)
+	$FirstGreeting.feast_changed.connect(_settle_request_rewards.bind(false))
+	$FirstGreeting.feast_changed.connect(_save_game)
+	$FirstGreeting.lesson_changed.connect(_save_game)
+	$FirstGreeting.lesson_changed.connect(_update_headman_marker)
+	$FirstGreeting.recipe_revealed.connect(_on_recipe_revealed)
+	$HUD/Workbench.job.finished.connect($FirstGreeting.workbench_crafted.bind(inventory.progression))
+	$FirstGreeting.visit_finished.connect(_close_headman_conversation)
+	$FirstGreeting/Interior.talk_requested.connect(_open_headman_conversation.bind(true))
+	$FirstGreeting/Interior.exit_requested.connect(_exit_headman_house)
+	$HouseEntry.finished.connect($FirstGreeting.finish_house_transition)
+	var visitor: ResidentVisit = $Farm/Headman/Visit
+	var meeting := Greeting.headman_foot(grid)
+	var door: Vector2 = grid.headman_door if grid.headman_lot.has_area() else meeting + Vector2.LEFT * grid.tile_size * 3
+	visitor.configure($Farm/Headman, $StructurePlacement/Residents, door, meeting, grid.village_paths.headman)
+	$Farm/Headman.scale = Vector2.ONE * grid.tile_size / 32.0
+	visitor.arrived.connect($FirstGreeting.visitor_arrived)
+	visitor.arrived.connect(func(_place): _update_headman_marker())
+	visitor.door_changed.connect($Farm/FarmView.set_headman_door_open)
+	var journey: Dictionary = journeys.Headman if journeys.get("Headman") is Dictionary else {}
+	if intro >= Greeting.Phase.APPROACH and intro <= Greeting.Phase.ASK_WORKBENCH:
+		$FirstGreeting.name_field.text = saved.get("name_draft", "")
+		$FirstGreeting.name_confirmed.connect(_save_game, CONNECT_ONE_SHOT)
 		$HUD.hide()
 		$FirstGreeting.finished.connect(_finish_first_greeting, CONNECT_ONE_SHOT)
-		$FirstGreeting.begin($Farm/Player, $Farm/Headman, intro)
+		$FirstGreeting.begin($Farm/Player, $Farm/Headman, intro, journey)
 		_update_world_feedback()
+	elif get_tree().current_scene == self:
+		if $FirstGreeting.feast == Greeting.Feast.NOT_OFFERED or not grid.headman_lot.has_area():
+			visitor.wait_at_field(resident_feet.get("Headman", meeting))
+		elif journey.get("place") == ResidentVisit.Place.TO_HOME:
+			visitor.wait_at_field(resident_feet.get("Headman", meeting))
+			visitor.mission_given(ResidentVisit.Report.AT_HOME)
+			visitor.restore_journey(journey)
+		else:
+			visitor.wait_at_home()
+	active_request.configure($FirstGreeting, inventory, grid)
+	$FirstGreeting/RoomRequestCorner/ActiveRequest.configure($FirstGreeting, inventory, grid)
+	grid.workbench_placed.connect(_settle_request_rewards)
+	inventory.changed.connect(_settle_request_rewards)
+	grid.workbench_placed.connect(_update_headman_marker)
+	inventory.changed.connect(_update_headman_marker)
+	$FirstGreeting.feast_changed.connect(_update_headman_marker)
+	$FirstGreeting.visibility_changed.connect(_update_headman_marker)
+	$FirstGreeting/Dialogue.visibility_changed.connect(_update_headman_marker)
+	_update_headman_marker()
 	_set_starting_zoom()
 	get_viewport().size_changed.connect(_follow_player)
 	_follow_player()
 	if grid.size != grid.home.size:
 		$Farm/WorldStream.configure(grid, $Farm/FarmView)
-	# 지면 스프라이트의 생성·회수만 관찰한다. 채집 후보와 난수는 기존 모델이 관리한다.
-	$Farm/Forage.child_entered_tree.connect($Farm/FarmView.schedule_cover_refresh.unbind(1))
-	$Farm/Forage.child_exiting_tree.connect($Farm/FarmView.schedule_cover_refresh.unbind(1))
 	$Farm/Forage.configure(grid, $Farm/FarmView, $Farm/WorldStream, $Farm/Player, inventory.catalog, saved.get("forage", {}))
 	$Farm/FarmView.refresh_cover_obstacles()
 	# 먼 곳에서 재개해도 농장 장식을 읽은 뒤에 첫 청크를 전환한다.
@@ -106,9 +181,97 @@ func _ready() -> void:
 		$Farm/WorldStream.update_focus($Farm/Player.position, Vector2.ZERO)
 	if not _startup_notice.is_empty():
 		_show_notice(_startup_notice)
+	_invite_shopkeeper()
+	if shop_visit != null:
+		$StructurePlacement.shopkeeper_away = $FirstGreeting.shop_intro in range(Greeting.ShopIntro.EXPECTED, Greeting.ShopIntro.DONE) or shop_visit.place == ResidentVisit.Place.TO_HOME
+		$HUD/SeedShop.visited = $FirstGreeting.shop_intro == Greeting.ShopIntro.DONE
+		_try_shopkeeper_greeting()
+	_settle_request_rewards()
+
+func _settle_request_rewards(save_payment := true) -> void:
+	var amount: int = inventory.credit_request_rewards($FirstGreeting.earned_request_rewards(inventory))
+	if amount == 0:
+		return
+	$RequestPayment/Receipt/Amount.text = tr("의뢰 보상 +%d원") % amount
+	$RequestPayment/Receipt.show()
+	$RequestPayment/Timer.start()
+	if save_payment:
+		# 설치·수확 신호를 보낸 작업까지 마친 뒤 지갑과 월드를 함께 저장한다.
+		_save_game.call_deferred()
+
+func _update_headman_marker() -> void:
+	var ready: bool = not $FirstGreeting.visible and $FirstGreeting.is_request_ready(inventory)
+	var place: int = $Farm/Headman/Visit.place
+	$Farm/Headman/RequestMarker.visible = ready and place == ResidentVisit.Place.FARM
+	var room = $FirstGreeting/Interior
+	room.request_marker.visible = room.visible and not $FirstGreeting/Dialogue.visible and $FirstGreeting.can_report_request(inventory)
+
+func _on_recipe_revealed() -> void:
+	$RequestPayment/Timer.stop()
+	$RequestPayment/Receipt.hide()
+	$HUD/LevelChime.play()
 
 func _finish_first_greeting() -> void:
-	$Farm/Player.greeting_open = false
+	$Farm/Headman/Visit.mission_given(ResidentVisit.Report.AT_FARM)
+	_close_headman_conversation()
+	_settle_request_rewards(false)
+	_save_game()
+
+func _close_headman_conversation() -> void:
+	var visitor: ResidentVisit = $Farm/Headman/Visit
+	if $FirstGreeting.feast == Greeting.Feast.ACTIVE and visitor.place == ResidentVisit.Place.FARM and grid.headman_lot.has_area():
+		visitor.mission_given(ResidentVisit.Report.AT_HOME)
+		_update_headman_marker()
+		_save_game()
+	$Farm/Player.finish_dialogue()
+	$HUD.show()
+	_update_farm_hud()
+
+func _invite_shopkeeper() -> void:
+	var greeting = $FirstGreeting
+	if shop_visit == null or greeting.feast != Greeting.Feast.ACTIVE or greeting.shop_intro != Greeting.ShopIntro.NOT_STARTED:
+		return
+	greeting.shop_intro = Greeting.ShopIntro.EXPECTED
+	$StructurePlacement.shopkeeper_away = true
+	shop_visit.come_to_farm()
+
+func _shopkeeper_arrived(place: int) -> void:
+	if place == ResidentVisit.Place.HOME:
+		$StructurePlacement.shopkeeper_away = false
+
+func _try_shopkeeper_greeting(delta := 0.0) -> void:
+	var greeting = $FirstGreeting
+	if greeting.shop_intro <= Greeting.ShopIntro.NOT_STARTED or greeting.shop_intro >= Greeting.ShopIntro.DONE or greeting.visible:
+		return
+	var player = $Farm/Player
+	if not _world_feedback_visible() or player.interaction_blocked or editor.visible or player.get_node("Tilling").is_working() or player.placement.active():
+		return
+	var keeper: Node2D = shop_visit.get_parent()
+	if not keeper.is_visible_in_tree() or keeper.position.distance_to(shop_visit.meeting) > grid.tile_size * 6:
+		return
+	if player.position.distance_to(keeper.position) > grid.tile_size * 1.25 or not grid.walk_to(player.position, keeper.position).is_equal_approx(keeper.position):
+		_shop_approach_retry = maxf(0.0, _shop_approach_retry - delta)
+		if _shop_approach_retry == 0.0 and player.position.distance_to(shop_visit.meeting) <= grid.tile_size * 5:
+			_shop_approach_retry = 1.0
+			shop_visit.approach_farmer(player.position)
+		return
+	if shop_visit.place == ResidentVisit.Place.TO_FARM:
+		shop_visit.wait_at_field(keeper.position)
+	if shop_visit.place != ResidentVisit.Place.FARM:
+		return
+	player.greeting_open = true
+	var direction: Vector2 = keeper.position - player.position
+	player.facing = Vector2i(signf(direction.x), 0) if absf(direction.x) > absf(direction.y) else Vector2i(0, signf(direction.y))
+	keeper.walk(0.0, -direction)
+	player.refresh_visual()
+	$HUD.hide()
+	greeting.greet_from_shop()
+	_update_world_feedback()
+
+func _close_shopkeeper_conversation() -> void:
+	shop_visit.mission_given(ResidentVisit.Report.AT_HOME)
+	$HUD/SeedShop.visited = true
+	$Farm/Player.finish_dialogue()
 	$HUD.show()
 	_update_farm_hud()
 	_save_game()
@@ -124,7 +287,7 @@ func _update_season_music(season_id: String) -> void:
 
 func _new_models() -> void:
 	grid = FarmGrid.new(Vector2i(settings.farm_width, settings.farm_height), settings.tile_size, settings.bed_size, settings.inventory_settings, settings.world_seed, settings.world_layout)
-	inventory = Inventory.new(settings.inventory_settings)
+	inventory = Inventory.new(settings.inventory_settings, calendar)
 
 func _load_game() -> Dictionary:
 	_save.path = save_path
@@ -152,7 +315,31 @@ func _load_game() -> Dictionary:
 			if path == save_path:
 				damaged_primary = true
 			continue
-		if data.has("first_greeting") and (not data.first_greeting is int or data.first_greeting < Greeting.Phase.DONE or data.first_greeting > Greeting.Phase.NAME):
+		if data.has("first_greeting") and (not data.first_greeting is int or data.first_greeting < Greeting.Phase.DONE or data.first_greeting > Greeting.Phase.ASK_WORKBENCH):
+			if path == save_path:
+				damaged_primary = true
+			continue
+		var feast: Variant = data.get("feast_request", Greeting.Feast.NOT_OFFERED)
+		if not feast is int or feast not in Greeting.Feast.values():
+			if path == save_path:
+				damaged_primary = true
+			continue
+		var shop_intro: Variant = data.get("shop_intro", Greeting.ShopIntro.NOT_STARTED)
+		if not shop_intro is int or shop_intro not in Greeting.ShopIntro.values():
+			if path == save_path:
+				damaged_primary = true
+			continue
+		if data.has("fertilizer_lesson"):
+			var lesson: Variant = data.fertilizer_lesson
+			var delivered: bool = feast == Greeting.Feast.DELIVERED
+			var started_lesson: bool = lesson is int and lesson > Greeting.Lesson.NONE
+			if not lesson is int or lesson not in Greeting.Lesson.values() or started_lesson != delivered:
+				if path == save_path:
+					damaged_primary = true
+				continue
+		var name_value: Variant = data.get("player_name", "")
+		var draft: Variant = data.get("name_draft", "")
+		if not name_value is String or not draft is String or (data.get("first_greeting", 0) > Greeting.Phase.NAME and name_value.strip_edges().is_empty()):
 			if path == save_path:
 				damaged_primary = true
 			continue
@@ -167,7 +354,16 @@ func _load_game() -> Dictionary:
 			continue
 		var quick_count := Inventory.saved_quick_slot_count(data.inventory)
 		var migrated := quick_count > 0 and Save.migrate_twig_bundles(data.inventory, data.farm, quick_count, inventory.store.max_stack("twig"))
-		if not migrated or not inventory.restore_snapshot(data.inventory) or not grid.restore_snapshot(data.farm, inventory.catalog) or not $Farm/Forage.validate_snapshot(data.forage, inventory.catalog, grid):
+		if not migrated or not inventory.restore_snapshot(data.inventory) or not $Farm/Forage.validate_snapshot(data.forage, inventory.catalog, grid):
+			if path == save_path:
+				damaged_primary = true
+			continue
+		var occupied := {}
+		if not data.farm.get("headman_door") is Vector2i:
+			occupied[grid.cell_at(data.position)] = true
+		for entry: Dictionary in data.forage.active:
+			occupied[Vector2i(entry.cell[0], entry.cell[1])] = true
+		if not grid.restore_snapshot(data.farm, inventory.catalog, occupied):
 			if path == save_path:
 				damaged_primary = true
 			continue
@@ -177,6 +373,20 @@ func _load_game() -> Dictionary:
 			continue
 		if not data.inventory.progression.has("levels"):
 			Save.restore_action_evidence(inventory.progression, grid, data.farm, data.forage)
+		# 이전 저장에는 제작대와 잔치 의뢰의 결과만 남아 있다.
+		var progress = inventory.progression
+		if not data.has("fertilizer_lesson"):
+			# 이전 버전은 소똥 비료 제작법을 시작부터 제공했다.
+			progress.learn_recipe(Greeting.FERTILIZER_RECIPE)
+		if (grid.bench_bounds.has_area() or feast != Greeting.Feast.NOT_OFFERED) and progress.history.count("place", grid.BENCH_ITEM) == 0:
+			progress.record_action("place", grid.BENCH_ITEM)
+		if feast == Greeting.Feast.DELIVERED and progress.delivered_crop_quantity(Greeting.FEAST_CROP.id, "headman") == 0:
+			# 옛 상추 의뢰의 완료를 인정하되 현재 보유한 시금치의 수확 기록은 건드리지 않는다.
+			if progress.history.count("deliver", "lettuce", "headman") == 0:
+				progress.history.record("deliver", "lettuce", "headman", Greeting.FEAST_QUANTITY)
+			progress.complete_request("farming_deliver_lettuce", false)
+		if data.get("fertilizer_lesson") == Greeting.Lesson.COMPLETE:
+			progress.complete_request(Greeting.FERTILIZER_MISSION, false)
 		var old_boundary: Variant = data.farm.get("boundary")
 		if not old_boundary is Dictionary or not old_boundary.has("posts"):
 			grid.clear_legacy_post_conflicts(data.position, data.forage.active)
@@ -202,9 +412,24 @@ func _save_game() -> bool:
 		return false
 	var data := {"played": calendar.played_seconds, "position": $Farm/Player.position,
 		"facing": $Farm/Player.facing, "inventory": inventory.snapshot(),
-		"farm": grid.snapshot(), "forage": $Farm/Forage.snapshot(), "pest": $HUD/PestGame.snapshot()}
-	if _first_workbench_goal:
-		data["first_workbench_goal"] = true
+		"farm": grid.snapshot(), "forage": $Farm/Forage.snapshot(), "pest": $HUD/PestGame.snapshot(),
+		"npc_positions": $StructurePlacement/Residents.snapshot()}
+	var journeys := {}
+	for actor: Node2D in [$Farm/Headman, $Farm/FarmView.shopkeeper]:
+		if actor != null:
+			var visit: ResidentVisit = actor.get_node("Visit")
+			if visit.place != ResidentVisit.Place.FARM:
+				journeys[String(actor.name)] = visit.snapshot()
+	if not journeys.is_empty():
+		data["resident_visits"] = journeys
+	if $FirstGreeting.feast != Greeting.Feast.NOT_OFFERED:
+		data["feast_request"] = $FirstGreeting.feast
+	data["shop_intro"] = $FirstGreeting.shop_intro
+	data["fertilizer_lesson"] = $FirstGreeting.lesson
+	if not $FirstGreeting.player_name.is_empty():
+		data["player_name"] = $FirstGreeting.player_name
+	if $FirstGreeting.phase == Greeting.Phase.NAME and not $FirstGreeting.name_field.text.is_empty():
+		data["name_draft"] = $FirstGreeting.name_field.text
 	if $FirstGreeting.phase != Greeting.Phase.DONE:
 		data["first_greeting"] = $FirstGreeting.phase
 	var saved := _save.write(data)
@@ -225,6 +450,8 @@ func _exit_tree() -> void:
 	_save_game()
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_inside_tree():
+		preload("res://features/ui/locale_fonts.gd").apply(TranslationServer.get_locale())
 	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_CLOSE_REQUEST]:
 		_save_game()
 
@@ -252,64 +479,101 @@ func _update_farm_hud() -> void:
 func _world_feedback_visible() -> bool:
 	return $HUD.visible and $HUD/Controls.visible and not $HUD/Controls/Popup.visible
 
-func _finish_workbench_goal() -> void:
-	_first_workbench_goal = false
-	inventory.changed.disconnect(_update_workbench_goal)
-	inventory.quick_slot_selected.disconnect(_update_workbench_goal)
-	_update_workbench_goal()
-
-func _update_workbench_goal() -> void:
-	var card: PanelContainer = $HUD/WorkbenchGoal
-	card.visible = _first_workbench_goal and _world_feedback_visible() and inventory.quantity(grid.BENCH_ITEM) > 0
-	if card.visible:
-		var slot: int = inventory.quick_index(grid.BENCH_ITEM)
-		if slot < 0:
-			%WorkbenchStep.text = tr("가방에서 제작대를 퀵슬롯에 등록하세요.")
-		elif inventory.selected_slot != slot or $StructurePlacement.selection_cancelled():
-			%WorkbenchStep.text = tr("%d번 슬롯에서 제작대를 선택하세요.") % (slot + 1)
-		else:
-			%WorkbenchStep.text = tr("밭 밖의 빈 잔디 두 칸 옆에 서세요.")
-		card.reset_size()
-	$HUD/WorkStatus.position.y = card.position.y + card.size.y + 4 if card.visible else 20.0
+func _refresh_work_hint() -> void:
+	var field: Control = $HUD/Inventory/FieldHUD
+	var hint: Label = $HUD/WorkStatus
+	hint.global_position = (field.global_position + Vector2(8, 8)).round()
+	hint.visible = _world_feedback_visible() and not editor.visible and not active_request.is_visible_in_tree()
 
 func _clear_placement_feedback() -> void:
 	$HUD/Inventory/%PlacementPanel.hide()
 	$Farm/FarmView.show_fence_preview($Farm/FarmView.NO_FENCE, false)
-	_update_workbench_goal()
 
 func _update_world_feedback() -> void:
 	var in_field := _world_feedback_visible()
+	if not in_field and editor.visible:
+		editor.close()
+	$HUD/Inventory/FieldHUD/RequestCorner.visible = in_field and not editor.visible
+	$HUD/Inventory/%FieldShortcuts.visible = in_field and not editor.visible
+	$HUD/Inventory/%QuickSlotFrame.visible = not editor.visible and not ($HUD/Inventory.panel.visible or $HUD/Inventory.skills_panel.visible)
 	$StructurePlacement.set_field_visible(in_field)
-	_update_workbench_goal()
 	$HUD/Calendar.visible = in_field
 	$HUD/Position.visible = in_field
-	$HUD/WorkStatus.visible = in_field
-	$HUD/Inventory/%SkillsButton.visible = in_field
+	_refresh_work_hint()
 	if not in_field:
 		$HUD/Notice/Timer.stop()
 		$HUD/Notice.hide()
 		$HUD/LevelChime.stop()
 
+func _toggle_editor() -> void:
+	if not _world_feedback_visible() or $Farm/Player.interaction_blocked:
+		return
+	if editor.visible:
+		editor.close()
+	else:
+		editor.open()
+
+func _input(event: InputEvent) -> void:
+	if event.is_echo() or not is_node_ready() or not _world_feedback_visible():
+		return
+	if event.is_action_pressed("edit_structures"):
+		_toggle_editor()
+	elif editor.visible and event.is_action_pressed("cancel_work"):
+		editor.cancel_step()
+	elif editor.visible and event.is_action_pressed("rotate_placement"):
+		editor.rotate()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
 func _unhandled_input(event: InputEvent) -> void:
 	var player = $Farm/Player
-	if not _world_feedback_visible() or player.interaction_blocked or player.is_moving or event.is_echo():
+	if not _world_feedback_visible() or player.interaction_blocked or event.is_echo():
 		return
 	var work = player.get_node("Tilling")
-	if work.is_working():
+	var talk: bool = event.is_action_pressed("use_tool") and player.placement.can_talk_to_headman()
+	if work.is_working() or (player.is_moving and not talk):
 		return
 	var clicked: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed
 	if not clicked and not event.is_action_pressed("use_tool"):
 		if event is InputEventMouseMotion:
 			work.update_target()
 		return
+	if editor.visible:
+		editor.field_use()
+		get_viewport().set_input_as_handled()
+		return
 	work.update_target()
-	match work.field_action:
+	match &"headman" if talk else work.field_action:
 		&"place": player.placement.confirm()
 		&"storage": $Farm/Chests.interact(work.selected_cell)
 		&"bench": $HUD/Workbench.open()
 		&"shop": $HUD/SeedShop._enter()
+		&"headman": _open_headman_conversation(false)
+		&"headman_home":
+			player.greeting_open = true
+			$HouseEntry.play(_open_headman_conversation.bind(true))
 		&"work": work.try_start()
 	get_viewport().set_input_as_handled()
+
+func _open_headman_conversation(at_home: bool) -> void:
+	$Farm/Player.greeting_open = true
+	$HUD.hide()
+	$FirstGreeting.visit($Farm/Headman, inventory, at_home)
+	_update_world_feedback()
+
+func _exit_headman_house() -> void:
+	$HouseEntry.play(_return_to_door)
+	await $HouseEntry.finished
+	$Farm/Player.finish_dialogue()
+
+func _return_to_door() -> void:
+	$FirstGreeting.leave_house()
+	$Farm/Player.facing = Vector2i.DOWN
+	$Farm/Player/Tilling.clear_mouse_target()
+	$Farm/Player.refresh_visual()
+	$HUD.show()
+	_update_farm_hud()
 
 func _set_starting_zoom() -> void:
 	var tile: float = grid.tile_size
@@ -325,7 +589,14 @@ func _follow_player() -> void:
 	# 걸음이나 작업 프레임에 따라 흔들리지 않도록 발에서 반 칸 위의 몸통을 따라간다.
 	var center: Vector2 = $Farm/Player.position + Vector2.UP * grid.tile_size * 0.5
 	if $FirstGreeting.visible:
-		center = $Farm/Player.position + Vector2(-0.6, -0.125) * grid.tile_size
+		center = $Farm/Player.position + Vector2.LEFT * 0.6 * grid.tile_size
+		if $FirstGreeting.talking_to_shopkeeper:
+			center = $Farm/Player.position.lerp(shop_visit.get_parent().position, 0.5)
+		center += (get_viewport_rect().get_center() - $FirstGreeting.actors_focus) / camera.zoom
+		if $FirstGreeting.phase == Greeting.Phase.APPROACH:
+			var actor: Node2D = $Farm/Headman
+			var remaining := actor.position.distance_to(Greeting.headman_foot(grid))
+			center = center.lerp(actor.position + Vector2.UP * grid.tile_size, smoothstep(0, 3 * grid.tile_size, remaining))
 	elif $StructurePlacement.active():
 		var viewport := get_viewport_rect()
 		var field: Rect2 = $HUD/Inventory/FieldHUD.get_global_rect()
@@ -345,6 +616,8 @@ func _follow_player() -> void:
 		$Farm/FarmView.queue_redraw()
 
 func _process(delta: float) -> void:
+	if shop_visit != null:
+		_try_shopkeeper_greeting(delta)
 	var previous_day := calendar.elapsed_days
 	var previous_checkpoint := floori(calendar.played_seconds / Save.INTERVAL)
 	calendar.advance(delta)
@@ -372,25 +645,30 @@ func _process(delta: float) -> void:
 				status = tr("재성장 중")
 			$HUD/Position.text += "\n%s · %s" % [tr(crop.rare_display_name) if grid.is_rare(cell) else tr(crop.display_name), status]
 	var player = $Farm/Player
+	var placement: Node = player.placement
 	var prompt := ""
-	match work.field_action:
+	match &"headman" if placement.can_talk_to_headman() else work.field_action:
 		&"storage":
 			prompt = tr("클릭 / Space · 나무 상자 열기") if grid.chests.has(cell) else tr("클릭 / Space · 나뭇가지 100개 풀기")
 		&"bench": prompt = tr("클릭 / Space · 제작대 열기")
 		&"shop": prompt = tr("클릭 / Space · 농장 상점 열기")
+		&"headman_home": prompt = tr("클릭 / Space · 이장님 댁 들어가기")
+		&"headman":
+			var aimed: bool = work.field_action == &"headman"
+			if $FirstGreeting.feast == Greeting.Feast.ACTIVE and $FirstGreeting.is_request_ready(inventory):
+				prompt = tr("클릭 / Space · 시금치 5포기 건네기") if aimed else tr("Space · 시금치 5포기 건네기")
+			else:
+				prompt = tr("클릭 / Space · 이장님과 대화") if aimed else tr("Space · 이장님과 대화")
 		&"work": prompt = work.action_hint()
-	var placement: Node = player.placement
 	var guiding: bool = placement.active() and not player.interaction_blocked and work.field_action != &"storage"
 	$HUD/Inventory/%PlacementPanel.present(inventory.selected_item() if guiding else null)
-	$HUD/Position.visible = _world_feedback_visible() and not guiding
+	$HUD/Position.visible = _world_feedback_visible() and not editor.visible and not guiding
 	var fence_cell: Vector2i = work.NO_CELL
 	if guiding and inventory.selected_id() == grid.FENCE_ITEM and placement.can_preview():
 		var target: Vector2i = work.work_cell if work.is_working() else player.placement.target_cell()
 		fence_cell = target
 	$Farm/FarmView.show_fence_preview(fence_cell, fence_cell != work.NO_CELL and grid.fence_placement_error(player.occupied_cell(), fence_cell).is_empty())
 	$HUD/WorkStatus.text = prompt
-	# 시작 직후에는 맨손 경작 안내와 첫 목표가 동시에 서로 다른 입력을 권하지 않게 한다.
-	$HUD/WorkStatus.visible = _world_feedback_visible() and not ($HUD/WorkbenchGoal.visible and inventory.selected_id().is_empty() and work.field_action == &"work" and grid.can_till(cell))
 	if previous_checkpoint != floori(calendar.played_seconds / Save.INTERVAL):
 		_save_game()
 

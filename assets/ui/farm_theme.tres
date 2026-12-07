@@ -1,7 +1,7 @@
 [gd_resource type="Theme" format=3]
 
 [ext_resource type="FontFile" path="res://assets/fonts/Galmuri11.ttf" id="regular"]
-[ext_resource type="FontFile" path="res://assets/fonts/Galmuri11-Bold.ttf" id="bold"]
+[ext_resource type="FontVariation" path="res://assets/fonts/locale_emphasis.tres" id="bold"]
 [ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Regular.ttf" id="digits"]
 [ext_resource type="Texture2D" path="res://assets/ui/button_wood.png" id="wood"]
 [ext_resource type="Texture2D" path="res://assets/ui/button_leaf.png" id="leaf"]
@@ -515,18 +515,64 @@ content_margin_right = 0
 texture_margin_bottom = 12
 content_margin_bottom = 0
 
+[sub_resource type="StyleBoxEmpty" id="shortcut_rest"]
+content_margin_left = 4
+content_margin_right = 4
+content_margin_top = 0
+content_margin_bottom = 0
+
+[sub_resource type="StyleBoxFlat" id="shortcut_hover"]
+bg_color = Color(0.95, 0.77, 0.47, 0.18)
+anti_aliasing = false
+content_margin_left = 4
+content_margin_right = 4
+content_margin_top = 0
+content_margin_bottom = 0
+
+[sub_resource type="StyleBoxFlat" id="shortcut_pressed"]
+bg_color = Color(0.12, 0.07, 0.035, 0.48)
+anti_aliasing = false
+content_margin_left = 4
+content_margin_right = 4
+content_margin_top = 0
+content_margin_bottom = 0
+
+[sub_resource type="StyleBoxFlat" id="field_request"]
+bg_color = Color(0.15, 0.12, 0.075, 0.84)
+content_margin_left = 9
+content_margin_right = 9
+content_margin_top = 6
+content_margin_bottom = 7
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_left = 2
+corner_radius_bottom_right = 2
+corner_detail = 1
+anti_aliasing = false
+
 [sub_resource type="StyleBoxTexture" id="placement_plaque"]
 texture = ExtResource("plaque")
-axis_stretch_horizontal = 1
-texture_margin_left = 7
-texture_margin_top = 7
-texture_margin_right = 7
-texture_margin_bottom = 7
-content_margin_left = 10
-content_margin_right = 10
-content_margin_top = 6
-content_margin_bottom = 6
-modulate_color = Color(1.22, 1.12, 1.02, 1)
+texture_margin_left = 8
+texture_margin_top = 6
+texture_margin_right = 8
+texture_margin_bottom = 6
+content_margin_left = 5
+content_margin_right = 5
+content_margin_top = 4
+content_margin_bottom = 5
+
+[sub_resource type="StyleBoxFlat" id="placement_face"]
+bg_color = Color(0.212, 0.208, 0.118, 1)
+content_margin_left = 6
+content_margin_right = 6
+content_margin_top = 0
+content_margin_bottom = 0
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+corner_detail = 1
+anti_aliasing = false
 
 [sub_resource type="StyleBoxTexture" id="quickslot_frame"]
 texture = ExtResource("plaque")
@@ -668,15 +714,25 @@ texture_margin_right = 6
 texture_margin_top = 5
 texture_margin_bottom = 5
 
-[sub_resource type="FontVariation" id="CompactOfferFont"]
-base_font = ExtResource("regular")
-spacing_glyph = -2
+[sub_resource type="StyleBoxTexture" id="name_paper"]
+texture = ExtResource("birch")
+texture_margin_left = 6
+texture_margin_top = 5
+texture_margin_right = 6
+texture_margin_bottom = 5
+content_margin_left = 13
+content_margin_right = 12
 
 [resource]
+NameConfirm/base_type = &"TradeButton"
+NameConfirm/fonts/font = ExtResource("bold")
+FarmerName/base_type = &"LineEdit"
+FarmerName/styles/normal = SubResource("name_paper")
+FarmerName/colors/font_color = Color(0.263, 0.157, 0.082, 1)
+FarmerName/colors/font_placeholder_color = Color(0.47, 0.38, 0.30, 1)
+FarmerName/colors/caret_color = Color(0.33, 0.19, 0.11, 1)
+WorkTarget/colors/tree_preview = Color(1.13, 1.13, 1.10, 1)
 WorkTarget/colors/preview = Color(0.98, 0.96, 0.88, 0.12)
-WorkTarget/colors/outline = Color(0.26, 0.15, 0.06, 1)
-WorkTarget/colors/gold = Color(1, 0.76, 0.26, 1)
-WorkTarget/colors/light = Color(1, 0.94, 0.77, 1)
 default_font = ExtResource("regular")
 default_font_size = 12
 Button/colors/font_color = Color(1.000, 0.941, 0.773, 1)
@@ -715,6 +771,29 @@ FarmUI/styles/slot_selected = SubResource("slot_selected")
 WoodPickupCount/base_type = &"HudText"
 WoodPickupCount/fonts/font = ExtResource("digits")
 WoodPickupCount/font_sizes/font_size = 8
+FieldShortcut/base_type = &"Button"
+FieldShortcut/styles/normal = SubResource("shortcut_rest")
+FieldShortcut/styles/hover = SubResource("shortcut_hover")
+FieldShortcut/styles/hover_pressed = SubResource("shortcut_pressed")
+FieldShortcut/styles/pressed = SubResource("shortcut_pressed")
+FieldShortcut/styles/disabled = SubResource("shortcut_rest")
+FieldShortcutHint/base_type = &"Label"
+FieldShortcutHint/styles/normal = SubResource("tooltip")
+FieldShortcutHint/colors/font_color = Color(0.980, 0.910, 0.773, 1)
+FieldRequest/base_type = &"PanelContainer"
+FieldRequest/styles/panel = SubResource("field_request")
+FieldRequestText/base_type = &"Label"
+FieldRequestText/colors/font_color = Color(1, 0.96, 0.84, 1)
+FieldRequestText/colors/completed_font_color = Color(0.75, 0.84, 0.62, 1)
+FieldRequestText/colors/check_tint = Color(2.4, 2.2, 1.8, 1)
+MissionText/base_type = &"Label"
+MissionReward/base_type = &"Label"
+MissionReward/colors/font_color = Color(0.39, 0.26, 0.13, 1)
+MissionText/colors/completed_font_color = Color(0.318, 0.388, 0.2, 1)
+MissionText/colors/check_tint = Color(1, 1, 1, 1)
+FieldRequestHeading/base_type = &"FieldRequestText"
+FieldRequestHeading/fonts/font = ExtResource("bold")
+FieldRequestHeading/colors/font_color = Color(1, 0.83, 0.51, 1)
 HudText/base_type = &"Label"
 HudText/colors/font_color = Color(1.000, 0.941, 0.773, 1)
 HudText/colors/font_outline_color = Color(0.220, 0.157, 0.098, 1)
@@ -725,8 +804,8 @@ SeasonCalendar/base_type = &"PanelContainer"
 SeasonCalendar/styles/panel = SubResource("calendar_paper_style")
 CalendarDate/base_type = &"Label"
 CalendarDate/fonts/font = ExtResource("bold")
-CompactOfferName/base_type = &"Label"
-CompactOfferName/fonts/font = SubResource("CompactOfferFont")
+PageTitle/base_type = &"Label"
+WoodHeading/base_type = &"WoodTitle"
 Label/colors/font_color = Color(0.263, 0.157, 0.082, 1)
 LineEdit/styles/focus = SubResource("empty")
 MasteryTree/colors/reached_link = Color(0.46, 0.54, 0.27, 1)
@@ -761,6 +840,8 @@ ShopClose/styles/normal = SubResource("ShopClose_normal")
 ShopClose/styles/pressed = SubResource("ShopClose_pressed")
 PlacementPlaque/base_type = &"PanelContainer"
 PlacementPlaque/styles/panel = SubResource("placement_plaque")
+PlacementFace/base_type = &"PanelContainer"
+PlacementFace/styles/panel = SubResource("placement_face")
 QuickKey/base_type = &"Label"
 QuickKey/fonts/font = ExtResource("bold")
 QuickKey/font_sizes/font_size = 12

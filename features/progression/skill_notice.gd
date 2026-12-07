@@ -5,13 +5,12 @@ var _rise_tween: Tween
 func _ready() -> void:
 	visibility_changed.connect(_on_visibility_changed)
 
-func celebrate(skill: Resource, level: int, details: String) -> void:
+func celebrate(skill: Resource, level: int) -> void:
 	if not get_parent().is_visible_in_tree():
 		return
 	if _rise_tween:
 		_rise_tween.kill()
 	text = tr("%s Lv.%d 레벨 업!") % [tr(skill.title), level]
-	tooltip_text = details
 	accessibility_name = text
 	size = get_combined_minimum_size()
 	offset_left = -size.x

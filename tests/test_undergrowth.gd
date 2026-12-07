@@ -2,6 +2,7 @@ extends SceneTree
 
 const RULES := preload("res://config/art/undergrowth_rules.tres")
 var failures := 0
+var cover_refreshes := 0
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -41,25 +42,48 @@ func run() -> void:
 		check(not chunk.details.collision_enabled and not chunk.details.navigation_enabled, "숲 장식은 이동·충돌 대상이 아니다")
 	for tree in view._trees.values():
 		check(tree.get_node("RootCover").texture == view.art.undergrowth, "뿌리는 실제 밑동의 계절 시트다")
-	var candidate: Sprite2D
-	for sprite: Sprite2D in view.ground_details.get_children():
-		if sprite.visible:
-			candidate = sprite
-			break
-	check(candidate != null, "검증할 농장 초지가 있다")
-	if candidate != null:
-		var site: Vector2i = grid.cell_at(candidate.position)
-		var original := candidate.region_rect
-		var forage = game.get_node("Farm/Forage")
-		forage._place(site + Vector2i.RIGHT, game.inventory.catalog.twig)
+	game.inventory.progression.restore({"levels": {"foraging": 3}})
+	view.cover_obstacles_changed.connect(func(): cover_refreshes += 1)
+	var duration: int = game.calendar.DAY_SECONDS * game.calendar.DAYS_PER_SEASON
+	for i in 4:
+		if i > 0:
+			game.calendar.advance(duration)
 		await process_frame
-		await process_frame
-		check(not candidate.visible, "인접 칸에 채집물이 생기면 장식 숨김")
-		check(grid.gather(site + Vector2i.RIGHT, game.inventory), "장식 옆의 가지를 정상 채집한다")
-		for i in 3:
-			await process_frame
-		check(candidate.visible and candidate.region_rect == original, "회수 후 동일한 장식이 제자리에 돌아온다")
-		check(not grid.forage.has(site) and not grid.has_ground_object(site), "장식 자체는 모델 점유물이 아니다")
+		await check_gathering(game)
 	game.free()
 	print("계절 자연 장식 실패 ", failures)
 	quit(int(failures > 0))
+
+func check_gathering(game: Node) -> void:
+	var view = game.get_node("Farm/FarmView")
+	var forage = game.get_node("Farm/Forage")
+	var grid = game.grid
+	var season: String = grid.season_id
+	for item: Resource in [game.inventory.catalog.twig, game.inventory.catalog.vine, forage._season_items[season]]:
+		var candidate: Sprite2D
+		var site: Vector2i
+		for sprite: Sprite2D in view.ground_details.get_children():
+			site = grid.cell_at(sprite.position) + Vector2i.RIGHT
+			if sprite.visible and view.is_open_meadow(site) and not grid.forage.has(site) and not grid.picked_bush_cells.has(site):
+				candidate = sprite
+				break
+		check(candidate != null, season + "에 이웃 칸이 빈 장식이 있다")
+		if candidate == null:
+			continue
+		var original := candidate.region_rect
+		var before := cover_refreshes
+		forage._place(site, item)
+		await process_frame
+		await process_frame
+		check(cover_refreshes == before, item.id + " 생성 시 배경 갱신 없음")
+		view.refresh_cover_obstacles()
+		check(candidate.visible and candidate.region_rect == original, item.id + " 옆의 장식 유지")
+		check(grid.gather(site, game.inventory), item.id + " 채집 성공")
+		await process_frame
+		await process_frame
+		check(cover_refreshes == before + 1 and candidate.visible, item.id + " 채집 시 이웃 장식 유지")
+		forage._process(maxi(grid.layout.vine_respawn_seconds, grid.layout.forage_respawn_seconds) + 1.0)
+		await process_frame
+		await process_frame
+		check(forage._pending.is_empty() and cover_refreshes == before + 1, item.id + " 재생성 시 배경 갱신 없음")
+		check(candidate.visible and candidate.region_rect == original, item.id + " 재생성 후 이웃 장식 유지")

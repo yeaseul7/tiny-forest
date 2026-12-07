@@ -28,7 +28,7 @@ func open(cell: Vector2i) -> void:
 		return
 	chest = player.grid.chests[cell]
 	player.storage_open = true
-	world.sprites[cell].play(&"open")
+	world.sprites[cell].play()
 	%AmountMode.button_pressed = false
 	%Amount.value = 1
 	%Status.text = " "
@@ -41,7 +41,7 @@ func close() -> void:
 	if get_viewport().gui_is_dragging():
 		get_viewport().gui_cancel_drag()
 	if chest and world.sprites.has(chest.cell):
-		world.sprites[chest.cell].play_backwards(&"open")
+		world.sprites[chest.cell].play_backwards()
 	chest = null
 	player.storage_open = false
 	hide()

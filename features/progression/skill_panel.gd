@@ -2,14 +2,23 @@ extends VBoxContainer
 
 signal category_changed
 var selected_id := ""
+var request_reward_amounts: Callable
+var received_goals: Callable
 var _tree_skill: Resource
 var _tree_level := 0
 var _tree_locale := ""
 
 func _ready() -> void:
 	%Tabs.chosen.connect(_choose)
+	resized.connect(_fit_columns)
+	_fit_columns()
 	for scroll: ScrollContainer in [%TreeScroll, %Goals]:
 		scroll.get_v_scroll_bar().custom_minimum_size.x = 10
+
+func _fit_columns() -> void:
+	var compact := size.x < 420
+	$Body/Left.size_flags_stretch_ratio = 1.0 if compact else 1.45
+	$Body/Right.add_theme_constant_override("separation", 2 if compact else 8)
 
 func open_to(preferred: String) -> void:
 	if not preferred.is_empty():
@@ -30,10 +39,14 @@ func refresh(inventory: RefCounted) -> void:
 		selected_id = progress.skills.keys()[0]
 	var skill: Resource = progress.skills[selected_id]
 	var level: int = progress.level(selected_id)
-	var missions: Array = progress.active_missions(selected_id)
+	var requests: Dictionary = received_goals.call(inventory) if received_goals.is_valid() else {}
+	var groups: Dictionary = progress.goal_timeline(selected_id, requests)
+	var current: Array = groups.get(level, [])
+	var done := current.filter(func(entry: Dictionary): return entry.complete).size()
 	%Tabs.present(progress, selected_id)
-	%Status.present(skill, level, progress.completed_count(selected_id), missions.size())
-	%Goals.present(progress, missions)
+	%Status.present(skill, level, done, current.size())
+	var rewards: Dictionary = request_reward_amounts.call() if request_reward_amounts.is_valid() else {}
+	%Goals.present(inventory, groups, rewards)
 	var locale := TranslationServer.get_locale()
 	if skill != _tree_skill or level != _tree_level or locale != _tree_locale:
 		var advanced := skill == _tree_skill and level > _tree_level
@@ -49,3 +62,4 @@ func _reveal_current() -> void:
 		var rank := %Tree.get_child(_tree_level - 1).get_node("Rank") as Label
 		%TreeScroll.ensure_control_visible(rank)
 		%TabScroll.ensure_control_visible(%Tabs.get_node(NodePath(selected_id)))
+		%Goals.reveal_latest()

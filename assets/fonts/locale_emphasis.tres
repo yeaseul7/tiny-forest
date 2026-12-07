@@ -1,0 +1,8 @@
+[gd_resource type="FontVariation" format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/Galmuri11-Bold.ttf" id="bold"]
+[ext_resource type="FontFile" path="res://assets/fonts/Galmuri11.ttf" id="symbols"]
+
+[resource]
+base_font = ExtResource("bold")
+fallbacks = [ExtResource("symbols")]

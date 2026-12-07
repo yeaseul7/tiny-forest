@@ -17,10 +17,13 @@ class ArtTests(unittest.TestCase):
                 self.assertEqual(list(image.size), spec['size'])
                 self.assertEqual(image.mode, 'RGBA')
                 allowed = {0, 65, 90, 255} if spec['alpha'] == 'shadow' else {0, 255}
-                self.assertLessEqual(set(image.getchannel('A').getdata()), allowed)
+                alpha = image.getchannel('A')
+                self.assertLessEqual(set(alpha.getdata()), allowed)
+                if spec['category'] == 'items':
+                    self.assertIsNotNone(alpha.getbbox(), '아이템 그림이 완전히 투명함')
 
     def test_atlas_regions_fit_source(self):
-        resources = list((ROOT / 'assets/player').rglob('*.tres')) + list((ROOT / 'assets/items').glob('*_frames.tres')) + list((ROOT / 'assets/effects').glob('*.tres'))
+        resources = list((ROOT / 'assets/player').rglob('*.tres')) + list((ROOT / 'assets/npcs').glob('*_frames.tres')) + list((ROOT / 'assets/items').glob('*_frames.tres')) + list((ROOT / 'assets/effects').glob('*.tres'))
         for path in resources:
             text = path.read_text()
             textures = dict((id, target) for target, id in re.findall(r'\[ext_resource type="Texture2D" path="res://([^"]+)" id="([^"]+)"\]', text))
@@ -58,6 +61,27 @@ class ArtTests(unittest.TestCase):
             self.assertIsNotNone(box)
             self.assertGreaterEqual(box[1], 42)
             self.assertTrue(any(0 < a < 255 for a in shadow.getchannel('A').getdata()))
+
+    def test_scallion_stage_alignment(self):
+        with Image.open(ROOT / 'assets/crops/year_round/scallion_stages.png') as sheet:
+            side = sheet.height
+            for stage in range(5):
+                frame = sheet.crop((stage * side, 0, (stage + 1) * side, side))
+                left, top, right, bottom = frame.getchannel('A').getbbox()
+                with self.subTest(stage=stage):
+                    self.assertLessEqual(abs(left + right - side), 1)
+                    self.assertLessEqual(abs(top + bottom - side), 1)
+
+    def test_scallion_inventory_icon_fits_slot(self):
+        with Image.open(ROOT / 'assets/items/year_round/scallion_produce.png') as icon:
+            alpha = icon.getchannel('A')
+            left, top, right, bottom = alpha.getbbox()
+            self.assertLessEqual(abs(left + right - icon.width), 1)
+            self.assertLessEqual(abs(top + bottom - icon.height), 1)
+            self.assertGreaterEqual(bottom - top, 25)
+            # 이웃 셀의 픽셀 조각이 함께 잘려 나오면 본체 옆에 빈 열이 생긴다.
+            columns, _ = alpha.getprojection()
+            self.assertTrue(all(columns[left:right]))
 
     def test_soil_connections_and_texture_variants(self):
         terrain = ROOT / 'assets/terrain'

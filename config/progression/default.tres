@@ -12,10 +12,11 @@
 
 [ext_resource type="Resource" path="res://config/progression/recipe_wooden_chest.tres" id="chest"]
 [ext_resource type="Resource" path="res://config/progression/recipe_fertilizer.tres" id="fertilizer"]
+[ext_resource type="Resource" path="res://config/progression/recipe_twig.tres" id="twig"]
 [ext_resource type="Resource" path="res://config/progression/recipe_twig_bundle.tres" id="bundle"]
 [ext_resource type="Resource" path="res://config/progression/recipe_wooden_fence.tres" id="fence"]
 
 [resource]
 script = ExtResource("1")
 skills = Array[Resource]([ExtResource("farming"), ExtResource("logging"), ExtResource("foraging"), ExtResource("installation")])
-recipes = Array[Resource]([ExtResource("recipe_hoe"), ExtResource("recipe_mattock"), ExtResource("recipe_axe"), ExtResource("recipe_felling_axe"), ExtResource("chest"), ExtResource("fertilizer"), ExtResource("bundle"), ExtResource("fence")])
+recipes = Array[Resource]([ExtResource("recipe_hoe"), ExtResource("recipe_mattock"), ExtResource("recipe_axe"), ExtResource("recipe_felling_axe"), ExtResource("chest"), ExtResource("fertilizer"), ExtResource("twig"), ExtResource("bundle"), ExtResource("fence")])

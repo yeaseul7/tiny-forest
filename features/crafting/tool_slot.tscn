@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Texture2D" path="res://assets/ui/slot.png" id="wood"]
+[ext_resource type="Script" path="res://features/crafting/tool_slot.gd" id="slot_script"]
 [ext_resource type="Shader" path="res://features/shop/recipe_tint.gdshader" id="tint"]
 
 [sub_resource type="ShaderMaterial" id="icon_tint"]
@@ -8,6 +9,7 @@ resource_local_to_scene = true
 shader = ExtResource("tint")
 
 [node name="ToolSlot" type="Control"]
+script = ExtResource("slot_script")
 custom_minimum_size = Vector2(42, 42)
 mouse_filter = 2
 

@@ -23,7 +23,7 @@ var visited := false
 var category: int = -1
 var selected := ""
 var amount := 1
-var bulk_order := {}
+var selling_all := false
 var next_trade_ms := 0
 var coin_tween: Tween
 var slots: Dictionary[String, Button]:
@@ -49,14 +49,11 @@ func configure(model: RefCounted, actor: Node2D) -> void:
 	trade_tabs.get_node("%SellTab").pressed.connect(_open_trade.bind(Page.SELL))
 	%ReturnToBuy.pressed.connect(_open_trade.bind(Page.BUY))
 	%Leave.pressed.connect(_leave)
-	%Browse.pressed.connect(_open_trade.bind(Page.BUY))
-	%Abandon.pressed.connect(_abandon_request)
-	%ExitRequest.pressed.connect(_leave)
 	header.get_node("%Close").pressed.connect(_back)
 	controls.get_node("%Quantity/%Less").pressed.connect(_adjust.bind(-1))
 	controls.get_node("%Quantity/%More").pressed.connect(_adjust.bind(1))
 	controls.get_node("%Quantity/%Max").pressed.connect(_set_max)
-	controls.get_node("%SellAll").pressed.connect(_prepare_bulk)
+	controls.get_node("%SellAll").pressed.connect(_toggle_sell_all)
 	controls.get_node("%Submit").pressed.connect(_submit)
 	inventory.changed.connect(_inventory_changed)
 	inventory.progression.changed.connect(_inventory_changed)
@@ -64,6 +61,10 @@ func configure(model: RefCounted, actor: Node2D) -> void:
 	categories.add_theme_constant_override("h_separation", 1)
 	categories.configure(CATALOG.buy_categories, &"RecipeTab")
 	categories.category_chosen.connect(_choose_category)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and page in [Page.BUY, Page.SELL]:
+		_refresh()
 
 func _input(event: InputEvent) -> void:
 	if player == null or event.is_echo():
@@ -84,62 +85,29 @@ func _say(line: String, face: Mood) -> void:
 	var text_width := font.get_multiline_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
 	bubble.size.x = minf(231, ceilf(text_width) + padding.x + 1)
 	bubble.size.y = label.get_minimum_size().y + padding.y
-	%MissingMaterials.hide()
 	bubble.position.y = maxf(12, roundf(greeting_center_y - bubble.size.y / 2.0))
+	%Portrait.texture = portrait_for(face)
+
+static func portrait_for(face: Mood) -> AtlasTexture:
 	var sheet: Texture2D = PORTRAITS
-	var portrait: TextureRect = %Portrait
 	var region := AtlasTexture.new()
 	region.atlas = sheet
 	var frame_width := sheet.get_width() / 4
 	region.region = Rect2(face * frame_width, 0, frame_width, sheet.get_height())
-	portrait.texture = region
+	return region
 
 func _choices(enabled: bool) -> void:
-	var has_request: bool = not inventory.progression.requested_recipe_id.is_empty()
-	%BuyMenu.get_parent().visible = enabled and not has_request
-	%Leave.visible = enabled and not has_request
-	%Browse.get_parent().visible = enabled and has_request
+	%Choices.visible = enabled
+	%ChoiceHint.visible = enabled
+	%Leave.visible = enabled
 	if enabled:
-		var first: Button = %Browse if has_request else %BuyMenu
-		first.grab_focus()
-
-func _abandon_request() -> void:
-	if page != Page.TALK:
-		return
-	inventory.progression.clear_request()
-	_say(tr("오늘은 무엇이 필요하니?"), Mood.NEUTRAL)
-	_choices(true)
+		%BuyMenu.grab_focus()
 
 func _greeting() -> void:
-	var id: String = inventory.progression.requested_recipe_id
-	if id.is_empty():
-		_say(tr("어서 와! 오늘은 무엇이 필요하니?") if visited else tr("처음 보는 얼굴이네!\n농사를 시작하려는 거니?"), Mood.NEUTRAL if visited else Mood.SURPRISED)
-		return
-	var recipe: Resource = inventory.progression.recipes[id]
-	var item_name: String = tr(recipe.product.display_name)
-	var intro := ""
-	%Abandon.show()
-	if not inventory.progression.learned.has(id):
-		var shortfall: int = recipe.price - inventory.money
-		if shortfall > 0:
-			_say(tr("제작법은 준비됐단다. %d원이 더 필요해.") % shortfall, Mood.WORRIED)
-			return
-		if not inventory.purchase(id):
-			_say(inventory.purchase_error(id), Mood.WORRIED)
-			return
-		intro = tr("%s 제작법이 여기 있단다!\n") % item_name
-	var missing: Dictionary[String, int] = {}
-	for material: String in recipe.materials:
-		var deficit: int = recipe.materials[material] - inventory.quantity(material)
-		if deficit > 0:
-			missing[material] = deficit
-	MaterialList.populate(%MissingMaterials, inventory, missing, MaterialList.Mode.DEFICIT)
-	if missing.is_empty():
-		%Abandon.hide()
-		_say(intro + tr("재료가 다 모였네. 제작대에서 만들어 보렴!"), Mood.HAPPY)
+	if visited:
+		_say(tr("어서 와! 오늘은 무엇이 필요하니?"), Mood.NEUTRAL)
 	else:
-		_say(intro + tr("이 재료만 더 모아 오렴."), Mood.NEUTRAL)
-		%MissingMaterials.show()
+		_say(tr("처음 보는 얼굴이네!\n농사를 시작하려는 거니?"), Mood.SURPRISED)
 
 func _enter() -> void:
 	page = Page.ENTERING
@@ -186,7 +154,7 @@ func _leave() -> void:
 func _back() -> void:
 	if page not in [Page.BUY, Page.SELL]:
 		return
-	bulk_order.clear()
+	selling_all = false
 	page = Page.TALK
 	%Trade.hide()
 	%Dialogue.show()
@@ -217,13 +185,12 @@ func _choose_category(kind: int) -> void:
 	catalog_view.get_node("%ListScroll").scroll_vertical = 0
 	selected = ""
 	amount = 1
-	bulk_order.clear()
+	selling_all = false
 	catalog_view.get_node("%Tabs").select(kind)
 	_refresh()
 
 func _inventory_changed() -> void:
 	if page in [Page.BUY, Page.SELL]:
-		bulk_order.clear()
 		_refresh()
 
 func refresh_seed_order(_season: String) -> void:
@@ -240,7 +207,7 @@ func _refresh() -> void:
 			available.append(id)
 	if page == Page.BUY and category == CATALOG.RECIPES:
 		for recipe in inventory.progression.recipes.values():
-			if not recipe.auto_learn and (recipe.available or inventory.progression.learned.has(recipe.id)):
+			if recipe.listed_in_shop and (recipe.available or inventory.progression.learned.has(recipe.id)):
 				available.append(recipe.id)
 	if page == Page.BUY and category == CATALOG.Item.Kind.SEED:
 		var preferred: PackedStringArray = CATALOG.seasonal_seed_order.get(player.grid.season_id, PackedStringArray())
@@ -249,6 +216,7 @@ func _refresh() -> void:
 				available.erase(preferred[i])
 				available.push_front(preferred[i])
 	if selected not in available:
+		selling_all = false
 		selected = available[0] if not available.is_empty() else ""
 		amount = 1
 	catalog_view.show_offers(available, inventory, page == Page.BUY, SHOP_ICONS)
@@ -257,7 +225,6 @@ func _refresh() -> void:
 	%Divider.visible = not available.is_empty()
 	%Content.visible = not %Empty.visible
 	%Actions.visible = not %Empty.visible
-	controls.get_node("%SellAll").visible = page == Page.SELL and not %Empty.visible
 	%ReturnToBuy.visible = page == Page.SELL
 	%EmptyHint.text = tr("판매할 수 있는 물건이 없습니다.") if page == Page.SELL else tr("구매할 수 있는 품목이 없습니다.")
 	_show_details()
@@ -266,7 +233,7 @@ func _select(id: String) -> void:
 	%DetailScroll.scroll_vertical = 0
 	selected = id
 	amount = 1
-	bulk_order.clear()
+	selling_all = false
 	_show_details()
 
 func _limit() -> int:
@@ -282,19 +249,25 @@ func _limit() -> int:
 	return mini(inventory.available(selected), floori(float(inventory.money) / item.buy_price))
 
 func _adjust(step: int) -> void:
+	if page != Page.BUY:
+		return
 	amount = clampi(amount + step, 1, maxi(1, _limit()))
 	_show_details()
 
 func _set_max() -> void:
+	if page != Page.BUY:
+		return
 	amount = maxi(1, _limit())
 	_show_details()
 
 func _show_details() -> void:
 	var recipe: Resource = inventory.progression.recipes.get(selected)
 	var item: Resource = recipe.product if recipe else inventory.catalog.get(selected)
-	var bulk := not bulk_order.is_empty()
 	var limit := _limit()
-	amount = clampi(amount, 1, maxi(1, limit))
+	if page == Page.SELL:
+		amount = limit if selling_all else 1
+	else:
+		amount = clampi(amount, 1, maxi(1, limit))
 	header.get_node("%Funds").text = tr("%d원") % inventory.money
 	for id in slots:
 		slots[id].set_pressed_no_signal(selected == id)
@@ -309,18 +282,12 @@ func _show_details() -> void:
 	var reason := ""
 	if page == Page.BUY and not learned:
 		reason = inventory.purchase_error(selected, amount)
-	var total: int = inventory.sale_quote(bulk_order) if bulk else amount * unit
-	controls.present(page == Page.BUY, recipe != null, learned, bulk, amount, limit, total, reason)
+	controls.present(page == Page.BUY, recipe != null, learned, selling_all, amount, limit, amount * unit, reason)
 
-func _prepare_bulk() -> void:
-	if page != Page.SELL or selected.is_empty():
-		return
-	var units := 0
-	for id in slots:
-		bulk_order[id] = inventory.quantity(id)
-		units += int(bulk_order[id])
-	_show_details()
-	controls.get_node("%Quantity/%Count").text = tr("%d개") % units
+func _toggle_sell_all() -> void:
+	if page == Page.SELL and not selected.is_empty():
+		selling_all = not selling_all
+		_show_details()
 
 func _submit() -> void:
 	if page not in [Page.BUY, Page.SELL] or selected.is_empty() or Time.get_ticks_msec() < next_trade_ms:
@@ -330,10 +297,7 @@ func _submit() -> void:
 	if buying:
 		success = inventory.purchase(selected, amount)
 	else:
-		var order := bulk_order.duplicate()
-		if order.is_empty():
-			order[selected] = amount
-		success = inventory.sell(order)
+		success = inventory.sell({selected: amount})
 	if not success:
 		_show_details()
 		return

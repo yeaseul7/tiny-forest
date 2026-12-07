@@ -135,7 +135,7 @@ func run() -> void:
 	hover_cell(scene, left)
 	check(work.try_start() and work.work_cell == left and player.facing == Vector2i.LEFT, "선택된 왼쪽 칸을 향해 작업한다")
 	hover_cell(scene, center + Vector2i.RIGHT)
-	check(work.work_cell == left and work.selected_cell == left and view.work_target == left, "작업 중 다시 클릭해도 표시와 실제 대상이 함께 고정된다")
+	check(work.work_cell == left and work.selected_cell == left and view.work_target == work.NO_CELL, "작업 중 다시 클릭해도 대상은 고정되고 미리보기는 숨긴다")
 	work.advance(0.5)
 	var stance: Vector2 = player.position
 	var key := InputEventKey.new()

@@ -7,6 +7,8 @@
 
 [sub_resource type="Resource" id="placement"]
 script = ExtResource("shape")
+rotatable = true
+placement_radius = 15
 draw_offset = Vector2(0, -5)
 foot_fraction = 0.45
 

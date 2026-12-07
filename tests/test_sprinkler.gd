@@ -112,15 +112,14 @@ func run() -> void:
 	check(grid.sprinklers.is_empty(), "가방 열린 중 설치 차단")
 	tap(KEY_ESCAPE)
 	player.position = grid.cell_center(grid.bed_rect.position - Vector2i.ONE)
-	Fixture.point_at(game, Vector2(vertex) * grid.tile_size)
+	Fixture.point_at(game, Vector2(grid.bed_rect.position) * grid.tile_size)
 	tap(KEY_SPACE)
-	check(grid.sprinklers.is_empty() and inv.quantity(id) == 2, "밭 외곽 설치 실패와 아이템 보존")
-	player.position = grid.cell_center(corner) + Vector2(-5, -4)
+	check(grid.sprinklers.is_empty() and inv.quantity(id) == 2, "밭 네 칸에 맞닿지 않은 꼭짓점은 설치 실패와 아이템 보존")
 	Fixture.point_at(game, Vector2(vertex) * grid.tile_size)
 	await process_frame
 	await capture("placement")
 	tap(KEY_SPACE)
-	check(grid.sprinklers.has(vertex) and inv.quantity(id) == 1, "Space 설치와 정확히 한 개 소비")
+	check(grid.sprinklers.has(vertex) and inv.quantity(id) == 1, "밭 밖에서 유효한 교차점을 가리켜 Space로 설치하고 한 개 소비")
 	if not world.heads.has(vertex):
 		game.free()
 		quit(1)

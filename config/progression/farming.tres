@@ -11,27 +11,26 @@ icon = ExtResource("icon")
 level_cap = 4
 missions = {2: [
   {
-    "id": "farming_first_harvest",
-    "label": "첫 작물 수확",
-    "action": "harvest"
+    "id": "farming_place_workbench",
+    "on_request": true,
+    "label": "목조 제작대 설치하기",
+    "reward_steps": [{"id": "headman_workbench", "label": "보상 %d원"}],
+    "action": "place",
+    "items": ["workbench"]
   },
   {
-    "id": "farming_crop_variety",
-    "label": "작물 3종 수확",
-    "action": "harvest",
-    "distinct": true,
-    "goal": 3
+    "id": "farming_deliver_lettuce",
+    "on_request": true,
+    "label": "이장님께 시금치 전달",
+    "reward_steps": [{"id": "feast_deliver_lettuce", "label": "보상 %d원"}],
+    "action": "deliver",
+    "items": ["spinach"],
+    "detail": "headman",
+    "goal": 5
   },
   {
-    "id": "farming_feed_crop",
-    "label": "작물에 비료 주기",
-    "action": ["fertilize", "plant"],
-    "detail": "planted"
-  },
-  {
-    "id": "farming_sell_harvest",
-    "label": "수확한 작물 판매",
-    "action": "sell",
-    "detail": "harvested"
+    "id": "farming_make_fertilizer",
+    "label": "목조 제작대에서\n소똥 비료 1개 만들기",
+    "on_request": true
   }
 ]}

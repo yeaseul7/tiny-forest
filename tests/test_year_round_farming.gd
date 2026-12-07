@@ -44,7 +44,7 @@ func check_seed_unlocks(game: Node, cell: Vector2i) -> void:
 				inv.add_item(id)
 				inv.assign_slot(2, id)
 				inv.select_slot(2)
-				grid.season_id = inv.catalog[id].crop.seasons[0]
+				Fixture.advance_to_season(game, inv.catalog[id].crop.seasons[0])
 				Fixture.stand_by(player, cell)
 				var before: int = inv.quantity(id)
 				check(inv.required_level(id) == level and inv.can_purchase(id) == eligible, label + " 상점 해금")
@@ -52,18 +52,20 @@ func check_seed_unlocks(game: Node, cell: Vector2i) -> void:
 				work.cancel()
 				check(inv.quantity(id) == before and grid.can_plant(cell), label + " 거절·취소 시 씨앗과 밭 보존")
 				inv.consume(id)
-	grid.season_id = original_season
+	Fixture.advance_to_season(game, original_season)
 
 func run() -> void:
 	var game = MAIN.instantiate()
 	root.add_child(game)
 	game.set_process(false)
+	var season_seconds: int = game.calendar.DAY_SECONDS * game.calendar.DAYS_PER_SEASON
 	var player = game.get_node("Farm/Player")
 	var shop = game.get_node("HUD/SeedShop")
 	var work = player.get_node("Tilling")
 	var inv = game.inventory
 	var grid = game.grid
 	var cell: Vector2i = grid.bed_rect.get_center()
+	grid.rarity_rng.seed = 35
 	player.set_physics_process(false)
 	game.get_node("HUD/PestGame").encounter_chance = 0.0
 	inv.add_item("hoe")
@@ -89,7 +91,7 @@ func run() -> void:
 		# 매 계절 동일한 Lv.1 조건에서 시작한다.
 		inv.progression.levels.farming = 1
 		if season > 0:
-			game.calendar.advance(72000.0)
+			game.calendar.advance(season_seconds)
 		check(grid.season_id == SEASONS[season], "달력과 파종 계절")
 		check_pea_season(game, cell + Vector2i.RIGHT)
 		await shop._enter()
@@ -109,6 +111,11 @@ func run() -> void:
 			check(icons != null and icons.get_children().map(func(icon): return String(icon.name)) == seasons, crop_id + " 씨앗 툴팁 파종 계절 표기")
 			tip.free()
 		check(offered.size() == 19 and offered.slice(0, RECOMMENDED[season].size()) == RECOMMENDED[season], "계절별 씨앗 탭 진열 순서")
+		inv.progression.levels.farming = 4
+		inv.progression.changed.emit()
+		for seed_id: String in offered:
+			var in_season: bool = inv.catalog[seed_id].crop.seasons.has(SEASONS[season])
+			check(shop.slots[seed_id].get_node("Locked").visible == (not in_season) and inv.can_purchase(seed_id) == in_season, "%s · %s 카드와 구매 판정 일치" % [SEASONS[season], seed_id])
 		shop._back()
 		await shop._leave()
 		inv.progression.levels.farming = 2
@@ -122,12 +129,19 @@ func run() -> void:
 			check(crop.growth_seconds == GROWTH[index] and crop.produce_sell_price == PRICES[index] and item.buy_price == COSTS[index], label + "확정 성장 시간·구매가·판매가")
 			check(crop.min_harvest_grade == 0, label + "맨손 수확 등급")
 			var cash: int = inv.money
-			check(seed in offered and inv.purchase(seed) and inv.money == cash - COSTS[index], label + "구매와 실제 단가")
+			var in_season: bool = index < 3 or seed in RECOMMENDED[season]
+			var prior_quantity: int = inv.quantity(seed)
+			check(seed in offered and inv.purchase(seed) == in_season, label + "제철에만 구매")
+			if in_season:
+				check(inv.money == cash - COSTS[index] and inv.quantity(seed) == prior_quantity + 1, label + "구매 시 실제 단가와 입고")
+			else:
+				check(inv.money == cash and inv.quantity(seed) == prior_quantity, label + "비제철 구매 거절 시 잔액·수량 보존")
+				inv.add_item(seed) # 이전 계절에 보관한 씨앗으로 비제철 파종도 검증한다.
 			check(inv.required_level(seed) == (2 if id in ["strawberry", "zucchini", "sweet_potato", "winter_carrot"] else 1) and crop.stages.get_width() == 5 * crop.stages.get_height(), label + "해금 레벨과 5단계 시트")
 			inv.assign_slot(2, seed)
 			inv.select_slot(2)
 			Fixture.stand_by(player, cell)
-			if index >= 3 and seed not in RECOMMENDED[season]:
+			if not in_season:
 				var quantity: int = inv.quantity(seed)
 				var allowed := SeasonCatalog.label_for(SEASONS[floori((index - 3) / 2.0)])
 				check(work.action_hint().contains(allowed + "에 심을") and not work.try_start(), label + "제철 안내와 파종 거절")
@@ -158,7 +172,7 @@ func run() -> void:
 			check(inv.sell({produce: 1}) and inv.money == cash + price, label + "실제 판매가")
 		check(planted_count == 5, "계절별 Lv.2 작물 다섯 종")
 	# 다음 해 여름 마지막 날에 심은 오이가 가을에 성숙한다.
-	game.calendar.advance(3 * 72000 - 1)
+	game.calendar.advance(3 * season_seconds - 1)
 	check(grid.season_id == "summer" and grid.plant(cell, "cucumber_seed"), "여름 마지막 날 오이 파종")
 	grid.water(cell)
 	grid.fertilize(cell, inv.catalog.bone_meal)

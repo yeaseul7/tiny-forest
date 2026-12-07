@@ -214,7 +214,7 @@ func run() -> void:
 	tap(KEY_SPACE)
 	check(not work.is_working(), "일반 잔디에서 채집 불가")
 	inv.add_item("fertilizer", 1)
-	inv.add_item("wood", 2)
+	inv.add_item("wood", 62)
 	inv.add_item("lettuce", 1)
 	player.position = grid.shop_door
 	tap(KEY_SPACE)
@@ -224,15 +224,15 @@ func run() -> void:
 	shop.slots.twig.pressed.emit()
 	await capture("sale")
 	check(shop.detail_view.get_node("%HarvestPrice").text == "%d원" % inv.catalog.twig.sell_price and not shop.detail_view.get_node("%GrowthFact").visible, "재료의 실제 단가 표시")
-	var order := {"lettuce": 1, "wood": 2, "vine": inv.quantity("vine"), "twig": 1}
-	var expected := 0
-	for id in order:
-		expected += order[id] * inv.catalog[id].sell_price
+	shop.slots.wood.pressed.emit()
+	var owned_vines: int = inv.quantity("vine")
+	var twigs: int = inv.quantity("twig")
+	var expected: int = 62 * inv.catalog.wood.sell_price
 	shop.controls.get_node("%SellAll").pressed.emit()
-	check(shop.controls.get_node("%Total").text.contains("%d원" % expected), "혼합 일괄 판매 견적")
+	check(shop.amount == 62 and shop.controls.get_node("%Total").text == "합계   %d원" % expected, "두 칸에 나뉜 목재 62개의 전체 판매 견적")
 	shop.controls.get_node("%Submit").pressed.emit()
 	shop.controls.get_node("%Submit").pressed.emit()
-	check(inv.money == before_sales + expected and shop.slots.is_empty() and inv.quantity("fertilizer") == 1, "일괄 판매 한 번 정산, 비판매 재고 보존")
+	check(inv.money == before_sales + expected and inv.quantity("wood") == 0 and inv.quantity("vine") == owned_vines and inv.quantity("twig") == twigs and inv.quantity("lettuce") == 1 and inv.quantity("fertilizer") == 1, "목재만 한 번 정산하고 다른 자원·수확물·비료 보존")
 	game.free()
 	# 씬 해제 후 Dummy 오디오 믹서가 진행 중인 효과음 참조를 정리한다.
 	await create_timer(0.15).timeout

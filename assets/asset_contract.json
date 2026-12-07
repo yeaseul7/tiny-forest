@@ -3,6 +3,70 @@
   "selected_front_design": "C",
   "assets": [
     {
+      "path": "assets/npcs/village_headman_walk.png",
+      "category": "npcs",
+      "size": [
+        256,
+        432
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/npcs/village_headman.png 참조, assets/concepts/village_headman/walk_source.png",
+      "license": "프로젝트용 이미지 생성 원화.",
+      "approval": "2026-12-06 기존 주민 디자인을 기준으로 집 출입·보행 및 자택 보고 구현 요청. 신규 이미지의 개별 시각 승인은 대기 중.",
+      "status": "64×108px, 아래·왼쪽·오른쪽·위 각 4프레임. 발 기준점 (32,106)."
+    },
+    {
+      "path": "assets/npcs/shopkeeper_walk.png",
+      "category": "npcs",
+      "size": [
+        256,
+        432
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/npcs/shopkeeper.png 참조, assets/concepts/farm-shop/keeper_walk_source.png",
+      "license": "프로젝트용 이미지 생성 원화.",
+      "approval": "2026-12-06 기존 주민 디자인을 기준으로 집 출입·보행 및 자택 보고 구현 요청. 신규 이미지의 개별 시각 승인은 대기 중.",
+      "status": "64×108px, 아래·왼쪽·오른쪽·위 각 4프레임. 발 기준점 (32,106)."
+    },
+    {
+      "path": "assets/structures/headman_room.png",
+      "category": "structures",
+      "size": [
+        384,
+        256
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/structures/headman_house.png 참조, assets/concepts/village_headman/room_source.png",
+      "license": "프로젝트용 이미지 생성 원화.",
+      "approval": "2026-12-06 기존 주민 디자인을 기준으로 집 출입·보행 및 자택 보고 구현 요청. 신규 이미지의 개별 시각 승인은 대기 중.",
+      "status": "자택에서 보고할 때의 실내 배경."
+    },
+    {
+      "path": "assets/structures/headman_house.png",
+      "category": "structures",
+      "size": [96, 86],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/village_headman/house_source.png, assets/concepts/village_headman/navy_roof_source.png",
+      "license": "프로젝트를 위해 이미지 생성 도구로 제작한 원화.",
+      "approval": "2026-12-06 정면 출입문이 있는 3칸 폭 벽돌집과 현관 앞 깃발 승인. 상점 형태의 짙은 남색 맞배지붕을 게임 화면으로 확인한 뒤 적용 승인.",
+      "status": "밭 동쪽 이장님 댁. 정면 출입문의 접지점 (48,86). 남색 기와와 목재 박공 아래에 기존 벽돌 외벽을 사용한다."
+    },
+    {
+      "path": "assets/structures/headman_flag.png",
+      "category": "structures",
+      "size": [23, 31],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/village_headman/house_flag_source.png",
+      "license": "프로젝트를 위해 이미지 생성 도구로 제작한 원화.",
+      "approval": "2026-12-06 기존 마을 깃발을 이장님 댁 앞에 세워 달라는 요청",
+      "status": "현관 왼쪽 지면에 세우는 깃대 한 개. 접지점 (2,31)."
+    },
+    {
       "path": "assets/npcs/village_headman.png",
       "category": "npcs",
       "size": [
@@ -14,7 +78,7 @@
       "source": "assets/concepts/village_headman/field_greeting_v2.png",
       "license": "프로젝트용 이미지 생성 원화.",
       "approval": "2026-12-05 수정한 필드 얼굴로 첫 인사 적용 승인",
-      "status": "농지 입구 이장님. 기준점 (24,105), 표시 높이 42px. 같은 원화의 장화를 나누어 걸음을 표현한다."
+      "status": "농지 입구 이장님. 기준점 (24,105), 표시 높이 42px. 대기 자세에 사용하고 보행 시 방향별 걷기 시트로 전환한다."
     },
     {
       "path": "assets/portraits/village_headman.png",
@@ -394,12 +458,15 @@
       "path": "assets/items/watering_can_held.png",
       "category": "items",
       "size": [
-        384,
-        256
+        576,
+        384
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "status": "기존 임시 PNG · 승인 에셋으로 교체 대기"
+      "status": "C안 대기·걷기 4방향 손 위치에 정렬",
+      "source": "assets/concepts/inventory/tools.png 중앙 물뿌리개 · tools/prepare_watering_can_carry.py로 가방 팔레트·크기·좌우 방향·손가락 가림 후처리",
+      "license": "가방 물뿌리개와 같은 이미지 생성 원본",
+      "approval": "가방에 적용한 물뿌리개 원화를 사용자 요청에 따라 휴대 자세에 재사용"
     },
     {
       "path": "assets/items/watering_can_work.png",
@@ -1646,6 +1713,20 @@
       "approval": "펼친 책·닫힌 책 형태의 제작법 슬롯 표시 요청"
     },
     {
+      "path": "assets/structures/chest_turns.png",
+      "category": "structures",
+      "size": [
+        120,
+        120
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "40×40px 프레임. 행은 서·북·동, 열은 닫힘·반열림·열림",
+      "source": "정면 나무 상자 PNG 3장을 참고한 ImageGen 방향별 원화",
+      "license": "프로젝트용 생성 원화",
+      "approval": "기존 나무 상자의 설치 방향 회전 요청"
+    },
+    {
       "path": "assets/structures/chest_closed.png",
       "category": "structures",
       "size": [
@@ -2142,7 +2223,7 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "내장 ImageGen · scallion 원화 SHA-256 15c41cc052131e8250384e3a35a3a78a17a7509a81c79afce87621c1d11053c3 · 기존 봄 작물과 채집 PNG 참조, 셀 분리·최근접 리샘플링",
+      "source": "내장 ImageGen · scallion 원화 SHA-256 15c41cc052131e8250384e3a35a3a78a17a7509a81c79afce87621c1d11053c3 · 셀 분리·최근접 리샘플링 후 파종부터 성숙까지 각 32px 칸 중앙에 맞춰 투명 여백 정렬",
       "license": "프로젝트용 생성 원화",
       "status": "사용자 요청에 따라 Lv.1 품목 적용"
     },
@@ -2155,9 +2236,9 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "내장 ImageGen · scallion 원화 SHA-256 15c41cc052131e8250384e3a35a3a78a17a7509a81c79afce87621c1d11053c3 · 기존 봄 작물과 채집 PNG 참조, 셀 분리·최근접 리샘플링",
+      "source": "내장 ImageGen · 쪽파 그림 씨앗 봉투 원화 SHA-256 9ec7daad5bbd65fd1e05d68181c8792a501ccd70da5af6ec8161788a07fffa76 · 상점 검수용 32px PNG",
       "license": "프로젝트용 생성 원화",
-      "status": "사용자 요청에 따라 Lv.1 품목 적용"
+      "status": "상점 씨쪽파에 기존 봉투 시안 적용 요청"
     },
     {
       "path": "assets/items/year_round/scallion_produce.png",
@@ -2168,7 +2249,7 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "내장 ImageGen · scallion 원화 SHA-256 15c41cc052131e8250384e3a35a3a78a17a7509a81c79afce87621c1d11053c3 · 기존 봄 작물과 채집 PNG 참조, 셀 분리·최근접 리샘플링",
+      "source": "내장 ImageGen · scallion 원화 SHA-256 15c41cc052131e8250384e3a35a3a78a17a7509a81c79afce87621c1d11053c3 · 승인 원본의 일반 수확물 한 포기 영역만 분리하고 최근접 리샘플링해 32px 슬롯 중앙에 정렬",
       "license": "프로젝트용 생성 원화",
       "status": "사용자 요청에 따라 Lv.1 품목 적용"
     },
@@ -3398,20 +3479,6 @@
       "license": "프로젝트 제공 UI 시안 발췌",
       "approval": "2026-12-06 사용자 요청에 따라 버튼 위에 얹는 작은 말풍선과 금빛·다홍색 참고 배색 적용",
       "processing": "기존 원화의 풀색 배경 제거, Nearest로 10×12px 축소, 말풍선과 느낌표를 금빛·다홍색으로 재배색, 알파 0/255"
-    },
-    {
-      "path": "assets/structures/headman_room.png",
-      "category": "structures",
-      "size": [
-        384,
-        256
-      ],
-      "mode": "RGBA",
-      "alpha": "hard",
-      "source": "assets/structures/headman_house.png 참조, assets/concepts/village_headman/room_source.png",
-      "license": "프로젝트용 이미지 생성 원화.",
-      "approval": "2026-12-06 기존 주민 디자인을 기준으로 집 출입·보행 및 자택 보고 구현 요청. 신규 이미지의 개별 시각 승인은 대기 중.",
-      "status": "자택에서 보고할 때의 실내 배경."
     }
   ]
 }

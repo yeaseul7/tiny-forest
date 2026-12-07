@@ -4,8 +4,11 @@
 [ext_resource type="PackedScene" path="res://features/ui/wood_frame.tscn" id="frame"]
 [ext_resource type="Texture2D" path="res://assets/portraits/village_headman.png" id="portrait"]
 [ext_resource type="Texture2D" path="res://assets/ui/nameplate.png" id="plaque"]
+[ext_resource type="PackedScene" path="res://features/ui/dialogue_hint.tscn" id="hint"]
 
 [ext_resource type="PackedScene" path="res://features/greeting/headman_room.tscn" id="room"]
+[ext_resource type="PackedScene" path="res://features/greeting/active_request_panel.tscn" id="request"]
+[ext_resource type="Texture2D" path="res://assets/ui/recipe_scroll.png" id="scroll"]
 
 [node name="FirstGreeting" type="CanvasLayer"]
 layer = 3
@@ -14,21 +17,63 @@ script = ExtResource("script")
 
 [node name="Interior" parent="." instance=ExtResource("room")]
 
+[node name="RoomRequestCorner" type="VBoxContainer" parent="."]
+visible = false
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 230.0
+mouse_filter = 2
+
+[node name="ActiveRequest" parent="RoomRequestCorner" instance=ExtResource("request")]
+
 [node name="Dialogue" parent="." instance=ExtResource("frame")]
 visible = false
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 18.0
-offset_top = -163.0
-offset_right = -18.0
-offset_bottom = -15.0
+offset_right = 668.0
+offset_bottom = 148.0
 texture_filter = 1
 
 [node name="Portrait" type="TextureRect" parent="Dialogue"]
 offset_left = 19.0
 offset_top = 7.0
+offset_right = 147.0
+offset_bottom = 140.0
 texture = ExtResource("portrait")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="RecipeNotice" type="CenterContainer" parent="Dialogue"]
+unique_name_in_owner = true
+visible = false
+anchor_right = 1.0
+offset_top = -55.0
+offset_bottom = -5.0
+mouse_filter = 2
+
+[node name="Plaque" type="PanelContainer" parent="Dialogue/RecipeNotice"]
+mouse_filter = 2
+theme_type_variation = &"PlacementPlaque"
+
+[node name="Content" type="HBoxContainer" parent="Dialogue/RecipeNotice/Plaque"]
+theme_override_constants/separation = 5
+mouse_filter = 2
+
+[node name="Scroll" type="TextureRect" parent="Dialogue/RecipeNotice/Plaque/Content"]
+texture = ExtResource("scroll")
+mouse_filter = 2
+
+[node name="LearnedIcon" type="TextureRect" parent="Dialogue/RecipeNotice/Plaque/Content/Scroll"]
+unique_name_in_owner = true
+offset_left = 5.0
+offset_right = 27.0
+offset_bottom = 22.0
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="Caption" type="Label" parent="Dialogue/RecipeNotice/Plaque/Content"]
+theme_type_variation = &"WoodTitle"
+text = "제작법 습득 · 소똥 비료"
 mouse_filter = 2
 
 [node name="Nameplate" type="NinePatchRect" parent="Dialogue"]
@@ -50,23 +95,52 @@ horizontal_alignment = 1
 vertical_alignment = 1
 text = "이장님"
 
-[node name="Speech" type="Label" parent="Dialogue"]
+[node name="Speech" type="RichTextLabel" parent="Dialogue"]
 anchor_right = 1.0
 offset_left = 165.0
 offset_right = -20.0
 offset_top = 49.0
 offset_bottom = 105.0
-theme_override_font_sizes/font_size = 16
+theme_override_colors/default_color = Color(0.263, 0.157, 0.082, 1)
+mouse_filter = 2
+scroll_active = false
 autowrap_mode = 3
 vertical_alignment = 1
 
-[node name="Hint" type="Label" parent="Dialogue"]
+[node name="Hint" parent="Dialogue" instance=ExtResource("hint")]
+anchor_left = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 anchor_top = 1.0
-offset_left = 165.0
+offset_left = -165.0
 offset_top = -40.0
 offset_right = -22.0
 offset_bottom = -15.0
-horizontal_alignment = 2
-vertical_alignment = 1
+grow_horizontal = 0
+
+
+[node name="NameRow" type="HBoxContainer" parent="Dialogue"]
+unique_name_in_owner = true
+visible = false
+anchor_right = 1.0
+offset_left = 165
+offset_right = -23
+offset_top = 87
+offset_bottom = 126
+theme_override_constants/separation = 9
+
+[node name="PlayerName" type="LineEdit" parent="Dialogue/NameRow"]
+unique_name_in_owner = true
+theme_type_variation = &"FarmerName"
+size_flags_horizontal = 3
+placeholder_text = "이름을 입력하세요"
+tooltip_text = "이름은 32자까지 입력할 수 있어요."
+max_length = 32
+keep_editing_on_text_submit = true
+
+[node name="Confirm" type="Button" parent="Dialogue/NameRow"]
+unique_name_in_owner = true
+theme_type_variation = &"NameConfirm"
+custom_minimum_size = Vector2(80, 38)
+text = "확인"
+disabled = true

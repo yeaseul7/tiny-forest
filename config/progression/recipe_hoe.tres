@@ -15,6 +15,5 @@ required_level = 1
 price = 0
 initial = true
 materials = {"twig": 2, "vine": 1}
-seconds = 2.0
 icon = ExtResource("icon")
 description = "나뭇가지와 덩굴로 날을 고정하는 기본 호미."

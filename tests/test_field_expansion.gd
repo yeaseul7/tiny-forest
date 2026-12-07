@@ -81,7 +81,7 @@ func run() -> void:
 		check(grid.can_move(center + side, center + side * 2) and grid.can_move(center + side * 2, center + side), "빈 밭의 네 방향으로 드나들 수 있음")
 	await capture("00-new-farm")
 	inv.money = 140
-	check(inv.purchase("clearing_mattock"), "개간괭이 상점 구매")
+	check(inv.purchase("clearing_mattock"), "개간용 괭이 상점 구매")
 	inv.assign_slot(0, "clearing_mattock")
 	check(inv.purchase(grid.FENCE_ITEM, 3), "첫 울타리는 상점에서 구매")
 	inv.assign_slot(4, grid.FENCE_ITEM)
@@ -242,7 +242,7 @@ func check_post_building(game: Node) -> void:
 	inv.select_slot(0)
 	aim(game, site + Vector2i.RIGHT * 2, Vector2i.LEFT)
 	tap(KEY_SPACE)
-	check(work.active_action == "lift_post" and work.is_working(), "잔디에서 개간괭이로 기둥 회수")
+	check(work.active_action == "lift_post" and work.is_working(), "잔디에서 개간용 괭이로 기둥 회수")
 	work.advance(1)
 	check(grid.boundary.connections(site).size() == 3 and inv.quantity("wooden_fence") == count + 1, "철거 후 T자 모양과 아이템 보존")
 	await capture_layout(game, site, "10-lift")

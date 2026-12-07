@@ -13,10 +13,10 @@ func check(condition: bool, message: String) -> void:
 		failures += 1
 		push_error(message)
 
-func click(button: Button) -> void:
+func click(control: Control) -> void:
 	for down in [true, false]:
 		var event := InputEventMouseButton.new()
-		event.position = button.get_global_rect().get_center()
+		event.position = control.get_global_rect().get_center()
 		event.button_index = MOUSE_BUTTON_LEFT
 		event.pressed = down
 		root.push_input(event, true)
@@ -95,27 +95,50 @@ func check_world_notices(game: Node) -> void:
 	var notice := game.get_node("HUD/Notice") as Label
 	var hud := game.get_node("HUD")
 	var ui = hud.get_node("Inventory")
+	var edit: Button = ui.get_node("%EditButton")
 	var shortcut: Button = ui.get_node("%SkillsButton")
+	var dock: PanelContainer = ui.get_node("%FieldShortcuts")
+	var unread: TextureRect = shortcut.get_node("Unread")
 	var tip: Button = ui.get_node("%SkillTip")
 	var progress = game.inventory.progression
 	check(shortcut.is_visible_in_tree() and shortcut.get_global_rect().end.x == root.size.x - 12 and shortcut.get_global_rect().position.x > ui.quick_bar.get_global_rect().end.x and not tip.visible, "화면 오른쪽 끝의 숙련도 버튼과 초기 읽음 상태")
+	check(edit.text.is_empty() and shortcut.text.is_empty() and edit.get_node("Key").text == "B" and shortcut.get_node("Key").text == "K", "기본 단축 명패에는 B와 K 키캡만 표시")
+	var edit_hint: Label = edit.get_node("Hint")
+	var skill_hint: Label = shortcut.get_node("Hint")
+	check(not edit_hint.visible and not skill_hint.visible, "포인터가 밖에 있으면 기능 이름 숨김")
+	for button: Button in [edit, shortcut]:
+		var keycap: Label = button.get_node("Key")
+		var motion := InputEventMouseMotion.new()
+		motion.position = keycap.get_global_rect().get_center()
+		root.push_input(motion, true)
+		var title := "설치물 편집" if button == edit else "숙련도"
+		var hint: Label = button.get_node("Hint")
+		check(root.gui_get_hovered_control() == button and hint.is_visible_in_tree() and hint.text == title, "%s 키캡 위에서 해당 기능의 툴팁 표시" % keycap.text)
+		check(edit_hint.visible != skill_hint.visible and hint.get_global_rect().end.x < dock.get_global_rect().position.x, "가리킨 기능 한 개만 키캡 왼쪽에 표시")
+		check(button.accessibility_name == "%s (%s)" % [title, keycap.text], "%s 단축키의 접근성 이름" % keycap.text)
+		check(button.size.x == keycap.size.x + 8, "양옆 여백만 남긴 단축키 클릭 영역")
+	var leave := InputEventMouseMotion.new()
+	leave.position = skill_hint.get_global_rect().get_center()
+	root.push_input(leave, true)
+	check(not edit_hint.visible and not skill_hint.visible, "키캡에서 설명 쪽으로 나가면 툴팁 해제")
+	check(not unread.visible and unread.texture == preload("res://assets/ui/skill_unread_bubble.png"), "첫 화면에서 작은 느낌표 말풍선 숨김")
+	var resting_size := dock.size
 	progress.record_action("gather", "twig")
-	var bubble: TextureRect = shortcut.get_node("Unread")
-	var key := shortcut.get_node("Key") as Label
-	check(not tip.visible and bubble.visible and bubble.size == Vector2(10, 12), "미션 달성 시 10×12px 느낌표 말풍선 표시")
-	check(bubble.get_global_rect().has_point(Vector2(key.get_global_rect().end.x, key.get_global_rect().position.y)) and not bubble.get_global_rect().has_point(key.get_global_rect().get_center()), "말풍선 꼬리가 K 키캡 우상단에 걸치고 글자 중심은 보임")
+	check(not tip.visible and not unread.visible, "승급 전 채집 목표 하나를 달성해도 숙련도 행에 알림 없음")
 	preload("res://tests/mission_fixture.gd").foraging(progress)
-	check(tip.is_visible_in_tree() and tip.text == "채집 Lv.2 레벨 업!", "새 레벨에만 숙련도 버튼 위에 알림")
+	check(unread.is_visible_in_tree() and tip.is_visible_in_tree() and tip.text == "채집 Lv.2 레벨 업!", "채집 레벨이 오른 순간 숙련도 행에 느낌표와 승급 문구 표시")
 	await create_timer(3.0).timeout
 	check(tip.is_visible_in_tree() and is_equal_approx(tip.modulate.a, 1.0), "레벨업 문구를 3초 이상 선명하게 유지")
 	await create_timer(1.25).timeout
-	check(not tip.visible and shortcut.tooltip_text.contains("채집 숙련도 Lv.2"), "연출 후 문구는 사라지고 책에서 미확인 보상 확인 가능")
+	check(not tip.visible and unread.visible, "승급 연출이 끝나도 미확인 배지 유지")
+	check(dock.size == resting_size and unread.size == Vector2(10, 12), "승급 후에도 같은 크기의 명패에 10×12px 말풍선 표시")
 	progress.record_action("gather", "twig")
 	check(not tip.visible, "완료한 목표를 반복해도 레벨업 알림 재생 없음")
 	check(tip.find_children("*", "TextureRect", true, false).is_empty() and tip.icon == null, "레벨업 문구와 명패에 아이콘 없음")
 	progress.record_action("craft", "axe")
 	progress.record_action("chop", "", "axe")
-	check(tip.text == "벌목 Lv.2 레벨 업!" and shortcut.tooltip_text.contains("채집 숙련도 Lv.2") and shortcut.tooltip_text.contains("벌목 숙련도 Lv.2"), "확인 전 다른 숙련도가 오르면 알림에 함께 보존")
+	check(tip.text == "벌목 Lv.2 레벨 업!" and progress.unread_levels.has_all(["foraging", "logging"]), "확인 전 두 분야의 승급 기록을 보존")
+	check(skill_hint.text == "숙련도" and tip.get_tooltip().is_empty(), "여러 분야가 승급해도 K 키의 툴팁은 기능 이름으로 유지")
 	check(tip.is_visible_in_tree(), "다음 숙련도 달성 때 다시 축하 표시")
 	for resolution in [Vector2i(1408, 896), Vector2i(640, 360), Vector2i(480, 720), Vector2i(400, 300), Vector2i(704, 448)]:
 		root.size = resolution
@@ -124,23 +147,33 @@ func check_world_notices(game: Node) -> void:
 		var screen := Rect2(Vector2.ZERO, resolution)
 		var transform := root.get_final_transform()
 		var button_bounds := transform * shortcut.get_global_rect()
+		var badge_bounds := transform * unread.get_global_rect()
+		var key_bounds: Rect2 = transform * shortcut.get_node("Key").get_global_rect()
+		check(button_bounds.encloses(badge_bounds) and badge_bounds.has_point(Vector2(key_bounds.end.x, key_bounds.position.y)), "%s에서 말풍선이 K 키캡 우상단 모서리에 겹침" % resolution)
+		check(not badge_bounds.has_point(key_bounds.get_center()) and not badge_bounds.intersects(transform * edit.get_global_rect()), "%s에서 말풍선이 K 글자 중심과 B 버튼을 가리지 않음" % resolution)
 		var slots_bounds: Rect2 = transform * ui.quick_bar.get_global_rect()
 		check(screen.encloses(button_bounds) and is_equal_approx(button_bounds.end.x, screen.end.x - 12 * transform.x.length()) and screen.encloses(transform * tip.get_global_rect()), "%s 오른쪽 끝에 버튼과 알림 표시" % resolution)
-		check(is_equal_approx(slots_bounds.get_center().x, screen.get_center().x) and not slots_bounds.intersects(button_bounds), "%s 가운데 퀵슬롯과 숙련도 분리" % resolution)
+		check(is_equal_approx(slots_bounds.get_center().x, screen.get_center().x) and not slots_bounds.intersects(transform * dock.get_global_rect()), "%s 가운데 퀵슬롯과 숙련도 분리" % resolution)
+	progress.record_action("place", "workbench")
 	var saved: Dictionary = game.inventory.snapshot()
 	var slot := int(game.inventory.selected_slot)
 	click(tip)
 	tap(KEY_4)
 	check(ui.skills_panel.visible and not ui.panel.visible and not tip.visible and game.inventory.selected_slot == slot and ui.player.interaction_blocked, "레벨업 문구로 독립 창 열기·알림 확인·필드 조작 잠금")
 	tap(KEY_K)
-	check(not ui.skills_panel.visible and not tip.visible and not ui.player.interaction_blocked, "K로 닫으면 확인한 알림 해제")
-	check(game.inventory.restore_snapshot(saved) and not tip.visible and shortcut.tooltip_text.contains("채집 숙련도 Lv.2"), "미확인 보상 복원 시 연출 재생 없음")
+	check(not ui.skills_panel.visible and not tip.visible and not ui.player.interaction_blocked and unread.is_visible_in_tree(), "한 분야만 확인한 뒤에는 숙련도 행에 말풍선 유지")
+	click(unread)
+	check(ui.skills_panel.visible, "K 키캡에 겹친 느낌표를 클릭해도 숙련도 창 열림")
+	tap(KEY_K)
+	check(not ui.skills_panel.visible and progress.unread_levels.is_empty() and progress.unread_missions.has("farming_place_workbench") and not unread.visible, "다른 분야에 미확인 목표가 남아도 마지막 승급 확인 후 느낌표 해제")
+	check(game.inventory.restore_snapshot(game.inventory.snapshot()) and not unread.visible, "확인한 승급은 저장을 복원해도 느낌표가 다시 뜨지 않음")
+	check(game.inventory.restore_snapshot(saved) and not tip.visible and unread.visible, "복원 시 미확인 승급 표시 유지")
 	for modal: Control in [hud.get_node("Workbench"), hud.get_node("SeedShop"), hud.get_node("Storage"), hud.get_node("PestGame"), ui.panel, hud.get_node("Controls/Popup")]:
 		game._show_notice("설치할 공간이 필요해요.")
 		modal.show()
 		check(not notice.visible and not tip.is_visible_in_tree(), "%s에서 필드 알림 숨김" % modal.name)
 		modal.hide()
-		check(not notice.visible and not tip.is_visible_in_tree() and shortcut.tooltip_text.contains("채집 숙련도 Lv.2"), "%s에서 돌아오면 미확인 숙련도 유지" % modal.name)
+		check(not notice.visible and not tip.is_visible_in_tree() and unread.visible, "%s에서 돌아오면 미확인 숙련도 유지" % modal.name)
 	tap(KEY_TAB)
 	tap(KEY_K)
 	check(ui.skills_panel.visible and not ui.panel.visible, "가방에서 K로 독립 숙련도 창 전환")
@@ -149,7 +182,7 @@ func check_world_notices(game: Node) -> void:
 	tap(KEY_ESCAPE)
 	var legacy: Dictionary = saved.duplicate(true)
 	legacy.progression.erase("unread_levels")
-	check(game.inventory.restore_snapshot(legacy) and not tip.visible, "이전 저장을 열어도 과거 레벨 알림 재생 없음")
+	check(game.inventory.restore_snapshot(legacy) and not tip.visible and not unread.visible, "미확인 승급 기록이 없는 이전 저장은 느낌표와 연출을 숨김")
 
 func run() -> void:
 	root.size = Vector2i(704, 448)
@@ -180,6 +213,11 @@ func run() -> void:
 				var style := button.get_theme_stylebox(state)
 				if button.theme_type_variation == &"SkillTip":
 					check(style is StyleBoxEmpty, "레벨업 문구는 배경 없이 표시")
+				elif button.theme_type_variation == &"FieldShortcut":
+					if state in [&"normal", &"disabled"]:
+						check(style is StyleBoxEmpty, "단축 메뉴 행에 하나의 목재 명패를 공유")
+					else:
+						check(style is StyleBoxFlat and not style.anti_aliasing, "단축 메뉴의 호버·누름 상태 표시")
 				elif button.theme_type_variation == &"DiscardChoice" and state in [&"normal", &"disabled"]:
 					check(style is StyleBoxEmpty, "폐기 메뉴의 대기 행은 목조 창 바탕을 사용")
 				elif button.theme_type_variation == &"RecipeTab":
@@ -209,7 +247,7 @@ func run() -> void:
 	check(result.get_node("%Meter").get_theme_stylebox("fill") != pests.get_node("%Gauge").get_theme_stylebox("fill"), "시간과 성공률의 독립 색")
 	check(result.get_node("%Quote").get_parent().get_theme_stylebox("panel") == THEME.get_stylebox("panel", "SpeechBubble"), "결과 말풍선 테마")
 	check(bag.get_node("InventoryPanel").texture == shop.get_node("%Dialogue").texture and result.texture == bag.get_node("InventoryPanel").texture, "목조 모달 프레임")
-	check(left.get_theme_font("font") == THEME.default_font and left.get_theme_font_size("font_size") == 12, "런타임 픽셀 글꼴과 크기")
+	check(left.get_theme_font("font") == THEME.get_default_font() and left.get_theme_font_size("font_size") == 12, "런타임 픽셀 글꼴과 크기")
 	check(left.get_theme_stylebox("panel", &"TooltipPanel") == THEME.get_stylebox("panel", &"TooltipPanel"), "표준 툴팁 목조 패널")
 	var slot: Button = bag.quick_slots[2]
 	var tip: Control = slot._make_custom_tooltip(slot.tooltip_text)

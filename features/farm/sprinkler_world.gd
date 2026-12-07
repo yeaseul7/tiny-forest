@@ -10,12 +10,12 @@ var heads: Dictionary[Vector2i, Sprite2D] = {}
 var guide := Guide.new()
 var preview := Sprite2D.new()
 
-func configure(model: RefCounted, actor: Node2D, items: RefCounted, graphics: Resource) -> void:
+func configure(model: RefCounted, actor: Node2D, items: RefCounted, graphics: Resource, ground: Node2D) -> void:
 	grid = model
 	player = actor
 	inventory = items
 	art = graphics
-	add_child(guide)
+	ground.add_child(guide)
 	add_child(preview)
 	guide.hide()
 	preview.hide()
@@ -80,6 +80,5 @@ func _process(delta: float) -> void:
 	if preview.visible and preview.position == pos and guide.allowed == allowed:
 		return
 	preview.position = pos
-	preview.self_modulate = Color(Guide.ALLOWED if allowed else Guide.BLOCKED, 0.58)
 	preview.show()
 	guide.present(grid.sprinkler_area(vertex), grid.tile_size, allowed)

@@ -36,6 +36,8 @@ func run() -> void:
 		push_error("작업 대상 표시 전환이 끝나지 않았습니다.")
 		quit(1)
 		return
+	# 첫 화면의 커서 입력과 지면 표시가 안정된 뒤 캡처한다.
+	await create_timer(0.85).timeout
 	await capture("farm")
 	tap(KEY_TAB)
 	if not scene.get_node("HUD/Inventory/InventoryPanel").is_visible_in_tree():
@@ -44,10 +46,13 @@ func run() -> void:
 		return
 	await capture("inventory")
 	tap(KEY_ESCAPE)
-	scene.inventory.progression.record_action("fertilize", "spinach", "planted")
+	scene.inventory.progression.record_action("place", "workbench")
+	var greeting = scene.get_node("FirstGreeting")
+	greeting.feast = greeting.Feast.ACTIVE
 	tap(KEY_K)
 	await capture("growth_missions")
 	tap(KEY_ESCAPE)
+	greeting.feast = greeting.Feast.NOT_OFFERED
 	preload("res://tests/mission_fixture.gd").foraging(scene.inventory.progression)
 	await create_timer(3.00).timeout
 	await capture("skills_level_up", Rect2i(515, 295, 189, 81))
@@ -55,6 +60,17 @@ func run() -> void:
 	await capture("skills_tip")
 	tap(KEY_K)
 	await capture("skills")
+	tap(KEY_ESCAPE)
+	greeting.feast = greeting.Feast.ACTIVE
+	scene.inventory.add_item("spinach", 5, "spinach")
+	scene.inventory.deliver_harvest("spinach", 5, "headman")
+	greeting.feast = greeting.Feast.DELIVERED
+	greeting.lesson = greeting.Lesson.ASSIGNED
+	greeting.feast_changed.emit()
+	await create_timer(4.5).timeout
+	tap(KEY_K)
+	scene.get_node("HUD/Inventory/%Skills/%Tabs/farming").pressed.emit()
+	await capture("growth_timeline")
 	scene.free()
 	await create_timer(0.15).timeout
 	quit(1 if failed else 0)

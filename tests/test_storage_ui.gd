@@ -37,14 +37,19 @@ func run() -> void:
 	inv.assign_slot(0, "wooden_chest")
 	world._process(0)
 	check(world.preview.visible, "설치 가능한 칸 미리보기")
+	tap(KEY_R)
+	var preview_texture: Texture2D = world.preview.texture
 	tap(KEY_SPACE)
 	check(grid.chests.has(target) and inv.quantity("wooden_chest") == 1, "Space 설치")
 	if not grid.chests.has(target):
 		game.free()
 		quit(1)
 		return
+	var sprite: AnimatedSprite2D = world.sprites[target]
+	check(grid.chests[target].facing == 1 and sprite.sprite_frames.get_frame_texture(sprite.animation, 0) == preview_texture, "설치 직후 미리보기와 같은 방향")
 	tap(KEY_SPACE)
 	check(ui.visible and player.interaction_blocked and not game.get_node("HUD/Controls").visible, "상자 열기와 월드 입력 잠금")
+	check(sprite.animation == &"open_west" and sprite.is_playing() and sprite.get_playing_speed() > 0, "설치한 방향의 뚜껑 열기")
 	tap(KEY_I)
 	check(not player.inventory_open, "중첩 인벤토리 차단")
 	inv.add_item("wood", 65)
@@ -80,6 +85,7 @@ func run() -> void:
 		RenderingServer.force_draw(false)
 		check(root.get_texture().get_image().save_png("res://assets/previews/storage_chest.png") == OK, "보관 화면 캡처")
 	tap(KEY_ESCAPE)
+	check(sprite.animation == &"open_west" and sprite.get_playing_speed() < 0, "같은 방향에서 뚜껑 닫기")
 	check(not ui.visible and not player.interaction_blocked and game.get_node("HUD/Controls").visible, "Esc로 복귀")
 	game.free()
 	await process_frame

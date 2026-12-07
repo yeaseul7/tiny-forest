@@ -2,6 +2,15 @@ extends Control
 
 const Fertilizer := preload("res://config/fertilizer_definition.gd")
 
+func _ready() -> void:
+	$Caption.minimum_size_changed.connect(update_minimum_size)
+
+func _get_minimum_size() -> Vector2:
+	var caption := get_node_or_null("Caption") as Label
+	if caption == null:
+		return Vector2.ZERO
+	return Vector2(0, caption.offset_top + caption.get_combined_minimum_size().y + 1)
+
 func present(inventory: RefCounted, skill: Resource, level: int, id: String, current_level: int, unlocked_material: ShaderMaterial) -> void:
 	name = "%s_lv%d" % [id, level] if id == inventory.SEASONAL_SEEDS else id
 	var icon: TextureRect = $Icon
@@ -67,11 +76,8 @@ func present(inventory: RefCounted, skill: Resource, level: int, id: String, cur
 			var tool: Resource = item.tilling_tool
 			description += tr("\n경작 %s · 수확 %d등급까지") % [tool.duration_text(), tool.harvest_grade]
 		var recipe: Resource = inventory.progression.product_recipes.get(id)
-		if recipe:
-			if recipe.auto_learn or recipe.initial:
-				description = tr("제작법 자동 습득 · ") + description
-			elif recipe.available:
-				description += "\n" + tr("제작법 구매 · %d원") % recipe.price
+		if recipe and recipe.available and not recipe.initial:
+			description += "\n" + tr("제작법 구매 · %d원") % recipe.price
 		icon.texture = item.icon
 	var unlocked := level <= current_level
 	if unlocked:

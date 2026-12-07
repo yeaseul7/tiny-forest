@@ -2,6 +2,7 @@ extends Resource
 
 @export var background_tint: Color = Color.WHITE
 @export var tree_tint: Color = Color.WHITE
+@export var building_material: ShaderMaterial
 
 # 원본의 픽셀 수 / 논리 픽셀 수. 논리 타일은 항상 32, 실제 칸 크기는 Grid 설정.
 @export_range(0.25, 8.0) var terrain_density: float = 1.0
@@ -33,13 +34,15 @@ extends Resource
 @export var trees: Texture2D
 @export var fence: Texture2D
 @export var seed_shop: Texture2D
+@export var headman_house: Texture2D
+@export var headman_flag: Texture2D
 @export var workbench_views: SpriteFrames
 @export var shopkeeper: Texture2D
 
 func density(texture: Texture2D) -> float:
 	if texture == shopkeeper:
 		return shopkeeper_density
-	if texture == fence or texture == trees or texture == cherry_trees or texture == christmas_trees or texture == snowman or texture == seed_shop:
+	if texture == fence or texture == trees or texture == cherry_trees or texture == christmas_trees or texture == snowman or texture == seed_shop or texture == headman_house or texture == headman_flag:
 		return structure_density
 	if texture == planted or texture == wet_planted:
 		return crop_density

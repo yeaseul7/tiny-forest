@@ -18,6 +18,102 @@ func release_input() -> void:
 	for action in ["move_left", "move_right", "move_up", "move_down"]:
 		Input.action_release(action)
 
+func check_resident_walk() -> void:
+	var game := MainScene.instantiate()
+	root.add_child(game)
+	var player = game.get_node("Farm/Player")
+	var residents = game.get_node("StructurePlacement/Residents")
+	var grid = game.grid
+	var center: Vector2 = grid.cell_center(grid.bed_rect.get_center())
+	for npc: Node2D in [game.get_node("Farm/Headman"), game.get_node("Farm/FarmView").shopkeeper]:
+		player.position = center + Vector2.LEFT * 32
+		residents.register(npc, center)
+		Input.action_press("move_right")
+		player._physics_process(0.7)
+		release_input()
+		check(player.position.x <= center.x - 10 and player.position.x > center.x - 20, "긴 걸음에서도 주민 앞에 정지 · " + npc.name)
+		Input.action_press("move_up")
+		Input.action_press("move_right")
+		for frame in 35:
+			player._physics_process(1.0 / 60.0)
+		release_input()
+		check(player.position.x > center.x + 12 and player.position.y < center.y - 6, "주민 곁을 대각선으로 우회 · " + npc.name)
+		player.position = center + Vector2.LEFT * 16
+		residents.set_placing(true)
+		residents.set_placing(false)
+		check(npc.position == center, "발이 가장자리에서 닿기만 하면 주민은 원래 자리로 복귀")
+		residents.set_placing(true)
+		player.position = center + Vector2.LEFT * 32
+		Input.action_press("move_right")
+		player._physics_process(32.0 / (player.tiles_per_second * grid.tile_size))
+		release_input()
+		check(player.position.is_equal_approx(center), "설치 중 숨은 주민 위치 통행")
+		residents.set_placing(false)
+		check(npc.visible and npc.position.distance_to(player.position) > 12, "다시 나타나는 주민은 주인공과 겹치지 않음")
+		residents.register(npc, center + Vector2.LEFT * 96)
+	game.free()
+
+func check_building_walk(tile: int) -> void:
+	var grid := FarmGrid.new(Vector2i(64, 64), tile)
+	var pixel := tile / 32.0
+	var door := grid.headman_door
+	var side := door + Vector2(-65, -24) * pixel
+	var hit := grid.walk_to(side, side + Vector2.RIGHT * tile * 4)
+	check(hit.x <= door.x - 47 * pixel, "이장님 댁 옆벽에 장화가 닿으면 긴 걸음도 정지")
+	var around := hit
+	for frame in 50:
+		around = grid.walk_to(around, around + Vector2.ONE * pixel)
+	check(around.y > door.y and around.x > hit.x + 8 * pixel, "대각선으로 기단 옆면을 따라 앞 모서리를 돌아간다")
+	var back := door + Vector2(0, -60) * pixel
+	check(grid.walk_to(back, door).y <= door.y - 49 * pixel, "이장님 댁 뒤쪽 외벽 통과 차단")
+	check(grid.walk_to(door + Vector2.DOWN * tile, door).is_equal_approx(door) and grid.walk_to(door, door + Vector2.UP * tile).is_equal_approx(door), "현관 문턱에 정확히 도착하고 더 전진하지 않음")
+	var overlap := door + Vector2(-45, -24) * pixel
+	check(grid.walk_to(overlap, overlap + Vector2.RIGHT * tile).is_equal_approx(overlap) and grid.walk_to(overlap, side).is_equal_approx(side), "옛 저장에서 벽에 겹친 장화는 바깥쪽으로 이동")
+
+	var shop := grid.shop_bounds.position
+	var west := shop + Vector2(4, 66) * pixel
+	check(grid.walk_to(west, west + Vector2.RIGHT * tile * 3).x <= shop.x + 22 * pixel, "상점 옆벽으로 파고들지 않음")
+	for x: int in [14, 89, 115, 134]:
+		var front := shop + Vector2(x, 142) * pixel
+		var stop := grid.walk_to(front, front + Vector2.UP * tile * 3)
+		var edge := 118 if x == 134 else 123
+		check(stop.y >= shop.y + edge * pixel, "상점 앞 덤불·진열대·통·화분의 접지점에서 정지")
+	var step := shop + Vector2(50, 117) * pixel
+	check(grid.walk_to(grid.shop_door + Vector2.DOWN * tile, step).is_equal_approx(step) and grid.at_shop_door(step), "상점 계단을 밟고 거래할 수 있음")
+
+func check_solid_walk(player: Node2D) -> void:
+	var grid := FarmGrid.new(Vector2i(20, 12), 32)
+	player.configure(grid, 3.0, Vector2i(4, 4))
+	var foot := grid.cell_center(Vector2i(4, 4))
+	grid.bench_bounds = Rect2(foot + Vector2(0, 1), Vector2(64, 32))
+	player.position = foot + Vector2.LEFT * 24
+	Input.action_press("move_right")
+	for frame in 32:
+		player._physics_process(1.0 / 60)
+	check(player.position.x <= foot.x - 4, "장화 폭이 제작대 모서리에 닿으면 통과하지 않는다")
+	Input.action_press("move_up")
+	for frame in 22:
+		player._physics_process(1.0 / 60)
+	release_input()
+	check(player.position.x > foot.x and player.position.y < foot.y - 8, "대각선 입력으로 제작대 바깥을 돌아간다")
+	var old_foot := foot + Vector2(-2, 10)
+	check(grid.walk_to(old_foot, old_foot + Vector2.RIGHT * 64) == old_foot and grid.walk_to(old_foot, old_foot + Vector2.LEFT * 16) == old_foot + Vector2.LEFT * 16, "이전 위치가 장화 폭만큼 겹치면 제작대 안쪽은 막고 바깥쪽으로 빠져나온다")
+	grid.bench_bounds = Rect2()
+	grid.register_tree(foot, 0)
+	player.position = foot + Vector2(-25, -5)
+	Input.action_press("move_right")
+	for frame in 45:
+		player._physics_process(1.0 / 60)
+	release_input()
+	check(player.position.x <= foot.x - 12, "가로 이동에서 두 장화가 나무 밑동 바깥에 멈춘다")
+	player.position = foot + Vector2(11, -27)
+	Input.action_press("move_down")
+	player._physics_process(0.8)
+	release_input()
+	check(player.position.y < foot.y, "긴 프레임에도 밑동 옆면을 관통하지 않는다")
+	grid.unload_tree(grid.cell_at(foot))
+	check(grid.walk_to(foot + Vector2.LEFT * 20, foot + Vector2.RIGHT * 20) == foot + Vector2.RIGHT * 20, "줄기가 사라지면 원래 자리 통행")
+
 func run() -> void:
 	var scene = MainScene.instantiate()
 	root.add_child(scene)
@@ -175,7 +271,11 @@ func run() -> void:
 		check(not scaled.can_move(Vector2i(9, 6), Vector2i(8, 6)), "타일 크기를 바꿔도 서쪽 울타리가 막힌다")
 		check(scaled.can_move(Vector2i(10, 8), Vector2i(10, 9)), "타일 크기를 바꿔도 출입구가 열린다")
 
+	check_solid_walk(player)
+	for tile in [16, 32, 64]:
+		check_building_walk(tile)
 	scene.free()
+	check_resident_walk()
 	var resized = MainScene.instantiate()
 	resized.settings = load("res://config/default_settings.tres").duplicate()
 	resized.settings.farm_width = 3

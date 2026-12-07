@@ -6,17 +6,20 @@
 [ext_resource type="Texture2D" path="res://assets/terrain/soil.png" id="soil"]
 [ext_resource type="Texture2D" path="res://assets/pests/leaf_beetle.png" id="beetle"]
 
-[ext_resource type="AudioStream" path="res://assets/audio/pest_pop.wav" id="pop"]
+[ext_resource type="Script" path="res://features/audio/cue_player.gd" id="cue_player"]
+[ext_resource type="AudioStream" path="res://config/pests/audio/appear.tres" id="appear"]
+[ext_resource type="AudioStream" path="res://config/pests/audio/swing.tres" id="swing"]
+[ext_resource type="AudioStream" path="res://config/pests/audio/catch.tres" id="catch"]
+[ext_resource type="AudioStream" path="res://assets/audio/pests/escape.wav" id="escape"]
 
 [ext_resource type="PackedScene" path="res://features/pests/pest_result.tscn" id="result"]
 
-[ext_resource type="FontFile" path="res://assets/fonts/Galmuri11-Bold.ttf" id="bold"]
+[ext_resource type="FontVariation" path="res://assets/fonts/locale_emphasis.tres" id="bold"]
 [ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Regular.ttf" id="pixel"]
-[ext_resource type="AudioStream" path="res://assets/audio/result_rank.wav" id="cue_sound"]
+[ext_resource type="AudioStream" path="res://assets/audio/pests/wood_tick.wav" id="wood_tick"]
 
 [ext_resource type="Texture2D" path="res://assets/ui/shop_clock.png" id="clock"]
 [ext_resource type="Texture2D" path="res://assets/portraits/farmer_pest_reactions.png" id="farmer"]
-[ext_resource type="AudioStream" path="res://assets/audio/result_gauge.wav" id="tick"]
 
 [node name="PestGame" type="ColorRect"]
 visible = false
@@ -174,14 +177,29 @@ mouse_filter = 2
 
 [node name="CueSound" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true
-stream = ExtResource("cue_sound")
-volume_db = -8
+volume_db = -14.0
+script = ExtResource("cue_player")
+cues = {&"tick": ExtResource("wood_tick")}
 
-[node name="Pop" type="AudioStreamPlayer" parent="."]
+[node name="Leaves" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true
-stream = ExtResource("pop")
-volume_db = -5.0
-max_polyphony = 4
+volume_db = -13.5
+script = ExtResource("cue_player")
+cues = {&"appear": ExtResource("appear"), &"escape": ExtResource("escape")}
+repeat_guard_ms = 100
+
+[node name="Swing" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+volume_db = -13.0
+script = ExtResource("cue_player")
+cues = {&"swing": ExtResource("swing")}
+repeat_guard_ms = 80
+
+[node name="CatchSound" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+volume_db = -10.5
+script = ExtResource("cue_player")
+cues = {&"catch": ExtResource("catch")}
 
 [node name="CaughtIcon" type="TextureRect" parent="Panel"]
 offset_left = 19
@@ -213,11 +231,6 @@ offset_top = 9
 offset_bottom = 31
 text = "×"
 tooltip_text = "미니게임 중단 (Esc)"
-
-[node name="Tick" type="AudioStreamPlayer" parent="."]
-unique_name_in_owner = true
-stream = ExtResource("tick")
-volume_db = -11
 
 [node name="Confirm" type="ColorRect" parent="."]
 z_index = 4

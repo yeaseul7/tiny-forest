@@ -7,6 +7,7 @@ extends Resource
 @export_range(0, 12) var seasonal_forage_count: int = 3
 @export_range(1, 3600) var forage_respawn_seconds: int = 60
 @export_range(0, 16) var shop_west_tiles: int = 5
+@export var headman_house_offset := Vector2i(8, 2)
 @export var home_size := Vector2i(20, 12)
 @export_range(3, 10) var canopy_spacing: int = 3
 @export_range(0.01, 0.3) var grove_frequency: float = 0.075

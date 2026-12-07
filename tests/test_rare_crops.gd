@@ -9,7 +9,7 @@ const SAMPLES = [
 	["pea", "golden_pea", "황금 완두콩"],
 	["scallion", "rare_scallion", "다복쪽파"],
 	["cucumber", "rare_cucumber", "갈고리 오이"],
-	["autumn_radish", "rare_autumn_radish", "두갈래 가을무"],
+	["autumn_radish", "rare_autumn_radish", "두 갈래 가을무"],
 	["bomdong", "rare_bomdong", "금심 봄동"],
 	["strawberry", "rare_strawberry", "백설 딸기"],
 	["zucchini", "rare_zucchini", "황금 애호박"],

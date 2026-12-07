@@ -40,6 +40,11 @@ func run() -> void:
 	visual.configure_display(scene.grid.tile_size)
 	check(visual.scale.is_equal_approx(original_scale) and visual.offset.is_equal_approx(original_offset), "기존 본체 규격 복구")
 	var original_farm: Resource = view.art
+	var toned: Array[Texture2D] = []
+	for node in view.get_children():
+		if node is Sprite2D and node.material == original_farm.building_material:
+			toned.append(node.texture)
+	check(original_farm.building_material != null and toned.size() == 3 and toned.has(original_farm.seed_shop) and toned.has(original_farm.headman_house) and toned.has(original_farm.headman_flag), "건물 색 보정은 상점·이장님 댁·마을 깃발에 적용")
 	view.art = original_farm.duplicate()
 	view.art.terrain_density = 2.0
 	view.art.structure_density = 3.0

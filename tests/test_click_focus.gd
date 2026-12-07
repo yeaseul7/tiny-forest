@@ -27,9 +27,9 @@ func aim(cell: Vector2i, facing: Vector2i) -> void:
 func screen_at(cell: Vector2i, offset := Vector2.ZERO) -> Vector2:
 	return game.get_node("Farm").get_global_transform_with_canvas() * (game.grid.cell_center(cell) + offset)
 
-func hover_cell(cell: Vector2i) -> void:
+func hover_cell(cell: Vector2i, offset := Vector2.ZERO) -> void:
 	var motion := InputEventMouseMotion.new()
-	motion.position = screen_at(cell)
+	motion.position = screen_at(cell, offset)
 	root.push_input(motion, true)
 
 func click(cell: Vector2i, offset := Vector2.ZERO) -> void:
@@ -60,26 +60,18 @@ func check_target(cell: Vector2i, standing: Vector2i, action: String) -> void:
 	await capture(action + "-auto")
 	# 윗칸에 보이는 기둥 머리를 클릭해도 실제 기둥의 밑동을 잡는다.
 	click(cell, Vector2.UP * 19 if action == "lift_post" else Vector2.ZERO)
-	check(work.selected_cell == cell and marker.visible and marker.position == game.grid.cell_center(cell), "직접 클릭한 대상의 위치")
-	var style = work.FocusStyle.WORK_POST if action == "lift_post" else work.FocusStyle.WORK_CELL
-	check(marker._style == style and marker._elapsed == 0.0 and marker.is_processing(), "작업 종류에 맞는 모양과 모임 시작")
-	player.set_physics_process(true)
+	var view = game.get_node("Farm/FarmView")
+	check(work.work_cell == cell and work.active_action == action and work.is_working(), "클릭한 대상에서 작업 시작 " + action)
+	check(not marker.visible and view.work_target == work.NO_CELL and view._target_opacity.is_empty(), "작업 첫 프레임에 대상 표시 숨김")
 	await capture(action + "-click")
-	await create_timer(0.075).timeout
+	work.advance(0.15)
 	await capture(action + "-moving")
-	await create_timer(0.2).timeout
-	check(marker.visible and not marker.is_processing() and marker._elapsed == marker.SETTLE_SECONDS, "모서리가 자리 잡으면 애니메이션 정지")
-	var hover := InputEventMouseMotion.new()
-	hover.position = screen_at(standing)
-	root.push_input(hover, true)
+	hover_cell(standing)
 	player.refresh_visual()
-	check(marker.visible and marker.position == game.grid.cell_center(cell) and not marker.is_processing(), "마우스를 옮겨도 원래 대상에 고정")
-	await capture(action + "-locked")
-	click(cell)
-	check(marker._elapsed == marker.SETTLE_SECONDS and not marker.is_processing(), "작업 중 재클릭은 연출과 진행을 재시작하지 않는다")
-	check(work.is_working() and work.active_action == action, "선택한 대상에서 실제 작업 시작 " + action)
 	click(standing)
-	check(marker.visible and marker.position == game.grid.cell_center(cell), "작업 중 다른 클릭은 원래 대상에 고정")
+	check(work.work_cell == cell and work.progress > 0.0, "작업 중 다른 칸을 가리키거나 클릭해도 진행 유지")
+	check(not marker.visible and view.work_target == work.NO_CELL, "작업 중 커서를 옮겨도 테두리와 미리보기 숨김")
+	await capture(action + "-locked")
 	player.set_physics_process(false)
 	work.advance(3.0)
 	check(not marker.visible, "작업이 끝나 대상이 없어지면 고정 해제")
@@ -92,7 +84,7 @@ func check_retarget(center: Vector2i) -> void:
 	hover_cell(center + Vector2i.UP)
 	check(not marker.visible and work.selected_cell == center + Vector2i.UP, "취소 후 커서가 가리킨 칸만 예고")
 	click(center + Vector2i.UP)
-	check(marker.visible and marker.position == game.grid.cell_center(center + Vector2i.UP), "두 번째로 클릭한 칸으로 즉시 이동")
+	check(not marker.visible and work.is_working() and work.work_cell == center + Vector2i.UP, "테두리 없이 두 번째 칸에서 즉시 시작")
 	work.cancel()
 	click(center + Vector2i.UP * 4)
 	check(not marker.visible, "거리 밖 클릭은 표시 해제")
@@ -102,6 +94,53 @@ func check_retarget(center: Vector2i) -> void:
 	Input.action_release("move_left")
 	player._physics_process(0.0)
 	check(not marker.visible and work.selected_cell != work.NO_CELL, "이동 후 자동 선택으로 복귀")
+
+func check_tree() -> void:
+	var view = game.get_node("Farm/FarmView")
+	var grid = game.grid
+	var cell: Vector2i = view._trees.keys()[0]
+	var tree: Sprite2D = view._trees[cell]
+	var foot: Vector2 = grid.tree_feet[cell]
+	var trunk: Vector2 = foot - grid.cell_center(cell)
+	var leaves: Vector2 = trunk + Vector2.UP * grid.tile_size * 1.6
+	player.position = foot + Vector2.LEFT * grid.tile_size * 0.8
+	player.facing = Vector2i.LEFT
+	work.clear_mouse_target()
+	player.refresh_visual()
+	game._follow_player()
+	check(work.selected_cell != cell, "혼자 있는 나무라도 등 뒤에서는 자동 선택하지 않는다")
+	hover_cell(cell, trunk)
+	check(work.selected_cell == cell and tree.modulate != Color.WHITE and not marker.visible, "줄기 위에서는 나무 자체를 밝힌다")
+	hover_cell(cell, leaves)
+	check(work.selected_cell == cell and not view._target_opacity.has(cell), "다른 칸에 그려진 잎도 같은 나무를 표시한다")
+	await capture("tree-canopy")
+	hover_cell(cell, trunk + Vector2(1.4, -3.1) * grid.tile_size)
+	check(work.selected_cell != cell and tree.modulate == Color.WHITE, "잎 주변의 투명한 여백은 나무를 선택하지 않는다")
+	click(cell, leaves)
+	check(work.is_working() and work.active_action == "shake" and work.work_cell == cell, "잎을 직접 눌러 해당 나무 흔들기")
+	work.advance(0.4)
+	player.refresh_visual()
+	check(not marker.visible and tree.modulate == Color.WHITE and view.work_target == work.NO_CELL, "흔드는 동안 밑동 테두리와 나무 강조 숨김")
+	await capture("tree-working")
+	work.cancel()
+	hover_cell(cell, leaves)
+	check(work.selected_cell == cell and tree.modulate != Color.WHITE, "흔들기 취소 후에도 움직이는 수관을 다시 선택한다")
+	game.inventory.add_item("axe")
+	game.inventory.assign_slot(0, "axe")
+	game.inventory.select_slot(0)
+	var use := InputEventAction.new()
+	use.action = &"use_tool"
+	use.pressed = true
+	root.push_input(use, true)
+	use.pressed = false
+	root.push_input(use, true)
+	check(work.is_working() and work.active_action == "chop" and not marker.visible and tree.modulate == Color.WHITE, "Space 벌목도 같은 나무에서 테두리 없이 시작한다")
+	await capture("tree-chop")
+	work.cancel()
+	player.position = foot + Vector2.LEFT * grid.tile_size * 3.0
+	game._follow_player()
+	hover_cell(cell, leaves)
+	check(work.selected_cell != cell and tree.modulate == Color.WHITE, "잎을 가리켜도 밑동이 멀면 작업할 수 없다")
 
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -132,6 +171,7 @@ func run() -> void:
 	await check_target(post, post + Vector2i.LEFT, "lift_post")
 	check(not grid.boundary.posts.has(post) and inv.quantity("wooden_fence") == 1, "선택한 기둥만 회수")
 	check_retarget(grid.bed_rect.get_center())
+	await check_tree()
 	game.free()
 	print("클릭 대상 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(1 if failures else 0)

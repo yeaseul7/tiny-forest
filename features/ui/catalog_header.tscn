@@ -24,7 +24,7 @@ theme_override_constants/separation = 10
 
 [node name="Title" type="Label" parent="Padding/Row"]
 unique_name_in_owner = true
-theme_type_variation = &"WoodTitle"
+theme_type_variation = &"WoodHeading"
 text = "농장 상점"
 custom_minimum_size = Vector2(100, 0)
 

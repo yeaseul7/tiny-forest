@@ -87,7 +87,7 @@ func run() -> void:
 			root.push_input(key, true)
 			check(work.selected_cell == cell and not work.is_working() and not grid.gather(cell, inv) and grid.forage[cell] == item and inv.quantity(id) == 0 and inv.progression.history.count("gather") == 0, label + "클릭·Space·직접 획득 모두 잠김")
 		inv.progression.restore({"levels": {"foraging": 3}, "unread_levels": {"foraging": 3}})
-		check(inv.progression.level("foraging") == 3 and game.get_node("HUD/Inventory/%SkillsButton").tooltip_text.contains("제철 채집 해금") and work.action_hint() == "클릭 / Space · %s 줍기" % item.display_name, label + "같은 대상이 레벨 도달 직후 해금")
+		check(inv.progression.level("foraging") == 3 and inv.forage_unlocks(3).has(item) and work.action_hint() == "클릭 / Space · %s 줍기" % item.display_name, label + "같은 대상이 레벨 도달 직후 해금")
 		var prior_count: int = inv.progression.history.count("gather")
 		var start := InputEventAction.new()
 		start.action = "use_tool"

@@ -64,7 +64,7 @@ func check_forest_layout() -> void:
 			var cell := Vector2i(x, y)
 			if reached.has(cell) or feet.has(cell) or model.boundary.posts.has(cell):
 				continue
-			if not grid.shop_bounds.has_point(grid.cell_center(cell)):
+			if not grid.shop_bounds.has_point(grid.cell_center(cell)) and not model.headman_base.has_point(grid.cell_center(cell)):
 				missed.append(cell)
 	check(missed.is_empty(), "농장에서 실제 장애물 외 전역으로 통행 " + str(missed))
 	print("전체 나무 %d그루, 가장 가까운 두 나무 %.2fpx" % [feet.size(), nearest])
@@ -160,6 +160,23 @@ func check_passage() -> void:
 	grid.unload_tree(grid.cell_at(beside))
 	var path: Line2D = game.get_node("Farm/FarmView/ShopPath")
 	check(path.points.size() == 2 and grid.walk_to(path.points[0], path.points[1]).is_equal_approx(path.points[1]), "남문 오솔길 분기에서 상점까지 통행")
+func check_headman_walk(model: RefCounted) -> void:
+	var points: PackedVector2Array = model.village_paths.headman
+	check(points.size() >= 2 and points[-1] == model.headman_door, "이장님 댁 문턱까지 이어지는 길")
+	for i in range(1, points.size()):
+		check(model.walk_to(points[i - 1], points[i]).is_equal_approx(points[i]), "실제 충돌로 길의 다음 구간 통과")
+
+func check_old_headman_road() -> void:
+	var model := preload("res://features/farm/farm_grid.gd").new(grid.size, grid.tile_size)
+	var preferred: PackedVector2Array = model.village_paths.headman
+	var cell: Vector2i = model.cell_at(preferred[0].lerp(preferred[1], 0.5))
+	var saved := model.snapshot()
+	saved.erase("headman_route")
+	saved.bench = {"present": true, "cell": [cell.x, cell.y], "size": [2, 1], "facing": 0}
+	check(model.restore_snapshot(saved, game.inventory.catalog), "새 길 자리에 제작대가 있는 저장 복구")
+	check(model.bench_bounds.has_point(model.cell_center(cell)) and not model.village_paths.headman_cells.has(cell), "기존 제작대를 보존하고 길을 우회")
+	check_headman_walk(model)
+
 func run() -> void:
 	game = preload("res://game/main.tscn").instantiate()
 	root.add_child(game)
@@ -170,12 +187,25 @@ func run() -> void:
 	var bed: Vector2i = grid.bed_rect.get_center()
 	check(grid.size == Vector2i(64, 64) and grid.bed_rect.size == Vector2i(3, 3), "월드와 농지 크기")
 	check(grid.home.size == Vector2i(20, 12) and grid.at_shop_door(grid.shop_door), "농장과 상점 진입점")
+	var house := view.get_node("HeadmanHouse") as Sprite2D
+	var entrance: Vector2i = grid.cell_at(grid.headman_door)
+	var approach := entrance + Vector2i.DOWN
+	check(entrance == bed + Vector2i(8, 2) and grid.shop_door.x < grid.cell_center(bed).x, "상점 반대편 밭 동쪽에 이장님 댁 배치")
+	var flag := view.get_node("HeadmanFlag") as Sprite2D
+	check(house.position == grid.headman_door and house.texture.get_size() == Vector2(96, 86) and house.offset == Vector2(-48, -86), "남색 맞배지붕의 3칸 폭과 정면 문턱 접지점")
+	check(flag.position.y > house.position.y and flag.position.x < house.position.x and flag.texture == view.art.headman_flag, "현관 왼쪽 지면에 별도 깃발")
+	check(view._headman_path.points == grid.village_paths.headman and view._headman_path.points[0].is_equal_approx(view._shop_path.points[-1]), "같은 마을길 교차로에서 집으로 연결")
+	check_headman_walk(grid)
+	check_old_headman_road()
+	check(grid.can_move(approach, entrance) and not grid.can_move(entrance, entrance + Vector2i.UP), "정면 문턱까지 통행하고 벽에서 정지")
+	check(not grid.can_place_chest(approach, approach + Vector2i.DOWN) and not grid.at_shop_door(grid.headman_door), "현관 앞을 비워 두고 상점과 구분")
 	check(stream.chunks.size() == 9, "시작 시 인접한 3×3청크만 로드")
 	var home_ground: TileMapLayer = stream.chunks[bed / stream.chunk_size].ground
 	check(home_ground.get_used_cells().size() == 256 and stream.chunk_size == 16, "청크마다 실제 TileMapLayer 16×16칸")
 	check_tree_activation()
 	check_forest_layout()
 	visit(bed)
+	check(view.get_node("HeadmanHouse").position == grid.headman_door, "농장 재방문 시 같은 자리에 표시")
 	var door: Vector2 = grid.shop_door
 	grid.till(bed)
 	grid.plant(bed, "lettuce_seed")

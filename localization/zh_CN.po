@@ -3,32 +3,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: zh_CN\n"
 
-msgid " 달성 시 자동 습득"
-msgstr " 达到后自动学会"
-
-msgid " 필요"
-msgstr " 未达到"
-
-msgid "의뢰 중"
-msgstr "已委托"
-
-msgid "의뢰 가능"
-msgstr "可委托"
-
 msgid "제작 가능"
 msgstr "可制作"
 
-msgid "습득 완료 · "
-msgstr "已学会 · "
-
 msgid "%s 제작법 · %s"
 msgstr "%s配方 · %s"
-
-msgid " · %s Lv.%d 자동 습득"
-msgstr " · %s Lv.%d 自动学会"
-
-msgid " · 의뢰 중"
-msgstr " · 已委托"
 
 msgid "제작대 닫기 (Esc)"
 msgstr "关闭工作台（Esc）"
@@ -42,32 +21,14 @@ msgstr "暂无配方。"
 msgid "제작 취소"
 msgstr "取消制作"
 
-msgid "제작법 미습득"
-msgstr "尚未学会配方"
-
-msgid "제작 중"
-msgstr "制作中"
-
-msgid "기존 의뢰를 먼저 중단하세요."
-msgstr "请先取消当前委托。"
-
 msgid "회"
 msgstr "次"
-
-msgid "총 %s초"
-msgstr "共%s秒"
 
 msgid "제작 완료 · %s +%d"
 msgstr "制作完成 · %s +%d"
 
 msgid "제작"
 msgstr "制作"
-
-msgid "의뢰하기"
-msgstr "委托配方"
-
-msgid "의뢰 중단하기"
-msgstr "取消委托"
 
 msgid "나무줄기와 겹칩니다."
 msgstr "这里有树干。"
@@ -87,8 +48,11 @@ msgstr "这里有储物箱。"
 msgid "나뭇가지 더미와 겹칩니다."
 msgstr "这里有树枝堆。"
 
-msgid "상하좌우로 인접한 칸에 설치하세요."
-msgstr "请放在角色上、下、左、右相邻的一格。"
+msgid "캐릭터 주변 %d칸 이내에 설치하세요."
+msgstr "请放置在角色周围 %d 格以内。"
+
+msgid "캐릭터가 서 있는 칸은 비워 두세요."
+msgstr "请留出角色脚下的格子。"
 
 msgid "지도 경계를 벗어납니다."
 msgstr "超出地图边界。"
@@ -102,14 +66,14 @@ msgstr "这里是农田。"
 msgid "울타리와 겹칩니다."
 msgstr "这里有围栏。"
 
+msgid "이장님 댁과 출입구는 비워 두세요."
+msgstr "请为村长家和门口留出空间。"
+
 msgid "상점 건물과 겹칩니다."
 msgstr "这里是商店。"
 
 msgid "제작대와 겹칩니다."
 msgstr "这里有工作台。"
-
-msgid "흙길과 겹칩니다."
-msgstr "这里是土路。"
 
 msgid "설치하면 통로가 막힙니다."
 msgstr "放在这里会堵住去路。"
@@ -117,17 +81,14 @@ msgstr "放在这里会堵住去路。"
 msgid "이미 제작대가 설치되어 있습니다."
 msgstr "已放置工作台。"
 
-msgid "앞이 막혀 손이 닿지 않습니다."
-msgstr "有障碍物，够不到。"
-
 msgid "농사 Lv.3에 설치할 수 있어요."
 msgstr "需要农耕 Lv.3。"
 
-msgid "밭 네 칸이 만나는 곳으로 다가가세요."
-msgstr "请靠近四格农田的交点。"
+msgid "밭 네 칸이 만나는 곳을 선택하세요."
+msgstr "请选择四格农田的交点。"
 
 msgid "이미 스프링클러가 있어요."
-msgstr "这里已有洒水器。"
+msgstr "这里已有喷灌器。"
 
 msgid "상자가 없습니다."
 msgstr "这里没有箱子。"
@@ -399,9 +360,6 @@ msgstr "\n再生长 · %d秒"
 msgid "\n경작 %s · 수확 %d등급까지"
 msgstr "\n耕地 %s · 最高收获等级%d"
 
-msgid "제작법 자동 습득 · "
-msgstr "自动学会配方 · "
-
 msgid "%s\n%s\n해금 조건 · %s Lv.%d"
 msgstr "%s\n%s\n解锁条件 · %s Lv.%d"
 
@@ -417,26 +375,11 @@ msgstr "配方"
 msgid "필요 숙련도"
 msgstr "所需熟练度"
 
-msgid "오늘은 무엇이 필요하니?"
-msgstr "今天需要点什么？"
-
 msgid "어서 와! 오늘은 무엇이 필요하니?"
 msgstr "欢迎！今天想买点什么？"
 
 msgid "처음 보는 얼굴이네!\n농사를 시작하려는 거니?"
 msgstr "新面孔呀！\n你也要开始种田了吗？"
-
-msgid "제작법은 준비됐단다. %d원이 더 필요해."
-msgstr "配方准备好啦，还差%d金币。"
-
-msgid "%s 제작법이 여기 있단다!\n"
-msgstr "你的%s配方在这里！\n"
-
-msgid "재료가 다 모였네. 제작대에서 만들어 보렴!"
-msgstr "材料齐了，去工作台做做看吧！"
-
-msgid "이 재료만 더 모아 오렴."
-msgstr "再收集这些材料就行了。"
 
 msgid "다음에 또 들러!"
 msgstr "下次再来！"
@@ -456,12 +399,6 @@ msgstr "购买"
 msgid "판매하기"
 msgstr "出售"
 
-msgid "상점 둘러보기"
-msgstr "逛逛商店"
-
-msgid "나가기"
-msgstr "离开"
-
 msgid "상점 나가기 (Esc)"
 msgstr "离开商店（Esc）"
 
@@ -471,14 +408,17 @@ msgstr "离开商店"
 msgid "구매하러 가기"
 msgstr "去买东西"
 
-msgid "모두 팔기"
-msgstr "全部出售"
+msgid "판매 확정"
+msgstr "确认出售"
 
 msgid "합계   %d원"
 msgstr "合计   %d金币"
 
+msgid "판매 수량  %d개"
+msgstr "出售数量  %d 件"
+
 msgid "전체 판매"
-msgstr "全部出售"
+msgstr "售出全部"
 
 msgid "%d분"
 msgstr "%d分钟"
@@ -717,9 +657,6 @@ msgstr "%s ×%d"
 msgid "%s · 보유 %d / 필요 %d"
 msgstr "%s · 持有%d / 需要%d"
 
-msgid " 부족"
-msgstr " 不足"
-
 msgid "개"
 msgstr "个"
 
@@ -796,24 +733,6 @@ msgstr "Space · 使用工作台"
 msgid "Space · 농장 상점 열기"
 msgstr "Space · 打开农场商店"
 
-msgid "%s 숙련도 Lv.%d 달성!"
-msgstr "%s熟练度升至Lv.%d！"
-
-msgid "\n소지품 +%d칸"
-msgstr "\n背包 +%d格"
-
-msgid " · 제철 채집 해금"
-msgstr " · 已解锁时令采集"
-
-msgid "숙련도 보상"
-msgstr "熟练度奖励"
-
-msgid "상점 구매 해금"
-msgstr "商店解锁"
-
-msgid "\n제작법 습득 · "
-msgstr "\n学会配方 · "
-
 msgid "맨손"
 msgstr "徒手"
 
@@ -823,7 +742,7 @@ msgstr "耕地、收获、采集、摇树"
 msgid "가을무"
 msgstr "秋萝卜"
 
-msgid "두갈래 가을무"
+msgid "두 갈래 가을무"
 msgstr "双叉秋萝卜"
 
 msgid "봄동"
@@ -869,13 +788,13 @@ msgid "호미"
 msgstr "手锄"
 
 msgid "괭이"
-msgstr "鹤嘴锄"
+msgstr "长柄锄"
 
 msgid "희귀 수확물"
 msgstr "稀有收获物"
 
 msgid "호미 또는 괭이"
-msgstr "手锄或鹤嘴锄"
+msgstr "手锄或长柄锄"
 
 msgid "오이"
 msgstr "黄瓜"
@@ -941,7 +860,7 @@ msgid "겨울당근"
 msgstr "冬胡萝卜"
 
 msgid "루비 겨울당근"
-msgstr "红宝石胡萝卜"
+msgstr "红宝石冬胡萝卜"
 
 msgid "겨울대파"
 msgstr "冬大葱"
@@ -950,10 +869,10 @@ msgid "거대 겨울대파"
 msgstr "巨型冬大葱"
 
 msgid "열무"
-msgstr "小萝卜"
+msgstr "嫩萝卜"
 
 msgid "쌍둥이 열무"
-msgstr "双生小萝卜"
+msgstr "双生嫩萝卜"
 
 msgid "애호박"
 msgstr "西葫芦"
@@ -995,7 +914,7 @@ msgid "봄동 씨앗"
 msgstr "春白菜种子"
 
 msgid "뼛가루 비료"
-msgstr "骨粉肥料"
+msgstr "骨粉肥"
 
 msgid "중급"
 msgstr "中级"
@@ -1016,10 +935,13 @@ msgid "가지 씨앗"
 msgstr "茄子种子"
 
 msgid "소똥 비료"
-msgstr "牛粪肥料"
+msgstr "牛粪肥"
 
 msgid "덩굴 1개로 소똥 비료 1개를 만듭니다."
-msgstr "用一根藤蔓制作一份牛粪肥料。"
+msgstr "用一根藤蔓制作一份牛粪肥。"
+
+msgid "목재 1개를 쪼개 나뭇가지 6개를 만듭니다."
+msgstr "将1块木材劈成6根树枝。"
 
 msgid "하급"
 msgstr "初级"
@@ -1061,13 +983,13 @@ msgid "냉이"
 msgstr "荠菜"
 
 msgid "마른 억새 이삭"
-msgstr "干芒草穗"
+msgstr "干枯的芒草穗"
 
 msgid "시금치 씨앗"
 msgstr "菠菜种子"
 
 msgid "스프링클러"
-msgstr "洒水器"
+msgstr "喷灌器"
 
 msgid "밭 네 칸이 만나는 곳에 설치하면 주변 2×2의 마른 경작지에 자동으로 물을 줍니다."
 msgstr "放在四格农田的交点，自动浇灌周围2×2格的干耕地。"
@@ -1075,7 +997,7 @@ msgstr "放在四格农田的交点，自动浇灌周围2×2格的干耕地。"
 msgid "딸기 씨앗"
 msgstr "草莓种子"
 
-msgid "고구마 씨앗"
+msgid "고구마 모종"
 msgstr "红薯种苗"
 
 msgid "나뭇가지"
@@ -1103,7 +1025,7 @@ msgid "경작한 땅 한 칸에 물을 줍니다."
 msgstr "给一格耕地浇水。"
 
 msgid "산딸기"
-msgstr "野覆盆子"
+msgstr "野生树莓"
 
 msgid "겨울당근 씨앗"
 msgstr "冬胡萝卜种子"
@@ -1124,7 +1046,7 @@ msgid "밭 밖 빈 땅 2칸 · R로 회전 · 클릭 또는 Space로 설치"
 msgstr "农田外两格空地 · R 旋转 · 点击或按空格放置"
 
 msgid "열무 씨앗"
-msgstr "小萝卜种子"
+msgstr "嫩萝卜种子"
 
 msgid "애호박 씨앗"
 msgstr "西葫芦种子"
@@ -1154,7 +1076,7 @@ msgid "나뭇가지와 덩굴로 날을 고정하는 기본 호미."
 msgstr "用树枝和藤蔓固定锄刃的基础手锄。"
 
 msgid "단단한 자루와 넓은 날을 갖춘 괭이."
-msgstr "配有结实握柄和宽刃的鹤嘴锄。"
+msgstr "一把锄柄结实、锄刃宽阔的长柄锄。"
 
 msgid "자원 가공품"
 msgstr "资源加工品"
@@ -1231,8 +1153,8 @@ msgstr "%s第%d天"
 msgid "%s Lv.%d 레벨 업!"
 msgstr "%s升至 Lv.%d！"
 
-msgid "개간괭이"
-msgstr "开垦镐"
+msgid "개간용 괭이"
+msgstr "开荒锄"
 
 msgid "밭 가장자리 한 칸 개간"
 msgstr "在田边开垦一格"
@@ -1300,11 +1222,8 @@ msgstr "已收回%d段篱笆，%d段留在田里。"
 msgid "밭 안에서는 옆 잔디 한 칸을 개간하고 그 칸의 울타리를 회수합니다. 밭 밖에서는 기둥만 회수합니다."
 msgstr "站在田里可开垦相邻的一格草地并收回该格的栅栏柱。站在田外只收回柱子。"
 
-msgid "빈 잔디 한 칸에 기둥을 세우면 상하좌우의 울타리와 이어집니다."
-msgstr "在空草地上立一根柱子，会自动连接上下左右的栅栏。"
-
-msgid "바로 옆의 빈 잔디 칸을 향하세요."
-msgstr "请面向相邻的空草地。"
+msgid "잔디나 흙길에 기둥을 세우면 상하좌우의 울타리와 이어집니다."
+msgstr "在草地或土路上立一根柱子，会自动连接上下左右的栅栏。"
 
 msgid "클릭 / Space · 이 칸에 울타리 설치"
 msgstr "点击 / 空格 · 在此格放置围栏"
@@ -1360,11 +1279,11 @@ msgstr "种植%s"
 msgid "클릭 / Space · %s"
 msgstr "点击 / 空格 · %s"
 
-msgid "WASD · 방향키\n마우스 이동\n클릭 / Space\nEsc\n1–6\nTab · I\nK"
-msgstr "WASD / 方向键\n移动鼠标\n点击 / 空格\nEsc\n1–6\nTab / I\nK"
+msgid "WASD · 방향키\n마우스 이동\n클릭 / Space\nEsc\n1–6\nTab · I\nK\nB"
+msgstr "WASD / 方向键\n移动鼠标\n点击 / 空格\nEsc\n1–6\nTab / I\nK\nB"
 
-msgid "이동 · 작업 취소\n대상 미리보기\n표시된 대상 사용\n취소\n장비 선택\n인벤토리\n숙련도"
-msgstr "移动 / 取消工作\n预览目标\n使用标记目标\n取消\n选择装备\n背包\n熟练度"
+msgid "이동 · 작업 취소\n대상 미리보기\n표시된 대상 사용\n취소\n장비 선택\n인벤토리\n숙련도\n설치물 편집"
+msgstr "移动 / 取消工作\n预览目标\n使用标记目标\n取消\n选择装备\n背包\n熟练度\n编辑设施"
 
 msgid "성장 목표"
 msgstr "成长目标"
@@ -1391,7 +1310,7 @@ msgid "덩굴 줍기"
 msgstr "采集藤蔓"
 
 msgid "채집 재료로 호미나 손도끼 제작"
-msgstr "用采集材料制作锄头或手斧"
+msgstr "用采集到的材料制作手锄或手斧"
 
 msgid "첫 나무 베기"
 msgstr "砍倒一棵树"
@@ -1481,5 +1400,188 @@ msgstr "点击 / 空格 · 继续"
 msgid "클릭 / Space · 닫기"
 msgstr "点击 / 空格 · 关闭"
 
+msgid "이름을 입력하세요"
+msgstr "请输入名字"
+
+msgid "확인"
+msgstr "确定"
+
+msgid "멋진 이름이구만!"
+msgstr "真是个好名字！"
+
+msgid "%s, 농사를 지으려면 제작대가 필요하지!"
+msgstr "%s，想种地可少不了制作台！"
+
+msgid "제작대를 설치해 보겠나?"
+msgstr "你来把制作台摆好，怎么样？"
+
+msgid "%d번 키를 누르거나 슬롯을 클릭해\n목조 제작대를 들어 보세요."
+msgstr "按 %d 键或点击此栏位，\n拿起木制制作台。"
+
+msgid "밭 밖의 잔디나 흙길에서 빈 두 칸을 선택하세요."
+msgstr "请在田地外的草地或土路上选择两个相邻的空格。"
+
+msgid "이름은 32자까지 입력할 수 있어요."
+msgstr "名字最多可输入32个字符。"
+
+msgid "%s에만 구매 가능"
+msgstr "仅限%s购买"
+
+msgid "클릭 / Space · 이장님과 대화"
+msgstr "点击 / 空格 · 和村长交谈"
+
+msgid "Space · 이장님과 대화"
+msgstr "空格 · 和村长交谈"
+
+msgid "Space · 시금치 5포기 건네기"
+msgstr "空格 · 交付5株菠菜"
+
+msgid "제작대는 놓았나?\n밭 밖에 두 칸이 나란히 빈 자리를 골라 보게."
+msgstr "工作台摆好了吗？\n到田外找个有两格空地连在一起的地方吧。"
+
+msgid "제작대를 잘 놓았구먼!"
+msgstr "工作台放得不错！"
+
+msgid "오늘 마을 잔치에 쓸 시금치가 좀 필요하다네."
+msgstr "今天村里办宴席，需要些菠菜。"
+
+msgid "자네 밭에서 시금치 다섯 포기를 수확하면 밭 동쪽 우리 집으로 가져다주겠나?"
+msgstr "你能从自家地里收五株菠菜，送到田地东边的我家来吗？"
+
+msgid "고맙네! 잎이 참 싱싱하구먼.\n덕분에 잔칫상에 맛있는 시금치나물을 올리겠어."
+msgstr "多谢啦！这叶子可真嫩。\n有了它，宴席上就能添一道凉拌菠菜了。"
+
+msgid "빈손으로 돌려보낼 순 없지.\n자네 밭에 쓸 비료 만드는 법을 알려 주겠네."
+msgstr "可不能让你空手回去。\n我教你做点田里用得上的肥料吧。"
+
+msgid "오는 길에 풀숲에 엉긴 덩굴을 봤나?\n한 줄기만 걷어 가게. 비료를 만들 때 요긴하다네."
+msgstr "来时看见草丛里的藤蔓了吗？\n捡一根吧，做肥料正好用得上。"
+
+msgid "아까 자네가 놓은 제작대 기억하지?\n거기서 그 덩굴로 소똥 비료 한 포대를 만들어 보게나."
+msgstr "还记得你放好的工作台吧？\n用那根藤蔓在那儿做一袋牛粪肥试试。"
+
+msgid "이장님께 시금치를 전달하면 배울 수 있어요."
+msgstr "把菠菜送给村长后即可学会。"
+
+msgid "제작법 습득 · 소똥 비료"
+msgstr "学会配方 · 牛粪肥"
+
+msgid "목조 제작대에서\n소똥 비료 1개 만들기"
+msgstr "在木制工作台\n制作1袋牛粪肥"
+
+msgid "잔치에 쓸 시금치는 다 거뒀나?\n자네 밭에서 다섯 포기를 거둬 오면 된다네."
+msgstr "宴席要用的菠菜都收好了吗？\n从你自家地里收五株带来就成。"
+
+msgid "잔치에 쓸 시금치를 챙겨 줘서 고맙네."
+msgstr "谢谢你给宴席送来的菠菜。"
+
+msgid "이장님께 시금치 전달"
+msgstr "把菠菜送给村长"
+
+msgid "목조 제작대 설치하기"
+msgstr "放置木制工作台"
+
+msgid "이장님의 부탁"
+msgstr "村长的委托"
+
+msgid "마을 잔치"
+msgstr "村庄宴会"
+
+msgid "보상 %d원"
+msgstr "奖励 %d金币"
+
+msgid "의뢰 보상 +%d원"
+msgstr "委托报酬 +%d金币"
+
+msgid "내 밭 시금치 %d포기 챙기기"
+msgstr "备好自家地里收的%d株菠菜"
+
+msgid "클릭 / Space · 시금치 5포기 건네기"
+msgstr "点击 / 空格 · 交付5株菠菜"
+
+msgid "설치물 편집"
+msgstr "编辑设施"
+
+msgid "설치물 편집 (B)"
+msgstr "编辑设施（B）"
+
+msgid "설치물 편집 · 대상을 선택하세요"
+msgstr "编辑设施 · 请选择设施"
+
+msgid "설치물을 선택하세요."
+msgstr "请选择设施。"
+
+msgid "회전할 수 없습니다."
+msgstr "此设施无法旋转。"
+
+msgid "목조 제작대는 폐기할 수 없어요."
+msgstr "木制工作台不能丢弃。"
+
+msgid "이동"
+msgstr "移动"
+
+msgid "폐기"
+msgstr "丢弃"
+
+msgid "완료"
+msgstr "完成"
+
+msgid "폐기 확인"
+msgstr "确认丢弃"
+
+msgid "%s 1개를 폐기할까요?"
+msgstr "要丢弃1个%s吗？"
+
+msgid "클릭 / Space · 이동 확정   R · 회전"
+msgstr "点击 / 空格确定   R 旋转"
+
+msgid "클릭 / Space · 이동 확정"
+msgstr "点击 / 空格确定"
+
+msgid "가방에 보관"
+msgstr "放入背包"
+
+msgid "다음"
+msgstr "下一句"
+
+msgid "닫기"
+msgstr "关闭"
+
+msgid "선택"
+msgstr "选择"
+
+msgid "마우스 왼쪽 버튼"
+msgstr "鼠标左键"
+
+msgid "건너뛰기"
+msgstr "跳过"
+
+msgid "이장님 댁에 시금치 전달"
+msgstr "把菠菜送到村长家"
+
 msgid "클릭 / Space · 밖으로 나가기"
 msgstr "点击 / Space · 出门"
+
+msgid "클릭 / Space · 이장님 댁 들어가기"
+msgstr "点击 / 空格 · 进入村长家"
+
+msgid "자네 밭에서 시금치 다섯 포기를 수확해 가져다주겠나?"
+msgstr "你能从自家地里收五株菠菜给我送来吗？"
+
+msgid "아직 받은 목표가 없어요."
+msgstr "还没有收到目标。"
+
+msgid "상점 주인"
+msgstr "商店老板"
+
+msgid "%s 님, 안녕하세요! 마을 상점 주인이에요. 새로 농사를 시작하셨다길래 인사하러 왔어요."
+msgstr "%s，你好呀！我在村里开了家店。听说你刚开始种地，就过来打个招呼。"
+
+msgid "안녕하세요! 마을 상점 주인이에요. 새로 농사를 시작하셨다길래 인사하러 왔어요."
+msgstr "你好呀！我在村里开了家店。听说你刚开始种地，就过来打个招呼。"
+
+msgid "마을 분들이 기른 작물은 제가 사들여서 이웃 마을 장터에도 보내요. 나중에 수확하시면 저희 가게로 가져오세요."
+msgstr "乡亲们种的庄稼，我会收下来，送些到邻村的集市去卖。等你有了收成，也带到我店里来吧！"
+
+msgid "참, 이번 철에 심기 좋은 씨앗도 들여놨어요. 시간 나실 때 한번 놀러 오세요!"
+msgstr "对了，店里还进了些适合这个季节播种的种子。有空来坐坐呀！"

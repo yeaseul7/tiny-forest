@@ -1,5 +1,12 @@
 extends RefCounted
 
+static func advance_to_season(game: Node, season_id: String) -> void:
+	var calendar = game.calendar
+	var ids: Array = calendar.SeasonCatalog.SEASONS.map(func(entry): return entry.id)
+	assert(season_id in ids)
+	var steps := posmod(ids.find(season_id) - ids.find(calendar.season_id), ids.size())
+	calendar.advance(steps * calendar.DAYS_PER_SEASON * calendar.DAY_SECONDS)
+
 # 기둥을 칸 단위로 기록한 이전 저장을 사용해 울타리 충돌과 전용 모서리 원화를 검증한다.
 static func restore_fenced_bed(grid: RefCounted, catalog: Dictionary) -> bool:
 	var data: Dictionary = grid.snapshot()
@@ -32,8 +39,15 @@ static func finish_first_greeting(game: Node) -> void:
 	if not greeting.visible:
 		return
 	if greeting.phase == greeting.Phase.APPROACH:
-		greeting._process(3.0)
-	for page in range(greeting.phase, greeting.Phase.NAME + 1):
+		for frame in 300:
+			if greeting.phase != greeting.Phase.APPROACH:
+				break
+			game.get_node("Farm/Headman/Visit").advance(0.1)
+	for page in range(greeting.phase, greeting.Phase.ASK_WORKBENCH + 1):
+		if greeting.phase == greeting.Phase.NAME:
+			greeting.name_field.text = "나리"
+			greeting.name_field.text_submitted.emit("나리")
+			continue
 		var press := InputEventAction.new()
 		press.action = &"use_tool"
 		press.pressed = true
