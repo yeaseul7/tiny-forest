@@ -75,8 +75,13 @@ func present(inventory: RefCounted, skill: Resource, level: int, id: String, cur
 		if item.tilling_tool != null and item.tilling_tool.supported_actions.has("harvest"):
 			var tool: Resource = item.tilling_tool
 			description += tr("\n경작 %s · 수확 %d등급까지") % [tool.duration_text(), tool.harvest_grade]
+		elif item.tilling_tool != null and item.tilling_tool.supported_actions.has("till"):
+			var tool: Resource = item.tilling_tool
+			description += tr("\n경작 %s · 한 번에 %d칸") % [tool.duration_text(), tool.till_length]
 		var recipe: Resource = inventory.progression.product_recipes.get(id)
-		if recipe and recipe.available and not recipe.initial:
+		if recipe and recipe.learn_on_level:
+			title = tr("%s 제작법") % title
+		elif recipe and recipe.available and not recipe.initial:
 			description += "\n" + tr("제작법 구매 · %d원") % recipe.price
 		icon.texture = item.icon
 	var unlocked := level <= current_level

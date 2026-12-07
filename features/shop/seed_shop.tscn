@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://features/ui/speech_frame.tscn" id="speech_frame"]
-[ext_resource type="PackedScene" path="res://features/ui/dialogue_hint.tscn" id="hint"]
 [ext_resource type="PackedScene" path="res://features/ui/wood_frame.tscn" id="wood_frame"]
 [ext_resource type="Script" path="res://features/shop/seed_shop.gd" id="script"]
 [ext_resource type="AudioStream" path="res://assets/audio/coin.wav" id="sound"]
@@ -73,23 +72,35 @@ offset_bottom = -7.0
 mouse_filter = 2
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 2
+autowrap_mode = 3
 anchor_right = 1.0
 anchor_bottom = 1.0
 
-[node name="ChoiceHint" parent="Dialogue" instance=ExtResource("hint")]
-unique_name_in_owner = true
-visible = false
+[node name="Requests" type="VBoxContainer" parent="Dialogue"]
+mouse_filter = 2
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -230.0
-offset_top = -81.0
 offset_right = -16.0
-offset_bottom = -59.0
-action = &"ui_accept"
-caption = "선택"
+offset_top = -94.0
+offset_bottom = -58.0
+
+[node name="DeliverOrder" type="Button" parent="Dialogue/Requests"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 36)
+theme_type_variation = &"DialogueChoice"
+mouse_default_cursor_shape = 2
+
+[node name="HoeLesson" type="Button" parent="Dialogue/Requests"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 36)
+theme_type_variation = &"DialogueChoice"
+mouse_default_cursor_shape = 2
+text = "호미 이야기 듣기"
 
 [node name="Choices" type="HBoxContainer" parent="Dialogue"]
 unique_name_in_owner = true
@@ -118,6 +129,15 @@ custom_minimum_size = Vector2(104, 36)
 theme_type_variation = &"DialogueChoice"
 self_modulate = Color(0.88, 0.98, 1, 1)
 text = "판매하기"
+mouse_default_cursor_shape = 2
+
+[node name="AcceptHoeLesson" type="Button" parent="Dialogue/Choices"]
+unique_name_in_owner = true
+visible = false
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 36)
+theme_type_variation = &"DialogueChoice"
+text = "네, 알겠어요"
 mouse_default_cursor_shape = 2
 
 [node name="Leave" type="Button" parent="Dialogue"]

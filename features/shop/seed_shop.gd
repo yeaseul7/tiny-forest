@@ -1,5 +1,10 @@
 extends ColorRect
 
+signal order_filled
+
+const ShopOrder := preload("res://features/greeting/shop_order.gd")
+var first_order: ShopOrder
+
 const MaterialList := preload("res://features/ui/material_list.gd")
 const CATALOG = preload("res://config/shop/farm_shop.tres")
 const PORTRAITS = preload("res://assets/portraits/shopkeeper.png")
@@ -16,11 +21,14 @@ const SHOP_ICONS = {
 }
 enum Page { CLOSED, ENTERING, TALK, BUY, SELL, LEAVING }
 enum Mood { NEUTRAL, HAPPY, SURPRISED, WORRIED }
+enum Conversation { GREETING, THANKS, HOE_LESSON, HOE_FOLLOWUP }
 
 var inventory: RefCounted
 var player: Node2D
 var page := Page.CLOSED
 var visited := false
+var _customer_name := ""
+var _conversation := Conversation.GREETING
 var category: int = -1
 var selected := ""
 var amount := 1
@@ -38,7 +46,11 @@ var slots: Dictionary[String, Button]:
 @onready var controls = %Actions
 @onready var greeting_center_y: float = %GreetingBubble.get_rect().get_center().y
 
-func configure(model: RefCounted, actor: Node2D) -> void:
+func configure(model: RefCounted, actor: Node2D, request: ShopOrder) -> void:
+	first_order = request
+	%DeliverOrder.pressed.connect(_deliver_order)
+	%HoeLesson.pressed.connect(_hear_hoe_lesson)
+	%AcceptHoeLesson.pressed.connect(_accept_hoe_lesson)
 	inventory = model
 	player = actor
 	catalog_view.offer_selected.connect(_select)
@@ -64,8 +76,12 @@ func configure(model: RefCounted, actor: Node2D) -> void:
 	categories.category_chosen.connect(_choose_category)
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and page in [Page.BUY, Page.SELL]:
+	if what != NOTIFICATION_TRANSLATION_CHANGED or not is_node_ready():
+		return
+	if page in [Page.BUY, Page.SELL]:
 		_refresh()
+	elif page == Page.TALK:
+		_greeting()
 
 func _input(event: InputEvent) -> void:
 	if player == null or event.is_echo():
@@ -98,19 +114,81 @@ static func portrait_for(face: Mood) -> AtlasTexture:
 	return region
 
 func _choices(enabled: bool) -> void:
+	var confirming := _conversation == Conversation.HOE_LESSON
 	%Choices.visible = enabled
-	%ChoiceHint.visible = enabled
+	%BuyMenu.visible = not confirming
+	%SellMenu.visible = not confirming
+	%AcceptHoeLesson.visible = confirming
 	%Leave.visible = enabled
-	if enabled:
+	%DeliverOrder.visible = enabled and first_order.active(inventory)
+	%HoeLesson.visible = enabled and not confirming and first_order.can_offer_hoe_lesson(inventory)
+	if %DeliverOrder.visible:
+		_present_order()
+	if enabled and confirming:
+		%AcceptHoeLesson.grab_focus()
+	elif %HoeLesson.visible:
+		%HoeLesson.grab_focus()
+	elif enabled:
 		%BuyMenu.grab_focus()
 
-func _greeting() -> void:
-	if visited:
-		_say(tr("어서 와! 오늘은 무엇이 필요하니?"), Mood.NEUTRAL)
+func _present_order() -> void:
+	var count := first_order.count_items(first_order.basket(inventory))
+	var crop: Resource = inventory.catalog[first_order.seed_id()].crop
+	var crop_name := tr(crop.display_name)
+	%DeliverOrder.disabled = count < ShopOrder.QUANTITY
+	if count == ShopOrder.QUANTITY:
+		%DeliverOrder.text = tr(first_order.terms.handover) % ShopOrder.QUANTITY
+		_say(tr("어서 오세요, %s님~\n부탁드린 %s 가져오셨나요?") % [_customer(), crop_name], Mood.HAPPY)
 	else:
-		_say(tr("처음 보는 얼굴이네!\n농사를 시작하려는 거니?"), Mood.SURPRISED)
+		%DeliverOrder.text = tr("%s 건네기 %d/%d") % [crop_name, count, ShopOrder.QUANTITY]
+		var line := tr(first_order.terms.one_more) if count == ShopOrder.QUANTITY - 1 else tr("어서 오세요! 오늘은 어떤 걸 찾으세요?")
+		_say(line, Mood.NEUTRAL)
 
-func _enter() -> void:
+func _customer() -> String:
+	return _customer_name if not _customer_name.is_empty() else tr("농부")
+
+func _deliver_order() -> void:
+	if page != Page.TALK:
+		return
+	if inventory.fulfill_shop_order(first_order) > 0:
+		_conversation = Conversation.THANKS
+		_choices(true)
+		_greeting()
+		order_filled.emit()
+		%Chime.play()
+
+func _hear_hoe_lesson() -> void:
+	if page == Page.TALK and first_order.can_offer_hoe_lesson(inventory):
+		_conversation = Conversation.HOE_LESSON
+		_greeting()
+		_choices(true)
+
+func _accept_hoe_lesson() -> void:
+	if page == Page.TALK and _conversation == Conversation.HOE_LESSON and first_order.start_hoe_lesson(inventory):
+		_conversation = Conversation.GREETING
+		_greeting()
+		_choices(true)
+
+func _greeting() -> void:
+	if _conversation == Conversation.THANKS:
+		_say(tr("고마워요, %s님!\n이만큼이면 오늘 주문은 딱 맞겠어요.") % _customer(), Mood.HAPPY)
+	elif _conversation == Conversation.HOE_LESSON:
+		var line := tr("%s님, 다음 수확 땐 호미를 한번 써 보세요. 손으로 거둘 때보다 일이 훨씬 빨라요.") % _customer()
+		if inventory.quantity("hoe") == 0:
+			line += " " + tr("마침 가게에도 있고, 직접 만들고 싶으시면 나뭇가지 두 개랑 덩굴 하나면 돼요.")
+		_say(line, Mood.HAPPY)
+	elif _conversation == Conversation.HOE_FOLLOWUP:
+		_say(tr("호미 써 보셨어요? 손에 익으면 밭에 나갈 때 꼭 챙기게 된다니까요."), Mood.HAPPY)
+	elif first_order.active(inventory):
+		_present_order()
+	elif visited:
+		_say(tr("어서 오세요! 오늘은 어떤 걸 찾으세요?"), Mood.NEUTRAL)
+	else:
+		_say(tr("처음 뵙네요. 반가워요!\n이 마을에서 농사를 시작하셨나요?"), Mood.SURPRISED)
+
+func _enter(customer_name := "") -> void:
+	_customer_name = customer_name
+	_conversation = Conversation.GREETING
 	page = Page.ENTERING
 	player.shop_open = true
 	player.refresh_visual()
@@ -122,6 +200,8 @@ func _enter() -> void:
 	var dim := create_tween()
 	dim.tween_property(self, "color:a", 0.55, 0.25)
 	await dim.finished
+	if first_order.has_hoe_followup():
+		_conversation = Conversation.HOE_FOLLOWUP
 	_greeting()
 	visited = true
 	%Dialogue.show()
@@ -134,6 +214,8 @@ func _enter() -> void:
 	greet.parallel().tween_property(%Speech, "modulate:a", 1.0, 0.12)
 	await greet.finished
 	page = Page.TALK
+	if _conversation == Conversation.HOE_FOLLOWUP:
+		first_order.acknowledge_hoe_followup()
 	_choices(true)
 
 func _leave() -> void:
@@ -141,7 +223,7 @@ func _leave() -> void:
 		return
 	page = Page.LEAVING
 	_choices(false)
-	_say(tr("다음에 또 들러!"), Mood.HAPPY)
+	_say(tr("다음에 또 들러 주세요!"), Mood.HAPPY)
 	var fade := create_tween()
 	fade.tween_interval(0.5)
 	fade.tween_property(self, "modulate:a", 0.0, 0.25)
@@ -156,6 +238,7 @@ func _back() -> void:
 	if page not in [Page.BUY, Page.SELL]:
 		return
 	selling_all = false
+	_conversation = Conversation.GREETING
 	page = Page.TALK
 	%Trade.hide()
 	%Dialogue.show()
@@ -191,6 +274,8 @@ func _choose_category(kind: int) -> void:
 	_refresh()
 
 func _inventory_changed() -> void:
+	if page == Page.TALK and first_order.active(inventory):
+		_present_order()
 	if page in [Page.BUY, Page.SELL]:
 		_refresh()
 

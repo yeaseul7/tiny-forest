@@ -25,6 +25,56 @@ func key_event(code: Key, pressed: bool, echo: bool = false) -> InputEventKey:
 	event.echo = echo
 	return event
 
+func tap(code: Key) -> void:
+	root.push_input(key_event(code, true), true)
+	root.push_input(key_event(code, false), true)
+
+func check_full_bed(item_id: String, seconds: float, expected_total: float) -> void:
+	var scene = MainScene.instantiate()
+	root.add_child(scene)
+	var player = scene.get_node("Farm/Player")
+	var work = player.get_node("Tilling")
+	var grid = scene.grid
+	player.set_physics_process(false)
+	if not item_id.is_empty():
+		scene.inventory.add_item(item_id)
+		scene.inventory.assign_slot(0, item_id)
+	var label: String = work.tool.tool_name
+	var changed: Array[Vector2i] = []
+	grid.tile_updated.connect(func(cell: Vector2i): changed.append(cell))
+	var bed: Rect2i = grid.bed_rect
+	Fixture.stand_by(player, bed.position)
+	for interrupt in [KEY_4, KEY_I]:
+		tap(KEY_SPACE)
+		check(work.is_working() and work.active_action == "till", "%s · Space로 경작 시작" % label)
+		work.advance(seconds / 2.0)
+		tap(interrupt)
+		work.advance(seconds)
+		check(work.state == Tilling.State.CANCELLED and work.progress == 0.0 and grid.can_till(bed.position) and changed.is_empty(), "%s · 장비 변경 또는 가방 열기로 취소하면 흙 보존" % label)
+		tap(KEY_I if interrupt == KEY_I else KEY_1)
+
+	var ticks_per_second := Engine.physics_ticks_per_second
+	var expected_ticks := roundi(seconds * ticks_per_second)
+	var total_ticks := 0
+	for y in range(bed.position.y, bed.end.y):
+		for x in range(bed.position.x, bed.end.x):
+			var cell := Vector2i(x, y)
+			Fixture.stand_by(player, cell)
+			tap(KEY_SPACE)
+			var count_before := changed.size()
+			var ticks := 0
+			while work.is_working() and ticks <= expected_ticks:
+				if ticks == expected_ticks - 1:
+					check(grid.can_till(cell) and changed.size() == count_before, "%s · 마지막 틱 전까지 흙 보존" % label)
+				work.advance(1.0 / ticks_per_second)
+				ticks += 1
+			total_ticks += ticks
+			check(work.state == Tilling.State.COMPLETED and ticks == expected_ticks and not grid.can_till(cell), "%s · %s초에 선택한 칸 경작" % [label, seconds])
+			work.advance(seconds)
+			check(changed.size() == count_before + 1 and changed.back() == cell, "%s · 경작 완료는 한 칸에 한 번만 반영" % label)
+	check(changed.size() == 9 and total_ticks == roundi(expected_total * ticks_per_second), "%s · 3×3 밭 순수 경작 시간 %s초" % [label, expected_total])
+	scene.free()
+
 func run() -> void:
 	var scene = MainScene.instantiate()
 	root.add_child(scene)
@@ -43,7 +93,7 @@ func run() -> void:
 	Fixture.stand_by(player, start)
 	var stance: Vector2 = player.position
 	check(work.state == Tilling.State.IDLE and work.progress == 0.0, "Initial idle and zero progress")
-	check(work.tool.tool_name == "호미" and work.tool.work_duration == 1.5, "Default hoe and duration")
+	check(work.tool.tool_name == "호미" and work.tool.work_duration == 2.0, "Default hoe and duration")
 	check(grid.bed_rect.size == Vector2i(3, 3), "Preserve 3 by 3 bed")
 	for y in range(grid.bed_rect.position.y, grid.bed_rect.end.y):
 		for x in range(grid.bed_rect.position.x, grid.bed_rect.end.x):
@@ -63,7 +113,7 @@ func run() -> void:
 	var previous_frame := visual.frame
 	await create_timer(0.16).timeout
 	check(visual.frame != previous_frame, "Engine advances hoe animation")
-	player._physics_process(0.6)
+	player._physics_process(0.8)
 	check(player.position == stance and not player.is_moving, "이동 입력이 없으면 작업 위치 유지")
 	check(is_equal_approx(work.progress, 0.4), "Progress follows work duration")
 	check(grid.surface_at(start) == FarmGrid.Surface.SOIL and updates.is_empty(), "Partial work does not change soil")
@@ -71,8 +121,8 @@ func run() -> void:
 		check(not work.try_start(), "Duplicate work cannot start")
 	work._unhandled_input(key_event(KEY_SPACE, true, true))
 	check(is_equal_approx(work.progress, 0.4), "Duplicate and echo input cannot reset progress")
-	player._physics_process(0.899)
-	check(work.is_working() and grid.can_till(start), "No commit before 1.5 seconds")
+	player._physics_process(1.199)
+	check(work.is_working() and grid.can_till(start), "호미 경작 2초 직전까지 흙 보존")
 	player._physics_process(0.0011)
 	check(work.state == Tilling.State.COMPLETED and work.progress == 1.0, "Completion state at duration")
 	check(grid.surface_at(start) == FarmGrid.Surface.TILLED, "Complete work commits soil state")
@@ -90,7 +140,7 @@ func run() -> void:
 	var cancelled_cell := start + Vector2i.RIGHT
 	Fixture.stand_by(player, cancelled_cell, Vector2i.RIGHT)
 	check(work.try_start(), "Start second cell")
-	player._physics_process(0.75)
+	player._physics_process(1.0)
 	check(is_equal_approx(work.progress, 0.5), "Halfway progress")
 	Input.parse_input_event(key_event(KEY_ESCAPE, true))
 	Input.flush_buffered_events()
@@ -111,7 +161,7 @@ func run() -> void:
 	var restarted_cell := cancelled_cell + Vector2i.UP
 	Fixture.stand_by(player, restarted_cell)
 	check(work.try_start() and work.progress == 0.0, "New cell starts from zero")
-	player._physics_process(1.5)
+	player._physics_process(2.0)
 	check(grid.surface_at(restarted_cell) == FarmGrid.Surface.TILLED and grid.can_till(cancelled_cell), "Restart commits only new cell")
 	check(updates == [start, restarted_cell], "Cancelled target never emits update")
 
@@ -133,16 +183,17 @@ func run() -> void:
 	check(not grid.till(start), "Model rejects already tilled commit")
 
 	# 취소 직후 같은 칸 재시작·장비별 시간·외부 위치 변경도 검증한다.
-	var equipment = work.tool.duplicate()
-	equipment.work_duration = 0.4
+	var equipment = work.tool.duplicate(true)
+	equipment.action_durations["till"] = 0.4
 	player.configure(grid, 5.0, (grid.home.position + Vector2i(9, 5)), equipment)
 	Fixture.stand_by(player, (grid.home.position + Vector2i(9, 5)))
 	check(work.try_start(), "Equipment duration is configurable")
+	check(equipment.duration_text() == "0.4초", "작업별 경작 시간이 있으면 도구 설명에도 같은 값 표시")
 	player._physics_process(0.2)
 	check(is_equal_approx(work.progress, 0.5), "Configured duration controls progress")
 	check(work.cancel() and work.try_start(), "Same cell can restart after cancellation")
 	check(work.progress == 0.0, "Restart does not preserve cancelled progress")
-	equipment.work_duration = 5.0
+	equipment.action_durations["till"] = 5.0
 	player._physics_process(0.4)
 	check(work.state == Tilling.State.COMPLETED, "Duration is captured when operation starts")
 	player.configure(grid, 5.0, (grid.home.position + Vector2i(9, 6)))
@@ -161,5 +212,8 @@ func run() -> void:
 		check(visual.animation == StringName("idle_" + entry[1]), "Cancel preserves facing")
 
 	scene.free()
+	check_full_bed("", 3.0, 27.0)
+	check_full_bed("hoe", 2.0, 18.0)
+	check_full_bed("mattock", 1.5, 13.5)
 	print("Tilling checks: %d, failures: %d" % [checks, failures])
 	quit(1 if failures else 0)

@@ -20,9 +20,7 @@ func present(inventory: RefCounted, skill: Resource, current: int) -> void:
 			var node := LEVEL.instantiate()
 			node.name = "Level%d" % level
 			add_child(node)
-		var items: Array[String] = []
-		if level <= skill.level_cap:
-			items = _reward_ids(inventory, skill.id, level)
+		var items := _reward_ids(inventory, skill.id, level)
 		get_child(i).present(inventory, skill, level, current, items, i == count - 1, _unlocked_icon)
 
 func _reward_ids(inventory: RefCounted, skill: String, level: int) -> Array[String]:
@@ -32,6 +30,9 @@ func _reward_ids(inventory: RefCounted, skill: String, level: int) -> Array[Stri
 	for id in inventory.mastery_reward_ids(skill, level):
 		if id == inventory.SEASONAL_SEEDS or inventory.catalog.has(id):
 			items.append(id)
+	# 상점에 등록된 향후 레벨의 상품도 잠긴 상태로 미리 보여 준다.
+	if level > inventory.progression.skills[skill].level_cap:
+		return items
 	if skill == "logging" and level == 2:
 		items.append_array(["logging_power", "log_pile_reward"])
 	if skill == "foraging" and not inventory.forage_unlocks(level).is_empty():

@@ -82,6 +82,9 @@ func using_mouse() -> bool:
 func pointer_in_farm() -> Vector2:
 	return farm.get_global_transform_with_canvas().affine_inverse() * _pointer
 
+func pointer_over_field() -> bool:
+	return get_viewport().get_visible_rect().has_point(_pointer) and get_viewport().gui_get_hovered_control() == null
+
 func target_cell() -> Vector2i:
 	if using_mouse():
 		if work.tool != null and work.tool.supported_actions.has("lift_post") and not player.grid.is_farmland(player.occupied_cell()):
@@ -92,7 +95,7 @@ func target_cell() -> Vector2i:
 func can_preview() -> bool:
 	if not _in_field or player.interaction_blocked or player.is_moving:
 		return false
-	return not using_mouse() or (get_viewport().get_visible_rect().has_point(_pointer) and get_viewport().gui_get_hovered_control() == null)
+	return not using_mouse() or pointer_over_field()
 
 func pointed_work_cell(ground: Vector2i, candidates: Array[Vector2i]) -> Vector2i:
 	# 발밑의 채집물이나 두둑을 직접 가리킨 입력을 보존한다.
@@ -164,7 +167,7 @@ func field_action(aim: Vector2i, work_cell: Vector2i) -> StringName:
 			return &"headman"
 		if not shopkeeper_away and _targets_resident(farm.get_node("FarmView").shopkeeper, aim):
 			return &"shop"
-		if work_cell != work.NO_CELL and work_cell == grid.events.pest_cell:
+		if work_cell != work.NO_CELL and work_cell == grid.events.pest_cell and not work.using_pesticide():
 			return &"pest"
 	if grid.is_farmland(standing) or (aim == standing + player.facing and grid.is_farmland(aim)):
 		if active():

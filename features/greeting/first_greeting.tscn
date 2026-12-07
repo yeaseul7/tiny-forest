@@ -71,7 +71,16 @@ expand_mode = 1
 stretch_mode = 5
 mouse_filter = 2
 
-[node name="Caption" type="Label" parent="Dialogue/RecipeNotice/Plaque/Content"]
+[node name="GiftIcon" type="TextureRect" parent="Dialogue/RecipeNotice/Plaque/Content"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(28, 28)
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="NoticeCaption" type="Label" parent="Dialogue/RecipeNotice/Plaque/Content"]
+unique_name_in_owner = true
 theme_type_variation = &"WoodTitle"
 text = "제작법 습득 · 소똥 비료"
 mouse_filter = 2

@@ -38,6 +38,9 @@ func _init(title: String, item: Item, hands: Resource = null, context: Context =
 					add_stat(CLOCK, tr("재성장"), tr("%d초") % item.crop.regrowth_seconds)
 				if item.crop.requires_fertilizer:
 					add_stat(FERTILIZER, tr("비료"), tr("필수"))
+		Item.Kind.PESTICIDE:
+			add_stat(SPROUT, tr("효과"), tr("한 칸의 해충 제거"))
+			add_stat(CLOCK, tr("해충 예방"), tr("%d초") % int(preload("res://features/farm/crop_events.gd").PESTICIDE_SECONDS))
 		Item.Kind.WORKBENCH:
 			var hint := Label.new()
 			hint.theme_type_variation = &"TooltipLabel"

@@ -165,6 +165,8 @@ func run() -> void:
 	var inventory = scene.inventory
 	player.set_physics_process(false)
 	check(work.tool.tool_name == "맨손" and work.tool.work_duration == 3.0, "Initial empty slot equips bare hands")
+	var empty_quick_slot = ui.quick_slots[0]
+	check_item_tip(empty_quick_slot._make_custom_tooltip(empty_quick_slot.tooltip_text), ["1번 · 맨손", "용도", "경작 · 수확 · 자연 채집 · 나무 흔들기", "경작 시간", "3초", "수확 가능 등급", "0등급까지", "수확 시간 단축", "0%", "작업 범위", "1칸 거리"])
 	check(not held.visible and not ui.panel.visible, "Initial hands empty and bag closed")
 	send_key(KEY_SPACE)
 	send_key(KEY_SPACE, false)
@@ -238,20 +240,20 @@ func run() -> void:
 	inventory.select_slot(1)
 	player.configure(scene.grid, 5.0, original_cell + Vector2i.LEFT)
 	Fixture.stand_by(player, original_cell + Vector2i.LEFT)
-	check(work.tool.work_duration == 1.5 and work.try_start(), "Selected owned hoe halves work time")
+	check(work.tool.work_duration == 2.0 and work.try_start(), "장착한 호미로 2초 경작 시작")
 	check(visual.animation == &"hoe_down" and held.visible, "Hoe work uses separate held layer")
 	visual.pause()
 	visual.frame = 3
 	check(held._work_frame == 3 and held._working, "Tool pose follows body frame immediately")
 	check(held._item.work_texture != visual.sprite_frames.get_frame_texture(visual.animation, 3), "Body and tool sprites are separate")
 	var hoe_cell: Vector2i = work.work_cell
-	player._physics_process(0.75)
-	check(is_equal_approx(work.progress, 0.5), "Hoe halfway at 0.75 seconds")
+	player._physics_process(1.0)
+	check(is_equal_approx(work.progress, 0.5), "호미 경작 1초에 절반 진행")
 	inventory.select_slot(0)
 	check(work.state == Tilling.State.CANCELLED and scene.grid.can_till(hoe_cell), "Hoe-to-hands change cancels rather than retiming")
 	inventory.select_slot(1)
 	check(work.try_start(), "Restart with hoe")
-	player._physics_process(1.5)
+	player._physics_process(2.0)
 	check(work.state == Tilling.State.COMPLETED and inventory.quantity("hoe") == 1, "Hoe completion does not consume equipment")
 	check(work.active_tool == inventory.catalog["hoe"].tilling_tool and work.work_cell == hoe_cell, "Operation keeps its started tool and target")
 
@@ -282,7 +284,7 @@ func run() -> void:
 	check(ui.get_node("Dimmer").visible and ui.panel.is_ancestor_of(ui.quick_bar), "배경을 어둡게 하고 장착 슬롯을 가방 안에 표시한다")
 	check_item_tip(seed_slot._make_custom_tooltip(seed_slot.tooltip_text), ["시금치 씨앗", "수확 도구 및 계절", "성장", "60초", "구매", "%d원" % inventory.catalog.spinach_seed.buy_price, "1–6 또는 드래그 · 퀵슬롯 등록\n우클릭 · 폐기 메뉴"])
 	var tooltip = preload("res://features/inventory/item_tooltip.gd")
-	check_item_tip(tooltip.new("호미", inventory.catalog.hoe), ["호미", "용도", "경작 · 작물 수확", "경작 시간", "1.5초", "수확 가능 등급", "1등급까지", "수확 시간 단축", "50%", "작업 범위", "1칸 거리", "구매", "%d원" % inventory.catalog.hoe.buy_price])
+	check_item_tip(tooltip.new("호미", inventory.catalog.hoe), ["호미", "용도", "경작 · 작물 수확", "경작 시간", "2초", "수확 가능 등급", "1등급까지", "수확 시간 단축", "50%", "작업 범위", "1칸 거리", "구매", "%d원" % inventory.catalog.hoe.buy_price])
 	for sample in [["fertilizer", "소똥 비료", "하급", "10%", "5원"], ["bone_meal", "뼛가루 비료", "중급", "15%", "9원"], ["bat_guano", "박쥐똥 비료", "상급", "20%", "16원"]]:
 		var feed = inventory.catalog[sample[0]]
 		var words := [sample[1], "등급", sample[2], "성장 시간 단축", sample[3], "희귀 작물", "%d%%" % feed.rare_percent]

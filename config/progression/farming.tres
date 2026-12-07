@@ -33,4 +33,10 @@ missions = {2: [
     "label": "목조 제작대에서\n소똥 비료 1개 만들기",
     "on_request": true
   }
-]}
+], 3: [{
+  "id": "farming_harvest_lettuce",
+  "label": "상추 두 번 수확하기",
+  "action": "harvest",
+  "items": ["lettuce"],
+  "goal": 2
+}]}

@@ -45,6 +45,7 @@ func _ready() -> void:
 	$Farm/FarmView.set_season(calendar.season_id)
 	var placement_ground: Node2D = $Farm/PlacementGround
 	$Farm/FarmView.configure(grid, placement_ground)
+	$Farm/FarmView/PesticideMarkers.configure(grid)
 	$Farm/Sprinklers.configure(grid, $Farm/Player, inventory, $Farm/FarmView.art, placement_ground)
 	$Farm/Chests.configure(grid, $Farm/Player, inventory, placement_ground)
 	$Farm/FieldSparrow.configure(grid)
@@ -59,6 +60,7 @@ func _ready() -> void:
 	$Farm/Player/Tilling.axe_struck.connect($Farm/FarmView.show_axe_hit)
 	$Farm/Player/Tilling.tillable_changed.connect($Farm/FarmView.show_tillable_cells)
 	$Farm/Player/Tilling.rare_harvested.connect($Farm/FarmView.show_rare_harvest)
+	$Farm/Player/Tilling.harvest_collected.connect($FirstGreeting.shop_order.record_harvest)
 	$Farm/Player/Tilling.preview_changed.connect($Farm/FarmView.show_work_target)
 	$Farm/Player/Tilling.world_focus_changed.connect($Farm/FarmView.show_world_focus)
 	$Farm/Player/Tilling.world_focus_changed.connect($Farm/ClickFocus.show_target.bind(grid))
@@ -81,8 +83,15 @@ func _ready() -> void:
 			lane.append(fork)
 		lane.append(grid.shop_door)
 		shop_visit.configure(keeper, $StructurePlacement/Residents, grid.shop_door, Greeting.meeting_foot(grid) + Vector2.RIGHT * grid.tile_size, lane)
+		shop_visit.door_changed.connect($Farm/FarmView.set_shop_door_open)
 		var shop_journey: Dictionary = journeys.Shopkeeper if journeys.get("Shopkeeper") is Dictionary else {}
-		shop_visit.restore_place(resident_feet.get("Shopkeeper", keeper.position), shop_journey)
+		var stage: int = saved.get("shop_intro", Greeting.ShopIntro.NOT_STARTED)
+		var on_visit := stage >= Greeting.ShopIntro.EXPECTED and stage < Greeting.ShopIntro.DONE
+		var returning: bool = stage == Greeting.ShopIntro.DONE and shop_journey.get("place") == ResidentVisit.Place.TO_HOME
+		if saved.has("shop_order_season") and (on_visit or returning):
+			shop_visit.restore_place(resident_feet.get("Shopkeeper", shop_visit.meeting), shop_journey)
+		else:
+			shop_visit.wait_at_home()
 		shop_visit.arrived.connect(_shopkeeper_arrived)
 	$StructurePlacement.preview_cleared.connect(_clear_placement_feedback)
 	$HUD/Storage.configure($Farm/Player, inventory, $Farm/Chests)
@@ -106,7 +115,8 @@ func _ready() -> void:
 	$HUD/Workbench.visibility_changed.connect(_update_farm_hud)
 	inventory.progression.level_up.connect(_show_level)
 
-	$HUD/SeedShop.configure(inventory, $Farm/Player)
+	$HUD/SeedShop.configure(inventory, $Farm/Player, $FirstGreeting.shop_order)
+	$HUD/SeedShop.order_filled.connect(_on_shop_order_filled)
 	$HUD/SeedShop.visibility_changed.connect(_update_farm_hud)
 	$HUD/PestGame.configure(grid, $Farm/Player, inventory)
 	if saved.has("pest"):
@@ -119,8 +129,14 @@ func _ready() -> void:
 	$FirstGreeting.player_name = saved.get("player_name", "")
 	$FirstGreeting.has_house = grid.headman_lot.has_area()
 	$FirstGreeting.feast = saved.get("feast_request", Greeting.Feast.NOT_OFFERED)
-	$FirstGreeting.shop_intro = saved.get("shop_intro", Greeting.ShopIntro.DONE if $FirstGreeting.feast == Greeting.Feast.DELIVERED else Greeting.ShopIntro.NOT_STARTED)
-	$FirstGreeting.feast_changed.connect(_invite_shopkeeper)
+	if saved.has("shop_order_season"):
+		$FirstGreeting.shop_order.season = saved.shop_order_season
+		$FirstGreeting.shop_intro = saved.shop_intro
+		$FirstGreeting.shop_order.accepted = $FirstGreeting.shop_intro == Greeting.ShopIntro.DONE
+	$FirstGreeting.shop_order.hoe_harvests = saved.get("shop_hoe_harvests", -1)
+	$FirstGreeting.shop_order.hoe_followup_seen = saved.get("shop_hoe_followup_seen", false)
+	$FirstGreeting.shop_order.hoe_lesson_changed.connect(_on_hoe_lesson_changed)
+	$FirstGreeting.lesson_changed.connect(_invite_shopkeeper)
 	$FirstGreeting.shop_page_changed.connect(_save_game)
 	$FirstGreeting.shop_visit_finished.connect(_close_shopkeeper_conversation)
 	# 과거에 시금치를 이미 건넨 농장은 덩굴 설명부터 새 부탁을 받을 수 있다.
@@ -193,12 +209,25 @@ func _settle_request_rewards(save_payment := true) -> void:
 	var amount: int = inventory.credit_request_rewards($FirstGreeting.earned_request_rewards(inventory))
 	if amount == 0:
 		return
-	$RequestPayment/Receipt/Amount.text = tr("의뢰 보상 +%d원") % amount
-	$RequestPayment/Receipt.show()
-	$RequestPayment/Timer.start()
+	_show_request_payment(tr("의뢰 보상 +%d원") % amount)
 	if save_payment:
 		# 설치·수확 신호를 보낸 작업까지 마친 뒤 지갑과 월드를 함께 저장한다.
 		_save_game.call_deferred()
+
+func _on_shop_order_filled() -> void:
+	_save_game()
+	_show_request_payment()
+
+func _on_hoe_lesson_changed() -> void:
+	if $FirstGreeting.shop_order.has_hoe_followup():
+		_show_notice(tr("호미로 거두는 첫 수확 완료!"))
+	_save_game()
+
+func _show_request_payment(caption := "") -> void:
+	$RequestPayment/Receipt/Amount.text = caption
+	$RequestPayment/Receipt/Amount.visible = not caption.is_empty()
+	$RequestPayment/Receipt.show()
+	$RequestPayment/Timer.start()
 
 func _update_headman_marker() -> void:
 	var ready: bool = not $FirstGreeting.visible and $FirstGreeting.is_request_ready(inventory)
@@ -230,7 +259,7 @@ func _close_headman_conversation() -> void:
 
 func _invite_shopkeeper() -> void:
 	var greeting = $FirstGreeting
-	if shop_visit == null or greeting.feast != Greeting.Feast.ACTIVE or greeting.shop_intro != Greeting.ShopIntro.NOT_STARTED:
+	if shop_visit == null or greeting.lesson < Greeting.Lesson.ASSIGNED or greeting.shop_intro != Greeting.ShopIntro.NOT_STARTED:
 		return
 	greeting.shop_intro = Greeting.ShopIntro.EXPECTED
 	$StructurePlacement.shopkeeper_away = true
@@ -266,7 +295,7 @@ func _try_shopkeeper_greeting(delta := 0.0) -> void:
 	keeper.walk(0.0, -direction)
 	player.refresh_visual()
 	$HUD.hide()
-	greeting.greet_from_shop()
+	greeting.greet_from_shop(inventory, grid)
 	_update_world_feedback()
 
 func _close_shopkeeper_conversation() -> void:
@@ -330,6 +359,13 @@ func _load_game() -> Dictionary:
 			if path == save_path:
 				damaged_primary = true
 			continue
+		if data.has("shop_order_season"):
+			var season: Variant = data.shop_order_season
+			var selected: bool = shop_intro >= Greeting.ShopIntro.OFFER
+			if not data.has("shop_intro") or not season is String or (selected and not Greeting.ShopOrder.BY_SEASON.has(season)) or (not selected and season != ""):
+				if path == save_path:
+					damaged_primary = true
+				continue
 		if data.has("fertilizer_lesson"):
 			var lesson: Variant = data.fertilizer_lesson
 			var delivered: bool = feast == Greeting.Feast.DELIVERED
@@ -338,6 +374,13 @@ func _load_game() -> Dictionary:
 				if path == save_path:
 					damaged_primary = true
 				continue
+		var hoe_harvests: Variant = data.get("shop_hoe_harvests", -1)
+		var followup_seen: Variant = data.get("shop_hoe_followup_seen", false)
+		if (not hoe_harvests is int or hoe_harvests < -1 or hoe_harvests > Greeting.ShopOrder.HOE_GOAL
+				or not followup_seen is bool or (followup_seen and hoe_harvests != Greeting.ShopOrder.HOE_GOAL)):
+			if path == save_path:
+				damaged_primary = true
+			continue
 		var name_value: Variant = data.get("player_name", "")
 		var draft: Variant = data.get("name_draft", "")
 		if not name_value is String or not draft is String or (data.get("first_greeting", 0) > Greeting.Phase.NAME and name_value.strip_edges().is_empty()):
@@ -432,6 +475,10 @@ func _save_game() -> bool:
 	if $FirstGreeting.feast != Greeting.Feast.NOT_OFFERED:
 		data["feast_request"] = $FirstGreeting.feast
 	data["shop_intro"] = $FirstGreeting.shop_intro
+	data["shop_order_season"] = $FirstGreeting.shop_order.season
+	if $FirstGreeting.shop_order.hoe_harvests >= 0:
+		data["shop_hoe_harvests"] = $FirstGreeting.shop_order.hoe_harvests
+		data["shop_hoe_followup_seen"] = $FirstGreeting.shop_order.hoe_followup_seen
 	data["fertilizer_lesson"] = $FirstGreeting.lesson
 	if not $FirstGreeting.player_name.is_empty():
 		data["player_name"] = $FirstGreeting.player_name
@@ -504,6 +551,7 @@ func _update_world_feedback() -> void:
 	$HUD/Inventory/%FieldShortcuts.visible = in_field and not editor.visible
 	$HUD/Inventory/%QuickSlotFrame.visible = not editor.visible and not ($HUD/Inventory.panel.visible or $HUD/Inventory.skills_panel.visible)
 	$StructurePlacement.set_field_visible(in_field)
+	$Farm/FarmView/PesticideMarkers.visible = in_field and not editor.visible
 	$HUD/Calendar.visible = in_field
 	$HUD/Position.visible = in_field
 	_refresh_work_hint()
@@ -558,7 +606,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		&"place": player.placement.confirm()
 		&"storage": $Farm/Chests.interact(work.selected_cell)
 		&"bench": $HUD/Workbench.open()
-		&"shop": $HUD/SeedShop._enter()
+		&"shop": $HUD/SeedShop._enter($FirstGreeting.player_name)
 		&"headman": _open_headman_conversation(false)
 		&"headman_home":
 			player.greeting_open = true
@@ -643,6 +691,7 @@ func _process(delta: float) -> void:
 	var work = $Farm/Player/Tilling
 	work.update_target()
 	var cell: Vector2i = work.selected_cell
+	$Farm/FarmView/PesticideMarkers.present($StructurePlacement, cell)
 	$HUD/Position.text = ""
 	if grid.is_farmland(cell):
 		var soil_state := tr("미경작 · 마른 흙") if grid.can_till(cell) else (tr("경작 · 젖은 흙") if grid.is_watered(cell) else tr("경작 · 마른 흙"))

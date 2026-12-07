@@ -6,6 +6,7 @@ signal bird_left(ground: Vector2)
 
 # 파종 시 확정한 추첨 범위와 추첨 후 결과를 같은 포기 상태로 저장한다.
 enum State { PROTECTED, ORDINARY, FRUIT, DONE, WEED, BIRD_WAIT, APPROACH, RECOVERY }
+const PESTICIDE_SECONDS := 120.0
 const APPROACH_SECONDS := 5.0
 const RECOVERY_SECONDS := 15.0
 const Crop = preload("res://config/crops/crop_definition.gd")
@@ -34,7 +35,7 @@ func plant(cell: Vector2i, crop_id: StringName) -> void:
 	if crop_id == &"strawberry":
 		strawberry_planted = true
 
-func roll(cell: Vector2i) -> void:
+func roll(cell: Vector2i, pesticide_active := false) -> void:
 	var pool: int = states.get(cell, State.DONE)
 	if pool > State.FRUIT:
 		return
@@ -42,7 +43,8 @@ func roll(cell: Vector2i) -> void:
 	var ticket: int = draw.call()
 	states[cell] = State.DONE
 	if ticket <= 2:
-		pest_selected.emit(cell)
+		if not pesticide_active:
+			pest_selected.emit(cell)
 	elif ticket <= 7 and pool != State.PROTECTED:
 		if states.find_key(State.WEED) == null:
 			states[cell] = State.WEED

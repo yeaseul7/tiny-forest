@@ -128,15 +128,20 @@ func restore_journey(data: Dictionary) -> void:
 	if stops.is_empty() and not foot.is_equal_approx(expected):
 		return
 	_residents.register(_actor, foot)
-	_cross_threshold(1.0, Vector2.DOWN)
 	_stops = stops.duplicate()
 	_door_time = clampf(data.get("door_time", 0.0), 0.0, DOOR_SECONDS) if data.get("door_time") is float else 0.0
+	if _door_time > 0.0:
+		_show_door_step()
+	else:
+		_cross_threshold(1.0, Vector2.DOWN)
+		_update_near_door()
 
 func _physics_process(delta: float) -> void:
 	advance(delta)
 
 func advance(delta: float) -> void:
-	if place not in [Place.TO_HOME, Place.TO_FARM] or not _actor.is_visible_in_tree() or _residents.displacing(_actor):
+	# 청크가 화면 밖으로 사라져도 걷는다. 설치 모드로 주민 자체를 숨긴 동안만 멈춘다.
+	if place not in [Place.TO_HOME, Place.TO_FARM] or not _actor.visible or _residents.displacing(_actor):
 		return
 	if _door_time > 0.0:
 		var elapsed := minf(_door_time, delta)
@@ -146,9 +151,7 @@ func advance(delta: float) -> void:
 			wait_at_home()
 			arrived.emit(place)
 			return
-		var progress := 1.0 - _door_time / DOOR_SECONDS if place == Place.TO_FARM else _door_time / DOOR_SECONDS
-		_cross_threshold(smoothstep(0.35, 1.0, progress), Vector2.DOWN if place == Place.TO_FARM else Vector2.UP)
-		door_changed.emit(minf(progress * 2.0, 1.0))
+		_show_door_step()
 		if _door_time > 0.0:
 			return
 	_retry = maxf(0, _retry - delta)
@@ -185,8 +188,7 @@ func advance(delta: float) -> void:
 			_detour.remove_at(0)
 		else:
 			_stops.remove_at(0)
-	var near_door := clampf(1.0 - _actor.position.distance_to(door) / (_grid.tile_size * 0.75), 0.0, 1.0)
-	door_changed.emit(near_door)
+	_update_near_door()
 	if _stops.is_empty():
 		_actor.stand()
 		if place == Place.TO_HOME:
@@ -195,6 +197,14 @@ func advance(delta: float) -> void:
 			place = Place.FARM
 			set_physics_process(false)
 			arrived.emit(place)
+
+func _show_door_step() -> void:
+	var progress := 1.0 - _door_time / DOOR_SECONDS if place == Place.TO_FARM else _door_time / DOOR_SECONDS
+	_cross_threshold(smoothstep(0.35, 1.0, progress), Vector2.DOWN if place == Place.TO_FARM else Vector2.UP)
+	door_changed.emit(minf(progress * 2.0, 1.0))
+
+func _update_near_door() -> void:
+	door_changed.emit(clampf(1.0 - _actor.position.distance_to(door) / (_grid.tile_size * 0.75), 0.0, 1.0))
 
 func _cross_threshold(outside: float, direction: Vector2) -> void:
 	if _actor.has_method("cross_threshold"):

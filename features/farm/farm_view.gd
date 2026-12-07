@@ -59,9 +59,12 @@ var grid: RefCounted
 var _scenery: Array[Sprite2D] = []
 var _home_door: Sprite2D
 var _door_open := 0.0
+var _shop_door: Sprite2D
+var _shop_door_open := 0.0
 var shopkeeper: Sprite2D
 var _ripe_glints: Dictionary[Vector2i, AnimatedSprite2D] = {}
 var tillable_cells: Array[Vector2i] = []
+var till_row: Array[Vector2i] = []
 const NO_FENCE := Vector2i(-1, -1)
 var fence_preview := NO_FENCE
 var _preview_allowed := false
@@ -254,7 +257,6 @@ func _leaf_for(tree: Texture2D) -> Texture2D:
 	return art.cherry_leaf if tree == art.cherry_trees else art.oak_leaf
 
 func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
-	var changed_farm := grid != farm_grid
 	if grid != null:
 		grid.boundary_changed.disconnect(_refresh_boundary)
 		grid.events.pest_changed.disconnect(queue_redraw)
@@ -273,6 +275,7 @@ func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 	show_fence_preview(NO_FENCE, false)
 	work_target = Vector2i(-1, -1)
 	tillable_cells = []
+	till_row = []
 	_target_opacity.clear()
 	set_process(false)
 	grid.boundary_changed.connect(_refresh_boundary)
@@ -314,16 +317,7 @@ func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 		var house_size: Vector2 = art.headman_house.get_size() / art.density(art.headman_house)
 		var house := _add_scenery(art.headman_house, Rect2(Vector2.ZERO, house_size), grid.headman_door / pixel_scale, Vector2(-house_size.x / 2, -house_size.y))
 		house.name = "HeadmanHouse"
-		_home_door = Sprite2D.new()
-		_home_door.texture = house.texture
-		_home_door.centered = false
-		_home_door.region_enabled = true
-		_home_door.region_rect = Rect2(39, 52, 20, 29)
-		_home_door.position = house.offset + _home_door.region_rect.position
-		var material := ShaderMaterial.new()
-		material.shader = preload("res://features/greeting/house_door.gdshader")
-		_home_door.material = material
-		house.add_child(_home_door)
+		_home_door = _add_door(house, Rect2(39, 52, 20, 29), Vector2(36, 51))
 		set_headman_door_open(_door_open)
 		if art.headman_flag:
 			var size: Vector2 = art.headman_flag.get_size() / art.density(art.headman_flag)
@@ -331,15 +325,15 @@ func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 			flag.name = "HeadmanFlag"
 	if grid.shop_bounds.has_area():
 		var shop_base: Vector2 = grid.shop_bounds.position / pixel_scale + Vector2(0, 113)
-		_add_scenery(art.seed_shop, Rect2(0, 0, 144, 130), shop_base, Vector2(0, -113))
+		var shop := _add_scenery(art.seed_shop, Rect2(0, 0, 144, 130), shop_base, Vector2(0, -113))
+		_shop_door = _add_door(shop, Rect2(41, 65, 19, 46), Vector2(40, 110))
+		set_shop_door_open(_shop_door_open)
 		if art.shopkeeper and shopkeeper == null:
-			shopkeeper = _add_scenery(art.shopkeeper, Rect2(0, 0, 32, 48), shop_base + Vector2(79, 17), Vector2(-16, -45))
+			shopkeeper = _add_scenery(art.shopkeeper, Rect2(0, 0, 32, 48), grid.shop_door / pixel_scale, Vector2(-16, -45))
 			shopkeeper.name = "Shopkeeper"
-			# 다시 로드하는 지형 장식과 달리 주민은 설치 후 옮긴 위치를 유지한다.
+			shopkeeper.hide()
+			# 청크를 다시 그려도 실내 대기와 이동 상태는 Visit가 유지한다.
 			_scenery.erase(shopkeeper)
-		elif changed_farm and shopkeeper != null:
-			shopkeeper.position = (shop_base + Vector2(79, 17)) * pixel_scale
-			shopkeeper.show()
 	elif shopkeeper != null:
 		shopkeeper.hide()
 	_add_fence()
@@ -414,7 +408,8 @@ func _add_scenery(texture: Texture2D, region: Rect2, foot: Vector2, offset: Vect
 	if texture == art.shopkeeper:
 		sprite.set_script(preload("res://features/greeting/resident_body.gd"))
 		sprite.set("stride_frames", preload("res://assets/npcs/shopkeeper_frames.tres"))
-		sprite.set("stride_height", 64.0)
+		sprite.set("stride_height", 60.0)
+		sprite.set("threshold_travel", 17.0 * art.shopkeeper_density)
 	sprite.self_modulate = art.background_tint
 	if texture == TREES or texture == art.cherry_trees or texture == art.christmas_trees:
 		sprite.self_modulate *= art.tree_tint
@@ -573,8 +568,9 @@ func _hits_sprite(sprite: Sprite2D, world: Vector2) -> bool:
 	var local := sprite.to_local(world)
 	return sprite.get_rect().has_point(local) and sprite.is_pixel_opaque(local)
 
-func show_tillable_cells(cells: Array[Vector2i]) -> void:
+func show_tillable_cells(cells: Array[Vector2i], row: Array[Vector2i]) -> void:
 	tillable_cells = cells
+	till_row = row
 	queue_redraw()
 
 func show_work_target(cell: Vector2i, is_tree: bool) -> void:
@@ -616,6 +612,10 @@ func _process(delta: float) -> void:
 # 미리보기는 작물 아래의 흙빛만 바꾼다.
 func _draw_work_target(cell: Vector2i, tile: Rect2) -> void:
 	if _world_focus_area.has_point(cell):
+		return
+	if not till_row.is_empty():
+		if cell in till_row:
+			draw_rect(tile.grow(-1), FIELD_THEME.get_color(&"till_row", &"WorkTarget"))
 		return
 	var strength := smoothstep(0.0, 1.0, _target_opacity.get(cell, 0.0))
 	if cell in tillable_cells:
@@ -957,3 +957,25 @@ func set_headman_door_open(amount: float) -> void:
 	if is_instance_valid(_home_door):
 		_home_door.visible = amount > 0
 		_home_door.material.set_shader_parameter("opened", amount)
+
+func set_shop_door_open(amount: float) -> void:
+	_shop_door_open = amount
+	if is_instance_valid(_shop_door):
+		_shop_door.visible = amount > 0
+		_shop_door.material.set_shader_parameter("opened", amount)
+
+func _add_door(building: Sprite2D, region: Rect2, shadow_pixel: Vector2) -> Sprite2D:
+	var door := Sprite2D.new()
+	door.texture = building.texture
+	door.centered = false
+	door.region_enabled = true
+	door.region_rect = region
+	door.position = building.offset + region.position
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://features/greeting/house_door.gdshader")
+	material.set_shader_parameter("hinge_x", region.position.x)
+	material.set_shader_parameter("door_width", region.size.x)
+	material.set_shader_parameter("shadow_pixel", shadow_pixel)
+	door.material = material
+	building.add_child(door)
+	return door

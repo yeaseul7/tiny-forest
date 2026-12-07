@@ -98,6 +98,7 @@ var _crops_by_seed: Dictionary[String, Resource] = {}
 var _planted_cells: Dictionary[Vector2i, String] = {}
 var _growth_elapsed: Dictionary[Vector2i, float] = {}
 var _harvest_counts: Dictionary[Vector2i, int] = {}
+var _pesticide_seconds: Dictionary[Vector2i, float] = {}
 var _fertilized_cells: Dictionary[Vector2i, Fertilizer] = {}
 var _rare_cells: Dictionary[Vector2i, bool] = {}
 var rarity_rules: Resource
@@ -573,6 +574,18 @@ func _fence_walls_in(area: Rect2, vacated := Rect2i()) -> Array[PackedVector2Arr
 func can_till(cell: Vector2i) -> bool:
 	return is_farmland(cell) and not _tilled_cells.has(cell)
 
+func till_line(start: Vector2i, facing: Vector2i, length: int) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	if facing.length_squared() != 1:
+		return cells
+	var cell := start
+	for step in length:
+		if not can_till(cell):
+			break
+		cells.append(cell)
+		cell += facing
+	return cells
+
 func sprinkler_area(vertex: Vector2i) -> Rect2i:
 	return Rect2i(vertex - Vector2i.ONE, Vector2i(2, 2))
 
@@ -583,8 +596,9 @@ func has_sprinkler_plots(vertex: Vector2i) -> bool:
 	return true
 
 func sprinkler_placement_error(vertex: Vector2i, standing: Vector2i, inventory: RefCounted, original := Vector2i(-1, -1)) -> String:
-	if inventory.progression.level("farming") < inventory.required_level(SPRINKLER_ITEM):
-		return tr("농사 Lv.3에 설치할 수 있어요.")
+	var reason: String = inventory.purchase_lock_reason(SPRINKLER_ITEM)
+	if not reason.is_empty():
+		return reason
 	if not contains(standing):
 		return tr("지도 경계를 벗어납니다.")
 	if not has_sprinkler_plots(vertex):
@@ -614,10 +628,16 @@ func _refresh_dry_tile(cell: Vector2i) -> void:
 	tile_updated.emit(cell)
 
 func till(cell: Vector2i) -> bool:
-	if not can_till(cell):
+	return till_cells([cell])
+
+func till_cells(cells: Array[Vector2i]) -> bool:
+	if cells.is_empty() or not cells.all(can_till):
 		return false
-	_tilled_cells[cell] = true
-	_refresh_dry_tile(cell)
+	# 첫 급수·화면 갱신 신호에서도 이번 작업으로 갈린 모든 칸이 보여야 한다.
+	for cell in cells:
+		_tilled_cells[cell] = true
+	for cell in cells:
+		_refresh_dry_tile(cell)
 	return true
 
 func is_watered(cell: Vector2i) -> bool:
@@ -643,6 +663,24 @@ func fertilize(cell: Vector2i, item: Fertilizer = COW_MANURE) -> bool:
 	if not can_fertilize(cell) or item == null or item.time_reduction_percent <= 0 or item.time_reduction_percent >= 100:
 		return false
 	_fertilized_cells[cell] = item
+	tile_updated.emit(cell)
+	return true
+
+func pesticide_seconds(cell: Vector2i) -> float:
+	return _pesticide_seconds.get(cell, 0.0)
+
+func pesticide_cells() -> Array[Vector2i]:
+	return _pesticide_seconds.keys()
+
+func can_apply_pesticide(cell: Vector2i) -> bool:
+	return _planted_cells.has(cell) and not _pesticide_seconds.has(cell)
+
+func apply_pesticide(cell: Vector2i) -> bool:
+	if not can_apply_pesticide(cell):
+		return false
+	_pesticide_seconds[cell] = events.PESTICIDE_SECONDS
+	if events.pest_cell == cell:
+		events.pest_cell = events.NO_CELL
 	tile_updated.emit(cell)
 	return true
 
@@ -727,7 +765,9 @@ func advance_growth(delta: float) -> void:
 		if events.trigger_stages.has(cell):
 			var trigger: float = duration * events.trigger_stages[cell] / crop.Stage.MATURE
 			if elapsed + gain >= trigger:
-				events.roll(cell)
+				var seconds_to_roll := maxf(0.0, trigger - elapsed) * (100 - reduction) / 100.0
+				# 큰 틱이 만료 시각을 넘어도 사건을 추첨한 시점의 보호 여부를 쓴다.
+				events.roll(cell, pesticide_seconds(cell) - seconds_to_roll > 0.000000001)
 				if events.blocks_growth(cell):
 					gain = maxf(0.0, trigger - elapsed)
 		var next := minf(elapsed + gain, duration)
@@ -742,6 +782,14 @@ func advance_growth(delta: float) -> void:
 				if rarity_rng.randi_range(1, 100) <= rare_chance_percent(cell):
 					_rare_cells[cell] = true
 			tile_updated.emit(cell)
+
+	for cell: Vector2i in _pesticide_seconds.keys():
+		var left := pesticide_seconds(cell) - delta
+		if left <= 0.000000001:
+			_pesticide_seconds.erase(cell)
+			tile_updated.emit(cell)
+		else:
+			_pesticide_seconds[cell] = left
 
 func can_harvest(cell: Vector2i) -> bool:
 	var crop := planted_crop(cell)
@@ -778,6 +826,9 @@ func snapshot() -> Dictionary:
 	var tilled: Array = []
 	var watered: Array = []
 	var fertilized: Array = []
+	var pesticide: Array = []
+	for cell in _pesticide_seconds:
+		pesticide.append({"cell": [cell.x, cell.y], "remaining": pesticide_seconds(cell)})
 	var crops: Array = []
 	for cell: Vector2i in _tilled_cells:
 		tilled.append([cell.x, cell.y])
@@ -836,6 +887,7 @@ func snapshot() -> Dictionary:
 		"headman_route": village_paths.headman_route.duplicate(),
 		"tilled": tilled,
 		"watered": watered,
+		"pesticide": pesticide,
 		"fertilized": fertilized,
 		"crops": crops,
 		"rare_rng": str(rarity_rng.state),
@@ -898,6 +950,18 @@ func validate_snapshot(data: Dictionary, catalog: Dictionary) -> bool:
 		if not tilled.has(cell) or watered.has(cell):
 			return false
 		watered[cell] = true
+	var treatments: Variant = data.get("pesticide", [])
+	if not treatments is Array:
+		return false
+	var treated := {}
+	for entry in treatments:
+		if not entry is Dictionary or not _saved_cell(entry.get("cell")):
+			return false
+		var cell := Vector2i(entry.cell[0], entry.cell[1])
+		var left: Variant = entry.get("remaining")
+		if not tilled.has(cell) or treated.has(cell) or typeof(left) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(left) or left <= 0 or left > events.PESTICIDE_SECONDS:
+			return false
+		treated[cell] = true
 	var fertilized := {}
 	for entry in data.get("fertilized", []):
 		if not entry is Dictionary or not _saved_cell(entry.get("cell")) or not catalog.has(String(entry.get("id", ""))):
@@ -1037,6 +1101,9 @@ func restore_snapshot(data: Dictionary, catalog: Dictionary, occupied := {}) -> 
 	_tilled_cells.clear()
 	_watered_cells.clear()
 	_fertilized_cells.clear()
+	_pesticide_seconds.clear()
+	for entry in data.get("pesticide", []):
+		_pesticide_seconds[Vector2i(entry.cell[0], entry.cell[1])] = entry.remaining
 	events.pecking_cell = events.NO_CELL
 	events.states.clear()
 	events.trigger_stages.clear()

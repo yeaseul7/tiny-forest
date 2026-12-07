@@ -55,7 +55,7 @@ func run() -> void:
 	view.art = original_farm
 	check(scene.grid.fence_rect() == bounds, "PNG 표시 설정은 충돌 경계를 변경하지 않음")
 	check(scene.grid.is_watered(cell) and scene.grid.is_fertilized(cell) and scene.grid.planted_seed(cell) == "lettuce_seed", "표시 설정 교체는 물·비료·파종 상태를 보존")
-	for id in ["hoe", "lettuce_seed", "watering_can", "fertilizer"]:
+	for id in ["hoe", "lettuce_seed", "watering_can", "fertilizer", "iron_hoe", "pitchfork", "wheel_hoe"]:
 		var item = load("res://config/items/%s.tres" % id)
 		check(item.sprite_frames != null, "아이템별 SpriteFrames: " + id)
 		for direction in ["down", "left", "right", "up"]:

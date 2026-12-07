@@ -378,14 +378,14 @@ msgstr "Recipe"
 msgid "필요 숙련도"
 msgstr "Skill needed"
 
-msgid "어서 와! 오늘은 무엇이 필요하니?"
-msgstr "Welcome! What do you need today?"
+msgid "어서 오세요! 오늘은 어떤 걸 찾으세요?"
+msgstr "Welcome! What can I help you find today?"
 
-msgid "처음 보는 얼굴이네!\n농사를 시작하려는 거니?"
-msgstr "A new face!\nStarting a farm, are you?"
+msgid "처음 뵙네요. 반가워요!\n이 마을에서 농사를 시작하셨나요?"
+msgstr "It's lovely to meet you!\nHave you just started farming here?"
 
-msgid "다음에 또 들러!"
-msgstr "Come again!"
+msgid "다음에 또 들러 주세요!"
+msgstr "I hope to see you again soon!"
 
 msgid "판매할 수 있는 물건이 없습니다."
 msgstr "Nothing to sell."
@@ -1614,3 +1614,165 @@ msgstr "Space · Pull weed"
 
 msgid "성장 멈춤"
 msgstr "Growth paused"
+
+msgid "농약"
+msgstr "Pesticide"
+
+msgid "농약 뿌리기"
+msgstr "Apply pesticide"
+
+msgid "작물이 있는 한 칸의 해충을 없애고 새 해충을 막습니다."
+msgstr "Clears pests from one planted tile and prevents new pests."
+
+msgid "덩굴 2개와 나뭇가지 1개로 농약 1개를 만듭니다."
+msgstr "Craft one pouch of pesticide from 2 vines and 1 twig."
+
+msgid "상추 두 번 수확하기"
+msgstr "Harvest lettuce twice"
+
+msgid "농약 뿌리기 완료"
+msgstr "Pesticide applied"
+
+msgid "농약을 뿌릴 작물을 선택하세요."
+msgstr "Choose a crop to treat."
+
+msgid "이 칸은 이미 해충을 예방하고 있어요."
+msgstr "This tile is already protected."
+
+msgid "클릭 / Space · 농약 뿌리기"
+msgstr "Click / Space · Apply pesticide"
+
+msgid "효과"
+msgstr "Effect"
+
+msgid "한 칸의 해충 제거"
+msgstr "Clears pests from one tile"
+
+msgid "해충 예방"
+msgstr "Pest protection"
+
+msgid "열무 세 포기"
+msgstr "three young radishes"
+
+msgid "오이 세 개"
+msgstr "three cucumbers"
+
+msgid "가을무 세 뿌리"
+msgstr "three autumn radishes"
+
+msgid "봄동 세 포기"
+msgstr "three spring cabbages"
+
+msgid "혹시 %s님 맞으세요? 반가워요! 저는 마을 서쪽에서 상점을 하고 있어요."
+msgstr "Are you %s? Nice to meet you! I run the shop on the west side of the village."
+
+msgid "반가워요! 저는 마을 서쪽에서 상점을 하고 있어요."
+msgstr "Nice to meet you! I run the shop on the west side of the village."
+
+msgid "마을 분들이 기른 작물을 제가 사다가 가게에서 팔고 있거든요. 농사를 시작하셨다길래 인사하러 왔어요."
+msgstr "I buy what folks grow here and sell it at my shop. I heard you started a farm, so I came to say hello!"
+
+msgid "마침 %s 씨앗이 새로 들어왔어요. %s에 심기 딱 좋은데, 한번 심어 보실래요? 자, 이건 첫인사 선물이에요."
+msgstr "I just got some %s seeds in. They're perfect for %s. Would you like a packet to try? It's a welcome gift!"
+
+msgid "참, 오늘 아침에 주문이 들어왔는데 %s가 모자라요."
+msgstr "Oh, an order came in this morning, and it turns out I'm short %s."
+
+msgid "%s만 저희 가게로 가져다주실래요? 서쪽 길 따라오시면 돼요. 값은 제가 두둑이 쳐 드릴게요!"
+msgstr "Could you bring %s to my shop? Just follow the road west. I'll pay you well!"
+
+msgid "%s +1"
+msgstr "%s +1"
+
+msgid "%s +1 · 수령 대기"
+msgstr "%s +1 · Awaiting pickup"
+
+msgid "상점의 첫 주문"
+msgstr "The shop's first order"
+
+msgid "서쪽 상점에 %s 배달"
+msgstr "Bring %s to the west shop"
+
+msgid "농부"
+msgstr "Farmer"
+
+msgid "열무 %d포기 건네기"
+msgstr "Hand over %d young radishes"
+
+msgid "오이 %d개 건네기"
+msgstr "Hand over %d cucumbers"
+
+msgid "가을무 %d뿌리 건네기"
+msgstr "Hand over %d autumn radishes"
+
+msgid "봄동 %d포기 건네기"
+msgstr "Hand over %d spring cabbages"
+
+msgid "%s 건네기 %d/%d"
+msgstr "Deliver %s · %d/%d"
+
+msgid "한 포기만 더 있으면 돼요.\n세 포기 모이면 한꺼번에 주세요!"
+msgstr "Just one more!\nCould you bring all three together when you have them?"
+
+msgid "한 개만 더 있으면 돼요.\n세 개 모이면 한꺼번에 주세요!"
+msgstr "One more cucumber!\nCould you bring all three together when you have them?"
+
+msgid "한 뿌리만 더 있으면 돼요.\n세 뿌리 모이면 한꺼번에 주세요!"
+msgstr "One more radish!\nCould you bring all three together when you have them?"
+
+msgid "어서 오세요, %s님~\n부탁드린 %s 가져오셨나요?"
+msgstr "Welcome, %s!\nDid you bring the %s I asked for?"
+
+msgid "고마워요, %s님!\n이만큼이면 오늘 주문은 딱 맞겠어요."
+msgstr "Thank you, %s!\nThat's just enough for today's order."
+
+msgid "호미로 거두는 첫 수확"
+msgstr "Your first harvest with a hand hoe"
+
+msgid "호미로 작물 수확하기 %d/%d"
+msgstr "Harvest crops with a hand hoe %d/%d"
+
+msgid "호미로 거두는 첫 수확 완료!"
+msgstr "First harvest with a hand hoe complete!"
+
+msgid "호미 이야기 듣기"
+msgstr "Ask about the hand hoe"
+
+msgid "네, 알겠어요"
+msgstr "Okay, got it"
+
+msgid "%s님, 다음 수확 땐 호미를 한번 써 보세요. 손으로 거둘 때보다 일이 훨씬 빨라요."
+msgstr "%s, give a hand hoe a try next harvest. It’s much quicker than picking everything by hand."
+
+msgid "마침 가게에도 있고, 직접 만들고 싶으시면 나뭇가지 두 개랑 덩굴 하나면 돼요."
+msgstr "I have one here in the shop. If you’d like to make your own, two twigs and a vine are all you need."
+
+msgid "호미 써 보셨어요? 손에 익으면 밭에 나갈 때 꼭 챙기게 된다니까요."
+msgstr "How did you like the hand hoe? Once you get the hang of it, you’ll take it to the field every time."
+
+msgid "철제 괭이"
+msgstr "Iron hoe"
+
+msgid "쇠스랑"
+msgstr "Digging fork"
+
+msgid "수동 경운기"
+msgstr "Wheel hoe"
+
+msgid "경작"
+msgstr "Tilling"
+
+msgid "넓은 쇠날로 흙을 뒤집습니다."
+msgstr "Turns the soil with a broad iron blade."
+
+msgid "네 갈래 날로 흙을 일굽니다."
+msgstr "Loosens soil with four tines."
+
+msgid "두 손잡이를 잡고 바퀴를 밀어 흙을 일굽니다."
+msgstr "Push the wheel by its two handles to till the soil."
+
+msgid "전방 1×%d칸"
+msgstr "1×%d tiles ahead"
+
+msgid "\n경작 %s · 한 번에 %d칸"
+msgstr "\nTill in %s · %d tile(s) per use"

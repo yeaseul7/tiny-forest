@@ -10,6 +10,7 @@ extends Resource
 @export_range(1, 10) var required_level := 1
 @export var price: int
 @export var initial: bool
+@export var learn_on_level := false
 @export var learning_hint: String
 @export var listed_in_shop := true
 @export var materials: Dictionary[String, int]

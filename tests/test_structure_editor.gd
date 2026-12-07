@@ -150,7 +150,7 @@ func check_other_structures() -> void:
 			check(grid.boundary.connections(start + Vector2i.UP).is_empty() and grid.boundary.peak_posts == 2, "옛 난간 해제와 기록 유지")
 		check(grid.remove_structure(id, end, inv, true) and inv.quantity(id) == 1, "하나로 보관 " + id)
 	var plot := grid.bed_rect.get_center()
-	inv.progression.levels.farming = 3
+	inv.progression.levels.installation = 2
 	inv.add_item(grid.SPRINKLER_ITEM)
 	inv.assign_slot(0, grid.SPRINKLER_ITEM)
 	inv.select_slot(0)

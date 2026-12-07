@@ -1,5 +1,7 @@
 extends RefCounted
 
+const ShopOrder := preload("res://features/greeting/shop_order.gd")
+
 signal changed
 signal quick_slot_selected
 signal request_rewards_changed
@@ -415,13 +417,28 @@ func sell(order: Dictionary) -> bool:
 	var total := sale_quote(order)
 	if total == 0:
 		return false
+	_settle_sale(order, total)
+	return true
+
+func fulfill_shop_order(request: ShopOrder) -> int:
+	if not request.active(self):
+		return 0
+	var items := request.basket(self)
+	var total := request.price(self, items)
+	if total == 0:
+		return 0
+	_paid_request_rewards[request.RECEIPT] = total
+	_settle_sale(items, total)
+	request_rewards_changed.emit()
+	return total
+
+func _settle_sale(order: Dictionary, total: int) -> void:
 	for id in order:
 		store.take(id, order[id])
 	money += total
 	for id: String in order:
 		progression.record_action("sell", id, "", order[id])
 	_finish_change()
-	return true
 
 func discard_from_bag(index: int, id: String, amount: int) -> bool:
 	if id.is_empty() or bag_item(index) != id or amount < 1 or amount > store.count_at(SLOT_COUNT + index):

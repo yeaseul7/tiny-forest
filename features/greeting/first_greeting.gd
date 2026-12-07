@@ -12,12 +12,16 @@ signal recipe_revealed
 # 저장에 진행 중인 단계만 기록한다. 이 필드가 없는 기존 농장은 인사를 마친 상태다.
 enum Phase { DONE, APPROACH, WELCOME, FARMING, NAME, COMPLIMENT, EXPLAIN, ASK_WORKBENCH }
 enum Feast { NOT_OFFERED, ACTIVE, DELIVERED }
-enum ShopIntro { NOT_STARTED, EXPECTED, HELLO, MARKET, INVITE, DONE }
+enum ShopIntro { NOT_STARTED, EXPECTED, HELLO, MARKET, OFFER, SHORTAGE, REQUEST, DONE }
 const SeedShop := preload("res://features/shop/seed_shop.gd")
+const ShopOrder := preload("res://features/greeting/shop_order.gd")
+const Seasons := preload("res://config/season_catalog.gd")
 const SHOP_LINES := [
-	"%s 님, 안녕하세요! 마을 상점 주인이에요. 새로 농사를 시작하셨다길래 인사하러 왔어요.",
-	"마을 분들이 기른 작물은 제가 사들여서 이웃 마을 장터에도 보내요. 나중에 수확하시면 저희 가게로 가져오세요.",
-	"참, 이번 철에 심기 좋은 씨앗도 들여놨어요. 시간 나실 때 한번 놀러 오세요!",
+	"혹시 %s님 맞으세요? 반가워요! 저는 마을 서쪽에서 상점을 하고 있어요.",
+	"마을 분들이 기른 작물을 제가 사다가 가게에서 팔고 있거든요. 농사를 시작하셨다길래 인사하러 왔어요.",
+	"마침 %s 씨앗이 새로 들어왔어요. %s에 심기 딱 좋은데, 한번 심어 보실래요? 자, 이건 첫인사 선물이에요.",
+	"참, 오늘 아침에 주문이 들어왔는데 %s가 모자라요.",
+	"%s만 저희 가게로 가져다주실래요? 서쪽 길 따라오시면 돼요. 값은 제가 두둑이 쳐 드릴게요!",
 ]
 # 대화 도중 저장해도 읽던 대사와 실제 습득 시점이 일치하도록 순서대로 보관한다.
 enum Lesson { NONE, THANKS, OFFER, VINE, BENCH, ASSIGNED, COMPLETE }
@@ -46,6 +50,10 @@ var actors_focus := Vector2.ZERO
 var phase := Phase.DONE
 var feast := Feast.NOT_OFFERED
 var shop_intro := ShopIntro.NOT_STARTED
+var shop_order := ShopOrder.new()
+var _shop_inventory: RefCounted
+var _shop_grid: RefCounted
+var _notice_effect: Tween
 var talking_to_shopkeeper := false
 var lesson := Lesson.NONE
 var _progression: RefCounted
@@ -174,7 +182,9 @@ func finish_house_transition() -> void:
 	if $Interior.visible and not $Dialogue.visible:
 		$Interior.explore()
 
-func greet_from_shop() -> void:
+func greet_from_shop(inventory: RefCounted, grid: RefCounted) -> void:
+	_shop_inventory = inventory
+	_shop_grid = grid
 	talking_to_shopkeeper = true
 	if shop_intro == ShopIntro.EXPECTED:
 		shop_intro = ShopIntro.HELLO
@@ -233,7 +243,7 @@ func _show_line() -> void:
 	if not entering:
 		var last_line := phase == Phase.ASK_WORKBENCH or _visit_lines.size() == 1 or lesson == Lesson.BENCH
 		if talking_to_shopkeeper:
-			last_line = shop_intro == ShopIntro.INVITE
+			last_line = shop_intro == ShopIntro.REQUEST
 		$Dialogue/Hint.present(&"use_tool", "닫기" if last_line else "다음", true)
 	if entering:
 		_update_confirm(name_field.text)
@@ -251,8 +261,15 @@ func _present_speech() -> void:
 	var line: String
 	if talking_to_shopkeeper:
 		line = tr(SHOP_LINES[shop_intro - ShopIntro.HELLO])
-		if shop_intro == ShopIntro.HELLO and player_name.is_empty():
-			line = tr("안녕하세요! 마을 상점 주인이에요. 새로 농사를 시작하셨다길래 인사하러 왔어요.")
+		match shop_intro:
+			ShopIntro.HELLO:
+				if player_name.is_empty():
+					line = tr("반가워요! 저는 마을 서쪽에서 상점을 하고 있어요.")
+			ShopIntro.OFFER:
+				var crop: Resource = _shop_inventory.catalog[shop_order.seed_id()].crop
+				line = line % [tr(crop.display_name), Seasons.label_for(shop_order.season)]
+			ShopIntro.SHORTAGE, ShopIntro.REQUEST:
+				line = line % tr(shop_order.terms.portion)
 	elif not _visit_lines.is_empty():
 		line = tr(_visit_lines[0])
 	elif _teaching():
@@ -300,7 +317,18 @@ func _input(event: InputEvent) -> void:
 		return
 	if talking_to_shopkeeper:
 		shop_intro += 1
+		if shop_intro == ShopIntro.OFFER:
+			shop_order.season = _shop_grid.season_id
+		elif shop_intro == ShopIntro.SHORTAGE:
+			var seed: Resource = _shop_inventory.catalog[shop_order.seed_id()]
+			var waiting: int = _shop_inventory.grant_reward(seed.id, 1)
+			var caption := tr("%s +1") % tr(seed.display_name)
+			if waiting > 0:
+				caption = tr("%s +1 · 수령 대기") % tr(seed.display_name)
+			_show_notice(seed.icon, caption, false)
 		if shop_intro == ShopIntro.DONE:
+			shop_order.accepted = true
+			%RecipeNotice.hide()
 			talking_to_shopkeeper = false
 			$Dialogue.hide()
 			$Dialogue/Portrait.texture = _headman_portrait
@@ -345,18 +373,30 @@ func _teaching() -> bool:
 	return lesson >= Lesson.THANKS and lesson <= Lesson.BENCH
 
 func _show_recipe_effect() -> void:
+	_show_notice(_progression.recipes[FERTILIZER_RECIPE].product.icon, tr("제작법 습득 · 소똥 비료"), true)
+	recipe_revealed.emit()
+
+func _show_notice(texture: Texture2D, caption: String, recipe: bool) -> void:
 	var notice: Control = %RecipeNotice
-	var icon: TextureRect = %LearnedIcon
-	icon.texture = _progression.recipes[FERTILIZER_RECIPE].product.icon
-	icon.position.y = 7
+	var icon: TextureRect = %LearnedIcon if recipe else %GiftIcon
+	%LearnedIcon.get_parent().visible = recipe
+	%GiftIcon.visible = not recipe
+	%NoticeCaption.text = caption
+	icon.texture = texture
+	if _notice_effect:
+		_notice_effect.kill()
 	notice.modulate.a = 1.0
 	notice.show()
-	recipe_revealed.emit()
-	var effect := create_tween()
-	effect.tween_property(icon, "position:y", 0.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	effect.tween_interval(1.8)
-	effect.tween_property(notice, "modulate:a", 0.0, 0.25)
-	effect.tween_callback(notice.hide)
+	_notice_effect = create_tween()
+	if recipe:
+		icon.position.y = 7
+		_notice_effect.tween_property(icon, "position:y", 0.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	else:
+		notice.modulate.a = 0.0
+		_notice_effect.tween_property(notice, "modulate:a", 1.0, 0.15)
+	_notice_effect.tween_interval(1.8)
+	_notice_effect.tween_property(notice, "modulate:a", 0.0, 0.25)
+	_notice_effect.tween_callback(notice.hide)
 
 func _finish_visit_dialogue() -> void:
 	$Dialogue.hide()

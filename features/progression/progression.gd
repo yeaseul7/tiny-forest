@@ -32,6 +32,9 @@ func level(id: String) -> int:
 func learn_recipe(id: String) -> bool:
 	if not recipes.has(id) or learned.has(id):
 		return false
+	var recipe: Resource = recipes[id]
+	if recipe.learn_on_level and level(recipe.skill) < recipe.required_level:
+		return false
 	learned[id] = true
 	changed.emit()
 	return true
@@ -134,6 +137,10 @@ func _resolve(before: Dictionary, notify: bool) -> void:
 				unread_levels.erase(id)
 				unread_levels[id] = first
 			missions = active_missions(id)
+	if not notify or not promotions.is_empty():
+		for recipe: Resource in recipes.values():
+			if recipe.learn_on_level and level(recipe.skill) >= recipe.required_level:
+				learned[recipe.id] = true
 	if notify and (dirty or not promotions.is_empty()):
 		changed.emit()
 		for id: String in promotions:
@@ -209,7 +216,7 @@ func restore(data: Dictionary) -> void:
 				unread_levels[id] = unread[id]
 	learned.clear()
 	for recipe in recipes.values():
-		if recipe.initial or recipe.id in known:
+		if recipe.initial or (not recipe.learn_on_level and recipe.id in known):
 			learned[recipe.id] = true
 	_resolve({}, false)
 	changed.emit()

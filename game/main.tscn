@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://features/ui/calendar_view.tscn" id="calendar_view"]
 [ext_resource type="Script" path="res://features/farm/field_sparrow.gd" id="sparrow"]
 [ext_resource type="Script" path="res://features/farm/farm_view.gd" id="2"]
+[ext_resource type="Script" path="res://features/farm/pesticide_markers.gd" id="pesticide_markers"]
 [ext_resource type="PackedScene" path="res://features/player/player.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://features/inventory/inventory_ui.tscn" id="4"]
 
@@ -64,6 +65,10 @@ script = ExtResource("world")
 [node name="FarmView" type="Node2D" parent="Farm"]
 y_sort_enabled = true
 script = ExtResource("2")
+
+[node name="PesticideMarkers" type="Node2D" parent="Farm/FarmView"]
+z_index = 5
+script = ExtResource("pesticide_markers")
 
 [node name="PlacementGround" type="Node2D" parent="Farm"]
 

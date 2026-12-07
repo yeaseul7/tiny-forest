@@ -58,16 +58,16 @@ func run() -> void:
 	var shop = game.get_node("HUD/SeedShop")
 	var id: String = grid.SPRINKLER_ITEM
 	inv.money = 900
-	inv.progression.restore({"levels": {"farming": 2}})
-	check(not inv.can_purchase(id), "농사 Lv.2에서는 구매 불가")
+	inv.progression.restore({"levels": {"farming": 3}})
+	check(not inv.can_purchase(id), "농사 Lv.3이라도 설치 Lv.1이면 구매 불가")
 	var vertex: Vector2i = grid.bed_rect.position + Vector2i.ONE
 	var corner: Vector2i = vertex - Vector2i.ONE
 	inv.add_item(id)
 	inv.assign_slot(0, id)
 	check(not grid.place_sprinkler(vertex, corner, inv) and inv.quantity(id) == 1, "레벨 미달 설치 차단과 수량 보존")
 	tap(KEY_4)
-	inv.progression.restore({"levels": {"farming": 3}})
-	check(inv.progression.level("farming") == 3 and inv.unlock_names("farming", 3).has("스프링클러"), "기존 농사 Lv.3 복원 후 상점·숙련도 보상 해금")
+	inv.progression.restore({"levels": {"installation": 2}})
+	check(inv.progression.level("farming") == 1 and inv.unlock_names("installation", 2).has("스프링클러"), "농사 Lv.1에서도 설치 Lv.2면 상점·숙련도 보상 해금")
 
 	player.position = grid.shop_door
 	tap(KEY_SPACE)
@@ -166,7 +166,7 @@ func run() -> void:
 		if FileAccess.file_exists(save_path + suffix):
 			DirAccess.remove_absolute(save_path + suffix)
 	await create_timer(0.15).timeout
-	print("농사 Lv.3 스프링클러 · %d건 검증 · 실패 %d건" % [checks, failures])
+	print("설치 Lv.2 스프링클러 · %d건 검증 · 실패 %d건" % [checks, failures])
 	quit(1 if failures else 0)
 
 func check_visible_rotation(head: Sprite2D, player: Node2D, grid: RefCounted) -> void:

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://mgnfbfwq0735"
-path="res://.godot/imported/shopkeeper_trade.png-d3a1fed50c963d313e682d7aef77e2e7.ctex"
+uid="uid://c0glg3h5wgety"
+path="res://.godot/imported/pitchfork_held.png-e0f17f7aa8967f0c5d1187a6c595b5a1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/portraits/shopkeeper_trade.png"
-dest_files=["res://.godot/imported/shopkeeper_trade.png-d3a1fed50c963d313e682d7aef77e2e7.ctex"]
+source_file="res://assets/items/pitchfork_held.png"
+dest_files=["res://.godot/imported/pitchfork_held.png-e0f17f7aa8967f0c5d1187a6c595b5a1.ctex"]
 
 [params]
 

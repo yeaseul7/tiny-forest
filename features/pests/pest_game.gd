@@ -336,7 +336,7 @@ func validate_snapshot(data: Dictionary, model: RefCounted = null) -> bool:
 	if not cell is Array or cell.size() != 2 or typeof(cell[0]) != TYPE_INT or typeof(cell[1]) != TYPE_INT:
 		return false
 	var pending := Vector2i(cell[0], cell[1])
-	if pending != NO_CELL and (not model.contains(pending) or model.planted_crop(pending) == null):
+	if pending != NO_CELL and (not model.contains(pending) or model.planted_crop(pending) == null or model.pesticide_seconds(pending) > 0):
 		return false
 	if pending != NO_CELL and model.events.states.get(pending, model.events.State.DONE) > model.events.State.DONE:
 		return false

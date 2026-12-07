@@ -78,10 +78,10 @@ func run() -> void:
 	# 상점 주인이 방문을 마치고 가게에 돌아와 있는 농장에서 거래를 검증한다.
 	greeting.shop_intro = greeting.ShopIntro.DONE
 	var expected := {
-		"farming": [["hoe", "fertilizer", "spinach_seed", "seasonal_seeds_lv1"], ["mattock", "bone_meal", "lettuce_seed", "seasonal_seeds_lv2"], ["bat_guano", "sprinkler", "scallion_seed"], ["minari_seed", "seasonal_seeds_lv4"]],
+		"farming": [["hoe", "fertilizer", "spinach_seed", "seasonal_seeds_lv1"], ["mattock", "bone_meal", "lettuce_seed", "seasonal_seeds_lv2"], ["bat_guano", "pesticide", "scallion_seed", "iron_hoe"], ["minari_seed", "seasonal_seeds_lv4", "pitchfork"], ["wheel_hoe"]],
 		"logging": [["axe", "twig"], ["logging_power", "log_pile_reward"]],
 		"foraging": [["base_inventory", "basic_gather"], ["wooden_chest", "twig_bundle", "bag_row_2"], ["seasonal_gather", "bag_row_3"]],
-		"installation": [["wooden_fence"], []]
+		"installation": [["wooden_fence"], ["sprinkler"]]
 	}
 	for id: String in expected:
 		click(tabs.get_node(NodePath(id)))
@@ -321,13 +321,17 @@ func check_rules(harvest_id: String) -> void:
 			materials = {"twig": 100}
 		elif r.id == "recipe_wooden_fence":
 			materials = {"wood": 1, "twig": 2}
+		elif r.id == "recipe_pesticide":
+			materials = {"vine": 2, "twig": 1}
 		elif r.id == "recipe_fertilizer":
 			materials = {"vine": 1}
 		elif r.id == "recipe_twig":
 			materials = {"wood": 1}
 		check(r.materials == materials, r.id + " 등급별 재료와 수량")
 		var fresh := Inventory.new(INITIAL)
-		if not r.initial:
+		if r.learn_on_level:
+			fresh.progression.restore({"levels": {r.skill: r.required_level}})
+		elif not r.initial:
 			fresh.progression.restore({"recipes": [r.id]})
 		for id: String in materials:
 			fresh.add_item(id, materials[id])
@@ -355,6 +359,8 @@ func check_rules(harvest_id: String) -> void:
 			check(cost == 300 and r.product.buy_price == 0, "가지 100개만 묶는 비매품")
 		elif r.id == "recipe_wooden_fence":
 			check(cost == 16 and r.product.buy_price == 10, "울타리 두 개의 재료 가치와 상점 가격")
+		elif r.id == "recipe_pesticide":
+			check(r.learn_on_level and not r.listed_in_shop and r.product.buy_price == 0, "농약은 승급 제작법으로만 제작")
 		elif r.id == "recipe_fertilizer":
 			check(cost == 5 and cost == r.product.buy_price, "소똥 비료 한 개의 재료 가치와 상점 가격")
 		elif r.id == "recipe_twig":
@@ -383,7 +389,7 @@ func check_rules(harvest_id: String) -> void:
 	check(progress.level("farming") == 2 and not progress.learned.has("recipe_mattock") and inv.quantity("mattock") == 0, "레벨업은 구매 자격만 해금")
 	check(inv.purchase("strawberry_seed") and inv.money == pea_funds - 24 and not inv.can_purchase("pea_seed"), "농사 Lv.2부터 딸기만 해금, 완두콩은 Lv.4 대기")
 	for i in 20: progress.record_action("harvest", "young_radish", "young_radish")
-	check(progress.level("farming") == 2 and progress.active_missions("farming").is_empty() and count[0] == 1, "농사 Lv.2 진행과 알림")
+	check(progress.level("farming") == 2 and progress.active_missions("farming")[0].id == "farming_harvest_lettuce" and count[0] == 1, "열무 수확으로는 상추 목표가 진행되지 않음")
 	check(inv.unlock_names("farming", 2).has("뼛가루 비료") and not inv.unlock_names("farming", 2).has("도끼"), "농사 보상의 해금 품목")
 	check(inv.purchase("mattock") and not progress.learned.has("recipe_mattock"), "완성품과 제작법 독립")
 	var funds: int = inv.money
@@ -518,7 +524,7 @@ func check_bench() -> void:
 	for source: Control in [offered, bench.get_node("%Result")]:
 		var tip: Control = source._make_custom_tooltip(source.tooltip_text)
 		var words := tip.find_children("*", "Label", true, false).map(func(label): return label.text)
-		for value in ["괭이", "경작 시간", "1.3초", "수확 가능 등급", "2등급까지", "작업 범위", "농사 Lv.2 필요"]:
+		for value in ["괭이", "경작 시간", "1.5초", "수확 가능 등급", "2등급까지", "작업 범위", "농사 Lv.2 필요"]:
 			check(words.has(value), "잠긴 괭이의 카드와 완성품 툴팁에 표시 · " + value)
 		for omitted in ["수확 시간 단축", "완두콩 수확", "제작법 미습득", inv.progression.recipes.recipe_mattock.description]:
 			check(not words.has(omitted), "제작대 툴팁에서 생략 · " + omitted)
@@ -540,7 +546,7 @@ func check_bench() -> void:
 	var result = bench.get_node("%Result")
 	var hoe_tip: Control = result._make_custom_tooltip(result.tooltip_text)
 	var hoe_words := hoe_tip.find_children("*", "Label", true, false).map(func(label): return label.text)
-	check(["호미", "1.5초", "습득 완료"].all(func(value): return hoe_words.has(value)) and not hoe_words.has("수확 시간 단축"), "선택을 바꾸면 완성품 툴팁의 효과와 습득 상태도 바뀐다")
+	check(["호미", "2초", "습득 완료"].all(func(value): return hoe_words.has(value)) and not hoe_words.has("수확 시간 단축"), "선택을 바꾸면 완성품 툴팁의 효과와 습득 상태도 바뀐다")
 	hoe_tip.free()
 	check(bench.get_node("%Make").disabled and not bench.job.start("recipe_hoe",1),"재료 부족")
 	bench._category_chosen("보관 시설")
@@ -686,7 +692,7 @@ func check_tools() -> void:
 		if id == "mattock":
 			cell = grid.bed_rect.position
 			Fixture.stand_by(player,cell)
-			duration = 1.3
+			duration = 1.5
 			skill = "farming"
 		else:
 			cell = grid.tree_feet.keys()[0]

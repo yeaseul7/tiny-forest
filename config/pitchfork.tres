@@ -1,0 +1,12 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/tool_settings.gd" id="settings"]
+
+[resource]
+script = ExtResource("settings")
+tool_name = "쇠스랑"
+purpose = "경작"
+work_duration = 1.2
+till_length = 2
+animation_prefix = &"hoe"
+supported_actions = PackedStringArray("till")

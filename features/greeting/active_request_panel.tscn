@@ -24,3 +24,13 @@ label_style = &"FieldRequestText"
 [node name="Action" parent="Content" instance=ExtResource("row")]
 mouse_filter = 2
 label_style = &"FieldRequestText"
+
+[node name="OrderTitle" type="Label" parent="Content"]
+visible = false
+theme_type_variation = &"FieldRequestHeading"
+autowrap_mode = 3
+
+[node name="Order" parent="Content" instance=ExtResource("row")]
+visible = false
+mouse_filter = 2
+label_style = &"FieldRequestText"

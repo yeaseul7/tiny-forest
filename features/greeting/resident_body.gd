@@ -2,6 +2,7 @@ extends Sprite2D
 
 @export var stride_frames: SpriteFrames
 @export var stride_height := 105.0
+@export var threshold_travel := 6.0
 @export var mirror_second_front_step := false
 var _walk := AnimatedSprite2D.new()
 
@@ -36,5 +37,5 @@ func cross_threshold(outside: float, direction: Vector2) -> void:
 		stand()
 	else:
 		walk(TAU * outside, direction)
-		_walk.position.y = -roundf(6 * (1.0 - outside))
+		_walk.position.y = -roundf(threshold_travel * (1.0 - outside))
 		_walk.visible = outside > 0.12
