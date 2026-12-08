@@ -32,6 +32,17 @@ missions = {2: [
     "id": "farming_make_fertilizer",
     "label": "목조 제작대에서\n소똥 비료 1개 만들기",
     "on_request": true
+  },
+  {
+    "id": "shop_first_order",
+    "on_request": true,
+    "label": "상점의 첫 주문"
+  },
+  {
+    "id": "shop_hoe_lesson",
+    "on_request": true,
+    "label": "호미로 거두는 첫 수확",
+    "goal": 3
   }
 ], 3: [{
   "id": "farming_harvest_lettuce",

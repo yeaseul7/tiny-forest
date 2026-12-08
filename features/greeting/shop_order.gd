@@ -4,6 +4,7 @@ signal hoe_lesson_changed
 
 const RECEIPT := "shop_first_order"
 const QUANTITY := 3
+const HOE_MISSION := "shop_hoe_lesson"
 const HOE_GOAL := 3
 const ONE_MORE_HEAD := "한 포기만 더 있으면 돼요.\n세 포기 모이면 한꺼번에 주세요!"
 const BY_SEASON := {

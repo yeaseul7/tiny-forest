@@ -429,6 +429,7 @@ func fulfill_shop_order(request: ShopOrder) -> int:
 		return 0
 	_paid_request_rewards[request.RECEIPT] = total
 	_settle_sale(items, total)
+	progression.complete_request(ShopOrder.RECEIPT)
 	request_rewards_changed.emit()
 	return total
 

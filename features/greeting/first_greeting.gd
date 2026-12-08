@@ -116,15 +116,20 @@ func request_reward_amounts() -> Dictionary[String, int]:
 		RequestRewards.FEAST_DELIVERY: feast_delivery_reward,
 	}
 
-func growth_goal_states(inventory: RefCounted) -> Dictionary[String, bool]:
-	var states: Dictionary[String, bool] = {}
+func growth_goal_states(inventory: RefCounted) -> Dictionary[String, int]:
+	var states: Dictionary[String, int] = {}
 	var installed: bool = inventory.progression.history.count("place", FarmGrid.BENCH_ITEM) > 0
 	if (phase == Phase.DONE and not player_name.is_empty()) or installed or feast != Feast.NOT_OFFERED:
-		states["farming_place_workbench"] = installed or feast != Feast.NOT_OFFERED
+		states["farming_place_workbench"] = int(installed or feast != Feast.NOT_OFFERED)
 	if feast != Feast.NOT_OFFERED:
-		states["farming_deliver_lettuce"] = feast == Feast.DELIVERED
+		states["farming_deliver_lettuce"] = FEAST_QUANTITY if feast == Feast.DELIVERED else 0
 	if lesson >= Lesson.ASSIGNED:
-		states[FERTILIZER_MISSION] = lesson == Lesson.COMPLETE
+		states[FERTILIZER_MISSION] = int(lesson == Lesson.COMPLETE)
+	var delivered: bool = inventory.paid_request_amount(ShopOrder.RECEIPT) > 0
+	if shop_order.accepted or delivered:
+		states[ShopOrder.RECEIPT] = int(delivered)
+	if shop_order.hoe_harvests >= 0:
+		states[ShopOrder.HOE_MISSION] = shop_order.hoe_harvests
 	return states
 
 # 이전 상추 의뢰에서 이미 지급한 보상도 같은 단계로 인정하도록 저장 키를 유지한다.

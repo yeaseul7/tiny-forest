@@ -3794,6 +3794,34 @@
       "license": "프로젝트용 생성 원화",
       "approval": "기존 필드 원화 재사용. 밭 배치 시각 승인 대기.",
       "status": "짧은 들풀의 온전한 촉과 좌우 잎을 흙 세 곳에 띄워 표시. 원본 픽셀 배율 유지."
+    },
+    {
+      "path": "assets/field_events/weed_pull_rooted.png",
+      "category": "field_events",
+      "size": [
+        1006,
+        333
+      ],
+      "mode": "RGBA",
+      "alpha": "opaque",
+      "source": "잡초 뽑기 시안 · ImageGen exec-1841acb2-cfbd-48e4-b0fe-3c3125630f06.png · 일러스트 영역 (282,317)에서 1006×333px 추출.",
+      "license": "프로젝트용 생성 원화",
+      "approval": "사용자가 시안대로 게임 적용 요청.",
+      "status": "뽑기 전 일러스트. 비율 유지, Nearest 표시."
+    },
+    {
+      "path": "assets/field_events/weed_pull_pulled.png",
+      "category": "field_events",
+      "size": [
+        1006,
+        333
+      ],
+      "mode": "RGBA",
+      "alpha": "opaque",
+      "source": "잡초 뽑기 시안 · ImageGen exec-09d85c8d-06d6-43e6-ab10-b8db7cee0f6b.png · 일러스트 영역 (282,317)에서 1006×333px 추출.",
+      "license": "프로젝트용 생성 원화",
+      "approval": "사용자가 시안대로 게임 적용 요청.",
+      "status": "뽑기 성공 일러스트. 비율 유지, Nearest 표시."
     }
   ]
 }

@@ -1291,6 +1291,12 @@ msgstr "移动 / 取消工作\n预览目标\n使用标记目标\n取消\n选择�
 msgid "성장 목표"
 msgstr "成长目标"
 
+msgid "NPC 의뢰"
+msgstr "NPC委托"
+
+msgid "의뢰 %d / %d"
+msgstr "委托 %d / %d"
+
 msgid "목표 %d / %d"
 msgstr "目标 %d / %d"
 
@@ -1776,3 +1782,9 @@ msgstr "前方1×%d格"
 
 msgid "\n경작 %s · 한 번에 %d칸"
 msgstr "\n翻土耗时%s · 每次%d格"
+
+msgid "잡초 뽑기"
+msgstr "拔草"
+
+msgid "초록 구간에 맞춰 뽑으세요!"
+msgstr "保持在绿色区域，拔出杂草！"

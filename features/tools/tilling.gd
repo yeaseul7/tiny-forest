@@ -1,5 +1,6 @@
 extends Node
 
+signal weed_requested(cell: Vector2i)
 signal tree_shaken(cell: Vector2i)
 signal wood_collected(cell: Vector2i, icon: Texture2D, amount: int)
 signal axe_struck(cell: Vector2i, player_foot: Vector2)
@@ -131,7 +132,7 @@ func _resolve_action(cell: Vector2i) -> Dictionary:
 	return _action_from(_player.bare_hands_tool, cell)
 
 func _action_equipment_at(cell: Vector2i) -> Resource:
-	if cell == _grid.events.pest_cell and cell != NO_CELL and not using_pesticide():
+	if _grid.events.has_weed(cell) or (cell == _grid.events.pest_cell and cell != NO_CELL and not using_pesticide()):
 		return _player.bare_hands_tool
 	var resolved := _resolve_action(cell)
 	if not resolved.is_empty():
@@ -189,6 +190,8 @@ func is_tree_target(cell: Vector2i) -> bool:
 	return _grid.tree_feet.has(cell) and _action_at(cell) in ["shake", "chop"]
 
 func has_feedback_target(cell: Vector2i) -> bool:
+	if _grid.events.has_weed(cell):
+		return true
 	var selected: Resource = _player.inventory.selected_item() if _player.inventory != null else null
 	if tool != null and tool.tills_in_rows() and _grid.is_farmland(cell):
 		return _grid.can_till(cell)
@@ -332,6 +335,9 @@ func targets_boundary_work() -> bool:
 func targets_forage() -> bool:
 	return _grid != null and _grid.forage.has(selected_cell)
 
+func _targets_weed() -> bool:
+	return field_action == &"work" and _grid.events.has_weed(selected_cell) and not uses_boundary_target(selected_cell)
+
 func try_start(from_click := false) -> bool:
 	if is_working() or _player == null:
 		return false
@@ -340,11 +346,12 @@ func try_start(from_click := false) -> bool:
 		message = action_hint()
 		return false
 	var cell := selected_cell
+	if not from_click and _targets_weed():
+		weed_requested.emit(cell)
+		return true
 	var resolved := _resolve_action(cell)
 	if resolved.is_empty():
 		message = action_hint()
-		return false
-	if from_click and resolved.action == "weed":
 		return false
 	active_action = resolved.action
 	_work_till_cells = []
@@ -376,9 +383,7 @@ func try_start(from_click := false) -> bool:
 	_elapsed = 0.0
 	state = State.WORKING
 	message = tr("수확 중") if active_action == "harvest" else tr("%s 작업 중") % tr(active_tool.tool_name)
-	if active_action == "weed":
-		message = tr("잡초 뽑는 중")
-	elif active_action == "shake":
+	if active_action == "shake":
 		message = tr("나무 흔드는 중")
 	elif active_action == "chop":
 		message = tr("벌목 중")
@@ -423,10 +428,6 @@ func advance(delta: float) -> void:
 				_player.inventory.add_item(tree.product.id, tree.yield_quantity)
 				wood_collected.emit(work_cell, tree.product.icon, tree.yield_quantity)
 		"till": applied = _grid.till_cells(_work_till_cells)
-		"weed":
-			applied = _grid.events.pull_weed(work_cell)
-			if applied:
-				_grid.tile_updated.emit(work_cell)
 		"apply_pesticide": applied = _grid.apply_pesticide(work_cell)
 		"water": applied = _grid.water(work_cell)
 		"fertilize": applied = _grid.fertilize(work_cell, _player.inventory.catalog[_active_item_id])
@@ -450,9 +451,9 @@ func advance(delta: float) -> void:
 	if applied:
 		if active_action in CONSUMABLE_KINDS:
 			_player.inventory.consume(_active_item_id)
-		if _player.inventory != null and active_action not in ["gather", "harvest", "weed"]:
+		if _player.inventory != null and active_action not in ["gather", "harvest"]:
 			_player.inventory.progression.record_action(active_action, subject, detail)
-		message = {"apply_pesticide": tr("농약 뿌리기 완료"), "weed": tr("잡초 제거 완료"), "lift_post": tr("울타리 회수 완료"), "expand": tr("한 칸 개간 완료"), "place_fence": tr("울타리 설치 완료"), "collect_fence": tr("울타리 회수 완료"), "shake": tr("나무 흔들기 완료"), "gather": tr("채집 완료"), "chop": tr("벌목 완료 · 목재 획득"), "till": tr("경작 완료"), "water": tr("물 주기 완료"), "fertilize": tr("비료 주기 완료"), "plant": tr("씨앗 심기 완료"), "harvest": tr("수확 완료")}[active_action]
+		message = {"apply_pesticide": tr("농약 뿌리기 완료"), "lift_post": tr("울타리 회수 완료"), "expand": tr("한 칸 개간 완료"), "place_fence": tr("울타리 설치 완료"), "collect_fence": tr("울타리 회수 완료"), "shake": tr("나무 흔들기 완료"), "gather": tr("채집 완료"), "chop": tr("벌목 완료 · 목재 획득"), "till": tr("경작 완료"), "water": tr("물 주기 완료"), "fertilize": tr("비료 주기 완료"), "plant": tr("씨앗 심기 완료"), "harvest": tr("수확 완료")}[active_action]
 		_player.refresh_visual()
 	else:
 		state = State.WORKING
@@ -484,7 +485,6 @@ func _can_apply(action: String, cell: Vector2i, equipment: Resource) -> bool:
 				return false
 			var id: String = _grid.harvest_id(cell)
 			return _player.inventory.can_store(id, 1)
-		"weed": return _grid.events.has_weed(cell) and not _grid.can_harvest(cell)
 		"apply_pesticide": return _grid.can_apply_pesticide(cell) and _has_consumable(action)
 		"water": return _grid.can_water(cell)
 		"fertilize": return _grid.can_fertilize(cell) and _has_consumable(action)
@@ -511,6 +511,8 @@ func action_hint() -> String:
 		return tr("Tab / I로 인벤토리를 닫은 뒤 작업하세요.")
 	if _player.is_moving:
 		return tr("이동을 멈추면 작업할 농지가 표시됩니다.")
+	if _targets_weed():
+		return tr("Space · 잡초 뽑기")
 	if using_pesticide():
 		if selected_cell == NO_CELL:
 			return tr("농약을 뿌릴 작물을 선택하세요.")
@@ -569,8 +571,6 @@ func action_hint() -> String:
 			return tr("비료를 선택하세요.")
 		return tr("이 대상에서 지금 할 수 있는 작업이 없습니다.")
 	var action: String = resolved.action
-	if action == "weed":
-		return tr("Space · 잡초 뽑기")
 	if action == "gather":
 		return tr("클릭 / Space · %s 줍기") % tr(forage.display_name)
 	if _grid.can_harvest(selected_cell):

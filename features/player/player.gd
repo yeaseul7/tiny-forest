@@ -20,9 +20,10 @@ var crafting_open := false
 var storage_open := false
 var shop_open := false
 var pest_game_open := false
+var weed_game_open := false
 var greeting_open := false
 var interaction_blocked: bool:
-	get: return storage_open or inventory_open or shop_open or pest_game_open or crafting_open or greeting_open
+	get: return storage_open or inventory_open or shop_open or pest_game_open or weed_game_open or crafting_open or greeting_open
 var inventory: RefCounted
 var placement: Node
 var residents: Node
