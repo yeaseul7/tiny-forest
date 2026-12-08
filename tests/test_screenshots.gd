@@ -72,33 +72,9 @@ func run() -> void:
 	scene.get_node("HUD/Inventory/%Skills/%Tabs/farming").pressed.emit()
 	await capture("growth_timeline")
 	tap(KEY_ESCAPE)
-	await capture_pesticide(scene)
 	scene.free()
 	await create_timer(0.15).timeout
 	quit(1 if failed else 0)
-
-func capture_pesticide(scene: Node) -> void:
-	scene.set_process(false)
-	var grid = scene.grid
-	var cell: Vector2i = grid.bed_rect.get_center()
-	var neighbor := cell + Vector2i.RIGHT
-	grid.events.draw = func(): return 100
-	grid.rarity_rules = grid.rarity_rules.duplicate()
-	grid.rarity_rules.unfertilized_percent = 0
-	for plot: Vector2i in [cell, neighbor, cell + Vector2i.UP, neighbor + Vector2i.UP]:
-		grid.till(plot)
-		grid.plant(plot, "lettuce_seed")
-		grid.water(plot)
-	grid.advance_growth(60.0)
-	grid.apply_pesticide(cell)
-	grid.advance_growth(36.0)
-	grid.apply_pesticide(neighbor)
-	scene.get_node("Farm/Player").position = grid.cell_center(cell + Vector2i.DOWN * 2)
-	scene._follow_player()
-	var pointer: Vector2 = scene.get_node("Farm").get_global_transform_with_canvas() * grid.cell_center(cell)
-	preload("res://tests/work_fixture.gd").point_at(scene, grid.cell_center(cell))
-	scene._process(0)
-	await capture("pesticide_markers", Rect2i(Vector2i(pointer) - Vector2i(32, 82), Vector2i(128, 118)), pointer)
 
 func tap(key: Key) -> void:
 	for down in [true, false]:

@@ -7,6 +7,15 @@ signal cover_obstacles_changed
 
 const NatureRules := preload("res://config/art/undergrowth_rules.gd")
 const NATURE := preload("res://config/art/undergrowth_rules.tres")
+var _pulled_cell := Vector2i(-1, -1)
+var _weed_view_cell := Vector2i(-1, -1)
+
+func pose_weed(cell: Vector2i, standing: Vector2i) -> void:
+	_weed_view_cell = standing
+	if _pulled_cell != cell:
+		_pulled_cell = cell
+		queue_redraw()
+
 var _cover_dirty := false
 
 var _spring_art: Resource
@@ -259,7 +268,6 @@ func _leaf_for(tree: Texture2D) -> Texture2D:
 func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 	if grid != null:
 		grid.boundary_changed.disconnect(_refresh_boundary)
-		grid.events.pest_changed.disconnect(queue_redraw)
 		grid.tile_updated.disconnect(_on_tile_updated)
 		grid.tree_felled.disconnect(_on_tree_felled)
 		grid.workbench_changed.disconnect(schedule_cover_refresh)
@@ -279,7 +287,6 @@ func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 	_target_opacity.clear()
 	set_process(false)
 	grid.boundary_changed.connect(_refresh_boundary)
-	grid.events.pest_changed.connect(queue_redraw)
 	grid.tile_updated.connect(_on_tile_updated)
 	grid.tree_felled.connect(_on_tree_felled)
 	grid.workbench_changed.connect(schedule_cover_refresh)
@@ -676,6 +683,9 @@ func show_wood_pickup(cell: Vector2i, icon: Texture2D, amount: int) -> void:
 	else:
 		_display_pickup(to_global(grid.cell_center(cell)), icon, amount, &"WoodPickup")
 
+func show_weed_pickup(cell: Vector2i, icon: Texture2D) -> void:
+	_display_pickup(to_global(grid.weed_base(cell, _weed_view_cell)), icon, 1, &"WeedPickup")
+
 func show_forage_pickup(cell: Vector2i, item: Resource) -> void:
 	_display_pickup(to_global(grid.cell_center(cell)), item.icon, 1, &"ForagePickup")
 
@@ -778,20 +788,6 @@ func texture_variant(cell: Vector2i) -> int:
 	noise ^= noise >> 16
 	return posmod(noise, 8)
 
-func _draw_weeds(tile: Rect2, variant: int) -> void:
-	const GRASS := preload("res://assets/field_events/weed.png")
-	# 왼쪽 잎, 온전한 풀, 오른쪽 잎. 각각의 밑동 사이에 흙이 드러난다.
-	const REGIONS := [Rect2(0, 1, 4, 5), Rect2(0, 0, 9, 6), Rect2(5, 1, 4, 5)]
-	const ORIGINS := [Vector2(3, 16), Vector2(18, 23), Vector2(25, 5)]
-	var pixel := tile.size.x / 32.0
-	for index in REGIONS.size():
-		var region: Rect2 = REGIONS[index]
-		var origin: Vector2 = ORIGINS[index]
-		if variant % 2 == 1:
-			origin.x = 32 - region.size.x - origin.x
-		var target := Rect2((tile.position + origin * pixel).round(), region.size * pixel)
-		draw_texture_rect_region(GRASS, target, region, art.background_tint)
-
 func _draw() -> void:
 	if grid == null:
 		return
@@ -821,8 +817,6 @@ func _draw() -> void:
 				_draw_work_target(cell, tile)
 				var crop: Resource = grid.planted_crop(cell)
 				if crop != null:
-					if grid.events.has_weed(cell):
-						_draw_weeds(tile, variant)
 					var side: int = crop.stages.get_height()
 					var stage: int = grid.visual_stage(cell)
 					var crop_rect := tile.grow(-tile.size.x / 8.0)
@@ -833,10 +827,10 @@ func _draw() -> void:
 						draw_texture_rect(crop.rare_art, crop_rect, false)
 					else:
 						draw_texture_rect_region(crop.stages, crop_rect, Rect2(stage * side, 0, side, side))
-					if cell == grid.events.pest_cell:
-						var beetle := preload("res://assets/pests/leaf_beetle_field.png")
-						var size := (Vector2(beetle.get_size()) * tile.size.x / 32.0).round()
-						draw_texture_rect(beetle, Rect2((tile.position + tile.size * Vector2(0.66, 0.38) - size * 0.5).round(), size), false)
+					if grid.has_weed(cell) and cell != _pulled_cell:
+						var base: Vector2 = grid.weed_base(cell)
+						var size := tile.size * 0.55
+						draw_texture_rect(preload("res://assets/items/weed.png"), Rect2(base - size * Vector2(0.5, 0.94), size), false)
 				continue
 			if grid.is_farmland(cell):
 				_draw_art_region(UNTILLED, tile, Rect2((variant % 4) * 32, 0, 32, 32))

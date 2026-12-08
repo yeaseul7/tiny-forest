@@ -1,6 +1,6 @@
 extends Resource
 
-enum Kind { TOOL, SEED, SEEDLING, FERTILIZER, CROP, MATERIAL, STORAGE, WORKBENCH, PESTICIDE }
+enum Kind { TOOL, SEED, SEEDLING, FERTILIZER, CROP, MATERIAL, STORAGE, WORKBENCH }
 
 @export var id: String
 @export var display_name: String

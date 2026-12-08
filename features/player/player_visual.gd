@@ -41,6 +41,10 @@ func update_state(direction: Vector2i, moving: bool, tiles_per_second: float, wo
 	var prefix := (String(work_prefix) + "_") if working else ("walk_" if moving else "idle_")
 	var next_animation := StringName(prefix + facing)
 	speed_scale = tiles_per_second / 5.0 if moving and not working else 1.0
+	if working and work_prefix == &"weed_pull":
+		animation = next_animation
+		pause()
+		return
 	if not moving and not working:
 		pause()
 		animation = next_animation
@@ -49,7 +53,17 @@ func update_state(direction: Vector2i, moving: bool, tiles_per_second: float, wo
 	if animation != next_animation or not is_playing():
 		play(next_animation)
 
-# 발을 줄기 옆에 맞춘 뒤 상체만 기울인다. 손과 수관은 같은 두 자세의 위상을 사용한다.
+func weed_contact(direction: Vector2i) -> Vector2:
+	# 3·4번 프레임에서 잡초 밑동을 쥔 손바닥 중심. 발 기준 논리 픽셀이다.
+	var hand: Vector2 = {Vector2i.DOWN: Vector2(1,-3), Vector2i.LEFT: Vector2(-3,-3),
+		Vector2i.RIGHT: Vector2(5,-2), Vector2i.UP: Vector2(-8,-8)}[direction]
+	return hand * _display_scale
+
+func weed_recoil(direction: Vector2i) -> Vector2:
+	var lift: Vector2 = {Vector2i.DOWN: Vector2(-8,-13), Vector2i.LEFT: Vector2(6,-11),
+		Vector2i.RIGHT: Vector2(-7,-12), Vector2i.UP: Vector2(-4,-8)}[direction]
+	return lift * _display_scale
+
 func pose_tree_grip(direction: Vector2i, tree_foot: Vector2) -> float:
 	var stance := Vector2(-direction.x * 16, 3)
 	if direction == Vector2i.UP:

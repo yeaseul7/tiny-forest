@@ -4,14 +4,11 @@
 [ext_resource type="PackedScene" path="res://features/ui/calendar_view.tscn" id="calendar_view"]
 [ext_resource type="Script" path="res://features/farm/field_sparrow.gd" id="sparrow"]
 [ext_resource type="Script" path="res://features/farm/farm_view.gd" id="2"]
-[ext_resource type="Script" path="res://features/farm/pesticide_markers.gd" id="pesticide_markers"]
 [ext_resource type="PackedScene" path="res://features/player/player.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://features/inventory/inventory_ui.tscn" id="4"]
 
 [ext_resource type="PackedScene" path="res://features/ui/controls_help.tscn" id="help"]
 [ext_resource type="PackedScene" path="res://features/shop/seed_shop.tscn" id="shop"]
-[ext_resource type="PackedScene" path="res://features/weeds/weed_game.tscn" id="weeds"]
-[ext_resource type="PackedScene" path="res://features/pests/pest_game.tscn" id="pests"]
 [ext_resource type="Script" path="res://features/world/forage.gd" id="forage"]
 [ext_resource type="Script" path="res://features/world/world_stream.gd" id="world"]
 
@@ -66,10 +63,6 @@ script = ExtResource("world")
 [node name="FarmView" type="Node2D" parent="Farm"]
 y_sort_enabled = true
 script = ExtResource("2")
-
-[node name="PesticideMarkers" type="Node2D" parent="Farm/FarmView"]
-z_index = 5
-script = ExtResource("pesticide_markers")
 
 [node name="PlacementGround" type="Node2D" parent="Farm"]
 
@@ -143,8 +136,6 @@ offset_top = 20.0
 
 [node name="SeedShop" parent="HUD" instance=ExtResource("shop")]
 
-[node name="PestGame" parent="HUD" instance=ExtResource("pests")]
-
 [node name="Notice" type="Label" parent="HUD"]
 visible = false
 theme_type_variation = &"HudText"
@@ -168,8 +159,6 @@ stream = ExtResource("level_sound")
 volume_db = -10
 
 [node name="Storage" parent="HUD" instance=ExtResource("storage_ui")]
-
-[node name="WeedGame" parent="HUD" instance=ExtResource("weeds")]
 
 [node name="StructurePlacement" type="Node" parent="."]
 script = ExtResource("placement")

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/item_definition.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/items/weed.png" id="icon"]
+
+[resource]
+script = ExtResource("item")
+id = "weed"
+display_name = "잡초"
+kind = 5
+icon = ExtResource("icon")
+buy_price = 3

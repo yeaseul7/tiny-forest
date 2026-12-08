@@ -7,6 +7,7 @@ var failures := 0
 var checks := 0
 
 func _initialize() -> void:
+	preload("res://config/farm_weeds.tres").set("chance_percent", 0) # 이 테스트는 잡초 없는 밭을 사용한다.
 	run.call_deferred()
 
 func check(value: bool, label: String) -> void:

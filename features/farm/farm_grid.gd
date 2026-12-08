@@ -22,6 +22,11 @@ var picked_bush_cells: Dictionary[Vector2i, bool] = {}
 
 signal tree_collisions_changed
 signal tree_felled(cell: Vector2i, direction: float)
+enum WeedState { PENDING, CLEAR, GROWING }
+var weed_states: Dictionary[Vector2i, int] = {}
+var weed_rules: Resource = preload("res://config/farm_weeds.tres")
+var weed_rng := RandomNumberGenerator.new()
+var weed_draw: Callable = weed_rng.randi_range.bind(1, 100)
 var events := preload("res://features/farm/crop_events.gd").new()
 
 enum Surface { GRASS, SOIL, TILLED }
@@ -98,7 +103,6 @@ var _crops_by_seed: Dictionary[String, Resource] = {}
 var _planted_cells: Dictionary[Vector2i, String] = {}
 var _growth_elapsed: Dictionary[Vector2i, float] = {}
 var _harvest_counts: Dictionary[Vector2i, int] = {}
-var _pesticide_seconds: Dictionary[Vector2i, float] = {}
 var _fertilized_cells: Dictionary[Vector2i, Fertilizer] = {}
 var _rare_cells: Dictionary[Vector2i, bool] = {}
 var rarity_rules: Resource
@@ -666,24 +670,6 @@ func fertilize(cell: Vector2i, item: Fertilizer = COW_MANURE) -> bool:
 	tile_updated.emit(cell)
 	return true
 
-func pesticide_seconds(cell: Vector2i) -> float:
-	return _pesticide_seconds.get(cell, 0.0)
-
-func pesticide_cells() -> Array[Vector2i]:
-	return _pesticide_seconds.keys()
-
-func can_apply_pesticide(cell: Vector2i) -> bool:
-	return _planted_cells.has(cell) and not _pesticide_seconds.has(cell)
-
-func apply_pesticide(cell: Vector2i) -> bool:
-	if not can_apply_pesticide(cell):
-		return false
-	_pesticide_seconds[cell] = events.PESTICIDE_SECONDS
-	if events.pest_cell == cell:
-		events.pest_cell = events.NO_CELL
-	tile_updated.emit(cell)
-	return true
-
 func planted_seed(cell: Vector2i) -> String:
 	return _planted_cells.get(cell, "")
 
@@ -710,6 +696,7 @@ func plant(cell: Vector2i, seed_id: String) -> bool:
 	var crop: Resource = _crops_by_seed.get(seed_id)
 	if crop == null or not can_plant(cell) or not crop.seasons.has(season_id):
 		return false
+	weed_states[cell] = WeedState.PENDING
 	events.plant(cell, crop.id)
 	_planted_cells[cell] = seed_id
 	_growth_elapsed[cell] = 0.0
@@ -744,6 +731,27 @@ func visual_stage(cell: Vector2i) -> int:
 		return offset
 	return offset + (2 if growth_stage(cell) == crop.Stage.MATURE else 1)
 
+func has_weed(cell: Vector2i) -> bool:
+	return weed_states.get(cell) == WeedState.GROWING
+
+func weed_base(cell: Vector2i, standing := Vector2i(-2, -2)) -> Vector2:
+	var edge := standing - cell
+	var offset := Vector2(10, 8)
+	if edge.length_squared() == 1:
+		# 작업자는 자기 칸에 서고 손 가까운 흙 가장자리에서 풀을 잡는다.
+		offset = Vector2(edge.x * 14, 8) if edge.x else Vector2(8, edge.y * 15)
+	return cell_center(cell) + offset * tile_size / 32.0
+
+func collect_weed(cell: Vector2i, inventory: RefCounted) -> bool:
+	if not has_weed(cell) or not inventory.can_store("weed", 1):
+		return false
+	weed_states[cell] = WeedState.CLEAR
+	if not inventory.add_item("weed", 1):
+		weed_states[cell] = WeedState.GROWING
+		return false
+	tile_updated.emit(cell)
+	return true
+
 func advance_growth(delta: float) -> void:
 	if delta <= 0.0:
 		return
@@ -752,7 +760,7 @@ func advance_growth(delta: float) -> void:
 			if events.grow_berry(cell, delta):
 				tile_updated.emit(cell)
 			continue
-		if not is_watered(cell) or events.blocks_growth(cell):
+		if not is_watered(cell):
 			continue
 		var crop := planted_crop(cell)
 		var elapsed := _growth_elapsed[cell]
@@ -762,14 +770,19 @@ func advance_growth(delta: float) -> void:
 		var feed: Fertilizer = _fertilized_cells.get(cell)
 		var reduction := feed.time_reduction_percent if feed != null else 0
 		var gain := delta * (100.0 / (100 - reduction))
+		if has_weed(cell):
+			gain *= weed_rules.growth_multiplier
+		elif weed_states.get(cell) == WeedState.PENDING:
+			var to_sprout := maxf(0, duration * crop.Stage.SPROUT / crop.Stage.MATURE - elapsed)
+			if gain >= to_sprout:
+				weed_states[cell] = WeedState.CLEAR
+				if weed_draw.call() <= weed_rules.chance_percent:
+					weed_states[cell] = WeedState.GROWING
+					gain = to_sprout + (gain - to_sprout) * weed_rules.growth_multiplier
 		if events.trigger_stages.has(cell):
 			var trigger: float = duration * events.trigger_stages[cell] / crop.Stage.MATURE
 			if elapsed + gain >= trigger:
-				var seconds_to_roll := maxf(0.0, trigger - elapsed) * (100 - reduction) / 100.0
-				# 큰 틱이 만료 시각을 넘어도 사건을 추첨한 시점의 보호 여부를 쓴다.
-				events.roll(cell, pesticide_seconds(cell) - seconds_to_roll > 0.000000001)
-				if events.blocks_growth(cell):
-					gain = maxf(0.0, trigger - elapsed)
+				events.roll(cell)
 		var next := minf(elapsed + gain, duration)
 		# 시비 배율의 부동소수점 반올림으로 정확히 성숙할 프레임이 밀리지 않게 한다.
 		if absf(duration - next) < 0.000000001:
@@ -783,17 +796,9 @@ func advance_growth(delta: float) -> void:
 					_rare_cells[cell] = true
 			tile_updated.emit(cell)
 
-	for cell: Vector2i in _pesticide_seconds.keys():
-		var left := pesticide_seconds(cell) - delta
-		if left <= 0.000000001:
-			_pesticide_seconds.erase(cell)
-			tile_updated.emit(cell)
-		else:
-			_pesticide_seconds[cell] = left
-
 func can_harvest(cell: Vector2i) -> bool:
 	var crop := planted_crop(cell)
-	return crop != null and not events.blocks_growth(cell) and growth_stage(cell) == crop.Stage.MATURE
+	return crop != null and growth_stage(cell) == crop.Stage.MATURE
 
 func harvest(cell: Vector2i) -> bool:
 	if not can_harvest(cell):
@@ -816,6 +821,7 @@ func remove_crop(cell: Vector2i) -> bool:
 		return false
 	events.finish(self, cell)
 	events.states.erase(cell)
+	weed_states.erase(cell)
 	_growth_elapsed.erase(cell)
 	_harvest_counts.erase(cell)
 	_rare_cells.erase(cell)
@@ -826,9 +832,6 @@ func snapshot() -> Dictionary:
 	var tilled: Array = []
 	var watered: Array = []
 	var fertilized: Array = []
-	var pesticide: Array = []
-	for cell in _pesticide_seconds:
-		pesticide.append({"cell": [cell.x, cell.y], "remaining": pesticide_seconds(cell)})
 	var crops: Array = []
 	for cell: Vector2i in _tilled_cells:
 		tilled.append([cell.x, cell.y])
@@ -844,6 +847,7 @@ func snapshot() -> Dictionary:
 			"growth": _growth_elapsed.get(cell, 0.0),
 			"growth_seconds": current_growth_seconds(cell),
 			"harvest_count": harvest_count(cell),
+			"weed_state": weed_states[cell],
 			"event": events.states[cell],
 			"event_seconds": events.remaining.get(cell, 0.0),
 			"rare": _rare_cells.has(cell),
@@ -887,11 +891,11 @@ func snapshot() -> Dictionary:
 		"headman_route": village_paths.headman_route.duplicate(),
 		"tilled": tilled,
 		"watered": watered,
-		"pesticide": pesticide,
 		"fertilized": fertilized,
 		"crops": crops,
 		"rare_rng": str(rarity_rng.state),
 		"event_rng": str(events.rng.state),
+		"weed_rng": str(weed_rng.state),
 		"first_harvest": events.first_harvest,
 		"strawberry_planted": events.strawberry_planted,
 		"trees": {"felled": felled, "pending": pending_trees, "regrown": regrown, "shake": shake_cooldowns},
@@ -950,18 +954,6 @@ func validate_snapshot(data: Dictionary, catalog: Dictionary) -> bool:
 		if not tilled.has(cell) or watered.has(cell):
 			return false
 		watered[cell] = true
-	var treatments: Variant = data.get("pesticide", [])
-	if not treatments is Array:
-		return false
-	var treated := {}
-	for entry in treatments:
-		if not entry is Dictionary or not _saved_cell(entry.get("cell")):
-			return false
-		var cell := Vector2i(entry.cell[0], entry.cell[1])
-		var left: Variant = entry.get("remaining")
-		if not tilled.has(cell) or treated.has(cell) or typeof(left) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(left) or left <= 0 or left > events.PESTICIDE_SECONDS:
-			return false
-		treated[cell] = true
 	var fertilized := {}
 	for entry in data.get("fertilized", []):
 		if not entry is Dictionary or not _saved_cell(entry.get("cell")) or not catalog.has(String(entry.get("id", ""))):
@@ -971,9 +963,11 @@ func validate_snapshot(data: Dictionary, catalog: Dictionary) -> bool:
 		if not item is Fertilizer or not tilled.has(cell) or fertilized.has(cell):
 			return false
 		fertilized[cell] = true
+	if not data.get("weed_rng", "0") is String or not String(data.get("weed_rng", "0")).is_valid_int():
+		return false
 	if not data.get("event_rng", "0") is String or not String(data.get("event_rng", "0")).is_valid_int() or not data.get("first_harvest", false) is bool or not data.get("strawberry_planted", false) is bool:
 		return false
-	var unique_events := {}
+	var has_active_bird := false
 	var planted := {}
 	for entry in data.get("crops", []):
 		if not entry is Dictionary or not _saved_cell(entry.get("cell")) or typeof(entry.get("seed")) != TYPE_STRING:
@@ -986,13 +980,14 @@ func validate_snapshot(data: Dictionary, catalog: Dictionary) -> bool:
 			return false
 		if typeof(entry.get("rare")) != TYPE_BOOL or (entry.rare and crop.rare_id.is_empty()):
 			return false
+		if entry.has("weed_state") and (not entry.weed_state is int or entry.weed_state not in WeedState.values()):
+			return false
 		if not events.valid_plot(entry, crop):
 			return false
-		var unique_event: Variant = events.State.APPROACH if entry.get("pecking", false) else entry.get("event")
-		if unique_event in [events.State.WEED, events.State.APPROACH]:
-			if unique_events.has(unique_event):
+		if entry.get("pecking", false) or entry.get("event") == events.State.APPROACH:
+			if has_active_bird:
 				return false
-			unique_events[unique_event] = true
+			has_active_bird = true
 		planted[cell] = true
 	if typeof(data.get("rare_rng")) != TYPE_STRING or not String(data.rare_rng).is_valid_int():
 		return false
@@ -1101,10 +1096,10 @@ func restore_snapshot(data: Dictionary, catalog: Dictionary, occupied := {}) -> 
 	_tilled_cells.clear()
 	_watered_cells.clear()
 	_fertilized_cells.clear()
-	_pesticide_seconds.clear()
-	for entry in data.get("pesticide", []):
-		_pesticide_seconds[Vector2i(entry.cell[0], entry.cell[1])] = entry.remaining
 	events.pecking_cell = events.NO_CELL
+	weed_states.clear()
+	if data.has("weed_rng"):
+		weed_rng.state = int(data.weed_rng)
 	events.states.clear()
 	events.trigger_stages.clear()
 	events.remaining.clear()
@@ -1135,7 +1130,9 @@ func restore_snapshot(data: Dictionary, catalog: Dictionary, occupied := {}) -> 
 				_growth_elapsed[cell] = (float(entry.growth) / _saved_duration(entry, crop)) * current_growth_seconds(cell)
 			else:
 				_growth_elapsed[cell] = minf(float(entry.growth), current_growth_seconds(cell))
-		events.restore_plot(cell, entry, harvest_count(cell) > 0 or growth_stage(cell) >= crop.Stage.SPROUT)
+		events.restore_plot(cell, entry)
+		var pending: bool = harvest_count(cell) == 0 and growth_stage(cell) < crop.Stage.SPROUT
+		weed_states[cell] = entry.get("weed_state", WeedState.PENDING if pending else WeedState.CLEAR)
 		if crop.id == &"strawberry":
 			events.strawberry_planted = true
 		if entry.rare:

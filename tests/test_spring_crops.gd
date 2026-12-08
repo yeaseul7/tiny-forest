@@ -14,6 +14,7 @@ func check(condition: bool, message: String) -> void:
 		push_error(message)
 
 func _initialize() -> void:
+	preload("res://config/farm_weeds.tres").set("chance_percent", 0) # 이 테스트는 잡초 없는 밭을 사용한다.
 	call_deferred("run")
 
 func key_event(key: Key, pressed: bool, echo := false) -> void:

@@ -264,51 +264,6 @@ msgstr "Harvest time saved"
 msgid "작업 범위"
 msgstr "Reach"
 
-msgid "Space · 해충 잡기"
-msgstr "Space · Catch pests"
-
-msgid "%s 해충 잡기"
-msgstr "Protect the %s"
-
-msgid "통과 기준 %d%%"
-msgstr "Pass: %d%%"
-
-msgid "벌레를 클릭!"
-msgstr "Click the bugs!"
-
-msgid "미니게임 중단 (Esc)"
-msgstr "Quit minigame (Esc)"
-
-msgid "정말 그만하시겠습니까?"
-msgstr "Quit now?"
-
-msgid "작물이 손상됩니다 ㅠㅠ"
-msgstr "Your crop will be damaged!"
-
-msgid "계속하기"
-msgstr "Keep playing"
-
-msgid "그만하기"
-msgstr "Quit"
-
-msgid "내 밭에 들어온 순간부터\n네놈들의 운명은 정해져 있었다."
-msgstr "The moment you set foot in my field,\nyour fate was sealed."
-
-msgid "감히 내 농작물을 건드려?\n다 몰살시켜 주지!!"
-msgstr "You dare touch my crops?\nI'll squash every last one of you!"
-
-msgid "이번에는 봐준다.\n다음에 눈에 띄면 다 죽는다."
-msgstr "I'll let you off this time.\nStay out of my field!"
-
-msgid "내 농작물 ㅠㅠㅠ 벌레 녀석들...\n다음에 두고 보자."
-msgstr "My poor crops...\nJust you wait, bugs!"
-
-msgid "%d개 수령 대기"
-msgstr "%d waiting to claim"
-
-msgid "농장으로 돌아가기"
-msgstr "Back to farm"
-
 msgid " · 현재 레벨"
 msgstr " · Current level"
 
@@ -1609,53 +1564,14 @@ msgstr "Flowering Water Dropwort"
 msgid "미나리 씨앗"
 msgstr "Water Dropwort Seeds"
 
-msgid "잡초 제거 완료"
-msgstr "Weed removed"
-
-msgid "잡초 뽑는 중"
-msgstr "Pulling weeds"
-
-msgid "Space · 잡초 뽑기"
-msgstr "Space · Pull weed"
-
-msgid "성장 멈춤"
-msgstr "Growth paused"
-
 msgid "농약"
 msgstr "Pesticide"
-
-msgid "농약 뿌리기"
-msgstr "Apply pesticide"
-
-msgid "작물이 있는 한 칸의 해충을 없애고 새 해충을 막습니다."
-msgstr "Clears pests from one planted tile and prevents new pests."
-
-msgid "덩굴 2개와 나뭇가지 1개로 농약 1개를 만듭니다."
-msgstr "Craft one pouch of pesticide from 2 vines and 1 twig."
 
 msgid "상추 두 번 수확하기"
 msgstr "Harvest lettuce twice"
 
-msgid "농약 뿌리기 완료"
-msgstr "Pesticide applied"
-
-msgid "농약을 뿌릴 작물을 선택하세요."
-msgstr "Choose a crop to treat."
-
-msgid "이 칸은 이미 해충을 예방하고 있어요."
-msgstr "This tile is already protected."
-
-msgid "클릭 / Space · 농약 뿌리기"
-msgstr "Click / Space · Apply pesticide"
-
 msgid "효과"
 msgstr "Effect"
-
-msgid "한 칸의 해충 제거"
-msgstr "Clears pests from one tile"
-
-msgid "해충 예방"
-msgstr "Pest protection"
 
 msgid "열무 세 포기"
 msgstr "three young radishes"
@@ -1783,8 +1699,23 @@ msgstr "1×%d tiles ahead"
 msgid "\n경작 %s · 한 번에 %d칸"
 msgstr "\nTill in %s · %d tile(s) per use"
 
-msgid "잡초 뽑기"
-msgstr "Pull weeds"
+msgid "잡초"
+msgstr "Weed"
 
-msgid "초록 구간에 맞춰 뽑으세요!"
-msgstr "Match the green zone to pull!"
+msgid "잡초 뽑는 중"
+msgstr "Pulling weed"
+
+msgid "잡초 뽑기 완료"
+msgstr "Weed pulled"
+
+msgid "Space · 잡초 뽑기"
+msgstr "Space · Pull weed"
+
+msgid "잡초 1개와 덩굴 1개로 소똥 비료 1개를 만듭니다."
+msgstr "Make one bag of cow manure fertilizer with one weed and one vine."
+
+msgid "잡초 한 포기와 덩굴 한 줄기를 모아 오게."
+msgstr "Gather a weed and a length of vine, would you?"
+
+msgid "그걸로 제작대에서 소똥 비료 한 포대를 만들어 보게나. 밭에 잡초가 없으면 상점에서 하나 사도 좋고."
+msgstr "Use them at the workbench to make a bag of cow manure fertilizer. If your field has no weeds, the shop sells them too."

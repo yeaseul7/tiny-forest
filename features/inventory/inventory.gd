@@ -658,8 +658,9 @@ func validate_snapshot(data: Dictionary) -> bool:
 		return false
 	var saved_recipes: Array = progression_data.recipes
 	var recipe_seen := {}
+	# 폐지된 농약 제작법은 옛 저장에서만 허용하고, 복원한 제작법 목록에서는 빠진다.
 	for id in saved_recipes:
-		if typeof(id) != TYPE_STRING or not progression.recipes.has(id) or recipe_seen.has(id):
+		if typeof(id) != TYPE_STRING or (id != "recipe_pesticide" and not progression.recipes.has(id)) or recipe_seen.has(id):
 			return false
 		recipe_seen[id] = true
 	var foraging_level: int = progression.saved_level(progression_data, "foraging")

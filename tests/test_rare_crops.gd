@@ -23,6 +23,7 @@ var roll_seeds := {}
 var pickups: Array[Texture2D] = []
 
 func _initialize() -> void:
+	preload("res://config/farm_weeds.tres").set("chance_percent", 0) # 이 테스트는 잡초 없는 밭을 사용한다.
 	run.call_deferred()
 
 func check(ok: bool, message: String) -> void:
@@ -137,7 +138,7 @@ func run() -> void:
 	grid.water(cell)
 	grid.rarity_rng.seed = roll_seeds[1]
 	grid.advance_growth(70)
-	check(grid.remove_crop(cell) and not grid.is_rare(cell), "해충 피해로 제거할 때도 희귀 상태 삭제")
+	check(grid.remove_crop(cell) and not grid.is_rare(cell), "작물을 제거할 때도 희귀 상태 삭제")
 	await create_timer(0.9).timeout
 	scene.free()
 	await process_frame

@@ -14,6 +14,7 @@ var bench
 var shop
 
 func _initialize() -> void:
+	preload("res://config/farm_weeds.tres").set("chance_percent", 0) # 이 테스트는 잡초 없는 밭을 사용한다.
 	run.call_deferred()
 
 func check(ok: bool, message: String) -> void:
@@ -78,7 +79,7 @@ func run() -> void:
 	# 상점 주인이 방문을 마치고 가게에 돌아와 있는 농장에서 거래를 검증한다.
 	greeting.shop_intro = greeting.ShopIntro.DONE
 	var expected := {
-		"farming": [["hoe", "fertilizer", "spinach_seed", "seasonal_seeds_lv1"], ["mattock", "bone_meal", "lettuce_seed", "seasonal_seeds_lv2"], ["bat_guano", "pesticide", "scallion_seed", "iron_hoe"], ["minari_seed", "seasonal_seeds_lv4", "pitchfork"], ["wheel_hoe"]],
+		"farming": [["hoe", "fertilizer", "spinach_seed", "seasonal_seeds_lv1"], ["mattock", "bone_meal", "lettuce_seed", "seasonal_seeds_lv2"], ["bat_guano", "scallion_seed", "iron_hoe"], ["minari_seed", "seasonal_seeds_lv4", "pitchfork"], ["wheel_hoe"]],
 		"logging": [["axe", "twig"], ["logging_power", "log_pile_reward"]],
 		"foraging": [["base_inventory", "basic_gather"], ["wooden_chest", "twig_bundle", "bag_row_2"], ["seasonal_gather", "bag_row_3"]],
 		"installation": [["wooden_fence"], ["sprinkler"]]
@@ -282,13 +283,15 @@ func check_farming() -> String:
 	inv.add_item("vine")
 	check(inv.quantity("fertilizer") == 0 and not inv.purchase("recipe_fertilizer") and not bench.job.start("recipe_fertilizer", 1), "새 농장은 덩굴이 있어도 전수 전에는 비료 제작·제작법 구매 불가")
 	inv.progression.learn_recipe("recipe_fertilizer")
+	check(not bench.job.start("recipe_fertilizer", 1), "잡초가 부족하면 제작 불가")
+	inv.add_item("weed")
 	check(bench.job.start("recipe_fertilizer", 1), "습득한 제작법으로 소똥 비료 제작 시작")
 	bench.job.advance(1.0)
 	bench.job.cancel()
-	check(inv.quantity("vine") == 1 and inv.quantity("fertilizer") == 0, "비료 제작 취소 시 재료와 완제품 수량 보존")
+	check(inv.quantity("weed") == 1 and inv.quantity("vine") == 1 and inv.quantity("fertilizer") == 0, "비료 제작 취소 시 재료와 완제품 수량 보존")
 	check(bench.job.start("recipe_fertilizer", 1), "비료 제작 재시작")
 	bench.job.advance(2.0)
-	check(inv.quantity("vine") == 0 and inv.quantity("fertilizer") == 1, "2초 후 덩굴 하나를 소똥 비료 하나로 교환")
+	check(inv.quantity("weed") == 0 and inv.quantity("vine") == 0 and inv.quantity("fertilizer") == 1, "잡초·덩굴로 2초 후 소똥 비료 완성")
 	for row in [["","till"],["spinach_seed","plant"],["watering_can","water"],["fertilizer","fertilize"]]:
 		var id: String = row[0]
 		var slot := 0
@@ -322,10 +325,8 @@ func check_rules(harvest_id: String) -> void:
 			materials = {"twig": 100}
 		elif r.id == "recipe_wooden_fence":
 			materials = {"wood": 1, "twig": 2}
-		elif r.id == "recipe_pesticide":
-			materials = {"vine": 2, "twig": 1}
 		elif r.id == "recipe_fertilizer":
-			materials = {"vine": 1}
+			materials = {"weed": 1, "vine": 1}
 		elif r.id == "recipe_twig":
 			materials = {"wood": 1}
 		check(r.materials == materials, r.id + " 등급별 재료와 수량")
@@ -360,8 +361,6 @@ func check_rules(harvest_id: String) -> void:
 			check(cost == 300 and r.product.buy_price == 0, "가지 100개만 묶는 비매품")
 		elif r.id == "recipe_wooden_fence":
 			check(cost == 16 and r.product.buy_price == 10, "울타리 두 개의 재료 가치와 상점 가격")
-		elif r.id == "recipe_pesticide":
-			check(r.learn_on_level and not r.listed_in_shop and r.product.buy_price == 0, "농약은 승급 제작법으로만 제작")
 		elif r.id == "recipe_fertilizer":
 			check(cost == 5 and cost == r.product.buy_price, "소똥 비료 한 개의 재료 가치와 상점 가격")
 		elif r.id == "recipe_twig":
@@ -384,6 +383,7 @@ func check_rules(harvest_id: String) -> void:
 	check(progress.level("farming") == 1 and count[0] == 0, "의뢰 수락 전 제작한 비료로는 승급하지 않음")
 	var greeting = game.get_node("FirstGreeting")
 	greeting.lesson = greeting.Lesson.ASSIGNED
+	inv.add_item("weed")
 	inv.add_item("vine")
 	check(bench.job.start(greeting.FERTILIZER_RECIPE, 1), "수락한 첫 비료 제작 의뢰 시작")
 	bench.job.advance(2)

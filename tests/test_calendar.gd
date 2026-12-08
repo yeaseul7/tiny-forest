@@ -7,6 +7,7 @@ var failures := 0
 var checks := 0
 
 func _initialize() -> void:
+	preload("res://config/farm_weeds.tres").set("chance_percent", 0)
 	run.call_deferred()
 
 func check(ok: bool, description: String) -> void:

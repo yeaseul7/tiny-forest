@@ -1,26 +1,13 @@
 [gd_resource type="Resource" format=3]
 
 [ext_resource type="Script" path="res://config/item_definition.gd" id="item"]
-[ext_resource type="Script" path="res://config/tool_settings.gd" id="tool"]
 [ext_resource type="Texture2D" path="res://assets/items/fertilizer.png" id="pouch"]
 [ext_resource type="SpriteFrames" path="res://assets/items/fertilizer_frames.tres" id="frames"]
-[ext_resource type="Texture2D" path="res://assets/items/fertilizer_work.png" id="work"]
-
-[sub_resource type="Resource" id="sprinkle"]
-script = ExtResource("tool")
-tool_name = "농약 뿌리기"
-work_duration = 1.0
-animation_prefix = &"plant"
-supported_actions = PackedStringArray("apply_pesticide")
 
 [resource]
 script = ExtResource("item")
 id = "pesticide"
 display_name = "농약"
-description = "작물이 있는 한 칸의 해충을 없애고 새 해충을 막습니다."
-kind = 8
+kind = 5
 icon = ExtResource("pouch")
-consumable = true
-tilling_tool = SubResource("sprinkle")
-work_texture = ExtResource("work")
 sprite_frames = ExtResource("frames")

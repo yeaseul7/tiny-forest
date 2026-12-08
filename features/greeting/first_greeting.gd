@@ -28,8 +28,8 @@ enum Lesson { NONE, THANKS, OFFER, VINE, BENCH, ASSIGNED, COMPLETE }
 const LESSON_LINES := [
 	"고맙네! 잎이 참 싱싱하구먼.\n덕분에 잔칫상에 맛있는 시금치나물을 올리겠어.",
 	"빈손으로 돌려보낼 순 없지.\n자네 밭에 쓸 비료 만드는 법을 알려 주겠네.",
-	"오는 길에 풀숲에 엉긴 덩굴을 봤나?\n한 줄기만 걷어 가게. 비료를 만들 때 요긴하다네.",
-	"아까 자네가 놓은 제작대 기억하지?\n거기서 그 덩굴로 소똥 비료 한 포대를 만들어 보게나.",
+	"잡초 한 포기와 덩굴 한 줄기를 모아 오게.",
+	"그걸로 제작대에서 소똥 비료 한 포대를 만들어 보게나. 밭에 잡초가 없으면 상점에서 하나 사도 좋고.",
 ]
 const FERTILIZER_RECIPE := "recipe_fertilizer"
 const FERTILIZER_MISSION := "farming_make_fertilizer"

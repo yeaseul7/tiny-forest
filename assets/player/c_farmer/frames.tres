@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=143 format=3]
+[gd_resource type="SpriteFrames" load_steps=168 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/player/c_farmer/movement.png" id="1"]
 [ext_resource type="Texture2D" path="res://assets/player/c_farmer/hoe.png" id="2"]
@@ -6,6 +6,8 @@
 [ext_resource type="Texture2D" path="res://assets/player/c_farmer/water.png" id="4"]
 [ext_resource type="Texture2D" path="res://assets/player/c_farmer/plant.png" id="5"]
 [ext_resource type="Texture2D" path="res://assets/player/c_farmer/shake.png" id="6"]
+
+[ext_resource type="Texture2D" path="res://assets/player/c_farmer/weed_pull.png" id="weed_pull"]
 
 [sub_resource type="AtlasTexture" id="idle_down_0"]
 atlas = ExtResource("1")
@@ -551,8 +553,108 @@ region = Rect2(0, 288, 72, 96)
 atlas = ExtResource("6")
 region = Rect2(72, 288, 72, 96)
 
+[sub_resource type="AtlasTexture" id="weed_pull_down_0"]
+atlas = ExtResource("weed_pull")
+region = Rect2(0, 0, 72, 96)
+
+[sub_resource type="AtlasTexture" id="weed_pull_down_1"]
+atlas = ExtResource("weed_pull")
+region = Rect2(72, 0, 72, 96)
+
+[sub_resource type="AtlasTexture" id="weed_pull_down_2"]
+atlas = ExtResource("weed_pull")
+region = Rect2(144, 0, 72, 96)
+
+[sub_resource type="AtlasTexture" id="weed_pull_down_3"]
+atlas = ExtResource("weed_pull")
+region = Rect2(216, 0, 72, 96)
+
+[sub_resource type="AtlasTexture" id="weed_pull_down_4"]
+atlas = ExtResource("weed_pull")
+region = Rect2(288, 0, 72, 96)
+
+[sub_resource type="AtlasTexture" id="weed_pull_down_5"]
+atlas = ExtResource("weed_pull")
+region = Rect2(360, 0, 72, 96)
+
+[sub_resource type="AtlasTexture" id="weed_pull_left_0"]
+atlas = ExtResource("weed_pull")
+region = Rect2(0, 96, 72, 96)
+
+[sub_resource type="AtlasTexture" id="weed_pull_left_1"]
+atlas = ExtResource("weed_pull")
+region = Rect2(72, 96, 72, 96)
+
+[sub_resource type="AtlasTexture" id="weed_pull_left_2"]
+atlas = ExtResource("weed_pull")
+region = Rect2(144, 96, 72, 96)
+
+[sub_resource type="AtlasTexture" id="weed_pull_left_3"]
+atlas = ExtResource("weed_pull")
+region = Rect2(216, 96, 72, 96)
+
+[sub_resource type="AtlasTexture" id="weed_pull_left_4"]
+atlas = ExtResource("weed_pull")
+region = Rect2(288, 96, 72, 96)
+
+[sub_resource type="AtlasTexture" id="weed_pull_left_5"]
+atlas = ExtResource("weed_pull")
+region = Rect2(360, 96, 72, 96)
+
+[sub_resource type="AtlasTexture" id="weed_pull_right_0"]
+atlas = ExtResource("weed_pull")
+region = Rect2(0, 192, 72, 96)
+
+[sub_resource type="AtlasTexture" id="weed_pull_right_1"]
+atlas = ExtResource("weed_pull")
+region = Rect2(72, 192, 72, 96)
+
+[sub_resource type="AtlasTexture" id="weed_pull_right_2"]
+atlas = ExtResource("weed_pull")
+region = Rect2(144, 192, 72, 96)
+
+[sub_resource type="AtlasTexture" id="weed_pull_right_3"]
+atlas = ExtResource("weed_pull")
+region = Rect2(216, 192, 72, 96)
+
+[sub_resource type="AtlasTexture" id="weed_pull_right_4"]
+atlas = ExtResource("weed_pull")
+region = Rect2(288, 192, 72, 96)
+
+[sub_resource type="AtlasTexture" id="weed_pull_right_5"]
+atlas = ExtResource("weed_pull")
+region = Rect2(360, 192, 72, 96)
+
+[sub_resource type="AtlasTexture" id="weed_pull_up_0"]
+atlas = ExtResource("weed_pull")
+region = Rect2(0, 288, 72, 96)
+
+[sub_resource type="AtlasTexture" id="weed_pull_up_1"]
+atlas = ExtResource("weed_pull")
+region = Rect2(72, 288, 72, 96)
+
+[sub_resource type="AtlasTexture" id="weed_pull_up_2"]
+atlas = ExtResource("weed_pull")
+region = Rect2(144, 288, 72, 96)
+
+[sub_resource type="AtlasTexture" id="weed_pull_up_3"]
+atlas = ExtResource("weed_pull")
+region = Rect2(216, 288, 72, 96)
+
+[sub_resource type="AtlasTexture" id="weed_pull_up_4"]
+atlas = ExtResource("weed_pull")
+region = Rect2(288, 288, 72, 96)
+
+[sub_resource type="AtlasTexture" id="weed_pull_up_5"]
+atlas = ExtResource("weed_pull")
+region = Rect2(360, 288, 72, 96)
+
 [resource]
-animations = [{"frames": [{"duration": 1.6, "texture": SubResource("idle_down_0")}, {"duration": 0.12, "texture": SubResource("idle_down_1")}, {"duration": 0.8, "texture": SubResource("idle_down_2")}, {"duration": 0.8, "texture": SubResource("idle_down_3")}], "loop": true, "name": &"idle_down", "speed": 1},
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("weed_pull_down_0")}, {"duration": 1.0, "texture": SubResource("weed_pull_down_1")}, {"duration": 1.0, "texture": SubResource("weed_pull_down_2")}, {"duration": 1.0, "texture": SubResource("weed_pull_down_3")}, {"duration": 1.0, "texture": SubResource("weed_pull_down_4")}, {"duration": 1.0, "texture": SubResource("weed_pull_down_5")}], "loop": false, "name": &"weed_pull_down", "speed": 6},
+{"frames": [{"duration": 1.0, "texture": SubResource("weed_pull_left_0")}, {"duration": 1.0, "texture": SubResource("weed_pull_left_1")}, {"duration": 1.0, "texture": SubResource("weed_pull_left_2")}, {"duration": 1.0, "texture": SubResource("weed_pull_left_3")}, {"duration": 1.0, "texture": SubResource("weed_pull_left_4")}, {"duration": 1.0, "texture": SubResource("weed_pull_left_5")}], "loop": false, "name": &"weed_pull_left", "speed": 6},
+{"frames": [{"duration": 1.0, "texture": SubResource("weed_pull_right_0")}, {"duration": 1.0, "texture": SubResource("weed_pull_right_1")}, {"duration": 1.0, "texture": SubResource("weed_pull_right_2")}, {"duration": 1.0, "texture": SubResource("weed_pull_right_3")}, {"duration": 1.0, "texture": SubResource("weed_pull_right_4")}, {"duration": 1.0, "texture": SubResource("weed_pull_right_5")}], "loop": false, "name": &"weed_pull_right", "speed": 6},
+{"frames": [{"duration": 1.0, "texture": SubResource("weed_pull_up_0")}, {"duration": 1.0, "texture": SubResource("weed_pull_up_1")}, {"duration": 1.0, "texture": SubResource("weed_pull_up_2")}, {"duration": 1.0, "texture": SubResource("weed_pull_up_3")}, {"duration": 1.0, "texture": SubResource("weed_pull_up_4")}, {"duration": 1.0, "texture": SubResource("weed_pull_up_5")}], "loop": false, "name": &"weed_pull_up", "speed": 6},
+{"frames": [{"duration": 1.6, "texture": SubResource("idle_down_0")}, {"duration": 0.12, "texture": SubResource("idle_down_1")}, {"duration": 0.8, "texture": SubResource("idle_down_2")}, {"duration": 0.8, "texture": SubResource("idle_down_3")}], "loop": true, "name": &"idle_down", "speed": 1},
 {"frames": [{"duration": 1.0, "texture": SubResource("walk_down_0")}, {"duration": 1.0, "texture": SubResource("walk_down_1")}, {"duration": 1.0, "texture": SubResource("walk_down_2")}, {"duration": 1.0, "texture": SubResource("walk_down_3")}], "loop": true, "name": &"walk_down", "speed": 10},
 {"frames": [{"duration": 1.0, "texture": SubResource("hoe_down_0")}, {"duration": 1.0, "texture": SubResource("hoe_down_1")}, {"duration": 1.0, "texture": SubResource("hoe_down_2")}, {"duration": 1.0, "texture": SubResource("hoe_down_3")}, {"duration": 1.0, "texture": SubResource("hoe_down_4")}, {"duration": 1.0, "texture": SubResource("hoe_down_5")}], "loop": true, "name": &"hoe_down", "speed": 8},
 {"frames": [{"duration": 1.0, "texture": SubResource("hoe_down_0")}, {"duration": 1.0, "texture": SubResource("hoe_down_5")}, {"duration": 1.0, "texture": SubResource("hoe_down_4")}, {"duration": 1.0, "texture": SubResource("hoe_down_3")}, {"duration": 1.0, "texture": SubResource("hoe_down_4")}, {"duration": 1.0, "texture": SubResource("hoe_down_5")}], "loop": true, "name": &"push_down", "speed": 6},
