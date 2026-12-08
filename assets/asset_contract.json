@@ -142,48 +142,6 @@
       "status": "승인 PNG를 방향별 작업 손 위치에 정렬."
     },
     {
-      "path": "assets/ui/pesticide_bubble.png",
-      "category": "ui",
-      "size": [
-        22,
-        26
-      ],
-      "mode": "RGBA",
-      "alpha": "hard",
-      "source": "2026-12-07 대화의 해충 금지 말풍선 승인 시안 (exec-6512b145-a67a-43d0-9dda-cc1dbb7c9db5.png)에서 분리.",
-      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트용 시안.",
-      "approval": "2026-12-07 사용자가 이 시안으로 게임 적용 요청.",
-      "status": "말풍선의 좌우 테두리와 아래쪽 꼬리를 보존하는 9분할 프레임."
-    },
-    {
-      "path": "assets/ui/pesticide_ban.png",
-      "category": "ui",
-      "size": [
-        36,
-        36
-      ],
-      "mode": "RGBA",
-      "alpha": "hard",
-      "source": "2026-12-07 대화의 해충 금지 말풍선 승인 시안 (exec-6512b145-a67a-43d0-9dda-cc1dbb7c9db5.png)에서 분리.",
-      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트용 시안.",
-      "approval": "2026-12-07 사용자가 이 시안으로 게임 적용 요청.",
-      "status": "붉은 금지 사선과 딱정벌레를 원형 게이지 중앙에 표시."
-    },
-    {
-      "path": "assets/ui/pesticide_ring.png",
-      "category": "ui",
-      "size": [
-        36,
-        36
-      ],
-      "mode": "RGBA",
-      "alpha": "hard",
-      "source": "2026-12-07 대화의 해충 금지 말풍선 승인 시안 (exec-6512b145-a67a-43d0-9dda-cc1dbb7c9db5.png)에서 분리.",
-      "license": "대화 내 이미지 생성 도구로 제작한 프로젝트용 시안.",
-      "approval": "2026-12-07 사용자가 이 시안으로 게임 적용 요청.",
-      "status": "원본 게이지의 명암을 분리한 색조 적용용 고리."
-    },
-    {
       "path": "assets/npcs/village_headman_walk.png",
       "category": "npcs",
       "size": [
@@ -1100,20 +1058,6 @@
       "approval": "사용자가 농장 상점 시트 적용을 승인함"
     },
     {
-      "path": "assets/pests/leaf_beetle.png",
-      "category": "pests",
-      "size": [
-        32,
-        26
-      ],
-      "mode": "RGBA",
-      "alpha": "hard",
-      "source": "assets/concepts/pests/leaf_beetle.png",
-      "license": "대화 내 이미지 생성 도구로 제작한 원본.",
-      "status": "포획·결과 공용. 32×26px 캔버스에 둥근 주황색 딱정벌레를 27×21px로 배치한다.",
-      "approval": "사용자가 기존 딱정벌레를 더 귀엽고 조금 작게 변경하도록 요청함"
-    },
-    {
       "path": "assets/ui/empty_basket.png",
       "category": "ui",
       "size": [
@@ -1258,20 +1202,6 @@
       "status": "2026-12-01 네 작물 디자인 적용 승인",
       "source": "assets/concepts/spring-crops/source.png",
       "license": "이 프로젝트용 이미지 생성 원화 · 별도 외부 라이선스 표기 없음"
-    },
-    {
-      "path": "assets/portraits/farmer_pest_reactions.png",
-      "category": "portraits",
-      "size": [
-        144,
-        144
-      ],
-      "mode": "RGBA",
-      "alpha": "hard",
-      "source": "assets/concepts/pests/farmer_reactions.png",
-      "license": "이 프로젝트용 이미지 생성 원화",
-      "status": "72×72px 초상 4칸. 읽는 순서대로 PERFECT·GREAT·GOOD·FAIL.",
-      "approval": "승인된 C안 농부를 바탕으로 사용자가 지정한 등급별 표정과 자세를 제작함"
     },
     {
       "path": "assets/ui/button_wood.png",
@@ -3656,20 +3586,6 @@
       "processing": "기존 원화의 풀색 배경 제거, Nearest로 10×12px 축소, 말풍선과 느낌표를 금빛·다홍색으로 재배색, 알파 0/255"
     },
     {
-      "path": "assets/pests/leaf_beetle_field.png",
-      "category": "pests",
-      "size": [
-        11,
-        9
-      ],
-      "mode": "RGBA",
-      "alpha": "hard",
-      "source": "assets/concepts/pests/leaf_beetle_field.png",
-      "license": "대화 내 이미지 생성 도구로 제작한 원본.",
-      "status": "32px 타일에서 원래 크기로 표시하는 필드 전용 딱정벌레. 등·얼굴·눈을 다섯 색으로 구분한다.",
-      "approval": "사용자가 작은 크기의 해충 가독성 개선을 요청함"
-    },
-    {
       "path": "assets/items/shop/minari_seed.png",
       "category": "items",
       "size": [
@@ -3782,20 +3698,6 @@
       "status": "딸기 피해 후 회복 중인 포기"
     },
     {
-      "path": "assets/field_events/weed.png",
-      "category": "field_events",
-      "size": [
-        9,
-        6
-      ],
-      "mode": "RGBA",
-      "alpha": "hard",
-      "source": "assets/terrain/meadow_details.png · 첫 셀의 짧은 들풀에서 투명 여백만 제거(시트 좌표 x=11, y=26, 9×6px).",
-      "license": "프로젝트용 생성 원화",
-      "approval": "기존 필드 원화 재사용. 밭 배치 시각 승인 대기.",
-      "status": "짧은 들풀의 온전한 촉과 좌우 잎을 흙 세 곳에 띄워 표시. 원본 픽셀 배율 유지."
-    },
-    {
       "path": "assets/field_events/weed_pull_rooted.png",
       "category": "field_events",
       "size": [
@@ -3807,7 +3709,7 @@
       "source": "잡초 뽑기 시안 · ImageGen exec-1841acb2-cfbd-48e4-b0fe-3c3125630f06.png · 일러스트 영역 (282,317)에서 1006×333px 추출.",
       "license": "프로젝트용 생성 원화",
       "approval": "사용자가 시안대로 게임 적용 요청.",
-      "status": "뽑기 전 일러스트. 비율 유지, Nearest 표시."
+      "status": "보관 원화 · 잡초 뽑기 전."
     },
     {
       "path": "assets/field_events/weed_pull_pulled.png",
@@ -3821,7 +3723,35 @@
       "source": "잡초 뽑기 시안 · ImageGen exec-09d85c8d-06d6-43e6-ab10-b8db7cee0f6b.png · 일러스트 영역 (282,317)에서 1006×333px 추출.",
       "license": "프로젝트용 생성 원화",
       "approval": "사용자가 시안대로 게임 적용 요청.",
-      "status": "뽑기 성공 일러스트. 비율 유지, Nearest 표시."
+      "status": "보관 원화 · 잡초 뽑은 뒤."
+    },
+    {
+      "path": "assets/player/c_farmer/weed_pull.png",
+      "category": "player",
+      "size": [
+        432,
+        384
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen exec-33f8f975-ee0a-4e51-a9a7-b5e4f6187714.png · 투명 영역 분리 및 최근접 축소",
+      "license": "프로젝트용 생성 원화",
+      "approval": "제작·적용 요청. 사용자 시각 승인 대기.",
+      "status": "72×96 셀, 6프레임×4방향, 발 기준점 (36,78)"
+    },
+    {
+      "path": "assets/items/weed.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen exec-ab77fcf1-499b-4830-80fd-2f6fc19ae744.png · 투명 영역 분리 및 최근접 축소",
+      "license": "프로젝트용 생성 원화",
+      "approval": "제작·적용 요청. 사용자 시각 승인 대기.",
+      "status": "뽑힌 잡초 아이콘 · 밭, 가방, 상점, 제작대 공용"
     }
   ]
 }

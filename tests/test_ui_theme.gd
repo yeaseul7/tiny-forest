@@ -168,7 +168,7 @@ func check_world_notices(game: Node) -> void:
 	check(not ui.skills_panel.visible and progress.unread_levels.is_empty() and progress.unread_missions.has("farming_place_workbench") and not unread.visible, "다른 분야에 미확인 목표가 남아도 마지막 승급 확인 후 느낌표 해제")
 	check(game.inventory.restore_snapshot(game.inventory.snapshot()) and not unread.visible, "확인한 승급은 저장을 복원해도 느낌표가 다시 뜨지 않음")
 	check(game.inventory.restore_snapshot(saved) and not tip.visible and unread.visible, "복원 시 미확인 승급 표시 유지")
-	for modal: Control in [hud.get_node("Workbench"), hud.get_node("SeedShop"), hud.get_node("Storage"), hud.get_node("PestGame"), ui.panel, hud.get_node("Controls/Popup")]:
+	for modal: Control in [hud.get_node("Workbench"), hud.get_node("SeedShop"), hud.get_node("Storage"), ui.panel, hud.get_node("Controls/Popup")]:
 		game._show_notice("설치할 공간이 필요해요.")
 		modal.show()
 		check(not notice.visible and not tip.is_visible_in_tree(), "%s에서 필드 알림 숨김" % modal.name)
@@ -199,12 +199,11 @@ func run() -> void:
 	await check_world_notices(game)
 	var shop := game.get_node("HUD/SeedShop")
 	var bag := game.get_node("HUD/Inventory")
-	var pests := game.get_node("HUD/PestGame")
 	await shop._enter()
 	shop.get_node("%BuyMenu").pressed.emit()
 	await process_frame
 
-	for surface in [shop, bag, pests, game.get_node("HUD/Controls")]:
+	for surface in [shop, bag, game.get_node("HUD/Controls")]:
 		for button: Button in surface.find_children("*", "Button", true, false):
 			if button.theme_type_variation == &"SocketButton":
 				check(button.get_theme_stylebox("normal") is StyleBoxEmpty and button.get_node("Socket").texture != null, "슬롯 PNG 표시")
@@ -240,13 +239,9 @@ func run() -> void:
 	for tab: Button in shop.catalog_view.get_node("%Tabs").get_children():
 		check(tab.theme_type_variation == &"RecipeTab", "상점도 제작대와 같은 책갈피 카테고리")
 	var close_style := left.get_theme_stylebox("normal", &"ShopClose")
-	for control in [shop.header.get_node("%Close"), shop.get_node("%Leave"), bag.get_node("%Close"), pests.get_node("%Dismiss")]:
+	for control in [shop.header.get_node("%Close"), shop.get_node("%Leave"), bag.get_node("%Close")]:
 		check(control.get_theme_stylebox("normal") == close_style, "공통 닫기 명패")
-	var result := pests.get_node("%Result")
-	check(result.get_node("%Meter").get_theme_stylebox("background") == pests.get_node("%Gauge").get_theme_stylebox("background"), "두 게이지의 공통 홈")
-	check(result.get_node("%Meter").get_theme_stylebox("fill") != pests.get_node("%Gauge").get_theme_stylebox("fill"), "시간과 성공률의 독립 색")
-	check(result.get_node("%Quote").get_parent().get_theme_stylebox("panel") == THEME.get_stylebox("panel", "SpeechBubble"), "결과 말풍선 테마")
-	check(bag.get_node("InventoryPanel").texture == shop.get_node("%Dialogue").texture and result.texture == bag.get_node("InventoryPanel").texture, "목조 모달 프레임")
+	check(bag.get_node("InventoryPanel").texture == shop.get_node("%Dialogue").texture, "목조 모달 프레임")
 	check(left.get_theme_font("font") == THEME.get_default_font() and left.get_theme_font_size("font_size") == 12, "런타임 픽셀 글꼴과 크기")
 	check(left.get_theme_stylebox("panel", &"TooltipPanel") == THEME.get_stylebox("panel", &"TooltipPanel"), "표준 툴팁 목조 패널")
 	var slot: Button = bag.quick_slots[2]

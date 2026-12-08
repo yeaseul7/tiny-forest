@@ -7,6 +7,7 @@ var checks := 0
 var path := ""
 
 func _initialize() -> void:
+	preload("res://config/farm_weeds.tres").set("chance_percent", 0) # 이 테스트는 잡초 없는 밭을 사용한다.
 	run.call_deferred()
 
 func check(ok: bool, label: String) -> void:
@@ -25,15 +26,6 @@ func open_farm() -> Node:
 	await scene_changed
 	game.grid.events.draw = func(): return 100
 	return game
-
-func clear_restored_pest(game: Node, cell: Vector2i) -> void:
-	var pests = game.get_node("HUD/PestGame")
-	check(pests.pending_cell == cell, "이전 저장의 감염 대상")
-	pests._open(cell)
-	pests.caught = 1
-	pests.missed = 1
-	pests._finish()
-	pests._close()
 
 func plant(grid: RefCounted, cell: Vector2i, seed_id: String) -> void:
 	check(grid.till(cell) and grid.plant(cell, seed_id), "경작과 파종")
@@ -110,8 +102,6 @@ func prepare() -> void:
 	check(grid.fell_tree(tree, grid.cell_center(cell)), "벌목과 나무 재생성 대기")
 	game.get_node("Farm/Player").position = grid.cell_center(standing) + Vector2(1.25, 2.5)
 	game.get_node("Farm/Player").facing = Vector2i.LEFT
-	game.get_node("HUD/PestGame").pending_cell = cell + Vector2i.LEFT
-	game.get_node("HUD/PestGame").seen_intro = true
 	inv.money = 187
 	game.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	check(Save.new().read(path).get("inventory", {}).get("money") == 187, "포커스 이탈 저장")
@@ -132,7 +122,6 @@ func verify(expected_money := 193) -> void:
 	var dry := cell + Vector2i.RIGHT
 	check(game.calendar.played_seconds == 978.5 and game.calendar.day == 2, "오프라인 시간 제외")
 	check(grid.planted_seed(growing) == "spinach_seed" and grid.is_watered(growing) and grid.is_fertilized(growing) and is_equal_approx(grid._growth_elapsed.get(growing, -1.0), 10.0), "성장량과 물·비료")
-	check(game.get_node("HUD/PestGame").pending_cell == growing and game.get_node("HUD/PestGame").seen_intro, "자라는 작물의 해충 예약 보존")
 	check(grid.planted_seed(dry) == "pea_seed" and not grid.is_watered(dry) and grid._growth_elapsed.get(dry) == 0.0, "급수 전 씨앗")
 	check(grid.can_harvest(cell) and grid.is_rare(cell) and grid.harvest_id(cell) == "giant_lettuce", "희귀 성숙 결과")
 	check(game.get_node("Farm/FarmView")._ripe_glints.has(cell), "성숙 표시 재구성")
@@ -155,9 +144,6 @@ func verify(expected_money := 193) -> void:
 	check(inv.quantity("pebble") == 1 and grid.chests[standing + Vector2i.RIGHT].store.total("pebble") == 1, "재실행 후 가방·상자 돌멩이 수량")
 	check(grid.forage.values().count(inv.catalog.pebble) == 3 and forage._pending.any(func(entry): return entry.item == inv.catalog.pebble and is_equal_approx(entry.remaining, grid.layout.forage_respawn_seconds)), "저장된 돌멩이 3개와 남은 재생성 시간")
 	check(grid.felled_cells.size() == 1 and grid.pending_tree_regrowth.size() == 1 and forage._pending.size() == 2, "숲과 채집물 대기 보존")
-	game._process(60)
-	check(is_equal_approx(grid._growth_elapsed[growing], 10.0), "저장 복원 후 해충을 방치해도 성장 정지")
-	clear_restored_pest(game, growing)
 	game._process(44.99)
 	check(not grid.can_harvest(growing), "남은 실제 플레이 45초 전")
 	game._process(0.02)
@@ -196,7 +182,6 @@ func check_preseason_crop_file() -> void:
 	var cell: Vector2i = grid.bed_rect.get_center() + Vector2i.LEFT
 	check(grid.season_id == "spring" and grid.planted_seed(cell) == "cucumber_seed" and game.inventory.quantity("cucumber_seed") == 1, "파종 계절 변경 후 기존 밭·가방 오이 복원")
 	check(grid.is_watered(cell) and grid.is_fertilized(cell) and is_equal_approx(grid._growth_elapsed[cell], 37.5), "65초 기준 절반 자란 오이를 75초 기준으로 복원")
-	clear_restored_pest(game, cell)
 	grid.advance_growth(33.75)
 	check(grid.can_harvest(cell) and grid.harvest(cell) and not grid.plant(cell, "cucumber_seed"), "봄에 이전 오이 수확 후 재파종 거절")
 	unload_current_scene()

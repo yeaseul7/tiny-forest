@@ -7,6 +7,7 @@ var failures := 0
 var path := OS.get_temp_dir().path_join("first-greeting-%d.save" % OS.get_process_id())
 
 func _initialize() -> void:
+	preload("res://config/farm_weeds.tres").set("chance_percent", 0) # 이 테스트는 잡초 없는 밭을 사용한다.
 	run.call_deferred()
 
 func check(ok: bool, description: String) -> void:
@@ -744,7 +745,10 @@ func check_fertilizer_lesson(game: Node) -> void:
 	game = await check_shop_introduction(game)
 	greeting = game.get_node("FirstGreeting")
 	var inv = game.inventory
-	inv.add_item("vine")
+	var wallet: int = inv.money
+	check(inv.purchase("weed") and inv.money == wallet - 3, "의뢰 보상금으로 상점 잡초 구입")
+	var vine_cell: Variant = game.grid.forage.find_key(inv.catalog["vine"])
+	check(vine_cell != null and game.grid.gather(vine_cell, inv), "밭 주변에서 덩굴 한 줄기 채집")
 	inv.grant_reward("fertilizer", 1)
 	var count: int = inv.quantity("fertilizer")
 	var vine_count: int = inv.quantity("vine")
@@ -763,7 +767,7 @@ func check_fertilizer_lesson(game: Node) -> void:
 	check(greeting.lesson == GREETING.Lesson.ASSIGNED and inv.quantity("vine") == vine_count and inv.progression.level("farming") == 1, "비료 보유 및 제작 취소 시 농사 Lv.1과 재료 보존")
 	bench.get_node("%Make").pressed.emit()
 	bench.job.advance(2)
-	check(greeting.lesson == GREETING.Lesson.COMPLETE and inv.quantity("fertilizer") == count + 1 and inv.quantity("vine") == vine_count - 1, "덩굴 한 개로 비료가 완성되면 가방에 보관하고 즉시 완료")
+	check(greeting.lesson == GREETING.Lesson.COMPLETE and inv.quantity("fertilizer") == count + 1 and inv.quantity("vine") == vine_count - 1, "잡초·덩굴로 비료가 완성되면 가방에 보관하고 즉시 완료")
 	check(inv.progression.level("farming") == 2 and inv.progression.completed.has(GREETING.FERTILIZER_MISSION), "상점 의뢰를 먼저 끝낸 경우 마지막 비료 제작으로 농사 Lv.2 달성")
 	bench.close()
 	game = await open_farm()

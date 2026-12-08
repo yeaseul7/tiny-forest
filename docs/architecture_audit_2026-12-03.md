@@ -1,5 +1,7 @@
 # Tiny Forest 아키텍처·개발 환경 점검
 
+이 문서는 12월 3일 점검 기록이다. 현재 밭 사건과 저장 규칙은 [게임 기획서](game_design.md)를 따른다.
+
 이 문서는 2026년 12월 3일 조사 당시의 기록이다. 이후 수확물 부패가 제거됐다. 현재 보관·시설·UI 동작은 [게임 설계서](game_design.md)를 따른다.
 
 2026년 12월 3일 · 대상은 로컬 `main`의 `ccbaea7`과 점검 시작 시점의 작업 트리다. 한 플레이어가 64×64 월드, 3×3 농지에서 플레이하는 조건으로 평가했다. Git에 아직 없는 설계·밸런스 문서도 로컬 자료로 읽었다. GitHub 설정은 읽기만 했으며 실행·계측·내보내기는 임시 복사본에서 진행했다.
@@ -58,7 +60,7 @@ flowchart LR
 ```
 
 - **유지할 경계** — UI가 거래 가능 여부와 결과를 Inventory에서 읽는다. 제작 시간은 CraftJob, 실제 차감과 지급은 Inventory가 처리한다. 성장과 희귀 판정은 화면 밖에서도 FarmGrid에서 수행한다. `game/main.gd:15`에서 벌목·채집·레벨업의 표시를 시그널로 연결한다.
-- **결합이 있는 곳** — WorldStream이 `_view.forest_trees[cell]`에 직접 쓰고 Forage가 `grid.forage[cell]`에 직접 쓴다. 반대로 모델의 채집 완료 시그널이 Forage의 재생성 대기를 만든다. 해충도 모델 이벤트를 받아 같은 모델을 수정한다. 이는 의도된 런타임 피드백이다. 메인 씬·테마에서 도달하는 명시적 `res://` 참조 순회에서 순환 로드는 검출되지 않았다. 동적 접근·시그널 콜백까지 비순환임을 보장하지 않는다. [청크](../features/world/world_stream.gd) · [채집](../features/world/forage.gd) · [해충](../features/pests/pest_game.gd)
+- **결합이 있는 곳** — WorldStream이 `_view.forest_trees[cell]`에 직접 쓰고 Forage가 `grid.forage[cell]`에 직접 쓴다. 반대로 모델의 채집 완료 시그널이 Forage의 재생성 대기를 만든다. 해충도 모델 이벤트를 받아 같은 모델을 수정한다. 이는 의도된 런타임 피드백이다. 메인 씬·테마에서 도달하는 명시적 `res://` 참조 순회에서 순환 로드는 검출되지 않았다. 동적 접근·시그널 콜백까지 비순환임을 보장하지 않는다. [청크](../features/world/world_stream.gd) · [채집](../features/world/forage.gd) · 당시 해충 구현 `features/pests/pest_game.gd`
 - **변경 범위** — 기존 방식의 새 작물은 작물·씨앗 Resource, 재배 아트, 품목 목록, 테스트로 추가한다. 수확물과 희귀 품목은 Inventory가 등록한다. 새 도구가 기존 행동을 사용하면 도구·품목·레시피 등록으로 충분하다. 새로운 행동은 Tilling의 대상·검사·완료, XP 매핑, 입력·애니메이션 테스트까지 닿는다. 신규 재료의 채집 XP도 `gather:품목ID` 등록이 필요하다.
 - **공통 모듈** — FarmView 583줄, 상점 UI 464줄, Tilling 384줄, FarmGrid 379줄, Inventory 345줄이다. 현재 줄 수만으로 분리할 필요는 없다. 울타리 설치 시 이미 모델과 화면에 나뉜 출입구 계산, 입고 정책 추가 시 이미 갈라진 수량 검사를 먼저 합치는 편이 효과가 크다. 제작대가 상점 상품 행의 자식 이름 Icon·Name·Price에 의존하므로 그 행을 개편할 때 두 화면을 함께 검증한다. [제작대](../features/crafting/workbench.gd) · [상품 행](../features/shop/offer_row.tscn)
 

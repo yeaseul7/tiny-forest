@@ -45,7 +45,6 @@ func _ready() -> void:
 	$Farm/FarmView.set_season(calendar.season_id)
 	var placement_ground: Node2D = $Farm/PlacementGround
 	$Farm/FarmView.configure(grid, placement_ground)
-	$Farm/FarmView/PesticideMarkers.configure(grid)
 	$Farm/Sprinklers.configure(grid, $Farm/Player, inventory, $Farm/FarmView.art, placement_ground)
 	$Farm/Chests.configure(grid, $Farm/Player, inventory, placement_ground)
 	$Farm/FieldSparrow.configure(grid)
@@ -54,6 +53,8 @@ func _ready() -> void:
 	$Farm/Workbench.configure(grid, $Farm/Player, inventory, $Farm/FarmView.art, $HUD/PlacementReason, placement_ground)
 	$HUD/Notice/Timer.timeout.connect($HUD/Notice.hide)
 	grid.fences_recovered.connect(_show_recovered_fences)
+	$Farm/Player.weed_grip_changed.connect($Farm/FarmView.pose_weed)
+	$Farm/Player/Tilling.weed_collected.connect($Farm/FarmView.show_weed_pickup)
 	grid.forage_gathered.connect($Farm/FarmView.show_forage_pickup)
 	$Farm/Player/Tilling.wood_collected.connect($Farm/FarmView.show_wood_pickup)
 	$Farm/Player.tree_grip_changed.connect($Farm/FarmView.show_tree_grip)
@@ -120,13 +121,6 @@ func _ready() -> void:
 	$HUD/SeedShop.configure(inventory, $Farm/Player, $FirstGreeting.shop_order)
 	$HUD/SeedShop.order_filled.connect(_on_shop_order_filled)
 	$HUD/SeedShop.visibility_changed.connect(_update_farm_hud)
-	$HUD/WeedGame.configure(grid, $Farm/Player)
-	$Farm/Player/Tilling.weed_requested.connect($HUD/WeedGame.open)
-	$HUD/WeedGame.visibility_changed.connect(_update_farm_hud)
-	$HUD/PestGame.configure(grid, $Farm/Player, inventory)
-	if saved.has("pest"):
-		$HUD/PestGame.restore_snapshot(saved.pest)
-	$HUD/PestGame.visibility_changed.connect(_update_farm_hud)
 	$HUD/Controls/Popup.visibility_changed.connect(_update_world_feedback)
 	$HUD/Controls.save_and_exit_requested.connect(_save_and_exit)
 	var fresh_farm := _save_enabled and saved.is_empty() and not FileAccess.file_exists(legacy_calendar_path)
@@ -417,10 +411,6 @@ func _load_game() -> Dictionary:
 			if path == save_path:
 				damaged_primary = true
 			continue
-		if data.has("pest") and (not data.pest is Dictionary or not $HUD/PestGame.validate_snapshot(data.pest, grid)):
-			if path == save_path:
-				damaged_primary = true
-			continue
 		if not data.inventory.progression.has("levels"):
 			Save.restore_action_evidence(inventory.progression, grid, data.farm, data.forage)
 		inventory.restore_stored_harvest(grid.chests)
@@ -472,7 +462,7 @@ func _save_game() -> bool:
 		return false
 	var data := {"played": calendar.played_seconds, "position": $Farm/Player.position,
 		"facing": $Farm/Player.facing, "inventory": inventory.snapshot(),
-		"farm": grid.snapshot(), "forage": $Farm/Forage.snapshot(), "pest": $HUD/PestGame.snapshot(),
+		"farm": grid.snapshot(), "forage": $Farm/Forage.snapshot(),
 		"npc_positions": $StructurePlacement/Residents.snapshot()}
 	var journeys := {}
 	for actor: Node2D in [$Farm/Headman, $Farm/FarmView.shopkeeper]:
@@ -535,7 +525,7 @@ func _show_notice(text: String) -> void:
 	$HUD/Notice/Timer.start()
 
 func _update_farm_hud() -> void:
-	var world_visible: bool = not ($HUD/Storage.visible or $HUD/SeedShop.visible or $HUD/PestGame.visible or $HUD/WeedGame.visible or $HUD/Workbench.visible)
+	var world_visible: bool = not ($HUD/Storage.visible or $HUD/SeedShop.visible or $HUD/Workbench.visible)
 	$HUD/Inventory.visible = world_visible
 	$HUD/Controls.visible = world_visible and not ($HUD/Inventory.panel.visible or $HUD/Inventory.skills_panel.visible)
 	_update_world_feedback()
@@ -561,7 +551,6 @@ func _update_world_feedback() -> void:
 	$HUD/Inventory/%FieldShortcuts.visible = in_field and not editor.visible
 	$HUD/Inventory/%QuickSlotFrame.visible = not editor.visible and not ($HUD/Inventory.panel.visible or $HUD/Inventory.skills_panel.visible)
 	$StructurePlacement.set_field_visible(in_field)
-	$Farm/FarmView/PesticideMarkers.visible = in_field and not editor.visible
 	$HUD/Calendar.visible = in_field
 	$HUD/Position.visible = in_field
 	_refresh_work_hint()
@@ -608,11 +597,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		editor.field_use()
 		get_viewport().set_input_as_handled()
 		return
+	if not clicked and not talk and work.try_pull_facing_weed():
+		get_viewport().set_input_as_handled()
+		return
 	work.update_target()
 	match &"headman" if talk else work.field_action:
-		&"pest":
-			if event.is_action_pressed("use_tool"):
-				$HUD/PestGame.start_pending(work.selected_cell)
 		&"place": player.placement.confirm()
 		&"storage": $Farm/Chests.interact(work.selected_cell)
 		&"bench": $HUD/Workbench.open()
@@ -701,7 +690,6 @@ func _process(delta: float) -> void:
 	var work = $Farm/Player/Tilling
 	work.update_target()
 	var cell: Vector2i = work.selected_cell
-	$Farm/FarmView/PesticideMarkers.present($StructurePlacement, cell)
 	$HUD/Position.text = ""
 	if grid.is_farmland(cell):
 		var soil_state := tr("미경작 · 마른 흙") if grid.can_till(cell) else (tr("경작 · 젖은 흙") if grid.is_watered(cell) else tr("경작 · 마른 흙"))
@@ -713,8 +701,6 @@ func _process(delta: float) -> void:
 			var status: String = tr(crop.STAGE_NAMES[grid.growth_stage(cell)]) if grid.is_watered(cell) else tr("물 필요")
 			if grid.harvest_count(cell) > 0 and grid.is_watered(cell) and not grid.can_harvest(cell):
 				status = tr("재성장 중")
-			if grid.events.blocks_growth(cell):
-				status = tr("성장 멈춤")
 			$HUD/Position.text += "\n%s · %s" % [tr(crop.rare_display_name) if grid.is_rare(cell) else tr(crop.display_name), status]
 	var player = $Farm/Player
 	var placement: Node = player.placement
@@ -731,9 +717,8 @@ func _process(delta: float) -> void:
 				prompt = tr("클릭 / Space · 시금치 5포기 건네기") if aimed else tr("Space · 시금치 5포기 건네기")
 			else:
 				prompt = tr("클릭 / Space · 이장님과 대화") if aimed else tr("Space · 이장님과 대화")
-		&"pest": prompt = tr("Space · 해충 잡기")
 		&"work": prompt = work.action_hint()
-	var guiding: bool = placement.active() and not player.interaction_blocked and work.field_action not in [&"storage", &"pest"]
+	var guiding: bool = placement.active() and not player.interaction_blocked and work.field_action != &"storage"
 	$HUD/Inventory/%PlacementPanel.present(inventory.selected_item() if guiding else null)
 	$HUD/Position.visible = _world_feedback_visible() and not editor.visible and not guiding
 	var fence_cell: Vector2i = work.NO_CELL

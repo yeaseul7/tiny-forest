@@ -167,8 +167,6 @@ func field_action(aim: Vector2i, work_cell: Vector2i) -> StringName:
 			return &"headman"
 		if not shopkeeper_away and _targets_resident(farm.get_node("FarmView").shopkeeper, aim):
 			return &"shop"
-		if work_cell != work.NO_CELL and work_cell == grid.events.pest_cell and not work.using_pesticide():
-			return &"pest"
 	if grid.is_farmland(standing) or (aim == standing + player.facing and grid.is_farmland(aim)):
 		if active():
 			return &"place"
@@ -225,4 +223,4 @@ func confirm() -> void:
 		Grid.SPRINKLER_ITEM:
 			grid.place_sprinkler(sprinklers.target_vertex(), standing, inventory)
 		Grid.FENCE_ITEM:
-			work.try_start()
+			work.try_start(true)

@@ -212,7 +212,7 @@ func _shortcut(slot_index: int) -> void:
 		quick_slots[slot_index].flash()
 
 func _input(event: InputEvent) -> void:
-	if inventory == null or not is_visible_in_tree() or player.placement.editing or player.storage_open or player.shop_open or player.pest_game_open or player.weed_game_open or player.crafting_open or event.is_echo():
+	if inventory == null or not is_visible_in_tree() or player.placement.editing or player.storage_open or player.shop_open or player.crafting_open or event.is_echo():
 		return
 	if $DiscardMenu.visible:
 		if event.is_action_pressed("cancel_work"):

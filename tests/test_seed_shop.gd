@@ -4,6 +4,7 @@ var checks := 0
 var failures := 0
 
 func _initialize() -> void:
+	preload("res://config/farm_weeds.tres").set("chance_percent", 0) # 이 테스트는 잡초 없는 밭을 사용한다.
 	call_deferred("run")
 
 func check(ok: bool, description: String) -> void:
@@ -318,7 +319,7 @@ func check_bat_guano_unlock() -> void:
 	inv.progression.restore({"levels": {"farming": 3}})
 	await process_frame
 	check(inv.progression.level("farming") == 3 and not submit.disabled and not shop.slots.bat_guano.get_node("Locked").visible, "농사 Lv.3 도달 즉시 상급 비료 구매 가능")
-	check(inv.unlock_names("farming", 3).has("박쥐똥 비료") and inv.unlock_names("farming", 3).has("농약 제작법") and not inv.unlock_names("farming", 3).has("스프링클러"), "농사 Lv.3 비료 구매와 농약 제작법 해금 안내")
+	check(inv.unlock_names("farming", 3).has("박쥐똥 비료") and not inv.unlock_names("farming", 3).has("농약 제작법") and not inv.unlock_names("farming", 3).has("스프링클러"), "농사 Lv.3 비료 해금 안내")
 	click(submit)
 	check(inv.money == 0 and inv.quantity("bat_guano") == 1, "박쥐똥 비료 1개에 16원 결제")
 	tap(KEY_ESCAPE)
@@ -552,7 +553,7 @@ func run() -> void:
 	check(shop.controls.get_node("%Status").text.is_empty() and shop.header.get_node("%CoinEffect").visible, "구매 성공 후 금화 효과")
 	inv.progression.levels.farming = 1
 	click(shop.catalog_view.get_node("%Tabs").get_child(1))
-	check(shop.slots.keys() == ["fertilizer", "bone_meal", "bat_guano"], "비료 탭에 농사 Lv.1~3 비료 진열")
+	check(shop.slots.keys() == ["weed", "fertilizer", "bone_meal", "bat_guano"], "비료 탭에 잡초와 농사 Lv.1~3 비료 진열")
 	await process_frame
 	for id in ["bat_guano", "bone_meal", "fertilizer"]:
 		var feed = inv.catalog[id]

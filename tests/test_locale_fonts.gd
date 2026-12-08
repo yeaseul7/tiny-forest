@@ -54,7 +54,6 @@ func run() -> void:
 	var title: Label = game.get_node("HUD/Inventory/InventoryPanel/BagPage/EquipmentTitle")
 	var button := game.get_node("HUD/SeedShop").trade_tabs.get_node("%BuyTab") as Button
 	var keys: Label = game.get_node("HUD/Controls/Popup/Frame/Keys")
-	var number: Label = game.get_node("HUD/PestGame/%Result/%Rank")
 	for locale: String in ["ja", "zh_CN", "en", "ko"]:
 		TranslationServer.set_locale(locale)
 		await process_frame
@@ -77,7 +76,6 @@ func run() -> void:
 			check(primary(font).resource_path.get_file() == FAMILIES[locale][i], "%s 역할 %d의 실제 글꼴" % [locale, i])
 			var missing := missing_glyphs(font, letters)
 			check(missing.is_empty(), "%s 역할 %d의 미지원 문자 [%s]" % [locale, i, missing])
-		check(number.get_theme_font("font").resource_path.ends_with("Silkscreen-Regular.ttf"), "등급 글꼴 유지")
 		check(button.get_theme_font_size("font_size") == 12 and title.get_theme_font_size("font_size") == (15 if locale == "ko" else 12), "%s 본문·제목 격자" % locale)
 	offer.free()
 	game.free()

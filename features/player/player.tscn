@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://features/player/player.gd" id="1"]
 [ext_resource type="Script" path="res://features/player/player_visual.gd" id="2"]
@@ -7,7 +7,7 @@
 [ext_resource type="Script" path="res://features/tools/hoe_dust.gd" id="6"]
 [ext_resource type="SpriteFrames" path="res://assets/effects/hoe_dust_frames.tres" id="7"]
 [ext_resource type="Script" path="res://features/player/held_item.gd" id="8"]
-
+[ext_resource type="Texture2D" path="res://assets/items/weed.png" id="weed"]
 
 [node name="Player" type="Node2D"]
 script = ExtResource("1")
@@ -20,6 +20,12 @@ offset = Vector2(0, -20)
 texture_filter = 1
 offset = Vector2(0, -20)
 script = ExtResource("2")
+
+[node name="WeedInHand" type="Sprite2D" parent="."]
+visible = false
+texture_filter = 1
+texture = ExtResource("weed")
+offset = Vector2(0, -14)
 
 [node name="Tilling" type="Node" parent="."]
 script = ExtResource("4")

@@ -56,6 +56,7 @@ func run() -> void:
 	work.rare_harvested.disconnect(game.get_node("Farm/FarmView").show_rare_harvest)
 	inv = game.inventory
 	grid = game.grid
+	grid.weed_draw = func(): return 100 # 첫 다섯 포기의 잡초 미발생을 재현한다.
 	check(not game.has_node("HUD/Inventory/FieldHUD/FieldNotes"), "새 농장의 필드에 목표 목록 없음")
 	game.grid.events.draw = func(): return 100
 	inv.progression.level_up.disconnect(game._show_level)
@@ -104,7 +105,11 @@ func run() -> void:
 	greeting.feast = greeting.Feast.DELIVERED
 	greeting.lesson = greeting.Lesson.ASSIGNED
 	inv.progression.learn_recipe(greeting.FERTILIZER_RECIPE)
-	inv.add_item("vine")
+	inv.credit_request_rewards(greeting.earned_request_rewards(inv))
+	var balance: int = inv.money
+	check(inv.purchase("weed") and inv.money == balance - 3, "시금치 다섯 포기에 잡초가 없어도 보상으로 잡초 구매")
+	var vine: Variant = grid.forage.find_key(inv.catalog.vine)
+	check(vine != null and grid.gather(vine, inv), "덩굴 채집")
 	var job = game.get_node("HUD/Workbench").job
 	check(job.start(greeting.FERTILIZER_RECIPE, 1), "농사 Lv.1에서 제작 의뢰 시작")
 	job.advance(2)

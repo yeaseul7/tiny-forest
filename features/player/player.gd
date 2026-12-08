@@ -1,5 +1,6 @@
 extends Node2D
 
+signal weed_grip_changed(cell: Vector2i, standing: Vector2i)
 signal tree_grip_changed(cell: Vector2i, lean: float)
 
 signal tile_changed(cell: Vector2i)
@@ -19,11 +20,9 @@ var inventory_open := false
 var crafting_open := false
 var storage_open := false
 var shop_open := false
-var pest_game_open := false
-var weed_game_open := false
 var greeting_open := false
 var interaction_blocked: bool:
-	get: return storage_open or inventory_open or shop_open or pest_game_open or weed_game_open or crafting_open or greeting_open
+	get: return storage_open or inventory_open or shop_open or crafting_open or greeting_open
 var inventory: RefCounted
 var placement: Node
 var residents: Node
@@ -131,7 +130,7 @@ func _face_movement(direction: Vector2i) -> void:
 func _physics_process(delta: float) -> void:
 	if grid == null:
 		return
-	var direction := input_direction()
+	var direction := Vector2i.ZERO if $Tilling.is_working() and $Tilling.active_action == "weed_pull" else input_direction()
 	if direction != Vector2i.ZERO:
 		if $Tilling.is_working():
 			$Tilling.cancel()
@@ -155,6 +154,30 @@ func refresh_visual() -> void:
 	var work = $Tilling
 	var prefix: StringName = work.work_animation if work.is_working() else &"hands"
 	$Visual.update_state(facing, is_moving, tiles_per_second, work.is_working(), prefix)
+	if prefix == &"weed_pull":
+		$Visual.frame = mini(5, floori(work.progress * 6))
+		var unit: float = grid.tile_size / 32.0
+		var standing := occupied_cell()
+		var base: Vector2 = grid.weed_base(work.work_cell, standing)
+		var grip := base - Vector2(0, 4) * unit
+		var stance: Vector2 = grip - $Visual.weed_contact(facing)
+		var bounds := Rect2(Vector2(standing) * grid.tile_size, Vector2.ONE * grid.tile_size).grow(-unit)
+		$Visual.position = (stance.clamp(bounds.position, bounds.end) - position).round()
+		var stalk := $WeedInHand as Sprite2D
+		stalk.visible = true
+		stalk.scale = Vector2.ONE * 0.55 * unit
+		var lift := clampf((work.progress - 0.60) / 0.24, 0, 1)
+		var recoil: Vector2 = $Visual.weed_recoil(facing) * lift
+		var rooted: Vector2 = grid.weed_base(work.work_cell)
+		var grasp := smoothstep(0.0, 0.30, work.progress)
+		stalk.position = (rooted.lerp(base, grasp) - position + recoil).round()
+		stalk.rotation = sin(PI * clampf((work.progress - 0.20) / 0.60, 0, 1)) * (0.26 if facing.x <= 0 else -0.26)
+		weed_grip_changed.emit(work.work_cell, standing)
+	else:
+		$WeedInHand.hide()
+		weed_grip_changed.emit(Vector2i(-1, -1), occupied_cell())
+		if not _gripping_tree:
+			$Visual.position = Vector2.ZERO
 	if prefix == &"shake" and grid.tree_feet.has(work.work_cell):
 		var lean: float = $Visual.pose_tree_grip(facing, grid.tree_feet[work.work_cell] - position)
 		_gripping_tree = true

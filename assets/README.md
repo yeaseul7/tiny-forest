@@ -36,4 +36,4 @@
 
 냉이·산딸기·도토리·마른 억새 이삭은 `terrain/forage/`의 지면 그림과 `items/forage/`의 가방 아이콘을 사용한다. 산딸기를 따면 같은 자리에서 `raspberry_bush.png`로 열매 없는 덤불을 표시한다. 원본 출처, 해시, 투명 영역과 크기는 [에셋 계약](asset_contract.json)에서 확인할 수 있다. [사계절 실행 화면](previews/level_one/overview.webp)
 
-밭 사건 원화는 `assets/field_events/`에 둔다. 참새는 32×32px 8셀과 착지·도약·쪼기·이륙 SpriteFrames, 회복 중 풋딸기는 32×32px, 잡초는 봄 들판의 짧은 풀(9×6px)을 사용한다. 32px 타일의 흙 가장자리에 큰 촉 하나와 작은 촉 둘을 띄워 놓고, 해당 칸에서 한 번에 뽑는다. 참새는 포기 옆에서 머리를 숙였다 들며 계속 쪼고, 쫓기거나 작물이 수확되면 빈 부리로 날아간다. [게임 배율 캡처](previews/field_events/) · [원화 출처와 승인 상태](asset_contract.json)
+밭 사건 원화는 `assets/field_events/`에 둔다. 참새는 32×32px 8셀과 착지·도약·쪼기·이륙 SpriteFrames, 회복 중 풋딸기는 32×32px를 사용한다. 잡초 뽑기 전·후 일러스트는 원본 두 장을 보관한다. 참새는 포기 옆에서 머리를 숙였다 들며 계속 쪼고, 쫓기거나 작물이 수확되면 빈 부리로 날아간다. [게임 배율 캡처](previews/field_events/) · [원화 출처와 승인 상태](asset_contract.json)
