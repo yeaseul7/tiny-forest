@@ -50,4 +50,13 @@ missions = {2: [
   "action": "harvest",
   "items": ["lettuce"],
   "goal": 2
+}], 4: [{
+  "id": "farming_deliver_scallion",
+  "on_request": true,
+  "label": "이장님께 쪽파 전달",
+  "reward_steps": [{"id": "headman_deliver_scallion", "label": "보상 %d원"}],
+  "action": "deliver",
+  "items": ["scallion"],
+  "detail": "headman",
+  "goal": 6
 }]}

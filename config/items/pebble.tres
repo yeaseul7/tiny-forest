@@ -7,9 +7,9 @@
 [resource]
 script = ExtResource("item")
 id = "pebble"
-habitat = &"trail_edge_or_clearing"
+habitat = &"open_grass"
 display_name = "돌멩이"
-description = "오솔길 가장자리와 공터에서 줍는 납작한 회갈색 돌입니다."
+description = "농장 주변과 숲의 빈 풀밭에서 줍는 납작한 회갈색 돌입니다."
 kind = 5
 icon = ExtResource("icon")
 world_texture = ExtResource("world")

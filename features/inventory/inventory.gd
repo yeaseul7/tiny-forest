@@ -433,6 +433,20 @@ func fulfill_shop_order(request: ShopOrder) -> int:
 	request_rewards_changed.emit()
 	return total
 
+func fulfill_wood_request(request: ShopOrder) -> int:
+	if not request.wood_active(self) or quantity(request.WOOD_ID) < request.WOOD_GOAL:
+		return 0
+	var total := request.wood_price(self)
+	_paid_request_rewards[request.WOOD_MISSION] = total
+	store.take(request.WOOD_ID, request.WOOD_GOAL)
+	money += total
+	var delivered: Dictionary[String, int] = {request.WOOD_ID: request.WOOD_GOAL}
+	progression.record_delivery(delivered, "shop")
+	progression.complete_request(request.WOOD_MISSION)
+	request_rewards_changed.emit()
+	_finish_change()
+	return total
+
 func _settle_sale(order: Dictionary, total: int) -> void:
 	for id in order:
 		store.take(id, order[id])

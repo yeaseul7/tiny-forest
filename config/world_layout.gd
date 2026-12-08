@@ -1,9 +1,11 @@
 extends Resource
 
 @export_range(4, 64) var chunk_size: int = 16
-@export_range(0, 100) var forage_limit: int = 20
+@export_range(0, 100) var forage_limit: int = 24
 @export_range(0, 16) var extra_vine_slots: int = 8
+@export_range(0, 16) var extra_pebble_slots: int = 4
 @export_range(1, 3600) var vine_respawn_seconds: int = 30
+@export_range(1, 3600) var pebble_respawn_seconds: int = 30
 @export_range(0, 12) var seasonal_forage_count: int = 3
 @export_range(1, 3600) var forage_respawn_seconds: int = 60
 @export_range(0, 16) var shop_west_tiles: int = 5

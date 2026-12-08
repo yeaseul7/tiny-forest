@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://features/world/weather_view.gd" id="view"]
+
+[node name="Weather" type="Node2D"]
+texture_filter = 1
+script = ExtResource("view")
+
+[node name="Tint" type="CanvasModulate" parent="."]
+
+[node name="Sky" type="Node2D" parent="."]
+z_index = 50

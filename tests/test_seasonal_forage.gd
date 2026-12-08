@@ -56,7 +56,7 @@ func run() -> void:
 		check(cells.size() == grid.layout.seasonal_forage_count and cells.size() >= 2, label + "제철 배치")
 		check(grid.forage.values().all(func(other): return other.season in ["", grid.season_id]), label + "이전 계절 품목 제거")
 		for common in ["twig", "vine"]:
-			check(grid.forage.keys().any(func(c): return grid.home.has_point(c) and grid.forage[c].id == common), label + "농장 주변 첫 도구 재료 " + common)
+			check(grid.forage.keys().any(func(c): return grid.home.has_point(c) and grid.forage[c].id == common), label + "농장 주변 공통 채집물 " + common)
 		if cells.size() < 2:
 			break
 		player.position = grid.cell_center(grid.bed_rect.get_center() + Vector2i.DOWN * 2)

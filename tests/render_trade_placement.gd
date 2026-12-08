@@ -34,9 +34,7 @@ func run() -> void:
 	var grid = game.grid
 	var shop = game.get_node("HUD/SeedShop")
 	var bench = game.get_node("HUD/Workbench")
-	player.position = grid.shop_door
-	tap(KEY_SPACE)
-	await create_timer(0.55).timeout
+	await preload("res://tests/work_fixture.gd").visit_shop(game)
 	await capture("dialogue")
 	shop.get_node("%BuyMenu").pressed.emit()
 	await capture("shop")
@@ -46,6 +44,7 @@ func run() -> void:
 	await capture("empty_sell")
 	shop._back()
 	await shop._leave()
+	await preload("res://tests/work_fixture.gd").leave_shop_room(game)
 	player.position = grid.cell_center(grid.bed_rect.get_center())
 	game.inventory.select_slot(1)
 	await capture("blocked")

@@ -77,7 +77,8 @@ func run() -> void:
 	var skill_rows := ui.get_node("%Skills/%Rows") as VBoxContainer
 	check(skill_rows.get_node("Level1/Content/Missions/farming_place_workbench/Mark/Check").is_visible_in_tree() and not skill_rows.get_node("Level1/Content/Missions/farming_deliver_lettuce/Mark/Check").visible, "숙련도 창에 제작대와 잔치 의뢰 표시")
 	check(skill_rows.get_node("Level1/Content/Missions/farming_deliver_lettuce/Body/Goal").text.ends_with("0/5"), "숙련도 창에 실제 전달한 시금치 수 표시")
-	check(ui.get_node("%Skills/Body/Right/Heading").text == "NPC 의뢰" and ui.get_node("%Skills/%Status/Summary").text == "의뢰 1 / 5" and not badge.visible and inv.progression.unread_missions.is_empty(), "숙련도 창에서 제작대 설치 목표 확인")
+	var goal_heading := ui.get_node("%Skills/Body/Right/Heading") as Label
+	check(not goal_heading.visible and ui.get_node("%Skills/%Status/Summary").text == "의뢰 1 / 5" and not badge.visible and inv.progression.unread_missions.is_empty(), "농사 탭에서 별도 의뢰 제목 없이 진행 수와 제작대 설치 목표 표시")
 	var delivery := skill_rows.get_node("Level1/Content/Missions/farming_deliver_lettuce/Body/Reward/Amount") as Label
 	check(delivery.is_visible_in_tree() and delivery.text == "보상 29원", "시금치 전달 보상을 한 줄로 표시")
 	var current: Dictionary = inv.snapshot()
@@ -92,6 +93,7 @@ func run() -> void:
 	check(skill_rows.get_node(reward_path).text == "보상 29원", "정산되면 실제 받은 전체 금액만 한 줄로 표시")
 	check(inv.restore_snapshot(current), "보상 표시 검사 후 현재 의뢰 복원")
 	ui.get_node("%Skills/%Tabs/foraging").pressed.emit()
+	check(goal_heading.is_visible_in_tree() and goal_heading.text == "성장 목표", "채집 탭으로 전환하면 성장 목표 제목 표시")
 	var twig_goal := skill_rows.get_node("Level1/Content/Missions/foraging_find_twig/Body")
 	check(twig_goal.get_node("Goal").is_visible_in_tree() and not twig_goal.get_node("Reward").visible, "보상이 없는 채집 미션에는 목표만 표시")
 	ui._set_modal(null)
@@ -126,17 +128,23 @@ func run() -> void:
 	check(goals[-1].value == 2 and not goals[-1].complete and inv.progression.level("farming") == 1, "두 번 수확하면 숙련도에도 2/3으로 표시")
 	order.record_harvest("hoe")
 	check(inv.progression.level("farming") == 2 and inv.purchase_lock_reason("bone_meal").is_empty(), "호미 세 번째 수확 즉시 다섯 의뢰가 완료되어 승급")
-	for item in ["twig", "vine", "twig"]:
+	for item in ["twig", "vine", "twig", "pebble", "pebble"]:
 		var target: Vector2i = grid.forage.find_key(inv.catalog[item])
 		act(target, "", "gather")
 	check(inv.craft("recipe_axe", 1) and inv.progression.level("foraging") == 2 and inv.bag_size() == 24, "채집한 재료로 기본 손도끼 제작")
-	var tree: Vector2i = grid.tree_feet.keys()[0]
+	var tree: Vector2i = grid.tree_feet.keys().filter(func(c: Vector2i) -> bool: return grid.tree_at(c).size_class == 1)[0]
 	inv.assign_slot(1, "axe")
 	inv.select_slot(1)
 	actor.position = grid.tree_feet[tree] + Vector2.LEFT * grid.tile_size * 0.75
 	work.select_cell(tree)
 	check(work.try_start() and work.active_action == "chop", "제작한 손도끼로 벌목 시작")
 	work.advance(6)
+	check(inv.progression.level("logging") == 1 and inv.quantity("wood") == 3, "상점 목재 의뢰 전에는 벌목 목표 세 개만으로 승급하지 않음")
+	check(order.expect_wood_request() and not order.wood_active(inv), "호미 수확을 마치면 상점 주인이 목재 의뢰를 준비")
+	order.accept_wood_request()
+	check(inv.fulfill_wood_request(order) == 0 and inv.quantity("wood") == 3, "목재가 모자라면 건네지 않음")
+	inv.add_item("wood", 2)
+	check(inv.fulfill_wood_request(order) == 75 and inv.quantity("wood") == 0, "목재 다섯 개를 건네고 75원 보상")
 	check(inv.progression.level("logging") == 2 and notices == ["farming", "foraging", "logging"], "세 숙련도별 레벨업이 한 번씩 발생")
 	var save: Dictionary = inv.snapshot()
 	var money: int = inv.money
@@ -185,7 +193,7 @@ func check_fence_growth() -> void:
 func check_rules() -> void:
 	var progress := Progress.new()
 	progress.record_action("sell", "spinach")
-	progress.record_action("craft", "axe", "", 1, {"twig": 2, "vine": 1})
+	progress.record_action("craft", "axe", "", 1, progress.recipes.recipe_axe.materials)
 	progress.record_action("chop", "", "felling_axe")
 	check(progress.level("logging") == 1 and progress.progress_for(progress.active_missions("foraging")[2]) == 0, "다른 도끼와 출처 없는 재료 구분")
 	progress.record_action("harvest", "spinach", "red_spinach")
@@ -195,12 +203,12 @@ func check_rules() -> void:
 	check(progress.history.count("sell", "red_spinach", "harvested") == 1, "직접 수확한 희귀 품목 판매")
 	var skill: Resource = progress.skills.foraging.duplicate(true)
 	progress.skills.foraging = skill
-	skill.missions[3] = [{"id": "test_gather_three", "action": "gather", "goal": 4}]
+	skill.missions[3] = [{"id": "test_gather_five", "action": "gather", "goal": 5}]
 	check(progress.goal_timeline("foraging", {}).keys() == [1], "받기 전의 다음 레벨 목표는 기록에 표시하지 않음")
 	preload("res://tests/mission_fixture.gd").foraging(progress)
-	check(progress.level("foraging") == 2 and progress.progress_for(progress.active_missions("foraging")[0]) == 3, "테스트용 다음 단계에 이전 채집 3회 반영")
+	check(progress.level("foraging") == 2 and progress.progress_for(progress.active_missions("foraging")[0]) == 4, "테스트용 다음 단계에 이전 채집 4회 반영")
 	var groups := progress.goal_timeline("foraging", {})
-	check(groups.keys() == [1, 2] and groups[1].all(func(entry): return entry.complete) and groups[2][0].value == 3 and not groups[2][0].complete, "승급 이후 지난 목표와 현재 진행도를 레벨 순서로 조회")
+	check(groups.keys() == [1, 2] and groups[1].all(func(entry): return entry.complete) and groups[2][0].value == 4 and not groups[2][0].complete, "승급 이후 지난 목표와 현재 진행도를 레벨 순서로 조회")
 	progress.record_action("gather", "twig")
 	check(progress.level("foraging") == 3 and progress.active_missions("foraging").is_empty(), "상한에 도달하면 추가 미션 없음")
 	check(progress.goal_timeline("foraging", {})[2][0].complete, "최대 레벨에서도 마지막 목표의 완료 표시 유지")

@@ -687,9 +687,19 @@ func show_weed_pickup(cell: Vector2i, icon: Texture2D) -> void:
 	_display_pickup(to_global(grid.weed_base(cell, _weed_view_cell)), icon, 1, &"WeedPickup")
 
 func show_forage_pickup(cell: Vector2i, item: Resource) -> void:
-	_display_pickup(to_global(grid.cell_center(cell)), item.icon, 1, &"ForagePickup")
+	show_item_pickup(to_global(grid.cell_center(cell)), item.icon)
 
-func _display_pickup(world_position: Vector2, icon: Texture2D, amount: int, effect_name: StringName) -> void:
+func show_item_pickup(world_position: Vector2, icon: Texture2D, waiting := false) -> void:
+	var pickup := _display_pickup(world_position, icon, 1, &"ItemPickup", tr("수령 대기") if waiting else "")
+	if waiting:
+		return
+	var chime := AudioStreamPlayer.new()
+	chime.stream = preload("res://assets/audio/result_reward.wav")
+	chime.volume_db = -10.0
+	pickup.add_child(chime)
+	chime.play()
+
+func _display_pickup(world_position: Vector2, icon: Texture2D, amount: int, effect_name: StringName, status := "") -> Node2D:
 	# 숲 청크에서는 농장 뷰가 숨겨져 있으므로 공통 월드 부모에 보상을 띄운다.
 	var world := get_parent() as Node2D
 	var pickup := Node2D.new()
@@ -705,8 +715,8 @@ func _display_pickup(world_position: Vector2, icon: Texture2D, amount: int, effe
 	item_icon.position.x = -7
 	pickup.add_child(item_icon)
 	var count := Label.new()
-	count.theme_type_variation = &"WoodPickupCount"
-	count.text = "+%d" % amount
+	count.theme_type_variation = &"WoodPickupCount" if status.is_empty() else &"HudText"
+	count.text = "+%d" % amount if status.is_empty() else status
 	count.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pickup.add_child(count)
 	count.position = Vector2(0, -roundf(count.get_minimum_size().y * 0.5))
@@ -714,6 +724,7 @@ func _display_pickup(world_position: Vector2, icon: Texture2D, amount: int, effe
 	rise.tween_property(pickup, "position:y", pickup.position.y - 12 * pixel, 0.76).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	rise.tween_property(pickup, "modulate:a", 0.0, 0.30).set_delay(0.46)
 	rise.chain().tween_callback(pickup.queue_free)
+	return pickup
 
 func _show_pickup(layer: Node2D, at: Vector2, icon: Texture2D) -> Sprite2D:
 	var pickup := Sprite2D.new()
@@ -829,8 +840,10 @@ func _draw() -> void:
 						draw_texture_rect_region(crop.stages, crop_rect, Rect2(stage * side, 0, side, side))
 					if grid.has_weed(cell) and cell != _pulled_cell:
 						var base: Vector2 = grid.weed_base(cell)
-						var size := tile.size * 0.55
-						draw_texture_rect(preload("res://assets/items/weed.png"), Rect2(base - size * Vector2(0.5, 0.94), size), false)
+						# 밭 전용 16px 원화를 원본 픽셀 밀도(1칸 32px 기준 1배)로 그린다.
+						var weed: Texture2D = preload("res://assets/field_events/field_weed.png")
+						var size := weed.get_size() * tile.size / 32.0
+						draw_texture_rect(weed, Rect2(base - size * Vector2(0.5, 0.94), size), false)
 				continue
 			if grid.is_farmland(cell):
 				_draw_art_region(UNTILLED, tile, Rect2((variant % 4) * 32, 0, 32, 32))

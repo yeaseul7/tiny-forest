@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://game/main.gd" id="1"]
 [ext_resource type="PackedScene" path="res://features/ui/calendar_view.tscn" id="calendar_view"]
+[ext_resource type="PackedScene" path="res://features/world/weather_view.tscn" id="weather"]
 [ext_resource type="Script" path="res://features/farm/field_sparrow.gd" id="sparrow"]
 [ext_resource type="Script" path="res://features/farm/farm_view.gd" id="2"]
 [ext_resource type="PackedScene" path="res://features/player/player.tscn" id="3"]
@@ -9,6 +10,7 @@
 
 [ext_resource type="PackedScene" path="res://features/ui/controls_help.tscn" id="help"]
 [ext_resource type="PackedScene" path="res://features/shop/seed_shop.tscn" id="shop"]
+[ext_resource type="PackedScene" path="res://features/shop/shop_room.tscn" id="shop_room"]
 [ext_resource type="Script" path="res://features/world/forage.gd" id="forage"]
 [ext_resource type="Script" path="res://features/world/world_stream.gd" id="world"]
 
@@ -63,6 +65,8 @@ script = ExtResource("world")
 [node name="FarmView" type="Node2D" parent="Farm"]
 y_sort_enabled = true
 script = ExtResource("2")
+
+[node name="Weather" parent="Farm" instance=ExtResource("weather")]
 
 [node name="PlacementGround" type="Node2D" parent="Farm"]
 
@@ -133,6 +137,8 @@ offset_top = 20.0
 [node name="Inventory" parent="HUD" instance=ExtResource("4")]
 
 [node name="Controls" parent="HUD" instance=ExtResource("help")]
+
+[node name="ShopRoom" parent="HUD" instance=ExtResource("shop_room")]
 
 [node name="SeedShop" parent="HUD" instance=ExtResource("shop")]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://com4w04puoqxq"
-path="res://.godot/imported/weed_pull_rooted.png-d26d7fef836c8416da0c35fa447ddd29.ctex"
+uid="uid://b80lb2sjwoaf2"
+path="res://.godot/imported/rain_streak.png-006970ebb1ea2ab3dabd9683632ec508.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/field_events/weed_pull_rooted.png"
-dest_files=["res://.godot/imported/weed_pull_rooted.png-d26d7fef836c8416da0c35fa447ddd29.ctex"]
+source_file="res://assets/effects/weather/rain_streak.png"
+dest_files=["res://.godot/imported/rain_streak.png-006970ebb1ea2ab3dabd9683632ec508.ctex"]
 
 [params]
 

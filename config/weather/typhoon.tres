@@ -1,0 +1,31 @@
+[gd_resource type="Resource" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://config/weather/weather_definition.gd" id="definition"]
+[ext_resource type="Script" path="res://config/weather/weather_particles.gd" id="particles"]
+[ext_resource type="Texture2D" path="res://assets/ui/weather/typhoon.png" id="icon"]
+[ext_resource type="Texture2D" path="res://assets/effects/weather/storm_streak.png" id="streak"]
+[ext_resource type="Texture2D" path="res://assets/effects/seasons/autumn/oak_leaf.png" id="leaf"]
+
+[sub_resource type="Resource" id="fall"]
+script = ExtResource("particles")
+texture = ExtResource("streak")
+amount = 300
+lifetime = 0.4
+velocity = Vector2(-420, 480)
+
+[sub_resource type="Resource" id="leaves"]
+script = ExtResource("particles")
+texture = ExtResource("leaf")
+amount = 30
+lifetime = 1.6
+velocity = Vector2(-360, 120)
+spread = 15.0
+spin = true
+
+[resource]
+script = ExtResource("definition")
+id = &"typhoon"
+icon = ExtResource("icon")
+tint = Color(0.62, 0.68, 0.72, 1)
+season_chances = {"autumn": 0.05}
+particles = Array[Resource]([SubResource("fall"), SubResource("leaves")])

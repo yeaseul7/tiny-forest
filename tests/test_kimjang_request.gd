@@ -1,0 +1,139 @@
+extends SceneTree
+# 농사 Lv.3에서 이장님의 김장 쪽파 의뢰를 받아 전달하면 농사 Lv.4에 도달하는지 검증한다.
+
+const MAIN := preload("res://game/main.tscn")
+const GREETING := preload("res://features/greeting/first_greeting.gd")
+var checks := 0
+var failures := 0
+var path := OS.get_temp_dir().path_join("kimjang-%d.save" % OS.get_process_id())
+
+func _initialize() -> void:
+	preload("res://config/farm_weeds.tres").set("chance_percent", 0)
+	run.call_deferred()
+
+func check(ok: bool, description: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error(description)
+
+func open_farm() -> Node:
+	var game := MAIN.instantiate()
+	game.save_path = path
+	game.legacy_calendar_path = path + ".legacy"
+	change_scene_to_node(game)
+	await scene_changed
+	return game
+
+func close_farm() -> void:
+	unload_current_scene()
+	await process_frame
+
+func key(code: Key) -> void:
+	for pressed in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = code
+		event.physical_keycode = code
+		event.pressed = pressed
+		root.push_input(event, true)
+
+func speech(game: Node) -> String:
+	return game.get_node("FirstGreeting/Dialogue/Speech").get_parsed_text()
+
+func tasks(game: Node) -> Array:
+	var result := []
+	for row in game.active_request.get_node("Content").get_children():
+		if row is HBoxContainer and row.is_visible_in_tree():
+			result.append([row.get_node("Body/Goal").text, row.get_node("Mark/Check").is_visible_in_tree()])
+	return result
+
+func talk(game: Node) -> void:
+	game._open_headman_conversation(false)
+	await process_frame
+
+func finish_talk(game: Node) -> void:
+	for i in 6:
+		if not game.get_node("FirstGreeting/Dialogue").visible:
+			return
+		key(KEY_SPACE)
+		await process_frame
+
+func prepare_level_three() -> void:
+	var game = await open_farm()
+	check(game._save_game(), "새 농장 저장")
+	await close_farm()
+	var save := preload("res://game/game_save.gd").new()
+	save.path = path
+	var data: Dictionary = save.read(path)
+	data.erase("first_greeting")
+	data.erase("resident_visits")
+	data["player_name"] = "나리"
+	data["feast_request"] = GREETING.Feast.DELIVERED
+	data["fertilizer_lesson"] = GREETING.Lesson.COMPLETE
+	data.inventory.progression.levels["farming"] = 3
+	check(save.write(data), "비료 의뢰를 마친 농사 Lv.3 농장 준비")
+
+func run() -> void:
+	await prepare_level_three()
+	var game = await open_farm()
+	var greeting = game.get_node("FirstGreeting")
+	var inv = game.inventory
+	check(inv.progression.level("farming") == 3 and greeting.kimjang == GREETING.Kimjang.NOT_OFFERED, "Lv.3 농장에서 김장 의뢰 전 상태")
+	check(greeting.can_offer_kimjang(inv) and greeting.is_request_ready(inv), "Lv.3이 되면 이장님이 김장 부탁을 꺼낼 준비")
+	check(not inv.can_purchase("minari_seed"), "Lv.4 작물은 아직 잠김")
+	await talk(game)
+	check(speech(game) == "자네 요즘 밭 솜씨가 제법이구먼.", "김장 부탁 첫 대사")
+	key(KEY_SPACE)
+	check(speech(game).begins_with("쪽파는 베어 내도"), "다시 자라는 작물 설명")
+	key(KEY_SPACE)
+	check(speech(game).contains("쪽파 여섯 단"), "필요한 수량을 대사로 안내")
+	check(greeting.kimjang == GREETING.Kimjang.NOT_OFFERED, "대사를 끝까지 듣기 전에는 의뢰를 받지 않음")
+	await finish_talk(game)
+	var to_house: String = "이장님 댁에 쪽파 전달" if greeting.has_house else "이장님께 쪽파 전달"
+	check(greeting.kimjang == GREETING.Kimjang.ACTIVE and tasks(game) == [["내 밭 쪽파 6단 챙기기", false], [to_house, false]], "대화를 마치면 김장 준비 목표 표시")
+	check(greeting.growth_goal_states(inv).get(GREETING.KIMJANG_MISSION) == 0, "성장 미션에 받은 의뢰로 공개")
+	check(inv.progression.level("farming") == 3, "의뢰 수락만으로는 Lv.4가 되지 않음")
+	check(game._save_game(), "의뢰 진행 중 저장")
+	await close_farm()
+	game = await open_farm()
+	greeting = game.get_node("FirstGreeting")
+	inv = game.inventory
+	check(greeting.kimjang == GREETING.Kimjang.ACTIVE and not greeting.can_offer_kimjang(inv), "재접속해도 진행 중인 김장 의뢰 복원")
+	inv.add_item("scallion", 6)
+	check(not greeting.can_report_request(inv), "직접 수확하지 않은 쪽파로는 전달할 수 없음")
+	inv.add_item("scallion", 5, "scallion")
+	check(not greeting.can_report_request(inv), "직접 수확한 쪽파가 다섯 단이면 아직 부족")
+	await talk(game)
+	check(speech(game).begins_with("김장에 쓸 쪽파는 다 거뒀나?"), "쪽파가 모자라면 다시 안내")
+	await finish_talk(game)
+	check(greeting.kimjang == GREETING.Kimjang.ACTIVE and inv.quantity("scallion") == 11, "모자라면 수량과 의뢰 유지")
+	inv.add_item("rare_scallion", 1, "scallion")
+	check(greeting.can_report_request(inv) and tasks(game)[0] == ["내 밭 쪽파 6단 챙기기", true], "일반·희귀 쪽파를 합쳐 여섯 단이면 준비 완료")
+	var money: int = inv.money
+	await talk(game)
+	check(speech(game).begins_with("이렇게 실한 쪽파라니"), "전달하면 감사 인사")
+	check(greeting.kimjang == GREETING.Kimjang.DELIVERED and inv.harvested_quantity("scallion") == 0 and inv.quantity("rare_scallion") == 0 and inv.quantity("scallion") == 6, "직접 수확한 일반 다섯 단과 희귀 한 단만 전달하고 받은 쪽파는 보존")
+	check(inv.progression.level("farming") == 4 and inv.progression.completed.has(GREETING.KIMJANG_MISSION), "김장 쪽파 전달로 농사 Lv.4 달성")
+	check(inv.money == money + greeting.request_reward_amounts()[GREETING.KIMJANG_REWARD], "의뢰 보상 지급")
+	var receipt: Control = game.get_node("RequestPayment/Receipt")
+	var reward: int = greeting.request_reward_amounts()[GREETING.KIMJANG_REWARD]
+	check(receipt.visible and receipt.get_node("Coin").visible and receipt.get_node("Amount").text == "의뢰 보상 +%d원" % reward, "전달 순간 금화와 보상 금액 표시")
+	check(inv.can_purchase("minari_seed") and inv.can_purchase("chives_seed"), "Lv.4 반복 수확 씨앗 해금")
+	await finish_talk(game)
+	check(not game.active_request.visible or tasks(game).is_empty(), "전달 후 김장 목표 숨김")
+	check(game._save_game(), "전달 완료 저장")
+	await close_farm()
+	game = await open_farm()
+	greeting = game.get_node("FirstGreeting")
+	inv = game.inventory
+	money = inv.money
+	check(greeting.kimjang == GREETING.Kimjang.DELIVERED and inv.progression.level("farming") == 4 and not greeting.is_request_ready(inv), "재접속해도 Lv.4와 완료 상태 유지")
+	await talk(game)
+	check(speech(game).begins_with("김장 쪽파 고마웠네."), "완료 뒤에는 감사 인사만")
+	await finish_talk(game)
+	check(inv.money == money, "보상 중복 지급 없음")
+	await close_farm()
+	DirAccess.remove_absolute(path)
+	DirAccess.remove_absolute(path + ".legacy")
+	print("김장 의뢰 검증 %d개, 실패 %d개" % [checks, failures])
+	quit(int(failures > 0))

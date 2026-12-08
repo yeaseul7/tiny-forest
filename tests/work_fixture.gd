@@ -54,3 +54,36 @@ static func finish_first_greeting(game: Node) -> void:
 		game.get_viewport().push_input(press, true)
 		press.pressed = false
 		game.get_viewport().push_input(press, true)
+
+# 실제 문 입력으로 입장하고, 실내 이동과 계산대 대화 입력을 순서대로 보낸다.
+static func visit_shop(game: Node) -> void:
+	var player = game.get_node("Farm/Player")
+	player.position = game.grid.shop_door
+	player.get_node("Tilling").clear_mouse_target()
+	player.is_moving = false
+	_use(game)
+	await game.get_node("HouseEntry").finished
+	var room = game.get_node("HUD/ShopRoom")
+	Input.action_press("move_up")
+	for step in 48:
+		room._physics_process(1.0 / 60.0)
+	Input.action_release("move_up")
+	_use(game)
+	await game.get_tree().create_timer(0.8).timeout
+
+static func leave_shop_room(game: Node) -> void:
+	var room = game.get_node("HUD/ShopRoom")
+	Input.action_press("move_down")
+	for step in 75:
+		if not room.is_physics_processing():
+			break
+		room._physics_process(1.0 / 60.0)
+	Input.action_release("move_down")
+	await game.get_node("HouseEntry").finished
+
+static func _use(game: Node) -> void:
+	for pressed in [true, false]:
+		var event := InputEventAction.new()
+		event.action = &"use_tool"
+		event.pressed = pressed
+		game.get_viewport().push_input(event, true)

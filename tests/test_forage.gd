@@ -46,7 +46,7 @@ func check_level_boundaries() -> void:
 		farm.get_node("Farm/Forage")._process(grid.layout.forage_respawn_seconds)
 		if count in [11, 12, 35, 36]:
 			if count == 12:
-				check(inv.craft("recipe_hoe", 1), "채집한 가지와 덩굴로 호미 제작")
+				check(inv.craft("recipe_hoe", 1), "채집한 나뭇가지와 돌멩이로 호미 제작")
 			var level := 1 if count < 12 else 2
 			Fixture.stand_by(player, seasonal)
 			check(inv.progression.history.count("gather") == count and inv.progression.level("foraging") == level and inv.bag_size() == 18 + (level - 1) * 6, "%d회 채집 기록·레벨·가방" % count)
@@ -83,7 +83,7 @@ func check_vine_respawn_sites() -> void:
 			continue
 		var target: Vector2i = new_cells[0]
 		check(forage.restore_snapshot(pending, game.inventory.catalog), "채집 직후 저장 복원")
-		forage._home_vine_sites.assign([origin, target])
+		forage._bare_home_sites.assign([origin, target])
 		grid.bundles[target] = true
 		forage._process(grid.layout.vine_respawn_seconds)
 		check(not grid.forage.has(target) and not grid.forage.has(origin), "다른 칸에 설치물이 있으면 이전 자리로 돌아가지 않고 대기")
@@ -118,7 +118,7 @@ func run() -> void:
 	var count: int = grid.forage.size()
 	check(count == grid.layout.forage_limit + grid.layout.seasonal_forage_count, "월드 전체 초기 생성 상한")
 	var vines: int = grid.forage.values().count(inv.catalog.vine)
-	check(vines == 12 and grid.forage.values().count(inv.catalog.twig) == 4 and grid.forage.values().count(inv.catalog.pebble) == 4, "공통 자연 생성 20자리 중 12자리는 덩굴")
+	check(vines == 12 and grid.forage.values().count(inv.catalog.twig) == 4 and grid.forage.values().count(inv.catalog.pebble) == 8, "공통 자연 생성 24자리에는 덩굴 12개·가지 4개·돌멩이 8개")
 	var nearby := {}
 	for cell: Vector2i in grid.forage:
 		var item: Resource = grid.forage[cell]
@@ -176,13 +176,13 @@ func run() -> void:
 	for entry in legacy.pending:
 		if entry.id == "vine":
 			entry.remaining = 60.0
-	var home_sites: Array[Vector2i] = forage._home_vine_sites.duplicate()
-	forage._home_vine_sites.clear()
+	var home_sites: Array[Vector2i] = forage._bare_home_sites.duplicate()
+	forage._bare_home_sites.clear()
 	check(forage.restore_snapshot(legacy, inv.catalog) and grid.forage.values().count(inv.catalog.vine) == vines - 1, "기존 저장에서 빠진 덩굴만 보충하고 대기 한 자리는 유지")
 	var restored_home_vines: int = grid.forage.keys().filter(func(c): return grid.home.has_point(c) and grid.forage[c].id == "vine").size()
 	var saved_home_vines: int = legacy.active.filter(func(e): return e.id == "vine" and grid.home.has_point(Vector2i(e.cell[0], e.cell[1]))).size()
 	check(restored_home_vines == saved_home_vines, "농장 주변 후보가 없으면 기존 덩굴은 유지하고 늘어난 덩굴은 숲에 배치")
-	forage._home_vine_sites.assign(home_sites)
+	forage._bare_home_sites.assign(home_sites)
 	var updated: Dictionary = forage.snapshot()
 	check(forage.restore_snapshot(updated, inv.catalog) and forage.snapshot() == updated, "반복 복원 시 수량과 대기 시간 보존")
 	var before: Array = grid.forage.keys()
@@ -216,9 +216,7 @@ func run() -> void:
 	inv.add_item("fertilizer", 1)
 	inv.add_item("wood", 62)
 	inv.add_item("lettuce", 1)
-	player.position = grid.shop_door
-	tap(KEY_SPACE)
-	await create_timer(0.8).timeout
+	await preload("res://tests/work_fixture.gd").visit_shop(game)
 	shop.get_node("%SellMenu").pressed.emit()
 	check(shop.slots.size() == 4 and not inv.can_purchase("vine") and not inv.can_purchase("twig"), "수확물과 보유 재료만 판매 목록에 표시")
 	shop.slots.twig.pressed.emit()

@@ -8,7 +8,7 @@ func _ready() -> void:
 	set_process_input(false)
 	get_viewport().size_changed.connect(_fit_mask)
 
-func play(change_location: Callable) -> void:
+func play(change_location: Callable, on_arrival := Callable()) -> void:
 	if mask.visible:
 		return
 	_fit_mask()
@@ -20,7 +20,7 @@ func play(change_location: Callable) -> void:
 	tween.tween_callback(change_location)
 	tween.tween_interval(0.08)
 	tween.tween_method(_set_aperture, 0.0, 1.0, 0.85)
-	tween.tween_callback(_finish)
+	tween.tween_callback(_finish.bind(on_arrival))
 
 func _fit_mask() -> void:
 	var viewport := get_viewport()
@@ -36,7 +36,9 @@ func _set_aperture(value: float) -> void:
 func _input(_event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
-func _finish() -> void:
+func _finish(on_arrival: Callable) -> void:
 	mask.hide()
 	set_process_input(false)
+	if on_arrival.is_valid():
+		on_arrival.call()
 	finished.emit()

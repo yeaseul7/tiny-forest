@@ -14,3 +14,7 @@ func present(calendar: Calendar) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and _calendar != null and is_node_ready():
 		present(_calendar)
+
+func show_weather(weather: Resource) -> void:
+	%WeatherIcon.texture = weather.icon if weather != null else null
+	%WeatherIcon.visible = weather != null

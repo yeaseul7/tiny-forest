@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://config/weather/weather_forecast.gd" id="forecast"]
+[ext_resource type="Resource" path="res://config/weather/clear.tres" id="clear"]
+[ext_resource type="Resource" path="res://config/weather/rain.tres" id="rain"]
+[ext_resource type="Resource" path="res://config/weather/thunderstorm.tres" id="thunderstorm"]
+[ext_resource type="Resource" path="res://config/weather/drought.tres" id="drought"]
+[ext_resource type="Resource" path="res://config/weather/typhoon.tres" id="typhoon"]
+[ext_resource type="Resource" path="res://config/weather/snow.tres" id="snow"]
+
+[resource]
+script = ExtResource("forecast")
+weathers = Array[Resource]([ExtResource("clear"), ExtResource("rain"), ExtResource("thunderstorm"), ExtResource("drought"), ExtResource("typhoon"), ExtResource("snow")])
+fixed_days = {0: "clear", 1: "rain"}
+seed = 20261208

@@ -93,6 +93,8 @@ const TRUNK_OUTLINE := [
 	Vector2(0, 2), Vector2(-2, 2), Vector2(-2, -4), Vector2(-9, -4),
 	Vector2(-9, -7), Vector2(-7, -7)]
 var tree_definition := preload("res://config/default_tree.tres")
+## 원화 열(tree_variants)로 칸의 나무 종류를 정한다. 저장에는 열만 남으므로 종류를 바꿔도 호환된다.
+var tree_kinds: Array[Resource] = [tree_definition, preload("res://config/big_tree.tres")]
 var tree_feet: Dictionary[Vector2i, Vector2] = {}
 var _shake_cooldowns: Dictionary[Vector2i, float] = {}
 var tree_variants: Dictionary[Vector2i, int] = {}
@@ -244,13 +246,20 @@ func unload_tree(cell: Vector2i) -> void:
 	if _trunk_walls.erase(cell):
 		tree_collisions_changed.emit()
 
+func tree_at(cell: Vector2i) -> Resource:
+	var variant: int = tree_variants.get(cell, -1)
+	for kind: Resource in tree_kinds:
+		if kind.art_variant == variant:
+			return kind
+	return tree_definition
+
 func shake_seconds_left(cell: Vector2i) -> int:
 	return ceili(_shake_cooldowns.get(cell, 0.0))
 
 func try_start_twig_drop_cooldown(cell: Vector2i) -> bool:
 	if not tree_feet.has(cell) or _shake_cooldowns.has(cell):
 		return false
-	_shake_cooldowns[cell] = tree_definition.shake_cooldown_seconds
+	_shake_cooldowns[cell] = tree_at(cell).shake_cooldown_seconds
 	return true
 
 func advance_tree_cooldowns(delta: float) -> void:
@@ -267,7 +276,7 @@ func fell_tree(cell: Vector2i, player_foot: Vector2) -> bool:
 	var direction := 1.0 if tree_feet[cell].x >= player_foot.x else -1.0
 	felled_cells[cell] = tree_feet[cell]
 	regrown_trees.erase(cell)
-	pending_tree_regrowth[cell] = tree_definition.regrowth_seconds
+	pending_tree_regrowth[cell] = tree_at(cell).regrowth_seconds
 	_shake_cooldowns.erase(cell)
 	unload_tree(cell)
 	tree_felled.emit(cell, direction)
@@ -445,6 +454,10 @@ func at_workbench(foot: Vector2) -> bool:
 func at_shop_door(foot: Vector2) -> bool:
 	var nearest := foot.clamp(_shop_base.position, _shop_base.end)
 	return _shop_base.has_area() and foot.distance_to(nearest) <= tile_size * 2.0
+
+func at_shop_threshold(foot: Vector2) -> bool:
+	var offset := (foot - shop_door) / tile_size
+	return shop_bounds.has_area() and absf(offset.x) <= 0.33 and offset.y >= -0.4 and offset.y <= 0.10
 
 func is_farmland(cell: Vector2i) -> bool:
 	return contains(cell) and boundary.has_cell(cell)

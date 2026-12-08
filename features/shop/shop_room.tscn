@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://features/greeting/headman_room.tscn" id="room"]
+[ext_resource type="Script" path="res://features/shop/shop_room.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/structures/shop_room.png" id="background"]
+[ext_resource type="Texture2D" path="res://assets/npcs/shopkeeper.png" id="keeper"]
+
+[node name="ShopRoom" instance=ExtResource("room")]
+script = ExtResource("script")
+walkable_floor = Rect2(13, 127, 261, 81)
+doorway = Rect2(121, 200, 40, 25)
+exit_y = 219.0
+
+[node name="Background" parent="Layout" index="0"]
+texture = ExtResource("background")
+
+[node name="Host" parent="Layout/Actors" index="0"]
+texture = ExtResource("keeper")
+position = Vector2(131, 117)
+offset = Vector2(-24, -66)
+scale = Vector2(0.66, 0.66)
+
+[node name="CounterFront" type="Sprite2D" parent="Layout/Actors"]
+position = Vector2(85.5, 140.25)
+scale = Vector2(0.75, 0.75)
+centered = false
+offset = Vector2(0, -51)
+texture = ExtResource("background")
+region_enabled = true
+region_rect = Rect2(114, 136, 115, 51)

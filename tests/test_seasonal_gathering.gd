@@ -57,7 +57,7 @@ func run() -> void:
 		var types := {}
 		for entry in grid.forage.values():
 			types[entry.id] = true
-		check(types.has_all(["twig", "vine", id]) and WILD.filter(func(candidate): return types.has(candidate)) == [id], id + " 필수 제작 재료 2종과 해당 계절의 제철 1종")
+		check(types.has_all(["twig", "vine", "pebble", id]) and WILD.filter(func(candidate): return types.has(candidate)) == [id], id + " 공통 채집물 3종과 해당 계절의 제철 1종")
 		for site: Vector2i in grid.forage:
 			if grid.forage[site] == item:
 				check(matches_habitat(game, site, item), id + " 실제 서식 환경")

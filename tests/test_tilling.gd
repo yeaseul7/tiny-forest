@@ -175,6 +175,7 @@ func run() -> void:
 	check(player.current_cell == (grid.home.position + Vector2i(10, 5)) and not player.is_moving, "타일 중앙에 도착할 필요 없이 멈춘다")
 	for cell in [Vector2i.ZERO, Vector2i(4, 4)]:
 		player.configure(grid, 5.0, cell)
+		work.select_cell(cell)
 		check(not work.try_start() and work.state == Tilling.State.IDLE, "Reject non-farmland")
 		work.advance(100.0)
 		check(not grid.can_till(cell) and updates.size() == 2, "Invalid target cannot alter model")

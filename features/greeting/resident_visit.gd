@@ -10,6 +10,7 @@ signal door_changed(open: float)
 ## 양발이 한 번씩 땅을 디디는 동안 이동하는 칸 수.
 @export_range(0.1, 3.0) var stride_tiles := 0.62
 @export_range(0.0, 1.0) var ease_distance_tiles := 0.0
+@export_range(0.0, 2.0) var greeting_radius_tiles := 0.0
 
 var place := Place.HOME
 var door := Vector2.ZERO
@@ -40,6 +41,8 @@ func configure(actor: Node2D, residents: Node, threshold: Vector2, field: Vector
 func wait_at_field(foot: Variant) -> void:
 	place = Place.FARM
 	set_physics_process(false)
+	_stops.clear()
+	_detour.clear()
 	_actor.position = meeting
 	_residents.register(_actor, foot)
 	_actor.stand()
@@ -68,7 +71,9 @@ func mission_given(report: Report) -> void:
 
 ## 밭에 마중 나온 주민이 농부 곁의 빈자리로 걸어간다. 원래 약속 장소는 경로 끝에 남긴다.
 func approach_farmer(foot: Vector2) -> void:
-	if place not in [Place.FARM, Place.TO_FARM] or (not _stops.is_empty() and _stops[0].distance_to(foot) <= _grid.tile_size * 1.1):
+	if place not in [Place.FARM, Place.TO_FARM]:
+		return
+	if not _stops.is_empty() and (_road.has(_stops[0]) or _stops[0].distance_to(foot) <= _grid.tile_size * 1.1):
 		return
 	var toward: Vector2 = (_actor.position - foot).normalized()
 	for offset: Vector2 in [toward, Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
@@ -77,8 +82,11 @@ func approach_farmer(foot: Vector2) -> void:
 			continue
 		var route := _route_to(next)
 		if not route.is_empty():
-			_start(Place.TO_FARM, PackedVector2Array([next, meeting]))
+			if place == Place.FARM:
+				_start(Place.TO_FARM, PackedVector2Array())
+			_stops = PackedVector2Array([next, meeting])
 			_detour = route
+			_retry = 0.0
 			return
 
 func _start(direction: Place, road: PackedVector2Array) -> void:
@@ -95,6 +103,7 @@ func snapshot() -> Dictionary:
 	if place in [Place.TO_FARM, Place.TO_HOME]:
 		data["stops"] = _stops.duplicate()
 		data["door_time"] = _door_time
+		data["walk_distance"] = _distance
 	return data
 
 func restore_place(foot: Variant, data: Dictionary) -> void:
@@ -129,6 +138,8 @@ func restore_journey(data: Dictionary) -> void:
 		return
 	_residents.register(_actor, foot)
 	_stops = stops.duplicate()
+	var walked: Variant = data.get("walk_distance")
+	_distance = walked if walked is float and is_finite(walked) and walked >= 0.0 else 0.0
 	_door_time = clampf(data.get("door_time", 0.0), 0.0, DOOR_SECONDS) if data.get("door_time") is float else 0.0
 	if _door_time > 0.0:
 		_show_door_step()
@@ -160,7 +171,12 @@ func advance(delta: float) -> void:
 	var budget: float = delta * _grid.tile_size * walk_tiles_per_second
 	if ease_distance_tiles > 0.0:
 		var destination := meeting if place == Place.TO_FARM else door
+		if place == Place.TO_FARM and not _stops.is_empty() and not _road.has(_stops[0]):
+			destination = _stops[0]
 		var distance := minf(_distance, _actor.position.distance_to(destination))
+		if place == Place.TO_FARM and greeting_radius_tiles > 0.0:
+			var to_farmer := _actor.position.distance_to(_residents.player.position)
+			distance = minf(distance, maxf(0.0, to_farmer - greeting_radius_tiles * _grid.tile_size))
 		var pace := smoothstep(0.0, ease_distance_tiles * _grid.tile_size, distance)
 		budget *= lerpf(0.5, 1.0, pace)
 	while budget > 0 and not _stops.is_empty():

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/tree_definition.gd" id="tree"]
+[ext_resource type="Resource" path="res://config/items/wood.tres" id="wood"]
+
+[resource]
+script = ExtResource("tree")
+id = "big_tree"
+display_name = "큰 나무"
+art_variant = 0
+product = ExtResource("wood")
+yield_quantity = 6
+size_class = 2
+chop_time_scale = 1.25
+regrowth_seconds = 180

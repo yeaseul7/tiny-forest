@@ -100,11 +100,15 @@ func check_seasonal_shop_orders() -> void:
 		if full:
 			inv.add_item("wood", inv.available("wood"))
 		key(KEY_SPACE)
+		var pickup: Node2D = game.get_node("Farm/ItemPickup")
+		check(pickup.get_child(0).texture == inv.catalog[expected_seed].icon and not intro.get_node("%RecipeNotice").visible, "제철 씨앗 아이콘을 채집 방식으로 표시 · " + season)
 		if full:
-			check(inv.quantity(expected_seed) == 0 and inv.snapshot().waiting_rewards.get(expected_seed) == 1 and intro.get_node("%NoticeCaption").text.ends_with("수령 대기"), "가득 찬 가방에서는 선물 한 봉을 수령 대기로 저장")
+			check(inv.quantity(expected_seed) == 0 and inv.snapshot().waiting_rewards.get(expected_seed) == 1 and pickup.get_child(1).text == "수령 대기" and pickup.get_child_count() == 2, "가방이 가득 차면 획득음 대신 수령 대기 표시")
 			var restored = inv.snapshot()
 			check(inv.restore_snapshot(restored) and inv.remove_item("wood", 50) and inv.quantity(expected_seed) == 1, "저장 복원 후 공간이 생기면 씨앗 한 봉 지급")
 			inv.remove_item("wood", inv.quantity("wood"))
+		else:
+			check(pickup.get_child(1).text == "+1" and pickup.get_child(2).playing and pickup.get_child(2).stream == preload("res://assets/audio/result_reward.wav"), "지급된 씨앗 한 봉에 채집 수량과 획득음 재생 · " + season)
 		key(KEY_SPACE)
 		key(KEY_SPACE)
 		check(order.active(inv) and inv.quantity(expected_seed) == 1 and order.season == season, "대화 도중 계절이 바뀌어도 같은 씨앗과 같은 주문 유지")
@@ -122,14 +126,14 @@ func check_seasonal_shop_orders() -> void:
 		check(not game.get_node("RequestPayment/Receipt/Amount").is_visible_in_tree() and shop.get_node("%Speech").text == "고마워요, 농부님!\n이만큼이면 오늘 주문은 딱 맞겠어요.", "이름이 없는 저장과 희귀 작물 납품에서도 금액 없이 감사 인사 · " + season)
 		if season == "spring":
 			inv.add_item("twig", 2)
-			inv.add_item("vine")
+			inv.add_item("pebble")
 			check(inv.craft("recipe_hoe", 1), "제작한 호미로 후속 의뢰 준비")
 			var offer: Button = shop.get_node("%HoeLesson")
 			check(offer.is_visible_in_tree() and offer.has_focus(), "감사 인사에서 바로 호미 이야기 선택 가능")
 			key(KEY_ENTER)
-			check(order.hoe_harvests == -1 and not offer.visible and shop.get_node("%Speech").text == "농부님, 다음 수확 땐 호미를 한번 써 보세요. 손으로 거둘 때보다 일이 훨씬 빨라요.", "이름 없는 농장에서도 호미를 이미 가진 농부에게 수확을 권함")
+			check(order.hoe_harvests == -1 and not offer.visible and shop.get_node("%Speech").text == "농부님, 손님들이 수확할 때 호미가 편한지 자주 물어보세요. 호미로 세 포기만 거둬 보고 어땠는지 들려주실래요?", "이름 없는 농장에서도 호미를 이미 가진 농부에게 수확을 권함")
 			var accept: Button = shop.get_node("%AcceptHoeLesson")
-			check(accept.has_focus() and accept.text == "네, 알겠어요" and not shop.get_node("%BuyMenu").is_visible_in_tree() and not shop.get_node("%SellMenu").is_visible_in_tree(), "호미 대사에는 확인 선택지만 표시하고 키보드 포커스 배치")
+			check(accept.has_focus() and accept.text == "네, 써 볼게요." and not shop.get_node("%BuyMenu").is_visible_in_tree() and not shop.get_node("%SellMenu").is_visible_in_tree(), "호미 대사에는 확인 선택지만 표시하고 키보드 포커스 배치")
 			key(KEY_ENTER)
 			check(order.hoe_harvests == 0 and not accept.visible and shop.get_node("%BuyMenu").has_focus() and shop.get_node("%SellMenu").is_visible_in_tree(), "확인 후 의뢰 시작 및 구매·판매 메뉴 복귀")
 		game.free()
@@ -789,6 +793,7 @@ func check_fertilizer_lesson(game: Node) -> void:
 	await process_frame
 	old.shop_hoe_harvests = 2
 	old.shop_hoe_followup_seen = false
+	old.erase("shop_wood_request")
 	check(save.write(old), "호미 의뢰 도중 이미 Lv.2였던 이전 저장 작성")
 	game = await open_farm()
 	check(game.inventory.progression.level("farming") == 2 and not game.inventory.progression.completed.has(GREETING.ShopOrder.HOE_MISSION) and game.get_node("FirstGreeting").shop_order.hoe_harvests == 2, "기존 농사 Lv.2와 진행 중이던 호미 수확 2/3을 각각 보존")
@@ -833,10 +838,11 @@ func check_shop_introduction(game: Node) -> Node:
 	var initial: int = game.inventory.quantity(seed_id)
 	check(intro.get_node("Dialogue/Speech").get_parsed_text().contains(seed.display_name), "선물할 씨앗의 실제 이름으로 소개")
 	key(KEY_SPACE)
-	check(intro.shop_intro == GREETING.ShopIntro.SHORTAGE and intro.get_node("%GiftIcon").is_visible_in_tree() and intro.get_node("%NoticeCaption").text == seed.display_name + " +1" and game.inventory.quantity(seed_id) == initial + 1, "씨앗을 건네는 순간 한 봉과 획득 효과 표시")
+	var gift: Node2D = game.get_node("Farm/ItemPickup")
+	check(intro.shop_intro == GREETING.ShopIntro.SHORTAGE and gift.is_visible_in_tree() and gift.global_position.is_equal_approx(game.get_node("Farm/Player/WorkIndicator").global_position.round()) and game.inventory.quantity(seed_id) == initial + 1, "씨앗을 건네는 순간 농부 머리 위에 획득 효과 표시")
 	game = await open_farm()
 	intro = game.get_node("FirstGreeting")
-	check(intro.shop_intro == GREETING.ShopIntro.SHORTAGE and game.inventory.quantity(seed_id) == initial + 1 and not intro.get_node("%RecipeNotice").visible, "씨앗 수령 직후 다시 열면 선물을 반복하지 않음")
+	check(intro.shop_intro == GREETING.ShopIntro.SHORTAGE and game.inventory.quantity(seed_id) == initial + 1 and not game.has_node("Farm/ItemPickup"), "씨앗 수령 직후 다시 열면 선물과 획득 연출을 반복하지 않음")
 	key(KEY_SPACE)
 	check(intro.get_node("Dialogue/Speech").get_parsed_text().contains("서쪽 길"), "세 개의 납품 장소와 보상 안내")
 	key(KEY_SPACE)
@@ -858,11 +864,7 @@ func check_shop_introduction(game: Node) -> Node:
 	var tasks := visible_request_tasks(game)
 	check(tasks.size() == 2 and tasks.back()[0].contains("0/3"), "비료 미션과 상점 주문 진행도를 함께 표시")
 	var shop = game.get_node("HUD/SeedShop")
-	var actor = game.get_node("Farm/Player")
-	actor.position = game.grid.shop_door
-	actor.get_node("Tilling").clear_mouse_target()
-	key(KEY_SPACE)
-	await create_timer(0.8).timeout
+	await preload("res://tests/work_fixture.gd").visit_shop(game)
 	var button: Button = shop.get_node("%DeliverOrder")
 	var speech: Label = shop.get_node("%Speech")
 	var crop_name: String = seed.crop.display_name
@@ -888,6 +890,7 @@ func check_shop_introduction(game: Node) -> Node:
 	check(game.inventory.money == before + payout and not game.get_node("FirstGreeting").shop_order.active(game.inventory) and visible_request_tasks(game).size() == 1, "납품 완료를 복원하면 비료 제작 목표만 남음")
 	check(not game.get_node("RequestPayment/Receipt").visible, "재접속하면 지급 연출을 재생하지 않음")
 	game = await check_hoe_lesson(game)
+	game = await check_wood_request(game)
 	return game
 
 func check_hoe_lesson(game: Node) -> Node:
@@ -896,7 +899,7 @@ func check_hoe_lesson(game: Node) -> Node:
 	var offer: Button = shop.get_node("%HoeLesson")
 	check(offer.is_visible_in_tree(), "첫 납품만 저장된 농장도 다시 상점에서 호미 의뢰 수락 가능")
 	click(offer.get_global_rect().get_center())
-	check(shop.first_order.hoe_harvests == -1 and shop.get_node("%Speech").text == "[b]나리님, 다음 수확 땐 호미를 한번 써 보세요. 손으로 거둘 때보다 일이 훨씬 빨라요. 마침 가게에도 있고, 직접 만들고 싶으시면 나뭇가지 두 개랑 덩굴 하나면 돼요.", "농부의 이름을 부르고 호미의 쓰임과 구매·제작 방법을 안내")
+	check(shop.first_order.hoe_harvests == -1 and shop.get_node("%Speech").text == "[b]나리님, 손님들이 수확할 때 호미가 편한지 자주 물어보세요. 호미로 세 포기만 거둬 보고 어땠는지 들려주실래요?", "농부의 이름을 부르고 호미의 쓰임과 구매·제작 방법을 안내")
 	await shop._leave()
 	check(not visible_request_tasks(game).has(["호미로 작물 수확하기 0/3", false]), "대답하기 전에 나가면 밭에 의뢰를 추가하지 않음")
 	await shop._enter(game.get_node("FirstGreeting").player_name)
@@ -952,16 +955,79 @@ func check_hoe_lesson(game: Node) -> Node:
 	key(KEY_SPACE)
 	actor.get_node("Tilling").advance(8)
 	check(shop.first_order.hoe_harvests == 3 and game.inventory.quantity(last_id) == last_count + 1 and game.get_node("HUD/Notice").is_visible_in_tree() and game.get_node("HUD/Notice").text == "호미로 거두는 첫 수확 완료!", "세 번째 수확은 밭에서 즉시 완료하고 작물 보존")
-	check(visible_request_tasks(game).size() == 1, "완료한 호미 의뢰만 밭 목표에서 제거")
+	check(visible_request_tasks(game).has(["상점 주인에게 호미 사용감 전하기", false]), "세 포기를 거둔 뒤 상점에 돌아갈 목적 표시")
 	check(game.inventory.progression.level("farming") == 1 and game.inventory.progression.completed_count("farming") == 4, "비료 제작이 남았으면 호미 의뢰를 완료해도 농사 Lv.1 유지")
 	game = await open_farm()
 	shop = game.get_node("HUD/SeedShop")
 	await shop._enter()
-	check(shop.first_order.hoe_followup_seen and shop.get_node("%Speech").text.begins_with("호미 써 보셨어요?"), "완료 후 첫 방문에 후일담 표시")
+	check(not shop.first_order.hoe_followup_seen and shop.get_node("%Speech").text == "지난번에 부탁드린 호미는 어떠셨어요? 손으로 거둘 때와 느낌이 달랐나요?", "완료 후 사용감을 물어보고 대답을 기다림")
+	await shop._leave()
+	game = await open_farm()
+	shop = game.get_node("HUD/SeedShop")
+	await shop._enter()
+	check(not shop.first_order.hoe_followup_seen and shop.get_node("%AcceptHoeLesson").is_visible_in_tree(), "답하기 전에 나가도 재접속 후 사용감을 전할 수 있음")
+	click(shop.get_node("%AcceptHoeLesson").get_global_rect().get_center())
+	check(shop.first_order.hoe_followup_seen and not visible_request_tasks(game).has(["상점 주인에게 호미 사용감 전하기", false]) and shop.get_node("%Speech").text == "아, 흙을 먼저 풀어 주시는군요! 손님들께도 그렇게 알려 드릴게요. 고마워요!", "답변한 뒤 감사 인사와 후일담 확인 저장")
 	game = await open_farm()
 	shop = game.get_node("HUD/SeedShop")
 	await shop._enter()
 	check(shop.get_node("%Speech").text == "어서 오세요! 오늘은 어떤 걸 찾으세요?" and not shop.get_node("%HoeLesson").visible, "저장 후 후일담과 완료한 의뢰 반복 방지")
+	await shop._leave()
+	return game
+
+# 호미 수확을 마치면 상점 주인이 농장에 찾아와 목재를 부탁하고, 가게에서 준비 상태에 따라 다르게 응대한다.
+func check_wood_request(game: Node) -> Node:
+	var Order := GREETING.ShopOrder
+	var greeting = game.get_node("FirstGreeting")
+	var inv = game.inventory
+	check(greeting.shop_order.wood == Order.Wood.EXPECTED and game.get_node("StructurePlacement").shopkeeper_away, "호미 수확 완료 후 상점 주인이 목재를 부탁하러 농장으로 나옴")
+	for tool_id in Order.CHOPPING_TOOLS:
+		inv.remove_item(tool_id, inv.quantity(tool_id))
+	inv.remove_item("wood", inv.quantity("wood"))
+	greeting.greet_from_shop(inv, game.grid)
+	var speech: RichTextLabel = greeting.get_node("Dialogue/Speech")
+	check(speech.get_parsed_text().contains("호미로 거둬 보셨다면서요"), "농장 방문 첫 대사는 호미 사용감")
+	key(KEY_SPACE)
+	check(speech.get_parsed_text().contains("작업대가 망가져서"), "작업대가 망가진 사정을 설명")
+	key(KEY_SPACE)
+	check(speech.get_parsed_text().contains("목재 5개") and greeting.shop_order.wood == Order.Wood.EXPECTED, "마지막 대사 전에는 의뢰를 수락하지 않음")
+	key(KEY_SPACE)
+	check(greeting.shop_order.wood == Order.Wood.ACCEPTED and greeting.shop_order.hoe_followup_seen and not greeting.visible, "대화를 마치면 목재 의뢰 수락")
+	check(visible_request_tasks(game).has(["손도끼 제작", false]), "손도끼가 없으면 먼저 손도끼 제작 안내")
+	var goals: Array = inv.progression.goal_timeline("logging", greeting.growth_goal_states(inv))[1]
+	check(goals[-1].id == Order.WOOD_MISSION and not goals[-1].complete and inv.progression.level("logging") == 1, "수락한 목재 의뢰를 벌목 Lv.2 조건으로 표시")
+	var shop = game.get_node("HUD/SeedShop")
+	var button: Button = shop.get_node("%DeliverOrder")
+	await shop._enter()
+	check(button.is_visible_in_tree() and button.disabled and button.text == "목재 건네기 0/5" and shop.get_node("%Speech").text.begins_with("나무는 손도끼로 베면 돼요.") and shop.get_node("%BuyMenu").visible, "미완료 방문: 손도끼 만드는 법 안내, 거래는 그대로 가능")
+	await shop._leave()
+	inv.add_item("axe")
+	inv.add_item("wood", 2)
+	check(visible_request_tasks(game).has(["나무를 베어 목재 모으기 2/5", false]), "손도끼가 생기면 목재 수량 진행")
+	game = await open_farm()
+	greeting = game.get_node("FirstGreeting")
+	inv = game.inventory
+	shop = game.get_node("HUD/SeedShop")
+	button = shop.get_node("%DeliverOrder")
+	check(greeting.shop_order.wood == Order.Wood.ACCEPTED and not game.get_node("StructurePlacement").shopkeeper_away and visible_request_tasks(game).has(["나무를 베어 목재 모으기 2/5", false]), "재접속 후 수락한 목재 의뢰와 진행 수량 복원")
+	await shop._enter()
+	check(button.disabled and button.text == "목재 건네기 2/5" and shop.get_node("%Speech").text.begins_with("목재가 3개 더 필요해요."), "미완료 방문: 남은 목재 수량 안내")
+	await shop._leave()
+	inv.add_item("wood", 4)
+	check(visible_request_tasks(game).has(["상점에 목재 가져가기", false]), "목재가 모이면 상점으로 가져갈 목적 표시")
+	var before: int = inv.money
+	await shop._enter()
+	check(not button.disabled and button.text == "목재 5개 건네기" and shop.get_node("%Speech").text.begins_with("목재를 가져오셨군요!"), "완료 방문: 건네기 활성화와 반가운 인사")
+	button.pressed.emit()
+	button.pressed.emit()
+	check(inv.money == before + 75 and inv.quantity("wood") == 1 and not button.visible and shop.get_node("%Speech").text.begins_with("덕분에 다시 장사할 수"), "목재 다섯 개만 한 번 건네고 75원 보상과 감사 인사")
+	check(inv.progression.completed.has(Order.WOOD_MISSION) and inv.progression.history.count("deliver", "wood", "shop") == 5, "벌목 숙련도에 의뢰 완료와 전달 기록")
+	await shop._leave()
+	game = await open_farm()
+	shop = game.get_node("HUD/SeedShop")
+	check(game.inventory.money == before + 75 and game.inventory.progression.completed.has(Order.WOOD_MISSION) and not visible_request_tasks(game).has(["상점에 목재 가져가기", false]), "재접속 후 목재 의뢰 완료 유지")
+	await shop._enter()
+	check(shop.get_node("%Speech").text == "어서 오세요! 오늘은 어떤 걸 찾으세요?" and not shop.get_node("%DeliverOrder").visible, "완료한 목재 의뢰는 반복하지 않음")
 	await shop._leave()
 	return game
 
@@ -1063,4 +1129,21 @@ func check_shopkeeper_visit() -> void:
 		if visit.place == visit.Place.HOME:
 			break
 	check(entered and visit.place == visit.Place.HOME and not keeper.visible and not view._shop_door.visible and keeper.position.is_equal_approx(scene.grid.shop_door), "화면 밖에서도 상점까지 귀환하고 계단을 올라 실내에 들어가면 문을 닫음")
+	visit.come_to_farm()
+	var farmer: Vector2 = visit.meeting + Vector2.UP * scene.grid.tile_size * 2
+	visit.advance(1.0)
+	var road: Dictionary = visit.snapshot()
+	visit.approach_farmer(farmer)
+	check(visit.snapshot().stops == road.stops, "상점 길을 걷는 중에는 밭의 농부를 향해 잔디를 가로지르지 않음")
+	for tick in 600:
+		visit.advance(1.0 / 60.0)
+		if visit.snapshot().stops.size() == 1:
+			break
+	var before_turn: Dictionary = visit.snapshot()
+	visit.approach_farmer(farmer)
+	var after_turn: Dictionary = visit.snapshot()
+	check(after_turn.stops.size() == 2 and after_turn.stops[0].distance_to(farmer) <= scene.grid.tile_size * 1.01 and before_turn.walk_distance > 0.0 and after_turn.walk_distance == before_turn.walk_distance, "갈림길에서 농부 쪽으로 돌아설 때 보행 주기 유지")
+	visit.wait_at_home()
+	visit.restore_place(after_turn.foot, after_turn)
+	check(visit.snapshot().walk_distance == after_turn.walk_distance and keeper.position.is_equal_approx(after_turn.foot), "걷는 도중 재접속하면 발 위치와 보폭을 함께 복원")
 	scene.free()

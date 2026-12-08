@@ -42,7 +42,7 @@ func _initialize() -> void:
 	check(equipped.sell({"lettuce": 50}) and equipped.store.count_at(0) == 2 and equipped.slot_item(0) == "lettuce", "수확물 한 묶음 판매 후 다음 묶음이 등록 슬롯을 채운다")
 	var bench := Inventory.new(Setup)
 	bench.add_item("twig", 2)
-	bench.add_item("vine", 1)
+	bench.add_item("pebble", 1)
 	bench.add_item("wood", bench.available("wood"))
 	check(bench.craft("recipe_hoe", 1) and bench.quantity("hoe") == 1, "재료가 비운 슬롯에 제작 완료")
 	var lv2 := Inventory.new(Setup)

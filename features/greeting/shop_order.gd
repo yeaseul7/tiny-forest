@@ -1,6 +1,14 @@
 extends RefCounted
 
 signal hoe_lesson_changed
+signal wood_request_changed
+
+# 호미 수확을 마치면 사장님이 농장으로 찾아와 작업대 수리용 목재를 부탁한다. 완료는 영수증으로 판정한다.
+enum Wood { NONE, EXPECTED, ACCEPTED }
+const WOOD_MISSION := "shop_wood_order"
+const WOOD_ID := "wood"
+const WOOD_GOAL := 5
+const CHOPPING_TOOLS: Array[String] = ["axe", "felling_axe"]
 
 const RECEIPT := "shop_first_order"
 const QUANTITY := 3
@@ -18,6 +26,7 @@ var season := ""
 var accepted := false
 var hoe_harvests := -1 # 의뢰를 수락한 뒤부터 수확을 센다.
 var hoe_followup_seen := false
+var wood := Wood.NONE
 var terms: Dictionary:
 	get: return BY_SEASON[season]
 
@@ -52,6 +61,40 @@ func acknowledge_hoe_followup() -> void:
 	if has_hoe_followup():
 		hoe_followup_seen = true
 		hoe_lesson_changed.emit()
+
+func can_offer_wood_request() -> bool:
+	return wood == Wood.NONE and hoe_harvests == HOE_GOAL
+
+func expect_wood_request() -> bool:
+	if not can_offer_wood_request():
+		return false
+	wood = Wood.EXPECTED
+	wood_request_changed.emit()
+	return true
+
+## 농장에서 부탁을 듣고 수락한다. 호미 사용감도 같은 방문에서 전한 것으로 본다.
+func accept_wood_request() -> void:
+	if wood != Wood.EXPECTED:
+		return
+	acknowledge_hoe_followup()
+	wood = Wood.ACCEPTED
+	wood_request_changed.emit()
+
+func wood_active(inventory: RefCounted) -> bool:
+	return wood == Wood.ACCEPTED and inventory.paid_request_amount(WOOD_MISSION) == 0
+
+func wood_delivered(inventory: RefCounted) -> bool:
+	return inventory.paid_request_amount(WOOD_MISSION) > 0
+
+func has_chopping_tool(inventory: RefCounted) -> bool:
+	return CHOPPING_TOOLS.any(func(id: String) -> bool: return inventory.quantity(id) > 0)
+
+func wood_in_bag(inventory: RefCounted) -> int:
+	return mini(inventory.quantity(WOOD_ID), WOOD_GOAL)
+
+func wood_price(inventory: RefCounted) -> int:
+	var regular: int = inventory.catalog[WOOD_ID].sell_price * WOOD_GOAL
+	return regular + floori(regular * 0.5)
 
 func basket(inventory: RefCounted) -> Dictionary[String, int]:
 	var items: Dictionary[String, int] = {}

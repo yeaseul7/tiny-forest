@@ -1,0 +1,104 @@
+extends Node2D
+## 오늘 날씨의 월드 색조·파티클과 가뭄 밭 갈라짐을 표시한다. 농사 상태는 바꾸지 않는다.
+
+var grid: RefCounted
+var weather: Resource
+@onready var _tint: CanvasModulate = $Tint
+@onready var _sky: Node2D = $Sky
+
+func bind(farm_grid: RefCounted) -> void:
+	if grid != null:
+		grid.tile_updated.disconnect(_on_tile_updated)
+		grid.boundary_changed.disconnect(queue_redraw)
+	grid = farm_grid
+	grid.tile_updated.connect(_on_tile_updated)
+	grid.boundary_changed.connect(queue_redraw)
+	queue_redraw()
+
+func present(next: Resource) -> void:
+	if next == weather:
+		return
+	weather = next
+	_tint.color = weather.tint if weather != null else Color.WHITE
+	for emitter in _sky.get_children():
+		_sky.remove_child(emitter)
+		emitter.queue_free()
+	if weather != null:
+		for layer: Resource in weather.particles:
+			_sky.add_child(_emitter(layer))
+	_follow_view()
+	queue_redraw()
+
+func _process(_delta: float) -> void:
+	_follow_view()
+
+func _follow_view() -> void:
+	if _sky.get_child_count() == 0 or not is_inside_tree():
+		return
+	var view := get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()
+	for emitter: CPUParticles2D in _sky.get_children():
+		emitter.global_position = view.get_center()
+		emitter.emission_rect_extents = view.size * 0.5
+
+func _emitter(layer: Resource) -> CPUParticles2D:
+	var emitter := CPUParticles2D.new()
+	var pixel: float = grid.tile_size / 32.0 if grid != null else 1.0
+	emitter.texture = layer.texture
+	emitter.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	emitter.amount = layer.amount
+	emitter.lifetime = layer.lifetime
+	emitter.preprocess = layer.lifetime
+	emitter.local_coords = false
+	emitter.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	emitter.gravity = Vector2.ZERO
+	emitter.direction = layer.velocity.normalized() if layer.velocity != Vector2.ZERO else Vector2.DOWN
+	emitter.spread = layer.spread
+	emitter.initial_velocity_min = layer.velocity.length() * pixel
+	emitter.initial_velocity_max = emitter.initial_velocity_min
+	emitter.scale_amount_min = pixel
+	emitter.scale_amount_max = pixel
+	if layer.frames > 1:
+		var material := CanvasItemMaterial.new()
+		material.particles_animation = true
+		material.particles_anim_h_frames = layer.frames
+		material.particles_anim_v_frames = 1
+		material.particles_anim_loop = false
+		emitter.material = material
+		if layer.animate:
+			emitter.anim_speed_min = 1.0
+			emitter.anim_speed_max = 1.0
+		else:
+			emitter.anim_offset_max = 1.0
+	if layer.spin:
+		emitter.angle_max = 360.0
+		emitter.angular_velocity_min = -180.0
+		emitter.angular_velocity_max = 180.0
+	return emitter
+
+func _on_tile_updated(_cell: Vector2i) -> void:
+	queue_redraw()
+
+func cracked_cells() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	if grid == null or weather == null or weather.dry_cracks == null:
+		return cells
+	for y in range(grid.home.position.y, grid.home.end.y):
+		for x in range(grid.home.position.x, grid.home.end.x):
+			var cell := Vector2i(x, y)
+			if grid.is_farmland(cell) and not grid.is_watered(cell) and grid.planted_seed(cell).is_empty():
+				cells.append(cell)
+	return cells
+
+func _draw() -> void:
+	var cells := cracked_cells()
+	if cells.is_empty():
+		return
+	var size := float(grid.tile_size)
+	var half := Vector2.ONE * size * 0.5
+	for cell in cells:
+		# 타일 좌표 해시로 뒤집기 4변형을 고정해 반복 무늬를 줄인다.
+		var variant := posmod(hash(cell), 4)
+		var flip := Vector2(-1 if variant & 1 else 1, -1 if variant & 2 else 1)
+		draw_set_transform(Vector2(cell) * size + half, 0.0, flip)
+		draw_texture_rect(weather.dry_cracks, Rect2(-half, half * 2.0), false)
+	draw_set_transform(Vector2.ZERO)

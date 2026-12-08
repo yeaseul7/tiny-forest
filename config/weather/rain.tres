@@ -1,0 +1,31 @@
+[gd_resource type="Resource" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://config/weather/weather_definition.gd" id="definition"]
+[ext_resource type="Script" path="res://config/weather/weather_particles.gd" id="particles"]
+[ext_resource type="Texture2D" path="res://assets/ui/weather/rain.png" id="icon"]
+[ext_resource type="Texture2D" path="res://assets/effects/weather/rain_streak.png" id="streak"]
+[ext_resource type="Texture2D" path="res://assets/effects/weather/rain_splash.png" id="splash"]
+
+[sub_resource type="Resource" id="fall"]
+script = ExtResource("particles")
+texture = ExtResource("streak")
+amount = 160
+lifetime = 0.5
+velocity = Vector2(0, 420)
+
+[sub_resource type="Resource" id="ground"]
+script = ExtResource("particles")
+texture = ExtResource("splash")
+frames = 4
+animate = true
+amount = 40
+lifetime = 0.4
+velocity = Vector2(0, 0)
+
+[resource]
+script = ExtResource("definition")
+id = &"rain"
+icon = ExtResource("icon")
+tint = Color(0.84, 0.87, 0.94, 1)
+season_chances = {"autumn": 0.25, "spring": 0.3, "summer": 0.25}
+particles = Array[Resource]([SubResource("fall"), SubResource("ground")])

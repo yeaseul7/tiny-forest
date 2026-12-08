@@ -1,11 +1,13 @@
 extends ColorRect
 
+signal conversation_closed
 signal order_filled
 
 const ShopOrder := preload("res://features/greeting/shop_order.gd")
 var first_order: ShopOrder
 
 const MaterialList := preload("res://features/ui/material_list.gd")
+const DialogueWrap := preload("res://features/ui/dialogue_wrap.gd")
 const CATALOG = preload("res://config/shop/farm_shop.tres")
 const PORTRAITS = preload("res://assets/portraits/shopkeeper.png")
 const SHOP_ICONS = {
@@ -21,7 +23,7 @@ const SHOP_ICONS = {
 }
 enum Page { CLOSED, ENTERING, TALK, BUY, SELL, LEAVING }
 enum Mood { NEUTRAL, HAPPY, SURPRISED, WORRIED }
-enum Conversation { GREETING, THANKS, HOE_LESSON, HOE_FOLLOWUP }
+enum Conversation { GREETING, THANKS, HOE_LESSON, HOE_ACCEPTED, HOE_FOLLOWUP, HOE_REPORTED, WOOD_THANKS }
 
 var inventory: RefCounted
 var player: Node2D
@@ -48,6 +50,8 @@ var slots: Dictionary[String, Button]:
 
 func configure(model: RefCounted, actor: Node2D, request: ShopOrder) -> void:
 	first_order = request
+	resized.connect(_fit_dialogue)
+	_fit_dialogue()
 	%DeliverOrder.pressed.connect(_deliver_order)
 	%HoeLesson.pressed.connect(_hear_hoe_lesson)
 	%AcceptHoeLesson.pressed.connect(_accept_hoe_lesson)
@@ -93,15 +97,31 @@ func _input(event: InputEvent) -> void:
 		elif page == Page.TALK:
 			_leave()
 
+func _fit_dialogue() -> void:
+	%Dialogue.offset_top = -226 if %Dialogue.size.x < 550 else -176
+	if page == Page.TALK:
+		_greeting()
+
 func _say(line: String, face: Mood) -> void:
 	var label: Label = %Speech
 	var bubble: Control = label.get_parent()
+	label.language = DialogueWrap.language()
 	label.text = line
 	var padding := Vector2(label.offset_left - label.offset_right, label.offset_top - label.offset_bottom)
+	var panel_width: float = %Dialogue.size.x
+	var right_margin := 48 if panel_width < 550 else 246
+	var room := panel_width - bubble.position.x - right_margin
+	# 줄 수를 유지하는 가장 좁은 폭으로 말풍선을 맞춰 마지막 줄에 몇 글자만 남지 않게 한다.
 	var font := label.get_theme_font("font")
-	var text_width := font.get_multiline_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
-	bubble.size.x = minf(231, ceilf(text_width) + padding.x + 1)
-	bubble.size.y = label.get_minimum_size().y + padding.y
+	var font_size := label.get_theme_font_size("font_size")
+	var text_width := DialogueWrap.balanced_width(line, font, font_size, room - padding.x - 1)
+	bubble.size.x = minf(room, text_width + padding.x + 1)
+	# 라벨 폭이 아직 갱신되지 않았을 수 있으므로 실제 줄 수로 높이를 직접 계산한다.
+	var lines := DialogueWrap.line_count(line, font, font_size, bubble.size.x - padding.x)
+	var spacing := label.get_theme_constant("line_spacing")
+	bubble.size.y = ceilf(lines * (font.get_height(font_size) + spacing) - spacing) + padding.y
+	# 이전 대사의 최소 높이가 남아 라벨이 말풍선 밖으로 늘어나지 않도록 새 대사 기준으로 다시 맞춘다.
+	label.set_deferred("size", bubble.size - padding)
 	bubble.position.y = maxf(12, roundf(greeting_center_y - bubble.size.y / 2.0))
 	%Portrait.texture = portrait_for(face)
 
@@ -114,16 +134,17 @@ static func portrait_for(face: Mood) -> AtlasTexture:
 	return region
 
 func _choices(enabled: bool) -> void:
-	var confirming := _conversation == Conversation.HOE_LESSON
+	var confirming := _conversation in [Conversation.HOE_LESSON, Conversation.HOE_FOLLOWUP]
+	%AcceptHoeLesson.text = tr("흙을 풀어 주니 편했어요.") if _conversation == Conversation.HOE_FOLLOWUP else tr("네, 써 볼게요.")
 	%Choices.visible = enabled
 	%BuyMenu.visible = not confirming
 	%SellMenu.visible = not confirming
 	%AcceptHoeLesson.visible = confirming
 	%Leave.visible = enabled
-	%DeliverOrder.visible = enabled and first_order.active(inventory)
+	%DeliverOrder.visible = enabled and (first_order.active(inventory) or first_order.wood_active(inventory))
 	%HoeLesson.visible = enabled and not confirming and first_order.can_offer_hoe_lesson(inventory)
 	if %DeliverOrder.visible:
-		_present_order()
+		_present_wood_order() if first_order.wood_active(inventory) else _present_order()
 	if enabled and confirming:
 		%AcceptHoeLesson.grab_focus()
 	elif %HoeLesson.visible:
@@ -144,11 +165,34 @@ func _present_order() -> void:
 		var line := tr(first_order.terms.one_more) if count == ShopOrder.QUANTITY - 1 else tr("어서 오세요! 오늘은 어떤 걸 찾으세요?")
 		_say(line, Mood.NEUTRAL)
 
+# 망가진 작업대를 고칠 목재 의뢰. 가방의 목재가 모자라면 다음 할 일을 안내하고 건네기를 막는다.
+func _present_wood_order() -> void:
+	var count := first_order.wood_in_bag(inventory)
+	var ready := count == ShopOrder.WOOD_GOAL
+	%DeliverOrder.disabled = not ready
+	if ready:
+		%DeliverOrder.text = tr("목재 %d개 건네기") % ShopOrder.WOOD_GOAL
+		_say(tr("목재를 가져오셨군요!\n이걸로 작업대를 고칠 수 있겠어요."), Mood.HAPPY)
+		return
+	%DeliverOrder.text = tr("목재 건네기 %d/%d") % [count, ShopOrder.WOOD_GOAL]
+	if not first_order.has_chopping_tool(inventory) and count == 0:
+		_say(tr("나무는 손도끼로 베면 돼요.\n나뭇가지와 돌멩이로 만들 수 있어요."), Mood.WORRIED)
+	else:
+		_say(tr("목재가 %d개 더 필요해요.\n근처 숲의 나무를 베어 보세요.") % (ShopOrder.WOOD_GOAL - count), Mood.WORRIED)
+
 func _customer() -> String:
 	return _customer_name if not _customer_name.is_empty() else tr("농부")
 
 func _deliver_order() -> void:
 	if page != Page.TALK:
+		return
+	if first_order.wood_active(inventory):
+		if inventory.fulfill_wood_request(first_order) > 0:
+			_conversation = Conversation.WOOD_THANKS
+			_choices(true)
+			_greeting()
+			order_filled.emit()
+			%Chime.play()
 		return
 	if inventory.fulfill_shop_order(first_order) > 0:
 		_conversation = Conversation.THANKS
@@ -164,23 +208,41 @@ func _hear_hoe_lesson() -> void:
 		_choices(true)
 
 func _accept_hoe_lesson() -> void:
-	if page == Page.TALK and _conversation == Conversation.HOE_LESSON and first_order.start_hoe_lesson(inventory):
-		_conversation = Conversation.GREETING
-		_greeting()
-		_choices(true)
+	if page != Page.TALK:
+		return
+	match _conversation:
+		Conversation.HOE_LESSON:
+			if not first_order.start_hoe_lesson(inventory):
+				return
+			_conversation = Conversation.HOE_ACCEPTED
+		Conversation.HOE_FOLLOWUP:
+			first_order.acknowledge_hoe_followup()
+			_conversation = Conversation.HOE_REPORTED
+		_:
+			return
+	_greeting()
+	_choices(true)
 
 func _greeting() -> void:
 	if _conversation == Conversation.THANKS:
 		_say(tr("고마워요, %s님!\n이만큼이면 오늘 주문은 딱 맞겠어요.") % _customer(), Mood.HAPPY)
 	elif _conversation == Conversation.HOE_LESSON:
-		var line := tr("%s님, 다음 수확 땐 호미를 한번 써 보세요. 손으로 거둘 때보다 일이 훨씬 빨라요.") % _customer()
+		_say(tr("%s님, 손님들이 수확할 때 호미가 편한지 자주 물어보세요. 호미로 세 포기만 거둬 보고 어땠는지 들려주실래요?") % _customer(), Mood.NEUTRAL)
+	elif _conversation == Conversation.HOE_ACCEPTED:
+		var line := tr("고마워요! 다음에 가게에 들르시면 어땠는지 들려주세요.")
 		if inventory.quantity("hoe") == 0:
-			line += " " + tr("마침 가게에도 있고, 직접 만들고 싶으시면 나뭇가지 두 개랑 덩굴 하나면 돼요.")
+			line += " " + tr("호미는 가게에 있어요. 목조 제작대에서 직접 만드셔도 돼요.")
 		_say(line, Mood.HAPPY)
 	elif _conversation == Conversation.HOE_FOLLOWUP:
-		_say(tr("호미 써 보셨어요? 손에 익으면 밭에 나갈 때 꼭 챙기게 된다니까요."), Mood.HAPPY)
+		_say(tr("지난번에 부탁드린 호미는 어떠셨어요? 손으로 거둘 때와 느낌이 달랐나요?"), Mood.NEUTRAL)
+	elif _conversation == Conversation.HOE_REPORTED:
+		_say(tr("아, 흙을 먼저 풀어 주시는군요! 손님들께도 그렇게 알려 드릴게요. 고마워요!"), Mood.HAPPY)
+	elif _conversation == Conversation.WOOD_THANKS:
+		_say(tr("덕분에 다시 장사할 수 있게 됐어요.\n정말 고마워요!"), Mood.HAPPY)
 	elif first_order.active(inventory):
 		_present_order()
+	elif first_order.wood_active(inventory):
+		_present_wood_order()
 	elif visited:
 		_say(tr("어서 오세요! 오늘은 어떤 걸 찾으세요?"), Mood.NEUTRAL)
 	else:
@@ -198,7 +260,7 @@ func _enter(customer_name := "") -> void:
 	show()
 	color.a = 0
 	var dim := create_tween()
-	dim.tween_property(self, "color:a", 0.55, 0.25)
+	dim.tween_property(self, "color:a", 0.18, 0.25)
 	await dim.finished
 	if first_order.has_hoe_followup():
 		_conversation = Conversation.HOE_FOLLOWUP
@@ -214,8 +276,6 @@ func _enter(customer_name := "") -> void:
 	greet.parallel().tween_property(%Speech, "modulate:a", 1.0, 0.12)
 	await greet.finished
 	page = Page.TALK
-	if _conversation == Conversation.HOE_FOLLOWUP:
-		first_order.acknowledge_hoe_followup()
 	_choices(true)
 
 func _leave() -> void:
@@ -233,6 +293,7 @@ func _leave() -> void:
 	page = Page.CLOSED
 	player.shop_open = false
 	player.refresh_visual()
+	conversation_closed.emit()
 
 func _back() -> void:
 	if page not in [Page.BUY, Page.SELL]:
@@ -240,6 +301,7 @@ func _back() -> void:
 	selling_all = false
 	_conversation = Conversation.GREETING
 	page = Page.TALK
+	color.a = 0.18
 	%Trade.hide()
 	%Dialogue.show()
 	_greeting()
@@ -253,6 +315,7 @@ func _open_trade(target: Page) -> void:
 	if page == target:
 		return
 	page = target
+	color.a = 0.55
 	%Dialogue.hide()
 	%Trade.show()
 	catalog_view.get_node("%Tabs").visible = page == Page.BUY

@@ -98,7 +98,7 @@ func check_retarget(center: Vector2i) -> void:
 func check_tree() -> void:
 	var view = game.get_node("Farm/FarmView")
 	var grid = game.grid
-	var cell: Vector2i = view._trees.keys()[0]
+	var cell: Vector2i = view._trees.keys().filter(func(c: Vector2i) -> bool: return grid.tree_at(c).size_class == 1)[0]
 	var tree: Sprite2D = view._trees[cell]
 	var foot: Vector2 = grid.tree_feet[cell]
 	var trunk: Vector2 = foot - grid.cell_center(cell)

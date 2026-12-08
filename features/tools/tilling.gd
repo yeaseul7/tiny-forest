@@ -124,7 +124,13 @@ func _resolve_action(cell: Vector2i) -> Dictionary:
 	var resolved := _action_from(tool, cell)
 	if not resolved.is_empty() or tool == _player.bare_hands_tool or uses_boundary_target(cell):
 		return resolved
+	# 도끼로 벨 수 없는 큰 나무는 흔들기로 바꾸지 않고 필요한 도구를 안내한다.
+	if _too_big_to_chop(cell):
+		return resolved
 	return _action_from(_player.bare_hands_tool, cell)
+
+func _too_big_to_chop(cell: Vector2i) -> bool:
+	return tool != null and tool.supported_actions.has("chop") and _grid.tree_feet.has(cell) and tool.max_tree_size < _grid.tree_at(cell).size_class
 
 func _action_equipment_at(cell: Vector2i) -> Resource:
 	var resolved := _resolve_action(cell)
@@ -139,8 +145,11 @@ func _action_duration(action: String, cell: Vector2i, equipment: Resource) -> fl
 		return _grid.weed_rules.pull_seconds
 	if action == "gather":
 		return 1.0
-	if action == "chop" and _player.inventory != null and _player.inventory.selected_id() == "axe" and _player.inventory.progression.level("logging") >= 2:
-		return 4.0
+	if action == "chop":
+		var seconds: float = equipment.duration_for(action)
+		if _player.inventory != null and _player.inventory.selected_id() == "axe" and _player.inventory.progression.level("logging") >= 2:
+			seconds = 4.0
+		return seconds * _grid.tree_at(cell).chop_time_scale
 	if action == "harvest":
 		return equipment.harvest_seconds(_grid.planted_crop(cell).harvest_seconds)
 	return equipment.duration_for(action)
@@ -426,9 +435,10 @@ func advance(delta: float) -> void:
 			tree_shaken.emit(work_cell)
 		"chop":
 			detail = _active_item_id
+			var tree: Resource = _grid.tree_at(work_cell)
+			subject = tree.id
 			applied = _grid.fell_tree(work_cell, _player.position)
 			if applied:
-				var tree: Resource = _grid.tree_definition
 				_player.inventory.add_item(tree.product.id, tree.yield_quantity)
 				wood_collected.emit(work_cell, tree.product.icon, tree.yield_quantity)
 		"till": applied = _grid.till_cells(_work_till_cells)
@@ -480,7 +490,7 @@ func _can_apply(action: String, cell: Vector2i, equipment: Resource) -> bool:
 			return _grid.tree_feet.has(cell) and equipment == _player.bare_hands_tool
 		"chop":
 			var inv = _player.inventory
-			var tree: Resource = _grid.tree_definition
+			var tree: Resource = _grid.tree_at(cell)
 			return _grid.tree_feet.has(cell) and equipment.max_tree_size >= tree.size_class and inv != null and inv.can_store(tree.product.id, tree.yield_quantity)
 		"till": return _grid.can_till(cell)
 		"harvest":
@@ -544,6 +554,8 @@ func action_hint() -> String:
 			return tr("%s 줍기 · 인벤토리 공간이 부족해요.") % tr(forage.display_name)
 	var resolved := _resolve_action(selected_cell)
 	if resolved.is_empty():
+		if _too_big_to_chop(selected_cell):
+			return tr("%s · 벌목용 도끼가 필요해요") % tr(_grid.tree_at(selected_cell).display_name)
 		if _grid.can_harvest(selected_cell):
 			var crop: Resource = _grid.planted_crop(selected_cell)
 			if _player.inventory == null or not _player.inventory.can_store(_grid.harvest_id(selected_cell), 1):

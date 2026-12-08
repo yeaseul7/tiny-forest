@@ -67,7 +67,7 @@ func _initialize() -> void:
 	var crafting := Inventory.new(Setup)
 	crafting.add_item("hoe", 2)
 	crafting.add_item("twig", 6)
-	crafting.add_item("vine", 3)
+	crafting.add_item("pebble", 3)
 	var before_craft := crafting.snapshot()
 	check(crafting.max_craft_batches("recipe_hoe") == 1 and not crafting.craft("recipe_hoe", 3) and crafting.snapshot() == before_craft, "도구 일괄 제작은 재료·수량 변경 없이 거절")
 	var job := preload("res://features/crafting/craft_job.gd").new()

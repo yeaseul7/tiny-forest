@@ -57,6 +57,39 @@ func check_tooltip(slot: Button) -> void:
 		check(word in words, "도끼 툴팁 " + word)
 	tip.free()
 
+func young_trees(grid) -> Array:
+	return grid.tree_feet.keys().filter(func(c: Vector2i) -> bool: return grid.tree_at(c).id == "young_tree")
+
+# 큰 나무는 벌목용 도끼부터 벨 수 있고, 같은 원화 열의 나무는 재생 후에도 같은 종류로 남는다.
+func check_big_tree(grid, player, work, inv) -> void:
+	var big: Array = grid.tree_feet.keys().filter(func(c: Vector2i) -> bool: return grid.tree_at(c).id == "big_tree")
+	check(not big.is_empty() and not young_trees(grid).is_empty(), "숲에 어린 나무와 큰 나무가 함께 있음")
+	if big.is_empty():
+		return
+	var cell: Vector2i = big[0]
+	var kind: Resource = grid.tree_at(cell)
+	check(kind.yield_quantity == 6 and kind.size_class == 2, "큰 나무는 목재 6개, 크기 2단계")
+	player.position = grid.tree_feet[cell] + Vector2.LEFT * grid.tile_size * 0.8
+	player.facing = Vector2i.RIGHT
+	player.refresh_visual()
+	inv.select_slot(1)
+	work.select_cell(cell)
+	check(not work.try_start() and grid.tree_feet.has(cell) and work.action_hint() == "큰 나무 · 벌목용 도끼가 필요해요", "손도끼로는 큰 나무를 흔들지도 베지도 않고 필요한 도끼 안내")
+	inv.add_item("felling_axe")
+	inv.assign_slot(5, "felling_axe")
+	inv.select_slot(5)
+	work.select_cell(cell)
+	var before: int = inv.quantity("wood")
+	check(work.try_start() and is_equal_approx(work._duration, 5.0), "벌목용 도끼로 큰 나무를 5초에 벰")
+	work.advance(4.99)
+	check(work.is_working() and inv.quantity("wood") == before, "완료 전에는 큰 나무 보상 보류")
+	work.advance(0.02)
+	check(not grid.tree_feet.has(cell) and inv.quantity("wood") == before + 6 and is_equal_approx(grid.pending_tree_regrowth[cell], 180.0), "큰 나무는 목재 6개와 3분 재생")
+	check(inv.progression.history.count("chop", "big_tree", "felling_axe") == 1, "벌목 기록에 나무 종류와 도구 저장")
+	var missions: Array = inv.progression.active_missions("logging")
+	var big_goal: Dictionary = missions.filter(func(m: Dictionary) -> bool: return m.id == "logging_fell_big_trees")[0]
+	check(missions.size() == 2 and inv.progression.progress_for(big_goal) == 1 and inv.progression.level("logging") == 2, "벌목 Lv.3 목표에 큰 나무 1/3 반영")
+
 func run() -> void:
 	var game = preload("res://game/main.tscn").instantiate()
 	root.add_child(game)
@@ -71,16 +104,14 @@ func run() -> void:
 	var tool = inv.catalog.axe.tilling_tool
 	var amount: int = grid.tree_definition.yield_quantity
 	check(amount == 3, "나무 한 그루의 목재 수량은 3개")
-	var cell: Vector2i = grid.tree_feet.keys()[0]
+	var cell: Vector2i = young_trees(grid)[0]
 	var bed_center: Vector2 = grid.cell_center(grid.bed_rect.get_center())
-	for candidate: Vector2i in grid.tree_feet:
+	for candidate: Vector2i in young_trees(grid):
 		if bed_center.distance_to(grid.tree_feet[candidate]) < bed_center.distance_to(grid.tree_feet[cell]):
 			cell = candidate
 	work.axe_struck.connect(func(_cell, _origin): impacts += 1)
 
-	player.position = grid.shop_door
-	tap(KEY_SPACE)
-	await create_timer(0.8).timeout
+	await preload("res://tests/work_fixture.gd").visit_shop(game)
 	shop.get_node("%BuyMenu").pressed.emit()
 	shop.catalog_view.get_node("%Tabs").get_child(2).pressed.emit()
 	shop.slots.axe.pressed.emit()
@@ -96,9 +127,10 @@ func run() -> void:
 	tap(KEY_ESCAPE)
 	tap(KEY_ESCAPE)
 	await create_timer(0.9).timeout
+	await preload("res://tests/work_fixture.gd").leave_shop_room(game)
 	if "--sequence" in OS.get_cmdline_user_args():
 		var clearing: Vector2 = grid.cell_center(grid.home.position - Vector2i(12, 3))
-		for candidate: Vector2i in grid.tree_feet:
+		for candidate: Vector2i in young_trees(grid):
 			if clearing.distance_to(grid.tree_feet[candidate]) < clearing.distance_to(grid.tree_feet[cell]):
 				cell = candidate
 	var foot: Vector2 = grid.tree_feet[cell]
@@ -253,8 +285,8 @@ func run() -> void:
 	check(player.position.x > foot.x + 10 and absf(player.position.y - (foot.y - 6 * grid.tile_size / 32.0)) < 0.1, "이동 입력으로 원래 줄기를 가로질러 통과")
 	await capture("axe_passage")
 	check(not view._trees.has(cell) and not work.try_start(), "제거된 나무 재작업 불가")
-	var next_cell: Vector2i = grid.tree_feet.keys()[0]
-	for candidate: Vector2i in grid.tree_feet:
+	var next_cell: Vector2i = young_trees(grid)[0]
+	for candidate: Vector2i in young_trees(grid):
 		if foot.distance_to(grid.tree_feet[candidate]) < foot.distance_to(grid.tree_feet[next_cell]):
 			next_cell = candidate
 	player.position = grid.tree_feet[next_cell] + Vector2.LEFT * grid.tile_size * 0.8
@@ -314,7 +346,7 @@ func run() -> void:
 	check(work.try_start() and work.active_action == "chop", "쉬는 나무도 도끼로는 벌목 가능")
 	work.cancel()
 	tap(KEY_1)
-	var other: Vector2i = grid.tree_feet.keys().filter(func(c): return c != next_cell)[0]
+	var other: Vector2i = young_trees(grid).filter(func(c): return c != next_cell)[0]
 	player.position = grid.tree_feet[other] + Vector2.LEFT * grid.tile_size * 0.8
 	work.select_cell(other)
 	check(work.try_start() and work.work_cell == other, "다른 나무는 즉시 흔들기 가능")
@@ -370,7 +402,7 @@ func run() -> void:
 		check(inv.quantity("twig") == owned + 2 and not grid.forage.has(landing) and forage._pending.is_empty(), "두 번째 수집 후 드롭 정리")
 	if inv.quantity("wood") > 0:
 		inv.sell({"wood": inv.quantity("wood")})
-	var fast_cell: Vector2i = grid.tree_feet.keys()[0]
+	var fast_cell: Vector2i = young_trees(grid)[0]
 	var fast_foot: Vector2 = grid.tree_feet[fast_cell]
 	player.position = fast_foot + Vector2.LEFT * grid.tile_size * 0.8
 	player.facing = Vector2i.RIGHT
@@ -387,6 +419,7 @@ func run() -> void:
 	check(work.is_working() and inv.quantity("wood") == wood_before_fast, "Lv.2 벌목 4초 직전에는 나무와 보상 유지")
 	work.advance(0.01)
 	check(not grid.tree_feet.has(fast_cell) and inv.quantity("wood") == wood_before_fast + 3, "Lv.2 손도끼는 4초에 목재 3개 지급")
+	check_big_tree(grid, player, work, inv)
 	game.free()
 	print("벌목 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(1 if failures else 0)

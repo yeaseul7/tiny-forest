@@ -106,8 +106,13 @@ func check_field_inputs(standing: Vector2i, chest_cell: Vector2i) -> void:
 	check(work.field_action == &"shop" and work.selected_cell == door, "커서로 상점 문 선택")
 	check(not marker.visible and view.work_target == work.NO_CELL, "상점 문을 가리켜도 바닥 표시 없음")
 	click(screen_at(door))
-	check(player.shop_open, "문을 한 번 클릭해 상점 열기")
-	key(KEY_ESCAPE)
+	check(player.greeting_open and not player.shop_open, "현관을 클릭하면 실내로 전환")
+	await game.get_node("HouseEntry").finished
+	var room = game.get_node("HUD/ShopRoom")
+	check(room.visible and room.is_physics_processing(), "클릭으로 들어간 뒤 실내에서 이동")
+	room.guest.position = room.doorway.get_center()
+	key(KEY_SPACE)
+	await game.get_node("HouseEntry").finished
 
 func check_bed_side_workbench() -> void:
 	var grid = game.grid
@@ -396,7 +401,8 @@ func run() -> void:
 	check(grid.sprinklers.has(vertex) and inv.quantity(grid.SPRINKLER_ITEM) == 1, "교차점에 한 번만 설치")
 	check(keeper.visible and not grid.installation_at(keeper.position) and not grid.installation_at(grid.cell_center(vertex)), "스프링클러 본체에 겹친 주민만 이동하고 물을 뿌리는 밭은 빈자리로 인정")
 	residents.register(keeper, shop_foot)
-	check_field_inputs(standing, right)
+	await check_field_inputs(standing, right)
+	await process_frame
 	game.free()
 	print("마우스 구조물 설치 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(int(failures > 0))

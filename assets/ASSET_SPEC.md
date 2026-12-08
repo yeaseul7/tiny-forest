@@ -4,7 +4,7 @@
 
 정면 디자인은 **C안**을 선택한 것으로 기록한다. `concepts/farmer-redesign-v2/front-comparison.png`는 디자인 비교판이며 런타임에 쓰지 않는다. 48×64px 원본, 팔레트, 투명 배경, 프레임 정렬을 검증한 에셋이 아니므로 자동 축소·적용하지 않는다. 현재는 C안을 기반으로 별도 이미지 생성 원본에서 후처리한 게임용 시트를 적용했다. 자세한 현재 규격은 player/c_farmer/README.md를 기준으로 한다.
 
-현재 그림은 이전 Python/Pillow 생성기의 픽셀·도형 조합으로 제작됐다. 지형은 FarmView가 이미 만들어진 PNG의 영역을 표시하고, 캐릭터·도구는 AnimatedSprite2D가 AtlasTexture를 재생한다. 게임 UI는 공통 테마의 PNG 9분할과 픽셀 글꼴을 사용한다. 머리 위 작업 게이지는 공통 테마의 목재 테두리와 단계별 명암을 사용한다. 앞으로 원화 제작에 이 방식을 추가·확장하지 않는다.
+현재 그림은 이전 Python/Pillow 생성기의 픽셀·도형 조합으로 제작됐다. 지형은 FarmView가 이미 만들어진 PNG의 영역을 표시하고, 캐릭터·도구는 AnimatedSprite2D가 AtlasTexture를 재생한다. 게임 UI는 공통 테마의 PNG 9분할과 픽셀 글꼴을 사용한다. 머리 위 작업 게이지는 공통 테마의 목재 테두리와 단계별 명암을 사용한다. 새 원화는 AGENTS.md의 원화 제작 규칙(레퍼런스 팔레트·광원·밀도 준수, 시안 승인 후 적용)에 따라 이미지 생성 도구나 코드 픽셀 작업으로 만든다.
 
 이전 생성기는 `tools/legacy/*.disabled`로 비활성화되어 있다. `tools/generate_assets.py`는 실행을 거부하는 안내 파일이다. 검증에서는 생성기를 import하거나 PNG를 덮어쓰지 않는다.
 
@@ -86,7 +86,7 @@ InventoryPanel과 각 슬롯은 NinePatchRect에 목재·양피지 PNG를 표시
 5. `test_asset_binding.gd`와 `test_art.py`와 Godot의 animation/inventory/tilling/work_feedback/farm_care/planting/movement/farm_rendering 테스트를 수행한다. render_preview.gd로 실행 화면을 확인한다.
 6. 승인 PNG와 리소스·uid·검증 문서를 함께 관리한다. 생성기를 실행하지 않는다.
 
-Godot의 draw_texture_rect_region은 외부 PNG를 화면에 배치하는 표시 경로로 유지한다. 이를 사용해 도형·픽셀 원화를 새로 만드는 것은 금지한다. 현재 수치·라벨과 입력 UI는 게임 인터페이스이며 PNG 교체를 위해 게임 상태 로직에 연결하지 않는다.
+Godot의 draw_texture_rect_region은 외부 PNG를 화면에 배치하는 표시 경로로 유지한다. 게임 실행 중에 이 경로로 도형·픽셀 원화를 그리지 않는다. 원화는 미리 만든 PNG로 둔다. 현재 수치·라벨과 입력 UI는 게임 인터페이스이며 PNG 교체를 위해 게임 상태 로직에 연결하지 않는다.
 
 울타리의 표시 기준점은 가로대 (0,18), 측면 (4,14), 기둥 (7,22)이다. 두 가로대 사이에는 풀이 비치고, 남쪽 입구에는 나이테가 보이는 끝기둥 한 쌍을 배치한다. 출처·라이선스·승인 내역은 승인 PNG 적용 시 asset_contract.json에 함께 기록한다.
 
@@ -135,3 +135,5 @@ Godot의 draw_texture_rect_region은 외부 PNG를 화면에 배치하는 표시
 ## 겨울 눈사람과 12월 트리
 
 겨울 농장의 빨간 모자 눈사람은 32×40px, 발 (16,38)인 장식이다. 밭 북동쪽을 우선하여 채집물과 시설·통로를 피한다. 기기의 현지 달력이 12월이고 게임이 겨울이면 기존 일반 나무 일부를 크리스마스 전나무로 표시한다. 게임에 다시 포커스하거나 현지 분이 바뀌면 실제 월을 확인한다. 트리 시트는 192×112px, 발 (48,102), 절단선 y=94인 두 변형이며 기존 나무의 흔들기·벌목·그루터기·목재 지급·재생 경로를 공유한다. 겨울 PNG는 `assets/structures/seasons/winter/`, 생성 원본과 프롬프트는 `assets/concepts/winter-festival/`에 있다.
+
+상점 실내는 `assets/structures/shop_room.png`(384×300)를 75% 배율로 표시한다. 원본은 `assets/concepts/farm-shop/shop_room_source.png`다. 창가 화분 세 개, 채소 매대와 벤치를 둔 기존 시안에서 계산대 뒤의 인물만 제거했다. `features/shop/shop_room.tscn`은 현재 상점 주인 PNG를 별도로 표시하고 같은 배경의 계산대 앞부분을 인물 위에 겹친다.

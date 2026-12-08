@@ -5,6 +5,9 @@
 
 [resource]
 script = ExtResource("tree")
+id = "young_tree"
+display_name = "어린 나무"
+art_variant = 1
 product = ExtResource("wood")
 yield_quantity = 3
 regrowth_seconds = 60

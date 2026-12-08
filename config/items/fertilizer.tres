@@ -27,4 +27,4 @@ work_texture = ExtResource("5")
 consumable = true
 tilling_tool = ExtResource("4")
 sprite_frames = ExtResource("frames")
-buy_price = 5
+buy_price = 3

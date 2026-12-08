@@ -285,7 +285,7 @@ func run() -> void:
 	check_item_tip(seed_slot._make_custom_tooltip(seed_slot.tooltip_text), ["시금치 씨앗", "수확 도구 및 계절", "성장", "60초", "구매", "%d원" % inventory.catalog.spinach_seed.buy_price, "1–6 또는 드래그 · 퀵슬롯 등록\n우클릭 · 폐기 메뉴"])
 	var tooltip = preload("res://features/inventory/item_tooltip.gd")
 	check_item_tip(tooltip.new("호미", inventory.catalog.hoe), ["호미", "용도", "경작 · 작물 수확", "경작 시간", "2초", "수확 가능 등급", "1등급까지", "수확 시간 단축", "50%", "작업 범위", "1칸 거리", "구매", "%d원" % inventory.catalog.hoe.buy_price])
-	for sample in [["fertilizer", "소똥 비료", "하급", "10%", "5원"], ["bone_meal", "뼛가루 비료", "중급", "15%", "9원"], ["bat_guano", "박쥐똥 비료", "상급", "20%", "16원"]]:
+	for sample in [["fertilizer", "소똥 비료", "하급", "10%", "3원"], ["bone_meal", "뼛가루 비료", "중급", "15%", "6원"], ["bat_guano", "박쥐똥 비료", "상급", "20%", "16원"]]:
 		var feed = inventory.catalog[sample[0]]
 		var words := [sample[1], "등급", sample[2], "성장 시간 단축", sample[3], "희귀 작물", "%d%%" % feed.rare_percent]
 		words.append_array(["구매", sample[4]])
@@ -364,11 +364,13 @@ func run() -> void:
 	check(bag_position.x > move_start.x and not player.is_moving, "가방을 열면 자유 이동이 멈춘다")
 	check(player.position == bag_position, "가방을 연 위치에 그대로 선다")
 	ui.set_inventory_open(false)
-	player.configure(scene.grid, 5.0, Vector2i(4, 4))
+	var plain_ground := Vector2i(4, 4)
+	player.configure(scene.grid, 5.0, plain_ground)
 	for id in ["spinach_seed", "watering_can"]:
 		inventory.assign_slot(2, id)
 		inventory.select_slot(2)
-		check(not work.try_start(), "Non-tilling items remain blocked")
+		work.select_cell(plain_ground)
+		check(not work.try_start(), "밭 밖 빈 땅에서 씨앗과 물뿌리개로 작업을 시작할 수 없음")
 		for entry in [["move_left", 1], ["move_right", 2], ["move_up", 3], ["move_down", 0]]:
 			Input.action_press(entry[0])
 			player._physics_process(0.2)

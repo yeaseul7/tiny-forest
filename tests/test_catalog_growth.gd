@@ -24,7 +24,7 @@ func run() -> void:
 		recipe.product = recipe.product.duplicate()
 		recipe.product.display_name = "검수용 긴 목조 도구 이름 %d" % i
 		recipe.category = "벌목 도구"
-		for key: String in ["twig", "vine", "wood", "spinach_seed", "lettuce_seed", "pea_seed", "watering_can", "hoe"]:
+		for key: String in ["twig", "pebble", "wood", "spinach_seed", "lettuce_seed", "pea_seed", "watering_can", "hoe"]:
 			recipe.materials[key] = 2
 		stock.progression.recipes[recipe.id] = recipe
 		stock.progression.learned[recipe.id] = true

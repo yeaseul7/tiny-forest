@@ -164,10 +164,24 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "assets/concepts/farm-shop/shopkeeper_pink_walk_source.png 및 shopkeeper_pink_front_step_source.png. 승인 디자인을 기준으로 ImageGen에서 방향별 보행과 반대발 디딤을 제작.",
+      "source": "assets/concepts/farm-shop/shopkeeper_pink_walk_source.png 및 shopkeeper_pink_front_step_source.png. 승인 디자인의 방향별 보행과 반대발 디딤 원화. 오른쪽 걸음의 마지막 디딤은 왼쪽 행의 팔을 뒤로 뻗은 프레임을 좌우 반전해 사용.",
       "license": "프로젝트용 이미지 생성 원화.",
       "approval": "2026-12-07 사용자가 정면 디자인을 승인하고 게임 적용 및 부족한 에셋 제작을 요청.",
       "status": "아래·왼쪽·오른쪽·위 각 4프레임, 64×108px, 발 (32,106)."
+    },
+    {
+      "path": "assets/structures/shop_room.png",
+      "category": "structures",
+      "size": [
+        384,
+        300
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/farm-shop/shop_room_source.png. 기존 상점 실내 최종 시안에서 ImageGen으로 계산대 뒤 인물만 지우고 빈 벽과 창틀, 계산대를 복원한 뒤 원본을 잘라 Nearest로 축소.",
+      "license": "프로젝트용 이미지 생성 원화.",
+      "approval": "2026-12-08 기존 상점 실내에 들어가 현재 상점 주인과 대화하도록 적용 요청.",
+      "status": "상점 실내 배경과 계산대 가림 영역. 상점 주인은 기존 별도 PNG로 표시."
     },
     {
       "path": "assets/structures/headman_room.png",
@@ -3698,34 +3712,6 @@
       "status": "딸기 피해 후 회복 중인 포기"
     },
     {
-      "path": "assets/field_events/weed_pull_rooted.png",
-      "category": "field_events",
-      "size": [
-        1006,
-        333
-      ],
-      "mode": "RGBA",
-      "alpha": "opaque",
-      "source": "잡초 뽑기 시안 · ImageGen exec-1841acb2-cfbd-48e4-b0fe-3c3125630f06.png · 일러스트 영역 (282,317)에서 1006×333px 추출.",
-      "license": "프로젝트용 생성 원화",
-      "approval": "사용자가 시안대로 게임 적용 요청.",
-      "status": "보관 원화 · 잡초 뽑기 전."
-    },
-    {
-      "path": "assets/field_events/weed_pull_pulled.png",
-      "category": "field_events",
-      "size": [
-        1006,
-        333
-      ],
-      "mode": "RGBA",
-      "alpha": "opaque",
-      "source": "잡초 뽑기 시안 · ImageGen exec-09d85c8d-06d6-43e6-ab10-b8db7cee0f6b.png · 일러스트 영역 (282,317)에서 1006×333px 추출.",
-      "license": "프로젝트용 생성 원화",
-      "approval": "사용자가 시안대로 게임 적용 요청.",
-      "status": "보관 원화 · 잡초 뽑은 뒤."
-    },
-    {
       "path": "assets/player/c_farmer/weed_pull.png",
       "category": "player",
       "size": [
@@ -3748,10 +3734,192 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "ImageGen exec-ab77fcf1-499b-4830-80fd-2f6fc19ae744.png · 투명 영역 분리 및 최근접 축소",
-      "license": "프로젝트용 생성 원화",
-      "approval": "제작·적용 요청. 사용자 시각 승인 대기.",
-      "status": "뽑힌 잡초 아이콘 · 밭, 가방, 상점, 제작대 공용"
+      "source": "수작업 픽셀 시안(로제트형 잡초 32×32). 2026-12-08 사용자 요청으로 '코드 픽셀 원화 금지' 규칙의 예외를 허용받아 수작업 픽셀 배치로 제작. 상추 원화 팔레트(외곽선 2·초록 6·흙 3색)만 사용.",
+      "license": "프로젝트 원화",
+      "approval": "사용자 시안 확인 후 기존 잡초 전체 교체 요청 (2026-12-08).",
+      "status": "잡초 아이콘 · 가방, 상점, 제작대, 손에 든 잡초 공용"
+    },
+    {
+      "path": "assets/field_events/field_weed.png",
+      "category": "field_events",
+      "size": [
+        16,
+        16
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/items/weed.png과 같은 디자인의 밭 표시용 16×16 축약판. 2026-12-08 사용자 요청으로 '코드 픽셀 원화 금지' 규칙의 예외를 허용받아 수작업 픽셀 배치로 제작. 상추 원화 팔레트(외곽선 2·초록 6·흙 3색)만 사용.",
+      "license": "프로젝트 원화",
+      "approval": "사용자 시안 확인 후 기존 잡초 전체 교체 요청 (2026-12-08).",
+      "status": "밭에 자란 잡초 · FarmView가 1배 픽셀 밀도로 표시"
+    },
+    {
+      "path": "assets/ui/weather/clear.png",
+      "category": "ui",
+      "size": [
+        16,
+        16
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "2026-12-08 사용자 요청으로 '코드 픽셀 원화 금지' 규칙의 예외를 허용받아 수작업 픽셀 배치로 제작. 시안은 assets/concepts/weather/.",
+      "license": "프로젝트 원화",
+      "approval": "사용자 시안 확인 후 아지랑이를 빼고 구현 요청 (2026-12-08).",
+      "status": "예보 아이콘 · 맑음"
+    },
+    {
+      "path": "assets/ui/weather/rain.png",
+      "category": "ui",
+      "size": [
+        16,
+        16
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "2026-12-08 사용자 요청으로 '코드 픽셀 원화 금지' 규칙의 예외를 허용받아 수작업 픽셀 배치로 제작. 시안은 assets/concepts/weather/.",
+      "license": "프로젝트 원화",
+      "approval": "사용자 시안 확인 후 아지랑이를 빼고 구현 요청 (2026-12-08).",
+      "status": "예보 아이콘 · 비"
+    },
+    {
+      "path": "assets/ui/weather/thunderstorm.png",
+      "category": "ui",
+      "size": [
+        16,
+        16
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "2026-12-08 사용자 요청으로 '코드 픽셀 원화 금지' 규칙의 예외를 허용받아 수작업 픽셀 배치로 제작. 시안은 assets/concepts/weather/.",
+      "license": "프로젝트 원화",
+      "approval": "사용자 시안 확인 후 아지랑이를 빼고 구현 요청 (2026-12-08).",
+      "status": "예보 아이콘 · 뇌우"
+    },
+    {
+      "path": "assets/ui/weather/drought.png",
+      "category": "ui",
+      "size": [
+        16,
+        16
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "2026-12-08 사용자 요청으로 '코드 픽셀 원화 금지' 규칙의 예외를 허용받아 수작업 픽셀 배치로 제작. 시안은 assets/concepts/weather/.",
+      "license": "프로젝트 원화",
+      "approval": "사용자 시안 확인 후 아지랑이를 빼고 구현 요청 (2026-12-08).",
+      "status": "예보 아이콘 · 가뭄(여름)"
+    },
+    {
+      "path": "assets/ui/weather/typhoon.png",
+      "category": "ui",
+      "size": [
+        16,
+        16
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "2026-12-08 사용자 요청으로 '코드 픽셀 원화 금지' 규칙의 예외를 허용받아 수작업 픽셀 배치로 제작. 시안은 assets/concepts/weather/.",
+      "license": "프로젝트 원화",
+      "approval": "사용자 시안 확인 후 아지랑이를 빼고 구현 요청 (2026-12-08).",
+      "status": "예보 아이콘 · 태풍(가을)"
+    },
+    {
+      "path": "assets/ui/weather/snow.png",
+      "category": "ui",
+      "size": [
+        16,
+        16
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "2026-12-08 사용자 요청으로 '코드 픽셀 원화 금지' 규칙의 예외를 허용받아 수작업 픽셀 배치로 제작. 시안은 assets/concepts/weather/.",
+      "license": "프로젝트 원화",
+      "approval": "사용자 시안 확인 후 아지랑이를 빼고 구현 요청 (2026-12-08).",
+      "status": "예보 아이콘 · 눈(겨울)"
+    },
+    {
+      "path": "assets/effects/weather/rain_streak.png",
+      "category": "effects",
+      "size": [
+        8,
+        8
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "2026-12-08 사용자 요청으로 '코드 픽셀 원화 금지' 규칙의 예외를 허용받아 수작업 픽셀 배치로 제작. 시안은 assets/concepts/weather/.",
+      "license": "프로젝트 원화",
+      "approval": "사용자 시안 확인 후 아지랑이를 빼고 구현 요청 (2026-12-08).",
+      "status": "비 빗줄기 파티클"
+    },
+    {
+      "path": "assets/effects/weather/storm_streak.png",
+      "category": "effects",
+      "size": [
+        8,
+        8
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "2026-12-08 사용자 요청으로 '코드 픽셀 원화 금지' 규칙의 예외를 허용받아 수작업 픽셀 배치로 제작. 시안은 assets/concepts/weather/.",
+      "license": "프로젝트 원화",
+      "approval": "사용자 시안 확인 후 아지랑이를 빼고 구현 요청 (2026-12-08).",
+      "status": "뇌우·태풍 강풍 빗줄기 파티클"
+    },
+    {
+      "path": "assets/effects/weather/rain_splash.png",
+      "category": "effects",
+      "size": [
+        32,
+        4
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "2026-12-08 사용자 요청으로 '코드 픽셀 원화 금지' 규칙의 예외를 허용받아 수작업 픽셀 배치로 제작. 시안은 assets/concepts/weather/.",
+      "license": "프로젝트 원화",
+      "approval": "사용자 시안 확인 후 아지랑이를 빼고 구현 요청 (2026-12-08).",
+      "status": "빗방울 튐 4프레임(8×4px 가로 시트)"
+    },
+    {
+      "path": "assets/effects/weather/snowflakes.png",
+      "category": "effects",
+      "size": [
+        15,
+        5
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "2026-12-08 사용자 요청으로 '코드 픽셀 원화 금지' 규칙의 예외를 허용받아 수작업 픽셀 배치로 제작. 시안은 assets/concepts/weather/.",
+      "license": "프로젝트 원화",
+      "approval": "사용자 시안 확인 후 아지랑이를 빼고 구현 요청 (2026-12-08).",
+      "status": "눈송이 3크기(5×5px 가로 시트, 무작위 선택)"
+    },
+    {
+      "path": "assets/effects/weather/dust_motes.png",
+      "category": "effects",
+      "size": [
+        6,
+        2
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "2026-12-08 사용자 요청으로 '코드 픽셀 원화 금지' 규칙의 예외를 허용받아 수작업 픽셀 배치로 제작. 시안은 assets/concepts/weather/.",
+      "license": "프로젝트 원화",
+      "approval": "사용자 시안 확인 후 아지랑이를 빼고 구현 요청 (2026-12-08).",
+      "status": "가뭄 흙먼지 2종(3×2px 가로 시트)"
+    },
+    {
+      "path": "assets/effects/weather/drought_cracks.png",
+      "category": "effects",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "2026-12-08 사용자 요청으로 '코드 픽셀 원화 금지' 규칙의 예외를 허용받아 수작업 픽셀 배치로 제작. 시안은 assets/concepts/weather/.",
+      "license": "프로젝트 원화",
+      "approval": "사용자 시안 확인 후 아지랑이를 빼고 구현 요청 (2026-12-08).",
+      "status": "가뭄 날 물 주지 않은 빈 농지의 갈라짐 덮개 · 좌표 해시로 뒤집기 4변형"
     }
   ]
 }

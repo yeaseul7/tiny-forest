@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bd3ow0qnefswk"
-path="res://.godot/imported/weed_pull_pulled.png-9fa521e782b46ea00ec716e5d86a625f.ctex"
+uid="uid://bkiv4u4xvyuoa"
+path="res://.godot/imported/thunderstorm.png-f2f02eabc057ec044ef66aac079175d7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/field_events/weed_pull_pulled.png"
-dest_files=["res://.godot/imported/weed_pull_pulled.png-9fa521e782b46ea00ec716e5d86a625f.ctex"]
+source_file="res://assets/ui/weather/thunderstorm.png"
+dest_files=["res://.godot/imported/thunderstorm.png-f2f02eabc057ec044ef66aac079175d7.ctex"]
 
 [params]
 

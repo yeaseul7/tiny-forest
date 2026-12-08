@@ -165,8 +165,12 @@ func field_action(aim: Vector2i, work_cell: Vector2i) -> StringName:
 			return &"headman_home"
 		if _headman_at_farm() and _targets_resident(farm.get_node("Headman"), aim):
 			return &"headman"
-		if not shopkeeper_away and _targets_resident(farm.get_node("FarmView").shopkeeper, aim):
-			return &"shop"
+		var door: Vector2 = grid.shop_door
+		var porch := Rect2(door - Vector2(0.48, 0.4) * grid.tile_size, Vector2(0.96, 1.20) * grid.tile_size)
+		if not shopkeeper_away and grid.shop_bounds.has_area() and porch.has_point(player.position):
+			var entrance := Rect2(door - Vector2(0.43, 1.75) * grid.tile_size, Vector2(0.86, 2.3) * grid.tile_size)
+			if not using_mouse() or entrance.has_point(pointer_in_farm()):
+				return &"shop"
 	if grid.is_farmland(standing) or (aim == standing + player.facing and grid.is_farmland(aim)):
 		if active():
 			return &"place"
@@ -182,8 +186,6 @@ func field_action(aim: Vector2i, work_cell: Vector2i) -> StringName:
 		return &"work"
 	if grid.at_workbench(player.position) and (not using_mouse() or grid.bench_bounds.has_point(pointer_in_farm())):
 		return &"bench"
-	if not shopkeeper_away and grid.at_shop_door(player.position) and (not using_mouse() or grid.shop_bounds.has_point(pointer_in_farm()) or aim == grid.cell_at(grid.shop_door)):
-		return &"shop"
 	return &"work" if work_cell != work.NO_CELL else &""
 
 func _input(event: InputEvent) -> void:

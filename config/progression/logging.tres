@@ -8,6 +8,7 @@ script = ExtResource("1")
 id = "logging"
 title = "벌목"
 icon = ExtResource("icon")
+level_cap = 3
 missions = {2: [
   {
     "id": "logging_first_tree",
@@ -27,5 +28,28 @@ missions = {2: [
     "label": "손도끼로 나무 베기",
     "action": "chop",
     "detail": "axe"
+  },
+  {
+    "id": "shop_wood_order",
+    "on_request": true,
+    "label": "상점에 목재 5개 가져다주기"
+  }
+], 3: [
+  {
+    "id": "logging_make_felling_axe",
+    "label": "벌목용 도끼 제작",
+    "action": "craft",
+    "items": [
+      "felling_axe"
+    ]
+  },
+  {
+    "id": "logging_fell_big_trees",
+    "label": "큰 나무 3그루 베기",
+    "action": "chop",
+    "items": [
+      "big_tree"
+    ],
+    "goal": 3
   }
 ]}

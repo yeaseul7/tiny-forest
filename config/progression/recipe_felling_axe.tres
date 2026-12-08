@@ -13,7 +13,6 @@ category = "벌목 도구"
 skill = "logging"
 required_level = 2
 price = 100
-available = false
 materials = {"wood": 5, "vine": 2}
 icon = ExtResource("icon")
 description = "긴 자루에 묵직한 날을 단 벌목용 도끼."

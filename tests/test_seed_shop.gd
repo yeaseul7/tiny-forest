@@ -21,9 +21,12 @@ func tap(key: Key) -> void:
 		root.push_input(event, true)
 
 func click(button: Button) -> void:
+	click_at(button.get_global_rect().get_center())
+
+func click_at(point: Vector2) -> void:
 	for pressed in [true, false]:
 		var event := InputEventMouseButton.new()
-		event.position = button.get_global_rect().get_center()
+		event.position = point
 		event.button_index = MOUSE_BUTTON_LEFT
 		event.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
 		event.pressed = pressed
@@ -91,9 +94,7 @@ func check_hoe_purchase(scene: Node) -> void:
 	var shop = scene.get_node("HUD/SeedShop")
 	var bag = scene.get_node("HUD/Inventory")
 	var hoe: Resource = inv.catalog.hoe
-	player.position = grid.shop_door
-	tap(KEY_SPACE)
-	await create_timer(0.8).timeout
+	await preload("res://tests/work_fixture.gd").visit_shop(scene)
 	click(shop.get_node("%BuyMenu"))
 	await process_frame
 	click(shop.catalog_view.get_node("%Tabs").get_child(2))
@@ -124,6 +125,7 @@ func check_hoe_purchase(scene: Node) -> void:
 	tap(KEY_ESCAPE)
 	tap(KEY_ESCAPE)
 	await create_timer(0.9).timeout
+	await preload("res://tests/work_fixture.gd").leave_shop_room(scene)
 	tap(KEY_I)
 	await process_frame
 	click(bag.bag_slots[inv.bag_index("hoe")])
@@ -397,15 +399,41 @@ func run() -> void:
 	player.facing = Vector2i.RIGHT
 	work.clear_mouse_target()
 	scene._process(0.0)
-	check(not shop.visible and scene.get_node("HUD/WorkStatus").text.contains("농장 상점"), "가게 옆에 다가가면 Space 안내 표시")
+	var room = scene.get_node("HUD/ShopRoom")
 	tap(KEY_SPACE)
-	await process_frame
-	check(shop.visible and player.shop_open and not work.is_working(), "가게 옆에서 바깥을 바라봐도 Space 한 번에 대화 시작")
+	check(not shop.visible and not room.visible and not player.interaction_blocked, "건물 옆에서는 대화나 입장 불가")
+	work.cancel()
+	player.position = grid.shop_door
+	tap(KEY_SPACE)
+	check(player.greeting_open and not shop.visible, "현관을 누르면 대화 대신 실내로 전환")
+	await scene.get_node("HouseEntry").finished
+	check(room.visible and room.is_physics_processing() and not shop.visible, "남쪽 출입문에서 탐색 시작")
 	for control in ["Controls", "Position", "WorkStatus", "Inventory"]:
 		check(not scene.get_node("HUD/" + control).is_visible_in_tree(), "상점 입장 중 HUD 숨김 " + control)
+	tap(KEY_SPACE)
+	check(not shop.visible, "계산대에서 멀 때에는 대화 불가")
+	Input.action_press("move_up")
+	for step in 80:
+		room._physics_process(1.0 / 60.0)
+	Input.action_release("move_up")
+	check(room._near_host() and not room._can_stand(room.guest.position + Vector2.UP * 2), "계산대에 다가가고 가구 앞에서 정지")
+	tap(KEY_SPACE)
 	await create_timer(0.8).timeout
 	check(shop.get_node("%Speech").text == "처음 뵙네요. 반가워요!\n이 마을에서 농사를 시작하셨나요?", "첫 방문 인사")
 	check_speech_layout(shop.get_node("%Portrait"), shop.get_node("%GreetingBubble"), shop.get_node("%Speech"))
+	# 긴 대사 다음 짧은 대사로 바뀌어도 이전 높이가 남아 글자가 말풍선 테두리에 겹치지 않는다.
+	var first_line: String = shop.get_node("%Speech").text
+	for locale in ["ko", "en", "ja", "zh_CN"]:
+		TranslationServer.set_locale(locale)
+		for line in ["%s님, 손님들이 수확할 때 호미가 편한지 자주 물어보세요. 호미로 세 포기만 거둬 보고 어땠는지 들려주실래요?", "아, 흙을 먼저 풀어 주시는군요! 손님들께도 그렇게 알려 드릴게요. 고마워요!", "다음에 또 들러 주세요!"]:
+			shop._say(tr(line).replace("%s", "나리"), shop.Mood.NEUTRAL)
+			await process_frame
+			var bubble_rect: Rect2 = shop.get_node("%GreetingBubble").get_global_rect()
+			var label: Label = shop.get_node("%Speech")
+			check(bubble_rect.grow(-5).encloses(label.get_global_rect()) and label.size.y == label.get_minimum_size().y, "말풍선 크기에 맞춘 대사 높이 · %s · %s" % [locale, line.left(12)])
+	TranslationServer.set_locale("ko")
+	shop._say(first_line, shop.Mood.SURPRISED)
+	await process_frame
 	var buy: Button = shop.get_node("%BuyMenu")
 	var sell: Button = shop.get_node("%SellMenu")
 	var leave: Button = shop.get_node("%Leave")
@@ -570,12 +598,12 @@ func run() -> void:
 		tip.free()
 		if id == "bone_meal":
 			await capture("fertilizer_shop")
-	check(not shop.detail_view.get_node("%GrowthFact").visible and not shop.detail_view.get_node("%HarvestPriceFact").visible and shop.detail_view.get_node("%SeedPrice").text == "5원" and shop.detail_view.get_node("%Info").visible, "비료에는 구매가와 실제 효과만 표시")
-	inv.money = 4
+	check(not shop.detail_view.get_node("%GrowthFact").visible and not shop.detail_view.get_node("%HarvestPriceFact").visible and shop.detail_view.get_node("%SeedPrice").text == "%d원" % inv.catalog.fertilizer.buy_price and shop.detail_view.get_node("%Info").visible, "비료에는 구매가와 실제 효과만 표시")
+	inv.money = inv.catalog.fertilizer.buy_price - 1
 	inv.changed.emit()
 	check(shop.controls.get_node("%Submit").disabled and shop.controls.get_node("%Status").text.contains("부족"), "1원 부족 안내")
 	check(not inv.purchase("fertilizer"), "잔액 부족 거절")
-	inv.money = 5
+	inv.money = inv.catalog.fertilizer.buy_price
 	check(inv.purchase("fertilizer") and inv.money == 0, "가격과 같은 잔액 허용")
 	check(not inv.purchase("watering_can") and not inv.purchase("lettuce_seed", 0), "비판매 도구와 잘못된 수량 거절")
 	click(shop.catalog_view.get_node("%Tabs").get_child(3))
@@ -590,9 +618,9 @@ func run() -> void:
 	click(shop.get_node("%Leave"))
 	check(shop.get_node("%Speech").text == "다음에 또 들러 주세요!", "퇴장할 때 존댓말로 배웅")
 	await create_timer(0.9).timeout
-	check(not shop.visible and not player.interaction_blocked, "퇴장 후 입력 복구")
-	check(bag.quick_bar.is_visible_in_tree() and scene.get_node("HUD/Controls").is_visible_in_tree() and not balance.is_visible_in_tree(), "퇴장 후 HUD와 퀵슬롯만 복구")
-	tap(KEY_SPACE)
+	check(not shop.visible and room.is_physics_processing() and player.interaction_blocked, "대화를 닫으면 계산대 앞에서 실내 보행 재개")
+	check(not bag.quick_bar.is_visible_in_tree() and not balance.is_visible_in_tree(), "실내에 머무는 동안 필드 HUD 숨김")
+	click_at(room.host.get_global_transform_with_canvas() * Vector2(0, -48))
 	await create_timer(0.8).timeout
 	check(shop.get_node("%Speech").text == "어서 오세요! 오늘은 어떤 걸 찾으세요?", "재방문 인사")
 	click(shop.get_node("%BuyMenu"))
@@ -646,7 +674,9 @@ func run() -> void:
 	tap(KEY_ESCAPE)
 	tap(KEY_ESCAPE)
 	await create_timer(0.9).timeout
-	check(not shop.visible and not player.interaction_blocked, "인사 화면 Esc로 퇴장")
+	check(not shop.visible and room.is_physics_processing(), "Esc로 계산대 대화 마침")
+	await preload("res://tests/work_fixture.gd").leave_shop_room(scene)
+	check(not room.visible and not player.interaction_blocked and bag.quick_bar.is_visible_in_tree(), "남쪽 문을 걸어 나와 농장 조작과 퀵슬롯 복구")
 	# 모든 품종을 등록된 데이터에서 가져와 구매·파종·성장·괭이 수확·판매·재구매한다.
 	var cell: Vector2i = grid.bed_rect.get_center()
 	player.position = grid.cell_center(cell + Vector2i.UP)
