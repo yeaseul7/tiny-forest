@@ -49,11 +49,10 @@ func goal_timeline(id: String, requests: Dictionary) -> Dictionary[int, Array]:
 	var current := level(id)
 	for issued_level in range(1, current + 1):
 		for mission: Dictionary in skills[id].missions.get(issued_level + 1, []):
-			var done: bool = completed.has(mission.id) or requests.get(mission.id, false)
-			if mission.get("on_request", false) and not done and not requests.has(mission.id):
+			if mission.get("on_request", false) and not completed.has(mission.id) and not requests.has(mission.id):
 				continue
 			var goal: int = mission.get("goal", 1)
-			var value := goal if done else progress_for(mission)
+			var value := maxi(progress_for(mission), requests.get(mission.id, 0))
 			# 레벨만 남은 옛 저장은 플레이하지 않은 목표에 완료 표시를 만들지 않는다.
 			if issued_level < current and value < goal and not requests.has(mission.id):
 				continue

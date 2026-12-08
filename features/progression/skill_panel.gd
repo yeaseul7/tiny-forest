@@ -44,7 +44,10 @@ func refresh(inventory: RefCounted) -> void:
 	var current: Array = groups.get(level, [])
 	var done := current.filter(func(entry: Dictionary): return entry.complete).size()
 	%Tabs.present(progress, selected_id)
-	%Status.present(skill, level, done, current.size())
+	var missions: Array = progress.active_missions(selected_id)
+	var npc_requests := not missions.is_empty() and missions.all(func(mission: Dictionary): return mission.get("on_request", false))
+	$Body/Right/Heading.text = tr("NPC 의뢰") if npc_requests else tr("성장 목표")
+	%Status.present(skill, level, done, missions.size(), npc_requests)
 	var rewards: Dictionary = request_reward_amounts.call() if request_reward_amounts.is_valid() else {}
 	%Goals.present(inventory, groups, rewards)
 	var locale := TranslationServer.get_locale()

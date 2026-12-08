@@ -12,6 +12,8 @@ var bird
 var inv
 var work
 var pests
+var weed_game
+var clock_us := 1000000
 var cell: Vector2i
 var ticket := 100
 var draws := 0
@@ -44,6 +46,8 @@ func setup() -> void:
 	bird = game.get_node("Farm/FieldSparrow")
 	pests = game.get_node("HUD/PestGame")
 	pests.set_process(false)
+	weed_game = game.get_node("HUD/WeedGame")
+	weed_game.clock_usec = func(): return clock_us
 	inv = game.inventory
 	work = player.get_node("Tilling")
 	cell = grid.bed_rect.get_center()
@@ -134,6 +138,62 @@ func check_first_harvest() -> void:
 	sprout("spinach")
 	check(events.has_weed(cell) and draws == 10, "같은 칸에 새로 파종하면 새 판정")
 
+func press_key(key: Key, pressed: bool, echo := false) -> void:
+	var event := InputEventKey.new()
+	event.keycode = key
+	event.physical_keycode = key
+	event.pressed = pressed
+	event.echo = echo
+	root.push_input(event, true)
+
+func tap_space() -> void:
+	press_key(KEY_SPACE, true)
+	press_key(KEY_SPACE, false)
+
+func weed_interval_us() -> int:
+	var zone: Vector2 = weed_game.rhythm.zone
+	return roundi(1000000.0 / (weed_game.rhythm.MAX_TAPS_PER_SECOND * (zone.x + zone.y) / 2.0))
+
+func finish_weeding() -> void:
+	press_key(KEY_SPACE, false)
+	var interval := weed_interval_us()
+	for i in 40:
+		clock_us += interval
+		tap_space()
+		if weed_game.rhythm.complete:
+			break
+	check(weed_game.rhythm.complete and not events.has_weed(cell), "5초 이상 연속 유지 후 대상 잡초 제거")
+	clock_us += 500000
+	weed_game._process(0)
+	check(not weed_game.visible and not player.interaction_blocked, "성공 피드백 뒤 필드 복귀")
+
+func check_rhythm() -> void:
+	var rhythm := preload("res://features/weeds/pull_rhythm.gd").new()
+	for i in 25:
+		var previous := rhythm.zone
+		rhythm.start()
+		check(rhythm.zone != previous and rhythm.zone.x > 0 and rhythm.zone.y < 1, "시도마다 초록 구간 이동")
+	rhythm.zone = Vector2(0.52, 0.72)
+	for n in 21:
+		rhythm.tap(n * 0.25)
+	check(not rhythm.complete and rhythm.holding_since == 0.25, "4.75초 연속으로는 성공하지 않음")
+	rhythm.advance(5.8)
+	check(rhythm.holding_since < 0 and rhythm.missed_until > 5.8, "연타가 끊기면 유지 시간 초기화와 실패 점멸")
+	for n in 50:
+		rhythm.tap(6 + n * 0.07)
+	check(not rhythm.complete and rhythm.speed > rhythm.zone.y, "빠르게 누른 횟수만으로 성공 불가")
+	for n in 12:
+		rhythm.tap(12 + n * 0.8)
+	check(not rhythm.complete and rhythm.speed < rhythm.zone.x, "너무 느린 연타로 성공 불가")
+	rhythm.reset_input()
+	for n in 21:
+		rhythm.tap(25 + n * 0.25)
+	check(not rhythm.complete, "다시 진입해도 이전 유지 시간은 합산하지 않음")
+	rhythm.advance(30.249)
+	check(not rhythm.complete, "5초 직전에는 뽑히지 않음")
+	rhythm.advance(30.25)
+	check(rhythm.complete, "연속 5초가 되는 프레임에 추가 키 입력 없이 성공")
+
 func check_weeds() -> void:
 	setup()
 	events.first_harvest = true
@@ -141,10 +201,15 @@ func check_weeds() -> void:
 	sow(cell, "lettuce")
 	sow(cell + Vector2i.RIGHT, "scallion")
 	grid.advance_growth(40)
-	check(events.has_weed(cell) and not events.has_weed(cell + Vector2i.RIGHT), "잡초 한도에서 두 번째 포기 당첨 소진")
+	check(events.has_weed(cell) and not weed_game.visible and not events.has_weed(cell + Vector2i.RIGHT), "잡초 한도에서 두 번째 포기 당첨 소진")
 	grid.advance_growth(100)
 	check(is_equal_approx(grid._growth_elapsed[cell], 30) and grid.can_harvest(cell + Vector2i.RIGHT), "잡초는 발생 단계에서 멈추고 옆 포기는 성숙")
 	restore()
+	player.position = grid.cell_center(cell + Vector2i.DOWN * 4)
+	player.facing = Vector2i.UP
+	work.clear_mouse_target()
+	tap_space()
+	check(not weed_game.visible and events.has_weed(cell), "먼 곳에서 Space를 눌러도 잡초가 남음")
 	Fixture.stand_by(player, cell)
 	for id in ["hoe", "mattock", "watering_can", ""]:
 		if not id.is_empty():
@@ -154,17 +219,15 @@ func check_weeds() -> void:
 		else:
 			inv.select_slot(0)
 		work.select_cell(cell)
-		var seconds := 0.5 if id in ["hoe","mattock"] else 1.0
-		check(work.try_start() and work.active_action == "weed" and inv.selected_id() == id, "선택 도구·맨손 대체 " + id)
-		work.advance(seconds * 0.5)
-		check(is_equal_approx(work.progress, 0.5), "잡초 제거 시간")
-		work.cancel()
-		check(events.has_weed(cell), "취소 시 잡초 유지")
+		check(work.try_start() and weed_game.visible and not work.is_working() and inv.selected_id() == id, "장비를 유지하고 잡초 화면 열기 " + id)
+		press_key(KEY_ESCAPE, true)
+		press_key(KEY_ESCAPE, false)
+		check(not weed_game.visible and events.has_weed(cell), "취소 시 잡초 유지")
 	inv.add_item("fertilizer")
 	inv.assign_slot(4, "fertilizer")
 	inv.select_slot(4)
 	work.select_cell(cell)
-	check(work.try_start() and work.active_action == "fertilize", "비료 작업 우선")
+	check(work.try_start(true) and work.active_action == "fertilize", "클릭으로 기존 비료 작업 유지")
 	work.cancel()
 	inv.select_slot(0)
 	work.select_cell(cell)
@@ -175,16 +238,33 @@ func check_weeds() -> void:
 	root.push_input(click, true)
 	click.pressed = false
 	root.push_input(click, true)
-	check(not work.is_working() and events.has_weed(cell), "잡초를 클릭해도 제거 작업은 시작하지 않는다")
+	check(not work.is_working() and not weed_game.visible and events.has_weed(cell), "잡초를 클릭해도 제거 작업은 시작하지 않는다")
 	work.select_cell(cell)
-	var space := InputEventAction.new()
-	space.action = &"use_tool"
-	space.pressed = true
-	root.push_input(space, true)
-	space.pressed = false
-	root.push_input(space, true)
-	check(work.is_working() and work.active_action == "weed", "Space로 잡초 제거 시작")
-	work.advance(1)
+	work.clear_mouse_target()
+	work.update_target()
+	check(work.selected_cell == cell and work.action_hint() == tr("Space · 잡초 뽑기"), "바로 앞 잡초를 자동으로 조준")
+	press_key(KEY_SPACE, true)
+	check(weed_game.visible and player.interaction_blocked and not work.is_working() and weed_game.get_node("%Keycap").offset_top == 2, "실제 Space로 화면 열기와 키캡 누름")
+	for i in 25:
+		clock_us += weed_interval_us()
+		press_key(KEY_SPACE, true, true)
+		press_key(KEY_SPACE, true)
+		click.pressed = true
+		root.push_input(click, true)
+		click.pressed = false
+		root.push_input(click, true)
+		press_key(KEY_ENTER, true)
+	weed_game._process(0)
+	check(weed_game.rhythm.speed == 0.0 and events.has_weed(cell), "누르고 있기·키 반복·마우스·다른 키로 연타 불가")
+	press_key(KEY_SPACE, false)
+	check(weed_game.get_node("%Keycap").offset_top == 0, "Space를 떼면 키캡 복원")
+	tap_space()
+	clock_us += weed_interval_us()
+	tap_space()
+	check(weed_game.rhythm.holding_since >= 0, "실제 누름과 해제로 초록 구간 진입")
+	weed_game.get_window().focus_exited.emit()
+	check(weed_game.rhythm.holding_since < 0 and events.has_weed(cell), "창 포커스가 바뀌면 유지 시간 초기화")
+	finish_weeding()
 	grid.advance_growth(5)
 	check(is_equal_approx(grid._growth_elapsed[cell], 35) and draws == 2 and not events.states.values().has(Events.State.WEED), "제거 직후 정상 속도·탈락 포기 재발생 없음")
 	for id in ["lettuce", "scallion", "minari", "cherry_tomato"]:
@@ -197,8 +277,8 @@ func check_weeds() -> void:
 		var crop: Resource = grid.planted_crop(cell)
 		ripen()
 		Fixture.stand_by(player, cell)
-		check(not grid.can_harvest(cell) and work.try_start() and work.active_action == "weed", "잡초를 뽑기 전에는 수확 불가")
-		work.advance(1)
+		check(not grid.can_harvest(cell) and work.try_start() and weed_game.visible, "잡초를 뽑기 전에는 수확 불가")
+		finish_weeding()
 		for cycle in crop.harvests_per_plant:
 			ripen()
 			Fixture.stand_by(player, cell)
@@ -503,7 +583,7 @@ func capture_weeds() -> void:
 	Fixture.stand_by(player, cell)
 	inv.select_slot(3)
 	work.select_cell(cell)
-	check(work.try_start() and work.active_action == "water", "잡초가 있어도 급수 먼저")
+	check(work.try_start(true) and work.active_action == "water", "클릭으로 잡초가 난 작물에 급수")
 
 func reopen(path: String) -> Node:
 	var session = MAIN.instantiate()
@@ -579,7 +659,52 @@ func check_disk_save() -> void:
 	for suffix in ["", ".bak"]:
 		DirAccess.remove_absolute(path + suffix)
 
+func capture_weed_ui(directory: String) -> void:
+	setup()
+	weed_game.clock_usec = Time.get_ticks_usec
+	events.first_harvest = true
+	ticket = 3
+	sprout("spinach")
+	Fixture.stand_by(player, cell)
+	game._follow_player()
+	press_key(KEY_SPACE, true)
+	press_key(KEY_SPACE, false)
+	check(weed_game.visible, "현장 키 입력으로 열린 잡초 팝업 캡처")
+	var interval := weed_interval_us()
+	var next_tap := Time.get_ticks_usec()
+	var captured_play := false
+	print("잡초 화면 실시간 검증 시작 · ", root.size)
+	for i in 48:
+		next_tap += interval
+		var wait_seconds := maxf(0.001, (next_tap - Time.get_ticks_usec()) / 1000000.0)
+		await create_timer(wait_seconds).timeout
+		if weed_game.rhythm.complete:
+			break
+		press_key(KEY_SPACE, true)
+		await create_timer(0.055).timeout
+		if not captured_play and weed_game.rhythm.holding_since >= 0 and Time.get_ticks_usec() / 1000000.0 - weed_game.rhythm.holding_since >= 0.4:
+			save_weed_frame(directory, "weed-game")
+			captured_play = true
+		press_key(KEY_SPACE, false)
+		if weed_game.rhythm.complete:
+			break
+	check(captured_play and weed_game.visible and weed_game.rhythm.complete and not events.has_weed(cell), "실시간으로 5초 유지 후 농장에 성공 반영")
+	save_weed_frame(directory, "weed-pulled")
+	game.free()
+
+func save_weed_frame(directory: String, label: String) -> void:
+	RenderingServer.force_draw(false)
+	var name := "%s-%dx%d.png" % [label, root.size.x, root.size.y]
+	check(root.get_texture().get_image().save_png(directory.path_join(name)) == OK, "화면 캡처 " + name)
+	print("캡처 ", name)
+
 func run() -> void:
+	var args := OS.get_cmdline_user_args()
+	if "--weed-capture" in args:
+		root.size = Vector2i(704,448) * (2 if "--double" in args else 1)
+		await capture_weed_ui(args[args.find("--weed-capture") + 1])
+		quit(int(failures > 0))
+		return
 	root.size = Vector2i(704,448)
 	if "--capture" in OS.get_cmdline_user_args():
 		DirAccess.make_dir_recursive_absolute(OUT)
@@ -587,6 +712,7 @@ func run() -> void:
 	check_rolls()
 	check_random_stages()
 	check_first_harvest()
+	check_rhythm()
 	check_weeds()
 	check_pesticide()
 	check_pesticide_markers()

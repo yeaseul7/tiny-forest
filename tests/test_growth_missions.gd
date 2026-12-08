@@ -50,6 +50,7 @@ func run() -> void:
 	root.add_child(game)
 	await process_frame
 	game.get_node("SeasonMusic").stop()
+	game.get_node("HUD/Workbench/Chime").stream = null
 	actor = game.get_node("Farm/Player")
 	work = actor.get_node("Tilling")
 	work.rare_harvested.disconnect(game.get_node("Farm/FarmView").show_rare_harvest)
@@ -75,7 +76,7 @@ func run() -> void:
 	var skill_rows := ui.get_node("%Skills/%Rows") as VBoxContainer
 	check(skill_rows.get_node("Level1/Content/Missions/farming_place_workbench/Mark/Check").is_visible_in_tree() and not skill_rows.get_node("Level1/Content/Missions/farming_deliver_lettuce/Mark/Check").visible, "숙련도 창에 제작대와 잔치 의뢰 표시")
 	check(skill_rows.get_node("Level1/Content/Missions/farming_deliver_lettuce/Body/Goal").text.ends_with("0/5"), "숙련도 창에 실제 전달한 시금치 수 표시")
-	check(ui.get_node("%Skills/%Status/Summary").text == "목표 1 / 2" and not badge.visible and inv.progression.unread_missions.is_empty(), "숙련도 창에서 제작대 설치 목표 확인")
+	check(ui.get_node("%Skills/Body/Right/Heading").text == "NPC 의뢰" and ui.get_node("%Skills/%Status/Summary").text == "의뢰 1 / 5" and not badge.visible and inv.progression.unread_missions.is_empty(), "숙련도 창에서 제작대 설치 목표 확인")
 	var delivery := skill_rows.get_node("Level1/Content/Missions/farming_deliver_lettuce/Body/Reward/Amount") as Label
 	check(delivery.is_visible_in_tree() and delivery.text == "보상 29원", "시금치 전달 보상을 한 줄로 표시")
 	var current: Dictionary = inv.snapshot()
@@ -98,7 +99,7 @@ func run() -> void:
 		check(grow(cell, "spinach") == "spinach" and inv.harvested_quantity("spinach") == i + 1, "실제 파종·급수·수확 후 전달 가능 수량 증가")
 	check(grow(cell, "spinach", true) == "red_spinach" and inv.harvested_quantity("red_spinach") == 1, "다섯 번째 씨앗에서 붉은 시금치를 수확해도 의뢰 수량에 포함")
 	check(inv.progression.level("farming") == 1, "시금치를 다섯 포기 수확한 직후에는 농사 Lv.1")
-	check(inv.deliver_harvest("spinach", 5, "headman") and inv.progression.level("farming") == 1 and not inv.purchase_lock_reason("bone_meal").is_empty(), "시금치 전달 후에도 첫 비료를 만들 때까지 농사 Lv.1")
+	check(inv.deliver_harvest("spinach", 5, "headman") and inv.progression.level("farming") == 1 and not inv.purchase_lock_reason("bone_meal").is_empty(), "시금치 전달만 마친 시점에는 농사 Lv.1")
 	var greeting = game.get_node("FirstGreeting")
 	greeting.feast = greeting.Feast.DELIVERED
 	greeting.lesson = greeting.Lesson.ASSIGNED
@@ -107,7 +108,19 @@ func run() -> void:
 	var job = game.get_node("HUD/Workbench").job
 	check(job.start(greeting.FERTILIZER_RECIPE, 1), "농사 Lv.1에서 제작 의뢰 시작")
 	job.advance(2)
-	check(inv.progression.level("farming") == 2 and inv.purchase_lock_reason("bone_meal").is_empty(), "소똥 비료 완성 시 농사 승급과 구매 해금")
+	check(inv.progression.level("farming") == 1 and inv.progression.completed_count("farming") == 3, "이장님 의뢰 완료 후 상점 의뢰 대기")
+	var order = greeting.shop_order
+	order.season = "spring"
+	order.accepted = true
+	inv.add_item("young_radish", 3)
+	check(inv.fulfill_shop_order(order) > 0 and inv.progression.completed_count("farming") == 4, "주문 납품으로 네 번째 의뢰 완료")
+	check(order.start_hoe_lesson(inv), "호미 수확 의뢰 수락")
+	order.record_harvest("hoe")
+	order.record_harvest("hoe")
+	var goals: Array = inv.progression.goal_timeline("farming", greeting.growth_goal_states(inv))[1]
+	check(goals[-1].value == 2 and not goals[-1].complete and inv.progression.level("farming") == 1, "두 번 수확하면 숙련도에도 2/3으로 표시")
+	order.record_harvest("hoe")
+	check(inv.progression.level("farming") == 2 and inv.purchase_lock_reason("bone_meal").is_empty(), "호미 세 번째 수확 즉시 다섯 의뢰가 완료되어 승급")
 	for item in ["twig", "vine", "twig"]:
 		var target: Vector2i = grid.forage.find_key(inv.catalog[item])
 		act(target, "", "gather")

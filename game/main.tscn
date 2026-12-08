@@ -10,6 +10,7 @@
 
 [ext_resource type="PackedScene" path="res://features/ui/controls_help.tscn" id="help"]
 [ext_resource type="PackedScene" path="res://features/shop/seed_shop.tscn" id="shop"]
+[ext_resource type="PackedScene" path="res://features/weeds/weed_game.tscn" id="weeds"]
 [ext_resource type="PackedScene" path="res://features/pests/pest_game.tscn" id="pests"]
 [ext_resource type="Script" path="res://features/world/forage.gd" id="forage"]
 [ext_resource type="Script" path="res://features/world/world_stream.gd" id="world"]
@@ -167,6 +168,8 @@ stream = ExtResource("level_sound")
 volume_db = -10
 
 [node name="Storage" parent="HUD" instance=ExtResource("storage_ui")]
+
+[node name="WeedGame" parent="HUD" instance=ExtResource("weeds")]
 
 [node name="StructurePlacement" type="Node" parent="."]
 script = ExtResource("placement")

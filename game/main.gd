@@ -101,6 +101,8 @@ func _ready() -> void:
 	$FirstGreeting.finished.connect($HUD/Inventory._refresh_skills)
 	$FirstGreeting.feast_changed.connect($HUD/Inventory._refresh_skills)
 	$FirstGreeting.lesson_changed.connect($HUD/Inventory._refresh_skills)
+	$FirstGreeting.shop_visit_finished.connect($HUD/Inventory._refresh_skills)
+	$FirstGreeting.shop_order.hoe_lesson_changed.connect($HUD/Inventory._refresh_skills)
 	$HUD/Inventory.configure(inventory, $Farm/Player)
 	editor.configure($Farm/Player)
 	editor.mode_changed.connect(_update_world_feedback)
@@ -118,6 +120,9 @@ func _ready() -> void:
 	$HUD/SeedShop.configure(inventory, $Farm/Player, $FirstGreeting.shop_order)
 	$HUD/SeedShop.order_filled.connect(_on_shop_order_filled)
 	$HUD/SeedShop.visibility_changed.connect(_update_farm_hud)
+	$HUD/WeedGame.configure(grid, $Farm/Player)
+	$Farm/Player/Tilling.weed_requested.connect($HUD/WeedGame.open)
+	$HUD/WeedGame.visibility_changed.connect(_update_farm_hud)
 	$HUD/PestGame.configure(grid, $Farm/Player, inventory)
 	if saved.has("pest"):
 		$HUD/PestGame.restore_snapshot(saved.pest)
@@ -220,6 +225,7 @@ func _on_shop_order_filled() -> void:
 
 func _on_hoe_lesson_changed() -> void:
 	if $FirstGreeting.shop_order.has_hoe_followup():
+		inventory.progression.complete_request(Greeting.ShopOrder.HOE_MISSION)
 		_show_notice(tr("호미로 거두는 첫 수확 완료!"))
 	_save_game()
 
@@ -418,7 +424,7 @@ func _load_game() -> Dictionary:
 		if not data.inventory.progression.has("levels"):
 			Save.restore_action_evidence(inventory.progression, grid, data.farm, data.forage)
 		inventory.restore_stored_harvest(grid.chests)
-		# 이전 저장에는 제작대와 잔치 의뢰의 결과만 남아 있다.
+		# 이전 저장에 남은 설치·전달·제작·수확 결과로 의뢰 완료 기록을 복원한다.
 		var progress = inventory.progression
 		if not data.has("fertilizer_lesson"):
 			# 이전 버전은 소똥 비료 제작법을 시작부터 제공했다.
@@ -432,6 +438,10 @@ func _load_game() -> Dictionary:
 			progress.complete_request("farming_deliver_lettuce", false)
 		if data.get("fertilizer_lesson") == Greeting.Lesson.COMPLETE:
 			progress.complete_request(Greeting.FERTILIZER_MISSION, false)
+		if inventory.paid_request_amount(Greeting.ShopOrder.RECEIPT) > 0:
+			progress.complete_request(Greeting.ShopOrder.RECEIPT, false)
+		if data.get("shop_hoe_harvests", -1) == Greeting.ShopOrder.HOE_GOAL:
+			progress.complete_request(Greeting.ShopOrder.HOE_MISSION, false)
 		if not data.farm.has("first_harvest"):
 			grid.events.first_harvest = inventory.progression.history.count("harvest") > 0
 		if not data.farm.has("strawberry_planted"):
@@ -525,7 +535,7 @@ func _show_notice(text: String) -> void:
 	$HUD/Notice/Timer.start()
 
 func _update_farm_hud() -> void:
-	var world_visible: bool = not ($HUD/Storage.visible or $HUD/SeedShop.visible or $HUD/PestGame.visible or $HUD/Workbench.visible)
+	var world_visible: bool = not ($HUD/Storage.visible or $HUD/SeedShop.visible or $HUD/PestGame.visible or $HUD/WeedGame.visible or $HUD/Workbench.visible)
 	$HUD/Inventory.visible = world_visible
 	$HUD/Controls.visible = world_visible and not ($HUD/Inventory.panel.visible or $HUD/Inventory.skills_panel.visible)
 	_update_world_feedback()

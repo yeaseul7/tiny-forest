@@ -91,7 +91,8 @@ func run() -> void:
 		for tab: Button in tabs.get_children():
 			check(tab.button_pressed == (tab.name == StringName(id)), "선택한 분야만 활성")
 		var received_count: int = 1 if id == "farming" else inv.progression.active_missions(id).size()
-		check(summary.get_node("%Rows/Level1/Content/Missions").get_child_count() == received_count and status.get_node("Summary").text == "목표 0 / %d" % received_count, "탭별 목표 목록과 진행도")
+		var expected_summary := "의뢰 0 / 5" if id == "farming" else "목표 0 / %d" % received_count
+		check(summary.get_node("%Rows/Level1/Content/Missions").get_child_count() == received_count and status.get_node("Summary").text == expected_summary, "탭별 목표 목록과 진행도")
 		check(tree.get_child_count() == 5, "Lv.1에서 Lv.5까지 순서대로 표시")
 		for i in 5:
 			var node := tree.get_child(i)
@@ -123,7 +124,7 @@ func run() -> void:
 	inv.progression.record_action("place", "workbench")
 	greeting.feast = greeting.Feast.ACTIVE
 	greeting.feast_changed.emit()
-	check(status.get_node("Summary").text == "목표 1 / 2" and is_equal_approx(status.get_node("Gauge").ratio,0.5), "제작대 설치 목표 완료 시 즉시 50퍼센트")
+	check(status.get_node("Summary").text == "의뢰 1 / 5" and is_equal_approx(status.get_node("Gauge").ratio,0.2), "제작대 설치로 다섯 의뢰 중 하나 완료")
 	check(summary.get_node("%Rows/Level1/Content/Missions/farming_place_workbench/Mark/Check").visible and summary.get_node("%Rows/Level1/Content/Missions/farming_deliver_lettuce/Body/Goal").text.ends_with("0/5"), "제작대 완료와 남은 시금치 전달 목표 표시")
 	click(tabs.get_node("foraging"))
 	preload("res://tests/mission_fixture.gd").foraging(inv.progression)
@@ -386,6 +387,10 @@ func check_rules(harvest_id: String) -> void:
 	inv.add_item("vine")
 	check(bench.job.start(greeting.FERTILIZER_RECIPE, 1), "수락한 첫 비료 제작 의뢰 시작")
 	bench.job.advance(2)
+	check(progress.level("farming") == 1 and count[0] == 0, "이장님 의뢰 세 개만 완료하면 Lv.1")
+	progress.complete_request(greeting.ShopOrder.RECEIPT)
+	check(progress.level("farming") == 1, "네 번째 의뢰 완료 후에도 Lv.1")
+	progress.complete_request(greeting.ShopOrder.HOE_MISSION)
 	check(progress.level("farming") == 2 and not progress.learned.has("recipe_mattock") and inv.quantity("mattock") == 0, "레벨업은 구매 자격만 해금")
 	check(inv.purchase("strawberry_seed") and inv.money == pea_funds - 24 and not inv.can_purchase("pea_seed"), "농사 Lv.2부터 딸기만 해금, 완두콩은 Lv.4 대기")
 	for i in 20: progress.record_action("harvest", "young_radish", "young_radish")

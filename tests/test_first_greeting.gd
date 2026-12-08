@@ -367,7 +367,7 @@ func run() -> void:
 	check(game.get_node("RequestPayment/Receipt").is_visible_in_tree() and game.get_node("RequestPayment/Receipt/Amount").text == "의뢰 보상 +12원", "설치 현장에서 실제 입금액 표시")
 	check(npc.get_node("RequestMarker").is_visible_in_tree(), "제작대를 놓은 순간 비켜나는 이장님 위에 보고 말풍선 표시")
 	check(not game.active_request.is_visible_in_tree(), "제작대 설치 즉시 패널을 닫고 수락 전 잔치 부탁은 숨김")
-	check(game.inventory.progression.completed_count("farming") == 1 and game.inventory.progression.level("farming") == 1, "설치만 마치면 농사 승급 목표 1/2")
+	check(game.inventory.progression.completed_count("farming") == 1 and game.inventory.progression.level("farming") == 1, "설치만 마치면 농사 의뢰 1/5")
 	check(grid.bench_bounds.has_point(origin) and npc.visible and not grid.bench_bounds.has_point(npc.position) and not game.get_node("FirstGreeting").visible, "두 번째 칸의 이장님이 설치 완료 직후 바깥에 나타나고 대화는 열리지 않음")
 	var step_start: Vector2 = npc.position
 	var destination: Vector2 = game.get_node("StructurePlacement/Residents").snapshot().Headman
@@ -764,27 +764,39 @@ func check_fertilizer_lesson(game: Node) -> void:
 	bench.get_node("%Make").pressed.emit()
 	bench.job.advance(2)
 	check(greeting.lesson == GREETING.Lesson.COMPLETE and inv.quantity("fertilizer") == count + 1 and inv.quantity("vine") == vine_count - 1, "덩굴 한 개로 비료가 완성되면 가방에 보관하고 즉시 완료")
-	check(inv.progression.level("farming") == 2 and inv.progression.completed.has(GREETING.FERTILIZER_MISSION), "첫 비료를 완성한 순간 농사 Lv.2 달성")
+	check(inv.progression.level("farming") == 2 and inv.progression.completed.has(GREETING.FERTILIZER_MISSION), "상점 의뢰를 먼저 끝낸 경우 마지막 비료 제작으로 농사 Lv.2 달성")
 	bench.close()
 	game = await open_farm()
 	check(game.get_node("FirstGreeting").lesson == GREETING.Lesson.COMPLETE and not game.active_request.visible and game.inventory.quantity("fertilizer") == count + 1, "완료를 복원한 뒤 목표가 다시 뜨지 않음")
 	check_farm_timeline(game, true)
 	var save := preload("res://game/game_save.gd").new()
 	save.path = path
+	unload_current_scene()
+	await process_frame
 	var old := save.read(path)
-	old.inventory.progression.completed.erase(GREETING.FERTILIZER_MISSION)
-	check(save.write(old), "비료 제작 완료가 이장님 의뢰에만 남은 이전 저장 작성")
+	var npc_tasks := [GREETING.FERTILIZER_MISSION, GREETING.ShopOrder.RECEIPT, GREETING.ShopOrder.HOE_MISSION]
+	for id in npc_tasks:
+		old.inventory.progression.completed.erase(id)
+	check(save.write(old), "의뢰 자체에만 완료 이력이 남은 이전 저장 작성")
 	game = await open_farm()
-	check(game.inventory.progression.level("farming") == 2 and game.inventory.progression.completed.has(GREETING.FERTILIZER_MISSION) and game.inventory.quantity("fertilizer") == count + 1, "이전 저장의 비료 제작을 재제작이나 추가 승급 없이 Lv.1 완료로 복원")
+	check(game.inventory.progression.level("farming") == 2 and game.inventory.progression.completed.has_all(npc_tasks), "이전 저장의 비료 제작·첫 주문·호미 수확 완료를 복원")
+	check(game.inventory.quantity("fertilizer") == count + 1 and game.inventory.money == old.inventory.money, "완료 이력을 복원해도 제작물과 소지금 보존")
+	unload_current_scene()
+	await process_frame
+	old.shop_hoe_harvests = 2
+	old.shop_hoe_followup_seen = false
+	check(save.write(old), "호미 의뢰 도중 이미 Lv.2였던 이전 저장 작성")
+	game = await open_farm()
+	check(game.inventory.progression.level("farming") == 2 and not game.inventory.progression.completed.has(GREETING.ShopOrder.HOE_MISSION) and game.get_node("FirstGreeting").shop_order.hoe_harvests == 2, "기존 농사 Lv.2와 진행 중이던 호미 수확 2/3을 각각 보존")
 
 func check_farm_timeline(game: Node, fertilizer_done: bool) -> void:
 	key(KEY_K)
 	var panel := game.get_node("HUD/Inventory/%Skills")
 	panel.get_node("%Tabs/farming").pressed.emit()
 	var sections := panel.get_node("%Rows")
-	check(sections.get_child(0).name == &"Level1", "세 농사 의뢰를 모두 Lv.1에 표시")
+	check(sections.get_child(0).name == &"Level1", "받은 농사 의뢰를 Lv.1에 표시")
 	var first := sections.get_node("Level1/Content/Missions")
-	check(first.get_child_count() == 3 and first.get_node("farming_place_workbench/Mark/Check").is_visible_in_tree() and first.get_node("farming_deliver_lettuce/Mark/Check").is_visible_in_tree(), "완료한 제작대와 잔치 목표를 각각 한 줄로 보존")
+	check(first.get_child_count() == (5 if fertilizer_done else 3) and first.get_node("farming_place_workbench/Mark/Check").is_visible_in_tree() and first.get_node("farming_deliver_lettuce/Mark/Check").is_visible_in_tree(), "완료한 제작대와 잔치 목표를 각각 한 줄로 보존")
 	var lesson := first.get_node("farming_make_fertilizer")
 	check(lesson.is_visible_in_tree() and lesson.get_node("Mark/Check").visible == fertilizer_done, "비료 목표가 같은 타임라인에서 대기·완료 상태를 유지")
 	key(KEY_ESCAPE)
@@ -922,6 +934,9 @@ func check_hoe_lesson(game: Node) -> Node:
 	game = await open_farm()
 	shop = game.get_node("HUD/SeedShop")
 	check(shop.first_order.hoe_harvests == 2 and visible_request_tasks(game).has(["호미로 작물 수확하기 2/3", false]), "재접속 시 호미 수확 두 포기 복원")
+	var greeting = game.get_node("FirstGreeting")
+	var goals: Array = game.inventory.progression.goal_timeline("farming", greeting.growth_goal_states(game.inventory))[1]
+	check(goals[-1].id == GREETING.ShopOrder.HOE_MISSION and goals[-1].value == 2 and not goals[-1].complete, "재접속 후 숙련도에도 같은 호미 의뢰 2/3을 표시")
 	actor = game.get_node("Farm/Player")
 	game.grid.events.draw = func(): return 100
 	check(game.grid.plant(cell, "spinach_seed"), "재접속 후 마지막 검증용 시금치 파종")
@@ -934,6 +949,7 @@ func check_hoe_lesson(game: Node) -> Node:
 	actor.get_node("Tilling").advance(8)
 	check(shop.first_order.hoe_harvests == 3 and game.inventory.quantity(last_id) == last_count + 1 and game.get_node("HUD/Notice").is_visible_in_tree() and game.get_node("HUD/Notice").text == "호미로 거두는 첫 수확 완료!", "세 번째 수확은 밭에서 즉시 완료하고 작물 보존")
 	check(visible_request_tasks(game).size() == 1, "완료한 호미 의뢰만 밭 목표에서 제거")
+	check(game.inventory.progression.level("farming") == 1 and game.inventory.progression.completed_count("farming") == 4, "비료 제작이 남았으면 호미 의뢰를 완료해도 농사 Lv.1 유지")
 	game = await open_farm()
 	shop = game.get_node("HUD/SeedShop")
 	await shop._enter()
