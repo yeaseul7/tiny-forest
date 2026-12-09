@@ -4,6 +4,7 @@ signal category_changed
 var selected_id := ""
 var request_reward_amounts: Callable
 var received_goals: Callable
+var goal_captions: Callable
 var _tree_skill: Resource
 var _tree_level := 0
 var _tree_locale := ""
@@ -40,7 +41,8 @@ func refresh(inventory: RefCounted) -> void:
 	var skill: Resource = progress.skills[selected_id]
 	var level: int = progress.level(selected_id)
 	var requests: Dictionary = received_goals.call(inventory) if received_goals.is_valid() else {}
-	var groups: Dictionary = progress.goal_timeline(selected_id, requests)
+	var captions: Dictionary = goal_captions.call(inventory) if goal_captions.is_valid() else {}
+	var groups: Dictionary = progress.goal_timeline(selected_id, requests, captions)
 	var current: Array = groups.get(level, [])
 	var done := current.filter(func(entry: Dictionary): return entry.complete).size()
 	%Tabs.present(progress, selected_id)

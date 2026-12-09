@@ -12,6 +12,7 @@ level_cap = 4
 missions = {2: [
   {
     "id": "farming_place_workbench",
+    "giver": "headman",
     "on_request": true,
     "label": "목조 제작대 설치하기",
     "reward_steps": [{"id": "headman_workbench", "label": "보상 %d원"}],
@@ -20,6 +21,7 @@ missions = {2: [
   },
   {
     "id": "farming_deliver_lettuce",
+    "giver": "headman",
     "on_request": true,
     "label": "이장님께 시금치 전달",
     "reward_steps": [{"id": "feast_deliver_lettuce", "label": "보상 %d원"}],
@@ -29,17 +31,26 @@ missions = {2: [
     "goal": 5
   },
   {
+    "id": "farming_visit_headman",
+    "giver": "headman",
+    "label": "이장님께 찾아가기",
+    "on_request": true
+  },
+  {
     "id": "farming_make_fertilizer",
+    "giver": "headman",
     "label": "목조 제작대에서\n소똥 비료 1개 만들기",
     "on_request": true
   },
   {
     "id": "shop_first_order",
+    "giver": "shopkeeper",
     "on_request": true,
     "label": "상점의 첫 주문"
   },
   {
     "id": "shop_hoe_lesson",
+    "giver": "shopkeeper",
     "on_request": true,
     "label": "호미로 거두는 첫 수확",
     "goal": 3
@@ -52,6 +63,7 @@ missions = {2: [
   "goal": 2
 }], 4: [{
   "id": "farming_deliver_scallion",
+  "giver": "headman",
   "on_request": true,
   "label": "이장님께 쪽파 전달",
   "reward_steps": [{"id": "headman_deliver_scallion", "label": "보상 %d원"}],

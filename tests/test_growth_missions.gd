@@ -78,7 +78,7 @@ func run() -> void:
 	check(skill_rows.get_node("Level1/Content/Missions/farming_place_workbench/Mark/Check").is_visible_in_tree() and not skill_rows.get_node("Level1/Content/Missions/farming_deliver_lettuce/Mark/Check").visible, "숙련도 창에 제작대와 잔치 의뢰 표시")
 	check(skill_rows.get_node("Level1/Content/Missions/farming_deliver_lettuce/Body/Goal").text.ends_with("0/5"), "숙련도 창에 실제 전달한 시금치 수 표시")
 	var goal_heading := ui.get_node("%Skills/Body/Right/Heading") as Label
-	check(not goal_heading.visible and ui.get_node("%Skills/%Status/Summary").text == "의뢰 1 / 5" and not badge.visible and inv.progression.unread_missions.is_empty(), "농사 탭에서 별도 의뢰 제목 없이 진행 수와 제작대 설치 목표 표시")
+	check(not goal_heading.visible and ui.get_node("%Skills/%Status/Summary").text == "의뢰 1 / 6" and not badge.visible and inv.progression.unread_missions.is_empty(), "농사 탭에서 별도 의뢰 제목 없이 진행 수와 제작대 설치 목표 표시")
 	var delivery := skill_rows.get_node("Level1/Content/Missions/farming_deliver_lettuce/Body/Reward/Amount") as Label
 	check(delivery.is_visible_in_tree() and delivery.text == "보상 29원", "시금치 전달 보상을 한 줄로 표시")
 	var current: Dictionary = inv.snapshot()
@@ -107,6 +107,7 @@ func run() -> void:
 	greeting.feast = greeting.Feast.DELIVERED
 	greeting.lesson = greeting.Lesson.ASSIGNED
 	inv.progression.learn_recipe(greeting.FERTILIZER_RECIPE)
+	inv.progression.complete_request(greeting.VISIT_MISSION)
 	inv.credit_request_rewards(greeting.earned_request_rewards(inv))
 	var balance: int = inv.money
 	check(inv.purchase("weed") and inv.money == balance - 3, "시금치 다섯 포기에 잡초가 없어도 보상으로 잡초 구매")
@@ -115,19 +116,19 @@ func run() -> void:
 	var job = game.get_node("HUD/Workbench").job
 	check(job.start(greeting.FERTILIZER_RECIPE, 1), "농사 Lv.1에서 제작 의뢰 시작")
 	job.advance(2)
-	check(inv.progression.level("farming") == 1 and inv.progression.completed_count("farming") == 3, "이장님 의뢰 완료 후 상점 의뢰 대기")
+	check(inv.progression.level("farming") == 1 and inv.progression.completed_count("farming") == 4, "이장님 의뢰 완료 후 상점 의뢰 대기")
 	var order = greeting.shop_order
 	order.season = "spring"
 	order.accepted = true
 	inv.add_item("young_radish", 3)
-	check(inv.fulfill_shop_order(order) > 0 and inv.progression.completed_count("farming") == 4, "주문 납품으로 네 번째 의뢰 완료")
+	check(inv.fulfill_shop_order(order) > 0 and inv.progression.completed_count("farming") == 5, "주문 납품으로 다섯 번째 의뢰 완료")
 	check(order.start_hoe_lesson(inv), "호미 수확 의뢰 수락")
 	order.record_harvest("hoe")
 	order.record_harvest("hoe")
 	var goals: Array = inv.progression.goal_timeline("farming", greeting.growth_goal_states(inv))[1]
 	check(goals[-1].value == 2 and not goals[-1].complete and inv.progression.level("farming") == 1, "두 번 수확하면 숙련도에도 2/3으로 표시")
 	order.record_harvest("hoe")
-	check(inv.progression.level("farming") == 2 and inv.purchase_lock_reason("bone_meal").is_empty(), "호미 세 번째 수확 즉시 다섯 의뢰가 완료되어 승급")
+	check(inv.progression.level("farming") == 2 and inv.purchase_lock_reason("bone_meal").is_empty(), "호미 세 번째 수확 즉시 여섯 의뢰가 완료되어 승급")
 	for item in ["twig", "vine", "twig", "pebble", "pebble"]:
 		var target: Vector2i = grid.forage.find_key(inv.catalog[item])
 		act(target, "", "gather")
@@ -139,7 +140,7 @@ func run() -> void:
 	work.select_cell(tree)
 	check(work.try_start() and work.active_action == "chop", "제작한 손도끼로 벌목 시작")
 	work.advance(6)
-	check(inv.progression.level("logging") == 1 and inv.quantity("wood") == 3, "상점 목재 의뢰 전에는 벌목 목표 세 개만으로 승급하지 않음")
+	check(inv.progression.level("logging") == 1 and inv.quantity("wood") == 3, "상점 목재 의뢰 전에는 벌목 목표 두 개만으로 승급하지 않음")
 	check(order.expect_wood_request() and not order.wood_active(inv), "호미 수확을 마치면 상점 주인이 목재 의뢰를 준비")
 	order.accept_wood_request()
 	check(inv.fulfill_wood_request(order) == 0 and inv.quantity("wood") == 3, "목재가 모자라면 건네지 않음")
@@ -153,6 +154,7 @@ func run() -> void:
 	check(notices == ["farming", "foraging", "logging", "installation"], "울타리 규모 8칸에 설치만 한 번 승급")
 	check_rules()
 	check_crop_deliveries()
+	check_request_order()
 	await create_timer(0.3).timeout
 	game.free()
 	await process_frame
@@ -243,3 +245,23 @@ func check_crop_deliveries() -> void:
 		check(restored.progression.progress_for(goal) == 4, "%s · 저장된 품질별 기록을 작물별로 복원" % goal.id)
 	var distinct := {"id": "test_deliver_kinds", "action": "deliver", "detail": "headman", "distinct": true, "goal": 100}
 	check(not goals.is_empty() and restored.progression.progress_for(distinct) == goals.size(), "품질이 두 가지여도 전달한 작물 종류는 한 종")
+
+func receive_rows(progress: RefCounted, level: int, requests := {}) -> Array:
+	return progress.goal_timeline("farming", requests).get(level, []).filter(func(entry: Dictionary) -> bool: return entry.get("placeholder", false)).map(func(entry: Dictionary) -> String: return entry.id)
+
+# 의뢰인별 정해진 순서에서 앞 의뢰를 이행했고 다음 의뢰를 아직 받지 않았을 때만 '의뢰 받기'를 안내한다.
+func check_request_order() -> void:
+	var Progression := preload("res://features/progression/progression.gd")
+	var progress = Progression.new()
+	check(receive_rows(progress, 1).is_empty(), "첫 의뢰 전에는 의뢰인 안내 없음")
+	progress.completed["shop_first_order"] = true
+	check(receive_rows(progress, 1) == ["receive_request_shopkeeper"], "상점 첫 주문 이행 후 상점 주인에게 다음 의뢰 받기")
+	check(receive_rows(progress, 1, {"shop_hoe_lesson": 0}).is_empty(), "다음 의뢰를 받으면 안내를 지움")
+	progress.completed["farming_place_workbench"] = true
+	check(receive_rows(progress, 1, {"shop_hoe_lesson": 0, "farming_deliver_lettuce": 2}).is_empty(), "앞 의뢰가 진행 중이면 안내하지 않음")
+	check(receive_rows(progress, 1, {"shop_hoe_lesson": 0, "farming_deliver_lettuce": 5}) == ["receive_request_headman"], "받은 의뢰 상태로 이행을 판정")
+	var later = Progression.new()
+	later.levels["farming"] = 3
+	check(receive_rows(later, 3).is_empty(), "비료 의뢰 전에는 김장 의뢰를 안내하지 않음")
+	later.completed["farming_make_fertilizer"] = true
+	check(receive_rows(later, 3) == ["receive_request_headman"], "레벨이 달라도 같은 의뢰인의 앞 의뢰 이행 후 다음 의뢰 안내")

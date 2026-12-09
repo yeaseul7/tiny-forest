@@ -75,6 +75,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 
 [node name="Requests" type="VBoxContainer" parent="Dialogue"]
+unique_name_in_owner = true
 mouse_filter = 2
 anchor_left = 1.0
 anchor_top = 1.0
@@ -84,6 +85,15 @@ offset_left = -230.0
 offset_right = -16.0
 offset_top = -94.0
 offset_bottom = -58.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="WoodRequest" type="Button" parent="Dialogue/Requests"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 36)
+theme_type_variation = &"DialogueChoice"
+mouse_default_cursor_shape = 2
 
 [node name="DeliverOrder" type="Button" parent="Dialogue/Requests"]
 unique_name_in_owner = true
@@ -99,6 +109,30 @@ custom_minimum_size = Vector2(0, 36)
 theme_type_variation = &"DialogueChoice"
 mouse_default_cursor_shape = 2
 text = "호미 부탁 듣기"
+
+[node name="HoeAnswerSoil" type="Button" parent="Dialogue/Requests"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 36)
+theme_type_variation = &"DialogueChoice"
+mouse_default_cursor_shape = 2
+text = "흙을 풀어 주니 편했어요."
+
+[node name="HoeAnswerEasier" type="Button" parent="Dialogue/Requests"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 36)
+theme_type_variation = &"DialogueChoice"
+mouse_default_cursor_shape = 2
+text = "손으로 뽑는 것보다 수월했어요."
+
+[node name="HoeAnswerHand" type="Button" parent="Dialogue/Requests"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 36)
+theme_type_variation = &"DialogueChoice"
+mouse_default_cursor_shape = 2
+text = "아직 손으로 거두는 게 더 익숙해요."
 
 [node name="Choices" type="HBoxContainer" parent="Dialogue"]
 unique_name_in_owner = true

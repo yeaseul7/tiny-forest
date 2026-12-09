@@ -404,6 +404,10 @@ func run() -> void:
 	check(not shop.visible and not room.visible and not player.interaction_blocked, "건물 옆에서는 대화나 입장 불가")
 	work.cancel()
 	player.position = grid.shop_door
+	Input.action_press("move_up")
+	scene._process(1.0 / 60.0)
+	Input.action_release("move_up")
+	check(not player.greeting_open and not room.visible and not scene.get_node("HouseEntry").mask.visible, "현관에서 위로 걸어도 Space 없이는 들어가지 않음")
 	tap(KEY_SPACE)
 	check(player.greeting_open and not shop.visible, "현관을 누르면 대화 대신 실내로 전환")
 	await scene.get_node("HouseEntry").finished
@@ -425,7 +429,7 @@ func run() -> void:
 	var first_line: String = shop.get_node("%Speech").text
 	for locale in ["ko", "en", "ja", "zh_CN"]:
 		TranslationServer.set_locale(locale)
-		for line in ["%s님, 손님들이 수확할 때 호미가 편한지 자주 물어보세요. 호미로 세 포기만 거둬 보고 어땠는지 들려주실래요?", "아, 흙을 먼저 풀어 주시는군요! 손님들께도 그렇게 알려 드릴게요. 고마워요!", "다음에 또 들러 주세요!"]:
+		for line in ["실은 가게 작업대 다리 하나가 우지끈 부러졌지 뭐예요. 혹시 목재 다섯 개만 구해 주실 수 있을까요?", shop.REPAIRED_BENCH_LINE, "다음에 또 들러 주세요!"]:
 			shop._say(tr(line).replace("%s", "나리"), shop.Mood.NEUTRAL)
 			await process_frame
 			var bubble_rect: Rect2 = shop.get_node("%GreetingBubble").get_global_rect()

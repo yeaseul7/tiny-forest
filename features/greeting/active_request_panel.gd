@@ -43,7 +43,7 @@ func _refresh() -> void:
 	$Content/Title.show()
 	$Content/Action.show()
 	if _greeting.feast == Greeting.Feast.ACTIVE:
-		$Content/Title.text = tr("마을 잔치")
+		$Content/Title.text = tr("이장님의 저녁 반찬")
 		$Content/Prepare.present_task(tr("내 밭 시금치 %d포기 챙기기") % Greeting.FEAST_QUANTITY, _greeting.is_request_ready(_inventory))
 		$Content/Prepare.show()
 		$Content/Action.present_task(tr("이장님 댁에 시금치 전달") if _greeting.has_house else tr("이장님께 시금치 전달"), false)
@@ -52,8 +52,12 @@ func _refresh() -> void:
 		$Content/Prepare.present_task(tr("내 밭 쪽파 %d단 챙기기") % Greeting.KIMJANG_QUANTITY, _greeting.can_report_request(_inventory))
 		$Content/Prepare.show()
 		$Content/Action.present_task(tr("이장님 댁에 쪽파 전달") if _greeting.has_house else tr("이장님께 쪽파 전달"), false)
+	elif _greeting.lesson == Greeting.Lesson.INVITED:
+		$Content/Title.text = tr("이장님의 농사 비법")
+		$Content/Prepare.hide()
+		$Content/Action.present_task(tr("이장님께 찾아가기"), false)
 	elif _greeting.lesson == Greeting.Lesson.ASSIGNED:
-		$Content/Title.text = tr("이장님의 부탁")
+		$Content/Title.text = tr("이장님의 농사 비법")
 		$Content/Prepare.hide()
 		$Content/Action.present_task(tr("목조 제작대에서\n소똥 비료 1개 만들기"), false)
 	elif _greeting.has_pending_workbench_request(_inventory):

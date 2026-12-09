@@ -111,9 +111,6 @@ msgstr "Not enough materials"
 msgid " 제작법"
 msgstr " recipe"
 
-msgid "통나무 더미 묶기"
-msgstr "Stack logs"
-
 msgid "%s Lv.%d 필요"
 msgstr "Requires %s Lv.%d"
 
@@ -287,12 +284,6 @@ msgstr "Sold at the farm shop in season.\nCrops and harvests per plant\n"
 
 msgid "손도끼로 나무 한 그루를 베는 시간이\n5초에서 4초로 줄어듭니다."
 msgstr "Fell a tree with the hatchet\nin 4 seconds instead of 5."
-
-msgid "통나무 더미 · 목재 100개"
-msgstr "Log pile · 100 wood"
-
-msgid "가방의 목재 100개를 묶고, 풀 때 모두 돌려받습니다."
-msgstr "Bundle 100 wood from your bag. Unstack to get it all back."
 
 msgid "소지품 +%d칸"
 msgstr "Bag +%d slots"
@@ -898,9 +889,6 @@ msgstr "Cow manure"
 msgid "덩굴 1개로 소똥 비료 1개를 만듭니다."
 msgstr "Craft one unit of cow manure from one vine."
 
-msgid "목재 1개를 쪼개 나뭇가지 6개를 만듭니다."
-msgstr "Split 1 piece of wood into 6 twigs."
-
 msgid "하급"
 msgstr "Basic"
 
@@ -1346,14 +1334,32 @@ msgstr "Buy recipe · %d G"
 msgid "이장님"
 msgstr "Village Head"
 
-msgid "어서 오시게. 나는 이 마을 이장일세."
-msgstr "Welcome! I’m the head of this village."
+msgid "오, 자네가 새로 온다는 주민인가?"
+msgstr "Oh, are you the new resident we’ve been expecting?"
 
-msgid "이 마을에서 농사를 짓겠다고?"
-msgstr "So you’re here to farm, are you?"
+msgid "어서 오게. 나는 이 마을의 이장일세."
+msgstr "Welcome. I’m the head of this village."
 
-msgid "당신 이름을 알려주겠나?"
-msgstr "What should I call you?"
+msgid "자네 이름은 어떻게 되나?"
+msgstr "What’s your name?"
+
+msgid "%s라… 앞으로 잘 부탁하네!"
+msgstr "%s, is it? Glad to have you here!"
+
+msgid "여기 작은 집과 밭은 한동안 비어 있었다네."
+msgstr "That little house and field have been empty for a while."
+
+msgid "조금 낡긴 했지만, 지내기에는 괜찮을 걸세."
+msgstr "They’re a bit worn, but you’ll be comfortable enough."
+
+msgid "필요한 물건은 마을 상점에서 구할 수 있고, 숲에서도 쓸 만한 재료를 찾을 수 있지."
+msgstr "You can get what you need at the village shop, and the forest has plenty of useful materials too."
+
+msgid "참, 쓰지 않는 제작대가 하나 있는데 자네에게 주겠네."
+msgstr "Oh, I have a workbench I don’t use. It’s yours."
+
+msgid "마음에 드는 곳에 놓고 천천히 시작해 보게나."
+msgstr "Set it up wherever you like and take your time getting started."
 
 msgid "클릭 / Space · 다음"
 msgstr "Click / Space · Next"
@@ -1366,15 +1372,6 @@ msgstr "Enter your name"
 
 msgid "확인"
 msgstr "Confirm"
-
-msgid "멋진 이름이구만!"
-msgstr "What a fine name!"
-
-msgid "%s, 농사를 지으려면 제작대가 필요하지!"
-msgstr "%s, you’ll need a workbench to start farming!"
-
-msgid "제작대를 설치해 보겠나?"
-msgstr "How about setting up your workbench?"
 
 msgid "%d번 키를 누르거나 슬롯을 클릭해\n목조 제작대를 들어 보세요."
 msgstr "Press %d or click this slot\nto equip the wooden workbench."
@@ -1400,20 +1397,53 @@ msgstr "Space · Give 5 spinach plants"
 msgid "제작대는 놓았나?\n밭 밖에 두 칸이 나란히 빈 자리를 골라 보게."
 msgstr "Have you set up the workbench yet?\nFind two empty spots side by side outside the field."
 
-msgid "제작대를 잘 놓았구먼!"
-msgstr "You’ve found a good spot for the workbench!"
+msgid "오호, 제작대를 잘 놓았구먼!"
+msgstr "Oho, you’ve set up the workbench nicely!"
 
-msgid "오늘 마을 잔치에 쓸 시금치가 좀 필요하다네."
-msgstr "We need some spinach for today's village feast."
+msgid "이제 이곳도 조금씩 농장다운 모습을 갖추겠군."
+msgstr "This place will start looking like a real farm bit by bit."
 
-msgid "자네 밭에서 시금치 다섯 포기를 수확하면 밭 동쪽 우리 집으로 가져다주겠나?"
-msgstr "Could you harvest five spinach plants and bring them to my house east of the field?"
+msgid "마침 오늘 저녁에 시금치나물을 해 먹을까 생각 중이었다네."
+msgstr "I was just thinking of making seasoned spinach for dinner tonight."
 
-msgid "고맙네! 잎이 참 싱싱하구먼.\n덕분에 잔칫상에 맛있는 시금치나물을 올리겠어."
-msgstr "Thank you! Such fresh leaves.\nI'll make a fine spinach dish for the feast."
+msgid "자네가 직접 기른 시금치를 한번 맛보고 싶구먼."
+msgstr "I’d love to taste spinach you grew yourself."
 
-msgid "빈손으로 돌려보낼 순 없지.\n자네 밭에 쓸 비료 만드는 법을 알려 주겠네."
-msgstr "I owe you a little something.\nLet me teach you to make fertilizer for your field."
+msgid "시금치 다섯 포기를 수확하면 우리 집으로 가져다주겠나?"
+msgstr "Could you harvest five spinach and bring them to my house?"
+
+msgid "시금치 다섯 포기를 수확하면 가져다주겠나?"
+msgstr "Could you harvest five spinach and bring them to me?"
+
+msgid "물론, 정성껏 기른 작물이니 값은 제대로 쳐주겠네!"
+msgstr "Of course, I’ll pay you properly for crops grown with such care!"
+
+msgid "시금치는 다 거뒀나?\n자네 밭에서 다섯 포기를 거둬 오면 된다네."
+msgstr "Harvested the spinach yet?\nJust bring me five from your field."
+
+msgid "허허, 아주 싱싱한 시금치구먼!"
+msgstr "Ho ho, what fresh spinach!"
+
+msgid "덕분에 오늘 저녁은 맛있게 먹겠어."
+msgstr "Thanks to you, I’ll have a tasty dinner tonight."
+
+msgid "약속한 시금치 값일세."
+msgstr "Here’s the payment I promised for the spinach."
+
+msgid "앞으로 자네 농장에서 어떤 작물이 자랄지 기대되는군."
+msgstr "I can’t wait to see what else grows on your farm."
+
+msgid "참, 농사에 도움이 될 만한 이야기가 있다네. 시간 날 때 다시 찾아오게나."
+msgstr "Oh, I have some advice that could help with your farming. Come see me again when you have time."
+
+msgid "이장님의 저녁 반찬"
+msgstr "The Village Head’s Dinner"
+
+msgid "이장님의 농사 비법"
+msgstr "The Village Head’s Farming Tips"
+
+msgid "이장님께 찾아가기"
+msgstr "Visit the village head"
 
 msgid "오는 길에 풀숲에 엉긴 덩굴을 봤나?\n한 줄기만 걷어 가게. 비료를 만들 때 요긴하다네."
 msgstr "See the vines tangled in the grass?\nGather one. It'll come in handy for the fertilizer."
@@ -1430,12 +1460,6 @@ msgstr "Recipe learned · Cow manure"
 msgid "목조 제작대에서\n소똥 비료 1개 만들기"
 msgstr "At the wooden workbench,\nmake 1 bag of cow manure"
 
-msgid "잔치에 쓸 시금치는 다 거뒀나?\n자네 밭에서 다섯 포기를 거둬 오면 된다네."
-msgstr "Got the spinach for the feast?\nBring me five plants fresh from your field."
-
-msgid "잔치에 쓸 시금치를 챙겨 줘서 고맙네."
-msgstr "Thanks again for bringing the spinach for our feast."
-
 msgid "이장님께 시금치 전달"
 msgstr "Deliver spinach to the village headman"
 
@@ -1444,9 +1468,6 @@ msgstr "Set up the wooden workbench"
 
 msgid "이장님의 부탁"
 msgstr "Village Head’s Request"
-
-msgid "마을 잔치"
-msgstr "Village Feast"
 
 msgid "보상 %d원"
 msgstr "Reward %d G"
@@ -1526,9 +1547,6 @@ msgstr "Click / Space · Go outside"
 msgid "클릭 / Space · 이장님 댁 들어가기"
 msgstr "Click / Space · Enter the headman’s house"
 
-msgid "자네 밭에서 시금치 다섯 포기를 수확해 가져다주겠나?"
-msgstr "Could you bring me five spinach plants from your field?"
-
 msgid "아직 받은 목표가 없어요."
 msgstr "No goals received yet."
 
@@ -1582,24 +1600,6 @@ msgstr "three autumn radishes"
 msgid "봄동 세 포기"
 msgstr "three spring cabbages"
 
-msgid "혹시 %s님 맞으세요? 반가워요! 저는 마을 서쪽에서 상점을 하고 있어요."
-msgstr "Are you %s? Nice to meet you! I run the shop on the west side of the village."
-
-msgid "반가워요! 저는 마을 서쪽에서 상점을 하고 있어요."
-msgstr "Nice to meet you! I run the shop on the west side of the village."
-
-msgid "마을 분들이 기른 작물을 제가 사다가 가게에서 팔고 있거든요. 농사를 시작하셨다길래 인사하러 왔어요."
-msgstr "I buy what folks grow here and sell it at my shop. I heard you started a farm, so I came to say hello!"
-
-msgid "마침 %s 씨앗이 새로 들어왔어요. %s에 심기 딱 좋은데, 한번 심어 보실래요? 자, 이건 첫인사 선물이에요."
-msgstr "I just got some %s seeds in. They're perfect for %s. Would you like a packet to try? It's a welcome gift!"
-
-msgid "참, 오늘 아침에 주문이 들어왔는데 %s가 모자라요."
-msgstr "Oh, an order came in this morning, and it turns out I'm short %s."
-
-msgid "%s만 저희 가게로 가져다주실래요? 서쪽 길 따라오시면 돼요. 값은 제가 두둑이 쳐 드릴게요!"
-msgstr "Could you bring %s to my shop? Just follow the road west. I'll pay you well!"
-
 msgid "수령 대기"
 msgstr "Awaiting pickup"
 
@@ -1627,21 +1627,6 @@ msgstr "Hand over %d spring cabbages"
 msgid "%s 건네기 %d/%d"
 msgstr "Deliver %s · %d/%d"
 
-msgid "한 포기만 더 있으면 돼요.\n세 포기 모이면 한꺼번에 주세요!"
-msgstr "Just one more!\nCould you bring all three together when you have them?"
-
-msgid "한 개만 더 있으면 돼요.\n세 개 모이면 한꺼번에 주세요!"
-msgstr "One more cucumber!\nCould you bring all three together when you have them?"
-
-msgid "한 뿌리만 더 있으면 돼요.\n세 뿌리 모이면 한꺼번에 주세요!"
-msgstr "One more radish!\nCould you bring all three together when you have them?"
-
-msgid "어서 오세요, %s님~\n부탁드린 %s 가져오셨나요?"
-msgstr "Welcome, %s!\nDid you bring the %s I asked for?"
-
-msgid "고마워요, %s님!\n이만큼이면 오늘 주문은 딱 맞겠어요."
-msgstr "Thank you, %s!\nThat's just enough for today's order."
-
 msgid "호미로 거두는 첫 수확"
 msgstr "Your first harvest with a hand hoe"
 
@@ -1656,15 +1641,6 @@ msgstr "Ask about the hand hoe"
 
 msgid "네, 써 볼게요."
 msgstr "I’ll give it a try."
-
-msgid "%s님, 손님들이 수확할 때 호미가 편한지 자주 물어보세요. 호미로 세 포기만 거둬 보고 어땠는지 들려주실래요?"
-msgstr "%s, customers often ask if a hand hoe makes harvesting easier. Would you try it on three plants and tell me how it feels?"
-
-msgid "호미는 가게에 있어요. 목조 제작대에서 직접 만드셔도 돼요."
-msgstr "You can buy a hand hoe here or make one at your wooden workbench."
-
-msgid "지난번에 부탁드린 호미는 어떠셨어요? 손으로 거둘 때와 느낌이 달랐나요?"
-msgstr "How did the hand hoe feel? Was it any different from harvesting by hand?"
 
 msgid "철제 괭이"
 msgstr "Iron hoe"
@@ -1708,50 +1684,17 @@ msgstr "Space · Pull weed"
 msgid "잡초 1개와 덩굴 1개로 소똥 비료 1개를 만듭니다."
 msgstr "Make one bag of cow manure fertilizer with one weed and one vine."
 
-msgid "잡초 한 포기와 덩굴 한 줄기를 모아 오게."
-msgstr "Gather a weed and a length of vine, would you?"
-
-msgid "그걸로 제작대에서 소똥 비료 한 포대를 만들어 보게나. 밭에 잡초가 없으면 상점에서 하나 사도 좋고."
-msgstr "Use them at the workbench to make a bag of cow manure fertilizer. If your field has no weeds, the shop sells them too."
-
-msgid "고마워요! 다음에 가게에 들르시면 어땠는지 들려주세요."
-msgstr "Thank you! I’d love to hear how it went next time you stop by."
-
 msgid "흙을 풀어 주니 편했어요."
 msgstr "Loosening the soil helped."
-
-msgid "아, 흙을 먼저 풀어 주시는군요! 손님들께도 그렇게 알려 드릴게요. 고마워요!"
-msgstr "Ah, so you loosen the soil first! I’ll pass that tip on to my customers. Thank you!"
 
 msgid "상점 주인에게 호미 사용감 전하기"
 msgstr "Tell the shopkeeper how the hoe felt"
 
-msgid "%s님, 호미로 거둬 보셨다면서요? 덕분에 손님들께 자신 있게 권할 수 있겠어요."
-msgstr "%s, I heard you harvested with a hand hoe! Now I can recommend it to customers with confidence."
-
-msgid "그런데 큰일 났어요. 가게 작업대가 망가져서 장사를 제대로 할 수가 없어요."
-msgstr "But I'm in trouble. The shop's workbench broke, and I can't run the shop properly."
-
-msgid "혹시 목재 5개만 가게로 가져다주실 수 있을까요? 나무는 손도끼로 베면 돼요."
-msgstr "Could you bring just 5 wood to the shop? You can chop trees with a hatchet."
-
 msgid "목재 %d개 건네기"
 msgstr "Hand over %d wood"
 
-msgid "목재를 가져오셨군요!\n이걸로 작업대를 고칠 수 있겠어요."
-msgstr "You brought the wood!\nNow I can fix the workbench."
-
 msgid "목재 건네기 %d/%d"
 msgstr "Hand over wood %d/%d"
-
-msgid "나무는 손도끼로 베면 돼요.\n나뭇가지와 돌멩이로 만들 수 있어요."
-msgstr "You can chop trees with a hatchet.\nYou can make one from twigs and pebbles."
-
-msgid "목재가 %d개 더 필요해요.\n근처 숲의 나무를 베어 보세요."
-msgstr "I still need %d more wood.\nTry chopping trees in the nearby woods."
-
-msgid "덕분에 다시 장사할 수 있게 됐어요.\n정말 고마워요!"
-msgstr "Thanks to you, I can open the shop again.\nThank you so much!"
 
 msgid "상점 작업대 수리"
 msgstr "Shop workbench repair"
@@ -1801,9 +1744,6 @@ msgstr "You're ready for crops you harvest again and again, like water dropwort.
 msgid "김장에 쓸 쪽파는 다 거뒀나?\n한 포기를 여러 번 베어 거두면 금방 모일 걸세."
 msgstr "Got the scallions for the kimchi?\nCut the same plant a few times and they'll add up fast."
 
-msgid "김장 쪽파 고마웠네.\n여러 번 거두는 작물도 잘 키워 보게."
-msgstr "Thanks again for the kimchi scallions.\nTake good care of your regrowing crops."
-
 msgid "김장 준비"
 msgstr "Kimchi Making"
 
@@ -1815,3 +1755,216 @@ msgstr "Bring scallions to the headman’s house"
 
 msgid "이장님께 쪽파 전달"
 msgstr "Deliver scallions to the village headman"
+
+msgid "작업대 수리 맡기"
+msgstr "Take the repair job"
+
+msgid "상점 주인에게\n목재가 필요한지 물어보기"
+msgstr "Ask the shopkeeper whether\nthe shop needs wood"
+
+msgid "작업대 수리용 목재 모으기  %d/%d"
+msgstr "Gather wood to repair the workbench  %d/%d"
+
+msgid "상점 주인에게 목재 전달하기"
+msgstr "Deliver the wood to the shopkeeper"
+
+msgid "이장님께 의뢰 받기"
+msgstr "Get a request from the village headman"
+
+msgid "상점 주인에게 의뢰 받기"
+msgstr "Get a request from the shopkeeper"
+
+msgid "장작 받침대"
+msgstr "Chopping Block"
+
+msgid "밭 밖에 놓고 도끼를 든 채 옆에서 Space를 누르면 목재 1개를 쪼갠 장작 6개로 바꿉니다."
+msgstr "Place it outside the field. Stand next to it with an axe and press Space to split 1 wood into 6 pieces of firewood."
+
+msgid "가공 시설"
+msgstr "Processing"
+
+msgid "통나무를 짧게 잘라 만든 장작 받침대."
+msgstr "A chopping block cut from a short log."
+
+msgid "장작 받침대와 겹칩니다."
+msgstr "A chopping block is in the way."
+
+msgid "장작 쪼개는 중"
+msgstr "Splitting wood"
+
+msgid "장작 쪼개기 완료 · 쪼갠 장작 획득"
+msgstr "Wood split · pieces of firewood collected"
+
+msgid "도끼를 들고 장작 받침대에서 목재를 쪼개세요."
+msgstr "Hold an axe to split wood on the chopping block."
+
+msgid "쪼갤 목재가 없어요."
+msgstr "You have no wood to split."
+
+msgid "쪼갠 장작을 담을 공간이 부족해요."
+msgstr "Make room for the firewood."
+
+msgid "클릭 / Space · 장작 쪼개기 · 목재 1개 → 쪼갠 장작 %d개"
+msgstr "Click / Space · Split wood · 1 wood → %d pieces of firewood"
+
+msgid "쪼갠 장작"
+msgstr "Split firewood"
+
+msgid "장작 받침대에서 통나무를 쪼개 얻은 장작입니다."
+msgstr "Firewood split from a log on a chopping block."
+
+msgid "오, %s 왔구먼! 마침 차를 한잔하려던 참일세."
+msgstr "Oh, %s, there you are! I was just about to have a cup of tea."
+
+msgid "지난번 시금치 말일세, 어찌나 달던지 한 끼에 다 먹어 버렸지 뭔가. 허허."
+msgstr "That spinach you brought was so sweet, I ate it all in one meal. Ho ho."
+
+msgid "그건 그렇고, 자네 밭에 잡초가 나면 어떻게 하나?"
+msgstr "By the way, what do you do when weeds pop up in your field?"
+
+msgid "귀찮다고 버리지는 말게. 농사에는 쓸모없는 게 생각보다 많지 않거든."
+msgstr "Don’t just toss them out. In farming, very little is truly useless."
+
+msgid "내 젊을 적에 자주 쓰던 방법인데, 자네에게도 알려주겠네."
+msgstr "Here’s a trick I used a lot when I was young. I’ll teach it to you."
+
+msgid "잡초 한 포기와 덩굴 한 줄기면 제작대에서 비료를 만들 수 있다네."
+msgstr "With one weed and one vine, you can make fertilizer at the workbench."
+
+msgid "밭에 잡초가 없으면 상점에서 구해도 되고. 급할 건 없으니 한번 만들어 보게나."
+msgstr "If your field has no weeds, the shop sells them. No rush, just give it a try."
+
+msgid "잡초도 자네 밭에 보탬이 되는 날이 오는구먼. 허허!"
+msgstr "Who knew weeds would one day help your field? Ho ho!"
+
+msgid "비료는 만들어 보았나? 잡초 한 포기, 덩굴 한 줄기면 된다네. 천천히 하게."
+msgstr "Have you made the fertilizer yet? One weed and one vine is all it takes. Take your time."
+
+msgid "오, 벌써 만들어 보았다고? 허허, 자네도 이제 제법 농부 티가 나는구먼!"
+msgstr "Oh, you’ve made it already? Ho ho, you’re starting to look like a real farmer!"
+
+msgid "자네 밭이 날로 좋아지는구먼. 지나가다 보면 내 다 보인다네."
+msgstr "Your field gets better by the day. I can see it whenever I pass by."
+
+msgid "실한 놈을 거뒀다면서? 비료 덕을 봤나 보구먼. 허허."
+msgstr "I hear you harvested a real beauty. The fertilizer must be paying off. Ho ho."
+
+msgid "상점 주인이 자네 작물 칭찬을 어찌나 하던지. 내 어깨가 다 으쓱하더군."
+msgstr "The shopkeeper couldn’t stop praising your crops. Made me proud, it did."
+
+msgid "상점 작업대를 고쳐 줬다며? 마을에 일손이 하나 늘었구먼."
+msgstr "I hear you fixed the shop’s workbench. The village has gained a helping hand."
+
+msgid "밭을 넓혔구먼. 너무 무리하지는 말게나."
+msgstr "So you’ve widened your field. Don’t push yourself too hard."
+
+msgid "밭을 돌보는 것도 좋지만 너무 무리하지는 말게. 농사는 하루 이틀 하고 말 일이 아니니 말일세."
+msgstr "Tending the field is good, but don’t overdo it. Farming isn’t a job for just a day or two."
+
+msgid "비 온 다음 날 흙 냄새가 참 좋다네. 그런 날은 일 안 해도 밭에 나가고 싶어지지."
+msgstr "The soil smells wonderful the day after rain. On days like that, I want to visit the field even with no work to do."
+
+msgid "급할 것 없네. 작물도 사람도 제 속도로 크는 법이지."
+msgstr "No need to hurry. Crops and people both grow at their own pace."
+
+msgid "실례합니다! 혹시 여기가 %s님 농장인가요? 이장님이 새 농부님 솜씨가 좋다고 어찌나 자랑하시던지요!"
+msgstr "Excuse me! Is this %s’s farm? The Village Head can’t stop bragging about how skilled the new farmer is!"
+
+msgid "저는 서쪽 길 끝에서 작은 상점을 하고 있어요. 앞으로 자주 뵙겠네요!"
+msgstr "I run a little shop at the end of the west road. I’m sure we’ll see a lot of each other!"
+
+msgid "빈손으로 오기는 뭐해서… %s 씨앗을 가져왔어요. %s에 심기 딱 좋답니다. 마음에 드셨으면 좋겠어요!"
+msgstr "I didn’t want to come empty-handed, so… I brought some %s seeds. They’re perfect for planting in %s. I hope you like them!"
+
+msgid "참! 온 김에 부탁 하나만 드려도 될까요? 아침에 %s 주문이 들어왔는데 재고가 모자라거든요."
+msgstr "Oh! While I’m here, could I ask you a favor? I got an order for %s this morning, but I’m short on stock."
+
+msgid "수확하시면 %s만 가게로 가져다주세요. 첫 거래니까 값은 섭섭하지 않게 쳐 드릴게요!"
+msgstr "When you harvest, please bring %s to my shop. It’s our first deal, so I’ll pay you well!"
+
+msgid "실례합니다! 이장님이 새 농부님 솜씨가 좋다고 어찌나 자랑하시던지요!"
+msgstr "Excuse me! The Village Head can’t stop bragging about how skilled the new farmer is!"
+
+msgid "%s님! 호미로 거둬 보셨다면서요? 어땠는지는 가게에서 꼭 자세히 들려주세요."
+msgstr "%s! I heard you harvested with a hand hoe! Please come tell me all about it at the shop."
+
+msgid "그런데 이번엔 조금 민망한 부탁이 있어서요…"
+msgstr "But this time I have a slightly embarrassing favor to ask…"
+
+msgid "가게 작업대에 물건을 너무 많이 올려놨나 봐요. 어제 다리 하나가 우지끈 부러졌지 뭐예요."
+msgstr "I guess I piled too much on my shop’s workbench. Yesterday one of its legs snapped with a crack!"
+
+msgid "혹시 목재 다섯 개만 구해 주실 수 있을까요? 나무는 손도끼로 베면 돼요."
+msgstr "Could you get me just five pieces of wood? You can chop trees with a hatchet."
+
+msgid "다음부터는 물건을 조금씩만 올려놓으려고요. 하하…"
+msgstr "From now on, I’ll only put a little on it at a time. Ha ha…"
+
+msgid "%s님, 사실 요즘 고민이 하나 있어요."
+msgstr "%s, actually, there’s something on my mind lately."
+
+msgid "손님들이 농기구를 자주 물어보시는데… 저는 직접 농사를 지어 본 적이 별로 없거든요."
+msgstr "Customers often ask me about farm tools… but I’ve hardly ever farmed myself."
+
+msgid "얼마 전엔 호미로 거두면 뭐가 좋냐는 질문에 얼마나 당황했는지 몰라요."
+msgstr "The other day someone asked what’s good about harvesting with a hand hoe, and I was so flustered!"
+
+msgid "호미로 작물 세 포기만 거둬 보시고 어땠는지 알려주실래요?"
+msgstr "Could you harvest just three crops with a hand hoe and tell me how it went?"
+
+msgid "손으로 뽑는 것보다 수월했어요."
+msgstr "It was easier than pulling by hand."
+
+msgid "아직 손으로 거두는 게 더 익숙해요."
+msgstr "I’m still more used to harvesting by hand."
+
+msgid "흙을 풀어 준다… 잘 적어 둬야겠어요!"
+msgstr "It loosens the soil… I’d better write that down!"
+
+msgid "수월하다… 손님들께 그대로 전할게요!"
+msgstr "Easier… I’ll pass that right on to my customers!"
+
+msgid "그럴 수도 있군요! 손에 익은 게 제일이죠."
+msgstr "That makes sense! What feels familiar in your hands is best."
+
+msgid "저 작업대 보이세요? 아직도 아주 튼튼해요. 물론 이번엔 물건을 잔뜩 쌓아 두지 않았답니다!"
+msgstr "See that workbench? Still sturdy as can be. And this time I haven’t piled everything on it!"
+
+msgid "어머, 제가 부탁드린 거죠? 어디 한번 볼까요?"
+msgstr "Oh my, is that what I asked for? Let me take a look!"
+
+msgid "이제 하나만 더 있으면 되겠네요! 거의 다 왔어요."
+msgstr "Just one more and you’re there! Almost done."
+
+msgid "어서 오세요! 농사는 잘되어 가세요? 주문은 천천히 가져다주셔도 괜찮아요."
+msgstr "Welcome! How’s the farming going? No rush on the order."
+
+msgid "목재 가져오셨어요? 이거면 다리를 새로 달고도 남겠어요!"
+msgstr "You brought the wood? That’s more than enough for a new leg!"
+
+msgid "나무는 손도끼로 베면 돼요. 손도끼는 나뭇가지랑 돌멩이로 만들 수 있대요!"
+msgstr "You can chop trees with a hatchet. I hear you can make one from twigs and pebbles!"
+
+msgid "목재가 %d개 더 필요해요. 그동안 물건은 바닥에 내려놨으니 걱정 마세요!"
+msgstr "I need %d more wood. I’ve put everything on the floor for now, so don’t worry!"
+
+msgid "실은 가게 작업대 다리 하나가 우지끈 부러졌지 뭐예요. 혹시 목재 다섯 개만 구해 주실 수 있을까요?"
+msgstr "Actually, one leg of my shop’s workbench snapped with a crack. Could you get me just five pieces of wood?"
+
+msgid "와, 정말 싱싱하네요! 앞으로 %s님 농장에 자주 부탁드려야겠어요."
+msgstr "Wow, these are so fresh! I’ll be counting on your farm often, %s."
+
+msgid "역시 농부님께 직접 묻는 게 제일이네요! 다음에 들르시면 꼭 이야기해 주세요."
+msgstr "Asking a real farmer is the best! Be sure to tell me next time you stop by."
+
+msgid "호미는 가게에도 있고, 제작대에서 직접 만드셔도 돼요."
+msgstr "I sell hand hoes here, or you can make one at a workbench."
+
+msgid "그래서 호미는 어떠셨어요? 손으로 뽑을 때보다 편하던가요?"
+msgstr "So, how was the hand hoe? Easier than pulling by hand?"
+
+msgid "이제 손님이 물어보셔도 모르는 척 안 해도 되겠네요. 헤헤."
+msgstr "Now I won’t have to fake it when customers ask. Hehe."
+
+msgid "덕분에 작업대를 버리지 않아도 되겠네요. 정말 고마워요, %s님!"
+msgstr "Thanks to you, I don’t have to throw the workbench away. Thank you so much, %s!"

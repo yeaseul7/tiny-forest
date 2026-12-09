@@ -5,6 +5,8 @@
 [ext_resource type="Texture2D" path="res://assets/structures/shop_room.png" id="background"]
 [ext_resource type="Texture2D" path="res://assets/npcs/shopkeeper.png" id="keeper"]
 
+[ext_resource type="Texture2D" path="res://assets/structures/workbench.png" id="bench"]
+
 [node name="ShopRoom" instance=ExtResource("room")]
 script = ExtResource("script")
 walkable_floor = Rect2(13, 127, 261, 81)
@@ -28,3 +30,9 @@ offset = Vector2(0, -51)
 texture = ExtResource("background")
 region_enabled = true
 region_rect = Rect2(114, 136, 115, 51)
+
+[node name="RepairedBench" type="Sprite2D" parent="Layout/Actors"]
+visible = false
+position = Vector2(48, 149)
+texture = ExtResource("bench")
+offset = Vector2(0, -20)

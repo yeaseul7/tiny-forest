@@ -71,6 +71,7 @@ func prepare_level_three() -> void:
 	data["feast_request"] = GREETING.Feast.DELIVERED
 	data["fertilizer_lesson"] = GREETING.Lesson.COMPLETE
 	data.inventory.progression.levels["farming"] = 3
+	data["headman_remarks"] = ["fertilizer", "farming_level_3"]
 	check(save.write(data), "비료 의뢰를 마친 농사 Lv.3 농장 준비")
 
 func run() -> void:
@@ -129,7 +130,10 @@ func run() -> void:
 	money = inv.money
 	check(greeting.kimjang == GREETING.Kimjang.DELIVERED and inv.progression.level("farming") == 4 and not greeting.is_request_ready(inv), "재접속해도 Lv.4와 완료 상태 유지")
 	await talk(game)
-	check(speech(game).begins_with("김장 쪽파 고마웠네."), "완료 뒤에는 감사 인사만")
+	check(speech(game) == GREETING.REMARK_LINES.farming_level and greeting.headman_remarks.has("farming_level_4"), "완료 뒤 Lv.4가 된 밭을 한 번 칭찬")
+	await finish_talk(game)
+	await talk(game)
+	check(speech(game) in GREETING.IDLE_LINES or speech(game) in GREETING.REMARK_LINES.values(), "이후에는 남은 성과나 평소 이야기")
 	await finish_talk(game)
 	check(inv.money == money, "보상 중복 지급 없음")
 	await close_farm()

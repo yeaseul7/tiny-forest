@@ -12,7 +12,7 @@ signal lesson_changed
 signal recipe_revealed
 
 # 저장에 진행 중인 단계만 기록한다. 이 필드가 없는 기존 농장은 인사를 마친 상태다.
-enum Phase { DONE, APPROACH, WELCOME, FARMING, NAME, COMPLIMENT, EXPLAIN, ASK_WORKBENCH }
+enum Phase { DONE, APPROACH, ARRIVAL, WELCOME, NAME, COMPLIMENT, HOUSE, HOUSE_STATE, VILLAGE, GIFT, ASK_WORKBENCH }
 enum Feast { NOT_OFFERED, ACTIVE, DELIVERED }
 # 농사 Lv.3에 이장님이 김장 쪽파를 부탁한다. 다시 자라는 작물을 거둬 전달하면 농사 Lv.4에 도달한다.
 enum Kimjang { NOT_OFFERED, ACTIVE, DELIVERED }
@@ -21,28 +21,65 @@ const SeedShop := preload("res://features/shop/seed_shop.gd")
 const ShopOrder := preload("res://features/greeting/shop_order.gd")
 const Seasons := preload("res://config/season_catalog.gd")
 const DialogueWrap := preload("res://features/ui/dialogue_wrap.gd")
+# 상점 주인: 밝고 붙임성이 좋지만 장사에 진심이다. 농사는 잘 몰라 농부에게 묻는다.
 const SHOP_LINES := [
-	"혹시 %s님 맞으세요? 반가워요! 저는 마을 서쪽에서 상점을 하고 있어요.",
-	"마을 분들이 기른 작물을 제가 사다가 가게에서 팔고 있거든요. 농사를 시작하셨다길래 인사하러 왔어요.",
-	"마침 %s 씨앗이 새로 들어왔어요. %s에 심기 딱 좋은데, 한번 심어 보실래요? 자, 이건 첫인사 선물이에요.",
-	"참, 오늘 아침에 주문이 들어왔는데 %s가 모자라요.",
-	"%s만 저희 가게로 가져다주실래요? 서쪽 길 따라오시면 돼요. 값은 제가 두둑이 쳐 드릴게요!",
+	"실례합니다! 혹시 여기가 %s님 농장인가요? 이장님이 새 농부님 솜씨가 좋다고 어찌나 자랑하시던지요!",
+	"저는 서쪽 길 끝에서 작은 상점을 하고 있어요. 앞으로 자주 뵙겠네요!",
+	"빈손으로 오기는 뭐해서… %s 씨앗을 가져왔어요. %s에 심기 딱 좋답니다. 마음에 드셨으면 좋겠어요!",
+	"참! 온 김에 부탁 하나만 드려도 될까요? 아침에 %s 주문이 들어왔는데 재고가 모자라거든요.",
+	"수확하시면 %s만 가게로 가져다주세요. 첫 거래니까 값은 섭섭하지 않게 쳐 드릴게요!",
 ]
+# 호미 사용감은 가게에서 듣는다. 농장에서는 작업대 사고만 털어놓고 목재를 부탁한다.
 const WOOD_LINES := [
-	"%s님, 호미로 거둬 보셨다면서요? 덕분에 손님들께 자신 있게 권할 수 있겠어요.",
-	"그런데 큰일 났어요. 가게 작업대가 망가져서 장사를 제대로 할 수가 없어요.",
-	"혹시 목재 5개만 가게로 가져다주실 수 있을까요? 나무는 손도끼로 베면 돼요.",
+	"%s님! 호미로 거둬 보셨다면서요? 어땠는지는 가게에서 꼭 자세히 들려주세요.",
+	"그런데 이번엔 조금 민망한 부탁이 있어서요…",
+	"가게 작업대에 물건을 너무 많이 올려놨나 봐요. 어제 다리 하나가 우지끈 부러졌지 뭐예요.",
+	"혹시 목재 다섯 개만 구해 주실 수 있을까요? 나무는 손도끼로 베면 돼요.",
+	"다음부터는 물건을 조금씩만 올려놓으려고요. 하하…",
 ]
 # 대화 도중 저장해도 읽던 대사와 실제 습득 시점이 일치하도록 순서대로 보관한다.
-enum Lesson { NONE, THANKS, OFFER, VINE, BENCH, ASSIGNED, COMPLETE }
+# 저장 값은 기존 번호를 유지하고, 새 단계(INVITED·PAST·TEA·CATCH_UP·HINT)는 뒤에 붙인다. 진행 순서는 LESSON_ORDER가 정한다.
+# INVITED: 시금치를 건넨 뒤 '이장님의 농사 비법'을 듣기 전. VINE에서 제작법을 배운다.
+enum Lesson { NONE, SOIL, OFFER, VINE, BENCH, ASSIGNED, COMPLETE, INVITED, PAST, TEA, CATCH_UP, HINT }
+const LESSON_ORDER: Array[Lesson] = [Lesson.TEA, Lesson.CATCH_UP, Lesson.SOIL, Lesson.PAST, Lesson.OFFER, Lesson.VINE, Lesson.HINT, Lesson.BENCH]
+# 이장님: 느긋하고 정이 많으며 소소한 농사 경험을 이야기한다.
 const LESSON_LINES := [
-	"고맙네! 잎이 참 싱싱하구먼.\n덕분에 잔칫상에 맛있는 시금치나물을 올리겠어.",
-	"빈손으로 돌려보낼 순 없지.\n자네 밭에 쓸 비료 만드는 법을 알려 주겠네.",
-	"잡초 한 포기와 덩굴 한 줄기를 모아 오게.",
-	"그걸로 제작대에서 소똥 비료 한 포대를 만들어 보게나. 밭에 잡초가 없으면 상점에서 하나 사도 좋고.",
+	"오, %s 왔구먼! 마침 차를 한잔하려던 참일세.",
+	"지난번 시금치 말일세, 어찌나 달던지 한 끼에 다 먹어 버렸지 뭔가. 허허.",
+	"그건 그렇고, 자네 밭에 잡초가 나면 어떻게 하나?",
+	"귀찮다고 버리지는 말게. 농사에는 쓸모없는 게 생각보다 많지 않거든.",
+	"내 젊을 적에 자주 쓰던 방법인데, 자네에게도 알려주겠네.",
+	"잡초 한 포기와 덩굴 한 줄기면 제작대에서 비료를 만들 수 있다네.",
+	"밭에 잡초가 없으면 상점에서 구해도 되고. 급할 건 없으니 한번 만들어 보게나.",
+	"잡초도 자네 밭에 보탬이 되는 날이 오는구먼. 허허!",
+]
+const FERTILIZER_REMINDER := "비료는 만들어 보았나? 잡초 한 포기, 덩굴 한 줄기면 된다네. 천천히 하게."
+# 의뢰가 없을 때 이장님은 아직 이야기하지 않은 최근 성과에 한 번씩 반응한다. 앞에 있을수록 먼저 말한다.
+const REMARK_LINES := {
+	"fertilizer": "오, 벌써 만들어 보았다고? 허허, 자네도 이제 제법 농부 티가 나는구먼!",
+	"farming_level": "자네 밭이 날로 좋아지는구먼. 지나가다 보면 내 다 보인다네.",
+	"rare_harvest": "실한 놈을 거뒀다면서? 비료 덕을 봤나 보구먼. 허허.",
+	"shop_order": "상점 주인이 자네 작물 칭찬을 어찌나 하던지. 내 어깨가 다 으쓱하더군.",
+	"shop_repair": "상점 작업대를 고쳐 줬다며? 마을에 일손이 하나 늘었구먼.",
+	"farm_expanded": "밭을 넓혔구먼. 너무 무리하지는 말게나.",
+}
+const IDLE_LINES := [
+	"밭을 돌보는 것도 좋지만 너무 무리하지는 말게. 농사는 하루 이틀 하고 말 일이 아니니 말일세.",
+	"비 온 다음 날 흙 냄새가 참 좋다네. 그런 날은 일 안 해도 밭에 나가고 싶어지지.",
+	"급할 것 없네. 작물도 사람도 제 속도로 크는 법이지.",
+]
+const FEAST_THANKS_LINES := [
+	"허허, 아주 싱싱한 시금치구먼!",
+	"덕분에 오늘 저녁은 맛있게 먹겠어.",
+	"약속한 시금치 값일세.",
+	"앞으로 자네 농장에서 어떤 작물이 자랄지 기대되는군.",
+	"참, 농사에 도움이 될 만한 이야기가 있다네. 시간 날 때 다시 찾아오게나.",
 ]
 const FERTILIZER_RECIPE := "recipe_fertilizer"
 const FERTILIZER_MISSION := "farming_make_fertilizer"
+# 시금치를 전달한 뒤 다시 찾아가 비료 제작법을 배우는 의뢰. 제작법을 배우는 순간 완료한다.
+const VISIT_MISSION := "farming_visit_headman"
+const VISITED_LESSONS: Array[Lesson] = [Lesson.VINE, Lesson.HINT, Lesson.BENCH, Lesson.ASSIGNED, Lesson.COMPLETE]
 const FarmGrid := preload("res://features/farm/farm_grid.gd")
 const RequestRewards := preload("res://config/request_rewards.gd")
 const FEAST_CROP := preload("res://config/crops/spinach.tres")
@@ -52,8 +89,17 @@ const KIMJANG_QUANTITY := 6
 const KIMJANG_LEVEL := 3
 const KIMJANG_MISSION := "farming_deliver_scallion"
 const KIMJANG_REWARD := "headman_deliver_scallion"
-const LINES := ["어서 오시게. 나는 이 마을 이장일세.", "이 마을에서 농사를 짓겠다고?", "당신 이름을 알려주겠나?",
-	"멋진 이름이구만!", "%s, 농사를 지으려면 제작대가 필요하지!", "제작대를 설치해 보겠나?"]
+const LINES := [
+	"오, 자네가 새로 온다는 주민인가?",
+	"어서 오게. 나는 이 마을의 이장일세.",
+	"자네 이름은 어떻게 되나?",
+	"%s라… 앞으로 잘 부탁하네!",
+	"여기 작은 집과 밭은 한동안 비어 있었다네.",
+	"조금 낡긴 했지만, 지내기에는 괜찮을 걸세.",
+	"필요한 물건은 마을 상점에서 구할 수 있고, 숲에서도 쓸 만한 재료를 찾을 수 있지.",
+	"참, 쓰지 않는 제작대가 하나 있는데 자네에게 주겠네.",
+	"마음에 드는 곳에 놓고 천천히 시작해 보게나.",
+]
 
 @export var workbench_difficulty: RequestRewards.Difficulty = RequestRewards.Difficulty.EASY
 @export_range(1, 9999) var feast_delivery_reward := 29
@@ -82,6 +128,8 @@ var _window_size := Vector2i.ZERO
 var _visit_lines := PackedStringArray()
 var _offering_feast := false
 var _offering_kimjang := false
+# 이장님이 이미 이야기한 성과. 농사 레벨은 "farming_level_2"처럼 레벨마다 따로 기록한다.
+var headman_remarks: Array[String] = []
 @onready var _headman_portrait: Texture2D = $Dialogue/Portrait.texture
 
 func _ready() -> void:
@@ -121,7 +169,7 @@ func has_pending_workbench_request(inventory: RefCounted) -> bool:
 		and feast == Feast.NOT_OFFERED and not is_request_ready(inventory)
 
 func is_request_ready(inventory: RefCounted) -> bool:
-	return can_report_request(inventory) or (feast == Feast.DELIVERED and _teaching()) or can_offer_kimjang(inventory)
+	return can_report_request(inventory) or (feast == Feast.DELIVERED and (_teaching() or lesson == Lesson.INVITED)) or can_offer_kimjang(inventory)
 
 # 비료 의뢰까지 마친 농사 Lv.3 농부에게만 김장 부탁을 꺼낸다.
 func can_offer_kimjang(inventory: RefCounted) -> bool:
@@ -147,7 +195,9 @@ func growth_goal_states(inventory: RefCounted) -> Dictionary[String, int]:
 		states["farming_place_workbench"] = int(installed or feast != Feast.NOT_OFFERED)
 	if feast != Feast.NOT_OFFERED:
 		states["farming_deliver_lettuce"] = FEAST_QUANTITY if feast == Feast.DELIVERED else 0
-	if lesson >= Lesson.ASSIGNED:
+	if lesson != Lesson.NONE:
+		states[VISIT_MISSION] = int(lesson in VISITED_LESSONS)
+	if lesson in [Lesson.ASSIGNED, Lesson.COMPLETE]:
 		states[FERTILIZER_MISSION] = int(lesson == Lesson.COMPLETE)
 	var delivered: bool = inventory.paid_request_amount(ShopOrder.RECEIPT) > 0
 	if shop_order.accepted or delivered:
@@ -159,6 +209,17 @@ func growth_goal_states(inventory: RefCounted) -> Dictionary[String, int]:
 	if kimjang != Kimjang.NOT_OFFERED:
 		states[KIMJANG_MISSION] = KIMJANG_QUANTITY if kimjang == Kimjang.DELIVERED else 0
 	return states
+
+## 받은 의뢰를 지금 해야 할 행동으로 풀어 쓴 성장 목표 문구.
+func growth_goal_captions(inventory: RefCounted) -> Dictionary[String, String]:
+	var captions: Dictionary[String, String] = {}
+	if shop_order.wood_active(inventory):
+		var wood := shop_order.wood_in_bag(inventory)
+		if wood < ShopOrder.WOOD_GOAL:
+			captions[ShopOrder.WOOD_MISSION] = tr("작업대 수리용 목재 모으기  %d/%d") % [wood, ShopOrder.WOOD_GOAL]
+		else:
+			captions[ShopOrder.WOOD_MISSION] = tr("상점 주인에게 목재 전달하기")
+	return captions
 
 # 이전 상추 의뢰에서 이미 지급한 보상도 같은 단계로 인정하도록 저장 키를 유지한다.
 func earned_request_rewards(inventory: RefCounted) -> Dictionary[String, int]:
@@ -191,24 +252,32 @@ func visit(headman: Node2D, inventory: RefCounted, at_home := false) -> void:
 		Feast.NOT_OFFERED:
 			_offering_feast = is_request_ready(inventory)
 			if _offering_feast:
-				_visit_lines.append("제작대를 잘 놓았구먼!")
-				_visit_lines.append("오늘 마을 잔치에 쓸 시금치가 좀 필요하다네.")
+				_visit_lines.append("오호, 제작대를 잘 놓았구먼!")
+				_visit_lines.append("이제 이곳도 조금씩 농장다운 모습을 갖추겠군.")
+				_visit_lines.append("마침 오늘 저녁에 시금치나물을 해 먹을까 생각 중이었다네.")
+				_visit_lines.append("자네가 직접 기른 시금치를 한번 맛보고 싶구먼.")
 				if has_house:
-					_visit_lines.append("자네 밭에서 시금치 다섯 포기를 수확하면 밭 동쪽 우리 집으로 가져다주겠나?")
+					_visit_lines.append("시금치 다섯 포기를 수확하면 우리 집으로 가져다주겠나?")
 				else:
-					_visit_lines.append("자네 밭에서 시금치 다섯 포기를 수확해 가져다주겠나?")
+					_visit_lines.append("시금치 다섯 포기를 수확하면 가져다주겠나?")
+				_visit_lines.append("물론, 정성껏 기른 작물이니 값은 제대로 쳐주겠네!")
 			else:
 				_visit_lines.append("제작대는 놓았나?\n밭 밖에 두 칸이 나란히 빈 자리를 골라 보게.")
 		Feast.ACTIVE:
 			if inventory.deliver_harvest(FEAST_CROP.id, FEAST_QUANTITY, "headman"):
 				feast = Feast.DELIVERED
-				lesson = Lesson.THANKS
+				lesson = Lesson.INVITED
+				_visit_lines.append_array(FEAST_THANKS_LINES)
 				feast_changed.emit()
 			else:
-				_visit_lines.append("잔치에 쓸 시금치는 다 거뒀나?\n자네 밭에서 다섯 포기를 거둬 오면 된다네.")
+				_visit_lines.append("시금치는 다 거뒀나?\n자네 밭에서 다섯 포기를 거둬 오면 된다네.")
 		Feast.DELIVERED:
-			if lesson == Lesson.ASSIGNED:
-				_visit_lines.append(LESSON_LINES.back())
+			if lesson == Lesson.INVITED:
+				# 다시 말을 걸면 차 한잔 권하는 인사로 농사 비법 이야기를 시작한다.
+				lesson = Lesson.TEA
+				lesson_changed.emit()
+			elif lesson == Lesson.ASSIGNED:
+				_visit_lines.append(FERTILIZER_REMINDER)
 			elif not _teaching():
 				_visit_kimjang(inventory)
 	_show_line()
@@ -218,7 +287,7 @@ func _visit_kimjang(inventory: RefCounted) -> void:
 		Kimjang.NOT_OFFERED:
 			_offering_kimjang = can_offer_kimjang(inventory)
 			if not _offering_kimjang:
-				_visit_lines.append("잔치에 쓸 시금치를 챙겨 줘서 고맙네.")
+				_small_talk(inventory)
 				return
 			_visit_lines.append("자네 요즘 밭 솜씨가 제법이구먼.")
 			_visit_lines.append("쪽파는 베어 내도 뿌리가 남아 다시 자란다네.\n한 번 심어 여러 번 거두는 게지.")
@@ -235,7 +304,37 @@ func _visit_kimjang(inventory: RefCounted) -> void:
 			else:
 				_visit_lines.append("김장에 쓸 쪽파는 다 거뒀나?\n한 포기를 여러 번 베어 거두면 금방 모일 걸세.")
 		Kimjang.DELIVERED:
-			_visit_lines.append("김장 쪽파 고마웠네.\n여러 번 거두는 작물도 잘 키워 보게.")
+			_small_talk(inventory)
+
+## 아직 이야기하지 않은 성과가 있으면 하나만 꺼내고, 없으면 평소 이야기를 고른다.
+func _small_talk(inventory: RefCounted) -> void:
+	for id in achieved_remarks(inventory):
+		if not headman_remarks.has(id):
+			headman_remarks.append(id)
+			_visit_lines.append(REMARK_LINES["farming_level" if id.begins_with("farming_level") else id])
+			return
+	_visit_lines.append(IDLE_LINES.pick_random())
+
+## 이장님이 반응할 수 있는 성과를 말하는 순서대로 돌려준다.
+func achieved_remarks(inventory: RefCounted) -> Array[String]:
+	var progress: RefCounted = inventory.progression
+	var ids: Array[String] = []
+	if lesson == Lesson.COMPLETE:
+		ids.append("fertilizer")
+	if progress.level("farming") >= 2:
+		ids.append("farming_level_%d" % progress.level("farming"))
+	for key: String in progress.history.records:
+		var parts := key.split("/")
+		if parts[0] == "harvest" and parts.size() > 2 and inventory.catalog.has(parts[2]) and inventory.catalog[parts[2]].is_rare_produce:
+			ids.append("rare_harvest")
+			break
+	if inventory.paid_request_amount(ShopOrder.RECEIPT) > 0:
+		ids.append("shop_order")
+	if shop_order.wood_delivered(inventory):
+		ids.append("shop_repair")
+	if progress.history.count("expand") > 0:
+		ids.append("farm_expanded")
+	return ids
 
 func finish_house_transition() -> void:
 	if $Interior.visible and not $Dialogue.visible:
@@ -264,7 +363,7 @@ func _process(_delta: float) -> void:
 
 func visitor_arrived(place: int) -> void:
 	if phase == Phase.APPROACH and place == _visitor.Place.FARM:
-		phase = Phase.WELCOME
+		phase = Phase.ARRIVAL
 		_show_line()
 
 func _fit_dialogue() -> void:
@@ -314,7 +413,7 @@ func _show_line() -> void:
 		name_field.edit()
 
 func _present_speech() -> void:
-	if not talking_to_shopkeeper and phase < Phase.WELCOME and _visit_lines.is_empty() and not _teaching():
+	if not talking_to_shopkeeper and phase < Phase.ARRIVAL and _visit_lines.is_empty() and not _teaching():
 		return
 	var speech: RichTextLabel = $Dialogue/Speech
 	speech.clear()
@@ -329,7 +428,7 @@ func _present_speech() -> void:
 		match shop_intro:
 			ShopIntro.HELLO:
 				if player_name.is_empty():
-					line = tr("반가워요! 저는 마을 서쪽에서 상점을 하고 있어요.")
+					line = tr("실례합니다! 이장님이 새 농부님 솜씨가 좋다고 어찌나 자랑하시던지요!")
 			ShopIntro.OFFER:
 				var crop: Resource = _shop_inventory.catalog[shop_order.seed_id()].crop
 				line = line % [tr(crop.display_name), Seasons.label_for(shop_order.season)]
@@ -338,11 +437,14 @@ func _present_speech() -> void:
 	elif not _visit_lines.is_empty():
 		line = tr(_visit_lines[0])
 	elif _teaching():
-		line = tr(LESSON_LINES[lesson - Lesson.THANKS])
+		line = tr(LESSON_LINES[LESSON_ORDER.find(lesson)])
 	else:
-		line = tr(LINES[phase - Phase.WELCOME])
+		line = tr(LINES[phase - Phase.ARRIVAL])
+	var shown := line
 	if line.contains("%s"):
 		var segments := line.split("%s", true, 1)
+		segments[1] = _with_copula(segments[1])
+		shown = segments[0] + player_name + segments[1]
 		speech.add_text(segments[0])
 		speech.push_color(Color("#395529"))
 		speech.add_text(player_name)
@@ -350,7 +452,15 @@ func _present_speech() -> void:
 		speech.add_text(segments[1])
 	else:
 		speech.add_text(line)
-	_wrap_speech(line.replace("%s", player_name) if line.contains("%s") else line)
+	_wrap_speech(shown)
+
+# 한국어 원문의 "%s라"는 이름 끝 글자에 받침이 있으면 "이라"로 읽는다.
+func _with_copula(rest: String) -> String:
+	# 번역 대상 문구가 아닌 조사 글자이므로 문자 코드로 둔다(라 U+B77C, 이 U+C774).
+	if not rest.begins_with(String.chr(0xB77C)) or player_name.is_empty():
+		return rest
+	var last := player_name.unicode_at(player_name.length() - 1)
+	return String.chr(0xC774) + rest if last >= 0xAC00 and last <= 0xD7A3 and (last - 0xAC00) % 28 != 0 else rest
 
 # 언어별 규칙으로 줄을 나누고, 줄 수를 유지하는 가장 좁은 폭으로 줄 길이를 고르게 맞춘다.
 func _wrap_speech(text: String) -> void:
@@ -417,9 +527,12 @@ func _input(event: InputEvent) -> void:
 			shop_page_changed.emit()
 		return
 	if _teaching():
-		lesson += 1
-		if lesson == Lesson.VINE and _progression.learn_recipe(FERTILIZER_RECIPE):
-			_show_recipe_effect()
+		var next := LESSON_ORDER.find(lesson) + 1
+		lesson = LESSON_ORDER[next] if next < LESSON_ORDER.size() else Lesson.ASSIGNED
+		if lesson == Lesson.VINE:
+			if _progression.learn_recipe(FERTILIZER_RECIPE):
+				_show_recipe_effect()
+			_progression.complete_request(VISIT_MISSION)
 		lesson_changed.emit()
 		if lesson == Lesson.ASSIGNED:
 			_finish_visit_dialogue()
@@ -459,7 +572,7 @@ func _end_shop_talk() -> void:
 	shop_visit_finished.emit()
 
 func _teaching() -> bool:
-	return lesson >= Lesson.THANKS and lesson <= Lesson.BENCH
+	return lesson in LESSON_ORDER
 
 func _show_recipe_effect() -> void:
 	var notice: Control = %RecipeNotice
@@ -481,7 +594,7 @@ func _finish_visit_dialogue() -> void:
 	$Dialogue.hide()
 	%RecipeNotice.hide()
 	if $Interior.visible:
-		$RoomRequestCorner.visible = lesson == Lesson.ASSIGNED or kimjang == Kimjang.ACTIVE
+		$RoomRequestCorner.visible = lesson in [Lesson.INVITED, Lesson.ASSIGNED] or kimjang == Kimjang.ACTIVE
 		$Interior.explore()
 		return
 	_close_visit()

@@ -21,7 +21,12 @@ func _fit_room() -> void:
 	if visible:
 		fit(Rect2(Vector2.ZERO, size))
 
+func set_repaired(repaired: bool) -> void:
+	$Layout/Actors/RepairedBench.visible = repaired
+
 func _can_stand(foot: Vector2) -> bool:
+	if $Layout/Actors/RepairedBench.visible and Rect2(27, 131, 42, 18).has_point(foot):
+		return false
 	return super(foot) and not (COUNTER.has_point(foot) or PRODUCE_STAND.has_point(foot) or BENCH.has_point(foot))
 
 func _near_host() -> bool:

@@ -4,6 +4,8 @@ signal changed
 signal level_up(skill: String, level: int)
 
 const RULES := preload("res://config/progression/default.tres")
+# 아직 받지 않은 의뢰를 의뢰인별로 안내하는 목표 문구.
+const REQUEST_GIVERS := {"headman": "이장님께 의뢰 받기", "shopkeeper": "상점 주인에게 의뢰 받기"}
 var skills: Dictionary[String, Resource] = {}
 var recipes: Dictionary[String, Resource] = {}
 var product_recipes: Dictionary[String, Resource] = {}
@@ -44,12 +46,22 @@ func active_missions(id: String) -> Array:
 		return []
 	return skills[id].missions.get(level(id) + 1, [])
 
-func goal_timeline(id: String, requests: Dictionary) -> Dictionary[int, Array]:
+## captions는 받은 의뢰의 진행 단계에 맞춘 문구로, 완료 전까지 기본 문구를 대신한다.
+func goal_timeline(id: String, requests: Dictionary, captions: Dictionary = {}) -> Dictionary[int, Array]:
 	var groups: Dictionary[int, Array] = {}
 	var current := level(id)
 	for issued_level in range(1, current + 1):
 		for mission: Dictionary in skills[id].missions.get(issued_level + 1, []):
-			if mission.get("on_request", false) and not completed.has(mission.id) and not requests.has(mission.id):
+			var unreceived: bool = mission.get("on_request", false) and not completed.has(mission.id) and not requests.has(mission.id)
+			if unreceived and issued_level < current:
+				continue
+			if unreceived and not mission.has("preview"):
+				var giver: String = mission.get("giver", "")
+				var row_id := "receive_request_" + giver
+				if REQUEST_GIVERS.has(giver) and _previous_request_done(id, mission, requests) and not groups.get(issued_level, []).any(func(entry: Dictionary) -> bool: return entry.id == row_id):
+					if not groups.has(issued_level):
+						groups[issued_level] = []
+					groups[issued_level].append({"id": row_id, "label": REQUEST_GIVERS[giver], "value": 0, "complete": false, "placeholder": true})
 				continue
 			var goal: int = mission.get("goal", 1)
 			var value := maxi(progress_for(mission), requests.get(mission.id, 0))
@@ -61,8 +73,25 @@ func goal_timeline(id: String, requests: Dictionary) -> Dictionary[int, Array]:
 			var entry := mission.duplicate()
 			entry.value = value
 			entry.complete = value == goal
+			if unreceived:
+				entry.label = mission.preview
+			elif not entry.complete and captions.has(mission.id):
+				entry.label = captions[mission.id]
 			groups[issued_level].append(entry)
 	return groups
+
+## 같은 의뢰인의 정해진 의뢰 순서에서 바로 앞 의뢰를 이행했는지 본다. 첫 의뢰는 앞 의뢰가 없으므로 안내하지 않는다.
+func _previous_request_done(id: String, mission: Dictionary, requests: Dictionary) -> bool:
+	var previous := {}
+	var levels_in_order: Array = skills[id].missions.keys()
+	levels_in_order.sort()
+	for key: int in levels_in_order:
+		for other: Dictionary in skills[id].missions[key]:
+			if other.id == mission.id:
+				return not previous.is_empty() and (completed.has(previous.id) or requests.get(previous.id, 0) >= previous.get("goal", 1))
+			if other.get("on_request", false) and other.get("giver", "") == mission.giver:
+				previous = other
+	return false
 
 func progress_for(mission: Dictionary) -> int:
 	var goal: int = mission.get("goal", 1)

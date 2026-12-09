@@ -1,0 +1,115 @@
+extends SceneTree
+# 이장님이 아직 이야기하지 않은 성과에 한 번씩 반응하고, 없으면 평소 이야기를 하는지 검증한다.
+
+const MAIN := preload("res://game/main.tscn")
+const GREETING := preload("res://features/greeting/first_greeting.gd")
+var checks := 0
+var failures := 0
+var path := OS.get_temp_dir().path_join("headman-remarks-%d.save" % OS.get_process_id())
+
+func _initialize() -> void:
+	preload("res://config/farm_weeds.tres").set("chance_percent", 0)
+	run.call_deferred()
+
+func check(ok: bool, description: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error(description)
+
+func open_farm() -> Node:
+	var game := MAIN.instantiate()
+	game.save_path = path
+	game.legacy_calendar_path = path + ".legacy"
+	change_scene_to_node(game)
+	await scene_changed
+	return game
+
+func close_farm() -> void:
+	unload_current_scene()
+	await process_frame
+
+func key(code: Key) -> void:
+	for pressed in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = code
+		event.physical_keycode = code
+		event.pressed = pressed
+		root.push_input(event, true)
+
+func speech(game: Node) -> String:
+	return game.get_node("FirstGreeting/Dialogue/Speech").get_parsed_text()
+
+## 이장님에게 말을 걸어 첫 대사를 돌려주고 대화를 닫는다.
+func chat(game: Node) -> String:
+	game._open_headman_conversation(false)
+	await process_frame
+	var line := speech(game)
+	for i in 6:
+		if not game.get_node("FirstGreeting/Dialogue").visible:
+			break
+		key(KEY_SPACE)
+		await process_frame
+	return line
+
+func prepare(remarks: Variant) -> void:
+	for file in [path, path + ".bak", path + ".legacy"]:
+		DirAccess.remove_absolute(file)
+	var game = await open_farm()
+	check(game._save_game(), "새 농장 저장")
+	await close_farm()
+	var save := preload("res://game/game_save.gd").new()
+	save.path = path
+	var data: Dictionary = save.read(path)
+	data.erase("first_greeting")
+	data.erase("resident_visits")
+	data["player_name"] = "나리"
+	data["feast_request"] = GREETING.Feast.DELIVERED
+	data["fertilizer_lesson"] = GREETING.Lesson.ASSIGNED
+	if remarks == null:
+		data.erase("headman_remarks")
+	else:
+		data["headman_remarks"] = remarks
+	check(save.write(data), "비료 제작 의뢰를 받은 농장 준비")
+
+func run() -> void:
+	await prepare([])
+	var game = await open_farm()
+	var greeting = game.get_node("FirstGreeting")
+	var inv = game.inventory
+	check(await chat(game) == GREETING.FERTILIZER_REMINDER, "제작 전에는 재촉하지 않고 재료를 다시 알려 줌")
+	greeting.workbench_crafted(inv.catalog["fertilizer"], 1, inv.progression)
+	check(greeting.lesson == GREETING.Lesson.COMPLETE, "비료를 만들면 제작 의뢰 완료")
+	inv.progression.history.record("expand")
+	inv.progression.history.record("harvest", "spinach", "red_spinach")
+	check(await chat(game) == GREETING.REMARK_LINES.fertilizer, "만든 뒤 처음 말을 걸면 비료 제작부터 칭찬")
+	check(await chat(game) == GREETING.REMARK_LINES.rare_harvest, "다음에는 희귀 수확을 우선해 이야기")
+	check(game._save_game(), "이야기한 성과 저장")
+	await close_farm()
+	game = await open_farm()
+	greeting = game.get_node("FirstGreeting")
+	check(greeting.headman_remarks == ["fertilizer", "rare_harvest"], "재접속해도 이야기한 성과를 기억")
+	check(await chat(game) == GREETING.REMARK_LINES.farm_expanded, "남은 개간 성과를 이어서 한 번 이야기")
+	for i in 3:
+		check(await chat(game) in GREETING.IDLE_LINES, "성과를 다 이야기하면 평소 이야기 · %d" % (i + 1))
+	game.inventory.progression.levels["farming"] = 2
+	check(await chat(game) == GREETING.REMARK_LINES.farming_level and greeting.headman_remarks.has("farming_level_2"), "새로 오른 농사 레벨을 한 번 칭찬")
+	check(await chat(game) in GREETING.IDLE_LINES, "같은 레벨은 다시 칭찬하지 않음")
+	await close_farm()
+
+	# 성과 반응이 생기기 전 저장은 이미 이룬 성과를 들은 것으로 본다.
+	await prepare(null)
+	var save := preload("res://game/game_save.gd").new()
+	save.path = path
+	var data: Dictionary = save.read(path)
+	data["fertilizer_lesson"] = GREETING.Lesson.COMPLETE
+	check(save.write(data), "성과 기록이 없는 이전 저장 준비")
+	game = await open_farm()
+	check(game.get_node("FirstGreeting").headman_remarks == ["fertilizer"], "이전 저장은 이룬 성과를 이야기한 것으로 복원")
+	check(await chat(game) in GREETING.IDLE_LINES, "이전 저장에서는 지난 성과를 늦게 꺼내지 않음")
+	await close_farm()
+	DirAccess.remove_absolute(path)
+	DirAccess.remove_absolute(path + ".bak")
+	DirAccess.remove_absolute(path + ".legacy")
+	print("이장님 성과 반응 검증 %d개, 실패 %d개" % [checks, failures])
+	quit(int(failures > 0))

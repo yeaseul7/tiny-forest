@@ -14,12 +14,11 @@ const RECEIPT := "shop_first_order"
 const QUANTITY := 3
 const HOE_MISSION := "shop_hoe_lesson"
 const HOE_GOAL := 3
-const ONE_MORE_HEAD := "한 포기만 더 있으면 돼요.\n세 포기 모이면 한꺼번에 주세요!"
 const BY_SEASON := {
-	"spring": {"id": "young_radish", "portion": "열무 세 포기", "handover": "열무 %d포기 건네기", "one_more": ONE_MORE_HEAD},
-	"summer": {"id": "cucumber", "portion": "오이 세 개", "handover": "오이 %d개 건네기", "one_more": "한 개만 더 있으면 돼요.\n세 개 모이면 한꺼번에 주세요!"},
-	"autumn": {"id": "autumn_radish", "portion": "가을무 세 뿌리", "handover": "가을무 %d뿌리 건네기", "one_more": "한 뿌리만 더 있으면 돼요.\n세 뿌리 모이면 한꺼번에 주세요!"},
-	"winter": {"id": "bomdong", "portion": "봄동 세 포기", "handover": "봄동 %d포기 건네기", "one_more": ONE_MORE_HEAD},
+	"spring": {"id": "young_radish", "portion": "열무 세 포기", "handover": "열무 %d포기 건네기"},
+	"summer": {"id": "cucumber", "portion": "오이 세 개", "handover": "오이 %d개 건네기"},
+	"autumn": {"id": "autumn_radish", "portion": "가을무 세 뿌리", "handover": "가을무 %d뿌리 건네기"},
+	"winter": {"id": "bomdong", "portion": "봄동 세 포기", "handover": "봄동 %d포기 건네기"},
 }
 
 var season := ""
@@ -27,6 +26,8 @@ var accepted := false
 var hoe_harvests := -1 # 의뢰를 수락한 뒤부터 수확을 센다.
 var hoe_followup_seen := false
 var wood := Wood.NONE
+# 수리한 작업대 이야기를 한 번 꺼냈는지. 이후에는 평소 인사에 섞어 말한다.
+var repair_remarked := false
 var terms: Dictionary:
 	get: return BY_SEASON[season]
 
@@ -72,13 +73,22 @@ func expect_wood_request() -> bool:
 	wood_request_changed.emit()
 	return true
 
-## 농장에서 부탁을 듣고 수락한다. 호미 사용감도 같은 방문에서 전한 것으로 본다.
+## 농장에서 부탁을 듣고 수락한다. 호미 사용감은 다음에 가게에서 따로 듣는다.
 func accept_wood_request() -> void:
 	if wood != Wood.EXPECTED:
 		return
-	acknowledge_hoe_followup()
 	wood = Wood.ACCEPTED
 	wood_request_changed.emit()
+
+func can_accept_at_counter(inventory: RefCounted) -> bool:
+	return wood == Wood.NONE and not wood_delivered(inventory) and inventory.progression.history.count("chop", "young_tree") > 0
+
+func accept_at_counter(inventory: RefCounted) -> bool:
+	if not can_accept_at_counter(inventory):
+		return false
+	wood = Wood.ACCEPTED
+	wood_request_changed.emit()
+	return true
 
 func wood_active(inventory: RefCounted) -> bool:
 	return wood == Wood.ACCEPTED and inventory.paid_request_amount(WOOD_MISSION) == 0
