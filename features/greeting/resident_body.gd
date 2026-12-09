@@ -22,7 +22,8 @@ func walk(step: float, direction := Vector2.DOWN) -> void:
 		facing = &"up" if direction.y < 0 else &"down"
 	_walk.animation = facing
 	_walk.frame = posmod(floori(step / TAU * 4), 4)
-	_walk.flip_h = mirror_second_front_step and facing == &"down" and _walk.frame >= 2
+	# 두 번째 디딤만 반전한다. 발을 모은 프레임까지 뒤집으면 얼굴이 좌우로 깜빡인다.
+	_walk.flip_h = mirror_second_front_step and facing == &"down" and _walk.frame == 2
 	_walk.self_modulate = Color(self_modulate, 1)
 	self_modulate.a = 0
 	_walk.show()

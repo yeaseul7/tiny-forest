@@ -25,37 +25,30 @@ region = Rect2(0, 108, 64, 108)
 [sub_resource type="AtlasTexture" id="left1"]
 atlas = ExtResource("walk")
 region = Rect2(64, 108, 64, 108)
-margin = Rect2(-1, 0, 0, 0)
 
 [sub_resource type="AtlasTexture" id="left2"]
 atlas = ExtResource("walk")
 region = Rect2(128, 108, 64, 108)
-margin = Rect2(2, 0, 0, 0)
 
 [sub_resource type="AtlasTexture" id="left3"]
 atlas = ExtResource("walk")
 region = Rect2(192, 108, 64, 108)
-margin = Rect2(-2, 0, 0, 0)
 
 [sub_resource type="AtlasTexture" id="right0"]
 atlas = ExtResource("walk")
 region = Rect2(0, 216, 64, 108)
-margin = Rect2(-2, 0, 0, 0)
 
 [sub_resource type="AtlasTexture" id="right1"]
 atlas = ExtResource("walk")
 region = Rect2(64, 216, 64, 108)
-margin = Rect2(3, 0, 0, 0)
 
 [sub_resource type="AtlasTexture" id="right2"]
 atlas = ExtResource("walk")
 region = Rect2(128, 216, 64, 108)
-margin = Rect2(-2, 0, 0, 0)
 
 [sub_resource type="AtlasTexture" id="right3"]
 atlas = ExtResource("walk")
 region = Rect2(192, 216, 64, 108)
-margin = Rect2(3, 0, 0, 0)
 
 [sub_resource type="AtlasTexture" id="up0"]
 atlas = ExtResource("walk")
