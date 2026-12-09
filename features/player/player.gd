@@ -98,8 +98,9 @@ func _input(event: InputEvent) -> void:
 					if direction != Vector2i.ZERO:
 						_face_movement(direction)
 						refresh_visual()
-			elif event.echo and (not _held_move_keys.has(key) or not Input.is_physical_key_pressed(key)):
+			elif event.echo and (not Input.is_physical_key_pressed(key) or (not interaction_blocked and not _held_move_keys.has(key))):
 				# Godot은 키를 뗀 뒤 도착한 반복 이벤트로도 액션을 켠다.
+				# 대화·실내 탐색 중에는 실내 방이 같은 액션을 읽으므로 실제로 누른 키의 반복은 유지한다.
 				Input.action_release(action)
 			return
 

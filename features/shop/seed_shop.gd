@@ -28,13 +28,15 @@ enum Conversation { GREETING, THANKS, HOE_LESSON, HOE_ACCEPTED, HOE_FOLLOWUP, HO
 # 농사를 잘 모르는 상점 주인이 호미 이야기를 꺼내는 순서. 마지막 쪽에서 수락한다.
 const HOE_LESSON_LINES := [
 	"%s님, 사실 요즘 고민이 하나 있어요.",
-	"손님들이 농기구를 자주 물어보시는데… 저는 직접 농사를 지어 본 적이 별로 없거든요.",
-	"얼마 전엔 호미로 거두면 뭐가 좋냐는 질문에 얼마나 당황했는지 몰라요.",
-	"호미로 작물 세 포기만 거둬 보시고 어땠는지 알려주실래요?",
+	"손님들이 농기구를 자주 물어보시는데…\n저는 직접 농사를 지어 본 적이 별로 없거든요.",
+	"얼마 전엔 호미로 거두면 뭐가 좋냐는 질문에\n얼마나 당황했는지 몰라요.",
+	"호미로 작물 세 포기만 거둬 보시고\n어땠는지 알려주실래요?",
 ]
 # 호미 사용감 선택지별 반응. 보상 차이는 없고 공통 마무리 대사가 뒤따른다.
 const HOE_ANSWERS := ["흙을 풀어 주니 편했어요.", "손으로 뽑는 것보다 수월했어요.", "아직 손으로 거두는 게 더 익숙해요."]
 const HOE_REACTIONS := ["흙을 풀어 준다… 잘 적어 둬야겠어요!", "수월하다… 손님들께 그대로 전할게요!", "그럴 수도 있군요! 손에 익은 게 제일이죠."]
+# 납품 감사 인사를 읽을 시간. 이후 대화창이 저절로 닫힌다.
+const THANKS_HOLD := 1.6
 const WELCOME_LINE := "어서 오세요! 오늘은 어떤 걸 찾으세요?"
 # 다시 찾아온 손님에게 하는 평소 이야기. 기본 인사와 함께 무작위로 고른다.
 const DAILY_LINES := [
@@ -251,11 +253,12 @@ func _deliver_order() -> void:
 		_deliver_wood()
 		return
 	if inventory.fulfill_shop_order(first_order) > 0:
+		# 감사 인사만 하고 대화를 닫는다. 다음 부탁은 머리 위 느낌표를 보고 다시 말을 걸면 듣는다.
 		_conversation = Conversation.THANKS
-		_choices(true)
 		_greeting()
 		order_filled.emit()
 		%Chime.play()
+		_close(THANKS_HOLD)
 
 func _hear_hoe_lesson() -> void:
 	if page == Page.TALK and first_order.can_offer_hoe_lesson(inventory):
@@ -299,14 +302,14 @@ func _greeting() -> void:
 		var line := tr(HOE_LESSON_LINES[_hoe_page])
 		_say(line % _customer() if line.contains("%s") else line, Mood.SURPRISED if _hoe_page == 2 else Mood.NEUTRAL)
 	elif _conversation == Conversation.HOE_ACCEPTED:
-		var line := tr("역시 농부님께 직접 묻는 게 제일이네요! 다음에 들르시면 꼭 이야기해 주세요.")
+		var line := tr("역시 농부님께 직접 묻는 게 제일이네요!\n다음에 들르시면 꼭 이야기해 주세요.")
 		if inventory.quantity("hoe") == 0:
-			line += " " + tr("호미는 가게에도 있고, 제작대에서 직접 만드셔도 돼요.")
+			line += "\n" + tr("호미는 가게에도 있고,\n제작대에서 직접 만드셔도 돼요.")
 		_say(line, Mood.HAPPY)
 	elif _conversation == Conversation.HOE_FOLLOWUP:
-		_say(tr("그래서 호미는 어떠셨어요? 손으로 뽑을 때보다 편하던가요?"), Mood.NEUTRAL)
+		_say(tr("그래서 호미는 어떠셨어요?\n손으로 뽑을 때보다 편하던가요?"), Mood.NEUTRAL)
 	elif _conversation == Conversation.HOE_REPORTED:
-		_say(tr(HOE_REACTIONS[_hoe_answer]) + "\n" + tr("이제 손님이 물어보셔도 모르는 척 안 해도 되겠네요. 헤헤."), Mood.HAPPY)
+		_say(tr(HOE_REACTIONS[_hoe_answer]) + "\n" + tr("이제 손님이 물어보셔도\n모르는 척 안 해도 되겠네요. 헤헤."), Mood.HAPPY)
 	elif _conversation == Conversation.WOOD_THANKS:
 		_say(tr("덕분에 작업대를 버리지 않아도 되겠네요. 정말 고마워요, %s님!") % _customer(), Mood.HAPPY)
 	elif first_order.active(inventory):
@@ -365,11 +368,15 @@ func _enter(customer_name := "") -> void:
 func _leave() -> void:
 	if page != Page.TALK:
 		return
+	_say(tr("다음에 또 들러 주세요!"), Mood.HAPPY)
+	await _close(0.5)
+
+## 마지막 대사를 hold초 보여 준 뒤 대화창을 닫는다. 닫히는 동안에는 선택지를 숨기고 입력을 받지 않는다.
+func _close(hold: float) -> void:
 	page = Page.LEAVING
 	_choices(false)
-	_say(tr("다음에 또 들러 주세요!"), Mood.HAPPY)
 	var fade := create_tween()
-	fade.tween_interval(0.5)
+	fade.tween_interval(hold)
 	fade.tween_property(self, "modulate:a", 0.0, 0.25)
 	await fade.finished
 	hide()

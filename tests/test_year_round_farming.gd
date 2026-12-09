@@ -118,7 +118,8 @@ func run() -> void:
 		inv.progression.levels.farming = 4
 		inv.progression.changed.emit()
 		for seed_id: String in offered:
-			check(not shop.slots[seed_id].get_node("Locked").visible and inv.can_purchase(seed_id), "%s · %s 해금 씨앗을 사계절 구매" % [SEASONS[season], seed_id])
+			var in_season: bool = inv.catalog[seed_id].crop.seasons.has(SEASONS[season])
+			check(shop.slots[seed_id].get_node("Locked").visible != in_season and inv.can_purchase(seed_id) == in_season, "%s · %s 해금 씨앗은 제철에만 구매" % [SEASONS[season], seed_id])
 		shop._back()
 		await shop._leave()
 		for level in range(1, 5):
@@ -147,7 +148,11 @@ func run() -> void:
 			check(crop.growth_seconds == GROWTH[index] and crop.produce_sell_price == PRICES[index] and item.buy_price == COSTS[index], label + "확정 성장 시간·구매가·판매가")
 			check(crop.min_harvest_grade == 0, label + "맨손 수확 등급")
 			var cash: int = inv.money
-			check(seed in offered and inv.purchase(seed) and inv.money == cash - COSTS[index], label + "구매와 실제 단가")
+			if crop.seasons.has(SEASONS[season]):
+				check(seed in offered and inv.purchase(seed) and inv.money == cash - COSTS[index], label + "구매와 실제 단가")
+			else:
+				check(seed in offered and not inv.purchase(seed) and inv.money == cash and inv.purchase_error(seed).contains("에만 판매"), label + "비제철 구매 거절")
+				inv.add_item(seed)
 			var expected_level := index + 1 if index < 4 else 1 + (index % 2)
 			var cycles := int(COMMON_CYCLES[index]) if index < 4 else 1
 			check(inv.required_level(seed) == expected_level and crop.harvests_per_plant == cycles and crop.stages.get_width() == (5 + 3 * (cycles - 1)) * 32, label + "해금·수확 횟수·시트")

@@ -4,7 +4,6 @@
 [ext_resource type="PackedScene" path="res://features/ui/wood_frame.tscn" id="frame"]
 [ext_resource type="Texture2D" path="res://assets/portraits/village_headman.png" id="portrait"]
 [ext_resource type="Texture2D" path="res://assets/ui/nameplate.png" id="plaque"]
-[ext_resource type="PackedScene" path="res://features/ui/dialogue_hint.tscn" id="hint"]
 
 [ext_resource type="PackedScene" path="res://features/greeting/headman_room.tscn" id="room"]
 [ext_resource type="PackedScene" path="res://features/greeting/active_request_panel.tscn" id="request"]
@@ -108,16 +107,23 @@ scroll_active = false
 autowrap_mode = 3
 vertical_alignment = 1
 
-[node name="Hint" parent="Dialogue" instance=ExtResource("hint")]
+[node name="Next" type="Button" parent="Dialogue"]
+unique_name_in_owner = true
 anchor_left = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 anchor_top = 1.0
-offset_left = -165.0
-offset_top = -40.0
+offset_left = -114.0
+offset_top = -52.0
 offset_right = -22.0
-offset_bottom = -15.0
+offset_bottom = -16.0
 grow_horizontal = 0
+grow_vertical = 0
+custom_minimum_size = Vector2(92, 36)
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"DialogueChoice"
+text = "다음"
 
 
 [node name="NameRow" type="HBoxContainer" parent="Dialogue"]

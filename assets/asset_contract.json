@@ -3,6 +3,14 @@
   "selected_front_design": "C",
   "concepts": [
     {
+      "path": "assets/concepts/starter-cabin/interior.png",
+      "size": [384, 256],
+      "source": "ImageGen으로 제작. 이장님 방의 구도·광원과 초록 지붕 오두막 외관의 판벽·창틀을 참조했다. 최근접 축소 후 48색으로 정리했다.",
+      "license": "프로젝트용 생성 원화.",
+      "approval": "시안 검토 대기",
+      "status": "오두막 실내 배경 시안. 왼쪽 책상, 가운데 네 칸 창, 오른쪽 침대, 아래 중앙 출입구."
+    },
+    {
       "path": "assets/concepts/farm-shop/shopkeeper_farmer_style_comparison.png",
       "size": [
         712,

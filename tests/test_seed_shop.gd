@@ -207,6 +207,15 @@ func check_first_day(first_purchase: String = "") -> void:
 			check(inv.purchase_error(first_purchase).contains("Lv.2") and not inv.purchase(first_purchase) and inv.money == 20, "첫날 딸기 씨앗은 농사 Lv.2 잠금")
 		else:
 			check(inv.purchase(first_purchase) and inv.quantity(first_purchase) == 1 and inv.money == 6, "첫 수입으로 열무 씨앗 구매")
+			# 제철 씨앗은 지정 계절에만 판다. 봄에는 여름 오이·가을 무·겨울 봄동이 잠긴다.
+			var Calendar := preload("res://game/game_calendar.gd")
+			for off_season: Array in [["cucumber_seed", "여름"], ["autumn_radish_seed", "가을"], ["bomdong_seed", "겨울"]]:
+				check(inv.purchase_error(off_season[0]).contains(off_season[1] + "에만 판매") and not inv.purchase(off_season[0]) and inv.money == 6, "봄에는 제철이 아닌 씨앗 구매 잠금 · " + off_season[0])
+			game.calendar.advance(Calendar.DAY_SECONDS * Calendar.DAYS_PER_SEASON)
+			inv.money += 14
+			check(inv.season_id == "summer" and inv.purchase_lock_reason("cucumber_seed").is_empty() and inv.purchase("cucumber_seed") and inv.money == 6, "여름이 되면 오이 씨앗 구매")
+			check(inv.purchase_lock_reason(first_purchase).contains("봄에만 판매") and inv.quantity(first_purchase) == 1, "계절이 지나면 열무 씨앗 판매를 닫고 보유분은 보존")
+			check(inv.purchase_lock_reason("spinach_seed").is_empty(), "사계절 시금치 씨앗은 여름에도 판매")
 		game.free()
 		return
 	check(inv.quantity("spinach_seed") == 0 and inv.quantity("spinach") == 5, "시작 씨앗 다섯 개로 다섯 포기 수확")
@@ -285,14 +294,17 @@ func check_pea_unlock() -> void:
 	var card: Button = shop.slots.pea_seed
 	check(shop.selected == "pea_seed" and card.get_node("Price/Value").text == "80원" and not card.get_node("LearnedCheck").visible and not card.get_node("Locked").visible, "열린 상점에서 농사 Lv.4가 되면 완두콩 잠금이 가격으로 교체")
 	check(not shop.controls.get_node("%Submit").disabled and unlock.text == "농사 Lv.4" and unlock.get_theme_color("font_color") == ink, "해금된 완두콩의 레벨과 구매 가능 상태 표시")
+	var submit: Button = shop.controls.get_node("%Submit")
+	click(submit)
+	check(inv.quantity("pea_seed") == 1 and inv.money == 0, "봄에 완두콩 씨앗 한 개를 80원에 구매")
+	check(not inv.purchase("pea_seed", 2) and inv.quantity("pea_seed") == 1 and inv.money == 0, "잔액 부족 시 추가 구매 거절")
 	var seasons := preload("res://tests/work_fixture.gd")
 	seasons.advance_to_season(game, "summer")
+	inv.money = 80
 	await process_frame
-	var submit: Button = shop.controls.get_node("%Submit")
-	check(shop.selected == "pea_seed" and not shop.slots.pea_seed.get_node("Locked").visible and not submit.disabled, "여름에도 해금한 봄 씨앗을 계속 구매 가능")
-	click(submit)
-	check(inv.quantity("pea_seed") == 1 and inv.money == 0, "여름에 완두콩 씨앗 한 개를 80원에 구매")
-	check(not inv.purchase("pea_seed", 2) and inv.quantity("pea_seed") == 1 and inv.money == 0, "잔액 부족 시 추가 구매 거절")
+	check(shop.selected == "pea_seed" and shop.slots.pea_seed.get_node("Locked").visible and submit.disabled and inv.purchase_error("pea_seed").contains("봄에만 판매"), "여름에는 해금한 봄 씨앗도 판매하지 않음")
+	check(not inv.purchase("pea_seed") and inv.quantity("pea_seed") == 1 and inv.money == 80, "비제철 구매 거절 시 돈과 보유 씨앗 보존")
+	inv.money = 0
 	seasons.advance_to_season(game, "spring")
 	await process_frame
 	check(not shop.slots.pea_seed.get_node("Locked").visible and submit.disabled, "봄에도 해금 상태를 유지하고 잔액에 따라 구매 버튼 갱신")
@@ -493,8 +505,7 @@ func run() -> void:
 		var slot: Button = shop.slots[id]
 		shop.catalog_view.get_node("%ListScroll").ensure_control_visible(slot)
 		await process_frame
-		var skill: String = inv.required_skill(id)
-		var locked: bool = not skill.is_empty() and inv.progression.level(skill) < inv.required_level(id)
+		var locked: bool = not inv.purchase_lock_reason(id).is_empty()
 		check(slot.size.y == 66 and absf(slot.size.x - shop.slots.values()[0].size.x) <= 1, "카드 크기 통일 " + id)
 		check(slot.tooltip_text == inv.catalog[id].display_name and slot.get_node("Price/Value").text == "%d원" % inv.catalog[id].buy_price, "상품명 툴팁과 단가 " + id)
 		check(slot.get_node("Locked").visible == locked and scroll.encloses(slot.get_global_rect()), "잠금 상태와 슬롯 배치 " + id)
@@ -566,6 +577,11 @@ func run() -> void:
 	check(shop.detail_view.get_node("%Growth").text == shop.detail_view.growth_time(inv.catalog.pea_seed.crop.growth_seconds) and shop.detail_view.get_node("%HarvestTool").has_node("mattock") and shop.detail_view.get_node("%PlantingSeasons").has_node("spring") and not shop.detail_view.get_node("%Info").visible, "완두콩 성장 시간·필요 도구 표시")
 	check(shop.controls.get_node("%Status").text == "농사 Lv.4 필요", "완두콩 선택 시 구매 조건")
 	await capture("shop_locked")
+	list.ensure_control_visible(shop.slots["cucumber_seed"])
+	await process_frame
+	click(shop.slots["cucumber_seed"])
+	check(shop.slots["cucumber_seed"].get_node("Locked").visible and shop.controls.get_node("%Status").text == "여름에만 판매" and shop.controls.get_node("%Submit").disabled, "봄 상점에서 오이 씨앗은 여름에만 판매 잠금")
+	await capture("shop_off_season")
 	list.ensure_control_visible(shop.slots["lettuce_seed"])
 	await process_frame
 	click(shop.slots["lettuce_seed"])

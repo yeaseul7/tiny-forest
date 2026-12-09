@@ -4,7 +4,7 @@ signal finished
 signal name_confirmed
 signal visit_finished
 signal shop_page_changed
-signal shop_gift_given(icon: Texture2D, waiting: bool)
+signal shop_gift_given(icon: Texture2D, amount: int, waiting: bool)
 signal shop_visit_finished
 signal feast_changed
 signal kimjang_changed
@@ -158,6 +158,7 @@ func _ready() -> void:
 	name_field.text_changed.connect(_update_confirm)
 	name_field.text_submitted.connect(_confirm_name)
 	%Confirm.pressed.connect(func(): _confirm_name(name_field.text))
+	%Next.pressed.connect(_advance)
 
 static func meeting_foot(grid: RefCounted) -> Vector2:
 	return grid.cell_center(grid.boundary.gate_cell()) + Vector2(0.22, 0.19) * grid.tile_size
@@ -430,7 +431,7 @@ func _show_line() -> void:
 	$Dialogue.show()
 	var entering := phase == Phase.NAME
 	%NameRow.visible = entering
-	$Dialogue/Hint.visible = not entering
+	%Next.visible = not entering
 	$Dialogue/Speech.offset_top = 42 if entering else 49
 	if not talking_to_shopkeeper:
 		$Dialogue/Speech.offset_bottom = 83 if entering else 105
@@ -439,7 +440,7 @@ func _show_line() -> void:
 		var last_line := phase == Phase.ASK_WORKBENCH or _visit_lines.size() == 1 or lesson == Lesson.BENCH
 		if talking_to_shopkeeper:
 			last_line = shop_intro == ShopIntro.REQUEST or _wood_line == WOOD_LINES.size() - 1
-		$Dialogue/Hint.present(&"use_tool", "닫기" if last_line else "다음", true)
+		%Next.text = tr("닫기") if last_line else tr("다음")
 	if entering:
 		_update_confirm(name_field.text)
 		name_field.grab_focus()
@@ -525,6 +526,10 @@ func _input(event: InputEvent) -> void:
 	# 글자·커서·한글 조합 확정은 LineEdit의 GUI 입력 경로에서 처리한다.
 	if phase == Phase.NAME:
 		return
+	# 다음 버튼 위의 마우스 입력은 버튼이 받아 호버·누름을 표시하고 pressed로 한 번만 넘긴다.
+	var mouse := event as InputEventMouse
+	if mouse and %Next.is_visible_in_tree() and %Next.get_global_rect().has_point(mouse.position):
+		return
 	get_viewport().set_input_as_handled()
 	if phase == Phase.APPROACH or event.is_echo():
 		return
@@ -534,6 +539,9 @@ func _input(event: InputEvent) -> void:
 	var click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed
 	if not click and not event.is_action_pressed("ui_accept") and not event.is_action_pressed("use_tool"):
 		return
+	_advance()
+
+func _advance() -> void:
 	if talking_to_shopkeeper and _wood_line >= 0:
 		_wood_line += 1
 		if _wood_line < WOOD_LINES.size():
@@ -550,8 +558,9 @@ func _input(event: InputEvent) -> void:
 			shop_order.season = _shop_grid.season_id
 		elif shop_intro == ShopIntro.SHORTAGE:
 			var seed: Resource = _shop_inventory.catalog[shop_order.seed_id()]
-			var waiting: int = _shop_inventory.grant_reward(seed.id, 1)
-			shop_gift_given.emit(seed.icon, waiting > 0)
+			# 납품할 수량만큼 씨앗을 건네 바로 심어 키울 수 있게 한다.
+			var waiting: int = _shop_inventory.grant_reward(seed.id, ShopOrder.QUANTITY)
+			shop_gift_given.emit(seed.icon, ShopOrder.QUANTITY, waiting > 0)
 		if shop_intro == ShopIntro.DONE:
 			shop_order.accepted = true
 			_end_shop_talk()

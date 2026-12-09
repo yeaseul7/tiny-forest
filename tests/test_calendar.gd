@@ -128,7 +128,7 @@ func run() -> void:
 		music = resumed.get_node("SeasonMusic")
 		check(resumed.calendar.season_id == season_id and music.stream == track, "저장 복원 시 제철 곡 선택 · " + season_id)
 		var seasonal_seed := "autumn_radish_seed" if season_id == "autumn" else "bomdong_seed"
-		check(resumed.inventory.purchase_lock_reason(seasonal_seed).is_empty() and resumed.inventory.purchase_lock_reason("cucumber_seed").is_empty(), "저장 복원 직후 비제철에도 해금된 씨앗 구매 · " + season_id)
+		check(resumed.inventory.purchase_lock_reason(seasonal_seed).is_empty() and resumed.inventory.purchase_lock_reason("cucumber_seed").contains("여름에만 판매"), "저장 복원 직후 제철 씨앗만 구매 · " + season_id)
 		if AudioServer.get_driver_name() != "Dummy":
 			check(music.playing, "저장 복원 직후 음악 재생 · " + season_id)
 	resumed.calendar.advance(Calendar.DAY_SECONDS * Calendar.DAYS_PER_SEASON)

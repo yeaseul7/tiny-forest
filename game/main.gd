@@ -36,10 +36,12 @@ func _ready() -> void:
 	if saved.is_empty():
 		_new_models()
 	grid.season_id = calendar.season_id
+	inventory.season_id = calendar.season_id
 	$HUD/Calendar.present(calendar)
 	calendar.season_changed.connect(_update_season_music)
 	_update_season_music(calendar.season_id)
 	calendar.season_changed.connect(func(id: String): grid.season_id = id)
+	calendar.season_changed.connect(func(id: String): inventory.season_id = id)
 	calendar.season_changed.connect($Farm/FarmView.set_season)
 	calendar.season_changed.connect(Callable($Farm/Forage, "set_season"))
 	calendar.season_changed.connect($HUD/SeedShop.refresh_seed_order)
@@ -140,6 +142,9 @@ func _ready() -> void:
 	$HUD/ShopRoom.visibility_changed.connect(_update_farm_hud)
 	$HUD/SeedShop.conversation_closed.connect(_resume_shop_visit)
 	$HUD/SeedShop.visibility_changed.connect(_update_farm_hud)
+	$HUD/SeedShop.visibility_changed.connect(_update_shop_marker)
+	$HUD/ShopRoom.visibility_changed.connect(_update_shop_marker)
+	$FirstGreeting.shop_order.hoe_lesson_changed.connect(_update_shop_marker)
 	$HUD/Controls/Popup.visibility_changed.connect(_update_world_feedback)
 	$HUD/Controls.save_and_exit_requested.connect(_save_and_exit)
 	var fresh_farm := _save_enabled and saved.is_empty() and not FileAccess.file_exists(legacy_calendar_path)
@@ -270,13 +275,18 @@ func _update_headman_marker() -> void:
 	var room = $FirstGreeting/Interior
 	room.request_marker.visible = room.visible and not $FirstGreeting/Dialogue.visible and ($FirstGreeting.can_report_request(inventory) or $FirstGreeting.lesson == Greeting.Lesson.INVITED)
 
+# 상점 주인에게 새로 들을 부탁이 있으면 실내 대화가 닫혀 있을 때 머리 위에 느낌표를 띄운다.
+func _update_shop_marker() -> void:
+	var room = $HUD/ShopRoom
+	room.request_marker.visible = room.visible and not $HUD/SeedShop.visible and $FirstGreeting.shop_order.can_offer_hoe_lesson(inventory)
+
 func _on_recipe_revealed() -> void:
 	$RequestPayment/Timer.stop()
 	$RequestPayment/Receipt.hide()
 	$HUD/LevelChime.play()
 
-func _show_shop_gift(icon: Texture2D, waiting: bool) -> void:
-	$Farm/FarmView.show_item_pickup($Farm/Player/WorkIndicator.global_position, icon, waiting)
+func _show_shop_gift(icon: Texture2D, amount: int, waiting: bool) -> void:
+	$Farm/FarmView.show_item_pickup($Farm/Player/WorkIndicator.global_position, icon, waiting, amount)
 
 func _finish_first_greeting() -> void:
 	$Farm/Headman/Visit.mission_given(ResidentVisit.Report.AT_FARM)

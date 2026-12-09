@@ -218,6 +218,35 @@ func run() -> void:
 	Input.parse_input_event(page_up)
 	Input.flush_buffered_events()
 
+	# 상점·이장님 댁 실내는 대화 상태에서 같은 이동 액션을 읽으므로 키 반복으로 끊기지 않아야 한다.
+	player.greeting_open = true
+	var held := InputEventKey.new()
+	held.physical_keycode = KEY_RIGHT
+	held.pressed = true
+	Input.parse_input_event(held)
+	Input.flush_buffered_events()
+	player._input(held)
+	var repeat := held.duplicate()
+	repeat.echo = true
+	for i in 3:
+		repeat = repeat.duplicate()
+		Input.parse_input_event(repeat)
+		Input.flush_buffered_events()
+		player._input(repeat)
+		check(Input.is_action_pressed("move_right"), "실내 탐색 중 누르고 있는 방향키의 반복 입력은 이동을 끊지 않는다")
+	player.finish_dialogue()
+	repeat = repeat.duplicate()
+	Input.parse_input_event(repeat)
+	Input.flush_buffered_events()
+	player._input(repeat)
+	check(not Input.is_action_pressed("move_right") and player.input_direction() == Vector2i.ZERO, "대화 중부터 누른 키는 대화가 끝난 뒤 다시 눌러야 필드에서 움직인다")
+	held = held.duplicate()
+	held.pressed = false
+	Input.parse_input_event(held)
+	Input.flush_buffered_events()
+	player._input(held)
+	release_input()
+
 	for action in ["move_left", "move_right", "move_up", "move_down"]:
 		var bindings := InputMap.action_get_events(action)
 		check(bindings.size() == 2, "Each direction binds letter and arrow key")

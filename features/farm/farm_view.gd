@@ -694,8 +694,8 @@ func show_weed_pickup(cell: Vector2i, icon: Texture2D) -> void:
 func show_forage_pickup(cell: Vector2i, item: Resource) -> void:
 	show_item_pickup(to_global(grid.cell_center(cell)), item.icon)
 
-func show_item_pickup(world_position: Vector2, icon: Texture2D, waiting := false) -> void:
-	var pickup := _display_pickup(world_position, icon, 1, &"ItemPickup", tr("수령 대기") if waiting else "")
+func show_item_pickup(world_position: Vector2, icon: Texture2D, waiting := false, amount := 1) -> void:
+	var pickup := _display_pickup(world_position, icon, amount, &"ItemPickup", tr("수령 대기") if waiting else "")
 	if waiting:
 		return
 	var chime := AudioStreamPlayer.new()
