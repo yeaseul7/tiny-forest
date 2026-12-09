@@ -1,5 +1,6 @@
 extends RefCounted
 
+const RETIRED_RECIPES := ["recipe_pesticide", "recipe_twig"]
 const ShopOrder := preload("res://features/greeting/shop_order.gd")
 
 signal changed
@@ -346,7 +347,7 @@ func unlock_names(skill: String, at_level: int) -> PackedStringArray:
 			continue
 		names.append(tr(recipe.product.display_name) + tr(" 제작법") if recipe else tr(catalog[id].display_name))
 	if skill == "logging" and at_level == 2:
-		names.append_array([tr(LOGGING_POWER_TITLE), tr("통나무 더미 묶기")])
+		names.append(tr(LOGGING_POWER_TITLE))
 	return names
 
 func purchase_lock_reason(id: String) -> String:
@@ -672,9 +673,10 @@ func validate_snapshot(data: Dictionary) -> bool:
 		return false
 	var saved_recipes: Array = progression_data.recipes
 	var recipe_seen := {}
-	# 폐지된 농약 제작법은 옛 저장에서만 허용하고, 복원한 제작법 목록에서는 빠진다.
+	# 폐지된 농약 제작법과 장작 받침대로 옮긴 나뭇가지 가공 제작법은 옛 저장에서만 허용하고,
+	# 복원한 제작법 목록에서는 빠진다.
 	for id in saved_recipes:
-		if typeof(id) != TYPE_STRING or (id != "recipe_pesticide" and not progression.recipes.has(id)) or recipe_seen.has(id):
+		if typeof(id) != TYPE_STRING or (id not in RETIRED_RECIPES and not progression.recipes.has(id)) or recipe_seen.has(id):
 			return false
 		recipe_seen[id] = true
 	var foraging_level: int = progression.saved_level(progression_data, "foraging")

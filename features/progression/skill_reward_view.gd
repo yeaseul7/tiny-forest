@@ -49,11 +49,6 @@ func present(inventory: RefCounted, skill: Resource, level: int, id: String, cur
 		title = tr(inventory.LOGGING_POWER_TITLE)
 		icon.texture = preload("res://assets/ui/skill_arm_strength.png")
 		description = tr("손도끼로 나무 한 그루를 베는 시간이\n5초에서 4초로 줄어듭니다.")
-	elif id == "log_pile_reward":
-		var pile: Resource = inventory.catalog["log_pile"]
-		title = tr("통나무 더미 · 목재 100개")
-		description = tr("가방의 목재 100개를 묶고, 풀 때 모두 돌려받습니다.")
-		icon.texture = pile.icon
 	elif id.begins_with("bag_row_") or id == "base_inventory":
 		title = tr("소지품 +%d칸") % inventory.bag_reward_slots(skill.id, level)
 		description = tr("소지품 한 행 확장")
@@ -95,7 +90,7 @@ func present(inventory: RefCounted, skill: Resource, level: int, id: String, cur
 	tooltip_text = tr("%s\n%s\n해금 조건 · %s Lv.%d") % [title, description, tr(skill.title), level]
 	accessibility_name = tooltip_text
 	var caption: Label = $Caption
-	caption.text = tr(inventory.catalog.log_pile.display_name) if id == "log_pile_reward" else title
+	caption.text = title
 	var font := caption.get_theme_font("font")
 	var font_size := caption.get_theme_font_size("font_size")
 	custom_minimum_size.x = clampf(ceilf(font.get_string_size(caption.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x) + 4, 62, 92)

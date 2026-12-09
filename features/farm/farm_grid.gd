@@ -10,6 +10,11 @@ const SPRINKLER_CELLS := [Vector2i(-1, -1), Vector2i.UP, Vector2i.LEFT, Vector2i
 var sprinklers: Dictionary[Vector2i, bool] = {}
 signal sprinklers_changed
 var bundles: Dictionary[Vector2i, bool] = {}
+# 장작 받침대는 상자처럼 한 칸을 차지하고, 도끼를 든 채 옆에서 목재를 장작으로 쪼갠다.
+const BLOCK_ITEM := "chopping_block"
+const SPLIT_PRODUCT := "split_firewood"
+const SPLIT_YIELD := 6
+var blocks: Dictionary[Vector2i, bool] = {}
 var _next_chest_id := 1
 var _chest_slots: int
 var _stack_limit: int
@@ -294,7 +299,7 @@ func tree_has_passage(foot: Vector2) -> bool:
 	for obstacle: Rect2 in [fence_rect(), _shop_base, headman_base, bench_bounds]:
 		if obstacle.has_area() and passage.intersects(obstacle):
 			return false
-	for cell: Vector2i in chests.keys() + bundles.keys():
+	for cell: Vector2i in chests.keys() + bundles.keys() + blocks.keys():
 		if passage.intersects(Rect2(Vector2(cell) * tile_size, Vector2.ONE * tile_size)):
 			return false
 	return true
@@ -359,6 +364,8 @@ func _cell_obstacle_reason(cell: Vector2i, allow_cleared_stump := false, vacated
 		return tr("보관 상자와 겹칩니다.")
 	if bundles.has(cell) and not vacated.has_point(cell):
 		return tr("나뭇가지 더미와 겹칩니다.")
+	if blocks.has(cell) and not vacated.has_point(cell):
+		return tr("장작 받침대와 겹칩니다.")
 	return ""
 
 func has_ground_object(cell: Vector2i) -> bool:
@@ -888,6 +895,9 @@ func snapshot() -> Dictionary:
 	var bundle_cells: Array = []
 	for cell: Vector2i in bundles:
 		bundle_cells.append([cell.x, cell.y])
+	var block_cells: Array = []
+	for cell: Vector2i in blocks:
+		block_cells.append([cell.x, cell.y])
 	var sprinkler_vertices := []
 	for vertex: Vector2i in sprinklers:
 		sprinkler_vertices.append([vertex.x, vertex.y])
@@ -914,6 +924,7 @@ func snapshot() -> Dictionary:
 		"trees": {"felled": felled, "pending": pending_trees, "regrown": regrown, "shake": shake_cooldowns},
 		"chests": chest_data,
 		"bundles": bundle_cells,
+		"blocks": block_cells,
 		"sprinklers": sprinkler_vertices,
 		"next_chest_id": _next_chest_id,
 		"bench": {"present": bench_bounds.has_area(), "cell": [bench_cell.x, bench_cell.y],
@@ -1069,9 +1080,10 @@ func validate_snapshot(data: Dictionary, catalog: Dictionary) -> bool:
 		if seen_vertices.has(vertex):
 			return false
 		seen_vertices[vertex] = true
-	if not bundle_cells is Array:
+	var block_cells: Variant = data.get("blocks", [])
+	if not bundle_cells is Array or not block_cells is Array:
 		return false
-	for pair in bundle_cells:
+	for pair in bundle_cells + block_cells:
 		if not _saved_cell(pair):
 			return false
 		var cell := Vector2i(pair[0], pair[1])
@@ -1179,6 +1191,9 @@ func restore_snapshot(data: Dictionary, catalog: Dictionary, occupied := {}) -> 
 	bundles.clear()
 	for pair in data.get("bundles", []):
 		bundles[Vector2i(pair[0], pair[1])] = true
+	blocks.clear()
+	for pair in data.get("blocks", []):
+		blocks[Vector2i(pair[0], pair[1])] = true
 	_next_chest_id = data.next_chest_id
 	var bench: Dictionary = data.bench
 	bench_bounds = Rect2()
@@ -1256,7 +1271,31 @@ func fence_segments() -> Array[PackedVector2Array]:
 	return walls
 
 func has_storage_at(cell: Vector2i) -> bool:
-	return chests.has(cell) or bundles.has(cell)
+	return chests.has(cell) or bundles.has(cell) or blocks.has(cell)
+
+func place_block(cell: Vector2i, standing: Vector2i, inventory: RefCounted) -> bool:
+	if inventory.selected_id() != BLOCK_ITEM or not can_place_shape(inventory.catalog[BLOCK_ITEM].placement, cell, standing):
+		return false
+	blocks[cell] = true
+	if not inventory.consume(BLOCK_ITEM):
+		blocks.erase(cell)
+		return false
+	inventory.progression.record_action("place", BLOCK_ITEM)
+	chests_changed.emit()
+	structure_placed.emit()
+	return true
+
+func can_split_wood(cell: Vector2i, inventory: RefCounted) -> bool:
+	return blocks.has(cell) and inventory != null and inventory.quantity("wood") > 0 and inventory.can_store(SPLIT_PRODUCT, SPLIT_YIELD)
+
+# 목재 소비와 장작 획득을 함께 반영하고, 하나라도 실패하면 되돌린다.
+func split_wood(cell: Vector2i, inventory: RefCounted) -> bool:
+	if not can_split_wood(cell, inventory) or not inventory.remove_item("wood", 1):
+		return false
+	if not inventory.add_item(SPLIT_PRODUCT, SPLIT_YIELD):
+		inventory.add_item("wood")
+		return false
+	return true
 
 func place_bundle(cell: Vector2i, standing: Vector2i, inventory: RefCounted) -> bool:
 	if inventory.selected_id() != BUNDLE_ITEM or not can_place_shape(inventory.catalog[BUNDLE_ITEM].placement, cell, standing):
@@ -1295,7 +1334,7 @@ func _keeps_access(blocked: Rect2i, standing: Vector2i, vacated := Rect2i()) -> 
 		var approach := cell_at(shop_door + Vector2.DOWN * tile_size * 0.25)
 		required.append(approach.clamp(home.position, home.end - Vector2i.ONE))
 	# 기존 상자도 한 방향 이상에서 열 수 있어야 한다.
-	var pending: Array = chests.keys() + bundles.keys()
+	var pending: Array = chests.keys() + bundles.keys() + blocks.keys()
 	if vacated.has_area():
 		pending.erase(vacated.position)
 	var bench_reachable := vacated.has_point(cell_at(bench_bounds.position)) or not bench_bounds.has_area() or not Rect2(Vector2(home.position) * tile_size, Vector2(home.size) * tile_size).intersects(bench_bounds)
@@ -1355,6 +1394,8 @@ func structure_kind_at(cell: Vector2i) -> String:
 		return Chest.ITEM
 	if bundles.has(cell):
 		return BUNDLE_ITEM
+	if blocks.has(cell):
+		return BLOCK_ITEM
 	if boundary.posts.has(cell):
 		return FENCE_ITEM
 	return ""
@@ -1413,6 +1454,10 @@ func move_structure(id: String, source: Vector2i, target: Vector2i, standing: Ve
 			bundles.erase(source)
 			bundles[target] = true
 			chests_changed.emit()
+		BLOCK_ITEM:
+			blocks.erase(source)
+			blocks[target] = true
+			chests_changed.emit()
 		FENCE_ITEM:
 			boundary.posts.erase(source)
 			boundary.posts[target] = true
@@ -1447,6 +1492,7 @@ func remove_structure(id: String, cell: Vector2i, inventory: RefCounted, keep: b
 			bench_facing = BenchFacing.SOUTH
 		Chest.ITEM: chests.erase(cell)
 		BUNDLE_ITEM: bundles.erase(cell)
+		BLOCK_ITEM: blocks.erase(cell)
 		FENCE_ITEM: boundary.posts.erase(cell)
 		SPRINKLER_ITEM: sprinklers.erase(cell)
 	if keep:
@@ -1456,7 +1502,7 @@ func remove_structure(id: String, cell: Vector2i, inventory: RefCounted, keep: b
 			inventory.add_item(id)
 	match id:
 		BENCH_ITEM: workbench_changed.emit()
-		Chest.ITEM, BUNDLE_ITEM: chests_changed.emit()
+		Chest.ITEM, BUNDLE_ITEM, BLOCK_ITEM: chests_changed.emit()
 		FENCE_ITEM: _update_boundary()
 		SPRINKLER_ITEM: sprinklers_changed.emit()
 	return true

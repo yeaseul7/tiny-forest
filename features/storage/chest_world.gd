@@ -6,12 +6,14 @@ const FRAMES := preload("res://assets/structures/chest_frames.tres")
 const FACING_ANIMATIONS: Array[StringName] = [&"open", &"open_west", &"open_north", &"open_east"]
 const Guide := preload("res://features/world/placement_guide.gd")
 const BUNDLE := preload("res://assets/structures/twig_bundle.png")
+const BLOCK := preload("res://assets/structures/chopping_block.png")
 const NONE := Vector2i(-1, -1)
 var grid: RefCounted
 var player: Node2D
 var inventory: RefCounted
 var sprites: Dictionary[Vector2i, AnimatedSprite2D] = {}
 var bundle_sprites: Dictionary[Vector2i, Sprite2D] = {}
+var block_sprites: Dictionary[Vector2i, Sprite2D] = {}
 var _loaded := true
 var _standing := NONE
 var _occupied := false
@@ -52,6 +54,11 @@ func _sync_sprites() -> void:
 			remove_child(bundle_sprites[cell])
 			bundle_sprites[cell].queue_free()
 			bundle_sprites.erase(cell)
+	for cell: Vector2i in block_sprites.keys():
+		if not _loaded or not grid.blocks.has(cell):
+			remove_child(block_sprites[cell])
+			block_sprites[cell].queue_free()
+			block_sprites.erase(cell)
 	_invalidate()
 	if not _loaded:
 		return
@@ -63,6 +70,14 @@ func _sync_sprites() -> void:
 			bundle.position = grid.cell_center(cell) - bundle.offset
 			add_child(bundle)
 			bundle_sprites[cell] = bundle
+	for cell: Vector2i in grid.blocks:
+		if not block_sprites.has(cell):
+			var block := Sprite2D.new()
+			block.texture = BLOCK
+			block.offset = -inventory.catalog[grid.BLOCK_ITEM].placement.foot_offset(BLOCK.get_height())
+			block.position = grid.cell_center(cell) - block.offset
+			add_child(block)
+			block_sprites[cell] = block
 	for cell: Vector2i in grid.chests:
 		var animation := FACING_ANIMATIONS[grid.chests[cell].facing]
 		var sprite: AnimatedSprite2D = sprites.get(cell)
@@ -95,7 +110,7 @@ func _update_preview() -> void:
 	if player == null:
 		return
 	var id: String = inventory.selected_id()
-	preview.visible = id in [grid.Chest.ITEM, grid.BUNDLE_ITEM] and player.placement.can_preview() and player.get_node("Tilling").field_action == &"place"
+	preview.visible = id in [grid.Chest.ITEM, grid.BUNDLE_ITEM, grid.BLOCK_ITEM] and player.placement.can_preview() and player.get_node("Tilling").field_action == &"place"
 	_guide.visible = preview.visible
 	if not preview.visible:
 		_invalidate()
@@ -103,7 +118,7 @@ func _update_preview() -> void:
 	var standing: Vector2i = player.occupied_cell()
 	var target: Vector2i = player.placement.target_cell()
 	var occupied: bool = grid.workbench_cell_occupied(target)
-	preview.texture = FRAMES.get_frame_texture(FACING_ANIMATIONS[player.placement.rotation_index], 0) if id == grid.Chest.ITEM else BUNDLE
+	preview.texture = FRAMES.get_frame_texture(FACING_ANIMATIONS[player.placement.rotation_index], 0) if id == grid.Chest.ITEM else (BLOCK if id == grid.BLOCK_ITEM else BUNDLE)
 	preview.position = _foot(target) if id == grid.Chest.ITEM else grid.cell_center(target)
 	preview.position += Guide.furniture_lift(grid.tile_size)
 	if id != _last_item or target != _last_target or standing != _standing or occupied != _occupied:

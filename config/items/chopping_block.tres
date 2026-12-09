@@ -1,0 +1,21 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/item_definition.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/items/chopping_block.png" id="icon"]
+
+[ext_resource type="Script" path="res://config/placement_shape.gd" id="shape"]
+
+[sub_resource type="Resource" id="placement"]
+script = ExtResource("shape")
+placement_radius = 15
+foot_fraction = 0.375
+
+[resource]
+script = ExtResource("item")
+placement = SubResource("placement")
+id = "chopping_block"
+display_name = "장작 받침대"
+description = "밭 밖에 놓고 도끼를 든 채 옆에서 Space를 누르면 목재 1개를 쪼갠 장작 6개로 바꿉니다."
+kind = 6
+icon = ExtResource("icon")
+consumable = true

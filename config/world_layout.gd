@@ -12,6 +12,8 @@ extends Resource
 @export var headman_house_offset := Vector2i(8, 2)
 @export var home_size := Vector2i(20, 12)
 @export_range(3, 10) var canopy_spacing: int = 3
+# 숲 나무 후보 확률 배율. 실제 간격은 canopy_spacing이 제한한다.
+@export_range(0.5, 4.0) var tree_density: float = 1.0
 @export_range(0.01, 0.3) var grove_frequency: float = 0.075
 # 공터 중심과 반지름은 각각 월드 너비·높이에 대한 비율이다.
 @export var clearings: PackedVector2Array

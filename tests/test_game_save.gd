@@ -208,7 +208,7 @@ func check_repeat_crop_file() -> void:
 	data.inventory.progression.recipes.append("recipe_felling_axe")
 	data.inventory.progression.recipes.erase("recipe_fertilizer")
 	data.erase("fertilizer_lesson")
-	data.inventory.progression.recipes.erase("recipe_twig")
+	data.inventory.progression.recipes.append("recipe_twig")
 	data.inventory.progression.erase("levels")
 	data.inventory.progression.erase("history")
 	data.inventory.progression.xp = {"farming": 240, "logging": 120, "foraging": 108}
@@ -230,7 +230,7 @@ func check_repeat_crop_file() -> void:
 	check(game.inventory.progression.level("farming") == 2 and game.inventory.quantity("pea_seed") == 1 and game.inventory.purchase_error("pea_seed").contains("Lv.4"), "이전 경험치·보유 씨앗 복원과 새 구매 조건 적용")
 	check(game.inventory.quantity("felling_axe") == 1 and game.inventory.progression.learned.has("recipe_felling_axe"), "구버전 도끼와 배운 제작법 유지")
 	check(game.inventory.progression.learned.has("recipe_fertilizer") and game.inventory.quantity("fertilizer") == 100, "이전 저장에 시작 비료 제작법을 추가하고 기존 수량 보존")
-	check(game.inventory.progression.learned.has("recipe_twig"), "기존 저장에도 나뭇가지 가공 제작법 제공")
+	check(not game.inventory.progression.learned.has("recipe_twig"), "이전 저장에서 배운 나뭇가지 가공 제작법은 장작 받침대로 이전되어 목록에서 제외")
 	check(grid.harvest(cell), "이전 포기의 첫 수확")
 	unload_current_scene()
 	await process_frame

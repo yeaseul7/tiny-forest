@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/item_definition.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/items/split_firewood.png" id="icon"]
+
+[resource]
+script = ExtResource("item")
+id = "split_firewood"
+display_name = "쪼갠 장작"
+description = "장작 받침대에서 통나무를 쪼개 얻은 장작입니다."
+kind = 5
+icon = ExtResource("icon")
+sell_price = 3

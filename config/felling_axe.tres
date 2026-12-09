@@ -10,4 +10,5 @@ work_duration = 4.0
 max_tree_size = 2
 work_range = Vector2i(1, 1)
 animation_prefix = &"hoe"
-supported_actions = PackedStringArray("chop")
+action_durations = Dictionary[String, float]({"split": 1.5})
+supported_actions = PackedStringArray("chop", "split")

@@ -34,7 +34,8 @@ func _reward_ids(inventory: RefCounted, skill: String, level: int) -> Array[Stri
 	if level > inventory.progression.skills[skill].level_cap:
 		return items
 	if skill == "logging" and level == 2:
-		items.append_array(["logging_power", "log_pile_reward"])
+		# 통나무 더미 묶기는 Lv.2에서 쓸 수 있지만 주요 보상으로는 표시하지 않는다.
+		items.append("logging_power")
 	if skill == "foraging" and not inventory.forage_unlocks(level).is_empty():
 		items.append("basic_gather" if level == 1 else "seasonal_gather")
 	if inventory.bag_reward_slots(skill, level) > 0:

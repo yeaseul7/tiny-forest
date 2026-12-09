@@ -194,7 +194,7 @@ func _tree_foot(cell: Vector2i, bits: int) -> Vector2:
 	return ((Vector2(cell) + Vector2(0.5, 0.5) + jitter) * _grid.tile_size).round()
 
 func _has_tree_candidate(chance: float, grove: float, edge: float) -> bool:
-	return chance < grove * (0.084 + edge * 0.085)
+	return chance < grove * (0.084 + edge * 0.085) * _grid.layout.tree_density
 
 func _has_canopy_space(cell: Vector2i, foot: Vector2, priority: int) -> bool:
 	# 다른 청크와 벌목된 자리도 원래 후보로 비교해야 재방문 순서가 숲을 바꾸지 않는다.

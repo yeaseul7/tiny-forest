@@ -1,0 +1,18 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/progression/recipe.gd" id="1"]
+[ext_resource type="Resource" path="res://config/items/chopping_block.tres" id="product"]
+[ext_resource type="Texture2D" path="res://assets/ui/recipe_scroll.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = "recipe_chopping_block"
+product = ExtResource("product")
+output_count = 1
+category = "가공 시설"
+skill = "logging"
+required_level = 2
+price = 30
+materials = {"wood": 3}
+icon = ExtResource("icon")
+description = "통나무를 짧게 잘라 만든 장작 받침대."

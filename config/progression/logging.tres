@@ -11,11 +11,6 @@ icon = ExtResource("icon")
 level_cap = 3
 missions = {2: [
   {
-    "id": "logging_first_tree",
-    "label": "첫 나무 베기",
-    "action": "chop"
-  },
-  {
     "id": "logging_make_hatchet",
     "label": "손도끼 제작",
     "action": "craft",
@@ -31,7 +26,9 @@ missions = {2: [
   },
   {
     "id": "shop_wood_order",
+    "giver": "shopkeeper",
     "on_request": true,
+    "preview": "상점 주인에게\n목재가 필요한지 물어보기",
     "label": "상점에 목재 5개 가져다주기"
   }
 ], 3: [

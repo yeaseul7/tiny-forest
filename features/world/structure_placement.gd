@@ -176,8 +176,9 @@ func field_action(aim: Vector2i, work_cell: Vector2i) -> StringName:
 			return &"place"
 		return &"work" if work_cell != work.NO_CELL else &""
 	var id: String = player.inventory.selected_id()
-	var stored: bool = grid.has_storage_at(aim) and standing.distance_squared_to(aim) == 1 and not grid.crosses_fence(player.position, grid.cell_center(aim))
-	var priority_work: bool = grid.forage.has(work_cell) or grid.can_harvest(work_cell)
+	# 장작 받침대는 열지 않고, 도끼 작업 대상으로만 쓴다.
+	var stored: bool = grid.has_storage_at(aim) and not grid.blocks.has(aim) and standing.distance_squared_to(aim) == 1 and not grid.crosses_fence(player.position, grid.cell_center(aim))
+	var priority_work: bool = grid.forage.has(work_cell) or grid.can_harvest(work_cell) or grid.blocks.has(work_cell)
 	if active() and not (stored and id in [Grid.BENCH_ITEM, Grid.Chest.ITEM, Grid.BUNDLE_ITEM]):
 		return &"place"
 	if stored:
@@ -222,6 +223,8 @@ func confirm() -> void:
 			grid.place_chest(target, standing, inventory, rotation_index)
 		Grid.BUNDLE_ITEM:
 			grid.place_bundle(target, standing, inventory)
+		Grid.BLOCK_ITEM:
+			grid.place_block(target, standing, inventory)
 		Grid.SPRINKLER_ITEM:
 			grid.place_sprinkler(sprinklers.target_vertex(), standing, inventory)
 		Grid.FENCE_ITEM:
