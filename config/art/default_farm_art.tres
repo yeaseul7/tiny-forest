@@ -22,6 +22,10 @@
 [ext_resource type="SpriteFrames" path="res://assets/effects/ripe_glint_frames.tres" id="glint"]
 
 [ext_resource type="Texture2D" path="res://assets/structures/seed_shop.png" id="shop"]
+[ext_resource type="Texture2D" path="res://assets/structures/starter_cabin/red.png" id="cabin_red"]
+[ext_resource type="Texture2D" path="res://assets/structures/starter_cabin/yellow.png" id="cabin_yellow"]
+[ext_resource type="Texture2D" path="res://assets/structures/starter_cabin/green.png" id="cabin_green"]
+[ext_resource type="Texture2D" path="res://assets/structures/starter_cabin/blue.png" id="cabin_blue"]
 [ext_resource type="Texture2D" path="res://assets/structures/headman_house.png" id="headman_house"]
 [ext_resource type="Texture2D" path="res://assets/structures/headman_flag.png" id="headman_flag"]
 [ext_resource type="Texture2D" path="res://assets/npcs/shopkeeper.png" id="owner"]
@@ -85,6 +89,7 @@ shader_parameter/highlight_color = Color(0.96, 0.94, 0.85, 1)
 [resource]
 script = ExtResource("1")
 seed_shop = ExtResource("shop")
+starter_cabins = Array[Texture2D]([ExtResource("cabin_red"), ExtResource("cabin_yellow"), ExtResource("cabin_green"), ExtResource("cabin_blue")])
 headman_house = ExtResource("headman_house")
 headman_flag = ExtResource("headman_flag")
 shopkeeper = ExtResource("owner")

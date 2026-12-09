@@ -64,7 +64,7 @@ func check_forest_layout() -> void:
 			var cell := Vector2i(x, y)
 			if reached.has(cell) or feet.has(cell) or model.boundary.posts.has(cell):
 				continue
-			if not grid.shop_bounds.has_point(grid.cell_center(cell)) and not model.headman_base.has_point(grid.cell_center(cell)):
+			if not grid.shop_bounds.has_point(grid.cell_center(cell)) and not model.headman_base.has_point(grid.cell_center(cell)) and not model.cabin_base.has_point(grid.cell_center(cell)):
 				missed.append(cell)
 	check(missed.is_empty(), "농장에서 실제 장애물 외 전역으로 통행 " + str(missed))
 	print("전체 나무 %d그루, 가장 가까운 두 나무 %.2fpx" % [feet.size(), nearest])

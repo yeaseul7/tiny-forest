@@ -187,7 +187,7 @@ func set_root_cover(tree: Sprite2D, cell: Vector2i) -> void:
 	root_cover.visible = not cover_blocked(cell)
 
 func cover_blocked(cell: Vector2i) -> bool:
-	return grid.is_farmland(cell) or grid.has_ground_object(cell) or grid.is_shop_clearing(cell) or grid.is_headman_site(cell) or grid.bench_bounds.has_point(grid.cell_center(cell))
+	return grid.cabin_lot.has_point(cell) or grid.is_farmland(cell) or grid.has_ground_object(cell) or grid.is_shop_clearing(cell) or grid.is_headman_site(cell) or grid.bench_bounds.has_point(grid.cell_center(cell))
 
 func nature_index(cell: Vector2i, variant: int, verge: bool, wooded: bool) -> int:
 	var patch: float = grid.woodland_noise.get_noise_2d(cell.x * 1.8 + 37, cell.y * 1.8 - 19)
@@ -317,9 +317,14 @@ func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 	for i in range(BUSH_FEET.size()):
 		var foot: Vector2 = Vector2(grid.home.position) * grid.tile_size + (Vector2(BUSH_FEET[i]) * world_size / Vector2(640, 384)).round()
 		var box := Rect2(foot - Vector2(16, 32) * pixel_scale, Vector2(32, 32) * pixel_scale)
-		if box.intersects(grid.shop_bounds) or box.intersects(grid.fence_rect()) or grid.surface_at(grid.cell_at(foot)) != 0:
+		if box.intersects(grid.cabin_base) or box.intersects(grid.shop_bounds) or box.intersects(grid.fence_rect()) or grid.surface_at(grid.cell_at(foot)) != 0:
 			continue
 		_add_scenery(art.meadow_details, Rect2((4 + i % 2) * 32, 0, 32, 32), foot / pixel_scale, Vector2(-16, -32))
+	if grid.cabin_lot.has_area() and not art.starter_cabins.is_empty():
+		var cabin: Texture2D = art.starter_cabins[grid.CABIN_COLORS.find(grid.cabin_color)]
+		var cabin_size: Vector2 = cabin.get_size() / art.density(cabin)
+		var foot: Vector2 = Vector2(grid.cabin_lot.position + Vector2i(1, 2)) * grid.tile_size
+		_add_scenery(cabin, Rect2(Vector2.ZERO, cabin_size), foot / pixel_scale, Vector2(-cabin_size.x / 2, -cabin_size.y))
 	if grid.headman_lot.has_area() and art.headman_house:
 		var house_size: Vector2 = art.headman_house.get_size() / art.density(art.headman_house)
 		var house := _add_scenery(art.headman_house, Rect2(Vector2.ZERO, house_size), grid.headman_door / pixel_scale, Vector2(-house_size.x / 2, -house_size.y))
@@ -420,7 +425,7 @@ func _add_scenery(texture: Texture2D, region: Rect2, foot: Vector2, offset: Vect
 	sprite.self_modulate = art.background_tint
 	if texture == TREES or texture == art.cherry_trees or texture == art.christmas_trees:
 		sprite.self_modulate *= art.tree_tint
-	elif texture == art.headman_house or texture == art.headman_flag or texture == art.seed_shop:
+	elif art.starter_cabins.has(texture) or texture == art.headman_house or texture == art.headman_flag or texture == art.seed_shop:
 		sprite.material = art.building_material
 	sprite.texture = texture
 	sprite.region_enabled = true
@@ -941,7 +946,7 @@ func near_home_path(cell: Vector2i, margin: float, include_headman := true) -> b
 func is_open_meadow(cell: Vector2i, include_house := true) -> bool:
 	var foot: Vector2 = grid.cell_center(cell)
 	var clearance: float = grid.tile_size * 0.45
-	if (include_house and grid.is_headman_site(cell)) or grid.surface_at(cell) != grid.Surface.GRASS or grid.fence_rect().grow(clearance).has_point(foot):
+	if grid.cabin_lot.has_point(cell) or (include_house and grid.is_headman_site(cell)) or grid.surface_at(cell) != grid.Surface.GRASS or grid.fence_rect().grow(clearance).has_point(foot):
 		return false
 	if grid.shop_bounds.has_area() and (grid.shop_bounds.grow(clearance).has_point(foot) or grid.at_shop_door(foot)):
 		return false

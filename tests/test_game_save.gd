@@ -35,15 +35,29 @@ func prepare() -> void:
 	legacy.store_double(899.5)
 	legacy.close()
 	var game = await open_farm()
+	var roof: String = game.grid.cabin_color
+	var lot: Rect2i = game.grid.cabin_lot
+	check(lot.has_area() and game.grid.CABIN_COLORS.has(roof), "새 농장에는 네 지붕색 중 하나의 시작집 배치")
+	var wall := lot.end - Vector2i.ONE
+	check(not game.grid.can_move(wall + Vector2i.DOWN, wall), "시작집 정면 벽 통과 차단")
+	check(not game.grid.can_place_chest(wall, wall + Vector2i.DOWN), "시작집과 겹치는 설치 차단")
 	check(game._save_game(), "제작대 설치 전 시작 소지품 저장")
 	unload_current_scene()
 	await process_frame
 	var old_save := Save.new()
 	old_save.path = path
 	var previous := old_save.read(path)
+	check(previous.farm.cabin_color == roof and previous.farm.cabin_origin == lot.position, "시작집 색과 위치 저장")
+	game = await open_farm()
+	check(game.grid.cabin_color == roof and game.grid.cabin_lot == lot, "불러온 농장에 같은 지붕색과 집터 복원")
+	unload_current_scene()
+	await process_frame
+	previous.farm.erase("cabin_color")
+	previous.farm.erase("cabin_origin")
 	previous["first_workbench_goal"] = true
 	check(old_save.write(previous), "제작대 목표가 켜진 이전 형식의 저장 준비")
 	game = await open_farm()
+	check(game.grid.cabin_lot.has_area(), "이전 저장에도 시작집 배치")
 	check(not game.has_node("HUD/WorkbenchGoal") and game.inventory.quantity("workbench") == 1, "옛 목표 표시 없이 설치 전 소지품 복원")
 	check(game._save_game() and not old_save.read(path).has("first_workbench_goal"), "다시 저장하면 사용하지 않는 목표 표시 상태 정리")
 	var inv = game.inventory

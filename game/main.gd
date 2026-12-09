@@ -453,6 +453,8 @@ func _load_game() -> Dictionary:
 			occupied[grid.cell_at(data.position)] = true
 		for entry: Dictionary in data.forage.active:
 			occupied[Vector2i(entry.cell[0], entry.cell[1])] = true
+		if not data.farm.has("cabin_origin"):
+			occupied[grid.cell_at(data.position)] = true
 		if not grid.restore_snapshot(data.farm, inventory.catalog, occupied):
 			if path == save_path:
 				damaged_primary = true

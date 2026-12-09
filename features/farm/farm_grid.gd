@@ -69,6 +69,12 @@ const SHOP_FOOTPRINTS := [
 	[Vector2(126, 104), Vector2(142, 104), Vector2(139, 118), Vector2(129, 118)]]
 var _shop_outlines: Array[PackedVector2Array] = []
 var village_paths := preload("res://features/farm/village_paths.gd").new()
+const CABIN_COLORS := ["red", "yellow", "green", "blue"]
+var cabin_color: String = CABIN_COLORS.pick_random()
+var cabin_lot := Rect2i()
+var cabin_base := Rect2()
+var _cabin_outline := PackedVector2Array()
+
 var headman_lot := Rect2i()
 var headman_base := Rect2()
 var _house_outline := PackedVector2Array()
@@ -161,6 +167,35 @@ func _init(dimensions: Vector2i, cell_size: int, bed_size: Vector2i = Vector2i(3
 			_shop_outlines.append(_walking_outline(outline))
 	set_home_trees_loaded(true)
 	_site_headman_house(bed_rect.get_center() + layout.headman_house_offset)
+
+	_site_starter_cabin(bed_rect.get_center() + layout.starter_cabin_offset, {})
+
+func _site_starter_cabin(preferred: Vector2i, occupied: Dictionary) -> void:
+	cabin_lot = Rect2i()
+	cabin_base = Rect2()
+	_cabin_outline.clear()
+	var best := INF
+	# 밭 북쪽의 빈 풀밭을 고른다. 구버전 저장에 있던 시설과 채집물은 피한다.
+	for y in range(home.position.y, bed_rect.position.y - 1):
+		for x in range(home.position.x, home.end.x - 1):
+			var origin := Vector2i(x, y)
+			var lot := Rect2i(origin, Vector2i(2, 2))
+			var distance := float(origin.distance_squared_to(preferred))
+			if distance >= best or lot.intersects(bed_rect.grow(1)) or lot.intersects(headman_lot) or not is_clear_village_site(lot, occupied):
+				continue
+			var clear := true
+			for dy in 2:
+				for dx in 2:
+					var cell := origin + Vector2i(dx, dy)
+					if sprinklers.has(cell) or surface_at(cell) != Surface.GRASS or picked_bush_cells.has(cell) or village_paths.headman_cells.has(cell):
+						clear = false
+			if clear:
+				cabin_lot = lot
+				best = distance
+	if cabin_lot.has_area():
+		var foot := Vector2(cabin_lot.position + Vector2i(1, 2)) * tile_size
+		cabin_base = Rect2(foot + Vector2(-28, -39) * tile_size / 32.0, Vector2(56, 39) * tile_size / 32.0)
+		_cabin_outline = _rect_walking_outline(cabin_base)
 
 func is_headman_site(cell: Vector2i) -> bool:
 	return headman_lot.has_area() and (headman_lot.has_point(cell) or cell == cell_at(headman_door) + Vector2i.DOWN)
@@ -296,7 +331,7 @@ func tree_has_passage(foot: Vector2) -> bool:
 	for segment in _fence_walls_in(passage):
 		if passage.intersects(Rect2(segment[0], Vector2.ZERO).expand(segment[1]).grow(0.01)):
 			return false
-	for obstacle: Rect2 in [fence_rect(), _shop_base, headman_base, bench_bounds]:
+	for obstacle: Rect2 in [fence_rect(), _shop_base, headman_base, cabin_base, bench_bounds]:
 		if obstacle.has_area() and passage.intersects(obstacle):
 			return false
 	for cell: Vector2i in chests.keys() + bundles.keys() + blocks.keys():
@@ -350,6 +385,8 @@ func _trunk_overlaps_tile(cell: Vector2i) -> bool:
 	return false
 
 func _cell_obstacle_reason(cell: Vector2i, allow_cleared_stump := false, vacated := Rect2i()) -> String:
+	if cabin_lot.has_point(cell):
+		return tr("시설과 겹칩니다.")
 	if is_headman_site(cell):
 		return tr("이장님 댁과 출입구는 비워 두세요.")
 	if _trunk_overlaps_tile(cell):
@@ -379,7 +416,7 @@ func installation_at(foot: Vector2) -> bool:
 	return sprinklers.has(vertex) and foot.distance_to(Vector2(vertex) * tile_size) <= tile_size * 0.25
 
 func resident_can_stand(cell: Vector2i) -> bool:
-	if not contains(cell) or not planted_seed(cell).is_empty() or cell == boundary.gate_cell() or village_paths.headman_cells.has(cell):
+	if cabin_lot.has_point(cell) or not contains(cell) or not planted_seed(cell).is_empty() or cell == boundary.gate_cell() or village_paths.headman_cells.has(cell):
 		return false
 	var foot := cell_center(cell)
 	return not _shop_base.has_point(foot) and not installation_at(foot) and not workbench_cell_occupied(cell)
@@ -910,6 +947,8 @@ func snapshot() -> Dictionary:
 		"world": {"size": [size.x, size.y], "tile_size": tile_size, "seed": world_seed,
 			"bed": [bed_rect.position.x, bed_rect.position.y, bed_rect.size.x, bed_rect.size.y], "generation": 1},
 		"boundary": boundary.snapshot(),
+		"cabin_color": cabin_color,
+		"cabin_origin": cabin_lot.position if cabin_lot.has_area() else null,
 		"headman_door": cell_at(headman_door) if headman_lot.has_area() else null,
 		"headman_route": village_paths.headman_route.duplicate(),
 		"tilled": tilled,
@@ -946,6 +985,8 @@ func _saved_duration(entry: Dictionary, crop: Resource) -> int:
 	return duration if typeof(duration) == TYPE_INT and duration > 0 and duration <= 3600 else 0
 
 func validate_snapshot(data: Dictionary, catalog: Dictionary) -> bool:
+	if data.has("cabin_color") and data.cabin_color not in CABIN_COLORS:
+		return false
 	var world: Variant = data.get("world")
 	if not world is Dictionary or not _is_integer_pair(world.get("size")):
 		return false
@@ -1209,6 +1250,9 @@ func restore_snapshot(data: Dictionary, catalog: Dictionary, occupied := {}) -> 
 		preferred = bed_rect.get_center() + layout.headman_house_offset
 	var route: Variant = data.get("headman_route")
 	_site_headman_house(preferred, occupied, route if route is PackedVector2Array else PackedVector2Array())
+	cabin_color = data.get("cabin_color", CABIN_COLORS[posmod(world_seed, CABIN_COLORS.size())])
+	var origin: Variant = data.get("cabin_origin")
+	_site_starter_cabin(origin if origin is Vector2i else bed_rect.get_center() + layout.starter_cabin_offset, occupied)
 	_update_boundary()
 	chests_changed.emit()
 	workbench_changed.emit()
@@ -1606,6 +1650,8 @@ func _walk_step(start: Vector2, end: Vector2, vacated: Rect2i, other_feet: Packe
 	var path := Rect2(start, Vector2.ZERO).expand(end)
 	var walls := _fence_walls_in(path, vacated)
 	var near := path.grow(5.0 * tile_size / 32.0)
+	if cabin_base.has_area() and near.intersects(cabin_base, true):
+		contact.sweep(start, motion, _cabin_outline)
 	if near.intersects(headman_base, true):
 		contact.sweep(start, motion, _house_outline)
 	if near.intersects(shop_bounds, true):
