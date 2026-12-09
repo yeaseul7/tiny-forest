@@ -499,10 +499,6 @@ func at_shop_door(foot: Vector2) -> bool:
 	var nearest := foot.clamp(_shop_base.position, _shop_base.end)
 	return _shop_base.has_area() and foot.distance_to(nearest) <= tile_size * 2.0
 
-func at_shop_threshold(foot: Vector2) -> bool:
-	var offset := (foot - shop_door) / tile_size
-	return shop_bounds.has_area() and absf(offset.x) <= 0.33 and offset.y >= -0.4 and offset.y <= 0.10
-
 func is_farmland(cell: Vector2i) -> bool:
 	return contains(cell) and boundary.has_cell(cell)
 

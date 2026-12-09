@@ -166,7 +166,7 @@ func run() -> void:
 	player.set_physics_process(false)
 	check(work.tool.tool_name == "맨손" and work.tool.work_duration == 3.0, "Initial empty slot equips bare hands")
 	var empty_quick_slot = ui.quick_slots[0]
-	check_item_tip(empty_quick_slot._make_custom_tooltip(empty_quick_slot.tooltip_text), ["1번 · 맨손", "용도", "경작 · 수확 · 자연 채집 · 나무 흔들기", "경작 시간", "3초", "수확 가능 등급", "0등급까지", "수확 시간 단축", "0%", "작업 범위", "1칸 거리"])
+	check(empty_quick_slot.tooltip_text.is_empty() and empty_quick_slot._make_custom_tooltip(empty_quick_slot.tooltip_text) == null, "필드의 맨손 슬롯은 툴팁을 띄우지 않는다")
 	check(not held.visible and not ui.panel.visible, "Initial hands empty and bag closed")
 	send_key(KEY_SPACE)
 	send_key(KEY_SPACE, false)

@@ -797,9 +797,6 @@ func _follow_player() -> void:
 func _process(delta: float) -> void:
 	if shop_visit != null:
 		_try_shopkeeper_greeting(delta)
-		var visitor = $Farm/Player
-		if _world_feedback_visible() and not editor.visible and not visitor.placement.active() and visitor.input_direction().y < 0 and grid.at_shop_threshold(visitor.position):
-			_enter_shop()
 	var previous_day := calendar.elapsed_days
 	var previous_checkpoint := floori(calendar.played_seconds / Save.INTERVAL)
 	calendar.advance(delta)

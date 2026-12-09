@@ -79,6 +79,7 @@ static func leave_shop_room(game: Node) -> void:
 			break
 		room._physics_process(1.0 / 60.0)
 	Input.action_release("move_down")
+	_use(game)
 	await game.get_node("HouseEntry").finished
 
 static func _use(game: Node) -> void:

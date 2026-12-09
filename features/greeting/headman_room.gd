@@ -7,13 +7,11 @@ signal talk_requested
 const ROOM_SCALE := 0.75
 const FLOOR := Rect2(17, 83, 254, 94)
 const DOORWAY := Rect2(124, 169, 40, 23)
-const EXIT_Y := 185.0
 const VISITOR_START := Vector2(158, 99)
 const WALK_SPEED := 80.0
 
 @export var walkable_floor := FLOOR
 @export var doorway := DOORWAY
-@export var exit_y := EXIT_Y
 
 @onready var layout: Node2D = $Layout
 @onready var background: Sprite2D = $Layout/Background
@@ -71,9 +69,8 @@ func _physics_process(delta: float) -> void:
 	if _can_stand(guest.position + Vector2(0, motion.y)):
 		guest.position.y += motion.y
 	guest.update_state(facing, not before.is_equal_approx(guest.position), 3.0)
-	if direction.y > 0 and guest.position.y >= exit_y:
-		_request_exit()
-	elif guest.position != before:
+	# 문턱에 서도 자동으로 나가지 않고 Space나 클릭으로만 나간다.
+	if guest.position != before:
 		_refresh_door_hint()
 
 func _near_host() -> bool:

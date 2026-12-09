@@ -39,7 +39,8 @@ func refresh(id: String, item: Resource, quantity: int, selected: bool) -> void:
 	if quick:
 		$Key.theme_type_variation = &"SelectedQuickKey" if selected else &"QuickKey"
 	if item == null:
-		tooltip_text = (tr("%d번 · 맨손") % (index + 1)) if quick else (tr("빈 소지품 칸") if controller.panel.visible else "")
+		# 맨손은 필드에서 툴팁을 띄우지 않고, 가방에서는 등록 안내만 보인다.
+		tooltip_text = ((tr("%d번 · 맨손") % (index + 1)) if quick else tr("빈 소지품 칸")) if controller.panel.visible else ""
 		return
 	tooltip_text = tr(item.display_name)
 
@@ -89,8 +90,7 @@ func _drop_data(position_in_slot: Vector2, data: Variant) -> void:
 func _make_custom_tooltip(value: String) -> Object:
 	if value.is_empty():
 		return null
-	var hands: Resource = controller.player.bare_hands_tool if quick and item_id.is_empty() else null
-	var tip := ItemTooltip.new(value, controller.inventory.catalog.get(item_id), hands)
+	var tip := ItemTooltip.new(value, controller.inventory.catalog.get(item_id))
 	if controller.panel.visible:
 		var hint := Label.new()
 		hint.theme_type_variation = &"TooltipLabel"

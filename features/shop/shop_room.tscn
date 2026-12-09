@@ -11,7 +11,6 @@
 script = ExtResource("script")
 walkable_floor = Rect2(13, 127, 261, 81)
 doorway = Rect2(121, 200, 40, 25)
-exit_y = 219.0
 
 [node name="Background" parent="Layout" index="0"]
 texture = ExtResource("background")
