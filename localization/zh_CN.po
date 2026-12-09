@@ -1466,6 +1466,9 @@ msgstr "把菠菜送给村长"
 msgid "목조 제작대 설치하기"
 msgstr "放置木制工作台"
 
+msgid "이장님께 설치 알리기"
+msgstr "告诉村长工作台已放好"
+
 msgid "이장님의 부탁"
 msgstr "村长的委托"
 

@@ -381,7 +381,7 @@ func run() -> void:
 	check(game.inventory.money == 12 and game.inventory.quantity("spinach_seed") == 5, "첫 설치 보상과 기본 시금치 씨앗 다섯 개 확인")
 	check(game.get_node("RequestPayment/Receipt").is_visible_in_tree() and game.get_node("RequestPayment/Receipt/Amount").text == "의뢰 보상 +12원", "설치 현장에서 실제 입금액 표시")
 	check(npc.get_node("RequestMarker").is_visible_in_tree(), "제작대를 놓은 순간 비켜나는 이장님 위에 보고 말풍선 표시")
-	check(not game.active_request.is_visible_in_tree(), "제작대 설치 즉시 패널을 닫고 수락 전 잔치 부탁은 숨김")
+	check(visible_request_tasks(game) == [["목조 제작대 설치하기", true], ["이장님께 설치 알리기", false]], "제작대 설치 직후 설치 완료와 이장님께 알리기를 할 일로 표시하고 잔치 부탁은 숨김")
 	check(game.inventory.progression.completed_count("farming") == 1 and game.inventory.progression.level("farming") == 1, "설치만 마치면 농사 의뢰 1/5")
 	check(grid.bench_bounds.has_point(origin) and npc.visible and not grid.bench_bounds.has_point(npc.position) and not game.get_node("FirstGreeting").visible, "두 번째 칸의 이장님이 설치 완료 직후 바깥에 나타나고 대화는 열리지 않음")
 	var step_start: Vector2 = npc.position
@@ -391,7 +391,7 @@ func run() -> void:
 	check(npc.position == destination and grid.resident_can_stand(grid.cell_at(destination)) and grid.cell_at(destination) != actor.occupied_cell(), "빈 이웃 칸에서 걸음을 마침")
 	check(game._save_game(), "설치 완료 저장")
 	game = await open_farm()
-	check(game.get_node("FirstGreeting").player_name == "[b]나리" and not game.active_request.is_visible_in_tree(), "설치한 농장 재개 시 안내 종료 유지")
+	check(game.get_node("FirstGreeting").player_name == "[b]나리" and visible_request_tasks(game) == [["목조 제작대 설치하기", true], ["이장님께 설치 알리기", false]], "설치한 농장 재개 시 이장님께 알리기 할 일 유지")
 	check(game.inventory.money == 12 and not game.get_node("RequestPayment/Receipt").visible, "설치 보상은 재접속 시 재지급·재표시되지 않음")
 	npc = game.get_node("Farm/Headman")
 	actor = game.get_node("Farm/Player")

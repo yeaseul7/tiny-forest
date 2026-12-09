@@ -188,6 +188,11 @@ func has_pending_workbench_request(inventory: RefCounted) -> bool:
 	return phase == Phase.DONE and not player_name.is_empty() \
 		and feast == Feast.NOT_OFFERED and not is_request_ready(inventory)
 
+# 제작대를 놓았지만 아직 이장님께 알리지 않은 상태. 잔치 부탁을 듣기 전 마지막 할 일로 표시한다.
+func awaiting_workbench_report(inventory: RefCounted) -> bool:
+	return phase == Phase.DONE and not player_name.is_empty() \
+		and feast == Feast.NOT_OFFERED and can_report_request(inventory)
+
 func is_request_ready(inventory: RefCounted) -> bool:
 	return can_report_request(inventory) or (feast == Feast.DELIVERED and (_teaching() or lesson == Lesson.INVITED)) or can_offer_kimjang(inventory)
 

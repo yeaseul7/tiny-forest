@@ -1466,6 +1466,9 @@ msgstr "Deliver spinach to the village headman"
 msgid "목조 제작대 설치하기"
 msgstr "Set up the wooden workbench"
 
+msgid "이장님께 설치 알리기"
+msgstr "Tell the village headman it's set up"
+
 msgid "이장님의 부탁"
 msgstr "Village Head’s Request"
 

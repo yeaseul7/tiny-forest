@@ -60,6 +60,11 @@ func _refresh() -> void:
 		$Content/Title.text = tr("이장님의 농사 비법")
 		$Content/Prepare.hide()
 		$Content/Action.present_task(tr("목조 제작대에서\n소똥 비료 1개 만들기"), false)
+	elif _greeting.awaiting_workbench_report(_inventory):
+		$Content/Title.text = tr("이장님의 부탁")
+		$Content/Prepare.present_task(tr("목조 제작대 설치하기"), true)
+		$Content/Prepare.show()
+		$Content/Action.present_task(tr("이장님께 설치 알리기"), false)
 	elif _greeting.has_pending_workbench_request(_inventory):
 		$Content/Title.text = tr("이장님의 부탁")
 		$Content/Prepare.hide()
