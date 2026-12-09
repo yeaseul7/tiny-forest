@@ -50,9 +50,12 @@ func configure(model: RefCounted, view: Node2D, world: Node2D, player: Node2D, c
 	var decorated := {}
 	for detail: Sprite2D in view.ground_details.get_children():
 		decorated[grid.cell_at(detail.position)] = true
+	var start_field: Rect2i = grid.bed_rect.grow(grid.layout.start_field_clearance)
 	for y in range(grid.home.position.y, grid.home.end.y):
 		for x in range(grid.home.position.x, grid.home.end.x):
 			var cell := Vector2i(x, y)
+			if start_field.has_point(cell):
+				continue
 			# 지형 후보의 순서를 유지하고, 이장님 댁처럼 저장마다 자리가 다른 시설은 생성 시 검사한다.
 			if view.is_open_meadow(cell, false):
 				_home_sites.append(cell)
