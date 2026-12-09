@@ -35,6 +35,16 @@ const HOE_LESSON_LINES := [
 # 호미 사용감 선택지별 반응. 보상 차이는 없고 공통 마무리 대사가 뒤따른다.
 const HOE_ANSWERS := ["흙을 풀어 주니 편했어요.", "손으로 뽑는 것보다 수월했어요.", "아직 손으로 거두는 게 더 익숙해요."]
 const HOE_REACTIONS := ["흙을 풀어 준다… 잘 적어 둬야겠어요!", "수월하다… 손님들께 그대로 전할게요!", "그럴 수도 있군요! 손에 익은 게 제일이죠."]
+const WELCOME_LINE := "어서 오세요! 오늘은 어떤 걸 찾으세요?"
+# 다시 찾아온 손님에게 하는 평소 이야기. 기본 인사와 함께 무작위로 고른다.
+const DAILY_LINES := [
+	"오늘은 손님보다 물건 정리하는 시간이 더 길었어요.",
+	"이장님은 가게에 오시면 꼭 한참 이야기를 하다 가세요.",
+	"새로 들어온 씨앗 봉투는 그림부터 예쁘지 않아요? 저도 모르게 자꾸 보게 돼요.",
+]
+const REPAIRED_DAILY_LINES := [
+	"작업대가 튼튼해지니까 자꾸 물건을 더 올려놓고 싶어지네요. 참아야겠죠?",
+]
 const REPAIRED_BENCH_LINE := "저 작업대 보이세요? 아직도 아주 튼튼해요. 물론 이번엔 물건을 잔뜩 쌓아 두지 않았답니다!"
 
 var inventory: RefCounted
@@ -46,6 +56,7 @@ var _conversation := Conversation.GREETING
 var _hoe_page := 0
 var _hoe_answer := 0
 var _bench_greeting := false
+var _daily_line := WELCOME_LINE
 var category: int = -1
 var selected := ""
 var amount := 1
@@ -305,9 +316,13 @@ func _greeting() -> void:
 	elif _bench_greeting:
 		_say(tr(REPAIRED_BENCH_LINE), Mood.HAPPY)
 	elif visited:
-		_say(tr("어서 오세요! 오늘은 어떤 걸 찾으세요?"), Mood.NEUTRAL)
+		_say(tr(_daily_line), Mood.NEUTRAL if _daily_line == WELCOME_LINE else Mood.HAPPY)
 	else:
 		_say(tr("처음 뵙네요. 반가워요!\n이 마을에서 농사를 시작하셨나요?"), Mood.SURPRISED)
+
+## 다시 찾아온 손님에게 하는 인사 후보. 작업대를 고친 뒤에는 수리 이야기도 섞는다.
+static func revisit_lines(repaired: bool) -> Array:
+	return [WELCOME_LINE] + DAILY_LINES + (REPAIRED_DAILY_LINES if repaired else [])
 
 func _enter(customer_name := "") -> void:
 	_customer_name = customer_name
@@ -329,6 +344,10 @@ func _enter(customer_name := "") -> void:
 	_bench_greeting = first_order.wood_delivered(inventory) and (not first_order.repair_remarked or randi() % 3 == 0)
 	if _bench_greeting:
 		first_order.repair_remarked = true
+	# 크기·언어가 바뀌어 인사를 다시 그려도 같은 이야기가 남도록 들어올 때 정한다.
+	var lines := revisit_lines(first_order.wood_delivered(inventory))
+	lines.erase(_daily_line)
+	_daily_line = lines.pick_random()
 	_greeting()
 	visited = true
 	%Dialogue.show()

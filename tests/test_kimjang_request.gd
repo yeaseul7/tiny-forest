@@ -133,7 +133,7 @@ func run() -> void:
 	check(speech(game) == GREETING.REMARK_LINES.farming_level and greeting.headman_remarks.has("farming_level_4"), "완료 뒤 Lv.4가 된 밭을 한 번 칭찬")
 	await finish_talk(game)
 	await talk(game)
-	check(speech(game) in GREETING.IDLE_LINES or speech(game) in GREETING.REMARK_LINES.values(), "이후에는 남은 성과나 평소 이야기")
+	check(speech(game) in GREETING.idle_lines(game.grid.season_id) or speech(game) in GREETING.REMARK_LINES.values(), "이후에는 남은 성과나 평소 이야기")
 	await finish_talk(game)
 	check(inv.money == money, "보상 중복 지급 없음")
 	await close_farm()

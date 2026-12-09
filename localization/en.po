@@ -1968,3 +1968,39 @@ msgstr "Now I won’t have to fake it when customers ask. Hehe."
 
 msgid "덕분에 작업대를 버리지 않아도 되겠네요. 정말 고마워요, %s님!"
 msgstr "Thanks to you, I don’t have to throw the workbench away. Thank you so much, %s!"
+
+msgid "어디선가 꽃향기가 나는구먼. 산책하기 참 좋은 날일세."
+msgstr "Smell those flowers on the breeze? A fine day for a stroll, it is."
+
+msgid "이맘때 내리는 비는 한 방울도 아깝지 않다네. 땅이 잘 받아 먹거든."
+msgstr "Rain this time of year is worth every drop. The soil drinks it right up."
+
+msgid "한낮에는 그늘에서 쉬어 가게. 작물도 농부도 더위에는 약하니 말이야."
+msgstr "Take a rest in the shade at midday. Crops and farmers alike wilt in the heat."
+
+msgid "여름 소나기는 금방 그친다네. 처마 밑에서 잠깐 쉬었다 가게나."
+msgstr "Summer showers pass quickly. Wait it out under the eaves for a bit."
+
+msgid "가을에는 바구니가 아무리 많아도 모자란다네."
+msgstr "Come autumn, you can never have enough baskets."
+
+msgid "해가 많이 짧아졌구먼. 해 지기 전에 밭을 한 번 더 둘러보게나."
+msgstr "The days are getting short. Take one more look at your field before sundown."
+
+msgid "이런 날에는 따뜻한 차 한잔이 제일이지."
+msgstr "On a day like this, nothing beats a warm cup of tea."
+
+msgid "땅도 겨울에는 쉬어야 봄에 힘을 쓴다네. 자네도 좀 쉬어 가게."
+msgstr "The soil rests in winter so it has strength come spring. You rest a little too."
+
+msgid "오늘은 손님보다 물건 정리하는 시간이 더 길었어요."
+msgstr "Today I spent more time tidying the shelves than serving customers."
+
+msgid "이장님은 가게에 오시면 꼭 한참 이야기를 하다 가세요."
+msgstr "Whenever the headman drops by, we always end up chatting for ages."
+
+msgid "새로 들어온 씨앗 봉투는 그림부터 예쁘지 않아요? 저도 모르게 자꾸 보게 돼요."
+msgstr "Aren't the new seed packets pretty? I keep catching myself staring at the pictures."
+
+msgid "작업대가 튼튼해지니까 자꾸 물건을 더 올려놓고 싶어지네요. 참아야겠죠?"
+msgstr "Now that the workbench is sturdy, I keep wanting to pile more on it. I should hold back, right?"

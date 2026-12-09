@@ -1010,7 +1010,7 @@ func check_hoe_lesson(game: Node) -> Node:
 	game = await open_farm()
 	shop = game.get_node("HUD/SeedShop")
 	await shop._enter()
-	check(shop.get_node("%Speech").text == "어서 오세요! 오늘은 어떤 걸 찾으세요?" and not shop.get_node("%HoeLesson").visible, "저장 후 후일담과 완료한 의뢰 반복 방지")
+	check(shop.get_node("%Speech").text in shop.revisit_lines(true) and not shop.get_node("%HoeLesson").visible, "저장 후 후일담과 완료한 의뢰 반복 방지")
 	await shop._leave()
 	return game
 

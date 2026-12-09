@@ -91,10 +91,22 @@ func run() -> void:
 	check(greeting.headman_remarks == ["fertilizer", "rare_harvest"], "재접속해도 이야기한 성과를 기억")
 	check(await chat(game) == GREETING.REMARK_LINES.farm_expanded, "남은 개간 성과를 이어서 한 번 이야기")
 	for i in 3:
-		check(await chat(game) in GREETING.IDLE_LINES, "성과를 다 이야기하면 평소 이야기 · %d" % (i + 1))
+		check(await chat(game) in GREETING.idle_lines(game.grid.season_id), "성과를 다 이야기하면 평소 이야기 · %d" % (i + 1))
+	check(GREETING.idle_lines("winter").has("이런 날에는 따뜻한 차 한잔이 제일이지.") and not GREETING.idle_lines("winter").has("가을에는 바구니가 아무리 많아도 모자란다네."), "평소 이야기에는 그 계절 이야기만 섞음")
+	game.grid.season_id = "winter"
+	var previous := ""
+	var repeated := false
+	var off_season := false
+	for i in 8:
+		var line: String = await chat(game)
+		repeated = repeated or line == previous
+		off_season = off_season or line not in GREETING.idle_lines("winter")
+		previous = line
+	check(not repeated and not off_season, "겨울에는 겨울 이야기를 섞고 같은 이야기를 연달아 하지 않음")
+	game.grid.season_id = "spring"
 	game.inventory.progression.levels["farming"] = 2
 	check(await chat(game) == GREETING.REMARK_LINES.farming_level and greeting.headman_remarks.has("farming_level_2"), "새로 오른 농사 레벨을 한 번 칭찬")
-	check(await chat(game) in GREETING.IDLE_LINES, "같은 레벨은 다시 칭찬하지 않음")
+	check(await chat(game) in GREETING.idle_lines(game.grid.season_id), "같은 레벨은 다시 칭찬하지 않음")
 	await close_farm()
 
 	# 성과 반응이 생기기 전 저장은 이미 이룬 성과를 들은 것으로 본다.
@@ -106,7 +118,7 @@ func run() -> void:
 	check(save.write(data), "성과 기록이 없는 이전 저장 준비")
 	game = await open_farm()
 	check(game.get_node("FirstGreeting").headman_remarks == ["fertilizer"], "이전 저장은 이룬 성과를 이야기한 것으로 복원")
-	check(await chat(game) in GREETING.IDLE_LINES, "이전 저장에서는 지난 성과를 늦게 꺼내지 않음")
+	check(await chat(game) in GREETING.idle_lines(game.grid.season_id), "이전 저장에서는 지난 성과를 늦게 꺼내지 않음")
 	await close_farm()
 	DirAccess.remove_absolute(path)
 	DirAccess.remove_absolute(path + ".bak")

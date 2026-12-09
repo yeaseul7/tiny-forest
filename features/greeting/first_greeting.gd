@@ -68,6 +68,25 @@ const IDLE_LINES := [
 	"비 온 다음 날 흙 냄새가 참 좋다네. 그런 날은 일 안 해도 밭에 나가고 싶어지지.",
 	"급할 것 없네. 작물도 사람도 제 속도로 크는 법이지.",
 ]
+# 계절 이야기는 평소 이야기에 더해 그 계절에만 섞는다.
+const SEASON_IDLE_LINES := {
+	"spring": [
+		"어디선가 꽃향기가 나는구먼. 산책하기 참 좋은 날일세.",
+		"이맘때 내리는 비는 한 방울도 아깝지 않다네. 땅이 잘 받아 먹거든.",
+	],
+	"summer": [
+		"한낮에는 그늘에서 쉬어 가게. 작물도 농부도 더위에는 약하니 말이야.",
+		"여름 소나기는 금방 그친다네. 처마 밑에서 잠깐 쉬었다 가게나.",
+	],
+	"autumn": [
+		"가을에는 바구니가 아무리 많아도 모자란다네.",
+		"해가 많이 짧아졌구먼. 해 지기 전에 밭을 한 번 더 둘러보게나.",
+	],
+	"winter": [
+		"이런 날에는 따뜻한 차 한잔이 제일이지.",
+		"땅도 겨울에는 쉬어야 봄에 힘을 쓴다네. 자네도 좀 쉬어 가게.",
+	],
+}
 const FEAST_THANKS_LINES := [
 	"허허, 아주 싱싱한 시금치구먼!",
 	"덕분에 오늘 저녁은 맛있게 먹겠어.",
@@ -116,6 +135,7 @@ var shop_intro := ShopIntro.NOT_STARTED
 var shop_order := ShopOrder.new()
 var _shop_inventory: RefCounted
 var _shop_grid: RefCounted
+var _last_idle_line := ""
 var _notice_effect: Tween
 var talking_to_shopkeeper := false
 var _wood_line := -1
@@ -313,7 +333,15 @@ func _small_talk(inventory: RefCounted) -> void:
 			headman_remarks.append(id)
 			_visit_lines.append(REMARK_LINES["farming_level" if id.begins_with("farming_level") else id])
 			return
-	_visit_lines.append(IDLE_LINES.pick_random())
+	var lines := idle_lines(_shop_grid.season_id if _shop_grid != null else "")
+	# 바로 앞 평소 이야기는 되풀이하지 않는다.
+	lines.erase(_last_idle_line)
+	_last_idle_line = lines.pick_random()
+	_visit_lines.append(_last_idle_line)
+
+## 그 계절에 이장님이 할 수 있는 평소 이야기.
+static func idle_lines(season: String) -> Array:
+	return IDLE_LINES + SEASON_IDLE_LINES.get(season, [])
 
 ## 이장님이 반응할 수 있는 성과를 말하는 순서대로 돌려준다.
 func achieved_remarks(inventory: RefCounted) -> Array[String]:

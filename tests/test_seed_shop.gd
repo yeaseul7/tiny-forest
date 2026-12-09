@@ -626,7 +626,8 @@ func run() -> void:
 	check(not bag.quick_bar.is_visible_in_tree() and not balance.is_visible_in_tree(), "실내에 머무는 동안 필드 HUD 숨김")
 	click_at(room.host.get_global_transform_with_canvas() * Vector2(0, -48))
 	await create_timer(0.8).timeout
-	check(shop.get_node("%Speech").text == "어서 오세요! 오늘은 어떤 걸 찾으세요?", "재방문 인사")
+	check(shop.get_node("%Speech").text in shop.revisit_lines(false), "재방문 인사는 기본 인사나 평소 이야기")
+	check(not shop.revisit_lines(false).has(shop.REPAIRED_DAILY_LINES[0]) and shop.revisit_lines(true).has(shop.REPAIRED_DAILY_LINES[0]), "작업대 수리 이야기는 수리 뒤에만 섞음")
 	click(shop.get_node("%BuyMenu"))
 	click(shop.trade_tabs.get_node("%SellTab"))
 	click(shop.trade_tabs.get_node("%BuyTab"))
