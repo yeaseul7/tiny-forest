@@ -537,6 +537,9 @@ content_margin_right = 4
 content_margin_top = 0
 content_margin_bottom = 0
 
+[sub_resource type="StyleBoxEmpty" id="field_request_heading"]
+content_margin_right = 18
+
 [sub_resource type="StyleBoxFlat" id="field_request"]
 bg_color = Color(0.15, 0.12, 0.075, 0.84)
 content_margin_left = 9
@@ -731,6 +734,7 @@ FarmerName/styles/normal = SubResource("name_paper")
 FarmerName/colors/font_color = Color(0.263, 0.157, 0.082, 1)
 FarmerName/colors/font_placeholder_color = Color(0.47, 0.38, 0.30, 1)
 FarmerName/colors/caret_color = Color(0.33, 0.19, 0.11, 1)
+WorkTarget/colors/tree_blocked = Color(1.10, 0.75, 0.69, 1)
 WorkTarget/colors/tree_preview = Color(1.13, 1.13, 1.10, 1)
 WorkTarget/colors/preview = Color(0.98, 0.96, 0.88, 0.12)
 WorkTarget/colors/till_row = Color(1, 0.88, 0.57, 0.36)
@@ -795,6 +799,12 @@ MissionText/colors/check_tint = Color(1, 1, 1, 1)
 FieldRequestHeading/base_type = &"FieldRequestText"
 FieldRequestHeading/fonts/font = ExtResource("bold")
 FieldRequestHeading/colors/font_color = Color(1, 0.83, 0.51, 1)
+FieldRequestHeading/styles/normal = SubResource("field_request_heading")
+FieldRequestToggle/base_type = &"FieldRequestHeading"
+FieldRequestToggle/styles/normal = SubResource("empty")
+BlockedWorkHint/base_type = &"HudText"
+BlockedWorkHint/colors/font_color = Color(1.0, 0.69, 0.58, 1)
+BlockedWorkHint/fonts/font = ExtResource("bold")
 HudText/base_type = &"Label"
 HudText/colors/font_color = Color(1.000, 0.941, 0.773, 1)
 HudText/colors/font_outline_color = Color(0.220, 0.157, 0.098, 1)

@@ -2,6 +2,8 @@ extends RefCounted
 
 var main := PackedVector2Array()
 var main_cells: Dictionary[Vector2i, bool] = {}
+# 밭 동쪽 출입구에서 큰길까지 잇는 짧은 샛길.
+var gate := PackedVector2Array()
 var shop := PackedVector2Array()
 var cabin_cells: Dictionary[Vector2i, bool] = {}
 var shop_cells: Dictionary[Vector2i, bool] = {}
@@ -20,6 +22,7 @@ func configure(grid: RefCounted, occupied: Dictionary, saved_route := PackedVect
 	woody_cells.clear()
 	main.clear()
 	main_cells.clear()
+	gate.clear()
 	shop.clear()
 	shop_cells.clear()
 	headman.clear()
@@ -38,6 +41,13 @@ func configure(grid: RefCounted, occupied: Dictionary, saved_route := PackedVect
 			main.append(Vector2(exit_x, (y + 0.5) * tile))
 			main_cells[Vector2i(floori(grid.trail_exit_x), y)] = true
 		main.append(Vector2(exit_x, bottom))
+		var opening: Vector2i = grid.boundary.gate_cell()
+		var lane_x := floori(grid.trail_exit_x)
+		if opening.x < lane_x:
+			var y := (opening.y + 0.5) * tile
+			gate = PackedVector2Array([Vector2(opening.x * tile, y), Vector2(exit_x, y)])
+			for x in range(opening.x, lane_x):
+				main_cells[Vector2i(x, opening.y)] = true
 	elif grid.farm_meadow.has_area():
 		var center := Vector2(grid.bed_rect.get_center())
 		var gate := Vector2(gate_x, grid.bed_rect.end.y * tile) / tile

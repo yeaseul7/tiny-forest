@@ -73,6 +73,8 @@ func place_block() -> Vector2i:
 	player.position = grid.cell_center(grid.bed_rect.end + Vector2i(2, 1))
 	player.facing = Vector2i.RIGHT
 	var target: Vector2i = player.occupied_cell() + player.facing
+	# 월드 생성에 따라 생긴 채집물을 치워 빈 칸에서 설치를 검증한다.
+	grid.forage.erase(target)
 	game._process(0)
 	Fixture.point_at(game, grid.cell_center(target))
 	world._process(0)

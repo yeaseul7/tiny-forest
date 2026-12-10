@@ -20,33 +20,30 @@ func run() -> void:
 	player.set_physics_process(false)
 	var farm_view = scene.get_node("Farm/FarmView")
 	check(farm_view.bed_rect.size == Vector2i(3, 3), "Default bed is 3 by 3")
-	check(farm_view.get_children().all(func(node): return not node is Sprite2D or node.texture != farm_view.FENCE), "새 게임 화면에 기둥과 난간이 없다")
+	check(farm_view.get_children().all(func(node): return not node is Sprite2D or node.texture != farm_view.FENCE or node.has_meta("bench")), "새 게임 화면에 기둥과 난간이 없다")
 	check(preload("res://tests/work_fixture.gd").restore_fenced_bed(scene.grid, scene.inventory.catalog), "울타리가 있는 기존 저장 복원")
-	var bed_center_x: float = farm_view.bed_rect.get_center().x * scene.grid.tile_size + scene.grid.tile_size / 2.0
-	var north_rails := 0
-	var south_rails := 0
-	var gate_open := true
-	var corners := 0
-	var gate_posts := 0
+	var gate: Vector2i = scene.grid.boundary.gate_cell()
+	var ring: Rect2i = scene.grid.bed_rect.grow(1)
+	var posts := {}
+	var rails := {}
 	for sprite in farm_view.get_children():
-		if not sprite is Sprite2D:
+		if not sprite is Sprite2D or sprite.texture != farm_view.FENCE or sprite.has_meta("bench"):
 			continue
-		if sprite.texture != farm_view.FENCE:
-			continue
-		if sprite.region_rect.position == Vector2(32, 20):
-			corners += 1
-		if sprite.region_rect.position == Vector2(48, 20):
-			gate_posts += 1
-		if sprite.region_rect.position != Vector2.ZERO:
-			continue
-		if sprite.position.y < player.position.y:
-			north_rails += 1
+		var cell: Vector2i = scene.grid.cell_at(sprite.position)
+		if sprite.region_rect.position.x >= 16:
+			posts[cell] = sprite.region_rect.position.x
 		else:
-			south_rails += 1
-			if sprite.position.x <= bed_center_x and bed_center_x < sprite.position.x + sprite.region_rect.size.x:
-				gate_open = false
-	check(corners == 4 and gate_posts == 2, "네 모서리와 입구 양끝에 전용 기둥을 사용한다")
-	check(north_rails > 0 and south_rails > 0 and gate_open, "낮은 울타리가 밭을 두르고 남쪽 중앙이 열려 있다")
+			var direction := Vector2i.RIGHT if sprite.region_rect.position == Vector2.ZERO else Vector2i.DOWN
+			rails[Vector3i(cell.x, cell.y, direction.y)] = true
+	check(not posts.has(gate), "밭 출입구에 기둥이 없음")
+	for cell: Vector2i in scene.grid.boundary.posts:
+		var corner := cell.x in [ring.position.x, ring.end.x - 1] and cell.y in [ring.position.y, ring.end.y - 1]
+		var column := 48 if cell.distance_squared_to(gate) == 1 else (32 if corner else 16)
+		check(posts.get(cell) == column, "밭 둘레의 입구·모서리·일반 기둥 원화 · %s" % cell)
+		for direction: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN]:
+			check(rails.has(Vector3i(cell.x, cell.y, direction.y)) == scene.grid.boundary.posts.has(cell + direction), "인접 기둥만 난간으로 연결 · %s %s" % [cell, direction])
+	for direction: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN]:
+		check(not rails.has(Vector3i(gate.x, gate.y, direction.y)), "출입구에서 시작하는 난간이 없음")
 	var path_exit: Vector2 = farm_view.get_node("Footpath").points[-1] / scene.grid.tile_size
 	check(scene.grid.near_trail(path_exit, 0.1) and scene.grid.contains(Vector2i(path_exit)), "농장 남쪽 오솔길이 탐험 월드의 길로 연결된다")
 	var bed_count := 0

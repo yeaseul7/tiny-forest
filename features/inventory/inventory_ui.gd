@@ -92,11 +92,15 @@ func _set_modal(target: Control) -> void:
 	if get_viewport().gui_is_dragging():
 		get_viewport().gui_cancel_drag()
 	var unread: Array = inventory.progression.unread_levels.keys()
-	panel.visible = target == panel
-	skills_panel.visible = target == skills_panel
+	player.inventory_open = target != null
+	# 가방과 숙련도 사이를 오갈 때는 다음 창을 먼저 열어 필드 HUD가 중간에 복귀하지 않게 한다.
+	if target != null:
+		target.show()
+	for window: Control in [panel, skills_panel]:
+		if window != target:
+			window.hide()
 	$Dimmer.visible = target != null
 	%QuickSlotFrame.visible = target == null
-	player.inventory_open = target != null
 	player.get_node("Tilling").update_target()
 	_bag_cursor = -1
 	if target != null:

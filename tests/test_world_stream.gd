@@ -62,7 +62,7 @@ func check_forest_layout() -> void:
 	for y in grid.size.y:
 		for x in grid.size.x:
 			var cell := Vector2i(x, y)
-			if Geometry2D.is_point_in_polygon(model.cell_center(cell), model._pond_walls) or reached.has(cell) or feet.has(cell) or model.boundary.posts.has(cell) or model.yard_props.get(cell, "") in ["bench", "timber", "block", "sawbench"]:
+			if reached.has(cell) or feet.has(cell) or model.boundary.posts.has(cell) or model.yard_props.get(cell, "") in ["bench", "timber", "block", "sawbench"]:
 				continue
 			if model.woody_base.has_point(model.cell_center(cell)) or model.cell_center(cell) == model.woody_foot:
 				continue
@@ -190,15 +190,18 @@ func run() -> void:
 	var view = game.get_node("Farm/FarmView")
 	var bed: Vector2i = grid.bed_rect.get_center()
 	check(grid.size == Vector2i(64, 64) and grid.bed_rect.size == Vector2i(3, 3), "월드와 농지 크기")
-	check(grid.home.size == Vector2i(24, 16) and grid.at_shop_door(grid.shop_door), "농장과 상점 진입점")
+	check(grid.home.size == Vector2i(26, 16), "새 농장 구역은 26×16칸")
+	check(grid.at_shop_door(grid.shop_door), "상점 문턱에서 입장 가능")
 	check(grid.farm_meadow.size == Vector2i(9, 7) and grid.cabin_lot.end.y == grid.farm_meadow.position.y, "집은 확장 평지의 북쪽 모서리에 놓인다")
 	for cells in [grid.village_paths.main_cells, grid.village_paths.headman_cells, grid.village_paths.shop_cells, grid.village_paths.woody_cells]:
 		check(not cells.keys().any(func(c: Vector2i): return grid.farm_meadow.has_point(c)), "확장 평지를 가로지르는 마을길이 없다")
-	var pond: Vector2 = grid.pond_center * grid.tile_size
-	var bank: Vector2 = pond + Vector2.DOWN * 3.5 * grid.tile_size
-	var stopped: Vector2 = grid.walk_to(bank, pond)
-	check(stopped.distance_to(pond) > grid.tile_size and not Geometry2D.is_point_in_polygon(stopped, grid.pond_outline), "물가에서 긴 걸음도 멈춘다")
-	check(grid.forage.keys().all(func(c: Vector2i): return not grid.is_pond_cell(c)) and grid.tree_feet.keys().all(func(c: Vector2i): return not grid.is_pond_cell(c)), "연못에 채집물이나 나무가 생기지 않는다")
+	var meadow: Vector2i = bed + Vector2i(-7, -4)
+	var west: Vector2 = grid.cell_center(meadow + Vector2i.LEFT * 2)
+	var east: Vector2 = grid.cell_center(meadow + Vector2i.RIGHT * 2)
+	check(grid.walk_to(west, east).is_equal_approx(east), "옛 연못의 양쪽 가장자리와 중앙을 걸어서 통과")
+	# 채집물이 없는 같은 지형에서 설치 판정을 독립적으로 확인한다.
+	var model := preload("res://features/farm/farm_grid.gd").new(grid.size, grid.tile_size, grid.bed_rect.size, game.settings.inventory_settings, grid.world_seed, grid.layout)
+	check(model.surface_at(meadow) == model.Surface.GRASS and model.can_place_chest(meadow, meadow + Vector2i.DOWN), "북서쪽 평지의 빈 잔디에 상자 설치 가능")
 	check(is_equal_approx(view.get_node("WoodyHouse").scale.x, 0.78) and grid.yard_props.values().has("sawbench"), "목공소 22% 축소와 야외 작업대")
 	var house := view.get_node("HeadmanHouse") as Sprite2D
 	var entrance: Vector2i = grid.cell_at(grid.headman_door)
@@ -212,8 +215,14 @@ func run() -> void:
 	check(lane.main[0].is_equal_approx(lane.woody[0]) and lane.main[-1].is_equal_approx(grid.trail_point(0, grid.home.end.y) * grid.tile_size), "목공소 문 앞에서 남쪽 숲길까지 잇는다")
 	for point: Vector2 in lane.main:
 		check(is_equal_approx(point.x, lane.main[0].x), "중심길이 남북 한 축을 따른다")
+	var opening: Vector2i = grid.boundary.gate_cell()
 	for y in range(grid.bed_rect.position.y, grid.bed_rect.end.y):
-		check(lane.main_cells.has(Vector2i(grid.bed_rect.end.x, y)), "시작 밭 동쪽 한 변을 따라 걷는다")
+		var verge := Vector2i(grid.bed_rect.end.x, y)
+		check(lane.main_cells.has(verge + Vector2i.RIGHT), "시작 밭 동쪽에 한 칸을 두고 중심길이 이어짐 · %s" % verge)
+		var surface = grid.Surface.SOIL if verge == opening else grid.Surface.GRASS
+		check(grid.surface_at(verge) == surface, "밭과 큰길 사이는 출입구만 흙길이고 양옆은 잔디 · %s" % verge)
+	var junction: Vector2 = lane.junction_at(grid.cell_center(opening).y)
+	check(grid.walk_to(grid.cell_center(opening + Vector2i.LEFT), junction).is_equal_approx(junction), "밭에서 동쪽 출입구를 거쳐 중심길까지 통행")
 	check(view._footpath.width_curve == null and view._footpath.width > view._shop_path.width, "본길 폭은 일정하고 진입길은 더 좁다")
 	check(lane.shop_cells.size() <= 4 and lane.woody_cells.size() == 2, "상점은 짧은 오른쪽 길, 목공소는 문턱만 연결")
 	var flag := view.get_node("HeadmanFlag") as Sprite2D
@@ -225,7 +234,6 @@ func run() -> void:
 	check(woody_path.size() >= 2 and woody_path[-1] == grid.woody_door and woody_path[0].is_equal_approx(grid.village_paths.junction_at(woody_path[0].y)), "본길에서 우디 집 문턱까지 연결")
 	for i in range(1, woody_path.size()):
 		check(grid.walk_to(woody_path[i - 1], woody_path[i]).is_equal_approx(woody_path[i]), "우디 집 진입로를 따라 통행")
-	var model := preload("res://features/farm/farm_grid.gd").new(grid.size, grid.tile_size)
 	var saved: Dictionary = grid.snapshot()
 	check(grid.woody_lot.end.y <= grid.bed_rect.position.y and not saved.has("woody_roof_color"), "우디 집 북쪽 배치와 고정 지붕")
 	for color: String in grid.CABIN_COLORS:

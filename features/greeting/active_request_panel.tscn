@@ -5,9 +5,15 @@
 
 [node name="ActiveRequest" type="PanelContainer"]
 visible = false
-mouse_filter = 2
+mouse_filter = 0
+mouse_default_cursor_shape = 2
 theme_type_variation = &"FieldRequest"
 script = ExtResource("request")
+
+[node name="Summary" type="Label" parent="."]
+visible = false
+theme_type_variation = &"FieldRequestHeading"
+mouse_filter = 2
 
 [node name="Content" type="VBoxContainer" parent="."]
 mouse_filter = 2
@@ -34,3 +40,30 @@ autowrap_mode = 3
 visible = false
 mouse_filter = 2
 label_style = &"FieldRequestText"
+
+[node name="VisitTitle" type="Label" parent="Content"]
+visible = false
+theme_type_variation = &"FieldRequestHeading"
+autowrap_mode = 3
+
+[node name="Visit" parent="Content" instance=ExtResource("row")]
+visible = false
+mouse_filter = 2
+label_style = &"FieldRequestText"
+
+[node name="WoodyTitle" type="Label" parent="Content"]
+visible = false
+theme_type_variation = &"FieldRequestHeading"
+autowrap_mode = 3
+
+[node name="Woody" parent="Content" instance=ExtResource("row")]
+visible = false
+mouse_filter = 2
+label_style = &"FieldRequestText"
+
+[node name="FoldIndicator" type="Label" parent="."]
+size_flags_horizontal = 8
+size_flags_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"FieldRequestToggle"
+text = "▲"

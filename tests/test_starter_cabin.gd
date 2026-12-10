@@ -33,7 +33,12 @@ func run() -> void:
 	start_game()
 	await process_frame
 	await create_timer(0.3).timeout
+	var original_door: Vector2 = game.grid.cabin_door
+	await check_room(false)
 	await check_editor_move()
+	check(not original_door.is_equal_approx(game.grid.cabin_door), "집을 옮기면 실제 문 위치도 바뀜")
+	await check_room(true)
+	await process_frame
 	game.free()
 	await process_frame
 	print("시작 집 배치 검증 %d개, 실패 %d개" % [checks, failures])
@@ -172,3 +177,52 @@ func check_editor_move() -> void:
 	check(grid.cabin_lot.position == destination and cabin.position == Vector2(grid.cabin_lot.position + Vector2i(1, 2)) * grid.tile_size, "편집기로 집 이동과 원화 위치 갱신")
 	editor.close()
 	await capture("cabin_moved")
+
+func check_room(mouse_entry: bool) -> void:
+	var room = game.get_node("HUD/CabinRoom")
+	var iris = game.get_node("HouseEntry")
+	var grid = game.grid
+	var door: Vector2 = grid.cabin_door
+	var porch := door + Vector2.DOWN * 16
+	game.inventory.select_slot(0)
+	player.position = porch
+	player.facing = Vector2i.UP
+	player.get_node("Tilling").clear_mouse_target()
+	game._follow_player()
+	if mouse_entry:
+		var on_door: Vector2 = farm.get_global_transform_with_canvas() * (door + Vector2.UP * 12)
+		hover(on_door)
+		click(on_door)
+	else:
+		key(KEY_SPACE)
+	check(iris.mask.visible and player.interaction_blocked, "현관에서 클릭 또는 Space로 입장 시작")
+	if not iris.mask.visible:
+		return
+	await iris.finished
+	check(room.visible and room.is_physics_processing() and not room.host.is_visible_in_tree() and not game.get_node("HUD/Inventory").visible, "기본집에서 농장 조작을 잠그고 탐색 시작")
+	var start: Vector2 = room.guest.position
+	Input.action_press("move_up")
+	for i in 34:
+		room._physics_process(1.0 / 60)
+	Input.action_release("move_up")
+	check(room.guest.position.y < start.y - 32 and player.position == porch, "실내 중앙을 걸어도 바깥 캐릭터는 현관에 대기")
+	key(KEY_SPACE)
+	check(not iris.mask.visible and room.is_physics_processing(), "방 중앙에서 Space를 눌러도 퇴장하지 않음")
+	check(not room._can_stand(Vector2(47,75)) and not room._can_stand(Vector2(240,90)) and not room._can_stand(Vector2(145,60)), "책상·침대·북쪽 벽에 진입할 수 없음")
+	room._physics_process(0.0)
+	if not mouse_entry:
+		await capture("cabin_interior")
+	Input.action_press("move_down")
+	for i in 65:
+		room._physics_process(1.0 / 60)
+	Input.action_release("move_down")
+	check(room.get_node("DoorHint").is_visible_in_tree() and not iris.mask.visible, "남쪽 문턱에서 퇴장 안내 표시")
+	if mouse_entry:
+		key(KEY_SPACE)
+	else:
+		click(room.layout.get_global_transform_with_canvas() * room.doorway.get_center())
+	check(iris.mask.visible, "실내 문 클릭 또는 Space로 퇴장 시작")
+	if not iris.mask.visible:
+		return
+	await iris.finished
+	check(not room.visible and not player.interaction_blocked and player.position == porch and player.facing == Vector2i.DOWN and game.get_node("HUD/Inventory").visible, "현재 집 현관에서 농장 조작 재개")

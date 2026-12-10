@@ -1,7 +1,8 @@
 [gd_resource type="SpriteFrames" format=3]
 
 [ext_resource type="Texture2D" path="res://assets/npcs/woody_idle.png" id="idle"]
-[ext_resource type="Texture2D" path="res://assets/npcs/woody_hammer.png" id="action"]
+[ext_resource type="Texture2D" path="res://assets/npcs/woody_plane.png" id="plane"]
+[ext_resource type="Texture2D" path="res://assets/npcs/woody_split.png" id="split"]
 
 [sub_resource type="AtlasTexture" id="idle0"]
 atlas = ExtResource("idle")
@@ -19,30 +20,47 @@ region = Rect2(96, 0, 48, 88)
 atlas = ExtResource("idle")
 region = Rect2(144, 0, 48, 88)
 
-[sub_resource type="AtlasTexture" id="action0"]
-atlas = ExtResource("action")
-region = Rect2(0, 0, 48, 88)
+[sub_resource type="AtlasTexture" id="plane0"]
+atlas = ExtResource("plane")
+region = Rect2(0, 0, 128, 116)
 
-[sub_resource type="AtlasTexture" id="action1"]
-atlas = ExtResource("action")
-region = Rect2(48, 0, 48, 88)
+[sub_resource type="AtlasTexture" id="plane1"]
+atlas = ExtResource("plane")
+region = Rect2(128, 0, 128, 116)
 
-[sub_resource type="AtlasTexture" id="action2"]
-atlas = ExtResource("action")
-region = Rect2(96, 0, 48, 88)
+[sub_resource type="AtlasTexture" id="plane2"]
+atlas = ExtResource("plane")
+region = Rect2(256, 0, 128, 116)
 
-[sub_resource type="AtlasTexture" id="action3"]
-atlas = ExtResource("action")
-region = Rect2(144, 0, 48, 88)
+[sub_resource type="AtlasTexture" id="plane3"]
+atlas = ExtResource("plane")
+region = Rect2(384, 0, 128, 116)
 
-[sub_resource type="AtlasTexture" id="action4"]
-atlas = ExtResource("action")
-region = Rect2(192, 0, 48, 88)
+[sub_resource type="AtlasTexture" id="split0"]
+atlas = ExtResource("split")
+region = Rect2(0, 0, 128, 116)
 
-[sub_resource type="AtlasTexture" id="action5"]
-atlas = ExtResource("action")
-region = Rect2(240, 0, 48, 88)
+[sub_resource type="AtlasTexture" id="split1"]
+atlas = ExtResource("split")
+region = Rect2(128, 0, 128, 116)
+
+[sub_resource type="AtlasTexture" id="split2"]
+atlas = ExtResource("split")
+region = Rect2(256, 0, 128, 116)
+
+[sub_resource type="AtlasTexture" id="split3"]
+atlas = ExtResource("split")
+region = Rect2(384, 0, 128, 116)
+
+[sub_resource type="AtlasTexture" id="split4"]
+atlas = ExtResource("split")
+region = Rect2(512, 0, 128, 116)
+
+[sub_resource type="AtlasTexture" id="split5"]
+atlas = ExtResource("split")
+region = Rect2(640, 0, 128, 116)
 
 [resource]
 animations = [{"frames": [{"duration": 1.0, "texture": SubResource("idle0")}, {"duration": 1.0, "texture": SubResource("idle1")}, {"duration": 1.0, "texture": SubResource("idle2")}, {"duration": 1.0, "texture": SubResource("idle3")}], "loop": true, "name": &"idle", "speed": 3.3333},
-{"frames": [{"duration": 1.0, "texture": SubResource("action0")}, {"duration": 1.0, "texture": SubResource("action1")}, {"duration": 1.0, "texture": SubResource("action2")}, {"duration": 1.0, "texture": SubResource("action3")}, {"duration": 1.0, "texture": SubResource("action4")}, {"duration": 1.0, "texture": SubResource("action5")}], "loop": false, "name": &"action", "speed": 8.3333}]
+{"frames": [{"duration": 1.0, "texture": SubResource("plane0")}, {"duration": 1.0, "texture": SubResource("plane1")}, {"duration": 1.0, "texture": SubResource("plane2")}, {"duration": 1.0, "texture": SubResource("plane3")}], "loop": false, "name": &"plane", "speed": 6.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("split0")}, {"duration": 1.0, "texture": SubResource("split1")}, {"duration": 1.0, "texture": SubResource("split2")}, {"duration": 1.0, "texture": SubResource("split3")}, {"duration": 1.0, "texture": SubResource("split4")}, {"duration": 1.0, "texture": SubResource("split5")}], "loop": false, "name": &"split", "speed": 7.0}]

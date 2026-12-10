@@ -186,7 +186,12 @@ func run() -> void:
 	check(grid.expand_field(corner, top, inv) and inv.quantity("wooden_fence") == 3 and not grid.boundary.drops.has(corner), "한 칸의 기둥 한 개만 회수")
 	check(not grid.boundary.connections(corner + Vector2i.UP).has(Vector2i.DOWN), "개간 직후 이웃 난간 갱신")
 	check(grid.has_sprinkler_plots(inside) and not grid.has_sprinkler_plots(outside + Vector2i.UP), "비정형 농지의 실제 네 칸으로 스프링클러 범위 확인")
-	check(not grid.expand_field(corner + Vector2i.ONE, corner, inv) and not grid.expand_field(grid.boundary.gate_cell(), grid.boundary.gate_cell() + Vector2i.LEFT, inv), "대각선 개간 및 출입구 흙길 개간 방지")
+	var diagonal := corner + Vector2i(-1, -1)
+	check(not grid.expand_field(diagonal, corner, inv) and not grid.is_farmland(diagonal), "대각선의 빈칸은 개간할 수 없음")
+	var gate: Vector2i = grid.boundary.gate_cell()
+	var inside_gate := gate + Vector2i.LEFT
+	check(grid.expansion_error(gate, inside_gate) == "밭 출입구는 비워 두세요." and not grid.expand_field(gate, inside_gate, inv), "동쪽 출입구에서 괭이로 개간해도 거절")
+	check(not grid.is_farmland(gate) and grid.can_move(inside_gate, gate), "개간 시도 뒤에도 출입구로 걸어 나갈 수 있음")
 	await check_post_building(game)
 	var snapshot: Dictionary = grid.snapshot()
 	var fresh = Grid.new(grid.size, grid.tile_size)

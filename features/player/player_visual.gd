@@ -28,7 +28,7 @@ func _apply_layout() -> void:
 	var texture := sprite_frames.get_frame_texture(animation, frame)
 	if texture == null:
 		return
-	var working := not (String(animation).begins_with("idle_") or String(animation).begins_with("walk_"))
+	var working := not (String(animation).begins_with("idle_") or String(animation).begins_with("walk_") or animation == &"sit_down")
 	offset = texture.get_size() / 2.0 - (art.work_foot if working else art.idle_foot)
 
 

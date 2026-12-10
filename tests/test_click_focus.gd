@@ -142,6 +142,63 @@ func check_tree() -> void:
 	hover_cell(cell, leaves)
 	check(work.selected_cell != cell and tree.modulate == Color.WHITE, "잎을 가리켜도 밑동이 멀면 작업할 수 없다")
 
+func check_blocked_tree() -> void:
+	var grid = game.grid
+	var view = game.get_node("Farm/FarmView")
+	var farm := game.get_node("Farm")
+	var cell: Vector2i = view._trees.keys().filter(func(c: Vector2i) -> bool: return grid.tree_at(c).id == "big_tree")[0]
+	var tree: Sprite2D = view._trees[cell]
+	var foot: Vector2 = grid.tree_feet[cell]
+	var trunk: Vector2 = foot - grid.cell_center(cell)
+	var leaves: Vector2 = trunk + Vector2.UP * grid.tile_size * 1.6
+	player.position = foot + Vector2.LEFT * grid.tile_size * 0.8
+	player.facing = Vector2i.RIGHT
+	work.clear_mouse_target()
+	player.refresh_visual()
+	game._process(0.0)
+	var blocked_tint: Color = view.FIELD_THEME.get_color(&"tree_blocked", &"WorkTarget")
+	check(work.selected_cell == cell and not farm.has_node("BlockedTreeHint") and tree.modulate == blocked_tint, "겨누기만 하면 큰 나무의 색조만 변경")
+	check(game.get_node("HUD/WorkStatus").text.is_empty(), "불가 안내를 화면 모서리에 중복 표시하지 않음")
+	hover_cell(cell, trunk)
+	hover_cell(cell, leaves)
+	check(work.selected_cell == cell and not farm.has_node("BlockedTreeHint"), "줄기와 잎에 커서를 옮겨도 안내가 뜨지 않음")
+	for down in [true, false]:
+		var space := InputEventKey.new()
+		space.physical_keycode = KEY_SPACE
+		space.pressed = down
+		root.push_input(space, true)
+	var hint := farm.get_node_or_null("BlockedTreeHint") as Label
+	check(is_instance_valid(hint) and hint.is_visible_in_tree() and not work.is_working(), "Space로 벌목을 시도한 순간 안내 한 번 표시")
+	if not is_instance_valid(hint):
+		return
+	var start_y := hint.position.y
+	click(cell, leaves)
+	check(farm.get_node_or_null("BlockedTreeHint") == hint and grid.tree_feet.has(cell), "같은 나무를 연타하면 기존 안내 하나만 유지")
+	await create_timer(0.3).timeout
+	check(hint.position.y < start_y, "안내가 나무 위로 떠오름")
+	await capture("tree-blocked")
+	await create_timer(0.6).timeout
+	check(not farm.has_node("BlockedTreeHint"), "같은 나무를 겨누고 있어도 안내가 사라짐")
+	click(cell, leaves)
+	check(not farm.has_node("BlockedTreeHint") and not work.is_working(), "안내가 사라진 뒤에도 같은 대상을 연타하면 다시 표시하지 않음")
+	hover_cell(cell, trunk + Vector2(1.4, -3.1) * grid.tile_size)
+	hover_cell(cell, leaves)
+	click(cell, leaves)
+	check(farm.has_node("BlockedTreeHint") and not work.is_working(), "커서를 뗐다가 다시 겨누고 클릭하면 새 시도 안내 표시")
+	game.inventory.add_item("felling_axe")
+	game.inventory.assign_slot(5, "felling_axe")
+	game.inventory.select_slot(5)
+	work.update_target()
+	check(work.selected_cell == cell and tree.modulate == view.FIELD_THEME.get_color(&"tree_preview", &"WorkTarget"), "같은 나무에서 벌목용 도끼로 바꾸면 불가 표시 즉시 해제")
+	click(cell, leaves)
+	check(work.is_working() and work.active_action == "chop", "벌목용 도끼는 같은 잎을 클릭해 벌목 시작")
+	work.cancel()
+	game.inventory.select_slot(0)
+	player.position = foot + Vector2.LEFT * grid.tile_size * 3.0
+	game._follow_player()
+	hover_cell(cell, leaves)
+	check(work.selected_cell != cell and tree.modulate == Color.WHITE, "벌목 거리 밖에서는 큰 나무 선택과 색조 해제")
+
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
 	if not args.is_empty():
@@ -174,6 +231,7 @@ func run() -> void:
 	check(not grid.boundary.posts.has(post) and inv.quantity("wooden_fence") == 1, "선택한 기둥만 회수")
 	check_retarget(grid.bed_rect.get_center())
 	await check_tree()
+	await check_blocked_tree()
 	game.free()
 	print("클릭 대상 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(1 if failures else 0)

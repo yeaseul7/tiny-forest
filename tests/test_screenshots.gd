@@ -68,7 +68,7 @@ func run() -> void:
 	tap(KEY_ESCAPE)
 	greeting.feast = greeting.Feast.ACTIVE
 	scene.inventory.add_item("spinach", 5, "spinach")
-	scene.inventory.deliver_harvest("spinach", 5, "headman")
+	scene.inventory.deliver_harvest("spinach", greeting.feast_quantity, "headman")
 	greeting.feast = greeting.Feast.DELIVERED
 	greeting.lesson = greeting.Lesson.ASSIGNED
 	greeting.feast_changed.emit()

@@ -142,6 +142,20 @@ func interaction() -> void:
 	work.advance(20)
 	check(grid.can_plant(cell), "원래 포기 수확")
 
+func no_focus() -> void:
+	setup()
+	ticket = 1
+	grid.plant(cell, "spinach_seed")
+	grid.water(cell)
+	grid.advance_growth(60)
+	inv.select_slot(0)
+	work.update_target()
+	check(grid.has_weed(cell) and not grid.can_harvest(cell) and work.selected_cell != cell and work.action_hint() != "Space · 잡초 뽑기", "자라는 작물의 잡초는 따로 포커스하지 않음")
+	space()
+	check(work.is_working() and work.active_action == "weed_pull" and work.work_cell == cell, "포커스 없이도 그 땅에서 Space로 잡초 뽑기")
+	work.advance(1)
+	check(not grid.has_weed(cell) and inv.quantity("weed") == 1, "뽑은 잡초 입고")
+
 func direct_recipe() -> void:
 	setup()
 	ticket = 1
@@ -275,6 +289,7 @@ func run() -> void:
 		DirAccess.make_dir_recursive_absolute(OUT)
 	growth()
 	interaction()
+	no_focus()
 	await direct_recipe()
 	await seasons()
 	await poses()

@@ -1,5 +1,6 @@
 extends Node2D
 
+const Tilling := preload("res://features/tools/tilling.gd")
 const ForageItem = preload("res://config/forage_item.gd")
 const NO_CELL := Vector2i(-1, -1)
 
@@ -147,7 +148,7 @@ func _spawn_in_area(item: Resource, near_home: bool, previous: Vector2i) -> bool
 			continue
 		if grid.felled_cells.has(cell) or grid.regrown_trees.has(cell) or grid.has_ground_object(cell):
 			continue
-		if grid.cabin_lot.has_point(cell) or grid.is_headman_site(cell) or grid.is_woody_site(cell) or grid.village_paths.has_resident_path(cell) or grid.bench_bounds.has_point(grid.cell_center(cell)):
+		if grid.couple_home.lot.has_point(cell) or grid.cabin_lot.has_point(cell) or grid.is_headman_site(cell) or grid.is_woody_site(cell) or grid.village_paths.has_resident_path(cell) or grid.bench_bounds.has_point(grid.cell_center(cell)):
 			continue
 		if bare_grass and grid.size != grid.home.size and stream.tree_covers_ground(cell):
 			continue
@@ -228,7 +229,7 @@ func _spawn_seasonal(item: Resource, previous: Vector2i) -> bool:
 	var start := posmod(hash([grid.world_seed, item.id, previous, grid.forage.size()]), _sites.size())
 	for i in _sites.size():
 		var cell := _sites[(start + i) % _sites.size()]
-		if grid.cabin_lot.has_point(cell) or grid.is_headman_site(cell) or grid.is_woody_site(cell) or grid.village_paths.has_resident_path(cell) or grid.is_farmland(cell) or _bushes.has(cell) or grid.forage.has(cell) or grid.has_ground_object(cell) or cell == _player.occupied_cell() or grid.bench_bounds.has_point(grid.cell_center(cell)):
+		if grid.couple_home.lot.has_point(cell) or grid.cabin_lot.has_point(cell) or grid.is_headman_site(cell) or grid.is_woody_site(cell) or grid.village_paths.has_resident_path(cell) or grid.is_farmland(cell) or _bushes.has(cell) or grid.forage.has(cell) or grid.has_ground_object(cell) or cell == _player.occupied_cell() or grid.bench_bounds.has_point(grid.cell_center(cell)):
 			continue
 		if grid.home.has_point(cell):
 			if not _home_sites.has(cell) or not _view.is_open_meadow(cell):
@@ -293,7 +294,7 @@ func _on_tree_shaken(tree: Vector2i) -> void:
 				if _bushes.has(cell) or grid.has_ground_object(cell) or not grid.contains(cell) or grid.forage.has(cell) or grid.tree_feet.has(cell) or grid.is_farmland(cell):
 					continue
 				var at: Vector2 = grid.cell_center(cell)
-				if grid.cabin_lot.has_point(cell) or grid.is_headman_site(cell) or grid.is_woody_site(cell) or grid.village_paths.has_resident_path(cell) or grid.shop_bounds.has_point(at) or grid.at_shop_door(at) or grid.bench_bounds.has_point(at) or not grid.walk_to(_player.position, at).is_equal_approx(at):
+				if grid.couple_home.lot.has_point(cell) or grid.cabin_lot.has_point(cell) or grid.is_headman_site(cell) or grid.is_woody_site(cell) or grid.village_paths.has_resident_path(cell) or grid.shop_bounds.has_point(at) or grid.at_shop_door(at) or grid.bench_bounds.has_point(at) or not grid.walk_to(_player.position, at).is_equal_approx(at):
 					continue
 				cells.append(cell)
 		if cells.size() >= quantity:
@@ -357,11 +358,11 @@ func _process(delta: float) -> void:
 			regrowth.remaining = _respawn_seconds(regrowth.item)
 	set_process(_season_retry > 0.0 or not _pending.is_empty())
 
-func _select(cell: Vector2i, is_tree: bool) -> void:
+func _select(cell: Vector2i, kind: Tilling.PreviewKind) -> void:
 	if _sprites.has(_selected):
 		_sprites[_selected].self_modulate = Color.WHITE
 	_selected = cell
-	if not is_tree and _sprites.has(cell):
+	if kind == Tilling.PreviewKind.GROUND and _sprites.has(cell):
 		_sprites[cell].self_modulate = Color(1.3, 1.25, 1.05)
 
 func snapshot() -> Dictionary:

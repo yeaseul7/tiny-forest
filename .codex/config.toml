@@ -2,3 +2,9 @@
 command = "npx"
 args = ["--yes", "--ignore-scripts", "godot-mcp-runtime@4.0.1"]
 startup_timeout_sec = 60
+
+[mcp_servers.godot-runtime.tools.simulate_input]
+approval_mode = "approve"
+
+[mcp_servers.godot-runtime.tools.stop_project]
+approval_mode = "approve"

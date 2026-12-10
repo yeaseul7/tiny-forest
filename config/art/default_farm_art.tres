@@ -1,5 +1,7 @@
 [gd_resource type="Resource" format=3]
 
+[ext_resource type="Texture2D" path="res://assets/structures/farm_couple_house.png" id="couple_house"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/farm_couple_frames.tres" id="couple_frames"]
 [ext_resource type="Script" path="res://config/art/farm_art.gd" id="1"]
 [ext_resource type="Shader" path="res://config/art/building_tone.gdshader" id="building_tone"]
 [ext_resource type="Texture2D" path="res://assets/terrain/terrain.png" id="2"]
@@ -30,6 +32,7 @@
 [ext_resource type="Texture2D" path="res://assets/structures/woody_house.png" id="woody_house"]
 [ext_resource type="Texture2D" path="res://assets/structures/headman_house.png" id="headman_house"]
 [ext_resource type="Texture2D" path="res://assets/structures/headman_flag.png" id="headman_flag"]
+[ext_resource type="Texture2D" path="res://assets/structures/headman_bench.png" id="headman_bench"]
 [ext_resource type="Texture2D" path="res://assets/npcs/shopkeeper.png" id="owner"]
 
 [ext_resource type="Texture2D" path="res://assets/structures/cherry_blossom_trees.png" id="cherry"]
@@ -84,10 +87,13 @@ shader_parameter/highlight_color = Color(0.96, 0.94, 0.85, 1)
 script = ExtResource("1")
 seed_shop = ExtResource("shop")
 starter_cabins = Array[Texture2D]([ExtResource("cabin_red"), ExtResource("cabin_yellow"), ExtResource("cabin_green"), ExtResource("cabin_blue")])
+couple_house = ExtResource("couple_house")
+couple_frames = ExtResource("couple_frames")
 woody_house = ExtResource("woody_house")
 woody = ExtResource("woody")
 headman_house = ExtResource("headman_house")
 headman_flag = ExtResource("headman_flag")
+headman_bench = ExtResource("headman_bench")
 shopkeeper = ExtResource("owner")
 shopkeeper_density = 1.5
 background_tint = Color(0.90, 0.92, 0.88, 1)

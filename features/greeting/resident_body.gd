@@ -9,6 +9,8 @@ const FIELD_SCALE := 1.125
 @export var mirror_second_front_step := false
 ## 정면 `idle`(반복)과 `action`(1회) 동작. 칸 크기와 발 기준점은 정면 대기 원화와 같다.
 @export var pose_frames: SpriteFrames
+## 장소별 작업은 첫 프레임에서 도구를 준비하고 같은 동작을 한 번씩 재생한다.
+@export var action_animation: StringName = &"action"
 ## 가끔 하는 행동 사이의 무작위 간격(초).
 @export var action_interval := Vector2(8.0, 15.0)
 ## 플레이어를 바라보기 시작하는 거리(칸).
@@ -50,6 +52,9 @@ func walk(step: float, direction := Vector2.DOWN) -> void:
 
 func stand() -> void:
 	_moving = false
+	_acting = false
+	_frame = 0
+	_frame_time = 0.0
 	_walk.hide()
 	self_modulate.a = 1
 	if pose_frames != null:
@@ -71,7 +76,7 @@ func play_action() -> void:
 	_acting = true
 	_frame = 0
 	_frame_time = 0.0
-	_show_pose(&"action", 0)
+	_show_pose(action_animation, 0)
 
 func is_acting() -> bool:
 	return _acting
@@ -81,16 +86,21 @@ func _process(delta: float) -> void:
 	if pose_frames == null or _moving or not is_visible_in_tree():
 		return
 	var farmer := _nearby_farmer()
-	if farmer != null and farmer.get("interaction_blocked"):
-		_acting = false
+	if farmer != null and (not _acting or farmer.get("interaction_blocked")):
+		face_farmer(farmer)
+		return
+	advance_idle(delta)
+
+func advance_idle(delta: float, allow_action := true) -> void:
 	if _acting:
-		_advance(&"action", delta)
+		_advance(action_animation, delta)
 		return
-	if farmer != null:
-		_face(farmer)
-		return
-	_advance(&"idle", delta)
-	if _weather_calms():
+	var resting := not allow_action or _weather_calms()
+	if resting or action_animation == &"action":
+		_advance(&"idle", delta)
+	else:
+		_show_pose(action_animation, 0)
+	if resting:
 		return
 	_until_action -= delta
 	if _until_action <= 0.0:
@@ -104,16 +114,17 @@ func _advance(animation: StringName, delta: float) -> void:
 		_frame_time -= length
 		_frame += 1
 		if _frame >= pose_frames.get_frame_count(animation):
-			if animation == &"action":
+			if animation == action_animation:
 				_acting = false
 				_frame = 0
 				_frame_time = 0.0
-				_show_pose(&"idle", 0)
+				_show_pose(&"idle" if action_animation == &"action" else action_animation, 0)
 				return
 			_frame = 0
 	_show_pose(animation, _frame)
 
-func _face(farmer: Node2D) -> void:
+func face_farmer(farmer: Node2D) -> void:
+	_acting = false
 	var facing := _facing(farmer.global_position - global_position)
 	_frame = 0
 	_frame_time = 0.0
@@ -142,6 +153,8 @@ func _weather_calms() -> bool:
 func _show_pose(animation: StringName, index: int) -> void:
 	_walk.hide()
 	_pose.texture = pose_frames.get_frame_texture(animation, index)
+	# 작업 셀은 긴 도구의 여백만 넓다. 정면 원화와 아래쪽 중앙 발선을 맞춘다.
+	_pose.offset = offset + (texture.get_size() - _pose.texture.get_size()) * Vector2(0.5, 1.0)
 	_pose.self_modulate = Color(self_modulate, 1)
 	self_modulate.a = 0
 	_pose.show()

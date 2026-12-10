@@ -131,7 +131,7 @@ func run() -> void:
 	greeting.feast = greeting.Feast.ACTIVE
 	greeting.feast_changed.emit()
 	check(status.get_node("Summary").text == "의뢰 1 / 6" and is_equal_approx(status.get_node("Gauge").ratio,1.0 / 6), "제작대 설치로 여섯 의뢰 중 하나 완료")
-	check(summary.get_node("%Rows/Level1/Content/Missions/farming_place_workbench/Mark/Check").visible and summary.get_node("%Rows/Level1/Content/Missions/farming_deliver_lettuce/Body/Goal").text.ends_with("0/5"), "제작대 완료와 남은 시금치 전달 목표 표시")
+	check(summary.get_node("%Rows/Level1/Content/Missions/farming_place_workbench/Mark/Check").visible and summary.get_node("%Rows/Level1/Content/Missions/farming_deliver_lettuce/Body/Goal").text.ends_with("0/3"), "제작대 완료와 남은 시금치 전달 목표 표시")
 	check(not summary.get_node("%Rows/Level1/Content/Missions").has_node("receive_request_headman"), "다음 의뢰를 받으면 '의뢰 받기' 안내를 지움")
 	click(tabs.get_node("foraging"))
 	preload("res://tests/mission_fixture.gd").foraging(inv.progression)
@@ -393,7 +393,7 @@ func check_rules(harvest_id: String) -> void:
 	inv.add_item("spinach", 5, "spinach")
 	progress.record_action("sell", harvest_id)
 	check(progress.level("farming") == 1 and progress.history.count("harvest", "spinach") == harvests_before + 5, "직접 수확한 시금치는 전달 전까지 승급 대기")
-	check(inv.deliver_harvest("spinach", 5, "headman"), "이장님께 다섯 포기 전달")
+	check(inv.deliver_harvest("spinach", 3, "headman"), "이장님께 세 포기 전달")
 	check(progress.level("farming") == 1 and count[0] == 0, "의뢰 수락 전 제작한 비료로는 승급하지 않음")
 	var greeting = game.get_node("FirstGreeting")
 	greeting.lesson = greeting.Lesson.ASSIGNED

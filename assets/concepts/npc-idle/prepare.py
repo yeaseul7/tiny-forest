@@ -8,7 +8,7 @@ NEAREST = Image.Resampling.NEAREST
 RESIDENTS = [
     ("headman", "village_headman", "nod", 4, 300, 250, 2.5),
     ("shopkeeper", "shopkeeper", "dust", 6, 250, 150, 1.5),
-    ("woody", "woody", "hammer", 6, 300, 120, 2),
+    ("woody", "woody", "plane", 4, 300, 170, 2),
 ]
 
 
@@ -96,7 +96,7 @@ def shopkeeper_frames(ref, idle, dust):
     return idle_frames, actions + [idle_frames[0]]
 
 
-def woody_frames(ref, idle, hammer):
+def woody_idle_frames(ref, idle):
     head = band(ref, 0, 39)
     def pose(body, tilt=0):
         frame = ref.copy()
@@ -106,10 +106,7 @@ def woody_frames(ref, idle, hammer):
         frame.alpha_composite(face)
         return frame
     idle_frames = [pose(idle.part(i, 265, 533, 349, 38), i == 2) for i in range(3)]
-    actions = [idle_frames[0]]
-    for i in range(1, 5):
-        actions.append(pose(hammer.part(i, 280, 500, 292, 38)))
-    return idle_frames + [idle_frames[0]], actions + [idle_frames[0]]
+    return idle_frames + [idle_frames[0]]
 
 
 def field_frame(frame, density):
@@ -152,15 +149,20 @@ def build():
                       "woody": [(100,99,100),(152,153,157),(202,201,195),(178,118,62),(221,165,99)]}
             palette = palette_for(ref, extras[key])
             idle = Strip(idle_name, 4, palette)
-            active = Strip(action_name, count, palette)
-            make_frames = dict(shopkeeper=shopkeeper_frames, woody=woody_frames)[key]
-            rest, gesture = make_frames(ref, idle, active)
+            if key == "woody":
+                rest = woody_idle_frames(ref, idle)
+                with Image.open(ASSETS / "npcs" / (action_name + ".png")) as work:
+                    width = work.width // count
+                    gesture = [work.crop((i*width, 0, (i+1)*width, work.height)) for i in range(count)]
+            else:
+                rest, gesture = shopkeeper_frames(ref, idle, Strip(action_name, count, palette))
         foot = ref.getbbox()[3]
         fixed_from = dict(headman=79, shopkeeper=56, woody=68)[key]
-        for name, frames, tick, repeat in [(idle_name,rest,idle_ms,True),(action_name,gesture,action_ms,False)]:
-            save_strip(name, frames, ref, fixed_from, tick, density, foot, repeat)
+        save_strip(idle_name, rest, ref, fixed_from, idle_ms, density, foot, True)
+        if key != "woody":
+            save_strip(action_name, gesture, ref, fixed_from, action_ms, density, foot, False)
         def at_field(f):
-            return field_frame(f,density), round(foot/density)
+            return field_frame(f,density), round((foot + f.height - ref.height)/density)
         board.paste(landscape([at_field(f) for f in (ref,rest[0],gesture[0])],3), (0,156*row))
         sequence = rest + gesture
         timings = [idle_ms]*4 + [action_ms]*len(gesture)

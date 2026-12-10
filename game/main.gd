@@ -23,6 +23,7 @@ var _save_enabled := false
 var _startup_notice := ""
 @onready var editor = $HUD/Inventory/%StructureEditor
 @onready var active_request = $HUD/Inventory/%ActiveRequest
+@onready var request_panels := [active_request, $FirstGreeting/RoomRequestCorner/ActiveRequest, $HUD/ShopRoom/RequestCorner/ActiveRequest]
 var grid: RefCounted
 var inventory: RefCounted
 var shop_visit: ResidentVisit
@@ -66,6 +67,7 @@ func _ready() -> void:
 	$Farm/Player/Tilling.wood_collected.connect($Farm/FarmView.show_wood_pickup)
 	$Farm/Player.tree_grip_changed.connect($Farm/FarmView.show_tree_grip)
 	$Farm/Player/Tilling.axe_struck.connect($Farm/FarmView.show_axe_hit)
+	$Farm/Player/Tilling.chop_blocked.connect($Farm/FarmView.show_blocked_tree_hint)
 	$Farm/Player/Tilling.tillable_changed.connect($Farm/FarmView.show_tillable_cells)
 	$Farm/Player/Tilling.rare_harvested.connect($Farm/FarmView.show_rare_harvest)
 	$Farm/Player/Tilling.harvest_collected.connect($FirstGreeting.shop_order.record_harvest)
@@ -142,20 +144,29 @@ func _ready() -> void:
 	$HUD/SeedShop.wood_accepted.connect(_save_game)
 	$HUD/ShopRoom.set_repaired($FirstGreeting.shop_order.wood_delivered(inventory))
 	$HUD/SeedShop.order_filled.connect(_on_shop_order_filled)
+	$HUD/CabinRoom.exit_requested.connect(_exit_cabin.bind($HUD/CabinRoom))
+	$HUD/CabinRoom.visibility_changed.connect(_update_farm_hud)
+	$HUD/WoodyRoom.exit_requested.connect(_exit_cabin.bind($HUD/WoodyRoom))
+	$HUD/WoodyRoom.talk_requested.connect(_open_woody_conversation)
+	$HUD/WoodyRoom.visibility_changed.connect(_update_farm_hud)
 	$HUD/ShopRoom.talk_requested.connect(_talk_at_shop_counter)
 	$HUD/ShopRoom.exit_requested.connect(_exit_shop)
 	$HUD/ShopRoom.visibility_changed.connect(_update_farm_hud)
 	$HUD/SeedShop.conversation_closed.connect(_resume_shop_visit)
 	$HUD/SeedShop.visibility_changed.connect(_update_farm_hud)
-	$HUD/SeedShop.visibility_changed.connect(_update_shop_marker)
-	$HUD/ShopRoom.visibility_changed.connect(_update_shop_marker)
-	$FirstGreeting.shop_order.hoe_lesson_changed.connect(_update_shop_marker)
+	$FirstGreeting.shop_order.hoe_lesson_changed.connect(_update_headman_marker)
 	$HUD/Controls/Popup.visibility_changed.connect(_update_world_feedback)
 	$HUD/Controls.save_and_exit_requested.connect(_save_and_exit)
 	var fresh_farm := _save_enabled and saved.is_empty() and not FileAccess.file_exists(legacy_calendar_path)
 	var intro: int = saved.get("first_greeting", Greeting.Phase.APPROACH if fresh_farm else Greeting.Phase.DONE)
 	$FirstGreeting.player_name = saved.get("player_name", "")
 	$FirstGreeting.has_house = grid.headman_lot.has_area()
+	$FirstGreeting.has_woody = grid.woody_lot.has_area()
+	$FirstGreeting.woody = saved.get("woody_lesson", Greeting.Woody.NONE)
+	$FirstGreeting.woody_repair_remarked = saved.get("woody_repair_remarked", false)
+	$FirstGreeting.woody_changed.connect(_save_game)
+	$FirstGreeting.woody_changed.connect($HUD/Inventory._refresh_skills)
+	$FirstGreeting.woody_visit_finished.connect(_close_woody_conversation)
 	$FirstGreeting.feast = saved.get("feast_request", Greeting.Feast.NOT_OFFERED)
 	$FirstGreeting.kimjang = saved.get("kimjang_request", Greeting.Kimjang.NOT_OFFERED)
 	if saved.has("shop_order_season"):
@@ -163,7 +174,15 @@ func _ready() -> void:
 		$FirstGreeting.shop_intro = saved.shop_intro
 		$FirstGreeting.shop_order.accepted = $FirstGreeting.shop_intro == Greeting.ShopIntro.DONE
 	$FirstGreeting.shop_order.hoe_harvests = saved.get("shop_hoe_harvests", -1)
-	$FirstGreeting.shop_order.hoe_followup_seen = saved.get("shop_hoe_followup_seen", false)
+	# 이전 저장의 '상점 주인에게 사용감 전하기' 완료는 이장님께 전달한 것으로 읽는다.
+	$FirstGreeting.shop_order.hoe_delivered = saved.get("shop_hoe_followup_seen", false)
+	if saved.get("shop_hoe_produce") is Dictionary:
+		# 품목 목록에서 빠진 수확물 기록은 버린다.
+		for id: String in saved.shop_hoe_produce:
+			if inventory.catalog.has(id):
+				$FirstGreeting.shop_order.hoe_produce[id] = saved.shop_hoe_produce[id]
+	else:
+		$FirstGreeting.shop_order.hoe_produce_tracked = saved.get("shop_hoe_harvests", -1) < 0
 	$FirstGreeting.shop_order.wood = saved.get("shop_wood_request", Greeting.ShopOrder.Wood.NONE)
 	$FirstGreeting.shop_order.repair_remarked = saved.get("shop_repair_remarked", false)
 	if $FirstGreeting.shop_order.wood_delivered(inventory):
@@ -211,20 +230,26 @@ func _ready() -> void:
 	elif get_tree().current_scene == self:
 		if $FirstGreeting.feast == Greeting.Feast.NOT_OFFERED or not grid.headman_lot.has_area():
 			visitor.wait_at_field(resident_feet.get("Headman", meeting))
+		elif $FirstGreeting.shop_order.can_offer_hoe_lesson(inventory):
+			# 호미 수업을 하러 나온 이장님은 다시 열어도 밭에서 기다린다.
+			visitor.wait_at_field(resident_feet.get("Headman", meeting))
 		elif journey.get("place") == ResidentVisit.Place.TO_HOME:
 			visitor.wait_at_field(resident_feet.get("Headman", meeting))
 			visitor.mission_given(ResidentVisit.Report.AT_HOME)
 			visitor.restore_journey(journey)
 		else:
 			visitor.wait_at_home()
-	active_request.configure($FirstGreeting, inventory, grid)
-	$FirstGreeting/RoomRequestCorner/ActiveRequest.configure($FirstGreeting, inventory, grid)
+	for panel in request_panels:
+		panel.configure($FirstGreeting, inventory, grid)
+		panel.fold_requested.connect(_set_requests_folded)
 	grid.workbench_placed.connect(_settle_request_rewards)
 	inventory.changed.connect(_settle_request_rewards)
 	grid.workbench_placed.connect(_update_headman_marker)
 	inventory.changed.connect(_update_headman_marker)
 	$FirstGreeting.feast_changed.connect(_update_headman_marker)
 	$FirstGreeting.kimjang_changed.connect(_update_headman_marker)
+	$FirstGreeting.woody_changed.connect(_update_headman_marker)
+	inventory.progression.changed.connect(_update_headman_marker)
 	$FirstGreeting.visibility_changed.connect(_update_headman_marker)
 	$FirstGreeting/Dialogue.visibility_changed.connect(_update_headman_marker)
 	_update_headman_marker()
@@ -247,32 +272,40 @@ func _ready() -> void:
 		_try_shopkeeper_greeting()
 	_settle_request_rewards()
 
+func _set_requests_folded(folded: bool) -> void:
+	for panel in request_panels:
+		panel.set_folded(folded)
+
 func _settle_request_rewards(save_payment := true) -> void:
 	var amount: int = inventory.credit_request_rewards($FirstGreeting.earned_request_rewards(inventory))
 	if amount == 0:
 		return
-	_show_request_payment(tr("의뢰 보상 +%d원") % amount)
+	_show_request_payment(amount)
 	if save_payment:
 		# 설치·수확 신호를 보낸 작업까지 마친 뒤 지갑과 월드를 함께 저장한다.
 		_save_game.call_deferred()
 
-func _on_shop_order_filled() -> void:
+func _on_shop_order_filled(amount_paid: int) -> void:
 	$HUD/ShopRoom.set_repaired($FirstGreeting.shop_order.wood_delivered(inventory))
+	_send_headman_for_hoe()
 	_save_game()
-	_show_request_payment()
+	_show_request_payment(amount_paid)
 
 func _on_hoe_lesson_changed() -> void:
-	if $FirstGreeting.shop_order.has_hoe_followup():
-		inventory.progression.complete_request(Greeting.ShopOrder.HOE_MISSION)
-		_show_notice(tr("호미로 거두는 첫 수확 완료!"))
 	_invite_shopkeeper()
 	_save_game()
 
-func _show_request_payment(caption := "") -> void:
-	$RequestPayment/Receipt/Amount.text = caption
-	$RequestPayment/Receipt/Amount.visible = not caption.is_empty()
+func _show_request_payment(amount_paid: int) -> void:
+	$RequestPayment/Receipt/Amount.text = tr("의뢰 보상 +%d원") % amount_paid
 	$RequestPayment/Receipt.show()
 	$RequestPayment/Timer.start()
+
+## 상점 첫 주문을 납품하면 이장님이 호미 수업을 하러 집에서 밭으로 나온다.
+func _send_headman_for_hoe() -> void:
+	var visitor: ResidentVisit = $Farm/Headman/Visit
+	if $FirstGreeting.shop_order.can_offer_hoe_lesson(inventory) and visitor.place == ResidentVisit.Place.HOME and not $FirstGreeting/Interior.visible:
+		visitor.come_to_farm()
+		_update_headman_marker()
 
 func _update_headman_marker() -> void:
 	var ready: bool = not $FirstGreeting.visible and $FirstGreeting.is_request_ready(inventory)
@@ -280,11 +313,9 @@ func _update_headman_marker() -> void:
 	$Farm/Headman/RequestMarker.visible = ready and place == ResidentVisit.Place.FARM
 	var room = $FirstGreeting/Interior
 	room.request_marker.visible = room.visible and not $FirstGreeting/Dialogue.visible and ($FirstGreeting.can_report_request(inventory) or $FirstGreeting.lesson == Greeting.Lesson.INVITED)
-
-# 상점 주인에게 새로 들을 부탁이 있으면 실내 대화가 닫혀 있을 때 머리 위에 느낌표를 띄운다.
-func _update_shop_marker() -> void:
-	var room = $HUD/ShopRoom
-	room.request_marker.visible = room.visible and not $HUD/SeedShop.visible and $FirstGreeting.shop_order.can_offer_hoe_lesson(inventory)
+	var woody_news: bool = not $FirstGreeting.visible and $FirstGreeting.woody_has_news(inventory)
+	$Farm/FarmView.show_woody_marker(woody_news)
+	$HUD/WoodyRoom.request_marker.visible = woody_news
 
 func _on_recipe_revealed() -> void:
 	$RequestPayment/Timer.stop()
@@ -302,7 +333,8 @@ func _finish_first_greeting() -> void:
 
 func _close_headman_conversation() -> void:
 	var visitor: ResidentVisit = $Farm/Headman/Visit
-	var waiting_at_home: bool = $FirstGreeting.feast == Greeting.Feast.ACTIVE or $FirstGreeting.kimjang == Greeting.Kimjang.ACTIVE
+	var waiting_at_home: bool = $FirstGreeting.feast == Greeting.Feast.ACTIVE or $FirstGreeting.kimjang == Greeting.Kimjang.ACTIVE \
+		or $FirstGreeting.shop_order.hoe_lesson_open()
 	if waiting_at_home and visitor.place == ResidentVisit.Place.FARM and grid.headman_lot.has_area():
 		visitor.mission_given(ResidentVisit.Report.AT_HOME)
 		_update_headman_marker()
@@ -326,6 +358,8 @@ func _invite_shopkeeper() -> void:
 		return
 	$StructurePlacement.shopkeeper_away = true
 	shop_visit.come_to_farm()
+	if first_visit:
+		greeting.shop_page_changed.emit()
 
 func _shopkeeper_arrived(place: int) -> void:
 	if place == ResidentVisit.Place.HOME:
@@ -362,8 +396,7 @@ func _try_shopkeeper_greeting(delta := 0.0) -> void:
 
 ## 사장님이 첫 인사나 목재 부탁을 위해 농장에 나와 있는 동안이다.
 func _shopkeeper_visiting() -> bool:
-	var greeting = $FirstGreeting
-	return greeting.shop_intro in range(Greeting.ShopIntro.EXPECTED, Greeting.ShopIntro.DONE) or greeting.shop_order.wood == Greeting.ShopOrder.Wood.EXPECTED
+	return $FirstGreeting.shopkeeper_visiting_farm()
 
 func _close_shopkeeper_conversation() -> void:
 	shop_visit.mission_given(ResidentVisit.Report.AT_HOME)
@@ -389,6 +422,7 @@ func _new_models(generation := 0) -> void:
 		2: layout = preload("res://config/world_layout_v2.tres")
 		3: layout = preload("res://config/world_layout_v3.tres")
 		4: layout = preload("res://config/world_layout_v4.tres")
+		5: layout = preload("res://config/world_layout_v5.tres")
 	grid = FarmGrid.new(Vector2i(settings.farm_width, settings.farm_height), settings.tile_size, settings.bed_size, settings.inventory_settings, settings.world_seed, layout)
 	inventory = Inventory.new(settings.inventory_settings)
 
@@ -454,13 +488,22 @@ func _load_game() -> Dictionary:
 				continue
 		var hoe_harvests: Variant = data.get("shop_hoe_harvests", -1)
 		var followup_seen: Variant = data.get("shop_hoe_followup_seen", false)
+		var hoe_produce: Variant = data.get("shop_hoe_produce", {})
 		if (not hoe_harvests is int or hoe_harvests < -1 or hoe_harvests > Greeting.ShopOrder.HOE_GOAL
-				or not followup_seen is bool or (followup_seen and hoe_harvests != Greeting.ShopOrder.HOE_GOAL)):
+				or not followup_seen is bool or (followup_seen and hoe_harvests != Greeting.ShopOrder.HOE_GOAL)
+				or not hoe_produce is Dictionary or hoe_produce.keys().any(func(id: Variant) -> bool: return not id is String)
+				or hoe_produce.values().any(func(count: Variant) -> bool: return not count is int or count < 1)):
 			if path == save_path:
 				damaged_primary = true
 			continue
 		var wood_request: Variant = data.get("shop_wood_request", Greeting.ShopOrder.Wood.NONE)
 		if not wood_request is int or wood_request not in Greeting.ShopOrder.Wood.values() or (wood_request == Greeting.ShopOrder.Wood.EXPECTED and hoe_harvests != Greeting.ShopOrder.HOE_GOAL):
+			if path == save_path:
+				damaged_primary = true
+			continue
+		var woody_lesson: Variant = data.get("woody_lesson", Greeting.Woody.NONE)
+		var woody_remarked: Variant = data.get("woody_repair_remarked", false)
+		if not woody_lesson is int or woody_lesson not in Greeting.Woody.values() or not woody_remarked is bool:
 			if path == save_path:
 				damaged_primary = true
 			continue
@@ -516,7 +559,7 @@ func _load_game() -> Dictionary:
 		if feast == Greeting.Feast.DELIVERED and progress.delivered_crop_quantity(Greeting.FEAST_CROP.id, "headman") == 0:
 			# 옛 상추 의뢰의 완료를 인정하되 현재 보유한 시금치의 수확 기록은 건드리지 않는다.
 			if progress.history.count("deliver", "lettuce", "headman") == 0:
-				progress.history.record("deliver", "lettuce", "headman", Greeting.FEAST_QUANTITY)
+				progress.history.record("deliver", "lettuce", "headman", 5)
 			progress.complete_request("farming_deliver_lettuce", false)
 		if data.get("fertilizer_lesson", Greeting.Lesson.VINE if feast == Greeting.Feast.DELIVERED else Greeting.Lesson.NONE) in Greeting.VISITED_LESSONS:
 			# 찾아가기 의뢰 이전 저장도 제작법을 들었다면 완료로 인정한다.
@@ -525,7 +568,9 @@ func _load_game() -> Dictionary:
 			progress.complete_request(Greeting.FERTILIZER_MISSION, false)
 		if inventory.paid_request_amount(Greeting.ShopOrder.RECEIPT) > 0:
 			progress.complete_request(Greeting.ShopOrder.RECEIPT, false)
-		if data.get("shop_hoe_harvests", -1) == Greeting.ShopOrder.HOE_GOAL:
+		# 호미 수업은 이장님께 전달해야 끝난다. 수확물 기록 이전 저장은 세 번째 수확에 이미 완료했었다.
+		var hoe_legacy: bool = data.get("shop_hoe_harvests", -1) == Greeting.ShopOrder.HOE_GOAL and not data.has("shop_hoe_produce")
+		if data.get("shop_hoe_followup_seen", false) or hoe_legacy:
 			progress.complete_request(Greeting.ShopOrder.HOE_MISSION, false)
 		if inventory.paid_request_amount(Greeting.ShopOrder.WOOD_MISSION) > 0:
 			progress.complete_request(Greeting.ShopOrder.WOOD_MISSION, false)
@@ -557,8 +602,8 @@ func _load_game() -> Dictionary:
 func _save_game() -> bool:
 	if not _save_enabled or not is_node_ready():
 		return false
-	var data := {"played": calendar.played_seconds, "position": $Farm/Player.position,
-		"facing": $Farm/Player.facing, "inventory": inventory.snapshot(),
+	var data := {"played": calendar.played_seconds, "position": $Farm/Player.standing_position,
+		"facing": $Farm/Player.standing_facing, "inventory": inventory.snapshot(),
 		"farm": grid.snapshot(), "forage": $Farm/Forage.snapshot(),
 		"npc_positions": $StructurePlacement/Residents.snapshot()}
 	var journeys := {}
@@ -575,7 +620,9 @@ func _save_game() -> bool:
 	data["shop_order_season"] = $FirstGreeting.shop_order.season
 	if $FirstGreeting.shop_order.hoe_harvests >= 0:
 		data["shop_hoe_harvests"] = $FirstGreeting.shop_order.hoe_harvests
-		data["shop_hoe_followup_seen"] = $FirstGreeting.shop_order.hoe_followup_seen
+		data["shop_hoe_followup_seen"] = $FirstGreeting.shop_order.hoe_delivered
+		if $FirstGreeting.shop_order.hoe_produce_tracked:
+			data["shop_hoe_produce"] = $FirstGreeting.shop_order.hoe_produce.duplicate()
 	if $FirstGreeting.shop_order.wood != Greeting.ShopOrder.Wood.NONE:
 		data["shop_wood_request"] = $FirstGreeting.shop_order.wood
 	data["fertilizer_lesson"] = $FirstGreeting.lesson
@@ -584,6 +631,10 @@ func _save_game() -> bool:
 		data["shop_repair_remarked"] = true
 	if $FirstGreeting.kimjang != Greeting.Kimjang.NOT_OFFERED:
 		data["kimjang_request"] = $FirstGreeting.kimjang
+	if $FirstGreeting.woody != Greeting.Woody.NONE:
+		data["woody_lesson"] = $FirstGreeting.woody
+	if $FirstGreeting.woody_repair_remarked:
+		data["woody_repair_remarked"] = true
 	if not $FirstGreeting.player_name.is_empty():
 		data["player_name"] = $FirstGreeting.player_name
 	if $FirstGreeting.phase == Greeting.Phase.NAME and not $FirstGreeting.name_field.text.is_empty():
@@ -629,7 +680,8 @@ func _show_notice(text: String) -> void:
 	$HUD/Notice/Timer.start()
 
 func _update_farm_hud() -> void:
-	var world_visible: bool = not ($HUD/ShopRoom.visible or $HUD/Storage.visible or $HUD/SeedShop.visible or $HUD/Workbench.visible)
+	var world_visible: bool = not ($HUD/CabinRoom.visible or $HUD/WoodyRoom.visible or $HUD/ShopRoom.visible or $HUD/Storage.visible or $HUD/SeedShop.visible or $HUD/Workbench.visible)
+	$HUD/ShopRoom/RequestCorner.visible = not $HUD/SeedShop.visible
 	$HUD/Inventory.visible = world_visible
 	$HUD/Controls.visible = world_visible and not ($HUD/Inventory.panel.visible or $HUD/Inventory.skills_panel.visible)
 	_update_world_feedback()
@@ -696,10 +748,20 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	var player = $Farm/Player
-	if not _world_feedback_visible() or player.interaction_blocked or event.is_echo():
+	if not _world_feedback_visible() or player.menu_or_dialogue_open or event.is_echo():
+		return
+	if event.is_action_pressed("use_tool") and (player.is_seated or player.can_sit_on_bench()):
+		if player.is_seated:
+			player.stand_from_bench()
+		else:
+			player.sit_on_bench()
+		get_viewport().set_input_as_handled()
+		return
+	if player.is_seated:
 		return
 	var work = player.get_node("Tilling")
-	var talk: bool = event.is_action_pressed("use_tool") and player.placement.can_talk_to_headman()
+	var talk_to: StringName = player.placement.resident_in_talk_range() if event.is_action_pressed("use_tool") else &""
+	var talk: bool = not talk_to.is_empty()
 	if work.is_working() or (player.is_moving and not talk):
 		return
 	var clicked: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed
@@ -715,23 +777,38 @@ func _unhandled_input(event: InputEvent) -> void:
 			editor.field_use()
 		get_viewport().set_input_as_handled()
 		return
-	if not clicked and not confirm_placement and not talk and work.try_pull_facing_weed():
+	if not clicked and not confirm_placement and not talk and work.try_pull_weed():
 		get_viewport().set_input_as_handled()
 		return
 	work.update_target()
 	if confirm_placement and work.field_action != &"place":
 		return
-	match &"headman" if talk else work.field_action:
+	match talk_to if talk else work.field_action:
 		&"place": player.placement.confirm()
 		&"storage": $Farm/Chests.interact(work.selected_cell)
 		&"bench": $HUD/Workbench.open()
+		&"cabin", &"woody_home":
+			var room = $HUD/WoodyRoom if work.field_action == &"woody_home" else $HUD/CabinRoom
+			player.greeting_open = true
+			$HouseEntry.play(room.enter, room.explore)
 		&"shop": _enter_shop()
 		&"headman": _open_headman_conversation(false)
+		&"woody": _open_woody_conversation()
 		&"headman_home":
 			player.greeting_open = true
 			$HouseEntry.play(_open_headman_conversation.bind(true))
 		&"work": work.try_start(clicked)
 	get_viewport().set_input_as_handled()
+
+func _exit_cabin(room: Control) -> void:
+	$HouseEntry.play(_return_from_cabin.bind(room), $Farm/Player.finish_dialogue)
+
+func _return_from_cabin(room: Control) -> void:
+	# 실내에서는 별도 캐릭터를 움직이므로 바깥 캐릭터는 들어왔던 안전한 문 앞에 있다.
+	$Farm/Player.facing = Vector2i.DOWN
+	$Farm/Player/Tilling.clear_mouse_target()
+	$Farm/Player.refresh_visual()
+	room.hide()
 
 func _enter_shop() -> void:
 	var player = $Farm/Player
@@ -777,6 +854,31 @@ func _open_headman_conversation(at_home: bool) -> void:
 	$FirstGreeting.visit($Farm/Headman, inventory, at_home)
 	_update_world_feedback()
 
+func _open_woody_conversation() -> void:
+	var player = $Farm/Player
+	if $HUD/WoodyRoom.visible:
+		$HUD/WoodyRoom.face_host()
+	else:
+		player.greeting_open = true
+		var direction: Vector2 = grid.woody_foot - player.position
+		player.facing = Vector2i(signf(direction.x), 0) if absf(direction.x) > absf(direction.y) else Vector2i(0, signf(direction.y))
+		player.refresh_visual()
+		$HUD.hide()
+	$FirstGreeting.talk_to_woody(inventory)
+	_update_headman_marker()
+	_update_world_feedback()
+
+func _close_woody_conversation() -> void:
+	_update_woody_location()
+	if $HUD/WoodyRoom.visible:
+		$HUD/WoodyRoom.explore()
+	else:
+		$Farm/Player.finish_dialogue()
+		$HUD.show()
+	_update_farm_hud()
+	_update_headman_marker()
+	_save_game()
+
 func _exit_headman_house() -> void:
 	$HouseEntry.play(_return_to_door)
 	await $HouseEntry.finished
@@ -810,6 +912,8 @@ func _follow_player() -> void:
 		center = $Farm/Player.position + Vector2.LEFT * 0.6 * grid.tile_size
 		if $FirstGreeting.talking_to_shopkeeper:
 			center = $Farm/Player.position.lerp(shop_visit.get_parent().position, 0.5)
+		elif $FirstGreeting.talking_to_woody:
+			center = $Farm/Player.position.lerp(grid.woody_foot, 0.5) + Vector2.UP * grid.tile_size * 0.5
 		center += (get_viewport_rect().get_center() - $FirstGreeting.actors_focus) / camera.zoom
 		if $FirstGreeting.phase == Greeting.Phase.APPROACH:
 			var actor: Node2D = $Farm/Headman
@@ -842,13 +946,15 @@ func _process(delta: float) -> void:
 	if calendar.elapsed_days != previous_day:
 		$HUD/Calendar.present(calendar)
 		_update_weather()
+	grid.couple_home.advance(delta, $Farm/Player.position)
+	$Farm/FarmView.show_couple()
 	grid.advance_growth(delta)
 	$Farm/FieldSparrow.advance(grid, $Farm/Player.position, delta, $Farm/Player.interaction_blocked or not _world_feedback_visible())
 	grid.advance_tree_cooldowns(delta)
 	_follow_player()
 	if grid.size != grid.home.size:
 		$Farm/WorldStream.update_focus($Farm/Player.displayed_foot, $Farm/Player.input_direction())
-		$Farm/WorldStream.advance_regrowth(delta, $Farm/Player.occupied_cell())
+		$Farm/WorldStream.advance_regrowth(delta, grid.cell_at($Farm/Player.standing_position))
 	var work = $Farm/Player/Tilling
 	work.update_target()
 	var cell: Vector2i = work.selected_cell
@@ -867,19 +973,30 @@ func _process(delta: float) -> void:
 	var player = $Farm/Player
 	var placement: Node = player.placement
 	var prompt := ""
-	match &"headman" if placement.can_talk_to_headman() else work.field_action:
+	var nearby: StringName = placement.resident_in_talk_range()
+	match nearby if not nearby.is_empty() else work.field_action:
 		&"storage":
 			prompt = tr("클릭 / Space · 나무 상자 열기") if grid.chests.has(cell) else tr("클릭 / Space · 나뭇가지 100개 풀기")
 		&"bench": prompt = tr("클릭 / Space · 제작대 열기")
+		&"cabin": prompt = tr("클릭 / Space · 내 집 들어가기")
+		&"woody_home": prompt = tr("클릭 / Space · 우디의 목공소 들어가기")
 		&"shop": prompt = tr("클릭 / Space · 농장 상점 들어가기")
 		&"headman_home": prompt = tr("클릭 / Space · 이장님 댁 들어가기")
 		&"headman":
 			var aimed: bool = work.field_action == &"headman"
 			if $FirstGreeting.feast == Greeting.Feast.ACTIVE and $FirstGreeting.is_request_ready(inventory):
-				prompt = tr("클릭 / Space · 시금치 5포기 건네기") if aimed else tr("Space · 시금치 5포기 건네기")
+				prompt = (tr("클릭 / Space · 시금치 %d포기 건네기") if aimed else tr("Space · 시금치 %d포기 건네기")) % Greeting.feast_quantity
 			else:
 				prompt = tr("클릭 / Space · 이장님과 대화") if aimed else tr("Space · 이장님과 대화")
-		&"work": prompt = work.action_hint()
+		&"woody":
+			prompt = tr("클릭 / Space · 우디와 대화") if work.field_action == &"woody" else tr("Space · 우디와 대화")
+		&"work":
+			if not work.shows_blocked_tree():
+				prompt = work.action_hint()
+	if player.is_seated:
+		prompt = tr("Space · 일어나기")
+	elif player.can_sit_on_bench():
+		prompt = tr("Space · 벤치에 앉기")
 	var guiding: bool = placement.active() and not player.interaction_blocked and work.field_action != &"storage"
 	$HUD/Inventory/%PlacementPanel.present(inventory.selected_item() if guiding else null)
 	_update_placement_overlay()
@@ -897,12 +1014,17 @@ func _update_weather() -> void:
 	weather = WEATHER_FORECAST.weather_on(calendar.elapsed_days, calendar.season_id)
 	$Farm/Weather.present(weather)
 	$HUD/Calendar.show_weather(weather)
+	grid.couple_home.sheltered = weather != null and weather.shelters_residents
+	$Farm/FarmView.show_couple()
 	grid.set_raining(weather != null and weather.waters_farmland)
-	# 비·뇌우·태풍에는 의뢰 없이 집 앞에 나와 있는 주민(우디)이 집에 들어간다.
-	# 의뢰 때문에 밭에 나온 이장님과 방문 중인 상점 주인은 비가 와도 하던 일을 이어간다.
-	var sheltered: bool = weather != null and weather.shelters_residents
-	grid.woody_indoors = sheltered
-	$Farm/FarmView.set_residents_sheltered(sheltered)
+	_update_woody_location()
+
+func _update_woody_location() -> void:
+	var room = $HUD/WoodyRoom
+	# 대화하는 중 날씨가 바뀌면 이야기를 마친 뒤 자리를 옮긴다.
+	grid.woody_indoors = room.visible if $FirstGreeting.talking_to_woody else (weather != null and weather.shelters_residents)
+	$Farm/FarmView.set_residents_sheltered(grid.woody_indoors)
+	room.set_woody_present(grid.woody_indoors)
 
 func _show_level(_id: String, _level: int) -> void:
 	if _world_feedback_visible():

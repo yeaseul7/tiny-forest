@@ -49,7 +49,9 @@ const WOOD_HIT := preload("res://features/tools/wood_hit.tscn")
 var forest_trees: Dictionary[Vector2i, Sprite2D] = {}
 var _trees: Dictionary[Vector2i, Sprite2D] = {}
 var _stumps: Dictionary[Vector2i, Sprite2D] = {}
+const Tilling := preload("res://features/tools/tilling.gd")
 var _focused_tree: Sprite2D
+var _blocked_tree_hint: Label
 var _shakes: Dictionary[Vector2i, Tween] = {}
 const BUSH_FEET := [Vector2i(232, 184), Vector2i(207, 201), Vector2i(434, 123),
 	Vector2i(466, 145), Vector2i(423, 275), Vector2i(108, 296), Vector2i(596, 238)]
@@ -65,6 +67,7 @@ var _cabin_path := Line2D.new()
 var _shop_path := Line2D.new()
 var _woody_path := Line2D.new()
 var _headman_path := Line2D.new()
+var _gate_path := Line2D.new()
 var ground_details := Node2D.new()
 const TransitionLayout = preload("res://assets/terrain/transition_layout.gd")
 const NEIGHBORS = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT,
@@ -78,9 +81,11 @@ var _door_open := 0.0
 var _shop_door: Sprite2D
 var _shop_door_open := 0.0
 var shopkeeper: Sprite2D
+var _couple: AnimatedSprite2D
 var _woody: Sprite2D
 ## 비 오는 날에는 의뢰 없이 집 앞에 서 있던 주민(우디)을 집 안에 있는 것으로 보고 숨긴다.
 var residents_sheltered := false
+var _woody_marker := false
 var _ripe_glints: Dictionary[Vector2i, AnimatedSprite2D] = {}
 var tillable_cells: Array[Vector2i] = []
 var till_row: Array[Vector2i] = []
@@ -157,6 +162,7 @@ func set_season(season: String) -> void:
 	_cabin_path.texture = art.footpath
 	_shop_path.texture = art.footpath
 	_headman_path.texture = art.footpath
+	_gate_path.texture = art.footpath
 	_woody_path.texture = art.footpath
 	for sprite in _scenery:
 		if sprite.has_meta("garden"):
@@ -194,7 +200,7 @@ func _place_cabin() -> void:
 	schedule_cover_refresh()
 
 func cover_blocked(cell: Vector2i) -> bool:
-	return grid.cabin_lot.has_point(cell) or grid.is_farmland(cell) or grid.has_ground_object(cell) or grid.is_shop_clearing(cell) or grid.is_headman_site(cell) or grid.is_woody_site(cell) or grid.bench_bounds.has_point(grid.cell_center(cell))
+	return grid.couple_home.lot.has_point(cell) or grid.cabin_lot.has_point(cell) or grid.is_farmland(cell) or grid.has_ground_object(cell) or grid.is_shop_clearing(cell) or grid.is_headman_site(cell) or grid.is_woody_site(cell) or grid.bench_bounds.has_point(grid.cell_center(cell))
 
 func nature_index(cell: Vector2i, variant: int, verge: bool, wooded: bool) -> int:
 	var patch: float = grid.woodland_noise.get_noise_2d(cell.x * 1.8 + 37, cell.y * 1.8 - 19)
@@ -212,8 +218,6 @@ func _choose_home_cover() -> void:
 		var cell: Vector2i = grid.cell_at(sprite.position)
 		var verge := near_home_path(cell, grid.tile_size * 1.7)
 		var index := nature_index(cell, sprite.get_meta("variant"), verge, false)
-		if sprite.has_meta("bank_flowers") and art.spring_flowers != null:
-			index = NatureRules.FLOWERS + posmod(cell.x * 3 + cell.y, 4)
 		if verge and near_home_path(cell, grid.tile_size * 0.4):
 			index = -1
 		sprite.set_meta("cover_index", index)
@@ -335,7 +339,7 @@ func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 	for i in range(BUSH_FEET.size()):
 		var foot: Vector2 = Vector2(grid.home.position) * grid.tile_size + (Vector2(BUSH_FEET[i]) * world_size / Vector2(640, 384)).round()
 		var box := Rect2(foot - Vector2(16, 32) * pixel_scale, Vector2(32, 32) * pixel_scale)
-		if grid.has_ground_object(grid.cell_at(foot)) or grid.farm_meadow.has_point(grid.cell_at(foot)) or box.intersects(grid.woody_base) or grid.village_paths.woody_cells.has(grid.cell_at(foot)) or box.intersects(grid.cabin_base) or box.intersects(grid.shop_bounds) or box.intersects(grid.fence_rect()) or grid.surface_at(grid.cell_at(foot)) != 0:
+		if grid.has_ground_object(grid.cell_at(foot)) or grid.farm_meadow.has_point(grid.cell_at(foot)) or grid.couple_home.lot.has_point(grid.cell_at(foot)) or box.intersects(grid.woody_base) or grid.village_paths.woody_cells.has(grid.cell_at(foot)) or box.intersects(grid.cabin_base) or box.intersects(grid.shop_bounds) or box.intersects(grid.fence_rect()) or grid.surface_at(grid.cell_at(foot)) != 0:
 			continue
 		_add_scenery(art.meadow_details, Rect2((4 + i % 2) * 32, 0, 32, 32), foot / pixel_scale, Vector2(-16, -32))
 	_cabin = null
@@ -346,6 +350,7 @@ func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 		_cabin.scale *= grid.cabin_scale
 		_cabin.name = "StarterCabin"
 		_place_cabin()
+	_build_couple_home()
 	if grid.woody_lot.has_area():
 		var size: Vector2 = art.woody_house.get_size() / art.density(art.woody_house)
 		var house := _add_scenery(art.woody_house, Rect2(Vector2.ZERO, size), grid.woody_door / pixel_scale, Vector2(-size.x * 0.5, -size.y))
@@ -355,11 +360,26 @@ func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 			var material := house.material.duplicate() as ShaderMaterial
 			material.set_shader_parameter("woody_roof_tint", Color("bb5948"))
 			house.material = material
+		var block_texture := preload("res://assets/structures/chopping_block.png")
+		var yard_block := _add_scenery(block_texture, Rect2(Vector2.ZERO, block_texture.get_size()), grid.woody_foot / pixel_scale, Vector2.ZERO)
+		yard_block.name = "WoodyChoppingBlock"
 		var body: Vector2 = art.woody.get_size() / art.density(art.woody)
 		var woody := _add_scenery(art.woody, Rect2(Vector2.ZERO, body), grid.woody_foot / pixel_scale, Vector2(-body.x * 0.5, -WOODY_FOOT_Y / art.density(art.woody)))
+		yard_block.region_enabled = false
+		yard_block.scale = woody.scale
+		yard_block.offset = Vector2(17, -20)
 		woody.name = "Woody"
 		woody.visible = not residents_sheltered
 		_woody = woody
+		# 이장님 머리 위 의뢰 표시와 같은 말풍선을 화면 크기를 맞춰 붙인다.
+		var marker := Sprite2D.new()
+		marker.name = "RequestMarker"
+		marker.texture = preload("res://assets/ui/skill_unread_bubble.png")
+		marker.scale = Vector2.ONE * art.density(art.woody)
+		marker.position = Vector2(4 * art.density(art.woody), -WOODY_FOOT_Y)
+		marker.z_index = 2
+		marker.visible = _woody_marker
+		woody.add_child(marker)
 	if grid.headman_lot.has_area() and art.headman_house:
 		var house_size: Vector2 = art.headman_house.get_size() / art.density(art.headman_house)
 		var house := _add_scenery(art.headman_house, Rect2(Vector2.ZERO, house_size), grid.headman_door / pixel_scale, Vector2(-house_size.x / 2, -house_size.y))
@@ -406,6 +426,38 @@ func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 		_sync_ripe_glint(cell)
 	queue_redraw()
 
+func _build_couple_home() -> void:
+	if is_instance_valid(_couple):
+		_couple.free()
+	var home = grid.couple_home
+	if not home.lot.has_area():
+		return
+	var top: Vector2 = home.origin / home.pixel
+	var house := _add_scenery(art.couple_house, Rect2(0, 0, 144, 64), top + Vector2(72,53), Vector2(-72,-53))
+	house.name = "CoupleHouse"
+	# 앞 울타리는 발 위치에서 따로 정렬한다. 양쪽을 짧게 놓아 두 주민이 함께 통과한다.
+	for x in [0, 80]:
+		var edge := Vector2(0 if x == 0 else 144, 82)
+		var fence := _add_scenery(art.couple_house, Rect2(x,64,64,19), top + edge, Vector2(0 if x == 0 else -64,-18))
+		fence.scale.x *= 53.0 / 64.0
+	_couple = AnimatedSprite2D.new()
+	_couple.name = "FarmCouple"
+	_couple.sprite_frames = art.couple_frames
+	_couple.centered = false
+	_couple.scale = Vector2.ONE * home.pixel
+	add_child(_couple)
+	show_couple()
+
+func show_couple() -> void:
+	if not is_instance_valid(_couple):
+		return
+	var home = grid.couple_home
+	_couple.visible = home.outside()
+	if _couple.visible:
+		_couple.position = home.foot.round()
+		_couple.offset = Vector2(-24,-41) if home.facing == &"idle" else Vector2(-26,-43)
+		_couple.play(home.facing)
+
 func set_home_loaded(loaded: bool) -> void:
 	if visible == loaded:
 		return
@@ -413,6 +465,8 @@ func set_home_loaded(loaded: bool) -> void:
 	if loaded:
 		configure(grid)
 		return
+	if is_instance_valid(_couple):
+		_couple.free()
 	show_fence_preview(NO_FENCE, false)
 	_fence_posts.clear()
 	for sprite in _scenery:
@@ -427,19 +481,17 @@ func set_home_loaded(loaded: bool) -> void:
 
 func _add_village_yards() -> void:
 	for cell: Vector2i in grid.yard_props:
-		var foot := (Vector2(cell) + Vector2(0.5, 0.72)) * 32.0
+		var foot: Vector2 = grid.yard_prop_foot(cell) * (32.0 / grid.tile_size)
 		match grid.yard_props[cell]:
 			"bench":
-				# 울타리 원화의 목재로 등받이, 좌판, 짧은 두 다리를 맞춘다.
-				for x: int in [-12, 8]:
-					_add_scenery(FENCE, Rect2(1, 22, 4, 16), foot, Vector2(x, -16)).set_meta("bench", true)
-				_add_scenery(FENCE, Rect2(1, 1, 30, 5), foot, Vector2(-15, -18)).set_meta("bench", true)
-				_add_scenery(FENCE, Rect2(1, 1, 30, 5), foot, Vector2(-15, -9)).set_meta("bench", true)
 				if grid.farm_meadow.has_area():
 					for x in [-11, 2, 13]:
 						var shrub := _add_scenery(art.meadow_details, Rect2((4 + posmod(x, 2)) * 32, 0, 32, 32), foot + Vector2(x, -8), Vector2(-16, -29))
 						shrub.scale *= 0.62
 						shrub.set_meta("yard_shrub", true)
+				var size: Vector2 = art.headman_bench.get_size() / art.density(art.headman_bench)
+				var seat := _add_scenery(art.headman_bench, Rect2(Vector2.ZERO, size), foot, Vector2(-size.x / 2.0, -size.y))
+				seat.name = "HeadmanBench"
 			"sawbench":
 				var bench: Texture2D = art.workbench_views.get_frame_texture(&"default", 0)
 				var table := _add_scenery(bench, Rect2(Vector2.ZERO, bench.get_size()), foot, Vector2(-bench.get_width() / 2.0, -bench.get_height()))
@@ -472,13 +524,7 @@ func _scatter_ground_details() -> void:
 			# 개간한 칸도 원래 잔디일 때와 같은 난수를 소비해야 뒤쪽 칸의 배치가 유지된다.
 			var reclaimed: bool = grid.boundary.extra.has(cell)
 			var patch: float = grid.woodland_noise.get_noise_2d(x * 1.8, y * 1.8)
-			var bank_flowers := false
-			if grid.farm_meadow.has_area():
-				var near_bank: Vector2 = Vector2(cell) + Vector2(0.5, 0.5) - grid.pond_center
-				bank_flowers = ((near_bank - Vector2(-1.9, 1.55)) / Vector2(1.75, 0.95)).length() < 1.0 or ((near_bank - Vector2(1.95, -1.45)) / Vector2(1.6, 0.85)).length() < 1.0
-			if grid.is_pond_cell(cell):
-				continue
-			if (not reclaimed and grid.surface_at(cell) != grid.Surface.GRASS) or (rng.randf() > 0.36 + patch * 0.43 and not bank_flowers):
+			if (not reclaimed and grid.surface_at(cell) != grid.Surface.GRASS) or rng.randf() > 0.36 + patch * 0.43:
 				continue
 			var foot := (Vector2(cell * 32) + Vector2(rng.randi_range(6, 26), rng.randi_range(13, 29))) * scale_factor
 			if fence.has_point(foot) or grid.shop_bounds.has_point(foot) or _on_shop_path(foot):
@@ -491,8 +537,6 @@ func _scatter_ground_details() -> void:
 			var sprite := Sprite2D.new()
 			sprite.region_enabled = true
 			sprite.set_meta("variant", kind)
-			if bank_flowers:
-				sprite.set_meta("bank_flowers", true)
 			sprite.centered = false
 			sprite.scale = Vector2.ONE * scale_factor / art.terrain_density
 			sprite.position = foot
@@ -510,6 +554,8 @@ func _add_scenery(texture: Texture2D, region: Rect2, foot: Vector2, offset: Vect
 		sprite.set_script(preload("res://features/greeting/resident_body.gd"))
 		sprite.set("stride_frames", preload("res://assets/npcs/woody_frames.tres"))
 		sprite.set("pose_frames", preload("res://assets/npcs/woody_poses.tres"))
+		sprite.set("action_animation", &"split")
+		sprite.set("action_interval", Vector2(1.2, 2.1))
 		# 우디의 옆 걷기 줄에는 발 모은 프레임이 없어 옆쪽 농부에게도 정면 자세를 유지한다.
 		sprite.set("facing_frames", {&"left": -1, &"right": -1, &"up": 1} as Dictionary[StringName, int])
 		sprite.set("stride_height", 103.0)
@@ -517,7 +563,7 @@ func _add_scenery(texture: Texture2D, region: Rect2, foot: Vector2, offset: Vect
 		sprite.self_modulate = art.background_tint
 	if texture == TREES or texture == art.cherry_trees or texture == art.christmas_trees:
 		sprite.self_modulate *= art.tree_tint
-	elif art.starter_cabins.has(texture) or texture == art.woody_house or texture == art.headman_house or texture == art.headman_flag or texture == art.seed_shop:
+	elif art.starter_cabins.has(texture) or texture == art.couple_house or texture == art.woody_house or texture == art.headman_house or texture == art.headman_flag or texture == art.seed_shop:
 		sprite.material = art.building_material
 	sprite.texture = texture
 	sprite.region_enabled = true
@@ -632,7 +678,7 @@ func _refresh_boundary() -> void:
 	if not visible:
 		return
 	for sprite in _scenery.duplicate():
-		if (sprite.texture == FENCE and not sprite.has_meta("bench")) or (sprite.texture == art.meadow_details and grid.is_farmland(grid.cell_at(sprite.position))):
+		if sprite.texture == FENCE or (sprite.texture == art.meadow_details and grid.is_farmland(grid.cell_at(sprite.position))):
 			_scenery.erase(sprite)
 			sprite.free()
 	for detail in ground_details.get_children():
@@ -709,21 +755,39 @@ func show_tillable_cells(cells: Array[Vector2i], row: Array[Vector2i]) -> void:
 	till_row = row
 	queue_redraw()
 
-func show_work_target(cell: Vector2i, is_tree: bool) -> void:
+func show_work_target(cell: Vector2i, kind: Tilling.PreviewKind) -> void:
 	work_target = cell
+	var is_tree := kind != Tilling.PreviewKind.GROUND
 	if is_instance_valid(_focused_tree):
 		_focused_tree.modulate = Color.WHITE
 	_focused_tree = _trees.get(cell, forest_trees.get(cell)) if is_tree else null
 	if is_tree:
 		_target_opacity.erase(cell)
 		if _focused_tree != null:
-			_focused_tree.modulate = FIELD_THEME.get_color(&"tree_preview", &"WorkTarget")
+			var tint := &"tree_blocked" if kind == Tilling.PreviewKind.BLOCKED_TREE else &"tree_preview"
+			_focused_tree.modulate = FIELD_THEME.get_color(tint, &"WorkTarget")
 	elif cell == Vector2i(-1, -1):
 		_target_opacity.clear()
 	elif grid.home.has_point(cell) and not _target_opacity.has(cell):
 		_target_opacity[cell] = 0.0
 	set_process(not _target_opacity.is_empty())
 	queue_redraw()
+
+func show_blocked_tree_hint(cell: Vector2i) -> void:
+	if is_instance_valid(_blocked_tree_hint):
+		_blocked_tree_hint.free()
+	var hint := Label.new()
+	_blocked_tree_hint = hint
+	hint.name = "BlockedTreeHint"
+	hint.theme_type_variation = &"BlockedWorkHint"
+	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hint.z_index = 100
+	hint.text = "× 벌목용 도끼 필요"
+	get_parent().add_child(hint)
+	hint.reset_size()
+	var center: Vector2 = grid.tree_feet[cell] + Vector2.UP * grid.tile_size * 1.6
+	hint.global_position = (to_global(center) - hint.size * 0.5).round()
+	_float_away(hint, grid.tile_size / 32.0)
 
 func show_world_focus(area: Rect2i) -> void:
 	_world_focus_area = area
@@ -849,11 +913,14 @@ func _display_pickup(world_position: Vector2, icon: Texture2D, amount: int, effe
 	count.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pickup.add_child(count)
 	count.position = Vector2(0, -roundf(count.get_minimum_size().y * 0.5))
-	var rise := pickup.create_tween().set_parallel(true)
-	rise.tween_property(pickup, "position:y", pickup.position.y - 12 * pixel, 0.76).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	rise.tween_property(pickup, "modulate:a", 0.0, 0.30).set_delay(0.46)
-	rise.chain().tween_callback(pickup.queue_free)
+	_float_away(pickup, pixel)
 	return pickup
+
+func _float_away(effect: CanvasItem, pixel: float) -> void:
+	var rise := effect.create_tween().set_parallel(true)
+	rise.tween_property(effect, "position:y", -12 * pixel, 0.76).as_relative().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	rise.tween_property(effect, "modulate:a", 0.0, 0.30).set_delay(0.46)
+	rise.chain().tween_callback(effect.queue_free)
 
 func _show_pickup(layer: Node2D, at: Vector2, icon: Texture2D) -> Sprite2D:
 	var pickup := Sprite2D.new()
@@ -889,6 +956,7 @@ func _build_village_paths() -> void:
 	_set_path(_footpath, "Footpath", grid.village_paths.main, TRAIL_WIDTH)
 	_set_path(_shop_path, "ShopPath", grid.village_paths.shop, 0.72)
 	_set_path(_headman_path, "HeadmanPath", grid.village_paths.headman, 0.72)
+	_set_path(_gate_path, "GatePath", grid.village_paths.gate, 0.72)
 	_set_path(_woody_path, "WoodyPath", grid.village_paths.woody, 0.72)
 
 func _set_path(path: Line2D, node_name: String, points: PackedVector2Array, width_in_tiles: float) -> void:
@@ -1099,11 +1167,9 @@ func near_home_path(cell: Vector2i, margin: float, include_headman := true) -> b
 
 # 최초 배치 때 실제 길과 구조물의 영역으로 농장 주변 채집 후보를 정한다.
 func is_open_meadow(cell: Vector2i, include_house := true) -> bool:
-	if grid.is_pond_cell(cell):
-		return false
 	var foot: Vector2 = grid.cell_center(cell)
 	var clearance: float = grid.tile_size * 0.45
-	if grid.cabin_lot.has_point(cell) or (include_house and (grid.is_headman_site(cell) or grid.is_woody_site(cell))) or grid.surface_at(cell) != grid.Surface.GRASS or grid.fence_rect().grow(clearance).has_point(foot):
+	if grid.couple_home.lot.has_point(cell) or grid.cabin_lot.has_point(cell) or (include_house and (grid.is_headman_site(cell) or grid.is_woody_site(cell))) or grid.surface_at(cell) != grid.Surface.GRASS or grid.fence_rect().grow(clearance).has_point(foot):
 		return false
 	if grid.shop_bounds.has_area() and (grid.shop_bounds.grow(clearance).has_point(foot) or grid.at_shop_door(foot)):
 		return false
@@ -1126,6 +1192,11 @@ func set_headman_door_open(amount: float) -> void:
 	if is_instance_valid(_home_door):
 		_home_door.visible = amount > 0
 		_home_door.material.set_shader_parameter("opened", amount)
+
+func show_woody_marker(value: bool) -> void:
+	_woody_marker = value
+	if is_instance_valid(_woody):
+		_woody.get_node("RequestMarker").visible = value
 
 func set_residents_sheltered(value: bool) -> void:
 	residents_sheltered = value

@@ -161,7 +161,7 @@ func verify(expected_money := 193) -> void:
 	check(game.get_node("Farm/Forage")._pending.any(func(entry): return entry.item.id == "shepherds_purse"), "제철 채집물 재생성 예약 복원")
 	var forage = game.get_node("Farm/Forage")
 	check(inv.quantity("pebble") == 1 and grid.chests[standing + Vector2i.RIGHT].store.total("pebble") == 1, "재실행 후 가방·상자 돌멩이 수량")
-	check(grid.forage.values().count(inv.catalog.pebble) == 7 and forage._pending.any(func(entry): return entry.item == inv.catalog.pebble and is_equal_approx(entry.remaining, grid.layout.pebble_respawn_seconds)), "저장된 돌멩이 7개와 남은 재생성 시간")
+	check(grid.forage.values().count(inv.catalog.pebble) == 15 and forage._pending.any(func(entry): return entry.item == inv.catalog.pebble and is_equal_approx(entry.remaining, grid.layout.pebble_respawn_seconds)), "저장된 돌멩이 15개와 남은 재생성 시간")
 	check(grid.felled_cells.size() == 1 and grid.pending_tree_regrowth.size() == 1 and forage._pending.size() == 2, "숲과 채집물 대기 보존")
 	game._process(44.99)
 	check(not grid.can_harvest(growing), "남은 실제 플레이 45초 전")

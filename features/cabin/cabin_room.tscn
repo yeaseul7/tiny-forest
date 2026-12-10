@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://features/greeting/headman_room.tscn" id="room"]
+[ext_resource type="Script" path="res://features/greeting/walk_in_room.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/structures/starter_cabin/interior.png" id="background"]
+
+[node name="CabinRoom" instance=ExtResource("room")]
+script = ExtResource("script")
+walkable_floor = Rect2(20, 73, 248, 107)
+doorway = Rect2(122, 174, 42, 18)
+entry_position = Vector2(143, 167)
+furniture = Array[Rect2]([Rect2(27, 66, 51, 13), Rect2(213, 64, 53, 34)])
+
+[node name="Background" parent="Layout" index="0"]
+texture = ExtResource("background")
+
+[node name="Host" parent="Layout/Actors" index="0"]
+visible = false

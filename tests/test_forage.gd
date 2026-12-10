@@ -118,7 +118,7 @@ func run() -> void:
 	var count: int = grid.forage.size()
 	check(count == grid.layout.forage_limit + grid.layout.seasonal_forage_count, "월드 전체 초기 생성 상한")
 	var vines: int = grid.forage.values().count(inv.catalog.vine)
-	check(vines == 12 and grid.forage.values().count(inv.catalog.twig) == 4 and grid.forage.values().count(inv.catalog.pebble) == 8, "공통 자연 생성 24자리에는 덩굴 12개·가지 4개·돌멩이 8개")
+	check(vines == 12 and grid.forage.values().count(inv.catalog.twig) == 4 and grid.forage.values().count(inv.catalog.pebble) == 16, "공통 자연 생성 32자리에는 덩굴 12개·가지 4개·돌멩이 16개")
 	var start_field: Rect2i = grid.bed_rect.grow(grid.layout.start_field_clearance)
 	check(grid.layout.start_field_clearance == 2 and not grid.forage.keys().any(func(cell: Vector2i) -> bool: return start_field.has_point(cell)), "시작 밭 둘레 2칸에는 채집물이 생기지 않음")
 	check(not forage._home_sites.any(func(cell: Vector2i) -> bool: return start_field.has_point(cell)), "다시 자라는 채집물도 시작 밭 둘레 2칸을 피함")

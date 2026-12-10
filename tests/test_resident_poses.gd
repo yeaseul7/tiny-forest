@@ -74,6 +74,7 @@ func run() -> void:
 	woody.set_script(load("res://features/greeting/resident_body.gd"))
 	woody.set("stride_frames", load("res://assets/npcs/woody_frames.tres"))
 	woody.set("pose_frames", load("res://assets/npcs/woody_poses.tres"))
+	woody.set("action_animation", &"split")
 	woody.set("facing_frames", {&"left": -1, &"right": -1, &"up": 1} as Dictionary[StringName, int])
 	woody.texture = load("res://assets/npcs/woody.png")
 	root.add_child(woody)
@@ -92,24 +93,32 @@ func run() -> void:
 	quit(1 if failures else 0)
 
 func check_sheets() -> void:
-	for spec in [["village_headman", 4, 0.30, 4, 0.25], ["shopkeeper", 4, 0.25, 6, 0.15], ["woody", 4, 0.30, 6, 0.12]]:
+	for spec in [
+		["village_headman", &"idle", 4, 0.30], ["village_headman", &"action", 4, 0.25],
+		["shopkeeper", &"idle", 4, 0.25], ["shopkeeper", &"action", 6, 0.15],
+		["woody", &"idle", 4, 0.30], ["woody", &"plane", 4, 1.0 / 6.0], ["woody", &"split", 6, 1.0 / 7.0],
+	]:
 		var name: String = spec[0]
+		var animation: StringName = spec[1]
 		var frames: SpriteFrames = load("res://assets/npcs/%s_poses.tres" % name)
+		var label := "%s %s" % [name, animation]
+		check(frames.get_frame_count(animation) == spec[2], label + " 프레임 수")
+		check(frames.get_animation_loop(animation) == (animation == &"idle"), label + " 반복 설정")
+		check(is_equal_approx(1.0 / frames.get_animation_speed(animation), spec[3]), label + " 프레임 길이")
 		var front: Texture2D = load("res://assets/npcs/%s.png" % name)
-		check(frames.get_frame_count(&"idle") == spec[1] and frames.get_frame_count(&"action") == spec[3], "%s 대기·행동 프레임 수" % name)
-		check(frames.get_animation_loop(&"idle") and not frames.get_animation_loop(&"action"), "%s 대기는 반복, 행동은 1회" % name)
-		check(is_equal_approx(1.0 / frames.get_animation_speed(&"idle"), spec[2]) and is_equal_approx(1.0 / frames.get_animation_speed(&"action"), spec[4]), "%s 프레임 길이" % name)
-		for animation in [&"idle", &"action"]:
-			var first: Image = frames.get_frame_texture(animation, 0).get_image()
-			var last: Image = frames.get_frame_texture(animation, frames.get_frame_count(animation) - 1).get_image()
-			check(first.get_size() == Vector2i(front.get_size()), "%s %s 칸이 정면 원화와 같은 크기" % [name, animation])
-			check(same_visible(first, last), "%s %s 마지막 프레임이 첫 자세로 돌아온다" % [name, animation])
-		var foot_row := front.get_height() - 10
-		var reference := front.get_image().get_region(Rect2i(0, foot_row, front.get_width(), 10))
-		for animation in [&"idle", &"action"]:
-			for index in frames.get_frame_count(animation):
-				var feet := frames.get_frame_texture(animation, index).get_image().get_region(Rect2i(0, foot_row, front.get_width(), 10))
-				check(same_visible(feet, reference), "%s %s %d번 발 위치 고정" % [name, animation, index])
+		var work_sheet := animation in [&"plane", &"split"]
+		var size := Vector2i(128, 116) if work_sheet else Vector2i(front.get_size())
+		var foot_row := Rect2i(0, front.get_height() - 10, front.get_width(), 10)
+		var reference := front.get_image().get_region(foot_row)
+		for index in frames.get_frame_count(animation):
+			var frame := frames.get_frame_texture(animation, index).get_image()
+			check(frame.get_size() == size, "%s %d번 칸 크기" % [label, index])
+			if not work_sheet:
+				check(same_visible(frame.get_region(foot_row), reference), "%s %d번 발 위치 고정" % [label, index])
+		if not work_sheet:
+			var first := frames.get_frame_texture(animation, 0).get_image()
+			var last := frames.get_frame_texture(animation, frames.get_frame_count(animation) - 1).get_image()
+			check(same_visible(first, last), label + " 마지막 프레임이 첫 자세로 돌아온다")
 
 ## 가져오기의 투명 테두리 보정은 보이지 않는 픽셀의 색만 바꾸므로 보이는 픽셀끼리 비교한다.
 func same_visible(a: Image, b: Image) -> bool:

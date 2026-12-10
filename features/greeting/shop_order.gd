@@ -3,7 +3,7 @@ extends RefCounted
 signal hoe_lesson_changed
 signal wood_request_changed
 
-# 호미 수확을 마치면 사장님이 농장으로 찾아와 작업대 수리용 목재를 부탁한다. 완료는 영수증으로 판정한다.
+# 이장님께 호미로 거둔 작물을 전달하면 사장님이 농장으로 찾아와 작업대 수리용 목재를 부탁한다. 완료는 영수증으로 판정한다.
 enum Wood { NONE, EXPECTED, ACCEPTED }
 const WOOD_MISSION := "shop_wood_order"
 const WOOD_ID := "wood"
@@ -11,6 +11,7 @@ const WOOD_GOAL := 5
 const CHOPPING_TOOLS: Array[String] = ["axe", "felling_axe"]
 
 const RECEIPT := "shop_first_order"
+const GIFT_SEEDS := 5
 const QUANTITY := 3
 const HOE_MISSION := "shop_hoe_lesson"
 const HOE_GOAL := 3
@@ -23,8 +24,14 @@ const BY_SEASON := {
 
 var season := ""
 var accepted := false
-var hoe_harvests := -1 # 의뢰를 수락한 뒤부터 수확을 센다.
-var hoe_followup_seen := false
+# 상점 첫 주문을 납품하면 이장님이 밭으로 찾아와 호미 수업을 준다. 수락한 뒤부터 호미 수확을 센다.
+var hoe_harvests := -1
+# 이장님께 호미로 거둔 작물을 전달했는지. 이전 저장의 '상점 주인에게 사용감 전하기' 완료도 같은 뜻으로 읽는다.
+var hoe_delivered := false
+# 수업 중 호미로 거둔 수확물 ID별 수량. 전달할 때 이 기록 안의 작물만 받는다.
+var hoe_produce: Dictionary[String, int] = {}
+# 수확물 기록이 생기기 전 저장은 직접 수확한 작물이면 무엇이든 받는다.
+var hoe_produce_tracked := true
 var wood := Wood.NONE
 # 수리한 작업대 이야기를 한 번 꺼냈는지. 이후에는 평소 인사에 섞어 말한다.
 var repair_remarked := false
@@ -50,21 +57,54 @@ func start_hoe_lesson(inventory: RefCounted) -> bool:
 func practicing_with_hoe() -> bool:
 	return hoe_harvests >= 0 and hoe_harvests < HOE_GOAL
 
-func record_harvest(tool_id: String) -> void:
-	if tool_id == "hoe" and practicing_with_hoe():
+## 수업을 받은 뒤 이장님께 전달하기 전까지. 수확 세 번을 채워도 전달할 작물을 다시 거둘 수 있다.
+func hoe_lesson_open() -> bool:
+	return hoe_harvests >= 0 and not hoe_delivered
+
+func record_harvest(tool_id: String, produce_id := "") -> void:
+	if tool_id != "hoe" or not hoe_lesson_open():
+		return
+	if not produce_id.is_empty():
+		hoe_produce[produce_id] = hoe_produce.get(produce_id, 0) + 1
+	if hoe_harvests < HOE_GOAL:
 		hoe_harvests += 1
-		hoe_lesson_changed.emit()
+	hoe_lesson_changed.emit()
 
-func has_hoe_followup() -> bool:
-	return hoe_harvests == HOE_GOAL and not hoe_followup_seen
+## 이장님께 건넬 수 있는 호미 수확물 하나. 없으면 빈 문자열이다.
+func hoe_crop_for_delivery(inventory: RefCounted) -> String:
+	if hoe_harvests < HOE_GOAL or hoe_delivered:
+		return ""
+	if hoe_produce_tracked:
+		for id: String in hoe_produce:
+			if mini(hoe_produce[id], inventory.quantity(id)) > 0:
+				return id
+		return ""
+	for id: String in inventory.catalog:
+		if inventory.harvested_quantity(id) > 0:
+			return id
+	return ""
 
-func acknowledge_hoe_followup() -> void:
-	if has_hoe_followup():
-		hoe_followup_seen = true
-		hoe_lesson_changed.emit()
+## 호미 수확 세 번을 마쳤고 가방에 호미로 거둔 작물이 남아 있다.
+func can_deliver_hoe_crop(inventory: RefCounted) -> bool:
+	return not hoe_crop_for_delivery(inventory).is_empty()
+
+## 호미로 거둔 작물 하나를 이장님께 건네고 호미 수업을 마친다.
+func deliver_hoe_crop(inventory: RefCounted) -> bool:
+	var id := hoe_crop_for_delivery(inventory)
+	if id.is_empty() or not inventory.remove_item(id, 1):
+		return false
+	if hoe_produce.has(id):
+		hoe_produce[id] -= 1
+		if hoe_produce[id] <= 0:
+			hoe_produce.erase(id)
+	inventory.progression.record_delivery({id: 1} as Dictionary[String, int], "headman")
+	hoe_delivered = true
+	inventory.progression.complete_request(HOE_MISSION)
+	hoe_lesson_changed.emit()
+	return true
 
 func can_offer_wood_request() -> bool:
-	return wood == Wood.NONE and hoe_harvests == HOE_GOAL
+	return wood == Wood.NONE and hoe_delivered
 
 func expect_wood_request() -> bool:
 	if not can_offer_wood_request():

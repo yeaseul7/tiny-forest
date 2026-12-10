@@ -4,12 +4,14 @@
 [ext_resource type="Script" path="res://features/shop/shop_room.gd" id="script"]
 [ext_resource type="Texture2D" path="res://assets/structures/shop_room.png" id="background"]
 [ext_resource type="Texture2D" path="res://assets/npcs/shopkeeper.png" id="keeper"]
+[ext_resource type="PackedScene" path="res://features/greeting/active_request_panel.tscn" id="request"]
 
 [ext_resource type="Texture2D" path="res://assets/structures/shop_bench_repaired.png" id="bench"]
 [ext_resource type="Texture2D" path="res://assets/structures/shop_bench_broken.png" id="broken_bench"]
 
 [node name="ShopRoom" instance=ExtResource("room")]
 script = ExtResource("script")
+entry_position = Vector2(140, 198)
 walkable_floor = Rect2(13, 127, 261, 81)
 doorway = Rect2(121, 200, 40, 25)
 
@@ -45,3 +47,11 @@ offset = Vector2(0, -20)
 position = Vector2(48, 149)
 texture = ExtResource("broken_bench")
 offset = Vector2(0, -20)
+
+[node name="RequestCorner" type="VBoxContainer" parent="."]
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 230.0
+mouse_filter = 2
+
+[node name="ActiveRequest" parent="RequestCorner" instance=ExtResource("request")]

@@ -3,6 +3,61 @@
   "selected_front_design": "C",
   "concepts": [
     {
+      "path": "assets/concepts/farm-couple/walk_source.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "source": "ImageGen. 승인된 귀농 부부 정면을 참조한 3방향 3자세 시트.",
+      "license": "프로젝트용 생성 원화",
+      "approval": "승인 디자인의 보행 제작 요청",
+      "status": "걷기 원본"
+    },
+    {
+      "path": "assets/concepts/farm-couple/house_source.png",
+      "size": [
+        1480,
+        1063
+      ],
+      "source": "사용자가 제공한 농가 사진과 기존 기본집 외관을 참고한 ImageGen 원화.",
+      "license": "프로젝트용 생성 원화",
+      "approval": "2026-12-10 사용자 농가 외관·부부 정면 승인, 마을 배치와 동행 보행 적용 요청.",
+      "status": "귀농 부부가 거주하는 집 외관 원본"
+    },
+    {
+      "path": "assets/concepts/farm-couple/couple_source.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "source": "사용자가 제공한 부부 사진과 기존 주민 화풍 비교판을 참고한 ImageGen 원화.",
+      "license": "프로젝트용 생성 원화",
+      "approval": "2026-12-10 사용자 농가 외관·부부 정면 승인, 마을 배치와 동행 보행 적용 요청.",
+      "status": "밀짚모자와 갈색 앞치마를 맞춰 입은 귀농 부부 정면 원본"
+    },
+    {
+      "path": "assets/concepts/farm-couple/house.png",
+      "size": [
+        144,
+        83
+      ],
+      "source": "house_source.png 투명 경계 정리 및 최근접 축소.",
+      "license": "프로젝트용 생성 원화",
+      "approval": "2026-12-10 사용자 농가 외관·부부 정면 승인, 마을 배치와 동행 보행 적용 요청.",
+      "status": "농가·앞마당 울타리·출입구를 포함한 외관 시안"
+    },
+    {
+      "path": "assets/concepts/farm-couple/couple_front.png",
+      "size": [
+        48,
+        41
+      ],
+      "source": "couple_source.png 투명 경계 정리 및 최근접 축소.",
+      "license": "프로젝트용 생성 원화",
+      "approval": "2026-12-10 사용자 농가 외관·부부 정면 승인, 마을 배치와 동행 보행 적용 요청.",
+      "status": "한 쌍으로 함께 이동할 주민의 정면 시안. 남편 왼쪽, 아내 오른쪽."
+    },
+    {
       "path": "assets/concepts/character-style/headman_front_v3_source.png",
       "size": [
         843,
@@ -80,15 +135,15 @@
       "status": "정면 4프레임, 프레임당 300ms. 반복."
     },
     {
-      "path": "assets/concepts/npc-idle/woody_hammer.png",
+      "path": "assets/concepts/woody/shop-repair/woody_events.png",
       "size": [
-        288,
-        88
+        256,
+        108
       ],
-      "source": "내장 ImageGen exec-4fc12929-3003-4a1f-b4cd-50a3734ccb5d.png. 같은 폴더의 woody_hammer_source.png에 원본 보관. prepare.py로 기존 필드 원화에 정렬.",
-      "license": "프로젝트용 생성 원화의 동작 시안.",
-      "approval": "2026-12-10 사용자가 비교판 검토 후 승인하고 게임 적용을 요청. assets/npcs/woody_hammer.png로 적용.",
-      "status": "정면 6프레임, 프레임당 120ms. 1회, 수리 시 반복."
+      "source": "사용자가 발선을 맞춘 우디의 수리 동작 원화. 64×108px 셀, 발 기준점 (32,106).",
+      "license": "프로젝트용 생성 원화.",
+      "approval": "2026-12-10 사용자가 발선 수정본 적용을 승인.",
+      "status": "장작 패기 동작 제작에 앞의 세 자세를 사용한다."
     },
     {
       "path": "assets/concepts/woody/woody_walk_v4.png",
@@ -197,8 +252,8 @@
       ],
       "source": "ImageGen으로 제작. 이장님 방의 구도·광원과 초록 지붕 오두막 외관의 판벽·창틀을 참조했다. 최근접 축소 후 48색으로 정리했다.",
       "license": "프로젝트용 생성 원화.",
-      "approval": "시안 검토 대기",
-      "status": "오두막 실내 배경 시안. 왼쪽 책상, 가운데 네 칸 창, 오른쪽 침대, 아래 중앙 출입구."
+      "approval": "2026-12-10 사용자가 기본집 실내 적용을 승인.",
+      "status": "기본집 실내 배경 원화. 왼쪽 책상, 가운데 네 칸 창, 오른쪽 침대, 아래 중앙 출입구."
     },
     {
       "path": "assets/concepts/farm-shop/shopkeeper_farmer_style_comparison.png",
@@ -278,18 +333,32 @@
       "status": "농장 필드 정면 원화."
     },
     {
-      "path": "assets/npcs/woody_hammer.png",
+      "path": "assets/npcs/woody_plane.png",
       "category": "npcs",
       "size": [
-        288,
-        88
+        512,
+        116
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "승인된 woody_open_eyes.png의 얼굴을 동작 프레임에 적용.",
-      "license": "프로젝트용 생성 원화의 동작 시안.",
-      "approval": "사용자가 두 주민의 정면 눈 비교판을 확인하고 적용 요청.",
-      "status": "망치질 6프레임, 프레임당 120ms 1회. woody_poses.tres의 action. 발 기준점 (24,84)."
+      "source": "assets/concepts/woody/work/planing_source.png. ImageGen exec-1b81c95e-ad10-46ce-87f4-ad6a87382f40 원본을 우디 정면 팔레트와 발선에 정렬.",
+      "license": "프로젝트용 생성 원화.",
+      "approval": "2026-12-10 사용자가 실내 대패질과 야외 장작 패기 적용을 확인.",
+      "status": "대패를 당기고 미는 측면 4프레임. 128×116 셀, 발 (64,112)."
+    },
+    {
+      "path": "assets/npcs/woody_split.png",
+      "category": "npcs",
+      "size": [
+        768,
+        116
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/woody/shop-repair/woody_events.png의 수리 자세에서 작은 망치를 분리하고 axe_work.png의 도끼와 기존 목재 및 장작 PNG를 손·타점에 정렬. 후처리는 assets/concepts/woody/work/prepare.py.",
+      "license": "프로젝트 기존 원화의 파생 작업 시트.",
+      "approval": "2026-12-10 사용자가 실내 대패질과 야외 장작 패기 적용을 확인.",
+      "status": "준비·들기·정점·타격·후속 동작·회복 6프레임. 128×116 셀, 발 (64,112)."
     },
     {
       "path": "assets/npcs/woody_idle.png",
@@ -388,20 +457,6 @@
       "license": "프로젝트용 생성 원화의 걷기 시트.",
       "approval": "2026-12-10 사용자가 woody_walk_v4 걷기 시안의 게임 적용을 요청.",
       "status": "행 순서 아래·왼쪽·오른쪽·위, 각 4프레임. woody_frames.tres가 참조."
-    },
-    {
-      "path": "assets/npcs/woody_events.png",
-      "category": "npcs",
-      "size": [
-        256,
-        108
-      ],
-      "mode": "RGBA",
-      "alpha": "hard",
-      "source": "assets/concepts/woody/shop-repair/woody_events.png. 걷기 시트와 같은 64×108px 셀·발 기준점 (32,106)으로 사용자가 발선을 맞춘 수정본.",
-      "license": "프로젝트용 생성 원화.",
-      "approval": "2026-12-10 사용자가 발선 수정본 적용과 작업대 2종 현 상태 유지를 승인.",
-      "status": "망치 들기·내려치기·거두기 3프레임(hammer)과 나뭇가지 살펴보기 1프레임(inspect_branch). woody_frames.tres가 참조."
     },
     {
       "path": "assets/structures/shop_bench_broken.png",
@@ -586,6 +641,34 @@
       "status": "아래·왼쪽·오른쪽·위 각 4프레임, 64×108px, 발 (32,106). 정면 2번째 칸은 4번째 디딤의 좌우 반전, 옆걸음 상체는 SpriteFrames 여백으로 정렬. 비교판 assets/concepts/npc-walk/."
     },
     {
+      "path": "assets/structures/starter_cabin/interior.png",
+      "category": "structures",
+      "size": [
+        384,
+        256
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/starter-cabin/interior.png. 승인 원화에 불투명 알파 채널을 추가했다.",
+      "license": "프로젝트용 생성 원화.",
+      "approval": "2026-12-10 기본집 실내 적용 승인.",
+      "status": "네 가지 지붕색이 공유하는 기본집 실내. 남쪽 문턱으로 출입한다."
+    },
+    {
+      "path": "assets/structures/woody_room.png",
+      "category": "structures",
+      "size": [
+        384,
+        256
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/woody/workshop_interior_source.png. 사용자가 첨부한 1536×1024 목공소 원화를 최근접 방식으로 4:1 축소.",
+      "license": "프로젝트용 생성 원화.",
+      "approval": "2026-12-10 사용자가 첨부한 그림을 우디 집 실내 디자인으로 지정.",
+      "status": "공구판·작업대·협탁·침대·왼쪽 목재 더미·남쪽 문턱을 포함한 실내 배경. 주민과 손님은 별도 스프라이트."
+    },
+    {
       "path": "assets/structures/shop_room.png",
       "category": "structures",
       "size": [
@@ -626,6 +709,20 @@
       "license": "프로젝트를 위해 이미지 생성 도구로 제작한 원화.",
       "approval": "2026-12-06 정면 출입문이 있는 3칸 폭 벽돌집과 현관 앞 깃발 승인. 상점 형태의 짙은 남색 맞배지붕을 게임 화면으로 확인한 뒤 적용 승인.",
       "status": "밭 동쪽 이장님 댁. 정면 출입문의 접지점 (48,86). 남색 기와와 목재 박공 아래에 기존 벽돌 외벽을 사용한다."
+    },
+    {
+      "path": "assets/structures/headman_bench.png",
+      "category": "structures",
+      "size": [
+        32,
+        19
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/village_headman/yard_bench_source.png. ImageGen으로 제작한 원화의 투명 여백을 자르고 최근접 축소 후 16색으로 정리했다.",
+      "license": "프로젝트용 이미지 생성 원화.",
+      "approval": "2026-12-10 이장님 집 앞 벤치 일러스트 수정 요청. 최종 원화 개별 승인 대기.",
+      "status": "마당 한 칸에 놓는 정면 나무 벤치. 발 기준점 (16,19)."
     },
     {
       "path": "assets/structures/headman_flag.png",
@@ -1022,6 +1119,20 @@
       "mode": "RGBA",
       "alpha": "hard",
       "status": "기존 임시 PNG · 승인 에셋으로 교체 대기"
+    },
+    {
+      "path": "assets/player/c_farmer/seated.png",
+      "category": "player",
+      "size": [
+        48,
+        72
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/character-style/farmer_seated_source.png. C안 농부를 참조해 생성한 착석 자세를 기존 팔레트로 정리하고 movement.png의 두건과 얼굴을 결합했다.",
+      "license": "프로젝트용 이미지 생성 원화.",
+      "approval": "2026-12-10 이장님 댁 벤치에 앉는 기능 요청. 착석 자세 개별 시각 승인 대기.",
+      "status": "필드 정면 착석 1프레임. 대기와 같은 발 기준점 (24,66)."
     },
     {
       "path": "assets/player/c_farmer/movement.png",
@@ -4392,6 +4503,48 @@
       "source": "assets/concepts/starter-cabin/roof-v5/blue.png",
       "license": "프로젝트용 생성 원화",
       "approval": "2026-12-09 네 색 시안 게임 적용 승인"
+    },
+    {
+      "path": "assets/npcs/farm_couple.png",
+      "category": "npcs",
+      "size": [
+        48,
+        41
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "마을 필드 적용",
+      "source": "assets/concepts/farm-couple/couple_front.png",
+      "license": "프로젝트용 생성 원화",
+      "approval": "2026-12-10 귀농 부부 농가·동행 보행 적용 요청"
+    },
+    {
+      "path": "assets/npcs/farm_couple_walk.png",
+      "category": "npcs",
+      "size": [
+        156,
+        176
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "마을 필드 적용",
+      "source": "assets/concepts/farm-couple/walk_source.png. 발선 정렬·최근접 축소. 왼쪽 보행은 각 사람을 개별 반전해 좌우 자리를 유지.",
+      "license": "프로젝트용 생성 원화",
+      "approval": "2026-12-10 귀농 부부 농가·동행 보행 적용 요청"
+    },
+    {
+      "path": "assets/structures/farm_couple_house.png",
+      "category": "structures",
+      "size": [
+        144,
+        83
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "마을 필드 적용",
+      "source": "assets/concepts/farm-couple/house.png",
+      "license": "프로젝트용 생성 원화",
+      "approval": "2026-12-10 귀농 부부 농가·동행 보행 적용 요청"
     }
   ]
 }

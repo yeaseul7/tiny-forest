@@ -21,8 +21,17 @@ var crafting_open := false
 var storage_open := false
 var shop_open := false
 var greeting_open := false
-var interaction_blocked: bool:
+var menu_or_dialogue_open: bool:
 	get: return storage_open or inventory_open or shop_open or crafting_open or greeting_open
+var _bench_approach := Vector2.INF
+var is_seated: bool:
+	get: return _bench_approach.is_finite()
+var standing_position: Vector2:
+	get: return _bench_approach if is_seated else position
+var standing_facing: Vector2i:
+	get: return occupied_cell() - grid.cell_at(_bench_approach) if is_seated else facing
+var interaction_blocked: bool:
+	get: return menu_or_dialogue_open or is_seated
 var inventory: RefCounted
 var placement: Node
 var residents: Node
@@ -44,6 +53,7 @@ func configure(farm_grid: RefCounted, speed: float, start_cell: Vector2i, equipm
 		residents = null
 	grid = farm_grid
 	tiles_per_second = speed
+	_bench_approach = Vector2.INF
 	is_moving = false
 	position = grid.cell_center(start_cell)
 	diagonal_aim = Vector2i.ZERO
@@ -78,6 +88,37 @@ func finish_dialogue() -> void:
 	_clear_movement_input()
 	greeting_open = false
 
+func can_sit_on_bench() -> bool:
+	if interaction_blocked or is_moving or $Tilling.is_working() or placement == null or placement.editing or placement.active():
+		return false
+	var cell := occupied_cell() + facing
+	if grid.yard_props.get(cell, "") != "bench":
+		return false
+	var center: Vector2 = grid.cell_center(cell)
+	if position.distance_to(center) > grid.tile_size * 1.35 or grid.crosses_fence(position, center):
+		return false
+	var edge: Vector2 = center - Vector2(facing) * (grid.tile_size * 0.52)
+	return residents.walk_actor(self, position, edge).is_equal_approx(edge)
+
+func sit_on_bench() -> void:
+	var cell := occupied_cell() + facing
+	_bench_approach = position
+	# 의자보다 앞에 그려지도록 장화 끝을 벤치의 발선 바로 아래에 둔다.
+	position = grid.yard_prop_foot(cell) + Vector2.DOWN * grid.tile_size / 32.0
+	facing = Vector2i.DOWN
+	diagonal_aim = Vector2i.ZERO
+	_clear_movement_input()
+	$Tilling.clear_mouse_target()
+	refresh_visual()
+	tile_changed.emit(occupied_cell())
+
+func stand_from_bench() -> void:
+	facing = standing_facing
+	position = _bench_approach
+	_bench_approach = Vector2.INF
+	refresh_visual()
+	tile_changed.emit(occupied_cell())
+
 func _clear_movement_input() -> void:
 	_held_move_keys.clear()
 	for action in MOVE_ACTIONS:
@@ -92,7 +133,9 @@ func _input(event: InputEvent) -> void:
 		return
 	for action in MOVE_ACTIONS:
 		if event.is_action(action):
-			if not event.echo and not interaction_blocked:
+			if not event.echo and not menu_or_dialogue_open:
+				if is_seated:
+					stand_from_bench()
 				_held_move_keys[key] = action
 				if not is_moving and placement != null and placement.active() and not $Tilling.is_working():
 					# 짧은 탭도 다음 물리 프레임 전에 설치 방향에 반영한다.
@@ -100,7 +143,7 @@ func _input(event: InputEvent) -> void:
 					if direction != Vector2i.ZERO:
 						_face_movement(direction)
 						refresh_visual()
-			elif event.echo and (not Input.is_physical_key_pressed(key) or (not interaction_blocked and not _held_move_keys.has(key))):
+			elif event.echo and (not Input.is_physical_key_pressed(key) or (not menu_or_dialogue_open and not _held_move_keys.has(key))):
 				# Godot은 키를 뗀 뒤 도착한 반복 이벤트로도 액션을 켠다.
 				# 대화·실내 탐색 중에는 실내 방이 같은 액션을 읽으므로 실제로 누른 키의 반복은 유지한다.
 				Input.action_release(action)
@@ -116,7 +159,7 @@ func _move_pressed(action: StringName) -> bool:
 	return false
 
 func input_direction() -> Vector2i:
-	if interaction_blocked:
+	if menu_or_dialogue_open:
 		return Vector2i.ZERO
 	var horizontal := int(_move_pressed(&"move_right")) - int(_move_pressed(&"move_left"))
 	var vertical := int(_move_pressed(&"move_down")) - int(_move_pressed(&"move_up"))
@@ -135,6 +178,8 @@ func _physics_process(delta: float) -> void:
 		return
 	var direction := Vector2i.ZERO if $Tilling.is_working() and $Tilling.active_action == "weed_pull" else input_direction()
 	if direction != Vector2i.ZERO:
+		if is_seated:
+			stand_from_bench()
 		if $Tilling.is_working():
 			$Tilling.cancel()
 		_face_movement(direction)
@@ -154,6 +199,13 @@ func refresh_visual() -> void:
 	if grid == null:
 		return
 	$Tilling.update_target()
+	$Shadow.visible = not is_seated
+	if is_seated:
+		$Visual.pause()
+		$Visual.animation = &"sit_down"
+		$HeldItem.hide()
+		$WorkIndicator.hide()
+		return
 	var work = $Tilling
 	var prefix: StringName = work.work_animation if work.is_working() else &"hands"
 	$Visual.update_state(facing, is_moving, tiles_per_second, work.is_working(), prefix)

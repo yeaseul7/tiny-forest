@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://features/cabin/cabin_room.tscn" id="cabin"]
+[ext_resource type="Script" path="res://features/cabin/woody_room.gd" id="room"]
+[ext_resource type="Texture2D" path="res://assets/npcs/woody.png" id="woody"]
+[ext_resource type="Script" path="res://features/greeting/resident_body.gd" id="body"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/woody_frames.tres" id="stride"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/woody_poses.tres" id="poses"]
+[ext_resource type="Texture2D" path="res://assets/player/shadow.png" id="shadow"]
+[ext_resource type="Texture2D" path="res://assets/structures/woody_room.png" id="workshop"]
+
+[node name="WoodyRoom" instance=ExtResource("cabin")]
+script = ExtResource("room")
+screen_fraction = 0.96
+walkable_floor = Rect2(19, 72, 249, 105)
+doorway = Rect2(123, 176, 42, 16)
+entry_position = Vector2(144, 165)
+furniture = Array[Rect2]([Rect2(25, 47, 73, 34), Rect2(201, 47, 23, 27), Rect2(224, 37, 40, 49), Rect2(8, 91, 21, 60), Rect2(9, 150, 26, 21)])
+
+[node name="Background" parent="Layout" index="0"]
+material = null
+texture = ExtResource("workshop")
+
+[node name="Vignette" parent="Layout" index="2"]
+visible = false
+
+[node name="Host" parent="Layout/Actors" index="0"]
+texture = ExtResource("woody")
+position = Vector2(101, 72)
+offset = Vector2(-24, -84)
+scale = Vector2(0.4, 0.4)
+script = ExtResource("body")
+stride_frames = ExtResource("stride")
+stride_height = 103.0
+pose_frames = ExtResource("poses")
+action_animation = &"plane"
+action_interval = Vector2(0.45, 0.9)
+facing_frames = Dictionary[StringName, int]({&"left": -1, &"right": -1, &"up": 1})
+
+[node name="RequestMarker" parent="Layout/Actors/Host" index="0"]
+position = Vector2(0, -99)
+scale = Vector2(1.7, 1.7)
+
+[node name="Shadow" type="Sprite2D" parent="Layout/Actors/Host"]
+show_behind_parent = true
+texture = ExtResource("shadow")
+scale = Vector2(1.7, 1)
+offset = Vector2(0, -19)
+
+[node name="ViseBoard" type="Sprite2D" parent="Layout/Actors"]
+position = Vector2(89, 61)
+rotation = 1.5707963
+scale = Vector2(0.5, 1.0)
+texture = ExtResource("workshop")
+region_enabled = true
+region_rect = Rect2(16, 122, 8, 28)
+

@@ -28,7 +28,7 @@ missions = {2: [
     "action": "deliver",
     "items": ["spinach"],
     "detail": "headman",
-    "goal": 5
+    "goal": 3
   },
   {
     "id": "farming_visit_headman",
@@ -39,7 +39,7 @@ missions = {2: [
   {
     "id": "farming_make_fertilizer",
     "giver": "headman",
-    "label": "목조 제작대에서\n소똥 비료 1개 만들기",
+    "label": "소똥 비료 1개 만들기",
     "on_request": true
   },
   {
@@ -50,10 +50,9 @@ missions = {2: [
   },
   {
     "id": "shop_hoe_lesson",
-    "giver": "shopkeeper",
+    "giver": "headman",
     "on_request": true,
-    "label": "호미로 거두는 첫 수확",
-    "goal": 3
+    "label": "호미로 거두는 첫 수확"
   }
 ], 3: [{
   "id": "farming_harvest_lettuce",

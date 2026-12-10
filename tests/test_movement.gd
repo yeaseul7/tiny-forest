@@ -18,6 +18,52 @@ func release_input() -> void:
 	for action in ["move_left", "move_right", "move_up", "move_down"]:
 		Input.action_release(action)
 
+func tap_key(code: Key, echo := false) -> void:
+	for pressed in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = code
+		event.physical_keycode = code
+		event.pressed = pressed
+		event.echo = pressed and echo
+		root.push_input(event, true)
+
+func check_yard_bench() -> void:
+	var game := MainScene.instantiate()
+	root.add_child(game)
+	var player = game.get_node("Farm/Player")
+	var visual = player.get_node("Visual")
+	var bench: Vector2i = game.grid.yard_props.find_key("bench")
+	var approach: Vector2 = game.grid.cell_center(bench + Vector2i.DOWN)
+	player.position = approach
+	player.facing = Vector2i.LEFT
+	check(not player.can_sit_on_bench(), "등진 벤치는 착석 대상에서 제외")
+	player.facing = Vector2i.UP
+	game.inventory.select_slot(1)
+	tap_key(KEY_SPACE)
+	check(not player.is_seated, "설치 중에는 Space로 벤치에 앉지 않음")
+	game.inventory.select_slot(3)
+	player.position = game.grid.cell_center(bench + Vector2i.DOWN * 2)
+	tap_key(KEY_SPACE)
+	check(not player.is_seated, "멀리서 Space를 눌러도 착석하지 않음")
+	player.position = approach
+	tap_key(KEY_SPACE)
+	check(player.is_seated and visual.animation == &"sit_down" and player.occupied_cell() == bench and not player.get_node("HeldItem").visible, "물뿌리개를 든 농부가 도구를 내려놓고 벤치에 착석")
+	check(player.standing_position == approach and player.residents.blocking_feet(game.get_node("Farm/Headman")).has(approach), "앉은 동안 저장·하차 위치에 주민이 서지 않음")
+	tap_key(KEY_SPACE, true)
+	tap_key(KEY_I)
+	tap_key(KEY_SPACE)
+	tap_key(KEY_LEFT)
+	check(player.is_seated and player.inventory_open, "키 반복과 가방 안 입력은 착석 상태 유지")
+	tap_key(KEY_ESCAPE)
+	tap_key(KEY_SPACE)
+	check(not player.is_seated and player.position == approach and player.facing == Vector2i.UP and visual.animation == &"idle_up", "Space로 일어나 원래 자리에서 벤치를 바라봄")
+	tap_key(KEY_SPACE)
+	Input.action_press("move_right")
+	player._physics_process(1.0 / 60.0)
+	release_input()
+	check(not player.is_seated and player.position.x > approach.x and player.occupied_cell() != bench and visual.animation == &"walk_right", "이동 키로 일어나 곧바로 안전한 자리에서 걷기")
+	game.free()
+
 func check_resident_walk() -> void:
 	var game := MainScene.instantiate()
 	root.add_child(game)
@@ -307,6 +353,7 @@ func run() -> void:
 	for tile in [16, 32, 64]:
 		check_building_walk(tile)
 	scene.free()
+	check_yard_bench()
 	check_resident_walk()
 	var resized = MainScene.instantiate()
 	resized.settings = load("res://config/default_settings.tres").duplicate()

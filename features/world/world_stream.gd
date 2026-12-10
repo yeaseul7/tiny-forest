@@ -45,9 +45,6 @@ func configure(grid: RefCounted, view: Node2D) -> void:
 		_ground_material.set_shader_parameter("tile_size", float(grid.tile_size))
 		if grid.farm_meadow.has_area():
 			_ground_material.set_shader_parameter("landscape", true)
-			_ground_material.set_shader_parameter("origin", Vector2(grid.bed_rect.get_center()))
-			_ground_material.set_shader_parameter("pond_center", grid.pond_center)
-			_ground_material.set_shader_parameter("pond_radii", grid.POND_RADII)
 			_ground_material.set_shader_parameter("workyard", grid.woody_door / grid.tile_size + Vector2(-1.35, 0.75))
 			_ground_material.set_shader_parameter("garden", grid.headman_door / grid.tile_size + Vector2(0.6, 0.85))
 	_tiles.tile_size = Vector2i.ONE * roundi(32 * art.terrain_density)

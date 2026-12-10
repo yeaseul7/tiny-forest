@@ -10,6 +10,8 @@
 
 [ext_resource type="PackedScene" path="res://features/ui/controls_help.tscn" id="help"]
 [ext_resource type="PackedScene" path="res://features/shop/seed_shop.tscn" id="shop"]
+[ext_resource type="PackedScene" path="res://features/cabin/cabin_room.tscn" id="cabin_room"]
+[ext_resource type="PackedScene" path="res://features/cabin/woody_room.tscn" id="woody_room"]
 [ext_resource type="PackedScene" path="res://features/shop/shop_room.tscn" id="shop_room"]
 [ext_resource type="Script" path="res://features/world/forage.gd" id="forage"]
 [ext_resource type="Script" path="res://features/world/world_stream.gd" id="world"]
@@ -143,6 +145,10 @@ offset_top = 20.0
 [node name="Inventory" parent="HUD" instance=ExtResource("4")]
 
 [node name="Controls" parent="HUD" instance=ExtResource("help")]
+
+[node name="CabinRoom" parent="HUD" instance=ExtResource("cabin_room")]
+
+[node name="WoodyRoom" parent="HUD" instance=ExtResource("woody_room")]
 
 [node name="ShopRoom" parent="HUD" instance=ExtResource("shop_room")]
 

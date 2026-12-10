@@ -2,7 +2,7 @@ extends ColorRect
 
 signal conversation_closed
 signal wood_accepted
-signal order_filled
+signal order_filled(amount_paid: int)
 
 const ShopOrder := preload("res://features/greeting/shop_order.gd")
 var first_order: ShopOrder
@@ -24,17 +24,7 @@ const SHOP_ICONS = {
 }
 enum Page { CLOSED, ENTERING, TALK, BUY, SELL, LEAVING }
 enum Mood { NEUTRAL, HAPPY, SURPRISED, WORRIED }
-enum Conversation { GREETING, THANKS, HOE_LESSON, HOE_ACCEPTED, HOE_FOLLOWUP, HOE_REPORTED, WOOD_THANKS }
-# 농사를 잘 모르는 상점 주인이 호미 이야기를 꺼내는 순서. 마지막 쪽에서 수락한다.
-const HOE_LESSON_LINES := [
-	"%s님, 사실 요즘 고민이 하나 있어요.",
-	"손님들이 농기구를 자주 물어보시는데…\n저는 직접 농사를 지어 본 적이 별로 없거든요.",
-	"얼마 전엔 호미로 거두면 뭐가 좋냐는 질문에\n얼마나 당황했는지 몰라요.",
-	"호미로 작물 세 포기만 거둬 보시고\n어땠는지 알려주실래요?",
-]
-# 호미 사용감 선택지별 반응. 보상 차이는 없고 공통 마무리 대사가 뒤따른다.
-const HOE_ANSWERS := ["흙을 풀어 주니 편했어요.", "손으로 뽑는 것보다 수월했어요.", "아직 손으로 거두는 게 더 익숙해요."]
-const HOE_REACTIONS := ["흙을 풀어 준다… 잘 적어 둬야겠어요!", "수월하다… 손님들께 그대로 전할게요!", "그럴 수도 있군요! 손에 익은 게 제일이죠."]
+enum Conversation { GREETING, THANKS, WOOD_THANKS }
 # 납품 감사 인사를 읽을 시간. 이후 대화창이 저절로 닫힌다.
 const THANKS_HOLD := 1.6
 const WELCOME_LINE := "어서 오세요! 오늘은 어떤 걸 찾으세요?"
@@ -55,8 +45,6 @@ var page := Page.CLOSED
 var visited := false
 var _customer_name := ""
 var _conversation := Conversation.GREETING
-var _hoe_page := 0
-var _hoe_answer := 0
 var _bench_greeting := false
 var _daily_line := WELCOME_LINE
 var category: int = -1
@@ -82,10 +70,6 @@ func configure(model: RefCounted, actor: Node2D, request: ShopOrder) -> void:
 	_fit_dialogue()
 	%WoodRequest.pressed.connect(_wood_request_pressed)
 	%DeliverOrder.pressed.connect(_deliver_order)
-	%HoeLesson.pressed.connect(_hear_hoe_lesson)
-	%AcceptHoeLesson.pressed.connect(_accept_hoe_lesson)
-	for answer in HOE_ANSWERS.size():
-		_hoe_answer_button(answer).pressed.connect(_answer_hoe.bind(answer))
 	inventory = model
 	player = actor
 	catalog_view.offer_selected.connect(_select)
@@ -165,36 +149,18 @@ static func portrait_for(face: Mood) -> AtlasTexture:
 	return region
 
 func _choices(enabled: bool) -> void:
-	var confirming := _conversation in [Conversation.HOE_LESSON, Conversation.HOE_FOLLOWUP]
-	var answering := _conversation == Conversation.HOE_FOLLOWUP
-	%AcceptHoeLesson.text = tr("네, 써 볼게요.") if _hoe_page == HOE_LESSON_LINES.size() - 1 else tr("다음")
-	for answer in HOE_ANSWERS.size():
-		var button := _hoe_answer_button(answer)
-		button.text = tr(HOE_ANSWERS[answer])
-		button.visible = enabled and answering
-	# 호미 사용감 대답 세 줄은 구매·판매 줄까지 내려 쌓고, 닫기 단추와 겹치지 않게 그동안 숨긴다. Esc로는 나갈 수 있다.
-	%Requests.offset_bottom = -16.0 if answering else -58.0
+	%Requests.offset_bottom = -58.0
 	%Requests.offset_top = %Requests.offset_bottom - 36.0
-	%Choices.visible = enabled and not answering
-	%BuyMenu.visible = not confirming
-	%SellMenu.visible = not confirming
-	%AcceptHoeLesson.visible = confirming and not answering
-	%Leave.visible = enabled and not answering
-	%DeliverOrder.visible = enabled and not confirming and (first_order.active(inventory) or first_order.wood_active(inventory))
-	%HoeLesson.visible = enabled and not confirming and first_order.can_offer_hoe_lesson(inventory)
+	%Choices.visible = enabled
+	%Leave.visible = enabled
+	%DeliverOrder.visible = enabled and (first_order.active(inventory) or first_order.wood_active(inventory))
 	var overlap := first_order.active(inventory) and first_order.wood_active(inventory)
-	%WoodRequest.visible = enabled and not confirming and (overlap or first_order.can_accept_at_counter(inventory))
+	%WoodRequest.visible = enabled and (overlap or first_order.can_accept_at_counter(inventory))
 	%WoodRequest.text = tr("목재 %d개 건네기") % ShopOrder.WOOD_GOAL if overlap else tr("작업대 수리 맡기")
 	%WoodRequest.disabled = overlap and first_order.wood_in_bag(inventory) < ShopOrder.WOOD_GOAL
 	if %DeliverOrder.visible:
 		_present_order() if first_order.active(inventory) else _present_wood_order()
-	if enabled and answering:
-		%HoeAnswerSoil.grab_focus()
-	elif enabled and confirming:
-		%AcceptHoeLesson.grab_focus()
-	elif %HoeLesson.visible:
-		%HoeLesson.grab_focus()
-	elif enabled:
+	if enabled:
 		%BuyMenu.grab_focus()
 
 func _present_order() -> void:
@@ -239,11 +205,12 @@ func _wood_request_pressed() -> void:
 		_deliver_wood()
 
 func _deliver_wood() -> void:
-	if inventory.fulfill_wood_request(first_order) > 0:
+	var amount_paid: int = inventory.fulfill_wood_request(first_order)
+	if amount_paid > 0:
 		_conversation = Conversation.WOOD_THANKS
 		_choices(true)
 		_greeting()
-		order_filled.emit()
+		order_filled.emit(amount_paid)
 		%Chime.play()
 
 func _deliver_order() -> void:
@@ -252,64 +219,18 @@ func _deliver_order() -> void:
 	if not first_order.active(inventory) and first_order.wood_active(inventory):
 		_deliver_wood()
 		return
-	if inventory.fulfill_shop_order(first_order) > 0:
+	var amount_paid: int = inventory.fulfill_shop_order(first_order)
+	if amount_paid > 0:
 		# 감사 인사만 하고 대화를 닫는다. 다음 부탁은 머리 위 느낌표를 보고 다시 말을 걸면 듣는다.
 		_conversation = Conversation.THANKS
 		_greeting()
-		order_filled.emit()
+		order_filled.emit(amount_paid)
 		%Chime.play()
 		_close(THANKS_HOLD)
-
-func _hear_hoe_lesson() -> void:
-	if page == Page.TALK and first_order.can_offer_hoe_lesson(inventory):
-		_conversation = Conversation.HOE_LESSON
-		_hoe_page = 0
-		_greeting()
-		_choices(true)
-
-func _accept_hoe_lesson() -> void:
-	if page != Page.TALK:
-		return
-	match _conversation:
-		Conversation.HOE_LESSON:
-			if _hoe_page < HOE_LESSON_LINES.size() - 1:
-				_hoe_page += 1
-			elif not first_order.start_hoe_lesson(inventory):
-				return
-			else:
-				_conversation = Conversation.HOE_ACCEPTED
-		_:
-			return
-	_greeting()
-	_choices(true)
-
-func _hoe_answer_button(answer: int) -> Button:
-	return [%HoeAnswerSoil, %HoeAnswerEasier, %HoeAnswerHand][answer]
-
-func _answer_hoe(answer: int) -> void:
-	if page != Page.TALK or _conversation != Conversation.HOE_FOLLOWUP:
-		return
-	_hoe_answer = answer
-	first_order.acknowledge_hoe_followup()
-	_conversation = Conversation.HOE_REPORTED
-	_greeting()
-	_choices(true)
 
 func _greeting() -> void:
 	if _conversation == Conversation.THANKS:
 		_say(tr("와, 정말 싱싱하네요! 앞으로 %s님 농장에 자주 부탁드려야겠어요.") % _customer(), Mood.HAPPY)
-	elif _conversation == Conversation.HOE_LESSON:
-		var line := tr(HOE_LESSON_LINES[_hoe_page])
-		_say(line % _customer() if line.contains("%s") else line, Mood.SURPRISED if _hoe_page == 2 else Mood.NEUTRAL)
-	elif _conversation == Conversation.HOE_ACCEPTED:
-		var line := tr("역시 농부님께 직접 묻는 게 제일이네요!\n다음에 들르시면 꼭 이야기해 주세요.")
-		if inventory.quantity("hoe") == 0:
-			line += "\n" + tr("호미는 가게에도 있고,\n제작대에서 직접 만드셔도 돼요.")
-		_say(line, Mood.HAPPY)
-	elif _conversation == Conversation.HOE_FOLLOWUP:
-		_say(tr("그래서 호미는 어떠셨어요?\n손으로 뽑을 때보다 편하던가요?"), Mood.NEUTRAL)
-	elif _conversation == Conversation.HOE_REPORTED:
-		_say(tr(HOE_REACTIONS[_hoe_answer]) + "\n" + tr("이제 손님이 물어보셔도\n모르는 척 안 해도 되겠네요. 헤헤."), Mood.HAPPY)
 	elif _conversation == Conversation.WOOD_THANKS:
 		_say(tr("덕분에 작업대를 버리지 않아도 되겠네요. 정말 고마워요, %s님!") % _customer(), Mood.HAPPY)
 	elif first_order.active(inventory):
@@ -341,8 +262,6 @@ func _enter(customer_name := "") -> void:
 	var dim := create_tween()
 	dim.tween_property(self, "color:a", 0.18, 0.25)
 	await dim.finished
-	if first_order.has_hoe_followup():
-		_conversation = Conversation.HOE_FOLLOWUP
 	# 고친 작업대는 수리 뒤 첫 방문에 꼭 자랑하고, 이후에는 가끔 인사에 섞는다.
 	_bench_greeting = first_order.wood_delivered(inventory) and (not first_order.repair_remarked or randi() % 3 == 0)
 	if _bench_greeting:

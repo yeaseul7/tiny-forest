@@ -4,9 +4,10 @@ signal tree_shaken(cell: Vector2i)
 signal weed_collected(cell: Vector2i, icon: Texture2D)
 signal wood_collected(cell: Vector2i, icon: Texture2D, amount: int)
 signal axe_struck(cell: Vector2i, player_foot: Vector2)
+signal chop_blocked(cell: Vector2i)
 signal rare_harvested(cell: Vector2i, icon: Texture2D)
-signal harvest_collected(tool_id: String)
-signal preview_changed(cell: Vector2i, is_tree: bool)
+signal harvest_collected(tool_id: String, produce_id: String)
+signal preview_changed(cell: Vector2i, kind: PreviewKind)
 signal world_focus_changed(area: Rect2i)
 signal tillable_changed(cells: Array[Vector2i], row: Array[Vector2i])
 
@@ -21,12 +22,14 @@ var _mouse_selected := false
 var _mouse_cell := NO_CELL
 var _focus_area := Rect2i()
 var _preview_cell := NO_CELL
-var _preview_is_tree := false
+var _preview_kind := PreviewKind.GROUND
+var _blocked_hint_sent := false
 var _work_origin := Vector2.ZERO
 var _last_aim := Vector2.ZERO
 var _last_auto_cell := NO_CELL
 
 enum State { IDLE, WORKING, COMPLETED, CANCELLED }
+enum PreviewKind { GROUND, TREE, BLOCKED_TREE }
 const ItemDefinition = preload("res://config/item_definition.gd")
 const CONSUMABLE_KINDS := {
 	"plant": ItemDefinition.Kind.SEED,
@@ -121,6 +124,10 @@ func uses_boundary_target(cell: Vector2i) -> bool:
 func _resolve_action(cell: Vector2i) -> Dictionary:
 	if _grid.has_weed(cell):
 		return {"action": "weed_pull", "equipment": _player.bare_hands_tool}
+	return _equipment_action(cell)
+
+## 잡초를 빼고 손에 든 장비로 이 칸에서 할 수 있는 작업.
+func _equipment_action(cell: Vector2i) -> Dictionary:
 	var resolved := _action_from(tool, cell)
 	if not resolved.is_empty() or tool == _player.bare_hands_tool or uses_boundary_target(cell):
 		return resolved
@@ -136,6 +143,8 @@ func _action_equipment_at(cell: Vector2i) -> Resource:
 	var resolved := _resolve_action(cell)
 	if not resolved.is_empty():
 		return resolved.equipment
+	if _too_big_to_chop(cell):
+		return tool
 	if _grid.forage.has(cell) or _grid.tree_feet.has(cell):
 		return _player.bare_hands_tool
 	return tool if tool != null else _player.bare_hands_tool
@@ -198,16 +207,26 @@ func _in_reach(cell: Vector2i) -> bool:
 func _action_at(cell: Vector2i) -> String:
 	return String(_resolve_action(cell).get("action", ""))
 
+func _tree_preview(cell: Vector2i) -> PreviewKind:
+	if _grid.tree_feet.has(cell):
+		if _too_big_to_chop(cell):
+			return PreviewKind.BLOCKED_TREE
+		if _action_at(cell) in ["shake", "chop"]:
+			return PreviewKind.TREE
+	return PreviewKind.GROUND
+
 func is_tree_target(cell: Vector2i) -> bool:
-	return _grid.tree_feet.has(cell) and _action_at(cell) in ["shake", "chop"]
+	return _tree_preview(cell) != PreviewKind.GROUND
+
+func shows_blocked_tree() -> bool:
+	return _preview_kind == PreviewKind.BLOCKED_TREE
 
 func has_feedback_target(cell: Vector2i) -> bool:
 	var selected: Resource = _player.inventory.selected_item() if _player.inventory != null else null
-	if _grid.has_weed(cell):
-		return true
+	# 잡초는 따로 포커스를 끌지 않는다. 뽑기는 Space가 그 땅에서 바로 처리한다.
 	if tool != null and tool.tills_in_rows() and _grid.is_farmland(cell):
 		return _grid.can_till(cell)
-	if _grid.blocks.has(cell) or _grid.boundary.drops.has(cell) or _grid.forage.has(cell) or _grid.tree_feet.has(cell) or _grid.stumps.has(cell) or _grid.can_harvest(cell) or (_grid.planted_crop(cell) != null and _grid.harvest_count(cell) > 0) or not _resolve_action(cell).is_empty():
+	if _grid.blocks.has(cell) or _grid.boundary.drops.has(cell) or _grid.forage.has(cell) or _grid.tree_feet.has(cell) or _grid.stumps.has(cell) or _grid.can_harvest(cell) or (_grid.planted_crop(cell) != null and _grid.harvest_count(cell) > 0) or not _equipment_action(cell).is_empty():
 		return true
 	return _grid.can_plant(cell) and selected != null and selected.crop != null
 
@@ -258,7 +277,7 @@ func update_target() -> void:
 		if placement != null and _player.inventory != null:
 			field_action = placement.field_action(aim, next)
 			match field_action:
-				&"headman": next = NO_CELL
+				&"headman", &"woody", &"cabin", &"woody_home": next = NO_CELL
 				&"storage": next = aim
 				&"bench": next = _grid.cell_at(_grid.bench_bounds.position)
 				&"shop": next = _grid.cell_at(_grid.shop_door)
@@ -276,14 +295,15 @@ func update_target() -> void:
 	var preview := next
 	if is_working() or field_action in [&"shop", &"bench"] or opening_chest:
 		preview = NO_CELL
-	var preview_tree := field_action == &"work" and is_tree_target(preview)
-	if preview != _preview_cell or preview_tree != _preview_is_tree:
+	var kind := _tree_preview(preview) if field_action == &"work" else PreviewKind.GROUND
+	if preview != _preview_cell or kind != _preview_kind:
 		_preview_cell = preview
-		_preview_is_tree = preview_tree
-		preview_changed.emit(preview, preview_tree)
+		_preview_kind = kind
+		_blocked_hint_sent = false
+		preview_changed.emit(preview, kind)
 	# 나뭇가지 더미와 숲의 작업 표시는 월드 위에, 농지 표시는 작물 아래에 그린다.
 	var focus := Rect2i()
-	if row.is_empty() and preview != NO_CELL and not preview_tree and (field_action == &"storage" or _grid.blocks.has(preview) or _grid.stumps.has(preview) or not _grid.home.has_point(preview)):
+	if row.is_empty() and preview != NO_CELL and kind == PreviewKind.GROUND and (field_action == &"storage" or _grid.blocks.has(preview) or _grid.stumps.has(preview) or not _grid.home.has_point(preview)):
 		focus = Rect2i(preview, Vector2i.ONE)
 	if focus != _focus_area:
 		_focus_area = focus
@@ -340,12 +360,18 @@ func targets_boundary_work() -> bool:
 func targets_forage() -> bool:
 	return _grid != null and _grid.forage.has(selected_cell)
 
-func try_pull_facing_weed() -> bool:
+## Space를 누른 땅의 잡초를 먼저 뽑는다. 고른 칸에 잡초가 있으면 그 칸, 아니면 바라보는 앞 칸이다.
+func try_pull_weed() -> bool:
+	if is_working() or _player == null:
+		return false
+	update_target()
 	var cell: Vector2i = _player.occupied_cell() + _player.facing
+	if selected_cell != NO_CELL and _grid.has_weed(selected_cell):
+		cell = selected_cell
 	if not _grid.has_weed(cell):
 		return false
 	# 가방이 가득 차도 같은 입력이 설치나 수확으로 흘러가지 않게 소비한다.
-	if not is_working() and _can_apply("weed_pull", cell, _player.bare_hands_tool) and _in_reach(cell):
+	if _can_apply("weed_pull", cell, _player.bare_hands_tool) and _in_reach(cell):
 		_start_resolved(cell, _resolve_action(cell))
 	return true
 
@@ -360,8 +386,11 @@ func try_start(from_click := false) -> bool:
 	var resolved := _resolve_action(cell)
 	if resolved.is_empty():
 		message = action_hint()
+		if shows_blocked_tree() and not _blocked_hint_sent:
+			_blocked_hint_sent = true
+			chop_blocked.emit(cell)
 		return false
-	if resolved.action == "weed_pull" and (from_click or cell != _player.occupied_cell() + _player.facing or not _can_apply("weed_pull", cell, resolved.equipment)):
+	if resolved.action == "weed_pull" and (from_click or not _can_apply("weed_pull", cell, resolved.equipment)):
 		return false
 	return _start_resolved(cell, resolved)
 
@@ -468,7 +497,7 @@ func advance(delta: float) -> void:
 			if applied:
 				if _player.inventory.add_item(produce_id, 1, crop_id):
 					_grid.events.first_harvest = true
-					harvest_collected.emit("" if active_tool == _player.bare_hands_tool else _active_item_id)
+					harvest_collected.emit("" if active_tool == _player.bare_hands_tool else _active_item_id, produce_id)
 				var produce: Resource = _player.inventory.catalog[produce_id]
 				if produce.is_rare_produce:
 					rare_harvested.emit(work_cell, produce.icon)

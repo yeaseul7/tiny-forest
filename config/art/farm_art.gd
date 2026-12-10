@@ -36,10 +36,13 @@ extends Resource
 @export var fence: Texture2D
 @export var seed_shop: Texture2D
 @export var starter_cabins: Array[Texture2D]
+@export var couple_house: Texture2D
+@export var couple_frames: SpriteFrames
 @export var woody_house: Texture2D
 @export var woody: Texture2D
 @export var headman_house: Texture2D
 @export var headman_flag: Texture2D
+@export var headman_bench: Texture2D
 @export var workbench_views: SpriteFrames
 @export var shopkeeper: Texture2D
 
@@ -48,7 +51,7 @@ func density(texture: Texture2D) -> float:
 		return woody_density
 	if texture == shopkeeper:
 		return shopkeeper_density
-	if starter_cabins.has(texture) or texture == fence or texture == trees or texture == cherry_trees or texture == christmas_trees or texture == snowman or texture == seed_shop or texture == woody_house or texture == headman_house or texture == headman_flag:
+	if starter_cabins.has(texture) or texture == fence or texture == trees or texture == cherry_trees or texture == christmas_trees or texture == snowman or texture == seed_shop or texture == couple_house or texture == woody_house or texture == headman_house or texture == headman_flag or texture == headman_bench:
 		return structure_density
 	if texture == planted or texture == wet_planted:
 		return crop_density

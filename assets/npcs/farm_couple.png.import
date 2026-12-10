@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bpdo7uihnqvs7"
-path="res://.godot/imported/woody_events.png-41a72461066447182b502e5007037a7a.ctex"
+uid="uid://dir2gi283c1qc"
+path="res://.godot/imported/farm_couple.png-e99d3affc12a184ce19ac18ab8130387.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/npcs/woody_events.png"
-dest_files=["res://.godot/imported/woody_events.png-41a72461066447182b502e5007037a7a.ctex"]
+source_file="res://assets/npcs/farm_couple.png"
+dest_files=["res://.godot/imported/farm_couple.png-e99d3affc12a184ce19ac18ab8130387.ctex"]
 
 [params]
 

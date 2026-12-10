@@ -102,38 +102,6 @@ custom_minimum_size = Vector2(0, 36)
 theme_type_variation = &"DialogueChoice"
 mouse_default_cursor_shape = 2
 
-[node name="HoeLesson" type="Button" parent="Dialogue/Requests"]
-unique_name_in_owner = true
-visible = false
-custom_minimum_size = Vector2(0, 36)
-theme_type_variation = &"DialogueChoice"
-mouse_default_cursor_shape = 2
-text = "호미 부탁 듣기"
-
-[node name="HoeAnswerSoil" type="Button" parent="Dialogue/Requests"]
-unique_name_in_owner = true
-visible = false
-custom_minimum_size = Vector2(0, 36)
-theme_type_variation = &"DialogueChoice"
-mouse_default_cursor_shape = 2
-text = "흙을 풀어 주니 편했어요."
-
-[node name="HoeAnswerEasier" type="Button" parent="Dialogue/Requests"]
-unique_name_in_owner = true
-visible = false
-custom_minimum_size = Vector2(0, 36)
-theme_type_variation = &"DialogueChoice"
-mouse_default_cursor_shape = 2
-text = "손으로 뽑는 것보다 수월했어요."
-
-[node name="HoeAnswerHand" type="Button" parent="Dialogue/Requests"]
-unique_name_in_owner = true
-visible = false
-custom_minimum_size = Vector2(0, 36)
-theme_type_variation = &"DialogueChoice"
-mouse_default_cursor_shape = 2
-text = "아직 손으로 거두는 게 더 익숙해요."
-
 [node name="Choices" type="HBoxContainer" parent="Dialogue"]
 unique_name_in_owner = true
 anchor_left = 1.0
@@ -161,15 +129,6 @@ custom_minimum_size = Vector2(104, 36)
 theme_type_variation = &"DialogueChoice"
 self_modulate = Color(0.88, 0.98, 1, 1)
 text = "판매하기"
-mouse_default_cursor_shape = 2
-
-[node name="AcceptHoeLesson" type="Button" parent="Dialogue/Choices"]
-unique_name_in_owner = true
-visible = false
-size_flags_horizontal = 3
-custom_minimum_size = Vector2(0, 36)
-theme_type_variation = &"DialogueChoice"
-text = "네, 써 볼게요."
 mouse_default_cursor_shape = 2
 
 [node name="Leave" type="Button" parent="Dialogue"]

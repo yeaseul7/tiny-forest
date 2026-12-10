@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://1odxorknqjt3"
-path="res://.godot/imported/woody_hammer.png-fa1e797a7f791322bdae29b3108d1c21.ctex"
+uid="uid://x5akc8s4xht4"
+path="res://.godot/imported/headman_bench.png-859c892448a5aee7cee4411cbf5b1add.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/npcs/woody_hammer.png"
-dest_files=["res://.godot/imported/woody_hammer.png-fa1e797a7f791322bdae29b3108d1c21.ctex"]
+source_file="res://assets/structures/headman_bench.png"
+dest_files=["res://.godot/imported/headman_bench.png-859c892448a5aee7cee4411cbf5b1add.ctex"]
 
 [params]
 

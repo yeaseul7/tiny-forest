@@ -110,7 +110,7 @@ func pointed_work_cell(ground: Vector2i, candidates: Array[Vector2i]) -> Vector2
 	return work.NO_CELL if player.grid.tree_feet.has(ground) else ground
 
 func active() -> bool:
-	if editing or player.inventory == null or not _in_field or selection_cancelled():
+	if editing or player.is_seated or player.inventory == null or not _in_field or selection_cancelled():
 		return false
 	var item: Resource = player.inventory.selected_item()
 	return item != null and item.placement != null and (item.id != Grid.BENCH_ITEM or not player.grid.bench_bounds.has_area())
@@ -130,6 +130,33 @@ func _resident_in_reach(actor: Node2D) -> bool:
 func can_talk_to_headman() -> bool:
 	return _in_field and not editing and not player.interaction_blocked and not work.is_working() and not active() and _headman_at_farm() and _resident_in_reach(farm.get_node("Headman"))
 
+## Space로 바로 말을 걸 수 있는 가까운 주민. 이장님을 먼저 고른다.
+func resident_in_talk_range() -> StringName:
+	if can_talk_to_headman():
+		return &"headman"
+	if can_talk_to_woody() and not _points_at_woody_house():
+		return &"woody"
+	return &""
+
+func can_talk_to_woody() -> bool:
+	return _in_field and not editing and not player.interaction_blocked and not work.is_working() and not active() and _woody_in_reach()
+
+# 날씨에 따라 우디가 집 안에 있는 동안에는 바깥 작업 자리를 대화 대상으로 잡지 않는다.
+func _woody_in_reach() -> bool:
+	var grid: RefCounted = player.grid
+	if not grid.woody_lot.has_area() or grid.woody_indoors:
+		return false
+	return player.position.distance_to(grid.woody_foot) <= grid.tile_size * 1.6 and not grid.crosses_fence(player.position, grid.woody_foot)
+
+func _targets_woody(aim: Vector2i) -> bool:
+	if not _woody_in_reach():
+		return false
+	var grid: RefCounted = player.grid
+	if not using_mouse():
+		return aim == grid.cell_at(grid.woody_foot)
+	var body_scale: float = grid.tile_size / 32.0 * preload("res://features/greeting/resident_body.gd").FIELD_SCALE
+	return Rect2(grid.woody_foot - Vector2(11, 41) * body_scale, Vector2(22, 44) * body_scale).has_point(pointer_in_farm())
+
 func _headman_at_farm() -> bool:
 	var visit = farm.get_node("Headman/Visit")
 	return visit.place == visit.Place.FARM
@@ -148,6 +175,20 @@ func _points_at_home(aim: Vector2i) -> bool:
 		return door_box.has_point(pointer_in_farm())
 	return aim == grid.cell_at(door) or (player.occupied_cell() == grid.cell_at(door) and player.facing == Vector2i.UP)
 
+func _points_at_woody_house() -> bool:
+	var grid: RefCounted = player.grid
+	return grid.woody_lot.has_area() and _points_at_door(grid.woody_door, grid.woody_house_scale)
+
+func _points_at_door(door: Vector2, house_scale: float) -> bool:
+	var grid: RefCounted = player.grid
+	var porch := Rect2(door + Vector2(-0.5, 0) * grid.tile_size, Vector2(1.0, 1.1) * grid.tile_size)
+	if not porch.has_point(player.position) or grid.crosses_fence(player.position, door):
+		return false
+	if not using_mouse():
+		return player.facing == Vector2i.UP
+	var pixel: float = grid.tile_size / 32.0 * house_scale
+	return Rect2(door - Vector2(11, 35) * pixel, Vector2(22, 40) * pixel).has_point(pointer_in_farm())
+
 func _targets_resident(actor: Node2D, aim: Vector2i) -> bool:
 	if not _resident_in_reach(actor):
 		return false
@@ -163,10 +204,16 @@ func field_action(aim: Vector2i, work_cell: Vector2i) -> StringName:
 	var grid: RefCounted = player.grid
 	var standing: Vector2i = player.occupied_cell()
 	if not active():
+		if grid.cabin_lot.has_area() and _points_at_door(grid.cabin_door, grid.cabin_scale):
+			return &"cabin"
+		if _points_at_woody_house():
+			return &"woody_home"
 		if _points_at_home(aim):
 			return &"headman_home"
 		if _headman_at_farm() and _targets_resident(farm.get_node("Headman"), aim):
 			return &"headman"
+		if _targets_woody(aim):
+			return &"woody"
 		var door: Vector2 = grid.shop_door
 		var porch := Rect2(door - Vector2(0.48, 0.4) * grid.tile_size, Vector2(0.96, 1.20) * grid.tile_size)
 		if not shopkeeper_away and grid.shop_bounds.has_area() and porch.has_point(player.position):

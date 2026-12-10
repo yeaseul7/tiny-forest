@@ -9,7 +9,7 @@ var _hidden := false
 func blocking_feet(mover: Node2D) -> PackedVector2Array:
 	var feet := PackedVector2Array()
 	if mover != player:
-		feet.append(player.position)
+		feet.append(player.standing_position)
 	for actor in _feet:
 		if actor == mover or not actor.is_visible_in_tree():
 			continue

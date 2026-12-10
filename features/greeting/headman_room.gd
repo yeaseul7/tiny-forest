@@ -12,6 +12,7 @@ const WALK_SPEED := 80.0
 
 @export var walkable_floor := FLOOR
 @export var doorway := DOORWAY
+@export_range(0.5, 1.0) var screen_fraction := ROOM_SCALE
 
 @onready var layout: Node2D = $Layout
 @onready var background: Sprite2D = $Layout/Background
@@ -26,10 +27,10 @@ func _ready() -> void:
 	set_physics_process(false)
 
 func fit(screen: Rect2) -> void:
-	var image_size := background.texture.get_size()
-	var factor: float = minf(screen.size.x / image_size.x, screen.size.y / image_size.y)
+	var room_size := background.texture.get_size() * background.scale
+	var factor := minf(screen.size.x / room_size.x, screen.size.y / room_size.y) * screen_fraction
 	layout.scale = Vector2.ONE * factor
-	layout.position = (screen.get_center() - image_size * background.scale * factor * 0.5).round()
+	layout.position = (screen.get_center() - room_size * factor * 0.5).round()
 	_place_door_hint()
 
 func face_host() -> void:
@@ -51,7 +52,7 @@ func stop_walking() -> void:
 
 func _can_stand(foot: Vector2) -> bool:
 	var host_feet := Rect2(host.position - Vector2(10, 5), Vector2(20, 10))
-	return (walkable_floor.has_point(foot) or doorway.has_point(foot)) and not host_feet.has_point(foot)
+	return (walkable_floor.has_point(foot) or doorway.has_point(foot)) and not (host.visible and host_feet.has_point(foot))
 
 func _face(direction: Vector2) -> void:
 	if absf(direction.x) > absf(direction.y):
@@ -99,7 +100,7 @@ func interact(event: InputEvent) -> void:
 		return
 	if doorway.has_point(guest.position) and (not click or doorway.has_point(point) or $DoorHint.get_global_rect().has_point(click.position)):
 		_request_exit()
-	elif _near_host():
+	elif host.visible and _near_host():
 		var target := layout.to_global(point)
 		var on_marker := request_marker.is_visible_in_tree() and request_marker.get_rect().has_point(request_marker.to_local(target))
 		if not click or on_marker or host.get_rect().has_point(host.to_local(target)):

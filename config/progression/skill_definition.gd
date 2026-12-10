@@ -9,3 +9,11 @@ extends Resource
 # 의뢰 순서는 레벨 순, 같은 레벨 안에서는 목록 순서다.
 # 해당 단계의 모든 목표를 완료해야 승급한다. 행동 조건이 없는 의뢰는 의뢰 완료 시 기록한다.
 @export var missions: Dictionary[int, Array]
+
+func mission_goal(mission_id: String) -> int:
+	for group: Array in missions.values():
+		for mission: Dictionary in group:
+			if mission.id == mission_id:
+				return mission.get("goal", 1)
+	assert(false, mission_id)
+	return 0
