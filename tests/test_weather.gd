@@ -57,6 +57,9 @@ func run() -> void:
 	check(view.cracked_cells().is_empty(), "비 오는 날에는 밭 갈라짐 없음")
 
 	var grid = game.grid
+	check(grid.raining, "비 오는 날에는 농지가 젖는 상태")
+	# 가뭄 연출은 비와 따로 확인한다.
+	grid.set_raining(false)
 	view.present(FORECAST.by_id(&"drought"))
 	var cell: Vector2i = grid.bed_rect.get_center()
 	check(view.cracked_cells().has(cell) and view.cracked_cells().size() == grid.bed_rect.get_area(), "가뭄에는 빈 농지 전체가 갈라진다")
@@ -70,6 +73,25 @@ func run() -> void:
 	check(grid.is_watered(cell) and not grid.is_watered(planted), "날씨 연출은 농사 상태를 바꾸지 않는다")
 	view.present(FORECAST.by_id(&"clear"))
 	check(view.cracked_cells().is_empty() and view.get_node("Sky").get_child_count() == 0 and view.get_node("Tint").color == Color.WHITE, "맑음으로 돌아오면 연출 정리")
+
+	var wetting: Array[StringName] = []
+	for weather: Resource in FORECAST.weathers:
+		if weather.waters_farmland:
+			wetting.append(weather.id)
+	check(wetting == [&"rain", &"thunderstorm", &"typhoon"], "비·뇌우·태풍만 농지를 적신다")
+	var dry_before: Vector2i = grid.bed_rect.position
+	var tilled_in_rain: Vector2i = dry_before + Vector2i(0, 2)
+	var after_rain: Vector2i = dry_before + Vector2i(2, 2)
+	grid.till(dry_before)
+	check(not grid.is_watered(dry_before), "맑은 날 경작한 칸은 마른 상태")
+	game._update_weather()
+	check(grid.raining and grid.is_watered(dry_before), "비가 오면 이미 경작한 농지가 젖는다")
+	check(not grid.is_watered(dry_before + Vector2i.RIGHT), "경작하지 않은 땅은 젖지 않는다")
+	grid.till(tilled_in_rain)
+	check(grid.is_watered(tilled_in_rain), "비 오는 동안 새로 경작한 칸도 바로 젖는다")
+	grid.set_raining(false)
+	grid.till(after_rain)
+	check(grid.is_watered(dry_before) and not grid.is_watered(after_rain), "비가 그쳐도 젖은 흙은 마르지 않고, 이후 경작한 칸은 마른 상태")
 
 	game.queue_free()
 	for file in [path, path + ".legacy"]:

@@ -70,9 +70,9 @@ func run() -> void:
 	inv.progression.restore({"levels": {"installation": 2}})
 	check(inv.progression.level("farming") == 1 and inv.unlock_names("installation", 2).has("스프링클러"), "농사 Lv.1에서도 설치 Lv.2면 상점·숙련도 보상 해금")
 
-	player.position = grid.shop_door
-	tap(KEY_SPACE)
-	await create_timer(0.8).timeout
+	# 상점 실내를 지나 계산대에서 거래한다.
+	await Fixture.visit_shop(game)
+	check(shop.visible, "상점 실내를 지나 계산대 대화 열기")
 	click(shop.get_node("%BuyMenu"))
 	await process_frame
 	click(shop.catalog_view.get_node("%Tabs").get_child(2))
@@ -84,6 +84,7 @@ func run() -> void:
 	tap(KEY_ESCAPE)
 	tap(KEY_ESCAPE)
 	await create_timer(0.85).timeout
+	await Fixture.leave_shop_room(game)
 	tap(KEY_1)
 
 	var outside: Vector2i = vertex + Vector2i.RIGHT

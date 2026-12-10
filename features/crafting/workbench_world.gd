@@ -2,7 +2,7 @@ extends Sprite2D
 
 const Guide := preload("res://features/world/placement_guide.gd")
 
-const ART_SCALE := 0.75
+const ART_SCALE := 0.625
 const TILE_PIXELS := 32.0
 
 var grid: RefCounted

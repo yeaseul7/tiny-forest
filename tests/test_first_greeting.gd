@@ -227,7 +227,7 @@ func run() -> void:
 	check(start.distance_to(game.grid.headman_door) < 1, "첫 방문은 실제 집 문턱에서 시작")
 	visit.advance(0.25)
 	check(game.get_node("Farm/FarmView")._door_open > 0 and npc.position == start, "집 문이 먼저 열림")
-	visit.advance(0.62)
+	visit.advance(0.32)
 	check(npc.position.y > start.y and npc.get_node("Art/Body")._walk.visible, "이장님 보행 거리와 장화 걸음")
 	var forward_steps := {}
 	var approach_time := 0.0
@@ -1037,6 +1037,11 @@ func check_wood_request(game: Node) -> Node:
 	for tool_id in Order.CHOPPING_TOOLS:
 		inv.remove_item(tool_id, inv.quantity(tool_id))
 	inv.remove_item("wood", inv.quantity("wood"))
+	for frame in 600:
+		if game.shop_visit.place == game.shop_visit.Place.FARM:
+			break
+		game.shop_visit.advance(1.0 / 60.0)
+	check(game.shop_visit.place == game.shop_visit.Place.FARM, "목재를 부탁하러 밭에 도착")
 	greeting.greet_from_shop(inv, game.grid)
 	var speech: RichTextLabel = greeting.get_node("Dialogue/Speech")
 	check(speech.get_parsed_text().contains("호미로 거둬 보셨다면서요"), "농장 방문 첫 대사는 호미 이야기")
@@ -1065,6 +1070,10 @@ func check_wood_request(game: Node) -> Node:
 	inv = game.inventory
 	shop = game.get_node("HUD/SeedShop")
 	button = shop.get_node("%DeliverOrder")
+	for frame in 600:
+		if game.shop_visit.place == game.shop_visit.Place.HOME:
+			break
+		game.shop_visit.advance(1.0 / 60.0)
 	check(greeting.shop_order.wood == Order.Wood.ACCEPTED and not game.get_node("StructurePlacement").shopkeeper_away and visible_request_tasks(game).has(["나무를 베어 목재 모으기 2/5", false]), "재접속 후 수락한 목재 의뢰와 진행 수량 복원")
 	await shop._enter()
 	check(button.disabled and button.text == "목재 건네기 2/5" and shop.get_node("%Speech").text.begins_with("목재가 3개 더 필요해요."), "미완료 방문: 남은 목재 수량 안내")

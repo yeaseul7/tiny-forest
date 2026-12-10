@@ -8,6 +8,9 @@ var path := ""
 
 func _initialize() -> void:
 	preload("res://config/farm_weeds.tres").set("chance_percent", 0) # 이 테스트는 잡초 없는 밭을 사용한다.
+	# 이 테스트는 둘째 날 저장을 다루므로, 그날 고정된 비가 마른 경작지를 적시지 않게 맑음으로 바꾼다.
+	var forecast: Resource = preload("res://config/weather/forecast.tres")
+	forecast.fixed_days[1] = "clear"
 	run.call_deferred()
 
 func check(ok: bool, label: String) -> void:
@@ -35,6 +38,7 @@ func prepare() -> void:
 	legacy.store_double(899.5)
 	legacy.close()
 	var game = await open_farm()
+	var woody_lot: Rect2i = game.grid.woody_lot
 	var roof: String = game.grid.cabin_color
 	var lot: Rect2i = game.grid.cabin_lot
 	check(lot.has_area() and game.grid.CABIN_COLORS.has(roof), "새 농장에는 네 지붕색 중 하나의 시작집 배치")
@@ -49,6 +53,7 @@ func prepare() -> void:
 	var previous := old_save.read(path)
 	check(previous.farm.cabin_color == roof and previous.farm.cabin_origin == lot.position, "시작집 색과 위치 저장")
 	game = await open_farm()
+	check(game.grid.woody_lot == woody_lot, "재접속 후 우디 집 위치 복원")
 	check(game.grid.cabin_color == roof and game.grid.cabin_lot == lot, "불러온 농장에 같은 지붕색과 집터 복원")
 	unload_current_scene()
 	await process_frame

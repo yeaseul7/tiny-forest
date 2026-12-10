@@ -26,6 +26,8 @@
 [ext_resource type="Texture2D" path="res://assets/structures/starter_cabin/yellow.png" id="cabin_yellow"]
 [ext_resource type="Texture2D" path="res://assets/structures/starter_cabin/green.png" id="cabin_green"]
 [ext_resource type="Texture2D" path="res://assets/structures/starter_cabin/blue.png" id="cabin_blue"]
+[ext_resource type="Texture2D" path="res://assets/npcs/woody.png" id="woody"]
+[ext_resource type="Texture2D" path="res://assets/structures/woody_house.png" id="woody_house"]
 [ext_resource type="Texture2D" path="res://assets/structures/headman_house.png" id="headman_house"]
 [ext_resource type="Texture2D" path="res://assets/structures/headman_flag.png" id="headman_flag"]
 [ext_resource type="Texture2D" path="res://assets/npcs/shopkeeper.png" id="owner"]
@@ -69,14 +71,6 @@
 [ext_resource type="Texture2D" path="res://assets/effects/seasons/winter/cherry_petal.png" id="winter_cherry_leaf"]
 [ext_resource type="Texture2D" path="res://assets/terrain/forage/seasons/winter/vine.png" id="winter_ground_vine"]
 
-[ext_resource type="Texture2D" path="res://assets/terrain/undergrowth.png" id="spring_undergrowth"]
-
-[ext_resource type="Texture2D" path="res://assets/terrain/seasons/summer/undergrowth.png" id="summer_undergrowth"]
-
-[ext_resource type="Texture2D" path="res://assets/terrain/seasons/autumn/undergrowth.png" id="autumn_undergrowth"]
-
-[ext_resource type="Texture2D" path="res://assets/terrain/seasons/winter/undergrowth.png" id="winter_undergrowth"]
-
 [ext_resource type="Texture2D" path="res://assets/structures/seasons/winter/snowman.png" id="snowman"]
 [ext_resource type="Texture2D" path="res://assets/structures/seasons/winter/christmas_trees.png" id="christmas"]
 
@@ -90,6 +84,8 @@ shader_parameter/highlight_color = Color(0.96, 0.94, 0.85, 1)
 script = ExtResource("1")
 seed_shop = ExtResource("shop")
 starter_cabins = Array[Texture2D]([ExtResource("cabin_red"), ExtResource("cabin_yellow"), ExtResource("cabin_green"), ExtResource("cabin_blue")])
+woody_house = ExtResource("woody_house")
+woody = ExtResource("woody")
 headman_house = ExtResource("headman_house")
 headman_flag = ExtResource("headman_flag")
 shopkeeper = ExtResource("owner")
@@ -102,7 +98,6 @@ ripe_glint = ExtResource("glint")
 bed_rim = ExtResource("rim")
 footpath = ExtResource("path")
 terrain = ExtResource("2")
-undergrowth = ExtResource("spring_undergrowth")
 meadow_details = ExtResource("13")
 tilled = ExtResource("3")
 wet_tilled = ExtResource("4")
@@ -121,7 +116,6 @@ cherry_leaf = ExtResource("cherry_leaf")
 ground_vine = ExtResource("ground_vine")
 seasonal_textures = {
 "summer": {
-"undergrowth": ExtResource("summer_undergrowth"),
 "terrain": ExtResource("summer_terrain"),
 "footpath": ExtResource("summer_footpath"),
 "bed_rim": ExtResource("summer_bed_rim"),
@@ -134,7 +128,6 @@ seasonal_textures = {
 "ground_vine": ExtResource("summer_ground_vine")
 },
 "autumn": {
-"undergrowth": ExtResource("autumn_undergrowth"),
 "terrain": ExtResource("autumn_terrain"),
 "footpath": ExtResource("autumn_footpath"),
 "bed_rim": ExtResource("autumn_bed_rim"),
@@ -149,7 +142,6 @@ seasonal_textures = {
 "winter": {
 "snowman": ExtResource("snowman"),
 "christmas_trees": ExtResource("christmas"),
-"undergrowth": ExtResource("winter_undergrowth"),
 "terrain": ExtResource("winter_terrain"),
 "footpath": ExtResource("winter_footpath"),
 "bed_rim": ExtResource("winter_bed_rim"),

@@ -5,7 +5,8 @@
 [ext_resource type="Texture2D" path="res://assets/structures/shop_room.png" id="background"]
 [ext_resource type="Texture2D" path="res://assets/npcs/shopkeeper.png" id="keeper"]
 
-[ext_resource type="Texture2D" path="res://assets/structures/workbench.png" id="bench"]
+[ext_resource type="Texture2D" path="res://assets/structures/shop_bench_repaired.png" id="bench"]
+[ext_resource type="Texture2D" path="res://assets/structures/shop_bench_broken.png" id="broken_bench"]
 
 [node name="ShopRoom" instance=ExtResource("room")]
 script = ExtResource("script")
@@ -38,4 +39,9 @@ region_rect = Rect2(114, 136, 115, 51)
 visible = false
 position = Vector2(48, 149)
 texture = ExtResource("bench")
+offset = Vector2(0, -20)
+
+[node name="BrokenBench" type="Sprite2D" parent="Layout/Actors"]
+position = Vector2(48, 149)
+texture = ExtResource("broken_bench")
 offset = Vector2(0, -20)

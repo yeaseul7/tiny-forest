@@ -26,14 +26,15 @@ func run() -> void:
 			var cell := Vector2i(x, y)
 			variants[cell] = view.texture_variant(cell)
 	check(grid.bed_rect.size == Vector2i(3, 3), "실제 기본 밭은 3×3 그대로다")
-	var gate_cell := Vector2i(center.x, grid.bed_rect.end.y)
-	check(grid.surface_at(gate_cell) == Grid.Surface.SOIL, "오솔길이 남쪽 출입구에 닿는다")
+	var gate_cell: Vector2i = grid.boundary.gate_cell()
+	check(grid.surface_at(gate_cell) == Grid.Surface.SOIL, "중심길이 밭 동쪽 출입구에 닿는다")
 	for y in range(gate_cell.y, grid.home.end.y):
 		var path_width := 0
 		for x in range(grid.home.position.x, grid.home.end.x):
-			if grid.surface_at(Vector2i(x, y)) == Grid.Surface.SOIL:
+			var cell := Vector2i(x, y)
+			if not grid.is_farmland(cell) and grid.surface_at(cell) == Grid.Surface.SOIL:
 				path_width += 1
-		check(path_width in [1, 2], "오솔길 폭은 한두 칸이다")
+		check(path_width == 1, "밭 입구에서 남쪽까지 중심길은 한 칸 폭이다")
 	var first_layout := []
 	for detail in view.ground_details.get_children():
 		first_layout.append([detail.position, detail.region_rect])

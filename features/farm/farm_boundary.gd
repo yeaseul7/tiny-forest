@@ -1,6 +1,7 @@
 extends RefCounted
 
 const SIDES := [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
+var east_gate: bool
 var bed: Rect2i
 var home: Rect2i
 var extra: Dictionary[Vector2i, bool] = {}
@@ -9,12 +10,15 @@ var peak_posts := 0
 var drops: Dictionary[Vector2i, int] = {}
 var bounds: Rect2i
 
-func _init(starting_bed: Rect2i, farm_area: Rect2i) -> void:
+func _init(starting_bed: Rect2i, farm_area: Rect2i, opens_east := false) -> void:
+	east_gate = opens_east
 	bed = starting_bed
 	home = farm_area
 	bounds = bed
 
 func gate_cell() -> Vector2i:
+	if east_gate:
+		return bed.end + Vector2i.UP
 	return Vector2i(bed.get_center().x, bed.end.y)
 
 func has_cell(cell: Vector2i) -> bool:

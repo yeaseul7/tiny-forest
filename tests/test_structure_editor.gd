@@ -31,7 +31,7 @@ func run() -> void:
 	await create_timer(0.4).timeout
 	var inv = game.inventory
 	var grid = game.grid
-	var standing: Vector2i = grid.home.position + Vector2i(4, 3)
+	var standing: Vector2i = grid.home.position + Vector2i(4, 12)
 	var old := standing + Vector2i.LEFT
 	var dest := standing + Vector2i.UP
 	stand(standing)
@@ -45,6 +45,20 @@ func run() -> void:
 	check(editor.visible and not game.get_node("HUD/Inventory/%QuickSlotFrame").visible, "편집 단추로 열고 퀵슬롯 교체")
 	point_use(old)
 	check(editor.item_id == grid.Chest.ITEM and not player.storage_open and editor.get_node("%Store").disabled and editor.get_node("%Discard").disabled, "내용물이 있는 상자는 이동만 허용")
+	await process_frame
+	var footprint: Rect2 = editor.guide.get_global_transform_with_canvas() * editor.guide.bounds
+	var menu := editor.get_global_rect()
+	check(absf(menu.get_center().x - footprint.get_center().x) <= 1 and absf(menu.position.y - footprint.end.y - 6) <= 1, "선택한 구조물 바로 아래에 편집 메뉴 정렬")
+	check(editor.get_node("%Move").icon != null and editor.get_node("%Discard").icon != null, "이동과 폐기 아이콘")
+	key(KEY_DELETE)
+	check(editor.step == editor.Step.SELECTED, "비활성 폐기를 단축키로도 실행하지 않음")
+	# 카메라가 대상에서 멀어질 때도 선택 메뉴는 보이는 농장 HUD 안에 둔다.
+	var guide_position: Vector2 = editor.guide.position
+	editor.guide.position += Vector2(5000, 5000)
+	editor._process(0)
+	check(editor.get_parent().get_global_rect().encloses(editor.get_global_rect()), "화면 모서리에서 편집 메뉴가 잘리지 않음")
+	editor.guide.position = guide_position
+	editor._process(0)
 	await capture("selected")
 	await button(editor.get_node("%Move"))
 	hover(screen_at(dest))
@@ -53,8 +67,12 @@ func run() -> void:
 	check(editor.facing_index == 1 and editor.guide.allowed and editor.ghost.visible and grid.chests.has(old), "회전된 미리보기와 원본 상자 유지")
 	var preview_save: Dictionary = grid.snapshot()
 	check(preview_save.chests[0].x == old.x and preview_save.chests[0].facing == 0, "미리보기 중 저장은 기존 위치·방향")
+	await process_frame
+	check(game.get_node("HUD/Inventory/%PlacementOverlay").is_visible_in_tree() and game.get_node("Farm/PlacementGround/Grid").visible, "이동 시 설치 모드와 같은 격자·범례 표시")
 	await capture("move")
 	key(KEY_ESCAPE)
+	await process_frame
+	check(not game.get_node("Farm/PlacementGround/Grid").visible, "이동 취소 후 선택 메뉴에서 격자 숨김")
 	check(editor.step == editor.Step.SELECTED and grid.chests[old] == chest and chest.facing == 0, "이동 취소")
 	await button(editor.get_node("%Move"))
 	point_use(standing)
@@ -74,7 +92,8 @@ func run() -> void:
 	await button(editor.get_node("%Move"))
 	hover(screen_at(dest))
 	key(KEY_R)
-	point_use(dest)
+	hover(screen_at(dest))
+	key(KEY_ENTER)
 	check(chest.facing == 2 and chest.cell == dest, "제자리 회전")
 	chest.store.take("wood", 3)
 	point_use(dest)
@@ -119,7 +138,7 @@ func run() -> void:
 func check_other_structures() -> void:
 	var grid := Grid.new(Vector2i(64, 64), 32)
 	var inv := preload("res://features/inventory/inventory.gd").new(preload("res://config/initial_inventory.tres"))
-	var standing := grid.home.position + Vector2i(4, 3)
+	var standing := grid.home.position + Vector2i(4, 12)
 	var start := standing + Vector2i.UP
 	var end := standing + Vector2i.RIGHT
 	inv.assign_slot(0, grid.BENCH_ITEM)

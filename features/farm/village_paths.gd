@@ -1,12 +1,27 @@
 extends RefCounted
 
 var main := PackedVector2Array()
+var main_cells: Dictionary[Vector2i, bool] = {}
+var shop := PackedVector2Array()
+var cabin_cells: Dictionary[Vector2i, bool] = {}
+var shop_cells: Dictionary[Vector2i, bool] = {}
+var cabin := PackedVector2Array()
 var headman := PackedVector2Array()
 var headman_route := PackedVector2Array()
 var headman_cells: Dictionary[Vector2i, bool] = {}
 
+var woody := PackedVector2Array()
+var woody_route := PackedVector2Array()
+var woody_cells: Dictionary[Vector2i, bool] = {}
+
 func configure(grid: RefCounted, occupied: Dictionary, saved_route := PackedVector2Array()) -> void:
+	woody.clear()
+	woody_route.clear()
+	woody_cells.clear()
 	main.clear()
+	main_cells.clear()
+	shop.clear()
+	shop_cells.clear()
 	headman.clear()
 	headman_route.clear()
 	headman_cells.clear()
@@ -17,22 +32,111 @@ func configure(grid: RefCounted, occupied: Dictionary, saved_route := PackedVect
 	var top: float = grid.fence_rect().end.y
 	var bottom: float = grid.home.end.y * tile
 	var exit_x: float = grid.trail_exit_x * tile
-	main.append(Vector2(gate_x, grid.bed_rect.end.y * tile))
-	var steps := maxi(2, ceili((bottom - top) / (tile * 0.25)))
-	for i in range(steps + 1):
-		var t := float(i) / steps
-		main.append(Vector2(lerpf(gate_x, exit_x, smoothstep(0.0, 1.0, t)), lerpf(top, bottom, t)))
-	if grid.size == grid.home.size:
-		main.append(Vector2(exit_x, bottom + tile))
+	if grid.uses_straight_lane():
+		var porch_y: int = grid.bed_rect.get_center().y + grid.layout.woody_house_offset.y + 1
+		for y in range(porch_y, grid.home.end.y):
+			main.append(Vector2(exit_x, (y + 0.5) * tile))
+			main_cells[Vector2i(floori(grid.trail_exit_x), y)] = true
+		main.append(Vector2(exit_x, bottom))
+	elif grid.farm_meadow.has_area():
+		var center := Vector2(grid.bed_rect.get_center())
+		var gate := Vector2(gate_x, grid.bed_rect.end.y * tile) / tile
+		var common: Vector2 = center + grid.COMMON_OFFSET
+		var exit := Vector2(exit_x, bottom) / tile
+		for i in range(33):
+			var t := i / 32.0
+			main.append(gate.bezier_interpolate(gate + Vector2(0.4, 1.1), common - Vector2(1.3, 0.15), common, t) * tile)
+		for i in range(1, 33):
+			var t := i / 32.0
+			main.append(common.bezier_interpolate(common + Vector2(2.1, 0.45), exit + Vector2(0.8, -1.8), exit, t) * tile)
+		for i in range(1, main.size()):
+			var side := main[i - 1].direction_to(main[i]).orthogonal() * tile * 0.4
+			for p in [main[i], main[i] + side, main[i] - side]:
+				main_cells[grid.cell_at(p)] = true
+	else:
+		main.append(Vector2(gate_x, grid.bed_rect.end.y * tile))
+		var steps := maxi(2, ceili((bottom - top) / (tile * 0.25)))
+		for i in range(steps + 1):
+			var t := float(i) / steps
+			main.append(Vector2(lerpf(gate_x, exit_x, smoothstep(0.0, 1.0, t)), lerpf(top, bottom, t)))
+		if grid.size == grid.home.size:
+			main.append(Vector2(exit_x, bottom + tile))
+	var fork := village_fork(grid)
+	if grid.shop_bounds.has_area() and fork.is_finite():
+		var door: Vector2 = grid.shop_door
+		shop = PackedVector2Array([door + Vector2.UP * tile * 0.375 * grid.shop_scale, door])
+		if grid.uses_village_square():
+			var route := route_to(grid, occupied, door)
+			shop = _register_route(grid, route, shop_cells)
+			shop.reverse()
+			if not shop.is_empty():
+				shop.insert(0, door + Vector2.UP * tile * 0.375 * grid.shop_scale)
+		elif grid.layout.generation >= 2:
+			# 진열대와 화분을 지나기 전에는 문턱보다 남쪽으로 걷는다.
+			for i in range(1, 16):
+				var t := i / 16.0
+				var y := lerpf(door.y, fork.y, smoothstep(0.57, 1.0, t))
+				shop.append(Vector2(lerpf(door.x, fork.x, t), y + sin(PI * t) * tile * 0.54))
+		if not grid.uses_village_square():
+			shop.append(fork)
+		if grid.layout.generation >= 2:
+			for point in shop:
+				shop_cells[grid.cell_at(point)] = true
 	if grid.headman_lot.has_area():
-		if _matches_road(grid, saved_route):
-			_set_headman_route(grid, saved_route)
-		else:
-			_connect_headman(grid, occupied)
+		headman_route = saved_route if matches_road(grid, saved_route, grid.headman_door) else route_to(grid, occupied, grid.headman_door)
+		headman = _register_route(grid, headman_route, headman_cells)
+
+func set_woody_route(grid: RefCounted, route: PackedVector2Array) -> void:
+	woody_route = route
+	woody = _register_route(grid, route, woody_cells)
+
+func connect_cabin(grid: RefCounted) -> void:
+	cabin.clear()
+	cabin_cells.clear()
+	if grid.layout.generation < 2 or not grid.cabin_lot.has_area() or main.is_empty():
+		return
+	var blocked := {grid.cell_at(grid.woody_foot): true}
+	var door: Vector2 = Vector2(grid.cabin_lot.position + Vector2i(1, 2)) * grid.tile_size - Vector2.DOWN
+	if grid.uses_village_square():
+		cabin = _register_route(grid, _cabin_to_field(grid, door), cabin_cells)
+		return
+	var route := route_to(grid, blocked, door, grid.cabin_lot)
+	cabin = _register_route(grid, route, cabin_cells)
+
+# 문 앞에서 실제로 걸어 들어갈 수 있는 가장 가까운 밭 가장자리를 찾는다.
+func _cabin_to_field(grid: RefCounted, door: Vector2) -> PackedVector2Array:
+	var front: Vector2i = grid.cell_at(door) + Vector2i.DOWN
+	var queue: Array[Vector2i] = [front]
+	var previous := {front: front}
+	var index := 0
+	while index < queue.size():
+		var cell := queue[index]
+		index += 1
+		for direction: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]:
+			var next := cell + direction
+			if previous.has(next) or not grid.home.has_point(next) or not grid.can_move(cell, next):
+				continue
+			if grid.is_farmland(next):
+				var edge: Vector2 = grid.cell_center(cell).lerp(grid.cell_center(next), 0.5)
+				var points := PackedVector2Array([edge, grid.cell_center(cell)])
+				while cell != front:
+					cell = previous[cell]
+					points.append(grid.cell_center(cell))
+				points.append(door)
+				points.reverse()
+				return points
+			if grid.cabin_lot.has_point(next) or grid.is_headman_site(next) or grid.is_woody_site(next) or grid.has_ground_object(next):
+				continue
+			previous[next] = cell
+			queue.append(next)
+	return PackedVector2Array()
+
+func has_resident_path(cell: Vector2i) -> bool:
+	return headman_cells.has(cell) or woody_cells.has(cell)
 
 # 설치물 아래의 길도 같은 자리에 복원한다. 옛 저장이나 집이 이전된 경우에는 새로 연결한다.
-func _matches_road(grid: RefCounted, route: PackedVector2Array) -> bool:
-	if route.size() < 2 or route.size() > grid.home.get_area() + 1 or route[-1] != grid.headman_door:
+func matches_road(grid: RefCounted, route: PackedVector2Array, door: Vector2) -> bool:
+	if route.size() < 2 or route.size() > grid.home.get_area() + 1 or route[-1] != door:
 		return false
 	if not route[0].is_finite() or not route[0].is_equal_approx(junction_at(route[0].y)):
 		return false
@@ -41,16 +145,39 @@ func _matches_road(grid: RefCounted, route: PackedVector2Array) -> bool:
 		if not route[i].is_finite():
 			return false
 		var cell: Vector2i = grid.cell_at(route[i])
+		if i < route.size() - 1 and grid.headman_lot.has_point(cell):
+			return false
 		if not grid.home.has_point(cell) or (i > 0 and previous.distance_squared_to(cell) != 1):
 			return false
 		previous = cell
-	return grid.cell_at(route[-2]) == grid.cell_at(grid.headman_door) + Vector2i.DOWN
+	return grid.cell_at(route[-2]) == grid.cell_at(door) + Vector2i.DOWN
 
-func _set_headman_route(grid: RefCounted, route: PackedVector2Array) -> void:
-	headman_route = route
+func _register_route(grid: RefCounted, route: PackedVector2Array, cells: Dictionary[Vector2i, bool]) -> PackedVector2Array:
 	for point in route:
-		headman_cells[grid.cell_at(point)] = true
-	headman = _bevel_turns(route, grid.tile_size * 0.36)
+		cells[grid.cell_at(point)] = true
+	if route.is_empty():
+		return PackedVector2Array()
+	if grid.uses_straight_lane():
+		return _bevel_turns(route, grid.tile_size * 0.15)
+	var lane := _bevel_turns(route, grid.tile_size * 0.36)
+	if grid.layout.generation < 2:
+		return lane
+	var path := PackedVector2Array([lane[0]])
+	for i in range(1, lane.size()):
+		var a := lane[i - 1]
+		var b := lane[i]
+		var distance := a.distance_to(b) / float(grid.tile_size)
+		var steps := ceili(distance * 3.0)
+		for j in range(1, steps + 1):
+			var t := float(j) / steps
+			var sway: float = smoothstep(1.0, 4.0, distance) * 0.34 * grid.tile_size
+			path.append(a.lerp(b, t) + a.direction_to(b).orthogonal() * sin(PI * t) * sway)
+	# 격자 중심선을 부드럽게 잇되 집터나 밭을 가로지르지 않도록 작은 폭으로만 다듬는다.
+	for pass_index in 3:
+		var previous := path.duplicate()
+		for i in range(1, path.size() - 1):
+			path[i] = (previous[i - 1] + 2.0 * previous[i] + previous[i + 1]) * 0.25
+	return path
 
 func junction_at(y: float) -> Vector2:
 	for i in range(1, main.size()):
@@ -60,11 +187,33 @@ func junction_at(y: float) -> Vector2:
 			return a.lerp(b, (y - a.y) / (b.y - a.y))
 	return Vector2.INF
 
-func _connect_headman(grid: RefCounted, occupied: Dictionary) -> void:
-	var approach: Vector2i = grid.cell_at(grid.headman_door) + Vector2i.DOWN
+func square_center(grid: RefCounted) -> Vector2:
+	if grid.uses_straight_lane():
+		return Vector2(grid.trail_exit_x * grid.tile_size, grid.shop_door.y + grid.tile_size)
+	if grid.farm_meadow.has_area():
+		return (Vector2(grid.bed_rect.get_center()) + grid.COMMON_OFFSET) * grid.tile_size
+	return grid.headman_door + Vector2(-1, 3) * grid.tile_size
+
+func village_fork(grid: RefCounted) -> Vector2:
+	if grid.farm_meadow.has_area():
+		return square_center(grid)
+	if grid.uses_village_square():
+		return junction_at((grid.bed_rect.end.y + 0.75) * grid.tile_size)
+	var height: float = grid.shop_door.y
+	if grid.layout.generation >= 2:
+		height = minf(height, (grid.bed_rect.end.y + 2.5) * grid.tile_size)
+	return junction_at(height)
+
+func route_to(grid: RefCounted, occupied: Dictionary, door: Vector2, reserved := Rect2i()) -> PackedVector2Array:
+	var approach: Vector2i = grid.cell_at(door) + Vector2i.DOWN
 	var tile: int = grid.tile_size
-	var preferred_y: float = grid.shop_door.y if grid.shop_bounds.has_area() else grid.cell_center(approach).y
+	var preferred_fork := village_fork(grid)
+	var preferred_y: float = preferred_fork.y if preferred_fork.is_finite() else grid.cell_center(approach).y
+	var straight_lane: bool = grid.uses_straight_lane()
+	if straight_lane:
+		preferred_y = clampf(grid.cell_center(approach).y, main[0].y, main[-1].y)
 	var lane := floori(preferred_y / tile)
+	var fork_point := junction_at(preferred_y)
 	var map := AStarGrid2D.new()
 	map.region = grid.home
 	map.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
@@ -72,8 +221,16 @@ func _connect_headman(grid: RefCounted, occupied: Dictionary) -> void:
 	for y in range(map.region.position.y, map.region.end.y):
 		for x in range(map.region.position.x, map.region.end.x):
 			var cell := Vector2i(x, y)
-			if not grid.is_clear_village_site(Rect2i(cell, Vector2i.ONE), occupied) or grid.headman_lot.has_point(cell):
+			if grid.farm_meadow.has_point(cell) or not grid.is_clear_village_site(Rect2i(cell, Vector2i.ONE), occupied) or grid.headman_lot.has_point(cell) or reserved.has_point(cell) or grid.woody_lot.has_point(cell):
 				map.set_point_solid(cell)
+			elif not straight_lane and grid.layout.generation >= 2 and fork_point.is_finite():
+				var p: Vector2 = grid.cell_center(cell)
+				var target: Vector2 = square_center(grid) if grid.uses_village_square() else grid.cell_center(approach)
+				var nearest := Geometry2D.get_closest_point_to_segment(p, fork_point, target)
+				var cost := 1.0 + 0.22 * p.distance_to(nearest) / tile
+				if grid.bed_rect.grow(2).has_point(cell):
+					cost += 3.0
+				map.set_point_weight_scale(cell, cost)
 			elif y != lane and x != approach.x:
 				map.set_point_weight_scale(cell, 1.25)
 	# 기본은 상점길 맞은편에서 갈라진다. 기존 시설이 가로막으면 본길의 다른 지점도 확인한다.
@@ -87,9 +244,32 @@ func _connect_headman(grid: RefCounted, occupied: Dictionary) -> void:
 		var start: Vector2i = grid.cell_at(fork)
 		if not map.region.has_point(start) or map.is_point_solid(start) or map.is_point_solid(approach):
 			continue
-		var cells := map.get_id_path(start, approach)
+		var cells: Array[Vector2i] = []
+		var porch := approach + Vector2i.DOWN
+		if not straight_lane and grid.layout.generation >= 2 and map.region.has_point(porch) and not map.is_point_solid(porch):
+			cells = map.get_id_path(start, porch)
+			if cells.has(approach):
+				cells.clear()
+			elif not cells.is_empty():
+				cells.append(approach)
+		if cells.is_empty():
+			cells = map.get_id_path(start, approach)
 		if cells.is_empty():
 			continue
+		if not straight_lane and grid.uses_village_square() and grid.headman_lot.has_area():
+			var square: Vector2i = grid.cell_at(square_center(grid))
+			if map.region.has_point(square) and not map.is_point_solid(square):
+				var shared := map.get_id_path(start, square)
+				if not shared.is_empty():
+					shared.pop_back()
+					for cell in shared:
+						map.set_point_solid(cell)
+					var branch := map.get_id_path(square, approach) if not map.is_point_solid(approach) else []
+					for cell in shared:
+						map.set_point_solid(cell, false)
+					if not branch.is_empty():
+						shared.append_array(branch)
+						cells = shared
 		var points := PackedVector2Array([fork])
 		for i in cells.size():
 			var cell := cells[i]
@@ -99,9 +279,9 @@ func _connect_headman(grid: RefCounted, occupied: Dictionary) -> void:
 				p.y = fork.y
 			if i > 0 and not points[-1].is_equal_approx(p):
 				points.append(p)
-		points.append(grid.headman_door)
-		_set_headman_route(grid, points)
-		return
+		points.append(door)
+		return points
+	return PackedVector2Array()
 
 func _bevel_turns(points: PackedVector2Array, radius: float) -> PackedVector2Array:
 	var result := PackedVector2Array([points[0]])

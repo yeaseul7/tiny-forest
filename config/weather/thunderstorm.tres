@@ -28,4 +28,7 @@ id = &"thunderstorm"
 icon = ExtResource("icon")
 tint = Color(0.58, 0.6, 0.7, 1)
 season_chances = {"spring": 0.05, "summer": 0.15}
+waters_farmland = true
+shelters_residents = true
+calms_residents = true
 particles = Array[Resource]([SubResource("fall"), SubResource("ground")])

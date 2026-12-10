@@ -1,0 +1,48 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/npcs/woody_idle.png" id="idle"]
+[ext_resource type="Texture2D" path="res://assets/npcs/woody_hammer.png" id="action"]
+
+[sub_resource type="AtlasTexture" id="idle0"]
+atlas = ExtResource("idle")
+region = Rect2(0, 0, 48, 88)
+
+[sub_resource type="AtlasTexture" id="idle1"]
+atlas = ExtResource("idle")
+region = Rect2(48, 0, 48, 88)
+
+[sub_resource type="AtlasTexture" id="idle2"]
+atlas = ExtResource("idle")
+region = Rect2(96, 0, 48, 88)
+
+[sub_resource type="AtlasTexture" id="idle3"]
+atlas = ExtResource("idle")
+region = Rect2(144, 0, 48, 88)
+
+[sub_resource type="AtlasTexture" id="action0"]
+atlas = ExtResource("action")
+region = Rect2(0, 0, 48, 88)
+
+[sub_resource type="AtlasTexture" id="action1"]
+atlas = ExtResource("action")
+region = Rect2(48, 0, 48, 88)
+
+[sub_resource type="AtlasTexture" id="action2"]
+atlas = ExtResource("action")
+region = Rect2(96, 0, 48, 88)
+
+[sub_resource type="AtlasTexture" id="action3"]
+atlas = ExtResource("action")
+region = Rect2(144, 0, 48, 88)
+
+[sub_resource type="AtlasTexture" id="action4"]
+atlas = ExtResource("action")
+region = Rect2(192, 0, 48, 88)
+
+[sub_resource type="AtlasTexture" id="action5"]
+atlas = ExtResource("action")
+region = Rect2(240, 0, 48, 88)
+
+[resource]
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("idle0")}, {"duration": 1.0, "texture": SubResource("idle1")}, {"duration": 1.0, "texture": SubResource("idle2")}, {"duration": 1.0, "texture": SubResource("idle3")}], "loop": true, "name": &"idle", "speed": 3.3333},
+{"frames": [{"duration": 1.0, "texture": SubResource("action0")}, {"duration": 1.0, "texture": SubResource("action1")}, {"duration": 1.0, "texture": SubResource("action2")}, {"duration": 1.0, "texture": SubResource("action3")}, {"duration": 1.0, "texture": SubResource("action4")}, {"duration": 1.0, "texture": SubResource("action5")}], "loop": false, "name": &"action", "speed": 8.3333}]

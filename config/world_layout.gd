@@ -10,8 +10,15 @@ extends Resource
 @export_range(1, 3600) var forage_respawn_seconds: int = 60
 # 시작 밭 둘레 몇 칸에는 채집물이 저절로 생기지 않는다. 첫 제작대·울타리 자리를 비워 둔다.
 @export_range(0, 8) var start_field_clearance: int = 2
-@export_range(0, 16) var shop_west_tiles: int = 5
-@export var starter_cabin_offset := Vector2i(2, -3)
+@export_range(1, 5) var generation := 1
+@export var shop_door_offset := Vector2i.ZERO
+@export_range(-8, 16) var shop_west_tiles: int = 5
+# 새 게임 시작 집 2×2 집터의 왼쪽 위 칸. 처음 밭 중심 기준이며 기본은 밭 서쪽이다.
+@export var starter_cabin_offset := Vector2i(-6, -1)
+# 플레이어가 집을 옮길 수 있는 범위. 처음 3×3 밭 가장자리에서 가로(x)·세로(y)로 떨어질 수 있는 칸 수다.
+# 집터와 문 앞 한 줄이 모두 이 범위와 농장 구역 안에 있어야 한다.
+@export var cabin_move_margin := Vector2i(6, 4)
+@export var woody_house_offset := Vector2i(4, -4)
 @export var headman_house_offset := Vector2i(8, 2)
 @export var home_size := Vector2i(20, 12)
 @export_range(3, 10) var canopy_spacing: int = 3

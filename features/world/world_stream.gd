@@ -23,8 +23,8 @@ var _ahead := UNSET
 var _visible_chunks := Rect2i()
 var _grid: RefCounted
 var _view: Node2D
+var _ground_material: ShaderMaterial
 var _tiles := TileSet.new()
-var _home_grass: Dictionary[Vector2i, bool] = {}
 var _native_neighbors: Dictionary[Vector2i, Dictionary] = {}
 var _original_home_trees: Dictionary[Vector2i, Vector2] = {}
 
@@ -38,27 +38,34 @@ func configure(grid: RefCounted, view: Node2D) -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	y_sort_enabled = true
 	var art: Resource = view.art
+	if grid.layout.generation >= 2:
+		_ground_material = ShaderMaterial.new()
+		_ground_material.shader = preload("res://config/art/meadow_ground.gdshader")
+		_ground_material.set_shader_parameter("soil_atlas", art.terrain)
+		_ground_material.set_shader_parameter("tile_size", float(grid.tile_size))
+		if grid.farm_meadow.has_area():
+			_ground_material.set_shader_parameter("landscape", true)
+			_ground_material.set_shader_parameter("origin", Vector2(grid.bed_rect.get_center()))
+			_ground_material.set_shader_parameter("pond_center", grid.pond_center)
+			_ground_material.set_shader_parameter("pond_radii", grid.POND_RADII)
+			_ground_material.set_shader_parameter("workyard", grid.woody_door / grid.tile_size + Vector2(-1.35, 0.75))
+			_ground_material.set_shader_parameter("garden", grid.headman_door / grid.tile_size + Vector2(0.6, 0.85))
 	_tiles.tile_size = Vector2i.ONE * roundi(32 * art.terrain_density)
 	_add_atlas(0, art.terrain, 4)
 	_add_atlas(1, art.meadow_details, 6)
 	if art.spring_flowers != null:
 		_add_atlas(2, art.spring_flowers, 4)
-	_add_atlas(3, art.undergrowth, 4, 5)
 	_original_home_trees.assign(grid.tree_feet)
-	for y in range(grid.home.position.y, grid.home.end.y):
-		for x in range(grid.home.position.x, grid.home.end.x):
-			var cell := Vector2i(x, y)
-			if view.is_open_meadow(cell):
-				_home_grass[cell] = true
 
 func _refresh_season() -> void:
 	var art: Resource = _view.art
 	# 모든 로드 단계가 같은 TileSet을 참조하므로 셀과 청크를 다시 만들 필요가 없다.
+	if _ground_material != null:
+		_ground_material.set_shader_parameter("soil_atlas", art.terrain)
 	_tiles.get_source(0).texture = art.terrain
 	_tiles.get_source(1).texture = art.meadow_details
 	if _tiles.has_source(2):
 		_tiles.get_source(2).texture = art.spring_flowers
-	_tiles.get_source(3).texture = art.undergrowth
 	for chunk: Chunk in chunks.values():
 		for cell: Vector2i in chunk.cover_sites:
 			_choose_cover(chunk, cell)
@@ -147,6 +154,7 @@ func _new_chunk(key: Vector2i) -> Chunk:
 		layer.collision_enabled = false
 		layer.navigation_enabled = false
 		chunk.add_child(layer)
+	chunk.ground.material = _ground_material
 	chunk.ground.z_index = -4
 	chunk.details.z_index = -2
 	chunks[key] = chunk
@@ -243,7 +251,6 @@ func _make_tree(chunk: Chunk, cell: Vector2i, foot: Vector2, variant: int) -> Sp
 	sprite.position = foot
 	chunk.add_child(sprite)
 	chunk.props.append(sprite)
-	_view.set_root_cover(sprite, cell)
 	# 미리 있던 장식 자리로 나무가 재생된 경우에도 뿌리 한 종류만 남긴다.
 	chunk.details.erase_cell(cell)
 	return sprite
@@ -296,8 +303,6 @@ func _refresh_clearance() -> void:
 	for chunk: Chunk in chunks.values():
 		for cell: Vector2i in chunk.cover_types:
 			_display_cover(chunk, cell, chunk.cover_types[cell])
-		for tree: Sprite2D in chunk.props:
-			tree.get_node("RootCover").visible = not _view.cover_blocked(_grid.cell_at(tree.position))
 
 func _add_trails(chunk: Chunk, key: Vector2i) -> void:
 	for route in 3:
@@ -315,18 +320,20 @@ func _add_trails(chunk: Chunk, key: Vector2i) -> void:
 					points.append(a * _grid.tile_size)
 				points.append(b * _grid.tile_size)
 			elif not points.is_empty():
-				_add_trail_line(chunk, points)
+				_add_trail_line(chunk, points, route)
 				points = PackedVector2Array()
 		if not points.is_empty():
-			_add_trail_line(chunk, points)
+			_add_trail_line(chunk, points, route)
 
-func _add_trail_line(chunk: Chunk, points: PackedVector2Array) -> void:
+func _add_trail_line(chunk: Chunk, points: PackedVector2Array, route: int) -> void:
 	var line := Line2D.new()
 	line.points = points
 	line.texture = _view.art.footpath
 	line.texture_mode = Line2D.LINE_TEXTURE_TILE
 	line.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	line.width = _grid.tile_size * 0.9
+	if route == 0 and _grid.uses_straight_lane():
+		line.material = _view.get_node("Footpath").material
 	line.default_color = _view.art.background_tint
 	line.z_index = -3
 	chunk.add_child(line)
@@ -409,14 +416,14 @@ func _regrow_in_chunk(origin: Vector2i, player_cell: Vector2i, camera_rect: Rect
 	for offset in area.get_area():
 		var index := (start + offset) % area.get_area()
 		var cell := area.position + Vector2i(index % area.size.x, index / area.size.x)
-		if _grid.is_farmland(cell) or cell == player_cell or _grid.felled_cells.has(cell) or _grid.forage.has(cell) or _grid.picked_bush_cells.has(cell) or _grid.has_ground_object(cell):
+		if _grid.cleared_meadow.has(cell) or _grid.is_farmland(cell) or cell == player_cell or _grid.felled_cells.has(cell) or _grid.forage.has(cell) or _grid.picked_bush_cells.has(cell) or _grid.has_ground_object(cell):
 			continue
 		var foot: Vector2 = _grid.cell_center(cell)
 		if camera_rect.intersects(_tree_bounds(foot)) or not _grid.tree_has_passage(foot):
 			continue
+		# 농장 안에는 나무가 다시 자라지 않는다. 처음부터 있던 나무만 남는다.
 		if _grid.home.has_point(cell):
-			if not _home_grass.has(cell):
-				continue
+			continue
 		else:
 			var point := Vector2(cell) + Vector2(0.5, 0.5)
 			if _grid.is_shop_clearing(cell) or _grid.near_trail(point, 1.65) or _grove_at(point, _forest_edge_weight(point)) <= 0.0:

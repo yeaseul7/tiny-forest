@@ -8,6 +8,8 @@ extends Resource
 @export_range(0.25, 8.0) var terrain_density: float = 1.0
 @export_range(0.25, 8.0) var structure_density: float = 1.0
 @export_range(0.25, 8.0) var shopkeeper_density: float = 1.0
+## 우디 원본 48×88px을 논리 24×44px로 표시한다.
+@export_range(0.25, 8.0) var woody_density: float = 2.0
 @export_range(0.25, 8.0) var crop_density: float = 1.0
 @export var terrain: Texture2D
 @export var tilled: Texture2D
@@ -25,7 +27,6 @@ extends Resource
 @export var seasonal_textures: Dictionary[String, Dictionary]
 @export var bed_rim: Texture2D
 @export var footpath: Texture2D
-@export var undergrowth: Texture2D
 @export var meadow_details: Texture2D
 @export var snowman: Texture2D
 @export var christmas_trees: Texture2D
@@ -35,15 +36,19 @@ extends Resource
 @export var fence: Texture2D
 @export var seed_shop: Texture2D
 @export var starter_cabins: Array[Texture2D]
+@export var woody_house: Texture2D
+@export var woody: Texture2D
 @export var headman_house: Texture2D
 @export var headman_flag: Texture2D
 @export var workbench_views: SpriteFrames
 @export var shopkeeper: Texture2D
 
 func density(texture: Texture2D) -> float:
+	if texture == woody:
+		return woody_density
 	if texture == shopkeeper:
 		return shopkeeper_density
-	if starter_cabins.has(texture) or texture == fence or texture == trees or texture == cherry_trees or texture == christmas_trees or texture == snowman or texture == seed_shop or texture == headman_house or texture == headman_flag:
+	if starter_cabins.has(texture) or texture == fence or texture == trees or texture == cherry_trees or texture == christmas_trees or texture == snowman or texture == seed_shop or texture == woody_house or texture == headman_house or texture == headman_flag:
 		return structure_density
 	if texture == planted or texture == wet_planted:
 		return crop_density

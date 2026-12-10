@@ -38,7 +38,7 @@ static func standing_body(tree: Sprite2D) -> Sprite2D:
 		tree.add_child(crown)
 	return crown
 
-func start(tree: Sprite2D, direction: float, pixel: float) -> void:
+func start(tree: Sprite2D, direction: float, pixel: float, keep_stump := false) -> void:
 	side = signf(direction)
 	body = standing_body(tree)
 	var density := body.region_rect.size.x / 96.0
@@ -65,7 +65,8 @@ func start(tree: Sprite2D, direction: float, pixel: float) -> void:
 	fall.tween_property($Projection, "modulate:a", 0.0, 0.17)
 	fall.parallel().tween_property($GroundShadow, "modulate:a", 0.0, 0.17)
 	fall.tween_callback(func(): converted.emit(to_global(Vector2(side * 50, -4))))
-	fall.tween_callback(tree.queue_free)
+	# 손도끼로 벤 나무는 연출만 정리하고 그루터기 스프라이트를 남긴다.
+	fall.tween_callback(queue_free if keep_stump else tree.queue_free)
 
 func _pose(angle: float) -> void:
 	body.rotation = side * angle

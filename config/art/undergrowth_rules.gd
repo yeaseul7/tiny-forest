@@ -1,6 +1,6 @@
 extends Resource
 
-# 0~19는 새 시트, 20~23은 들꽃, 24~25는 덤불, 26은 기존 낮은 풀이다.
+# 0~19는 제거한 장식 시트, 20~23은 들꽃, 24~25는 덤불, 26은 낮은 풀이다.
 const FLOWERS := 20
 const BUSHES := 24
 const SHORT_GRASS := 26
@@ -35,7 +35,7 @@ func choose(cell: Vector2i, seed_value: int, season: String, patch: float, near_
 
 static func source(index: int) -> int:
 	if index < FLOWERS:
-		return 3
+		return -1
 	return 2 if index < BUSHES else 1
 
 static func coords(index: int) -> Vector2i:

@@ -80,17 +80,17 @@ func run() -> void:
 	var goal_heading := ui.get_node("%Skills/Body/Right/Heading") as Label
 	check(not goal_heading.visible and ui.get_node("%Skills/%Status/Summary").text == "의뢰 1 / 6" and not badge.visible and inv.progression.unread_missions.is_empty(), "농사 탭에서 별도 의뢰 제목 없이 진행 수와 제작대 설치 목표 표시")
 	var delivery := skill_rows.get_node("Level1/Content/Missions/farming_deliver_lettuce/Body/Reward/Amount") as Label
-	check(delivery.is_visible_in_tree() and delivery.text == "보상 29원", "시금치 전달 보상을 한 줄로 표시")
+	check(delivery.is_visible_in_tree() and delivery.text == "29원", "시금치 전달 보상을 한 줄로 표시")
 	var current: Dictionary = inv.snapshot()
 	var old_payment := current.duplicate(true)
 	old_payment.paid_request_rewards["headman_workbench"] = 37
 	old_payment.paid_request_rewards["feast_prepare_lettuce"] = 5
-	check(inv.restore_snapshot(old_payment) and skill_rows.get_node("Level1/Content/Missions/farming_place_workbench/Body/Reward/Amount").text == "보상 37원", "이전 저장에서 실제로 받은 보상 금액만 표시")
+	check(inv.restore_snapshot(old_payment) and skill_rows.get_node("Level1/Content/Missions/farming_place_workbench/Body/Reward/Amount").text == "37원", "이전 저장에서 실제로 받은 보상 금액만 표시")
 	var reward_path := "Level1/Content/Missions/farming_deliver_lettuce/Body/Reward/Amount"
-	check(skill_rows.get_node(reward_path).text == "보상 24원", "준비금이 있는 이전 저장에는 받을 차액만 표시")
+	check(skill_rows.get_node(reward_path).text == "24원", "준비금이 있는 이전 저장에는 받을 차액만 표시")
 	var payment: Dictionary[String, int] = {"feast_deliver_lettuce": 29}
 	inv.credit_request_rewards(payment)
-	check(skill_rows.get_node(reward_path).text == "보상 29원", "정산되면 실제 받은 전체 금액만 한 줄로 표시")
+	check(skill_rows.get_node(reward_path).text == "29원", "정산되면 실제 받은 전체 금액만 한 줄로 표시")
 	check(inv.restore_snapshot(current), "보상 표시 검사 후 현재 의뢰 복원")
 	ui.get_node("%Skills/%Tabs/foraging").pressed.emit()
 	check(goal_heading.is_visible_in_tree() and goal_heading.text == "성장 목표", "채집 탭으로 전환하면 성장 목표 제목 표시")

@@ -32,7 +32,7 @@ func _refresh() -> void:
 		var crop: Resource = _inventory.catalog[request.seed_id()].crop
 		$Content/OrderTitle.text = tr("상점의 첫 주문")
 		var amount := request.count_items(request.basket(_inventory))
-		$Content/Order.present_task(tr("서쪽 상점에 %s 배달") % tr(crop.display_name) + "  %d/%d" % [amount, request.QUANTITY], false)
+		$Content/Order.present_task(tr("상점에 %s 배달") % tr(crop.display_name) + "  %d/%d" % [amount, request.QUANTITY], false)
 	elif wood:
 		$Content/OrderTitle.text = tr("상점 작업대 수리")
 		$Content/Order.present_task(_wood_task(request), false)

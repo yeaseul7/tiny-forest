@@ -28,4 +28,7 @@ id = &"typhoon"
 icon = ExtResource("icon")
 tint = Color(0.62, 0.68, 0.72, 1)
 season_chances = {"autumn": 0.05}
+waters_farmland = true
+shelters_residents = true
+calms_residents = true
 particles = Array[Resource]([SubResource("fall"), SubResource("leaves")])

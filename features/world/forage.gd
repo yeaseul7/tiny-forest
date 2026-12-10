@@ -113,7 +113,7 @@ func _spawn(item: Resource, near_home: bool, previous := NO_CELL) -> bool:
 			near_home = balance < 0
 	if _spawn_in_area(item, near_home, previous):
 		return true
-	if grid.home.size != grid.size and (meadow or (item.id == "vine" and previous == NO_CELL)):
+	if grid.home.size != grid.size and (meadow or previous == NO_CELL):
 		return _spawn_in_area(item, not near_home, previous)
 	return false
 
@@ -124,6 +124,11 @@ func _spawn_in_area(item: Resource, near_home: bool, previous: Vector2i) -> bool
 	if count == 0:
 		return false
 	var start := _rng.randi_range(0, count - 1)
+	if near_home and previous == NO_CELL and item.id == "pebble" and grid.layout.generation >= 2:
+		var outcrop: Vector2i = grid.bed_rect.get_center() + Vector2i(-4, -6)
+		candidates = candidates.duplicate()
+		candidates.sort_custom(func(a: Vector2i, b: Vector2i): return a.distance_squared_to(outcrop) < b.distance_squared_to(outcrop))
+		start = 0
 	for attempt in count:
 		var index := (start + attempt) % count
 		var cell: Vector2i
@@ -136,13 +141,13 @@ func _spawn_in_area(item: Resource, near_home: bool, previous: Vector2i) -> bool
 		if grid.home.has_point(cell):
 			if not _view.is_open_meadow(cell):
 				continue
-		elif not stream.is_open_grass(cell, bare_grass):
+		elif not stream.is_open_grass(cell, bare_grass) or grid.at_shop_door(grid.cell_center(cell)):
 			continue
-		if grid.is_farmland(cell) or cell == previous or cell == _player.occupied_cell() or _bushes.has(cell):
+		if grid.cleared_meadow.has(cell) or grid.is_farmland(cell) or cell == previous or cell == _player.occupied_cell() or _bushes.has(cell):
 			continue
 		if grid.felled_cells.has(cell) or grid.regrown_trees.has(cell) or grid.has_ground_object(cell):
 			continue
-		if grid.cabin_lot.has_point(cell) or grid.is_headman_site(cell) or grid.village_paths.headman_cells.has(cell) or grid.bench_bounds.has_point(grid.cell_center(cell)):
+		if grid.cabin_lot.has_point(cell) or grid.is_headman_site(cell) or grid.is_woody_site(cell) or grid.village_paths.has_resident_path(cell) or grid.bench_bounds.has_point(grid.cell_center(cell)):
 			continue
 		if bare_grass and grid.size != grid.home.size and stream.tree_covers_ground(cell):
 			continue
@@ -223,14 +228,14 @@ func _spawn_seasonal(item: Resource, previous: Vector2i) -> bool:
 	var start := posmod(hash([grid.world_seed, item.id, previous, grid.forage.size()]), _sites.size())
 	for i in _sites.size():
 		var cell := _sites[(start + i) % _sites.size()]
-		if grid.cabin_lot.has_point(cell) or grid.is_headman_site(cell) or grid.village_paths.headman_cells.has(cell) or grid.is_farmland(cell) or _bushes.has(cell) or grid.forage.has(cell) or grid.has_ground_object(cell) or cell == _player.occupied_cell() or grid.bench_bounds.has_point(grid.cell_center(cell)):
+		if grid.cabin_lot.has_point(cell) or grid.is_headman_site(cell) or grid.is_woody_site(cell) or grid.village_paths.has_resident_path(cell) or grid.is_farmland(cell) or _bushes.has(cell) or grid.forage.has(cell) or grid.has_ground_object(cell) or cell == _player.occupied_cell() or grid.bench_bounds.has_point(grid.cell_center(cell)):
 			continue
 		if grid.home.has_point(cell):
 			if not _home_sites.has(cell) or not _view.is_open_meadow(cell):
 				continue
-		elif not stream.is_open_grass(cell) or _standing_tree(cell):
+		elif not stream.is_open_grass(cell) or _standing_tree(cell) or grid.at_shop_door(grid.cell_center(cell)):
 			continue
-		if grid.regrown_trees.has(cell) or grid.felled_cells.has(cell):
+		if grid.cleared_meadow.has(cell) or grid.regrown_trees.has(cell) or grid.felled_cells.has(cell):
 			continue
 		if item.habitat in [&"oak", &"woodland_edge"]:
 			var has_tree := false
@@ -288,7 +293,7 @@ func _on_tree_shaken(tree: Vector2i) -> void:
 				if _bushes.has(cell) or grid.has_ground_object(cell) or not grid.contains(cell) or grid.forage.has(cell) or grid.tree_feet.has(cell) or grid.is_farmland(cell):
 					continue
 				var at: Vector2 = grid.cell_center(cell)
-				if grid.cabin_lot.has_point(cell) or grid.is_headman_site(cell) or grid.village_paths.headman_cells.has(cell) or grid.shop_bounds.has_point(at) or grid.at_shop_door(at) or grid.bench_bounds.has_point(at) or not grid.walk_to(_player.position, at).is_equal_approx(at):
+				if grid.cabin_lot.has_point(cell) or grid.is_headman_site(cell) or grid.is_woody_site(cell) or grid.village_paths.has_resident_path(cell) or grid.shop_bounds.has_point(at) or grid.at_shop_door(at) or grid.bench_bounds.has_point(at) or not grid.walk_to(_player.position, at).is_equal_approx(at):
 					continue
 				cells.append(cell)
 		if cells.size() >= quantity:

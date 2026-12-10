@@ -1,0 +1,148 @@
+extends SceneTree
+
+const Farmer := preload("res://tests/resident_poses_farmer.gd")
+var checks := 0
+var failures := 0
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func check(condition: bool, message: String) -> void:
+	checks += 1
+	if not condition:
+		failures += 1
+		push_error(message)
+
+func run() -> void:
+	check_sheets()
+	var headman: Node2D = load("res://features/greeting/headman.tscn").instantiate()
+	headman.visible = true
+	root.add_child(headman)
+	var body: Sprite2D = headman.get_node("Art/Body")
+	body.set_process(false)
+	var pose: Sprite2D = body.get_child(1)
+	var stride: AnimatedSprite2D = body.get_child(0)
+	var poses: SpriteFrames = body.pose_frames
+	check(pose.visible and not stride.visible and body.self_modulate.a == 0.0, "정면 대기 동작으로 시작한다")
+	check(pose.texture == poses.get_frame_texture(&"idle", 0) and pose.offset == body.offset, "대기 첫 프레임을 기존 발 기준점에 놓는다")
+	body._process(0.31)
+	check(pose.texture == poses.get_frame_texture(&"idle", 1), "대기는 프레임 길이만큼 지나면 다음 프레임으로 넘어간다")
+
+	body.play_action()
+	check(body.is_acting() and pose.texture == poses.get_frame_texture(&"action", 0), "가끔 하는 행동을 첫 프레임부터 재생한다")
+	for i in 4:
+		body._process(0.26)
+	check(not body.is_acting() and pose.texture == poses.get_frame_texture(&"idle", 0), "행동은 한 번만 재생하고 대기 첫 자세로 돌아간다")
+
+	var farmer: Node2D = Farmer.new()
+	root.add_child(farmer)
+	farmer.position = headman.position + Vector2(40, 0)
+	body.play_action()
+	body._process(0.01)
+	check(body.is_acting(), "가까이 와도 진행 중인 행동은 마친다")
+	for i in 4:
+		body._process(0.26)
+	body._process(0.01)
+	check(not body.is_acting() and stride.visible and stride.animation == &"right" and stride.frame == 1 and not pose.visible, "행동을 마치면 오른쪽의 농부를 발 모은 자세(이장님 1번)로 바라본다")
+	farmer.position = headman.position + Vector2(0, 30)
+	body._process(0.01)
+	check(pose.visible and pose.texture == poses.get_frame_texture(&"idle", 0) and not stride.visible, "아래쪽 농부는 정면 대기 첫 자세로 바라본다")
+	body._process(5.0)
+	check(pose.texture == poses.get_frame_texture(&"idle", 0), "농부를 바라보는 동안 대기 동작을 멈춘다")
+
+	farmer.position = headman.position + Vector2(200, 0)
+	body.play_action()
+	farmer.position = headman.position + Vector2(40, 0)
+	farmer.interaction_blocked = true
+	body._process(0.01)
+	check(not body.is_acting() and stride.animation == &"right" and stride.frame == 1, "말을 걸면 행동을 즉시 멈추고 농부를 바라본다")
+	farmer.interaction_blocked = false
+
+	headman.walk(PI, Vector2.LEFT)
+	body._process(1.0)
+	check(stride.visible and not pose.visible and stride.animation == &"left", "걷는 동안에는 걷기 시트만 표시한다")
+	farmer.position = headman.position + Vector2(200, 0)
+	headman.stand()
+	check(pose.visible and not stride.visible and body.self_modulate.a == 0.0, "멈추면 정면 대기 동작으로 돌아간다")
+	body._until_action = 0.0
+	body._process(0.01)
+	check(body.is_acting(), "대기 간격이 끝나면 가끔 하는 행동을 시작한다")
+	check(body._until_action >= body.action_interval.x and body._until_action <= body.action_interval.y, "다음 행동까지 8~15초를 기다린다")
+	check_weather(body)
+	headman.free()
+	var woody := Sprite2D.new()
+	woody.set_script(load("res://features/greeting/resident_body.gd"))
+	woody.set("stride_frames", load("res://assets/npcs/woody_frames.tres"))
+	woody.set("pose_frames", load("res://assets/npcs/woody_poses.tres"))
+	woody.set("facing_frames", {&"left": -1, &"right": -1, &"up": 1} as Dictionary[StringName, int])
+	woody.texture = load("res://assets/npcs/woody.png")
+	root.add_child(woody)
+	woody.set_process(false)
+	var woody_stride: AnimatedSprite2D = woody.get_child(0)
+	var woody_pose: Sprite2D = woody.get_child(1)
+	farmer.position = woody.position + Vector2(40, 0)
+	woody._process(0.01)
+	check(woody_pose.visible and not woody_stride.visible and woody_pose.texture == woody.pose_frames.get_frame_texture(&"idle", 0), "옆에 선 프레임이 없는 방향은 정면 대기 첫 자세를 유지한다")
+	farmer.position = woody.position + Vector2(0, -40)
+	woody._process(0.01)
+	check(woody_stride.visible and woody_stride.animation == &"up" and woody_stride.frame == 1, "위쪽 농부는 뒷모습 발 모은 프레임으로 바라본다")
+	woody.free()
+	farmer.free()
+	print("주민 평소 동작 검사 %d개, 실패 %d개" % [checks, failures])
+	quit(1 if failures else 0)
+
+func check_sheets() -> void:
+	for spec in [["village_headman", 4, 0.30, 4, 0.25], ["shopkeeper", 4, 0.25, 6, 0.15], ["woody", 4, 0.30, 6, 0.12]]:
+		var name: String = spec[0]
+		var frames: SpriteFrames = load("res://assets/npcs/%s_poses.tres" % name)
+		var front: Texture2D = load("res://assets/npcs/%s.png" % name)
+		check(frames.get_frame_count(&"idle") == spec[1] and frames.get_frame_count(&"action") == spec[3], "%s 대기·행동 프레임 수" % name)
+		check(frames.get_animation_loop(&"idle") and not frames.get_animation_loop(&"action"), "%s 대기는 반복, 행동은 1회" % name)
+		check(is_equal_approx(1.0 / frames.get_animation_speed(&"idle"), spec[2]) and is_equal_approx(1.0 / frames.get_animation_speed(&"action"), spec[4]), "%s 프레임 길이" % name)
+		for animation in [&"idle", &"action"]:
+			var first: Image = frames.get_frame_texture(animation, 0).get_image()
+			var last: Image = frames.get_frame_texture(animation, frames.get_frame_count(animation) - 1).get_image()
+			check(first.get_size() == Vector2i(front.get_size()), "%s %s 칸이 정면 원화와 같은 크기" % [name, animation])
+			check(same_visible(first, last), "%s %s 마지막 프레임이 첫 자세로 돌아온다" % [name, animation])
+		var foot_row := front.get_height() - 10
+		var reference := front.get_image().get_region(Rect2i(0, foot_row, front.get_width(), 10))
+		for animation in [&"idle", &"action"]:
+			for index in frames.get_frame_count(animation):
+				var feet := frames.get_frame_texture(animation, index).get_image().get_region(Rect2i(0, foot_row, front.get_width(), 10))
+				check(same_visible(feet, reference), "%s %s %d번 발 위치 고정" % [name, animation, index])
+
+## 가져오기의 투명 테두리 보정은 보이지 않는 픽셀의 색만 바꾸므로 보이는 픽셀끼리 비교한다.
+func same_visible(a: Image, b: Image) -> bool:
+	if a.get_size() != b.get_size():
+		return false
+	for y in a.get_height():
+		for x in a.get_width():
+			var left := a.get_pixel(x, y)
+			var right := b.get_pixel(x, y)
+			if left.a != right.a or (left.a > 0.0 and left != right):
+				return false
+	return true
+
+func check_weather(body: Sprite2D) -> void:
+	for id in ["clear", "rain", "snow", "drought", "thunderstorm", "typhoon"]:
+		var definition: Resource = load("res://config/weather/%s.tres" % id)
+		check(definition.calms_residents == (id in ["thunderstorm", "typhoon"]), "%s 날씨의 주민 행동 쉼 설정" % id)
+	var view: Node2D = load("res://features/world/weather_view.tscn").instantiate()
+	root.add_child(view)
+	view.weather = load("res://config/weather/thunderstorm.tres")
+	for i in 4:
+		body._process(0.3)
+	body._until_action = 0.0
+	body._process(0.01)
+	check(not body.is_acting(), "뇌우에는 가끔 하는 행동을 시작하지 않는다")
+	body._process(20.0)
+	check(not body.is_acting() and body.get_child(1).visible, "뇌우 동안에는 대기 동작만 계속한다")
+	body.play_action()
+	check(body.is_acting(), "이벤트가 직접 요청한 행동은 날씨와 관계없이 재생한다")
+	for i in 6:
+		body._process(0.3)
+	view.weather = load("res://config/weather/rain.tres")
+	body._until_action = 0.0
+	body._process(0.01)
+	check(body.is_acting(), "비는 가끔 하는 행동을 막지 않는다")
+	view.free()

@@ -27,6 +27,7 @@ var grid: RefCounted
 var inventory: RefCounted
 var shop_visit: ResidentVisit
 var _shop_approach_retry := 0.0
+var weather: Resource
 
 func _enter_tree() -> void:
 	preload("res://features/ui/locale_fonts.gd").apply(TranslationServer.get_locale())
@@ -46,6 +47,7 @@ func _ready() -> void:
 	calendar.season_changed.connect(Callable($Farm/Forage, "set_season"))
 	calendar.season_changed.connect($HUD/SeedShop.refresh_seed_order)
 	$Farm/FarmView.set_season(calendar.season_id)
+	$Farm/PlacementGround/Grid.tile_size = grid.tile_size
 	var placement_ground: Node2D = $Farm/PlacementGround
 	$Farm/FarmView.configure(grid, placement_ground)
 	$Farm/Weather.bind(grid)
@@ -89,12 +91,15 @@ func _ready() -> void:
 		keeper.add_child(shop_visit)
 		var lane := PackedVector2Array()
 		var farm_gate := Greeting.meeting_foot(grid)
-		var fork: Vector2 = grid.village_paths.junction_at(grid.shop_door.y)
+		var fork: Vector2 = grid.village_paths.village_fork(grid)
 		if fork.is_finite():
 			var bend: Vector2 = grid.village_paths.junction_at((farm_gate.y + fork.y) * 0.5)
 			if bend.is_finite():
 				lane.append(bend)
 			lane.append(fork)
+			var shop_path: PackedVector2Array = grid.village_paths.shop
+			for i in range(shop_path.size() - 2, 1, -1):
+				lane.append(shop_path[i])
 		shop_visit.configure(keeper, $StructurePlacement/Residents, grid.shop_door, farm_gate + Vector2.RIGHT * grid.tile_size, lane)
 		shop_visit.door_changed.connect($Farm/FarmView.set_shop_door_open)
 		var shop_journey: Dictionary = journeys.Shopkeeper if journeys.get("Shopkeeper") is Dictionary else {}
@@ -189,6 +194,7 @@ func _ready() -> void:
 	var visitor: ResidentVisit = $Farm/Headman/Visit
 	var meeting := Greeting.headman_foot(grid)
 	var door: Vector2 = grid.headman_door if grid.headman_lot.has_area() else meeting + Vector2.LEFT * grid.tile_size * 3
+	$Farm/Headman.threshold_travel = 6.0 * grid.headman_house_scale
 	visitor.configure($Farm/Headman, $StructurePlacement/Residents, door, meeting, grid.village_paths.headman)
 	$Farm/Headman.scale = Vector2.ONE * grid.tile_size / 32.0
 	visitor.arrived.connect($FirstGreeting.visitor_arrived)
@@ -376,8 +382,14 @@ func _update_season_music(season_id: String) -> void:
 	if AudioServer.get_driver_name() != "Dummy":
 		music.play()
 
-func _new_models() -> void:
-	grid = FarmGrid.new(Vector2i(settings.farm_width, settings.farm_height), settings.tile_size, settings.bed_size, settings.inventory_settings, settings.world_seed, settings.world_layout)
+func _new_models(generation := 0) -> void:
+	var layout: Resource = settings.world_layout
+	match generation:
+		1: layout = preload("res://config/legacy_world_layout.tres")
+		2: layout = preload("res://config/world_layout_v2.tres")
+		3: layout = preload("res://config/world_layout_v3.tres")
+		4: layout = preload("res://config/world_layout_v4.tres")
+	grid = FarmGrid.new(Vector2i(settings.farm_width, settings.farm_height), settings.tile_size, settings.bed_size, settings.inventory_settings, settings.world_seed, layout)
 	inventory = Inventory.new(settings.inventory_settings)
 
 func _load_game() -> Dictionary:
@@ -464,7 +476,8 @@ func _load_game() -> Dictionary:
 			if path == save_path:
 				damaged_primary = true
 			continue
-		_new_models()
+		var world: Variant = data.farm.get("world")
+		_new_models(int(world.generation) if world is Dictionary and world.get("generation") is int else 0)
 		if not data.get("position") is Vector2 or not data.position.is_finite() or not Rect2(Vector2.ZERO, Vector2(grid.size) * grid.tile_size).has_point(data.position):
 			if path == save_path:
 				damaged_primary = true
@@ -486,7 +499,7 @@ func _load_game() -> Dictionary:
 			occupied[Vector2i(entry.cell[0], entry.cell[1])] = true
 		if not data.farm.has("cabin_origin"):
 			occupied[grid.cell_at(data.position)] = true
-		if not grid.restore_snapshot(data.farm, inventory.catalog, occupied):
+		if not grid.restore_snapshot(data.farm, inventory.catalog, occupied, grid.cell_at(data.position)):
 			if path == save_path:
 				damaged_primary = true
 			continue
@@ -630,8 +643,15 @@ func _refresh_work_hint() -> void:
 	hint.global_position = (field.global_position + Vector2(8, 8)).round()
 	hint.visible = _world_feedback_visible() and not editor.visible and not active_request.is_visible_in_tree()
 
+func _update_placement_overlay() -> void:
+	var moving: bool = editor.is_visible_in_tree() and editor.step == editor.Step.MOVE
+	var active: bool = _world_feedback_visible() and (moving or $HUD/Inventory/%PlacementPanel.is_visible_in_tree())
+	$Farm/PlacementGround/Grid.visible = active
+	$HUD/Inventory/%PlacementOverlay.visible = active
+
 func _clear_placement_feedback() -> void:
 	$HUD/Inventory/%PlacementPanel.hide()
+	_update_placement_overlay()
 	$Farm/FarmView.show_fence_preview($Farm/FarmView.NO_FENCE, false)
 
 func _update_world_feedback() -> void:
@@ -661,6 +681,9 @@ func _toggle_editor() -> void:
 func _input(event: InputEvent) -> void:
 	if event.is_echo() or not is_node_ready() or not _world_feedback_visible():
 		return
+	if editor.visible and editor.selected_shortcut(event):
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("edit_structures"):
 		_toggle_editor()
 	elif editor.visible and event.is_action_pressed("cancel_work"):
@@ -680,18 +703,24 @@ func _unhandled_input(event: InputEvent) -> void:
 	if work.is_working() or (player.is_moving and not talk):
 		return
 	var clicked: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed
-	if not clicked and not event.is_action_pressed("use_tool"):
+	var confirm_placement: bool = event is InputEventKey and event.pressed and event.keycode in [KEY_ENTER, KEY_KP_ENTER] and (editor.visible or player.placement.active())
+	if not clicked and not confirm_placement and not event.is_action_pressed("use_tool"):
 		if event is InputEventMouseMotion:
 			work.update_target()
 		return
 	if editor.visible:
-		editor.field_use()
+		if confirm_placement and editor.step == editor.Step.SELECTED:
+			editor.close()
+		else:
+			editor.field_use()
 		get_viewport().set_input_as_handled()
 		return
-	if not clicked and not talk and work.try_pull_facing_weed():
+	if not clicked and not confirm_placement and not talk and work.try_pull_facing_weed():
 		get_viewport().set_input_as_handled()
 		return
 	work.update_target()
+	if confirm_placement and work.field_action != &"place":
+		return
 	match &"headman" if talk else work.field_action:
 		&"place": player.placement.confirm()
 		&"storage": $Farm/Chests.interact(work.selected_cell)
@@ -853,6 +882,7 @@ func _process(delta: float) -> void:
 		&"work": prompt = work.action_hint()
 	var guiding: bool = placement.active() and not player.interaction_blocked and work.field_action != &"storage"
 	$HUD/Inventory/%PlacementPanel.present(inventory.selected_item() if guiding else null)
+	_update_placement_overlay()
 	$HUD/Position.visible = _world_feedback_visible() and not editor.visible and not guiding
 	var fence_cell: Vector2i = work.NO_CELL
 	if guiding and inventory.selected_id() == grid.FENCE_ITEM and placement.can_preview():
@@ -864,9 +894,15 @@ func _process(delta: float) -> void:
 		_save_game()
 
 func _update_weather() -> void:
-	var weather: Resource = WEATHER_FORECAST.weather_on(calendar.elapsed_days, calendar.season_id)
+	weather = WEATHER_FORECAST.weather_on(calendar.elapsed_days, calendar.season_id)
 	$Farm/Weather.present(weather)
 	$HUD/Calendar.show_weather(weather)
+	grid.set_raining(weather != null and weather.waters_farmland)
+	# 비·뇌우·태풍에는 의뢰 없이 집 앞에 나와 있는 주민(우디)이 집에 들어간다.
+	# 의뢰 때문에 밭에 나온 이장님과 방문 중인 상점 주인은 비가 와도 하던 일을 이어간다.
+	var sheltered: bool = weather != null and weather.shelters_residents
+	grid.woody_indoors = sheltered
+	$Farm/FarmView.set_residents_sheltered(sheltered)
 
 func _show_level(_id: String, _level: int) -> void:
 	if _world_feedback_visible():

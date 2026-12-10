@@ -24,7 +24,7 @@ const DialogueWrap := preload("res://features/ui/dialogue_wrap.gd")
 # 상점 주인: 밝고 붙임성이 좋지만 장사에 진심이다. 농사는 잘 몰라 농부에게 묻는다.
 const SHOP_LINES := [
 	"실례합니다! 혹시 여기가 %s님 농장인가요? 이장님이 새 농부님 솜씨가 좋다고 어찌나 자랑하시던지요!",
-	"저는 서쪽 길 끝에서 작은 상점을 하고 있어요. 앞으로 자주 뵙겠네요!",
+	"작은 가게를 운영하고 있어요. 앞으로 자주 뵙겠네요!",
 	"빈손으로 오기는 뭐해서… %s 씨앗을 가져왔어요. %s에 심기 딱 좋답니다. 마음에 드셨으면 좋겠어요!",
 	"참! 온 김에 부탁 하나만 드려도 될까요? 아침에 %s 주문이 들어왔는데 재고가 모자라거든요.",
 	"수확하시면 %s만 가게로 가져다주세요. 첫 거래니까 값은 섭섭하지 않게 쳐 드릴게요!",
@@ -164,7 +164,8 @@ static func meeting_foot(grid: RefCounted) -> Vector2:
 	return grid.cell_center(grid.boundary.gate_cell()) + Vector2(0.22, 0.19) * grid.tile_size
 
 static func headman_foot(grid: RefCounted) -> Vector2:
-	return meeting_foot(grid) + Vector2.LEFT * 1.125 * grid.tile_size
+	var offset := Vector2(-1.125, 0.4 if grid.boundary.east_gate else 0.0)
+	return meeting_foot(grid) + offset * grid.tile_size
 
 func begin(player: Node2D, headman: Node2D, from_phase: Phase, journey := {}) -> void:
 	phase = from_phase

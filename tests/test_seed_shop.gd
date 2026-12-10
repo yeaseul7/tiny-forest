@@ -376,29 +376,30 @@ func run() -> void:
 	check(bag.panel.visible and not bag.has_node("%Money") and not balance.is_visible_in_tree(), "가방에도 소지금을 표시하지 않는다")
 	tap(KEY_I)
 	
-	check(grid.shop_bounds.has_area() and grid.shop_door.x < grid.home.position.x * grid.tile_size and grid.shop_door.y > grid.fence_rect().end.y, "남서쪽 상점 위치")
+	check(grid.shop_bounds.has_area() and grid.cell_at(grid.shop_door) == grid.bed_rect.get_center() + grid.layout.shop_door_offset, "주민 마당 동쪽 상점 위치")
 	var buildings := 0
 	var keepers := 0
 	for sprite in view.get_children():
 		if sprite is Sprite2D and sprite.texture == preload("res://assets/structures/seed_shop.png"):
 			buildings += 1
-			check(sprite.is_visible_in_tree() and grid.shop_bounds.is_equal_approx(sprite.transform * sprite.get_rect()), "첨부한 건물이 남서쪽 입구와 일치한다")
+			check(sprite.is_visible_in_tree() and grid.shop_bounds.is_equal_approx(sprite.transform * sprite.get_rect()), "첨부한 건물이 동쪽 입구와 일치한다")
 		if sprite is Sprite2D and sprite.texture == preload("res://assets/npcs/shopkeeper.png"):
 			keepers += 1
 	check(buildings == 1 and keepers == 1, "상점 건물 한 채와 상점 주인 한 명")
-	check(trail.get_point_count() == 2 and trail.texture != null, "상점과 메인 길 사이에 PNG 흙길을 연결한다")
+	check(trail.get_point_count() > 3 and trail.points[1] == grid.shop_door and trail.texture != null, "상점 계단·문 앞과 메인 길 사이에 PNG 흙길을 연결한다")
 	work.select_cell(player.current_cell + Vector2i.DOWN)
 	tap(KEY_SPACE)
 	check(not shop.visible and work.is_working(), "밭에서 Space는 농사 작업을 시작한다")
 	work.cancel()
-	var gate_x: float = grid.cell_center(grid.bed_rect.get_center()).x
-	var turn := Vector2(gate_x, grid.shop_door.y)
-	player.position = grid.walk_to(player.position, turn)
-	check(player.position.is_equal_approx(turn), "밭 입구를 지나 남쪽 길까지 이동한다")
-	player.position = grid.walk_to(player.position, grid.shop_door)
+	var gate: Vector2 = grid.cell_center(grid.boundary.gate_cell())
+	player.position = grid.walk_to(player.position, gate)
+	player.position = grid.walk_to(player.position, trail.points[-1])
+	check(player.position.is_equal_approx(trail.points[-1]), "밭 입구에서 마을길로 이동한다")
+	for i in range(trail.points.size() - 2, 0, -1):
+		player.position = grid.walk_to(player.position, trail.points[i])
 	check(grid.at_shop_door(player.position), "건물 앞까지 걸어서 접근할 수 있다")
 	var blocked: Vector2 = grid.walk_to(player.position, player.position + Vector2.UP * 180)
-	check(blocked.y > grid.shop_bounds.position.y + 110, "문 앞에서 건물을 가로지르지 않는다")
+	check(blocked.y > grid.shop_bounds.position.y + 110 * grid.shop_scale, "문 앞에서 건물을 가로지르지 않는다")
 	scene._process(0.0)
 	check(scene.get_node("HUD/WorkStatus").text.contains("농장 상점"), "문 앞 조작 안내")
 	await capture("seed_shop_map")

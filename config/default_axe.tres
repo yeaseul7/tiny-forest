@@ -11,3 +11,4 @@ work_range = Vector2i(1, 1)
 animation_prefix = &"hoe"
 action_durations = Dictionary[String, float]({"split": 2.0})
 supported_actions = PackedStringArray("chop", "split")
+leaves_stump = true

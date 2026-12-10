@@ -38,10 +38,13 @@ func run() -> void:
 		check(season != "summer" or not kinds.has(19), "여름 물가 전용 수초를 일반 초지에서 제외한다")
 	check(counts.summer > counts.spring and counts.spring > counts.autumn and counts.autumn > counts.winter, "같은 후보에서 여름은 무성하고 겨울은 성기다")
 	print("2,304개 동일 후보에서 계절별 표시 수 ", counts)
+	check(not stream._tiles.has_source(3), "제거한 장식 시트는 숲 타일셋에 등록되지 않는다")
 	for chunk in stream.chunks.values():
 		check(not chunk.details.collision_enabled and not chunk.details.navigation_enabled, "숲 장식은 이동·충돌 대상이 아니다")
+		for cell: Vector2i in chunk.details.get_used_cells():
+			check(chunk.details.get_cell_source_id(cell) != 3, "제거한 장식 시트의 타일을 표시하지 않는다")
 	for tree in view._trees.values():
-		check(tree.get_node("RootCover").texture == view.art.undergrowth, "뿌리는 실제 밑동의 계절 시트다")
+		check(tree.get_node_or_null("RootCover") == null, "나무 밑동에 제거한 장식 오버레이가 없다")
 	game.inventory.progression.restore({"levels": {"foraging": 3}})
 	view.cover_obstacles_changed.connect(func(): cover_refreshes += 1)
 	var duration: int = game.calendar.DAY_SECONDS * game.calendar.DAYS_PER_SEASON

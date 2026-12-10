@@ -37,6 +37,8 @@ func configure(actor: Node2D) -> void:
 	guide.hide()
 	ghost.hide()
 	%Move.pressed.connect(_start_move)
+	%MoveHere.pressed.connect(field_use)
+	%Rotate.pressed.connect(rotate)
 	%Store.pressed.connect(_remove.bind(true))
 	%Discard.pressed.connect(_ask_discard)
 	%Cancel.pressed.connect(cancel_step)
@@ -48,10 +50,20 @@ func configure(actor: Node2D) -> void:
 	grid.chests_changed.connect(_invalidate)
 	grid.workbench_changed.connect(_invalidate)
 	grid.sprinklers_changed.connect(_invalidate)
+	grid.cabin_moved.connect(_invalidate)
+	get_parent().resized.connect(_position_menu)
+	resized.connect(_position_menu)
 	set_process(false)
 
 func _invalidate() -> void:
 	_dirty = true
+
+# 시작 집은 인벤토리 품목이 아니므로 이름과 회전 여부를 따로 정한다.
+func _display_name() -> String:
+	return tr("시작 집") if item_id == grid.CABIN_ID else tr(inventory.catalog[item_id].display_name)
+
+func _rotatable() -> bool:
+	return item_id != grid.CABIN_ID and inventory.catalog[item_id].placement.rotatable
 
 func open() -> void:
 	player.get_node("Tilling").cancel()
@@ -96,10 +108,15 @@ func _present() -> void:
 	%Move.visible = selected
 	%Store.visible = selected
 	%Discard.visible = selected
-	%Gap.visible = selected
+	%MoveHere.visible = step == Step.MOVE
+	%Rotate.visible = step == Step.MOVE and _rotatable()
+	%Title.visible = not selected
+	custom_minimum_size.x = 0 if selected else 282
+	%Done.text = "" if selected else tr("완료")
 	%Cancel.visible = step in [Step.DISCARD, Step.MOVE]
 	%Confirm.visible = step == Step.DISCARD
-	%Done.visible = step != Step.DISCARD
+	%Done.visible = step in [Step.PICK, Step.SELECTED]
+	%Done.theme_type_variation = &"QuantityButton" if selected else &"TradeButton"
 	match step:
 		Step.PICK:
 			%Title.text = tr("설치물 편집 · 대상을 선택하세요")
@@ -109,21 +126,56 @@ func _present() -> void:
 				area = Rect2i(grid.cell_at(grid.bench_bounds.position), Vector2i(grid.bench_bounds.size / grid.tile_size))
 			elif item_id == grid.SPRINKLER_ITEM:
 				area = grid.sprinkler_area(source)
+			elif item_id == grid.CABIN_ID:
+				area = grid.cabin_lot
 			guide.present(area, grid.tile_size, true)
-			%Title.text = tr(inventory.catalog[item_id].display_name)
-			%Store.tooltip_text = grid.structure_removal_error(item_id, source, inventory, true)
-			%Discard.tooltip_text = grid.structure_removal_error(item_id, source, inventory, false)
-			%Store.disabled = not %Store.tooltip_text.is_empty()
-			%Discard.disabled = not %Discard.tooltip_text.is_empty()
+			%Title.text = _display_name()
+			var store_error: String = grid.structure_removal_error(item_id, source, inventory, true)
+			var discard_error: String = grid.structure_removal_error(item_id, source, inventory, false)
+			%Store.disabled = not store_error.is_empty()
+			%Discard.disabled = not discard_error.is_empty()
+			%Store.tooltip_text = store_error if %Store.disabled else tr("가방에 보관") + " (B)"
+			%Discard.tooltip_text = discard_error if %Discard.disabled else tr("폐기") + " (Del)"
 		Step.DISCARD:
-			%Title.text = tr("%s 1개를 폐기할까요?") % tr(inventory.catalog[item_id].display_name)
+			%Title.text = tr("%s 1개를 폐기할까요?") % _display_name()
 		Step.MOVE:
+			%MoveHere.disabled = not _move_reason.is_empty()
 			if not _move_reason.is_empty():
 				%Title.text = _move_reason
-			elif inventory.catalog[item_id].placement.rotatable:
+			elif _rotatable():
 				%Title.text = tr("클릭 / Space · 이동 확정   R · 회전")
 			else:
 				%Title.text = tr("클릭 / Space · 이동 확정")
+
+	reset_size()
+	_position_menu()
+
+func _position_menu() -> void:
+	if not is_visible_in_tree():
+		return
+	var mount := get_parent() as Control
+	var area := Rect2(Vector2(4, 4), mount.size - Vector2(8, 8))
+	var at := Vector2(area.get_center().x - size.x / 2, area.end.y - size.y - 8)
+	if step == Step.SELECTED:
+		var to_mount := mount.get_global_transform_with_canvas().affine_inverse() * guide.get_global_transform_with_canvas()
+		var footprint: Rect2 = to_mount * guide.bounds
+		at = Vector2(footprint.get_center().x - size.x / 2, footprint.end.y + 6)
+		if at.y + size.y > area.end.y:
+			at.y = footprint.position.y - size.y - 6
+	position = at.clamp(area.position, (area.end - size).max(area.position)).round()
+
+func selected_shortcut(event: InputEvent) -> bool:
+	if step != Step.SELECTED or not event is InputEventKey or not event.pressed:
+		return false
+	if event.is_action_pressed("edit_structures"):
+		if not %Store.disabled:
+			_remove(true)
+	elif event.keycode == KEY_DELETE:
+		if not %Discard.disabled:
+			_ask_discard()
+	else:
+		return false
+	return true
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and visible and inventory != null:
@@ -157,7 +209,7 @@ func _start_move() -> void:
 	_refresh_preview()
 
 func rotate() -> void:
-	if step == Step.MOVE and inventory.catalog[item_id].placement.rotatable:
+	if step == Step.MOVE and _rotatable():
 		facing_index = (facing_index + 1) % 4
 		_dirty = true
 		_refresh_preview()
@@ -194,9 +246,12 @@ func _process(_delta: float) -> void:
 	if step == Step.MOVE:
 		_update_target()
 		_refresh_preview()
-	elif _dirty and step == Step.SELECTED:
-		_dirty = false
-		_present()
+	elif step == Step.SELECTED:
+		if _dirty:
+			_dirty = false
+			_present()
+		else:
+			_position_menu()
 
 func _update_target() -> void:
 	if placement.using_mouse() and get_viewport().gui_get_hovered_control() != null:
@@ -223,6 +278,11 @@ func _refresh_preview() -> void:
 	ghost.scale = Vector2.ONE * grid.tile_size / 32.0
 	var art: Resource = farm.get_node("FarmView").art
 	match item_id:
+		grid.CABIN_ID:
+			# 집 원화는 집터 아래 변 중앙을 발 기준으로 위로 그린다.
+			ghost.texture = art.starter_cabins[grid.CABIN_COLORS.find(grid.cabin_color)]
+			ghost.scale *= grid.cabin_scale / art.density(ghost.texture)
+			ghost.position = Vector2(area.position + Vector2i(1, 2)) * grid.tile_size - Vector2(0, ghost.texture.get_height() * ghost.scale.y * 0.5)
 		grid.BENCH_ITEM:
 			ghost.texture = art.workbench_views.get_frame_texture(&"default", facing_index)
 			ghost.scale *= BenchView.ART_SCALE

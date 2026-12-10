@@ -58,11 +58,75 @@ mouse_filter = 2
 [node name="PlacementPanel" parent="FieldHUD/QuickSlotFrame" instance=ExtResource("placement_panel")]
 unique_name_in_owner = true
 
-[node name="EditorMount" type="CenterContainer" parent="FieldHUD"]
+[node name="PlacementOverlay" type="Control" parent="FieldHUD"]
+unique_name_in_owner = true
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Mode" type="PanelContainer" parent="FieldHUD/PlacementOverlay"]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 9.0
+grow_horizontal = 2
+theme_type_variation = &"PlacementPlaque"
+mouse_filter = 2
+
+[node name="Caption" type="Label" parent="FieldHUD/PlacementOverlay/Mode"]
+custom_minimum_size = Vector2(96, 23)
+theme_type_variation = &"WoodTitle"
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "배치 모드"
+
+[node name="Legend" type="PanelContainer" parent="FieldHUD/PlacementOverlay"]
+anchor_left = 1.0
 anchor_right = 1.0
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_top = -80
+offset_right = -8.0
+offset_bottom = -83.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_type_variation = &"PlacementPlaque"
+mouse_filter = 2
+
+[node name="Padding" type="MarginContainer" parent="FieldHUD/PlacementOverlay/Legend"]
+theme_override_constants/margin_left = 3
+theme_override_constants/margin_right = 3
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_bottom = 2
+mouse_filter = 2
+
+[node name="Rows" type="GridContainer" parent="FieldHUD/PlacementOverlay/Legend/Padding"]
+columns = 2
+theme_override_constants/h_separation = 5
+mouse_filter = 2
+
+[node name="Green" type="ColorRect" parent="FieldHUD/PlacementOverlay/Legend/Padding/Rows"]
+custom_minimum_size = Vector2(9, 9)
+size_flags_vertical = 4
+color = Color(0.525, 0.808, 0.396, 1)
+mouse_filter = 2
+
+[node name="Allowed" type="Label" parent="FieldHUD/PlacementOverlay/Legend/Padding/Rows"]
+theme_type_variation = &"WoodTitle"
+text = "설치 가능"
+
+[node name="Red" type="ColorRect" parent="FieldHUD/PlacementOverlay/Legend/Padding/Rows"]
+custom_minimum_size = Vector2(9, 9)
+size_flags_vertical = 4
+color = Color(0.906, 0.396, 0.314, 1)
+mouse_filter = 2
+
+[node name="Blocked" type="Label" parent="FieldHUD/PlacementOverlay/Legend/Padding/Rows"]
+theme_type_variation = &"WoodTitle"
+text = "설치 불가"
+
+[node name="EditorMount" type="Control" parent="FieldHUD"]
+anchor_right = 1.0
+anchor_bottom = 1.0
 mouse_filter = 2
 
 [node name="StructureEditor" parent="FieldHUD/EditorMount" instance=ExtResource("editor")]

@@ -2,6 +2,14 @@
 
 [ext_resource type="Script" path="res://features/ui/structure_editor.gd" id="script"]
 
+[ext_resource type="Texture2D" path="res://assets/ui/placement_move.png" id="move"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/storage_deposit.png" id="store"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/placement_discard.png" id="discard"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/recipe_check.png" id="done"]
+
 [node name="StructureEditor" type="PanelContainer"]
 visible = false
 custom_minimum_size = Vector2(282, 0)
@@ -22,36 +30,60 @@ theme_override_constants/separation = 5
 
 [node name="Move" type="Button" parent="Layout/Actions"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(46, 28)
-text = "이동"
+custom_minimum_size = Vector2(34, 28)
+theme_type_variation = &"QuantityButton"
+icon = ExtResource("move")
+icon_alignment = 1
+theme_override_constants/icon_max_width = 18
+accessibility_name = "이동"
+tooltip_text = "이동"
 
 [node name="Store" type="Button" parent="Layout/Actions"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(46, 28)
-text = "가방에 보관"
-
-[node name="Gap" type="Control" parent="Layout/Actions"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(8, 0)
-mouse_filter = 2
+custom_minimum_size = Vector2(34, 28)
+theme_type_variation = &"QuantityButton"
+icon = ExtResource("store")
+icon_alignment = 1
+theme_override_constants/icon_max_width = 18
+accessibility_name = "가방에 보관"
+tooltip_text = "가방에 보관"
 
 [node name="Discard" type="Button" parent="Layout/Actions"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(46, 28)
-text = "폐기"
+custom_minimum_size = Vector2(34, 28)
+theme_type_variation = &"QuantityButton"
+icon = ExtResource("discard")
+icon_alignment = 1
+theme_override_constants/icon_max_width = 18
+accessibility_name = "폐기"
+tooltip_text = "폐기"
+
+[node name="Rotate" type="Button" parent="Layout/Actions"]
+unique_name_in_owner = true
+theme_type_variation = &"QuantityButton"
+text = "회전"
+
+[node name="MoveHere" type="Button" parent="Layout/Actions"]
+unique_name_in_owner = true
+theme_type_variation = &"TradeButton"
+text = "이동 확정"
 
 [node name="Cancel" type="Button" parent="Layout/Actions"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(46, 28)
+custom_minimum_size = Vector2(34, 28)
 text = "취소"
 
 [node name="Confirm" type="Button" parent="Layout/Actions"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(46, 28)
+custom_minimum_size = Vector2(34, 28)
 text = "폐기 확인"
 
 [node name="Done" type="Button" parent="Layout/Actions"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(46, 28)
-text = "완료"
+custom_minimum_size = Vector2(34, 28)
+icon = ExtResource("done")
+icon_alignment = 1
+theme_override_constants/icon_max_width = 18
+accessibility_name = "완료"
+tooltip_text = "완료"
 theme_type_variation = &"TradeButton"

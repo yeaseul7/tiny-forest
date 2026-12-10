@@ -109,6 +109,9 @@ func run() -> void:
 	var rotate_icon: TextureRect = row.get_node("Rotate/Icon")
 	check(rotate_icon.is_visible_in_tree() and rotate_icon.texture == preload("res://assets/ui/placement_rotate.png") and row.get_node("RotateDivider").visible, "회전 가능한 제작대에 회전 아이콘과 구분선 표시")
 	check(row.get_node("Place/Icon").is_visible_in_tree() and row.get_node("Place/Or").is_visible_in_tree(), "Space와 마우스 설치 안내")
+	var lattice := game.get_node("Farm/PlacementGround/Grid") as Node2D
+	var overlay := game.get_node("HUD/Inventory/%PlacementOverlay") as Control
+	check(overlay.is_visible_in_tree() and lattice.visible and lattice.cells.has_area(), "설치 모드 명패·범례·월드 격자 표시")
 	var rotating_width := plaque.size.x
 	check(row.get_node("Rotate").visible and row.get_node("Rotate/Key").text == "R" and row.get_node("Place/Key").text == "Space" and row.get_node("Cancel/Key").text == "ESC", "회전과 확인·취소 키캡")
 	var rotate_caption := row.get_node("Rotate/Caption") as Label
@@ -148,6 +151,7 @@ func run() -> void:
 	key(KEY_ESCAPE)
 	await frames()
 	check(not panel.visible and not bench.is_visible_in_tree() and not bench._overlay.is_visible_in_tree() and inv.quantity("workbench") == 1, "Esc로 아이템을 보존하고 패널·미리보기·지면 안내 해제")
+	check(not overlay.visible and not lattice.visible, "설치 취소 시 범례와 격자 숨김")
 	key(KEY_SPACE)
 	check(not game.grid.bench_bounds.has_area(), "취소한 설치가 이어지지 않음")
 	key(KEY_2)

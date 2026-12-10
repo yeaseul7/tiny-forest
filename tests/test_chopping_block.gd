@@ -98,7 +98,7 @@ func check_split(target: Vector2i) -> void:
 	tap(KEY_SPACE)
 	check(not work.is_working(), "목재 없이 작업 시작 안 함")
 	inv.add_item("wood", 2)
-	check(status() == "클릭 / Space · 장작 쪼개기 · 목재 1개 → 쪼갠 장작 6개", "도끼와 목재가 있으면 쪼개기 안내")
+	check(status() == "클릭 / Space · 장작 쪼개기 · 목재 1개 → 쪼갠 장작 4개", "도끼와 목재가 있으면 쪼개기 안내")
 	var twigs: int = inv.quantity("twig")
 	tap(KEY_SPACE)
 	check(work.is_working() and work.active_action == "split" and is_equal_approx(work._duration, 2.0) and work.work_animation == &"hoe", "손도끼로 2초 쪼개기 · 도끼 동작")
@@ -108,10 +108,10 @@ func check_split(target: Vector2i) -> void:
 	check(work.cancel() and inv.quantity("wood") == 2 and inv.quantity("twig") == twigs and work.progress == 0.0, "취소 시 진행률 초기화와 자원 보존")
 	tap(KEY_SPACE)
 	work.advance(2.0)
-	check(inv.quantity("wood") == 1 and inv.quantity("twig") == twigs and inv.quantity("split_firewood") == 6, "완료 시 목재 1개 → 쪼갠 장작 6개")
+	check(inv.quantity("wood") == 1 and inv.quantity("twig") == twigs and inv.quantity("split_firewood") == 4, "완료 시 목재 1개 → 쪼갠 장작 4개")
 	check(inv.progression.history.count("split", "wood") == 1 and inv.progression.history.count("gather", "twig") == 0, "쪼개기 기록과 채집 기록 구분")
 	work.advance(1.0)
-	check(inv.quantity("wood") == 1 and inv.quantity("twig") == twigs and inv.quantity("split_firewood") == 6, "완료 후 중복 지급 없음")
+	check(inv.quantity("wood") == 1 and inv.quantity("twig") == twigs and inv.quantity("split_firewood") == 4, "완료 후 중복 지급 없음")
 	inv.add_item("felling_axe")
 	inv.assign_slot(3, "felling_axe")
 	tap(KEY_4)
@@ -127,7 +127,7 @@ func check_split(target: Vector2i) -> void:
 	tap(KEY_SPACE)
 	check(not work.is_working() and inv.quantity("wood") == 1, "가방이 가득 차면 시작하지 않고 목재 보존")
 	inv.sell({"pebble": inv.quantity("pebble")})
-	inv.sell({"split_firewood": inv.quantity("split_firewood") - 6})
+	inv.sell({"split_firewood": inv.quantity("split_firewood") - 4})
 
 func check_save(target: Vector2i) -> void:
 	check(game._save_game(), "설치된 받침대 저장")
@@ -137,7 +137,7 @@ func check_save(target: Vector2i) -> void:
 	var grid = game.grid
 	var inv = game.inventory
 	check(grid.blocks.size() == 1 and grid.blocks.has(target) and game.get_node("Farm/Chests").block_sprites.has(target), "재실행 후 같은 자리 복원")
-	check(inv.quantity("split_firewood") == 6, "재실행 후 쪼갠 장작 수량 복원")
+	check(inv.quantity("split_firewood") == 4, "재실행 후 쪼갠 장작 수량 복원")
 	check(inv.progression.learned.has(RECIPE), "제작법 습득 저장")
 	check(grid.remove_structure(BLOCK, target, inv, true) and grid.blocks.is_empty() and inv.quantity(BLOCK) == 1, "회수하면 가방으로 돌아옴")
 	var legacy: Dictionary = grid.snapshot()

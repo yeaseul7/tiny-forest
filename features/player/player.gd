@@ -32,6 +32,8 @@ var _equipped_id: String = ""
 var _held_move_keys: Dictionary[Key, StringName] = {}
 
 func _ready() -> void:
+	# 주민이 가까이 온 농부를 바라볼 때 찾는다.
+	add_to_group(&"farmer")
 	get_window().focus_exited.connect(_clear_movement_input)
 	$Visual.frame_changed.connect(_sync_held_item)
 	$Visual.frame_changed.connect($Tilling.on_work_frame_changed)

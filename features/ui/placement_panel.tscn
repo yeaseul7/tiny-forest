@@ -31,6 +31,25 @@ alignment = 1
 theme_override_constants/separation = 15
 mouse_filter = 2
 
+[node name="Move" type="HBoxContainer" parent="Plaque/Contents/Actions"]
+alignment = 1
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Plaque/Contents/Actions/Move"]
+texture = ExtResource("mouse")
+stretch_mode = 3
+mouse_filter = 2
+
+[node name="Caption" type="Label" parent="Plaque/Contents/Actions/Move"]
+theme_type_variation = &"WoodTitle"
+text = "이동"
+
+[node name="MoveDivider" type="ColorRect" parent="Plaque/Contents/Actions"]
+custom_minimum_size = Vector2(1, 17)
+size_flags_vertical = 4
+color = Color(0.557, 0.443, 0.267, 1)
+mouse_filter = 2
+
 [node name="Rotate" parent="Plaque/Contents/Actions" instance=ExtResource("action")]
 unique_name_in_owner = true
 action = &"rotate_placement"

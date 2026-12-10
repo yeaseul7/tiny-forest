@@ -64,6 +64,8 @@ func check_field_inputs(standing: Vector2i, chest_cell: Vector2i) -> void:
 	work.update_target()
 	check(work.field_action == &"storage" and work.selected_cell == chest_cell and not marker.visible and view.work_target == work.NO_CELL, "인접 상자는 바닥 강조 없이 시선으로 선택")
 	for use_click in [true, false]:
+		# 직전 취소 검사가 캐릭터를 움직였으므로 같은 거리에서 두 입력을 비교한다.
+		stand(standing)
 		hover(screen_at(twig))
 		check(work.field_action == &"work" and work.selected_cell == twig, "상자 옆에서도 커서의 나뭇가지가 작업 대상")
 		if use_click:
@@ -200,7 +202,7 @@ func check_diagonal_fence() -> void:
 	var inv = game.inventory
 	var work = player.get_node("Tilling")
 	var view = farm.get_node("FarmView")
-	var post: Vector2i = grid.bed_rect.end
+	var post: Vector2i = grid.bed_rect.end + Vector2i.DOWN * 2
 	var target := post + Vector2i.UP
 	equip(grid.FENCE_ITEM, 3)
 	check(grid.install_fence(post, post + Vector2i.RIGHT, inv), "밭 오른쪽 아래에 연결할 기둥 설치")
@@ -242,18 +244,19 @@ func check_path_placement() -> void:
 	var grid = game.grid
 	var inv = game.inventory
 	var gate: Vector2i = grid.boundary.gate_cell()
-	var road := gate + Vector2i(-1, 2)
+	var road := gate + Vector2i.DOWN * 3
 	var standing := road + Vector2i.DOWN * 2
 	stand(standing)
 	key(KEY_2)
+	key(KEY_R)
 	var bench = farm.get_node("Workbench")
 	hover(screen_at(road))
 	bench._process(0)
-	check(grid.surface_at(road) == grid.Surface.SOIL and grid.surface_at(road + Vector2i.RIGHT) == grid.Surface.SOIL, "제작대 두 칸 모두 남쪽 흙길")
+	check(grid.surface_at(road) == grid.Surface.SOIL and grid.surface_at(road + Vector2i.DOWN) == grid.Surface.SOIL, "제작대 두 칸 모두 남쪽 흙길")
 	check(bench.visible and bench._overlay.allowed, "흙길 위 제작대의 설치 가능 미리보기")
 	key(KEY_SPACE)
 	check(grid.bench_bounds.has_point(grid.cell_center(road)) and inv.quantity(grid.BENCH_ITEM) == 0, "Space로 흙길에 제작대 설치")
-	var edge := road + Vector2i.RIGHT
+	var edge := road + Vector2i.DOWN
 	check(grid.surface_at(edge + Vector2i.RIGHT) == grid.Surface.GRASS and grid.move_structure(grid.BENCH_ITEM, road, edge, standing, 0, inv), "두 칸 이상 떨어진 채 제작대를 흙길과 잔디에 걸쳐 이동")
 
 	var route: PackedVector2Array = grid.village_paths.headman
@@ -273,7 +276,7 @@ func check_path_placement() -> void:
 
 	equip(grid.FENCE_ITEM)
 	check(grid.install_fence(road, standing, inv) and grid.boundary.posts.has(road), "비워진 흙길에 울타리 설치")
-	check(not grid.fence_placement_error(gate + Vector2i.RIGHT, gate).is_empty() and not grid.fence_placement_error(gate, gate + Vector2i.UP).is_empty(), "울타리로 남문과 농지를 점유할 수 없음")
+	check(not grid.fence_placement_error(gate + Vector2i.LEFT, gate).is_empty() and not grid.fence_placement_error(gate, gate + Vector2i.LEFT).is_empty(), "울타리로 밭 출입구와 농지를 점유할 수 없음")
 	var exit_cell := Vector2i(floori(grid.trail_exit_x), grid.home.end.y - 1)
 	check(not grid.fence_placement_error(exit_cell + Vector2i.LEFT, exit_cell).is_empty(), "농장 밖으로 이어지는 길목 보호")
 	var bundle_cell := gate + Vector2i.DOWN
@@ -319,7 +322,7 @@ func run() -> void:
 	click(screen_at(far_cell))
 	check(grid.bench_bounds == Rect2(Vector2(area.position) * grid.tile_size, Vector2(area.size) * grid.tile_size) and inv.quantity(grid.BENCH_ITEM) == 0 and player.occupied_cell() == standing, "캐릭터 이동 없이 클릭 좌표에 회전한 제작대 설치")
 
-	standing = grid.home.position + Vector2i(2, 2)
+	standing = grid.bed_rect.get_center() + Vector2i(-6, 4)
 	stand(standing)
 	equip(grid.Chest.ITEM, 2)
 	var right := standing + Vector2i.RIGHT

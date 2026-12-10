@@ -27,6 +27,14 @@
 
 ## 이장님 정면 적용 기록
 
-[교체 전 세 인물](current_field_lineup.png) · [가운데 이장님만 교체한 비교판](proposed_field_lineup.png) · [적용 후 실제 대화 화면](../../previews/headman_style_greeting.png) · [시안 PNG](headman_front_proposal.png)
+[현재 세 인물 비교판](proposed_field_lineup.png) · [승인된 19×42px 정면](headman_front_simple.png) · [필드 화면](../../previews/headman_simple_field.png) · [이장님 댁 화면](../../previews/headman_simple_room.png)
 
-내장 ImageGen으로 만든 정면 시안이다. 남색 모자와 흰 옆머리를 유지하고, 안경과 옷 무늬를 단순화하도록 요청했다. 비교용 셀은 48×72px, 불투명 전신 높이 63px, 표시 높이 42px다. 승인된 정면을 기존 48×105px 대기 리소스에 정렬했다. 같은 정면을 참조해 네 방향 보행과 투명 대화 초상화를 제작했다.
+2026-12-10 [정면 비교판](headman_front_simple_comparison.png)의 오른쪽 시안을 필드와 자택의 대기 자세에 적용했다. 논리 원본은 19×42px이며, 게임용 PNG는 기존 발 기준점 (24,105)에 맞춘 48×105px다. 네 방향 보행과 대화 초상화는 [이전 정면 시안](headman_front_proposal.png)을 참조해 제작했다.
+
+### 정면 개선 후보
+
+[기존 정면과 개선 후보 비교](headman_front_v2_comparison.png)에서 왼쪽은 현재 적용된 원화, 오른쪽은 개선 후보다. 새 후보는 안경·눈·흰 수염이 작은 표시 크기에서도 구분되도록 다시 생성하고 19×42px로 최근접 축소했다. 아직 게임 적용 전이며, 정면의 색감과 픽셀 밀도 검토를 기다린다. 원본은 [ImageGen 생성 원화](headman_front_v2_source.png), 축소 시안은 [19×42px PNG](headman_front_v2.png)다.
+
+### 정면 포즈 개선 후보
+
+[기존 정면·새 포즈·옆 걷기 비교](headman_front_v3_comparison.png)는 왼쪽부터 현재 정면, 팔과 어깨를 자연스럽게 다듬은 48×105px 후보, 기존 옆 걷기다. 정면의 경직된 팔 자세와 좁은 몸통을 부드럽게 바꾸고, 얼굴·안경·크림색 체크 셔츠를 유지했다. 새 후보는 아직 게임에 적용하지 않았다. [생성 원본](headman_front_v3_source.png), [48×105px 후보](headman_front_v3.png), [정렬 스크립트](prepare_headman_front_v3.gd)를 함께 보관한다.

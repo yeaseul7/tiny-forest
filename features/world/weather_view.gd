@@ -6,6 +6,10 @@ var weather: Resource
 @onready var _tint: CanvasModulate = $Tint
 @onready var _sky: Node2D = $Sky
 
+func _ready() -> void:
+	# 주민이 오늘 날씨에 맞춰 가끔 하는 행동을 쉴지 찾는다.
+	add_to_group(&"weather_view")
+
 func bind(farm_grid: RefCounted) -> void:
 	if grid != null:
 		grid.tile_updated.disconnect(_on_tile_updated)

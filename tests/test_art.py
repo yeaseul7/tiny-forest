@@ -96,23 +96,17 @@ class ArtTests(unittest.TestCase):
             self.assertEqual(alpha.crop((0, 46 * 32, 32, 47 * 32)).getextrema(), (255, 255))
             self.assertEqual(alpha.crop((0, 0, 32, 32)).getextrema(), (0, 255))
 
-    def test_seasonal_undergrowth_silhouettes(self):
+    def test_retired_undergrowth_assets_are_not_loaded(self):
         terrain = ROOT / 'assets/terrain'
-        seasons = []
-        for folder in (terrain, *(terrain / 'seasons' / s for s in ('summer', 'autumn', 'winter'))):
-            with Image.open(folder / 'undergrowth.png') as sheet:
-                shapes = []
-                for i in range(20):
-                    x, y = i % 4 * 32, i // 4 * 32
-                    mask = sheet.getchannel('A').crop((x, y, x+32, y+32))
-                    box = mask.getbbox()
-                    self.assertIsNotNone(box, (folder, i))
-                    self.assertTrue(0 < box[0] and 0 < box[1] and box[2] < 32 and box[3] < 32)
-                    shapes.append(mask.crop(box).tobytes())
-                self.assertEqual(len(set(shapes)), 20)
-                seasons.append(shapes)
-        for same_slot in zip(*seasons):
-            self.assertEqual(len(set(same_slot)), 4)
+        paths = [terrain / 'undergrowth.png'] + [terrain / 'seasons' / season / 'undergrowth.png' for season in ('summer', 'autumn', 'winter')]
+        for path in paths:
+            with self.subTest(path=path):
+                self.assertFalse(path.exists())
+                self.assertFalse(Path(str(path) + '.import').exists())
+        art_config = (ROOT / 'config/art/default_farm_art.tres').read_text()
+        art_script = (ROOT / 'config/art/farm_art.gd').read_text()
+        self.assertNotIn('undergrowth', art_config)
+        self.assertNotIn('undergrowth', art_script)
 
     def test_seasonal_world_sheets(self):
         assets = ROOT / 'assets'

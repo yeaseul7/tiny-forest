@@ -32,6 +32,8 @@
 [ext_resource type="Script" path="res://features/greeting/house_entry_iris.gd" id="house_entry"]
 [ext_resource type="Shader" path="res://features/greeting/house_entry_iris.gdshader" id="iris_shader"]
 
+[ext_resource type="Script" path="res://features/world/placement_grid.gd" id="placement_grid"]
+
 [sub_resource type="ShaderMaterial" id="house_entry_mask"]
 resource_local_to_scene = true
 shader = ExtResource("iris_shader")
@@ -69,6 +71,10 @@ script = ExtResource("2")
 [node name="Weather" parent="Farm" instance=ExtResource("weather")]
 
 [node name="PlacementGround" type="Node2D" parent="Farm"]
+
+[node name="Grid" type="Node2D" parent="Farm/PlacementGround"]
+visible = false
+script = ExtResource("placement_grid")
 
 [node name="Forage" type="Node2D" parent="Farm"]
 y_sort_enabled = true

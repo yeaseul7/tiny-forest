@@ -33,7 +33,7 @@ func check_world(game: Node, season: String) -> void:
 		check(art.get(field) == settings[field] and ("/seasons/%s/" % season) in settings[field].resource_path, season + " 원화 " + field)
 	check(art.tilled == SPRING.tilled and art.wet_tilled == SPRING.wet_tilled, "마른·젖은 고랑 원본")
 	check(view._footpath.texture == art.footpath and view._shop_path.texture == art.footpath and view._headman_path.texture == art.footpath and view._bed_rim.texture == art.bed_rim, "농장 경계와 상점·이장님 댁 계절 길")
-	check(stream._tiles.get_source(0).texture == art.terrain and stream._tiles.get_source(1).texture == art.meadow_details and stream._tiles.get_source(2).texture == art.spring_flowers, "숲 공용 아틀라스")
+	check(stream._tiles.get_source(0).texture == art.terrain and stream._tiles.get_source(1).texture == art.meadow_details and stream._tiles.get_source(2).texture == art.spring_flowers and not stream._tiles.has_source(3), "숲 공용 아틀라스와 제거된 장식")
 	for chunk in stream.chunks.values():
 		check(chunk.ground.tile_set == stream._tiles and chunk.details.tile_set == stream._tiles, "부분·완성 청크의 지면과 장식")
 		for tree: Sprite2D in chunk.props:

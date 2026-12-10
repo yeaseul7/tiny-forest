@@ -61,11 +61,11 @@ func young_trees(grid) -> Array:
 	return grid.tree_feet.keys().filter(func(c: Vector2i) -> bool: return grid.tree_at(c).id == "young_tree")
 
 # 큰 나무는 벌목용 도끼부터 벨 수 있고, 같은 원화 열의 나무는 재생 후에도 같은 종류로 남는다.
-func check_big_tree(grid, player, work, inv) -> void:
+func check_big_tree(grid, player, work, inv) -> Vector2i:
 	var big: Array = grid.tree_feet.keys().filter(func(c: Vector2i) -> bool: return grid.tree_at(c).id == "big_tree")
 	check(not big.is_empty() and not young_trees(grid).is_empty(), "숲에 어린 나무와 큰 나무가 함께 있음")
 	if big.is_empty():
-		return
+		return Vector2i(-1, -1)
 	var cell: Vector2i = big[0]
 	var kind: Resource = grid.tree_at(cell)
 	check(kind.yield_quantity == 6 and kind.size_class == 2, "큰 나무는 목재 6개, 크기 2단계")
@@ -89,6 +89,60 @@ func check_big_tree(grid, player, work, inv) -> void:
 	var missions: Array = inv.progression.active_missions("logging")
 	var big_goal: Dictionary = missions.filter(func(m: Dictionary) -> bool: return m.id == "logging_fell_big_trees")[0]
 	check(missions.size() == 2 and inv.progression.progress_for(big_goal) == 1 and inv.progression.level("logging") == 2, "벌목 Lv.3 목표에 큰 나무 1/3 반영")
+	return cell
+
+# 벌목용 도끼만 그루터기를 캐낸다. 벌목용 도끼로 벤 나무는 그루터기를 남기지 않는다.
+func check_stump_uproot(game, cell: Vector2i, foot: Vector2, saved: Dictionary, big_cell: Vector2i) -> void:
+	var grid = game.grid
+	var player = game.get_node("Farm/Player")
+	var work = player.get_node("Tilling")
+	var view = game.get_node("Farm/FarmView")
+	var inv = game.inventory
+	await create_timer(1.5).timeout
+	check(grid.felled_cells.has(big_cell) and not grid.stumps.has(big_cell) and grid.footprint_obstacle_reason(Rect2i(big_cell, Vector2i.ONE)) != "그루터기와 겹칩니다.", "벌목용 도끼로 벤 자리는 그루터기 없이 비워짐")
+	var approach: Vector2 = foot + Vector2.LEFT * grid.tile_size * 0.8
+	player.position = approach
+	player.facing = Vector2i.RIGHT
+	player.refresh_visual()
+	inv.select_slot(5)
+	work.select_cell(cell)
+	check(work.action_hint() == "클릭 / Space · 그루터기 캐기", "벌목용 도끼로 겨눈 그루터기 캐기 안내")
+	var wood: int = inv.quantity("wood")
+	check(work.try_start() and work.active_action == "uproot" and is_equal_approx(work._duration, 3.0) and work.message == "그루터기 캐는 중", "벌목용 도끼로 3초 그루터기 캐기 시작")
+	work.advance(2.99)
+	check(work.is_working() and grid.stumps.has(cell), "완료 전에는 그루터기 유지")
+	work.cancel()
+	check(grid.stumps.has(cell) and not grid.walk_to(approach, foot).is_equal_approx(foot), "캐기 취소 시 그루터기와 충돌 보존")
+	work.select_cell(cell)
+	work.try_start()
+	work.advance(3.0)
+	await process_frame
+	check(not grid.stumps.has(cell) and not view._stumps.has(cell) and work.message == "그루터기 제거 완료" and inv.quantity("wood") == wood, "캐낸 그루터기는 보상 없이 사라진다")
+	check(grid.walk_to(approach, foot).is_equal_approx(foot) and grid.footprint_obstacle_reason(Rect2i(cell, Vector2i.ONE)) != "그루터기와 겹칩니다.", "캐낸 자리는 통과·설치 가능")
+	var stale: Dictionary = saved.duplicate(true)
+	stale.trees.stumps = [{"cell": [cell.x + 1, cell.y], "foot": [foot.x, foot.y]}]
+	check(not grid.validate_snapshot(stale, inv.catalog), "벤 자리가 아닌 그루터기 저장 거절")
+	var legacy: Dictionary = grid.snapshot()
+	legacy.trees.erase("stumps")
+	check(grid.validate_snapshot(legacy, inv.catalog), "그루터기 정보가 없는 이전 저장 허용")
+	check(grid.restore_snapshot(saved, inv.catalog, {}, player.occupied_cell()), "그루터기가 있는 저장 복원")
+	await process_frame
+	var restored: Sprite2D = view._stumps.get(cell)
+	check(grid.stumps.get(cell) == foot and is_instance_valid(restored) and restored.position == foot and restored.texture == view.FallingTree.STUMP, "불러오면 그루터기 그림 복원")
+	check(not grid.walk_to(approach, foot).is_equal_approx(foot), "불러오면 그루터기 충돌 복원")
+
+# 농장 안에는 벤 나무가 다시 자라지 않는다.
+func check_farm_regrowth(game) -> void:
+	var grid = game.grid
+	var stream = game.get_node("Farm/WorldStream")
+	var origin: Vector2i = grid.home.get_center()
+	grid.felled_cells[origin] = grid.cell_center(origin)
+	grid.pending_tree_regrowth[origin] = 0.0
+	var before: Array = grid.regrown_trees.keys()
+	for i in 20:
+		stream.advance_regrowth(1.0, Vector2i(-100, -100))
+	var grown: Array = grid.regrown_trees.keys().filter(func(c: Vector2i) -> bool: return not before.has(c))
+	check(grown.all(func(c: Vector2i) -> bool: return not grid.home.has_point(c)), "농장 안에는 나무가 다시 자라지 않음")
 
 func run() -> void:
 	var game = preload("res://game/main.tscn").instantiate()
@@ -273,8 +327,10 @@ func run() -> void:
 	await create_timer(0.19).timeout
 	check(pickup.position.y < start_y and log_icon.global_scale.is_equal_approx(initial_scale), "통나무가 확대 없이 위로 떠오른다")
 	await create_timer(0.65).timeout
-	check(not is_instance_valid(stump) and not is_instance_valid(fall), "낙하 연출과 그루터기 함께 제거")
-	check(grid.walk_to(approach, foot).is_equal_approx(foot), "연출 종료 후 줄기 충돌 제거")
+	check(is_instance_valid(stump) and not is_instance_valid(fall) and grid.stumps.get(cell) == foot and view._stumps.get(cell) == stump, "손도끼로 벤 자리에는 연출이 끝나도 그루터기가 남는다")
+	check(stump.texture == view.FallingTree.STUMP and stump.position == foot and stump.get_child_count() == 0, "남은 그루터기는 밑동 그림만 유지")
+	check(not grid.walk_to(approach, foot).is_equal_approx(foot), "그루터기 밑동 충돌 유지")
+	check(grid.footprint_obstacle_reason(Rect2i(cell, Vector2i.ONE)) == "그루터기와 겹칩니다.", "그루터기 칸에는 설치할 수 없음")
 	player.position = foot + Vector2(-20, -6) * grid.tile_size / 32.0
 	Input.action_press("move_right")
 	for step in 30:
@@ -282,9 +338,17 @@ func run() -> void:
 	Input.action_release("move_right")
 	await physics_frame
 	await physics_frame
-	check(player.position.x > foot.x + 10 and absf(player.position.y - (foot.y - 6 * grid.tile_size / 32.0)) < 0.1, "이동 입력으로 원래 줄기를 가로질러 통과")
+	check(player.position.x < foot.x, "이동 입력으로 그루터기를 통과하지 못함")
 	await capture("axe_passage")
-	check(not view._trees.has(cell) and not work.try_start(), "제거된 나무 재작업 불가")
+	player.position = approach
+	player.facing = Vector2i.RIGHT
+	player.refresh_visual()
+	work.select_cell(cell)
+	check(not view._trees.has(cell) and not work.try_start() and grid.stumps.has(cell), "제거된 나무 재작업 불가")
+	check(work.selected_cell == cell and work.action_hint() == "그루터기 · 벌목용 도끼가 필요해요", "손도끼로 겨눈 그루터기는 벌목용 도끼 안내")
+	var saved_stump: Dictionary = grid.snapshot()
+	check(saved_stump.trees.stumps == [{"cell": [cell.x, cell.y], "foot": [foot.x, foot.y]}], "그루터기 위치 저장")
+	work.clear_mouse_target()
 	var next_cell: Vector2i = young_trees(grid)[0]
 	for candidate: Vector2i in young_trees(grid):
 		if foot.distance_to(grid.tree_feet[candidate]) < foot.distance_to(grid.tree_feet[next_cell]):
@@ -419,7 +483,10 @@ func run() -> void:
 	check(work.is_working() and inv.quantity("wood") == wood_before_fast, "Lv.2 벌목 4초 직전에는 나무와 보상 유지")
 	work.advance(0.01)
 	check(not grid.tree_feet.has(fast_cell) and inv.quantity("wood") == wood_before_fast + 3, "Lv.2 손도끼는 4초에 목재 3개 지급")
-	check_big_tree(grid, player, work, inv)
+	check(grid.stumps.has(fast_cell), "Lv.2에서도 손도끼로 벤 자리에는 그루터기가 남는다")
+	var big_cell := check_big_tree(grid, player, work, inv)
+	await check_stump_uproot(game, cell, foot, saved_stump, big_cell)
+	check_farm_regrowth(game)
 	game.free()
 	print("벌목 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(1 if failures else 0)

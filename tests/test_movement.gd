@@ -57,28 +57,30 @@ func check_building_walk(tile: int) -> void:
 	var grid := FarmGrid.new(Vector2i(64, 64), tile)
 	var pixel := tile / 32.0
 	var door := grid.headman_door
-	var side := door + Vector2(-65, -24) * pixel
+	var house_pixel := pixel * grid.headman_house_scale
+	var side := door + Vector2(-65, -24) * house_pixel
 	var hit := grid.walk_to(side, side + Vector2.RIGHT * tile * 4)
-	check(hit.x <= door.x - 47 * pixel, "이장님 댁 옆벽에 장화가 닿으면 긴 걸음도 정지")
+	check(hit.x <= door.x - 42 * house_pixel - 5 * pixel, "이장님 댁 옆벽에 장화가 닿으면 긴 걸음도 정지")
 	var around := hit
-	for frame in 50:
+	for frame in ceili(50 * grid.headman_house_scale):
 		around = grid.walk_to(around, around + Vector2.ONE * pixel)
 	check(around.y > door.y and around.x > hit.x + 8 * pixel, "대각선으로 기단 옆면을 따라 앞 모서리를 돌아간다")
-	var back := door + Vector2(0, -60) * pixel
-	check(grid.walk_to(back, door).y <= door.y - 49 * pixel, "이장님 댁 뒤쪽 외벽 통과 차단")
+	var back := door + Vector2(0, -60) * house_pixel
+	check(grid.walk_to(back, door).y <= door.y - 48 * house_pixel - pixel, "이장님 댁 뒤쪽 외벽 통과 차단")
 	check(grid.walk_to(door + Vector2.DOWN * tile, door).is_equal_approx(door) and grid.walk_to(door, door + Vector2.UP * tile).is_equal_approx(door), "현관 문턱에 정확히 도착하고 더 전진하지 않음")
-	var overlap := door + Vector2(-45, -24) * pixel
+	var overlap := door + Vector2(-42, -24) * house_pixel + Vector2.LEFT * 3 * pixel
 	check(grid.walk_to(overlap, overlap + Vector2.RIGHT * tile).is_equal_approx(overlap) and grid.walk_to(overlap, side).is_equal_approx(side), "옛 저장에서 벽에 겹친 장화는 바깥쪽으로 이동")
 
+	var shop_pixel := pixel * grid.shop_scale
 	var shop := grid.shop_bounds.position
-	var west := shop + Vector2(4, 66) * pixel
-	check(grid.walk_to(west, west + Vector2.RIGHT * tile * 3).x <= shop.x + 22 * pixel, "상점 옆벽으로 파고들지 않음")
+	var west := shop + Vector2(4, 66) * shop_pixel
+	check(grid.walk_to(west, west + Vector2.RIGHT * tile * 3).x <= shop.x + 22 * shop_pixel, "상점 옆벽으로 파고들지 않음")
 	for x: int in [14, 89, 115, 134]:
-		var front := shop + Vector2(x, 142) * pixel
+		var front := shop + Vector2(x, 142) * shop_pixel
 		var stop := grid.walk_to(front, front + Vector2.UP * tile * 3)
 		var edge := 118 if x == 134 else 123
-		check(stop.y >= shop.y + edge * pixel, "상점 앞 덤불·진열대·통·화분의 접지점에서 정지")
-	var step := shop + Vector2(50, 117) * pixel
+		check(stop.y >= shop.y + edge * shop_pixel, "상점 앞 덤불·진열대·통·화분의 접지점에서 정지")
+	var step := shop + Vector2(50, 117) * shop_pixel
 	check(grid.walk_to(grid.shop_door + Vector2.DOWN * tile, step).is_equal_approx(step) and grid.at_shop_door(step), "상점 계단을 밟고 거래할 수 있음")
 
 func check_solid_walk(player: Node2D) -> void:
@@ -156,13 +158,13 @@ func run() -> void:
 		check(player.current_cell == start + entry[1], "Four directional single tile movement")
 
 	# 대각선 속도는 줄기 충돌이 없는 빈 초지에서 측정한다.
-	player.configure(grid, 5.0, (grid.home.position + Vector2i(5, 4)))
+	player.configure(grid, 5.0, (grid.home.position + Vector2i(4, 12)))
 	check(player.displayed_foot == player.position, "밭을 벗어나면 표시 발 위치가 이동 중심으로 돌아온다")
 	Input.action_press("move_right")
 	Input.action_press("move_up")
 	check(player.input_direction() == Vector2i(1, -1), "두 축의 입력을 함께 받는다")
 	player._physics_process(0.6)
-	var diagonal_end: Vector2 = grid.cell_center((grid.home.position + Vector2i(5, 4))) + Vector2(1, -1).normalized() * 3.0 * grid.tile_size
+	var diagonal_end: Vector2 = grid.cell_center((grid.home.position + Vector2i(4, 12))) + Vector2(1, -1).normalized() * 3.0 * grid.tile_size
 	check(player.position.is_equal_approx(diagonal_end), "대각선과 직선의 초당 이동 거리가 같다")
 	Input.action_release("move_right")
 	player._physics_process(0.2)
@@ -265,9 +267,9 @@ func run() -> void:
 
 	# 안쪽·바깥쪽 양방향, 긴 프레임, 출입구와 모서리에서 울타리를 검증한다.
 	check(preload("res://tests/work_fixture.gd").restore_fenced_bed(grid, scene.inventory.catalog), "울타리가 설치된 밭에서 이동 검증")
-	for edge in [[(grid.home.position + Vector2i(9, 5)), Vector2i.UP], [(grid.home.position + Vector2i(9, 6)), Vector2i.LEFT],
-		[(grid.home.position + Vector2i(11, 6)), Vector2i.RIGHT], [(grid.home.position + Vector2i(9, 8)), Vector2i.DOWN],
-		[(grid.home.position + Vector2i(11, 8)), Vector2i.DOWN]]:
+	for edge in [[(grid.bed_rect.position + Vector2i(0, 0)), Vector2i.UP], [(grid.bed_rect.position + Vector2i(0, 1)), Vector2i.LEFT],
+		[(grid.bed_rect.position + Vector2i(2, 1)), Vector2i.RIGHT], [(grid.bed_rect.position + Vector2i(0, 3)), Vector2i.DOWN],
+		[(grid.bed_rect.position + Vector2i(2, 3)), Vector2i.DOWN]]:
 		for reverse in [false, true]:
 			var direction: Vector2i = -edge[1] if reverse else edge[1]
 			var start: Vector2i = edge[0] + edge[1] if reverse else edge[0]
@@ -280,14 +282,15 @@ func run() -> void:
 			check(player.position.distance_to(grid.cell_center(start)) < grid.tile_size, "긴 프레임에도 울타리를 통과하지 않는다")
 			check(player.facing == direction and not grid.crosses_fence(grid.cell_center(start), player.position), "울타리의 같은 쪽에서 멈춘다")
 	for reverse in [false, true]:
-		var start: Vector2i = (grid.home.position + Vector2i(10, 9)) if reverse else (grid.home.position + Vector2i(10, 8))
-		var action := "move_up" if reverse else "move_down"
-		var destination: Vector2i = (grid.home.position + Vector2i(10, 8)) if reverse else (grid.home.position + Vector2i(10, 9))
+		var gate: Vector2i = grid.boundary.gate_cell()
+		var start := gate if reverse else gate + Vector2i.LEFT
+		var destination := gate + Vector2i.LEFT if reverse else gate
+		var action := "move_left" if reverse else "move_right"
 		player.configure(grid, 5.0, start)
 		Input.action_press(action)
 		player._physics_process(0.2)
 		release_input()
-		check(player.current_cell == destination, "남쪽 중앙 출입구로 양방향 출입한다")
+		check(player.current_cell == destination, "세로 중심길에서 밭 동쪽 출입구로 양방향 출입한다")
 	player.configure(grid, 5.0, grid.bed_rect.get_center())
 	Input.action_press("move_right")
 	player._physics_process(5.0)
@@ -295,9 +298,9 @@ func run() -> void:
 	check(player.position.x < grid.fence_rect().end.x, "여러 칸 이동 잔여 시간으로도 울타리를 건너뛰지 않는다")
 	for tile_size in [16, 24, 64]:
 		var scaled = FarmGrid.new(Vector2i(20, 12), tile_size)
-		check(scaled.can_move(Vector2i(9, 6), Vector2i(8, 6)), "빈 밭의 서쪽은 열린다")
+		check(scaled.can_move(Vector2i(11, 6), Vector2i(12, 6)), "빈 밭의 동쪽은 열린다")
 		check(preload("res://tests/work_fixture.gd").restore_fenced_bed(scaled, scene.inventory.catalog), "다른 타일 크기에서도 저장된 울타리 복원")
-		check(not scaled.can_move(Vector2i(9, 6), Vector2i(8, 6)), "타일 크기를 바꿔도 서쪽 울타리가 막힌다")
+		check(not scaled.can_move(Vector2i(11, 6), Vector2i(12, 6)), "타일 크기를 바꿔도 동쪽 울타리가 막힌다")
 		check(scaled.can_move(Vector2i(10, 8), Vector2i(10, 9)), "타일 크기를 바꿔도 출입구가 열린다")
 
 	check_solid_walk(player)

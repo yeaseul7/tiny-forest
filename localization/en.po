@@ -1132,8 +1132,8 @@ msgstr "A structure is in the way."
 msgid "밭 가장자리의 변을 향하세요."
 msgstr "Face an outer edge of the field."
 
-msgid "남쪽 출입구는 비워 두세요."
-msgstr "Keep the south entrance open."
+msgid "밭 출입구는 비워 두세요."
+msgstr "Keep the field entrance open."
 
 msgid "이미 울타리가 있어요."
 msgstr "There is already a fence here."
@@ -1475,9 +1475,6 @@ msgstr "Tell the village headman it's set up"
 msgid "이장님의 부탁"
 msgstr "Village Head’s Request"
 
-msgid "보상 %d원"
-msgstr "Reward %d G"
-
 msgid "의뢰 보상 +%d원"
 msgstr "Request reward +%d G"
 
@@ -1612,8 +1609,8 @@ msgstr "Awaiting pickup"
 msgid "상점의 첫 주문"
 msgstr "The shop's first order"
 
-msgid "서쪽 상점에 %s 배달"
-msgstr "Bring %s to the west shop"
+msgid "상점에 %s 배달"
+msgstr "Bring %s to the shop"
 
 msgid "농부"
 msgstr "Farmer"
@@ -1783,8 +1780,8 @@ msgstr "Get a request from the shopkeeper"
 msgid "장작 받침대"
 msgstr "Chopping Block"
 
-msgid "밭 밖에 놓고 도끼를 든 채 옆에서 Space를 누르면 목재 1개를 쪼갠 장작 6개로 바꿉니다."
-msgstr "Place it outside the field. Stand next to it with an axe and press Space to split 1 wood into 6 pieces of firewood."
+msgid "밭 밖에 놓고 도끼를 든 채 옆에서 Space를 누르면 목재 1개를 쪼갠 장작 4개로 바꿉니다."
+msgstr "Place it outside the field. Stand next to it with an axe and press Space to split 1 wood into 4 pieces of firewood."
 
 msgid "가공 시설"
 msgstr "Processing"
@@ -1876,8 +1873,8 @@ msgstr "No need to hurry. Crops and people both grow at their own pace."
 msgid "실례합니다! 혹시 여기가 %s님 농장인가요? 이장님이 새 농부님 솜씨가 좋다고 어찌나 자랑하시던지요!"
 msgstr "Excuse me! Is this %s’s farm? The Village Head can’t stop bragging about how skilled the new farmer is!"
 
-msgid "저는 서쪽 길 끝에서 작은 상점을 하고 있어요. 앞으로 자주 뵙겠네요!"
-msgstr "I run a little shop at the end of the west road. I’m sure we’ll see a lot of each other!"
+msgid "작은 가게를 운영하고 있어요. 앞으로 자주 뵙겠네요!"
+msgstr "I run a little shop. I’m sure we’ll see a lot of each other!"
 
 msgid "빈손으로 오기는 뭐해서… %s 씨앗을 가져왔어요. %s에 심기 딱 좋답니다. 마음에 드셨으면 좋겠어요!"
 msgstr "I didn’t want to come empty-handed, so… I brought some %s seeds. They’re perfect for planting in %s. I hope you like them!"
@@ -2010,3 +2007,114 @@ msgstr "Aren't the new seed packets pretty? I keep catching myself staring at th
 
 msgid "작업대가 튼튼해지니까 자꾸 물건을 더 올려놓고 싶어지네요. 참아야겠죠?"
 msgstr "Now that the workbench is sturdy, I keep wanting to pile more on it. I should hold back, right?"
+
+msgid "시작 집"
+msgstr "Starter Cabin"
+
+msgid "집은 밭에서 가로 %d칸, 세로 %d칸 안에만 둘 수 있어요."
+msgstr "The cabin must stay within %d tiles across and %d tiles up or down from the field."
+
+msgid "길 위에는 집을 지을 수 없어요."
+msgstr "The cabin can't go on a path."
+
+msgid "집 문 앞은 비워 두세요."
+msgstr "Keep the space in front of the cabin door clear."
+
+msgid "집은 보관하거나 폐기할 수 없어요."
+msgstr "The cabin can't be stored or discarded."
+
+msgid "우디 집과 출입구는 비워 두세요."
+msgstr "Keep Woody's house and entrance clear."
+
+msgid "우디"
+msgstr "Woody"
+
+msgid "우디 만나기"
+msgstr "Meet Woody"
+
+msgid "이제 농장 생활에 조금씩 익숙해지는 모양이구먼. 농사를 짓다 보면 이것저것 필요한 물건이 많아질 걸세."
+msgstr "Looks like you're settling into farm life bit by bit. The more you farm, the more things you'll find you need."
+
+msgid "참, 우리 마을에 나무를 다루는 솜씨가 좋은 젊은 친구가 있다네. 이름은 우디라고 하지."
+msgstr "Oh, there's a young fellow in our village who's mighty handy with wood. Goes by the name of Woody."
+
+msgid "농장을 가꾸는 데 여러모로 도움이 될 테니 한번 만나 보게나."
+msgstr "He'd be a big help with your farm in all sorts of ways, so go and meet him."
+
+msgid "응? 네가 새로 이사 왔다는 사람이구나. 이장님한테 얘기 들었어."
+msgstr "Hm? So you're the one who just moved in. The village chief told me about you."
+
+msgid "난 우디야. 마을에서 목공 일을 하고 있어."
+msgstr "I'm Woody. I do the carpentry around the village."
+
+msgid "농장은 좀 어때? 아직 필요한 게 많지?"
+msgstr "How's the farm going? Still need a lot of stuff, right?"
+
+msgid "나무를 구할 수 있으면 웬만한 물건은 직접 만들 수 있어. 손도끼부터 하나 만들어 보는 건 어때?"
+msgstr "If you can get wood, you can make most things yourself. Why not start by making a hatchet?"
+
+msgid "벌써 손도끼가 있네? 그럼 바로 작은 나무부터 베어 보자."
+msgstr "You've already got a hatchet? Then let's go chop a small tree right away."
+
+msgid "벌써 나무도 베어 봤구나? 손이 제법 야무진데."
+msgstr "You've already chopped a tree too? You're pretty handy."
+
+msgid "오, 벌써 만들었네. 처음에는 작은 나무부터 베어 보는 게 좋아."
+msgstr "Oh, you made it already. It's best to start with small trees."
+
+msgid "큰 나무는 지금 도끼로 베기엔 조금 힘들거든."
+msgstr "Big trees are a bit tough for the axe you've got now."
+
+msgid "그리고 나무는 필요한 만큼만 베어. 다시 자라는 데는 시간이 걸리니까."
+msgstr "And only cut as many as you need. They take time to grow back."
+
+msgid "제법인데? 목재는 도구를 만들 때도 쓰이고, 울타리나 가구를 만들 때도 필요해."
+msgstr "Not bad! Wood goes into tools, and you'll need it for fences and furniture too."
+
+msgid "남는 목재는 가게에 팔아도 되고."
+msgstr "Any spare wood, you can sell at the shop."
+
+msgid "아, 그러고 보니 가게 작업대가 요즘 좀 위태로워 보이던데. 조만간 목재가 필요할지도 모르겠네."
+msgstr "Oh, come to think of it, the shop's workbench has looked pretty shaky lately. They might need some wood soon."
+
+msgid "어제 가게 작업대 다리가 우지끈 부러졌지 뭐예요. 우디에게 수리를 부탁했는데 목재가 필요하대요."
+msgstr "Yesterday a leg of my shop's workbench snapped with a crack! I asked Woody to fix it, but he says he needs wood."
+
+msgid "마침 우디에게 나무 베는 방법을 배우셨다면서요? 혹시 목재 다섯 개만 구해 주실 수 있을까요?"
+msgstr "I hear Woody just taught you how to chop trees! Could you get me just five pieces of wood?"
+
+msgid "이 목재 네가 구한 거라며? 잘됐네. 이 정도면 튼튼하게 고칠 수 있겠어."
+msgstr "I hear you got this wood? Great. With this, I can fix it up nice and sturdy."
+
+msgid "됐다. 이제 한동안은 문제없을 거야."
+msgstr "Done. That should hold up for a good while."
+
+msgid "네가 벤 나무가 이렇게 쓰이는 거야. 나중에는 네 농장에 필요한 것도 같이 만들어 보자."
+msgstr "That's how the trees you cut get used. Later, let's make things for your farm together too."
+
+msgid "배치 모드"
+msgstr "Placement mode"
+
+msgid "설치 가능"
+msgstr "Can place"
+
+msgid "설치 불가"
+msgstr "Blocked"
+
+msgid "이동 확정"
+msgstr "Confirm move"
+
+msgid "물가에는 설치하거나 개간할 수 없어요."
+msgstr "You can’t place items or clear land at the water’s edge."
+
+msgid "그루터기 캐는 중"
+msgstr "Digging out stump"
+
+msgid "그루터기 제거 완료"
+msgstr "Stump removed"
+
+msgid "그루터기 · 벌목용 도끼가 필요해요"
+msgstr "Stump · Needs a felling axe"
+
+msgid "그루터기 캐기"
+msgstr "Dig out stump"

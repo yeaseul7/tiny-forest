@@ -143,7 +143,8 @@ func _points_at_home(aim: Vector2i) -> bool:
 	if player.position.distance_to(door) > grid.tile_size * 1.6 or grid.crosses_fence(player.position, door):
 		return false
 	if using_mouse():
-		var door_box := Rect2(door - Vector2(0.55, 1.35) * grid.tile_size, Vector2(1.1, 1.65) * grid.tile_size)
+		var unit: float = grid.tile_size * grid.headman_house_scale
+		var door_box := Rect2(door - Vector2(0.55, 1.35) * unit, Vector2(1.1, 1.65) * unit)
 		return door_box.has_point(pointer_in_farm())
 	return aim == grid.cell_at(door) or (player.occupied_cell() == grid.cell_at(door) and player.facing == Vector2i.UP)
 
@@ -154,7 +155,8 @@ func _targets_resident(actor: Node2D, aim: Vector2i) -> bool:
 	if not using_mouse():
 		return aim == grid.cell_at(actor.position)
 	var scale_factor: float = grid.tile_size / 32.0
-	var hitbox := Rect2(actor.position - Vector2(11, 41) * scale_factor, Vector2(22, 44) * scale_factor)
+	var body_scale: float = scale_factor * preload("res://features/greeting/resident_body.gd").FIELD_SCALE
+	var hitbox := Rect2(actor.position - Vector2(11, 41) * body_scale, Vector2(22, 44) * body_scale)
 	return hitbox.has_point(pointer_in_farm())
 
 func field_action(aim: Vector2i, work_cell: Vector2i) -> StringName:
@@ -168,7 +170,8 @@ func field_action(aim: Vector2i, work_cell: Vector2i) -> StringName:
 		var door: Vector2 = grid.shop_door
 		var porch := Rect2(door - Vector2(0.48, 0.4) * grid.tile_size, Vector2(0.96, 1.20) * grid.tile_size)
 		if not shopkeeper_away and grid.shop_bounds.has_area() and porch.has_point(player.position):
-			var entrance := Rect2(door - Vector2(0.43, 1.75) * grid.tile_size, Vector2(0.86, 2.3) * grid.tile_size)
+			var unit: float = grid.tile_size * grid.shop_scale
+			var entrance := Rect2(door - Vector2(0.43, 1.75) * unit, Vector2(0.86, 2.3) * unit)
 			if not using_mouse() or entrance.has_point(pointer_in_farm()):
 				return &"shop"
 	if grid.is_farmland(standing) or (aim == standing + player.facing and grid.is_farmland(aim)):

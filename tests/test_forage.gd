@@ -166,6 +166,7 @@ func run() -> void:
 		work.advance(1.0)
 		check(inv.selected_id() == "watering_can" and player.get_node("HeldItem").visible, "채집 완료 후 물뿌리개 복귀")
 		check(inv.progression.history.count("gather") == previous_count + 1 and inv.progression.history.count("chop") == 0, "자연 채집 성공 한 건 기록")
+		check(grid.cleared_meadow.has(cell), "채집을 마친 마을 부지는 자연 재생성에서 제외")
 		check(not grid.forage.has(cell) and inv.quantity(id) == 1 and inv.bag_index(id) >= 0, "완료 시 정확히 한 개 채집")
 	forage.set_process(false)
 	check(grid.forage.size() == count - 2, "두 개를 채집하면 월드 개수가 두 개 줄어든다")

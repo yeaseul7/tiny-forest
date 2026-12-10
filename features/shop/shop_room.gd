@@ -23,9 +23,11 @@ func _fit_room() -> void:
 
 func set_repaired(repaired: bool) -> void:
 	$Layout/Actors/RepairedBench.visible = repaired
+	$Layout/Actors/BrokenBench.visible = not repaired
 
 func _can_stand(foot: Vector2) -> bool:
-	if $Layout/Actors/RepairedBench.visible and Rect2(27, 131, 42, 18).has_point(foot):
+	# 부서진 작업대도 같은 자리를 차지한다.
+	if Rect2(27, 131, 42, 18).has_point(foot):
 		return false
 	return super(foot) and not (COUNTER.has_point(foot) or PRODUCE_STAND.has_point(foot) or BENCH.has_point(foot))
 

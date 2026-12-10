@@ -140,7 +140,7 @@ func check_placement(look: Vector2i, rotation: int) -> void:
 	check(not reason.visible, label + "설치 가능하면 사유 숨김")
 	check(preview._footprint == area and preview._overlay.allowed and preview.self_modulate == Color.WHITE, label + "실제 두 칸의 지면에 초록 표시")
 	var lifted_center := bounds.get_center() + Vector2.UP * roundf(grid.tile_size * 0.25)
-	check(preview.position + preview.offset * preview.scale == lifted_center and preview.scale == Vector2.ONE * grid.tile_size / 32.0 * 0.75, label + "바닥 앞쪽이 보이는 미리보기 높이와 75% 배율")
+	check(preview.position + preview.offset * preview.scale == lifted_center and preview.scale == Vector2.ONE * grid.tile_size / 32.0 * 0.625, label + "바닥 앞쪽이 보이는 미리보기 높이와 62.5% 배율")
 	check(preview._overlay.global_position == bounds.position and preview._overlay.bounds.size == bounds.size and preview._overlay.global_scale == Vector2.ONE, label + "실제 월드 점유 영역 전체에 가이드 정렬")
 	check(preview.position.y == lifted_center.y + preview.texture.get_height() * preview.scale.y / 2.0, label + "회전 원화의 다리 끝으로 정렬")
 	check(preview.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, label + "Nearest 필터")

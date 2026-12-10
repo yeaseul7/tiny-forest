@@ -4,6 +4,7 @@ const BASELINES := "res://tests/screenshots"
 const OUTPUT := "res://.godot/screenshot-results"
 const SIZE := Vector2i(704, 448)
 var failed := false
+var scene: Node
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -14,7 +15,11 @@ func run() -> void:
 		quit(1)
 		return
 	root.size = SIZE
-	var scene := preload("res://game/main.tscn").instantiate()
+	# 새 게임의 시작 집 지붕색과 주민 행동 간격은 무작위다. 기준 화면이 실행마다 같도록 시작값을 고정한다.
+	seed(20261210)
+	# 실제 커서가 창 위의 HUD를 가리키면 밭 미리보기가 달라진다. 테스트가 보내는 가상 입력만 받는다.
+	root.mouse_passthrough = true
+	scene = preload("res://game/main.tscn").instantiate()
 	root.add_child(scene)
 	if scene.get("inventory") == null:
 		push_error("농장 씬의 초기 인벤토리를 불러오지 못했습니다.")
@@ -84,12 +89,16 @@ func tap(key: Key) -> void:
 		event.pressed = down
 		root.push_input(event, true)
 
-func capture(label: String, region := Rect2i(Vector2i.ZERO, SIZE), pointer := Vector2(1, 1)) -> void:
+func capture(label: String, region := Rect2i(Vector2i.ZERO, SIZE), pointer := Vector2(-1, -1)) -> void:
 	# 창 포커스가 바뀔 때 실제 포인터가 슬롯 위로 돌아와도 툴팁이 배경을 가리지 않게 한다.
 	var mouse := InputEventMouseMotion.new()
 	mouse.position = pointer
 	root.push_input(mouse, true)
 	await process_frame
+	await process_frame
+	# 창 밖 실제 포인터의 이탈 신호보다 캡처용 포인터와 경작 가능 표시를 나중에 반영한다.
+	root.push_input(mouse, true)
+	scene.get_node("Farm/Player/Tilling").update_target()
 	await process_frame
 	RenderingServer.force_draw(false)
 	var actual := root.get_texture().get_image()

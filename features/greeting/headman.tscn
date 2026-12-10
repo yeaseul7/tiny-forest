@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://features/greeting/resident_visit.gd" id="visit"]
 
 [ext_resource type="Script" path="res://features/greeting/resident_body.gd" id="motion"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/village_headman_poses.tres" id="poses"]
 
 [node name="Headman" type="Node2D"]
 visible = false
@@ -29,6 +30,11 @@ offset = Vector2(-24, -105)
 script = ExtResource("motion")
 stride_frames = ExtResource("body")
 mirror_second_front_step = true
+pose_frames = ExtResource("poses")
+facing_frames = Dictionary[StringName, int]({
+&"left": 1,
+&"right": 1
+})
 
 [node name="RequestMarker" type="Sprite2D" parent="."]
 visible = false

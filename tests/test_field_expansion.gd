@@ -72,13 +72,25 @@ func run() -> void:
 	var inv = game.inventory
 	var work = game.get_node("Farm/Player/Tilling")
 	var center: Vector2i = grid.bed_rect.get_center()
-	var inside := center + Vector2i.LEFT
+	var inside := center + Vector2i(-1, 1)
 	var added := inside + Vector2i.LEFT
 	var outside := added + Vector2i.LEFT
 	check(grid.bed_rect.size == Vector2i(3, 3) and grid.boundary.posts.is_empty() and grid.fence_segments().is_empty(), "새 밭은 울타리와 충돌벽 없이 3×3으로 시작")
 	check(inv.quantity(grid.FENCE_ITEM) == 0 and grid.boundary.drops.is_empty(), "시작 가방과 바닥에 무료 울타리가 없음")
 	for side: Vector2i in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
 		check(grid.can_move(center + side, center + side * 2) and grid.can_move(center + side * 2, center + side), "빈 밭의 네 방향으로 드나들 수 있음")
+	# 첫 밭의 남서쪽 칸에서 집 앞을 지나 평지 안쪽까지 연속 개간한다.
+	var meadow_grid := Grid.new(grid.size, grid.tile_size)
+	var farmer = preload("res://features/inventory/inventory.gd").new(preload("res://config/initial_inventory.tres"))
+	farmer.add_item("mattock")
+	farmer.assign_slot(0, "mattock")
+	farmer.select_slot(0)
+	var from_cell := Vector2i(center.x - 1, center.y + 1)
+	for i in 6:
+		var next := from_cell + Vector2i.LEFT
+		check(meadow_grid.expand_field(next, from_cell, farmer), "마을길을 건너지 않고 서쪽으로 여섯 칸 개간")
+		from_cell = next
+	check(meadow_grid.farm_meadow.has_point(from_cell), "개간한 밭이 확장 평지 안으로 연결된다")
 	await capture("00-new-farm")
 	inv.money = 240
 	check(not inv.purchase("mattock"), "농사 Lv.1에는 괭이 구매 불가")
@@ -93,7 +105,7 @@ func run() -> void:
 	work.advance(1.0)
 	check(grid.boundary.posts.size() == 1 and grid.boundary.posts.has(added) and inv.quantity(grid.FENCE_ITEM) == 2, "첫 수동 설치가 한 칸에 기둥 한 개만 생성")
 	for neighbor: Vector2i in [added + Vector2i.UP, added + Vector2i.UP * 2]:
-		check(grid.install_fence(neighbor, neighbor + Vector2i.LEFT, inv), "연결과 회수를 검증할 이웃 기둥 설치")
+		check(grid.install_fence(neighbor, neighbor + Vector2i.RIGHT, inv), "연결과 회수를 검증할 이웃 기둥 설치")
 	var original_count: int = grid.boundary.posts.size()
 	inv.select_slot(0)
 	check(grid.till(center) and grid.plant(center, "spinach_seed") and grid.water(center), "기존 밭 작물 준비")
@@ -173,8 +185,8 @@ func run() -> void:
 	check(grid.boundary.posts.has(corner) and neighbors.has(Vector2i.UP), "개간 전 이웃 기둥과 연결")
 	check(grid.expand_field(corner, top, inv) and inv.quantity("wooden_fence") == 3 and not grid.boundary.drops.has(corner), "한 칸의 기둥 한 개만 회수")
 	check(not grid.boundary.connections(corner + Vector2i.UP).has(Vector2i.DOWN), "개간 직후 이웃 난간 갱신")
-	check(grid.has_sprinkler_plots(added + Vector2i.RIGHT) and not grid.has_sprinkler_plots(outside + Vector2i.UP), "비정형 농지의 실제 네 칸으로 스프링클러 범위 확인")
-	check(not grid.expand_field(corner + Vector2i.ONE, corner, inv) and not grid.expand_field(grid.boundary.gate_cell(), center + Vector2i.DOWN, inv), "대각선 개간 및 출입구 흙길 개간 방지")
+	check(grid.has_sprinkler_plots(inside) and not grid.has_sprinkler_plots(outside + Vector2i.UP), "비정형 농지의 실제 네 칸으로 스프링클러 범위 확인")
+	check(not grid.expand_field(corner + Vector2i.ONE, corner, inv) and not grid.expand_field(grid.boundary.gate_cell(), grid.boundary.gate_cell() + Vector2i.LEFT, inv), "대각선 개간 및 출입구 흙길 개간 방지")
 	await check_post_building(game)
 	var snapshot: Dictionary = grid.snapshot()
 	var fresh = Grid.new(grid.size, grid.tile_size)
