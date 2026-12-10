@@ -1,5 +1,6 @@
 extends SceneTree
 
+const RequestRewards := preload("res://config/request_rewards.gd")
 const MAIN := preload("res://game/main.tscn")
 const GREETING := preload("res://features/greeting/first_greeting.gd")
 var checks := 0
@@ -44,7 +45,7 @@ func check_prepared_before_offer() -> void:
 	inv.progression.record_action("place", "workbench")
 	inv.credit_request_rewards(greeting.earned_request_rewards(inv))
 	greeting.feast = GREETING.Feast.ACTIVE
-	check(inv.credit_request_rewards(greeting.earned_request_rewards(inv)) == 0 and inv.money == 12, "이미 시금치가 준비되어 있어도 잔치 수락만으로는 입금하지 않음")
+	check(inv.credit_request_rewards(greeting.earned_request_rewards(inv)) == 0 and inv.money == 10, "이미 시금치가 준비되어 있어도 잔치 수락만으로는 입금하지 않음")
 	var original := inv.snapshot()
 	var invalid := original.duplicate(true)
 	invalid.paid_request_rewards["feast_prepare_lettuce"] = -20
@@ -52,15 +53,15 @@ func check_prepared_before_offer() -> void:
 	greeting.workbench_difficulty = GREETING.RequestRewards.Difficulty.HARD
 	greeting.feast = GREETING.Feast.DELIVERED
 	var earned := greeting.earned_request_rewards(inv)
-	check(earned == {"headman_workbench": 40, "feast_deliver_lettuce": 29}, "제작대 난이도 보상과 시금치 전달 일괄 보상")
-	check(inv.credit_request_rewards(earned) == 29 and inv.money == 41, "시금치 세 포기 전달에 29원 한 번 지급")
+	check(earned == {"headman_workbench": 40, "feast_deliver_lettuce": 30}, "제작대 난이도 보상과 시금치 전달 일괄 보상")
+	check(inv.credit_request_rewards(earned) == 30 and inv.money == 40, "시금치 세 포기 전달에 30원 한 번 지급")
 	var previous_save := original.duplicate(true)
 	previous_save.money = 7
 	previous_save.paid_request_rewards = {"headman_workbench": 60, "feast_prepare_lettuce": 5}
 	check(inv.restore_snapshot(previous_save) and inv.money == 7, "이전 지급액 일부를 사용한 잔액도 그대로 복원")
-	check(inv.credit_request_rewards(earned) == 24 and inv.money == 31, "구버전에서 준비금 5원을 받은 농장은 전달 시 차액 24원 지급")
+	check(inv.credit_request_rewards(earned) == 25 and inv.money == 32, "구버전에서 준비금 5원을 받은 농장은 전달 시 차액 25원 지급")
 	var settled := inv.snapshot()
-	check(settled.paid_request_rewards == {"headman_workbench": 60, "feast_deliver_lettuce": 29} and inv.restore_snapshot(settled) and inv.credit_request_rewards(earned) == 0, "합쳐진 영수증을 다시 읽어도 재지급 없음")
+	check(settled.paid_request_rewards == {"headman_workbench": 60, "feast_deliver_lettuce": 30} and inv.restore_snapshot(settled) and inv.credit_request_rewards(earned) == 0, "합쳐진 영수증을 다시 읽어도 재지급 없음")
 	previous_save.paid_request_rewards["feast_prepare_lettuce"] = 20
 	previous_save.paid_request_rewards["feast_deliver_lettuce"] = 120
 	check(inv.restore_snapshot(previous_save) and inv.paid_request_amount("feast_deliver_lettuce") == 140 and inv.credit_request_rewards(earned) == 0 and inv.money == 7, "종전 금액으로 두 단계 모두 수령한 저장은 실제 합계와 지갑 보존")
@@ -125,11 +126,12 @@ func check_seasonal_shop_orders() -> void:
 		await shop._enter()
 		var button: Button = shop.get_node("%DeliverOrder")
 		check(not button.disabled and button.text == order.terms.handover % 3, "일반·희귀를 함께 건넬 때도 작물과 수량만 안내 · " + season)
-		var expected: int = (inv.catalog[crop.id].sell_price * 2 + inv.catalog[crop.rare_id].sell_price) * 3 / 2
+		var expected: int = RequestRewards.round_up((inv.catalog[crop.id].sell_price * 2 + inv.catalog[crop.rare_id].sell_price) * 3 / 2)
 		button.pressed.emit()
 		check(inv.paid_request_amount(order.RECEIPT) == expected and inv.quantity(crop.id) == 0 and inv.quantity(crop.rare_id) == 1 and inv.quantity("spinach") == 3, "일반 두 개와 희귀 한 개의 가치대로 정산하고 남은 작물 보존 · " + season)
 		var receipt_amount: Label = game.get_node("RequestPayment/Receipt/Amount")
-		check(receipt_amount.is_visible_in_tree() and receipt_amount.text == "의뢰 보상 +%d원" % expected and shop.get_node("%Speech").text == "와, 정말 싱싱하네요! 앞으로 농부님 농장에 자주 부탁드려야겠어요.", "희귀 작물을 포함한 실제 납품 보상과 감사 인사 표시 · " + season)
+		check(receipt_amount.is_visible_in_tree() and receipt_amount.text == "의뢰 보상 +%d원" % expected and shop.get_node("%Speech").text == "와, 정말 싱싱하네요! 앞으로 농부님 농장에 자주 부탁드려야겠어요.\n남은 건 저희 가게에 팔아 주세요. 값은 제대로 쳐 드릴게요!", "희귀 작물을 포함한 실제 납품 보상과 감사 인사 표시 · " + season)
+		check(expected % 5 == 0 and RequestRewards.round_up(144) == 145 and RequestRewards.round_up(145) == 145, "상점 주문 보상은 5원 단위로 올림 · " + season)
 		if season == "spring":
 			await shop.conversation_closed
 			check(not shop.visible and shop.page == shop.Page.CLOSED, "감사 인사 후 대화창이 저절로 닫힘")
@@ -386,8 +388,8 @@ func run() -> void:
 	actor.refresh_visual()
 	key(KEY_SPACE)
 	check(game.grid.bench_bounds.has_area() and game.inventory.quantity("workbench") == 0, "실제 설치 성공과 제작대 한 개 소비")
-	check(game.inventory.money == 12 and game.inventory.quantity("spinach_seed") == 5, "첫 설치 보상과 기본 시금치 씨앗 다섯 개 확인")
-	check(game.get_node("RequestPayment/Receipt").is_visible_in_tree() and game.get_node("RequestPayment/Receipt/Amount").text == "의뢰 보상 +12원", "설치 현장에서 실제 입금액 표시")
+	check(game.inventory.money == 10 and game.inventory.quantity("spinach_seed") == 5, "첫 설치 보상과 기본 시금치 씨앗 다섯 개 확인")
+	check(game.get_node("RequestPayment/Receipt").is_visible_in_tree() and game.get_node("RequestPayment/Receipt/Amount").text == "의뢰 보상 +10원", "설치 현장에서 실제 입금액 표시")
 	check(npc.get_node("RequestMarker").is_visible_in_tree(), "제작대를 놓은 순간 비켜나는 이장님 위에 보고 말풍선 표시")
 	check(visible_request_tasks(game) == [["목조 제작대 설치하기", true], ["이장님 찾아가기", false]], "제작대 설치 직후 설치 완료와 이장님께 알리기를 할 일로 표시하고 잔치 부탁은 숨김")
 	await process_frame
@@ -412,7 +414,7 @@ func run() -> void:
 	check(game._save_game(), "설치 완료 저장")
 	game = await open_farm()
 	check(game.get_node("FirstGreeting").player_name == "[b]나리" and visible_request_tasks(game) == [["목조 제작대 설치하기", true], ["이장님 찾아가기", false]], "설치한 농장 재개 시 이장님께 알리기 할 일 유지")
-	check(game.inventory.money == 12 and not game.get_node("RequestPayment/Receipt").visible, "설치 보상은 재접속 시 재지급·재표시되지 않음")
+	check(game.inventory.money == 10 and not game.get_node("RequestPayment/Receipt").visible, "설치 보상은 재접속 시 재지급·재표시되지 않음")
 	npc = game.get_node("Farm/Headman")
 	actor = game.get_node("Farm/Player")
 	check(npc.visible and npc.position == destination, "다시 열어도 옮겨 선 주민 위치 복구")
@@ -649,7 +651,7 @@ func check_feast_request(game: Node) -> Node:
 	inv.add_item("cucumber", 5, "cucumber")
 	inv.add_item("spinach", 5)
 	check(shows_feast_tasks(game, false), "씨앗·다른 작물·직접 수확하지 않은 시금치는 준비 체크에서 제외")
-	check(inv.money == 12, "지급받은 시금치나 잘못된 품목에 준비 보상 미지급")
+	check(inv.money == 10, "지급받은 시금치나 잘못된 품목에 준비 보상 미지급")
 	key(KEY_SPACE)
 	await finish_entry(game)
 	check(inv.quantity("spinach") == 5 and inv.harvested_quantity("spinach") == 0 and not speech.get_parsed_text().begins_with("고맙네!"), "수확 기록 없이 받은 시금치 다섯 포기로는 전달할 수 없음")
@@ -667,7 +669,7 @@ func check_feast_request(game: Node) -> Node:
 	check(inv.harvested_quantity("spinach") == 2 and shows_feast_tasks(game, false), "직접 수확한 시금치가 두 포기면 준비 칸을 비워 둠")
 	inv.add_item("red_spinach", 1, "spinach")
 	check(shows_feast_tasks(game, true), "일반 두 포기와 붉은 시금치 한 포기를 합쳐 준비 체크")
-	check(inv.money == 12 and not game.get_node("RequestPayment/Receipt").visible, "첫 준비 완료는 체크만 표시하고 입금과 영수증 없음")
+	check(inv.money == 10 and not game.get_node("RequestPayment/Receipt").visible, "첫 준비 완료는 체크만 표시하고 입금과 영수증 없음")
 	var house := game.get_node("Farm/FarmView/HeadmanHouse")
 	var request_icon := preload("res://assets/ui/skill_unread_bubble.png")
 	for sprite: Sprite2D in house.find_children("*", "Sprite2D", true, false):
@@ -714,7 +716,7 @@ func check_feast_request(game: Node) -> Node:
 	check(inv.progression.history.count("deliver", "spinach", "headman") == 2 and inv.progression.history.count("deliver", "red_spinach", "headman") == 1, "실제로 전달한 품질별 수량 기록")
 	check(inv.progression.level("farming") == 1 and inv.progression.completed.has("farming_deliver_lettuce"), "시금치 전달을 완료하고 농사 Lv.1에서 비료 제작 의뢰로 이어짐")
 	check(inv.slot_item(4) == "spinach" and game.get_node("FirstGreeting").feast == GREETING.Feast.DELIVERED, "전달 뒤 남은 지급품의 퀵슬롯과 미션 완료 반영")
-	check(inv.money == balance_before_delivery + 29 and game.get_node("RequestPayment/Receipt").is_visible_in_tree() and game.get_node("RequestPayment/Receipt/Amount").text == "의뢰 보상 +29원", "실내 전달과 동시에 29원 입금 및 보상 표시")
+	check(inv.money == balance_before_delivery + 30 and game.get_node("RequestPayment/Receipt").is_visible_in_tree() and game.get_node("RequestPayment/Receipt/Amount").text == "의뢰 보상 +30원", "실내 전달과 동시에 30원 입금 및 보상 표시")
 	var greeting = game.get_node("FirstGreeting")
 	check(greeting.lesson == GREETING.Lesson.INVITED, "시금치를 건네면 농사 비법 의뢰 대기")
 	for line in range(1, GREETING.FEAST_THANKS_LINES.size()):
@@ -726,7 +728,7 @@ func check_feast_request(game: Node) -> Node:
 	check(greeting.get_node("RoomRequestCorner/ActiveRequest/Content/Title").text == "이장님의 농사 비법" and greeting.get_node("RoomRequestCorner/ActiveRequest/Content/Action/Body/Goal").text == "이장님 찾아가기", "이장님의 농사 비법 · 이장님 찾아가기")
 	check(room.request_marker.is_visible_in_tree() and greeting.shop_intro == GREETING.ShopIntro.NOT_STARTED, "새 의뢰를 알리는 느낌표를 표시하고 집 안에서는 상점 주인이 출발하지 않음")
 	game = await open_farm()
-	check(game.inventory.money == balance_before_delivery + 29 and not game.get_node("RequestPayment/Receipt").visible, "감사 대화 중 재접속해도 보상과 영수증은 한 번")
+	check(game.inventory.money == balance_before_delivery + 30 and not game.get_node("RequestPayment/Receipt").visible, "감사 대화 중 재접속해도 보상과 영수증은 한 번")
 	check(visible_request_tasks(game) == [["이장님 찾아가기", false]] and game.get_node("FirstGreeting").feast == GREETING.Feast.DELIVERED, "재실행하면 시금치 부탁 대신 농사 비법 의뢰 표시")
 	check(not game.get_node("Farm/Headman/RequestMarker").visible, "전달을 끝낸 농장을 다시 열면 보고 말풍선이 생기지 않음")
 	check(game.get_node("FirstGreeting").shop_intro == GREETING.ShopIntro.NOT_STARTED and not game.get_node("StructurePlacement").shopkeeper_away, "이장님께 다시 찾아가 제작법을 배우기 전에는 상점 주인이 찾아오지 않음")
@@ -750,7 +752,7 @@ func check_feast_request(game: Node) -> Node:
 	check(save.write(legacy), "제작대와 전달 완료만 기록한 이전 농장 파일 작성")
 	game = await open_farm()
 	var book = game.inventory.progression
-	check(game.inventory.money == 58, "지급 이력이 없는 완료 저장은 제작대 12원과 전달 29원을 기존 잔액에 한 번 합산")
+	check(game.inventory.money == 57, "지급 이력이 없는 완료 저장은 제작대 10원과 전달 30원을 기존 잔액에 한 번 합산")
 	check(book.level("farming") == 2 and not book.completed.has(GREETING.FERTILIZER_MISSION) and book.history.count("place", "workbench") == 1 and book.history.count("deliver", "lettuce", "headman") == 5 and book.history.count("deliver", "spinach", "headman") == 0, "이전 농장의 Lv.2와 납품 기록을 보존하고 첫 제작 의뢰는 대기")
 	check(not book.unread_missions.has("farming_first_harvest") and game.inventory.quantity("spinach") == 5, "이전 농장 복원 시 폐지한 목표 알림 제거와 남은 시금치 보존")
 	game.inventory.add_item("spinach", 5)
@@ -758,7 +760,7 @@ func check_feast_request(game: Node) -> Node:
 	key(KEY_SPACE)
 	await finish_entry(game)
 	check(game.get_node("FirstGreeting").visible and game.inventory.quantity("spinach") == 10 and game.inventory.progression.history.count("deliver", "lettuce", "headman") == 5, "다시 대화해도 중복 전달 없음")
-	check(game.inventory.money == 58 and game._save_game(), "완료 후 다시 말을 걸어도 추가 보상 없음")
+	check(game.inventory.money == 57 and game._save_game(), "완료 후 다시 말을 걸어도 추가 보상 없음")
 	check(book.learned.has(GREETING.FERTILIZER_RECIPE) and game.get_node("FirstGreeting").lesson == GREETING.Lesson.VINE, "옛 잔치 완료 저장은 기존 제작법을 보존하고 덩굴 설명부터 재개")
 	key(KEY_SPACE)
 	key(KEY_SPACE)
@@ -769,7 +771,7 @@ func check_feast_request(game: Node) -> Node:
 	click(room.layout.to_global(room.DOORWAY.get_center()))
 	await finish_entry(game)
 	game = await open_farm()
-	check(game.inventory.money == 58 and not game.get_node("RequestPayment/Receipt").visible, "이전 저장을 다시 열어도 보상 이관은 한 번")
+	check(game.inventory.money == 57 and not game.get_node("RequestPayment/Receipt").visible, "이전 저장을 다시 열어도 보상 이관은 한 번")
 	return game
 
 func check_fertilizer_lesson(game: Node) -> void:
@@ -955,13 +957,13 @@ func check_shop_introduction(game: Node) -> Node:
 	check(button.disabled and inv.quantity(crop_id) == 2 and inv.money == before, "두 개로는 납품할 수 없고 소지품과 잔액 보존")
 	check(speech.text == "이제 하나만 더 있으면 되겠네요! 거의 다 왔어요." and button.text == "%s 건네기 2/3" % crop_name, "두 개일 때는 한 개 더 모아 달라는 대사와 진행 수량 표시")
 	inv.add_item(crop_id, 1)
-	var payout: int = inv.catalog[crop_id].sell_price * 3 * 3 / 2
+	var payout: int = RequestRewards.round_up(inv.catalog[crop_id].sell_price * 3 * 3 / 2)
 	check(not button.disabled and button.text == shop.first_order.terms.handover % 3 and speech.text == "어머, 제가 부탁드린 거죠? 어디 한번 볼까요?", "준비됐을 때만 반가운 인사와 건네기 활성화")
 	button.pressed.emit()
 	button.pressed.emit()
 	check(inv.money == before + payout and inv.quantity(crop_id) == 0 and not button.visible, "세 개를 건네고 약속한 금액을 한 번만 받음")
 	var receipt_amount: Label = game.get_node("RequestPayment/Receipt/Amount")
-	check(speech.text == "와, 정말 싱싱하네요! 앞으로 [b]나리님 농장에 자주 부탁드려야겠어요." and game.get_node("RequestPayment/Receipt/Coin").is_visible_in_tree() and receipt_amount.is_visible_in_tree() and receipt_amount.text == "의뢰 보상 +%d원" % payout, "납품 완료 시 감사 인사와 금화 옆에 실제 입금액 표시")
+	check(speech.text == "와, 정말 싱싱하네요! 앞으로 [b]나리님 농장에 자주 부탁드려야겠어요.\n남은 건 저희 가게에 팔아 주세요. 값은 제대로 쳐 드릴게요!" and game.get_node("RequestPayment/Receipt/Coin").is_visible_in_tree() and receipt_amount.is_visible_in_tree() and receipt_amount.text == "의뢰 보상 +%d원" % payout, "납품 완료 시 감사 인사와 금화 옆에 실제 입금액 표시")
 	var room = game.get_node("HUD/ShopRoom")
 	var headman_visit = game.get_node("Farm/Headman/Visit")
 	check(not room.request_marker.is_visible_in_tree() and headman_visit.place == headman_visit.Place.TO_FARM, "첫 납품을 마치면 상점 주인 대신 이장님이 밭으로 출발")
@@ -1095,9 +1097,12 @@ func check_wood_request(game: Node) -> Node:
 	for tool_id in Order.CHOPPING_TOOLS:
 		inv.remove_item(tool_id, inv.quantity(tool_id))
 	inv.remove_item("wood", inv.quantity("wood"))
+	# 실제 게임처럼 귀가 중인 이장님도 함께 걷게 해 길을 비켜 준다.
+	var headman_walk = game.get_node("Farm/Headman/Visit")
 	for frame in 600:
 		if game.shop_visit.place == game.shop_visit.Place.FARM:
 			break
+		headman_walk.advance(1.0 / 60.0)
 		game.shop_visit.advance(1.0 / 60.0)
 	check(game.shop_visit.place == game.shop_visit.Place.FARM, "목재를 부탁하러 밭에 도착")
 	greeting.greet_from_shop(inv, game.grid)

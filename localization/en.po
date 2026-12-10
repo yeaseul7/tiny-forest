@@ -1439,6 +1439,9 @@ msgstr "Thanks to you, I’ll have a tasty dinner tonight."
 msgid "약속한 시금치 값일세."
 msgstr "Here’s the payment I promised for the spinach."
 
+msgid "남은 시금치는 상점에 내다 팔아 보게나. 쏠쏠한 용돈이 될 걸세."
+msgstr "Sell the rest of the spinach at the shop. It’ll make you a tidy bit of pocket money."
+
 msgid "앞으로 자네 농장에서 어떤 작물이 자랄지 기대되는군."
 msgstr "I can’t wait to see what else grows on your farm."
 
@@ -1977,6 +1980,9 @@ msgstr "Actually, one leg of my shop’s workbench snapped with a crack. Could y
 
 msgid "와, 정말 싱싱하네요! 앞으로 %s님 농장에 자주 부탁드려야겠어요."
 msgstr "Wow, these are so fresh! I’ll be counting on your farm often, %s."
+
+msgid "남은 건 저희 가게에 팔아 주세요. 값은 제대로 쳐 드릴게요!"
+msgstr "Bring the rest to my shop. I’ll pay you a fair price!"
 
 msgid "역시 농부님께 직접 묻는 게 제일이네요!\n다음에 들르시면 꼭 이야기해 주세요."
 msgstr "Asking a real farmer is the best!\nBe sure to tell me next time you stop by."

@@ -26,7 +26,8 @@ enum Page { CLOSED, ENTERING, TALK, BUY, SELL, LEAVING }
 enum Mood { NEUTRAL, HAPPY, SURPRISED, WORRIED }
 enum Conversation { GREETING, THANKS, WOOD_THANKS }
 # 납품 감사 인사를 읽을 시간. 이후 대화창이 저절로 닫힌다.
-const THANKS_HOLD := 1.6
+# 감사 인사와 판매 안내 두 줄을 읽을 시간.
+const THANKS_HOLD := 3.0
 const WELCOME_LINE := "어서 오세요! 오늘은 어떤 걸 찾으세요?"
 # 다시 찾아온 손님에게 하는 평소 이야기. 기본 인사와 함께 무작위로 고른다.
 const DAILY_LINES := [
@@ -230,7 +231,7 @@ func _deliver_order() -> void:
 
 func _greeting() -> void:
 	if _conversation == Conversation.THANKS:
-		_say(tr("와, 정말 싱싱하네요! 앞으로 %s님 농장에 자주 부탁드려야겠어요.") % _customer(), Mood.HAPPY)
+		_say(tr("와, 정말 싱싱하네요! 앞으로 %s님 농장에 자주 부탁드려야겠어요.") % _customer() + "\n" + tr("남은 건 저희 가게에 팔아 주세요. 값은 제대로 쳐 드릴게요!"), Mood.HAPPY)
 	elif _conversation == Conversation.WOOD_THANKS:
 		_say(tr("덕분에 작업대를 버리지 않아도 되겠네요. 정말 고마워요, %s님!") % _customer(), Mood.HAPPY)
 	elif first_order.active(inventory):

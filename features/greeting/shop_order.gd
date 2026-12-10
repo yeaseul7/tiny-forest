@@ -10,6 +10,7 @@ const WOOD_ID := "wood"
 const WOOD_GOAL := 5
 const CHOPPING_TOOLS: Array[String] = ["axe", "felling_axe"]
 
+const RequestRewards := preload("res://config/request_rewards.gd")
 const RECEIPT := "shop_first_order"
 const GIFT_SEEDS := 5
 const QUANTITY := 3
@@ -144,7 +145,7 @@ func wood_in_bag(inventory: RefCounted) -> int:
 
 func wood_price(inventory: RefCounted) -> int:
 	var regular: int = inventory.catalog[WOOD_ID].sell_price * WOOD_GOAL
-	return regular + floori(regular * 0.5)
+	return RequestRewards.round_up(regular + floori(regular * 0.5))
 
 func basket(inventory: RefCounted) -> Dictionary[String, int]:
 	var items: Dictionary[String, int] = {}
@@ -167,4 +168,4 @@ func price(inventory: RefCounted, items: Dictionary) -> int:
 	if not active(inventory) or count_items(items) != QUANTITY:
 		return 0
 	var regular: int = inventory.sale_quote(items)
-	return regular + floori(regular * 0.5)
+	return RequestRewards.round_up(regular + floori(regular * 0.5))

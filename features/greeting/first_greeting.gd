@@ -131,6 +131,8 @@ const FEAST_THANKS_LINES := [
 	"허허, 아주 싱싱한 시금치구먼!",
 	"덕분에 오늘 저녁은 맛있게 먹겠어.",
 	"약속한 시금치 값일세.",
+	# 씨앗 다섯 개 중 남은 두 포기는 첫 판매로 이어지게 안내한다.
+	"남은 시금치는 상점에 내다 팔아 보게나. 쏠쏠한 용돈이 될 걸세.",
 	"앞으로 자네 농장에서 어떤 작물이 자랄지 기대되는군.",
 	"참, 농사에 도움이 될 만한 이야기가 있다네. 시간 날 때 다시 찾아오게나.",
 ]
@@ -161,7 +163,7 @@ const LINES := [
 ]
 
 @export var workbench_difficulty: RequestRewards.Difficulty = RequestRewards.Difficulty.EASY
-@export_range(1, 9999) var feast_delivery_reward := 29
+@export_range(1, 9999) var feast_delivery_reward := 30
 @export var kimjang_difficulty: RequestRewards.Difficulty = RequestRewards.Difficulty.HARD
 
 static var feast_quantity: int = preload("res://config/progression/farming.tres").mission_goal(FEAST_MISSION)
