@@ -41,7 +41,7 @@ func check_help(game: Node) -> void:
 	camera.position += Vector2(48, 32)
 	camera.force_update_scroll()
 	var on_screen := button.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, button.size)
-	check(on_screen == bounds and bounds.size == Vector2(28, 28), "카메라 이동·확대 중 도움말 버튼 위치와 크기")
+	check(on_screen.is_equal_approx(bounds) and button.size == Vector2(20, 20), "카메라 이동·확대 중 도움말 버튼 위치와 크기")
 	camera.zoom = zoom
 	camera.position = center
 	camera.force_update_scroll()
@@ -71,6 +71,10 @@ func check_help(game: Node) -> void:
 	click(game.get_node("HUD/Inventory/%SkillsClose"))
 	check(button.is_visible_in_tree(), "숙련도 닫기 버튼으로 도움말 복원")
 
+func focus_preserves_size(button: Button) -> bool:
+	var focus := button.get_theme_stylebox("focus")
+	return focus is StyleBoxEmpty or (focus is StyleBoxFlat and not focus.draw_center and not focus.anti_aliasing)
+
 func check_workbench_focus(game: Node) -> void:
 	var bench := game.get_node("HUD/Workbench")
 	var close: Button = bench.get_node("%Header/%Close")
@@ -83,7 +87,7 @@ func check_workbench_focus(game: Node) -> void:
 	tap(KEY_ENTER)
 	check(not bench.visible, "Enter로 제작대 닫기")
 	for button: Button in game.get_node("HUD").find_children("*", "Button", true, false):
-		check(button.get_theme_stylebox("focus") is StyleBoxEmpty, "%s 버튼에 추가 포커스 테두리 없음" % button.get_path())
+		check(focus_preserves_size(button), "%s 키보드 포커스가 버튼 배치를 바꾸지 않음" % button.get_path())
 	var storage := game.get_node("HUD/Storage")
 	check(storage.get_node("%Amount").get_line_edit().get_theme_stylebox("focus") is StyleBoxEmpty, "상자 수량 입력에 추가 포커스 테두리 없음")
 	var scroll: ScrollContainer = bench.get_node("%MaterialScroll")
@@ -153,8 +157,8 @@ func check_world_notices(game: Node) -> void:
 		check(button_bounds.encloses(badge_bounds) and badge_bounds.has_point(Vector2(key_bounds.end.x, key_bounds.position.y)), "%s에서 말풍선이 K 키캡 우상단 모서리에 겹침" % resolution)
 		check(not badge_bounds.has_point(key_bounds.get_center()) and not badge_bounds.intersects(transform * edit.get_global_rect()), "%s에서 말풍선이 K 글자 중심과 B 버튼을 가리지 않음" % resolution)
 		var slots_bounds: Rect2 = transform * ui.quick_bar.get_global_rect()
-		check(screen.encloses(button_bounds) and is_equal_approx(button_bounds.end.x, screen.end.x - 12 * transform.x.length()) and screen.encloses(transform * tip.get_global_rect()), "%s 오른쪽 끝에 버튼과 알림 표시" % resolution)
-		check(is_equal_approx(slots_bounds.get_center().x, screen.get_center().x) and not slots_bounds.intersects(transform * dock.get_global_rect()), "%s 가운데 퀵슬롯과 숙련도 분리" % resolution)
+		check(screen.encloses(button_bounds) and absf(button_bounds.end.x - (screen.end.x - 12 * transform.x.length() * ui._ui_scale)) <= 1.5 and screen.encloses(transform * tip.get_global_rect()), "%s 오른쪽 끝에 버튼과 알림 표시" % resolution)
+		check(absf(slots_bounds.get_center().x - screen.get_center().x) <= 1.5 and not slots_bounds.intersects(transform * dock.get_global_rect()), "%s 가운데 퀵슬롯과 숙련도 분리" % resolution)
 	progress.record_action("place", "workbench")
 	var saved: Dictionary = game.inventory.snapshot()
 	var slot := int(game.inventory.selected_slot)
@@ -185,6 +189,34 @@ func check_world_notices(game: Node) -> void:
 	legacy.progression.erase("unread_levels")
 	check(game.inventory.restore_snapshot(legacy) and not tip.visible and not unread.visible, "미확인 승급 기록이 없는 이전 저장은 느낌표와 연출을 숨김")
 
+func check_ui_scale(game: Node) -> void:
+	var help = game.get_node("HUD/Controls")
+	var bag = game.get_node("HUD/Inventory")
+	var camera: Camera2D = game.get_node("Farm/Camera2D")
+	var original_zoom := camera.zoom
+	var original_index: int = help._scale_index
+	for resolution in [Vector2i(640, 360), Vector2i(704, 448), Vector2i(1280, 720), Vector2i(1408, 896)]:
+		root.size = resolution
+		await process_frame
+		await process_frame
+		for index in help.UiScale.OPTIONS.size():
+			help._scale_index = index
+			help._apply_scale()
+			bag.set_inventory_open(true)
+			await process_frame
+			var screen := Rect2(Vector2.ZERO, resolution)
+			var panel: Control = bag.panel
+			var transform := root.get_final_transform() * panel.get_global_transform_with_canvas()
+			check(screen.encloses(transform * Rect2(Vector2.ZERO, panel.size)), "UI 배율 %d · %s 가방이 화면 안에 들어옴" % [index, resolution])
+			var trade: Control = game.get_node("HUD/SeedShop/%Trade")
+			check(is_equal_approx(trade.scale.x, panel.scale.x) and camera.zoom == original_zoom, "모달에 공통 배율 사용, 월드 카메라 배율 보존")
+			bag.set_inventory_open(false)
+	help._scale_index = original_index
+	root.size = Vector2i(704, 448)
+	await process_frame
+	help._apply_scale()
+	await process_frame
+
 func run() -> void:
 	root.size = Vector2i(704, 448)
 	var game := preload("res://game/main.tscn").instantiate()
@@ -198,6 +230,7 @@ func run() -> void:
 	check_help(game)
 	check_workbench_focus(game)
 	await check_world_notices(game)
+	await check_ui_scale(game)
 	var shop := game.get_node("HUD/SeedShop")
 	var bag := game.get_node("HUD/Inventory")
 	await shop._enter()
@@ -225,7 +258,7 @@ func run() -> void:
 				else:
 					check(style is StyleBoxTexture and style.texture != null, "%s %s의 PNG" % [button.get_path(), state])
 				check(not button.has_theme_stylebox_override(state), "%s의 공통 스타일 상속" % button.name)
-			check(button.get_theme_stylebox("focus") is StyleBoxEmpty, "상점 동적 버튼의 빈 포커스 스타일")
+			check(focus_preserves_size(button), "상점 동적 버튼에서 포커스가 배치를 바꾸지 않음")
 			var initial := button.get_combined_minimum_size()
 			var disabled := button.disabled
 			button.disabled = not disabled

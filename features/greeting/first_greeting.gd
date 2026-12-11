@@ -129,6 +129,7 @@ var actors_focus := Vector2.ZERO
 @onready var name_field: LineEdit = %PlayerName
 
 var phase := Phase.DONE
+var ui_scale := 1.0
 var feast := Feast.NOT_OFFERED
 var kimjang := Kimjang.NOT_OFFERED
 var shop_intro := ShopIntro.NOT_STARTED
@@ -406,17 +407,19 @@ func _fit_dialogue() -> void:
 	var screen := get_viewport().get_visible_rect().intersection(get_viewport().get_final_transform().affine_inverse() * Rect2(Vector2.ZERO, _window_size))
 	if $Interior.visible:
 		$Interior.fit(screen)
-	var compact := screen.size.x < 560
+	var logical_width := screen.size.x / ui_scale
+	var compact := logical_width < 560
 	var inset := Vector2(8, 8) if compact else Vector2(18, 15)
 	var panel: Control = $Dialogue
-	panel.size = Vector2(screen.size.x - inset.x * 2, 155 if compact else 148)
+	panel.scale = Vector2.ONE * ui_scale
+	panel.size = Vector2(minf(526, logical_width - inset.x * 2), 142 if compact else 132)
 	if talking_to_shopkeeper and compact:
 		panel.size.y = 168
-	panel.position = Vector2(screen.position.x + inset.x, screen.end.y - panel.size.y - inset.y).round()
+	panel.position = Vector2(screen.get_center().x - panel.size.x * ui_scale * 0.5, screen.end.y - panel.size.y * ui_scale - inset.y).round()
 	actors_focus = Vector2(screen.get_center().x, lerpf(screen.position.y, panel.position.y, 0.8)).round()
-	var left := 100 if compact else 165
+	var left := 100 if compact else 138
 	$Dialogue/Portrait.position = Vector2(8, 37) if compact else Vector2(19, 7)
-	$Dialogue/Portrait.scale = Vector2(0.66, 0.66) if compact else Vector2.ONE
+	$Dialogue/Portrait.scale = Vector2.ONE * (0.66 if compact else 0.84)
 	$Dialogue/Nameplate.position.x = left - 5
 	$Dialogue/Speech.offset_left = left
 	if talking_to_shopkeeper:

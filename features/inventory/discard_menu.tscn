@@ -46,54 +46,56 @@ text = "묶음 폐기"
 mouse_default_cursor_shape = 2
 
 [node name="Confirm" parent="." instance=ExtResource("frame")]
-offset_right = 284
-offset_bottom = 126
+offset_right = 238
+offset_bottom = 107
 mouse_filter = 0
 mouse_force_pass_scroll_events = false
+offset_left = 0
+offset_top = 0
 
 [node name="Icon" type="TextureRect" parent="Confirm"]
 unique_name_in_owner = true
-offset_left = 19
-offset_top = 20
-offset_right = 55
-offset_bottom = 56
+offset_left = 12
+offset_top = 14
+offset_right = 44
+offset_bottom = 46
 expand_mode = 1
 stretch_mode = 5
 mouse_filter = 2
 
 [node name="Item" type="Label" parent="Confirm"]
 unique_name_in_owner = true
-offset_left = 66
-offset_top = 11
-offset_right = 272
-offset_bottom = 41
+offset_left = 52
+offset_top = 9
+offset_right = 226
+offset_bottom = 38
 theme_override_fonts/font = ExtResource("bold")
 autowrap_mode = 3
 vertical_alignment = 1
 
 [node name="Question" type="Label" parent="Confirm"]
 unique_name_in_owner = true
-offset_left = 66
-offset_top = 41
-offset_right = 272
-offset_bottom = 62
+offset_left = 52
+offset_top = 38
+offset_right = 226
+offset_bottom = 64
 vertical_alignment = 1
 
 [node name="Cancel" type="Button" parent="Confirm"]
 unique_name_in_owner = true
-offset_left = 18
-offset_top = 76
-offset_right = 130
-offset_bottom = 108
+offset_left = 10
+offset_top = 72
+offset_right = 112
+offset_bottom = 96
 theme_type_variation = &"QuantityButton"
 text = "취소"
 mouse_default_cursor_shape = 2
 
 [node name="Discard" type="Button" parent="Confirm"]
 unique_name_in_owner = true
-offset_left = 138
-offset_top = 76
-offset_right = 266
-offset_bottom = 108
-theme_type_variation = &"DialogueChoice"
+offset_left = 120
+offset_top = 72
+offset_right = 228
+offset_bottom = 96
+theme_type_variation = &"DangerButton"
 mouse_default_cursor_shape = 2

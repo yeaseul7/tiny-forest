@@ -45,7 +45,7 @@ horizontal_scroll_mode = 0
 [node name="Gutter" type="MarginContainer" parent="Body/Left/TreeScroll"]
 size_flags_horizontal = 3
 size_flags_vertical = 0
-theme_override_constants/margin_right = 12
+theme_override_constants/margin_right = 16
 
 [node name="Tree" type="VBoxContainer" parent="Body/Left/TreeScroll/Gutter"]
 unique_name_in_owner = true
@@ -74,7 +74,7 @@ horizontal_scroll_mode = 0
 
 [node name="Gutter" type="MarginContainer" parent="Body/Right/Goals"]
 size_flags_horizontal = 3
-theme_override_constants/margin_right = 12
+theme_override_constants/margin_right = 16
 
 [node name="Contents" type="VBoxContainer" parent="Body/Right/Goals/Gutter"]
 size_flags_horizontal = 3

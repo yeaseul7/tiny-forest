@@ -30,7 +30,7 @@ theme_override_constants/separation = 5
 
 [node name="Move" type="Button" parent="Layout/Actions"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(34, 28)
+custom_minimum_size = Vector2(20, 20)
 theme_type_variation = &"QuantityButton"
 icon = ExtResource("move")
 icon_alignment = 1
@@ -40,7 +40,7 @@ tooltip_text = "이동"
 
 [node name="Store" type="Button" parent="Layout/Actions"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(34, 28)
+custom_minimum_size = Vector2(20, 20)
 theme_type_variation = &"QuantityButton"
 icon = ExtResource("store")
 icon_alignment = 1
@@ -50,7 +50,7 @@ tooltip_text = "가방에 보관"
 
 [node name="Discard" type="Button" parent="Layout/Actions"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(34, 28)
+custom_minimum_size = Vector2(20, 20)
 theme_type_variation = &"QuantityButton"
 icon = ExtResource("discard")
 icon_alignment = 1
@@ -70,17 +70,19 @@ text = "이동 확정"
 
 [node name="Cancel" type="Button" parent="Layout/Actions"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(34, 28)
+custom_minimum_size = Vector2(20, 20)
 text = "취소"
 
 [node name="Confirm" type="Button" parent="Layout/Actions"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(34, 28)
+custom_minimum_size = Vector2(20, 20)
 text = "폐기 확인"
+theme_type_variation = &"DangerButton"
+
 
 [node name="Done" type="Button" parent="Layout/Actions"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(34, 28)
+custom_minimum_size = Vector2(20, 20)
 icon = ExtResource("done")
 icon_alignment = 1
 theme_override_constants/icon_max_width = 18

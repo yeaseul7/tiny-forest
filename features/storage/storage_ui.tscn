@@ -9,23 +9,36 @@
 visible = false
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.09, 0.065, 0.042, 0.55)
+color = Color(0.09, 0.065, 0.042, 0.30)
 texture_filter = 1
 script = ExtResource("script")
 
 [node name="Frame" parent="." instance=ExtResource("frame")]
-anchor_left = 0.04
-anchor_right = 0.96
-anchor_top = 0.07
-anchor_bottom = 0.93
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -220
+offset_top = -116
+offset_right = 220
+offset_bottom = 116
+
+[node name="HeaderSurface" type="PanelContainer" parent="Frame"]
+anchor_right = 1.0
+offset_left = 8
+offset_top = 7
+offset_right = -8
+offset_bottom = 31
+mouse_filter = 2
+theme_type_variation = &"PlacementPlaque"
 
 [node name="Page" type="VBoxContainer" parent="Frame"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 18
-offset_right = -18
-offset_top = 15
-offset_bottom = -15
+offset_left = 13
+offset_right = -13
+offset_top = 9
+offset_bottom = -9
 theme_override_constants/separation = 6
 
 [node name="Header" type="HBoxContainer" parent="Frame/Page"]
@@ -33,12 +46,13 @@ theme_override_constants/separation = 6
 [node name="Title" type="Label" parent="Frame/Page/Header"]
 text = "나무 상자"
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 24
+theme_type_variation = &"WoodHeading"
+vertical_alignment = 1
 
 [node name="Close" type="Button" parent="Frame/Page/Header"]
 unique_name_in_owner = true
 theme_type_variation = &"ShopClose"
-custom_minimum_size = Vector2(30, 28)
+custom_minimum_size = Vector2(20, 20)
 text = "×"
 tooltip_text = "닫기 (Esc)"
 
@@ -59,8 +73,8 @@ horizontal_scroll_mode = 0
 [node name="BagGrid" type="GridContainer" parent="Frame/Page/Panes/Bag/Scroll"]
 unique_name_in_owner = true
 columns = 6
-theme_override_constants/h_separation = 1
-theme_override_constants/v_separation = 1
+theme_override_constants/h_separation = 3
+theme_override_constants/v_separation = 3
 
 [node name="Chest" type="VBoxContainer" parent="Frame/Page/Panes"]
 size_flags_horizontal = 3
@@ -75,8 +89,8 @@ horizontal_scroll_mode = 0
 [node name="ChestGrid" type="GridContainer" parent="Frame/Page/Panes/Chest/Scroll"]
 unique_name_in_owner = true
 columns = 6
-theme_override_constants/h_separation = 1
-theme_override_constants/v_separation = 1
+theme_override_constants/h_separation = 3
+theme_override_constants/v_separation = 3
 
 [node name="Actions" type="HBoxContainer" parent="Frame/Page"]
 theme_override_constants/separation = 4
@@ -101,17 +115,20 @@ unique_name_in_owner = true
 icon = ExtResource("sort")
 tooltip_text = "양쪽 소지품을 품목별로 정렬"
 accessibility_name = "자동 정렬"
+custom_minimum_size = Vector2(20, 20)
 
 [node name="Deposit" type="Button" parent="Frame/Page/Actions"]
 unique_name_in_owner = true
 icon = ExtResource("deposit")
 tooltip_text = "퀵슬롯을 제외한 소지품 일괄 보관"
 accessibility_name = "일괄 보관"
+custom_minimum_size = Vector2(20, 20)
 
 [node name="Remove" type="Button" parent="Frame/Page/Actions"]
 unique_name_in_owner = true
 text = "상자 회수"
 tooltip_text = "빈 상자를 철거하여 인벤토리로 회수"
+custom_minimum_size = Vector2(0, 20)
 
 [node name="Status" type="Label" parent="Frame/Page"]
 unique_name_in_owner = true

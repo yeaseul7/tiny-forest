@@ -10,8 +10,8 @@ func present(progress: RefCounted, selected: String) -> void:
 			tab.name = skill.id
 			tab.theme_type_variation = &"CategoryTab"
 			tab.toggle_mode = true
-			tab.custom_minimum_size = Vector2(96, 30)
-			tab.add_theme_constant_override("icon_max_width", 18)
+			tab.custom_minimum_size = Vector2(0, 20)
+			tab.add_theme_constant_override("icon_max_width", 14)
 			tab.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 			tab.pressed.connect(chosen.emit.bind(skill.id))
 			add_child(tab)

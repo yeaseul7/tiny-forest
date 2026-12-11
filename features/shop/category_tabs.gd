@@ -6,7 +6,7 @@ func configure(categories: Dictionary, style: StringName = &"CategoryTab") -> vo
 	for kind in categories:
 		var tab := Button.new()
 		tab.theme_type_variation = style
-		tab.custom_minimum_size = Vector2(52, 24)
+		tab.custom_minimum_size = Vector2(0, 20)
 		tab.text = categories[kind]
 		tab.toggle_mode = true
 		tab.set_meta("kind", kind)

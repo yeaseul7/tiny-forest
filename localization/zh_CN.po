@@ -2118,3 +2118,24 @@ msgstr "树桩 · 需要伐木斧"
 
 msgid "그루터기 캐기"
 msgstr "挖出树桩"
+
+msgid "UI 배율"
+msgstr "界面缩放"
+
+msgid "자동"
+msgstr "自动"
+
+msgid "작게"
+msgstr "小"
+
+msgid "기본"
+msgstr "默认"
+
+msgid "크게"
+msgstr "大"
+
+msgid "매우 크게"
+msgstr "特大"
+
+msgid "설정을 저장할 수 없습니다."
+msgstr "无法保存设置。"

@@ -44,10 +44,10 @@ anchor_left = 0.5
 anchor_right = 0.5
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = -162.0
-offset_right = 162.0
-offset_top = -78.0
-offset_bottom = -6.0
+offset_left = -124
+offset_right = 124
+offset_top = -61
+offset_bottom = -6
 texture = ExtResource("plaque")
 patch_margin_left = 8
 patch_margin_right = 8
@@ -86,7 +86,7 @@ anchor_right = 1.0
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_right = -8.0
-offset_bottom = -83.0
+offset_bottom = -66.0
 grow_horizontal = 0
 grow_vertical = 0
 theme_type_variation = &"PlacementPlaque"
@@ -231,10 +231,10 @@ script = ExtResource("notice")
 unique_name_in_owner = true
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 8
-offset_top = 6
-offset_right = -8
-offset_bottom = -6
+offset_left = 6
+offset_top = 3
+offset_right = -6
+offset_bottom = -3
 mouse_filter = 2
 
 [node name="QuickSlots" type="GridContainer" parent="FieldHUD/QuickSlotFrame/FieldMount"]
@@ -249,7 +249,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 0
 mouse_force_pass_scroll_events = false
-color = Color(0.09, 0.065, 0.042, 0.46)
+color = Color(0.09, 0.065, 0.042, 0.30)
 
 [node name="InventoryPanel" parent="." instance=ExtResource("wood_frame")]
 visible = false
@@ -257,21 +257,30 @@ anchor_left = 0.5
 anchor_right = 0.5
 anchor_top = 0.5
 anchor_bottom = 0.5
-offset_left = -190
-offset_right = 190
-offset_top = -169
-offset_bottom = 169
+offset_left = -145
+offset_right = 145
+offset_top = -123
+offset_bottom = 123
 mouse_filter = 0
 mouse_force_pass_scroll_events = false
+
+[node name="HeaderSurface" type="PanelContainer" parent="InventoryPanel"]
+anchor_right = 1.0
+offset_left = 8
+offset_top = 7
+offset_right = -8
+offset_bottom = 31
+mouse_filter = 2
+theme_type_variation = &"PlacementPlaque"
 
 [node name="Close" type="Button" parent="InventoryPanel"]
 unique_name_in_owner = true
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -42
-offset_top = 14
-offset_right = -16
-offset_bottom = 39
+offset_left = -30
+offset_top = 8
+offset_right = -10
+offset_bottom = 28
 theme_type_variation = &"ShopClose"
 text = "×"
 accessibility_name = "인벤토리 닫기 (Esc)"
@@ -282,27 +291,28 @@ anchor_bottom = 1.0
 mouse_filter = 2
 
 [node name="EquipmentTitle" type="Label" parent="InventoryPanel/BagPage"]
-offset_left = 30
-offset_top = 15
-offset_right = 150
-offset_bottom = 40
+offset_left = 16
+offset_top = 8
+offset_right = 145
+offset_bottom = 26
 text = "퀵슬롯"
 vertical_alignment = 1
-theme_type_variation = &"PageTitle"
+theme_type_variation = &"WoodHeading"
 
 [node name="EquipMount" type="Control" parent="InventoryPanel/BagPage"]
 unique_name_in_owner = true
-offset_left = 30
-offset_top = 48
-offset_right = 348
-offset_bottom = 108
+offset_left = 25
+offset_top = 32
+offset_right = 270
+offset_bottom = 82
 mouse_filter = 2
 
 [node name="BagTitle" type="Label" parent="InventoryPanel/BagPage"]
-offset_left = 30
-offset_top = 132
-offset_right = 150
-offset_bottom = 157
+unique_name_in_owner = true
+offset_left = 25
+offset_top = 89
+offset_right = 148
+offset_bottom = 106
 text = "소지품"
 vertical_alignment = 1
 theme_type_variation = &"PageTitle"
@@ -310,27 +320,27 @@ theme_type_variation = &"PageTitle"
 [node name="BagFullNotice" type="Label" parent="InventoryPanel/BagPage"]
 unique_name_in_owner = true
 visible = false
-offset_left = 225
-offset_top = 135
-offset_right = 348
-offset_bottom = 155
+offset_left = 135
+offset_top = 89
+offset_right = 273
+offset_bottom = 107
 text = "인벤토리 공간 부족"
 horizontal_alignment = 2
 
 [node name="BagScroll" type="ScrollContainer" parent="InventoryPanel/BagPage"]
-offset_left = 30
-offset_top = 162
-offset_right = 366
+offset_left = 25
+offset_top = 111
+offset_right = 273
 anchor_bottom = 1.0
-offset_bottom = -52
+offset_bottom = -13
 horizontal_scroll_mode = 0
 follow_focus = true
 
 [node name="BagGrid" type="GridContainer" parent="InventoryPanel/BagPage/BagScroll"]
 unique_name_in_owner = true
 size_flags_vertical = 0
-theme_override_constants/h_separation = 6
-theme_override_constants/v_separation = 6
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
 
 [node name="ConvertItem" type="Button" parent="InventoryPanel/BagPage"]
 unique_name_in_owner = true
@@ -339,10 +349,10 @@ anchor_left = 0.5
 anchor_right = 0.5
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = -112
-offset_top = -42
-offset_right = 112
-offset_bottom = -14
+offset_left = -108
+offset_top = -34
+offset_right = 108
+offset_bottom = -10
 theme_type_variation = &"TradeButton"
 mouse_default_cursor_shape = 2
 
@@ -355,13 +365,22 @@ anchor_bottom = 0.5
 mouse_filter = 0
 mouse_force_pass_scroll_events = false
 
+[node name="HeaderSurface" type="PanelContainer" parent="SkillsPanel"]
+anchor_right = 1.0
+offset_left = 8
+offset_top = 7
+offset_right = -8
+offset_bottom = 31
+mouse_filter = 2
+theme_type_variation = &"PlacementPlaque"
+
 [node name="SkillsTitle" type="Label" parent="SkillsPanel"]
 unique_name_in_owner = true
-offset_left = 20
-offset_top = 12
+offset_left = 16
+offset_top = 7
 offset_right = 180
-offset_bottom = 38
-theme_type_variation = &"PageTitle"
+offset_bottom = 29
+theme_type_variation = &"WoodHeading"
 text = "숙련도"
 vertical_alignment = 1
 mouse_filter = 2
@@ -370,10 +389,10 @@ mouse_filter = 2
 unique_name_in_owner = true
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -42
-offset_top = 12
-offset_right = -16
-offset_bottom = 37
+offset_left = -30
+offset_top = 8
+offset_right = -10
+offset_bottom = 28
 theme_type_variation = &"ShopClose"
 text = "×"
 tooltip_text = "닫기 (Esc)"
@@ -382,9 +401,9 @@ tooltip_text = "닫기 (Esc)"
 unique_name_in_owner = true
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 20
-offset_top = 42
-offset_right = -20
-offset_bottom = -16
+offset_left = 12
+offset_top = 34
+offset_right = -12
+offset_bottom = -12
 
 [node name="DiscardMenu" parent="." instance=ExtResource("discard")]

@@ -2118,3 +2118,24 @@ msgstr "切り株 · 伐採斧が必要です"
 
 msgid "그루터기 캐기"
 msgstr "切り株を掘り起こす"
+
+msgid "UI 배율"
+msgstr "UI倍率"
+
+msgid "자동"
+msgstr "自動"
+
+msgid "작게"
+msgstr "小"
+
+msgid "기본"
+msgstr "標準"
+
+msgid "크게"
+msgstr "大"
+
+msgid "매우 크게"
+msgstr "特大"
+
+msgid "설정을 저장할 수 없습니다."
+msgstr "設定を保存できません。"

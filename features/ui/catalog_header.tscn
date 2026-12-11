@@ -9,15 +9,15 @@ patch_margin_left = 7
 patch_margin_right = 7
 patch_margin_top = 7
 patch_margin_bottom = 7
-custom_minimum_size = Vector2(0, 36)
+custom_minimum_size = Vector2(0, 24)
 
 [node name="Padding" type="MarginContainer" parent="."]
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_top = 4
-theme_override_constants/margin_bottom = 4
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_bottom = 2
 
 [node name="Row" type="HBoxContainer" parent="Padding"]
 theme_override_constants/separation = 10
@@ -26,7 +26,7 @@ theme_override_constants/separation = 10
 unique_name_in_owner = true
 theme_type_variation = &"WoodHeading"
 text = "농장 상점"
-custom_minimum_size = Vector2(100, 0)
+custom_minimum_size = Vector2(0, 0)
 
 [node name="Spacer" type="Control" parent="Padding/Row"]
 size_flags_horizontal = 3
@@ -34,7 +34,6 @@ size_flags_horizontal = 3
 [node name="Close" type="Button" parent="Padding/Row"]
 unique_name_in_owner = true
 theme_type_variation = &"ShopClose"
-custom_minimum_size = Vector2(26, 26)
+custom_minimum_size = Vector2(20, 20)
 text = "×"
 tooltip_text = "대화로 돌아가기 (Esc)"
-

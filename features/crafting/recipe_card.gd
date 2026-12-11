@@ -9,11 +9,6 @@ var requirement := ""
 
 func _ready() -> void:
 	$Slot/Selection.draw.connect(_draw_corners)
-	$Name.minimum_size_changed.connect(_fit_caption)
-
-func _fit_caption() -> void:
-	var label: Label = $Name
-	custom_minimum_size.y = maxf(63, label.offset_top + label.get_combined_minimum_size().y + 2)
 
 func _draw_corners() -> void:
 	var marker: Control = $Slot/Selection

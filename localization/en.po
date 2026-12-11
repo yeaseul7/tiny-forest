@@ -2118,3 +2118,24 @@ msgstr "Stump · Needs a felling axe"
 
 msgid "그루터기 캐기"
 msgstr "Dig out stump"
+
+msgid "UI 배율"
+msgstr "UI scale"
+
+msgid "자동"
+msgstr "Auto"
+
+msgid "작게"
+msgstr "Small"
+
+msgid "기본"
+msgstr "Default"
+
+msgid "크게"
+msgstr "Large"
+
+msgid "매우 크게"
+msgstr "Extra large"
+
+msgid "설정을 저장할 수 없습니다."
+msgstr "Could not save settings."

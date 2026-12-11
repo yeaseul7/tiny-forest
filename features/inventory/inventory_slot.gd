@@ -19,12 +19,13 @@ func setup(ui: Control, is_quick: bool, slot_index: int) -> void:
 	$Key.text = str(index + 1) if quick else ""
 	$Key.visible = quick
 	if quick:
-		custom_minimum_size.y = 60
+		custom_minimum_size.y = 48
 		$Socket.offset_top = 12
 		$Icon.position.y += 12
 		$Count.position.y += 12
 	else:
-		$Icon.position.x = 8
+		$Icon.position.x = 4
+		$Count.position.x = 4
 	pressed.connect(func(): controller.choose(self))
 	mouse_entered.connect(func(): $Socket.modulate = Color(1.10, 1.08, 1.02))
 	mouse_exited.connect(func(): $Socket.modulate = Color.WHITE)
