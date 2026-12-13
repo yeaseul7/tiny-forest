@@ -175,6 +175,7 @@ func run() -> void:
 	var args := OS.get_cmdline_user_args()
 	inv.progression.levels.farming = 4
 	var seconds: Array[int] = []
+	var starting_seeds: Array[int] = []
 	for id: String in CROPS:
 		seconds.append(inv.catalog[id + "_seed"].crop.growth_seconds)
 	for i in range(CROPS.size()):
@@ -189,6 +190,7 @@ func run() -> void:
 		ui._shortcut(i)
 		ui.set_inventory_open(false)
 		check(inv.slot_item(i) == seed, seed + " 가방에서 퀵슬롯 등록")
+		starting_seeds.append(inv.quantity(seed))
 	if "--play" in args:
 		# 퀵슬롯을 하나 해제하면 맨손 경작도 확인할 수 있다.
 		return
@@ -203,7 +205,7 @@ func run() -> void:
 		check(inv.selected_item().buy_price > 0 and inv.catalog[CROPS[i]].sell_price == crop.produce_sell_price, seed + " 거래 단가")
 		check(work.try_start() and work.active_action == "till" and work.active_tool == player.bare_hands_tool and inv.selected_slot == i, seed + " 미경작 칸은 선택 슬롯 유지 후 맨손 경작")
 		work.cancel()
-		check(grid.can_till(cell) and inv.quantity(seed) == 5, seed + " 맨손 경작 취소 후 씨앗 보존")
+		check(grid.can_till(cell) and inv.quantity(seed) == starting_seeds[i], seed + " 맨손 경작 취소 후 씨앗 보존")
 		grid.till(cell)
 		if i == 0:
 			grid.water(cell)
@@ -212,18 +214,18 @@ func run() -> void:
 		check(is_equal_approx(work.progress, 0.5) and grid.planted_seed(cell).is_empty(), seed + " 중간에 심지 않음")
 		inv.select_slot((i + 1) % 4)
 		inv.select_slot(i)
-		check(work.state == work.State.CANCELLED and inv.quantity(seed) == 5, seed + " 씨앗 전환 즉시 취소")
+		check(work.state == work.State.CANCELLED and inv.quantity(seed) == starting_seeds[i], seed + " 씨앗 전환 즉시 취소")
 		work.advance(2.0)
 		check(grid.planted_seed(cell).is_empty() and work.progress == 0, seed + " 취소 후 늦은 완료 방지")
 		check(work.try_start(), seed + " 재시작")
 		work.advance(0.99)
-		check(grid.planted_crop(cell) == null and inv.quantity(seed) == 5, seed + " 1초 직전 보존")
+		check(grid.planted_crop(cell) == null and inv.quantity(seed) == starting_seeds[i], seed + " 1초 직전 보존")
 		work.advance(0.02)
 		check(grid.planted_crop(cell) == crop and grid.planted_seed(cell) == seed, seed + " 작물 일치")
 		work.advance(5.0)
 		check(not work.try_start(), seed + " 중복 파종 거절")
 		for j in range(CROPS.size()):
-			check(inv.quantity(CROPS[j] + "_seed") == (4 if j <= i else 5), seed + " 독립 수량")
+			check(inv.quantity(CROPS[j] + "_seed") == starting_seeds[j] - int(j <= i), seed + " 독립 수량")
 	# 급수한 상추의 첫 성장 경계를 바로 전과 도달 시점에서 비교한다.
 	var start: Vector2i = grid.bed_rect.position
 	var first_stage: float = seconds[0] * 0.25
