@@ -35,9 +35,23 @@ func sync_visual(item: Resource, direction: Vector2i, moving: bool, working: boo
 	position = body.position
 	var texture := sprite_frames.get_frame_texture(animation, frame)
 	offset = texture.get_size() / 2.0 - (item.work_foot if working else item.held_foot)
+	# 호미와 물뿌리개는 새 손 접점을 원화에 반영했다. 기존 시트는 표시 위치만 보정한다.
+	if item.id not in ["hoe", "watering_can"]:
+		offset += _grip_shift(body, working) * density
 	var actor := get_parent()
 	var behind := direction == Vector2i.UP
 	if (get_index() < body.get_index()) != behind:
 		actor.move_child(self, body.get_index())
 	if working:
 		visible = item.work_texture != null
+
+func _grip_shift(body: AnimatedSprite2D, working: bool) -> Vector2:
+	var art: Resource = body.get("art")
+	if art == null:
+		return Vector2.ZERO
+	var phase := String(body.animation).get_slice("_", 0)
+	var shifts: PackedVector2Array = art.work_grip_shifts.get(StringName(phase), PackedVector2Array()) if working else art.carry_grip_shifts
+	var index := _direction * (6 if working else 8) + frame
+	if phase == "walk":
+		index += 4
+	return shifts[index] if index >= 0 and index < shifts.size() else Vector2.ZERO

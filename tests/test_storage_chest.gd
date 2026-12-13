@@ -19,7 +19,9 @@ func _initialize() -> void:
 	inv.money = 150
 	check(not inv.purchase("wooden_chest") and not inv.progression.learned.has(recipe.id), "Lv.1 상자 잠김")
 	preload("res://tests/mission_fixture.gd").foraging(inv.progression)
-	check(not inv.progression.learned.has(recipe.id) and inv.purchase(recipe.id) and inv.money == 150, "채집 Lv.2가 된 뒤 상자 제작법을 0원에 직접 습득")
+	check(not inv.can_purchase("wooden_chest") and not inv.can_purchase(recipe.id), "채집 Lv.2만 달성한 경우 상자와 제작법은 잠김")
+	inv.progression.record_action("expand_fence", "wooden_fence", "", 8)
+	check(not inv.progression.learned.has(recipe.id) and inv.purchase(recipe.id) and inv.money == 150, "설치 Lv.2가 된 뒤 상자 제작법을 0원에 직접 습득")
 	inv.add_item("wood", 12)
 	inv.add_item("vine", 4)
 	check(inv.craft(recipe.id, 2) and inv.quantity("wooden_chest") == 2 and inv.quantity("wood") == 0, "같은 상자 2개 제작")

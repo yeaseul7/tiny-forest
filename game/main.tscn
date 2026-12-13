@@ -10,10 +10,16 @@
 
 [ext_resource type="PackedScene" path="res://features/ui/controls_help.tscn" id="help"]
 [ext_resource type="PackedScene" path="res://features/shop/seed_shop.tscn" id="shop"]
+[ext_resource type="PackedScene" path="res://features/cabin/couple_room.tscn" id="couple_room"]
 [ext_resource type="PackedScene" path="res://features/cabin/cabin_room.tscn" id="cabin_room"]
 [ext_resource type="PackedScene" path="res://features/cabin/woody_room.tscn" id="woody_room"]
 [ext_resource type="PackedScene" path="res://features/shop/shop_room.tscn" id="shop_room"]
+[ext_resource type="AudioStream" path="res://assets/audio/shop_door_bell.wav" id="shop_bell"]
+[ext_resource type="AudioStream" path="res://assets/audio/jingle-new-day.wav" id="new_day"]
+[ext_resource type="AudioStream" path="res://assets/audio/step-dirt.wav" id="planting"]
+[ext_resource type="AudioStream" path="res://assets/audio/ui-error.wav" id="chop_blocked"]
 [ext_resource type="Script" path="res://features/world/forage.gd" id="forage"]
+[ext_resource type="AudioStream" path="res://assets/audio/gather/item_pickup_01.wav" id="gather_pickup"]
 [ext_resource type="Script" path="res://features/world/world_stream.gd" id="world"]
 
 [ext_resource type="PackedScene" path="res://features/crafting/workbench.tscn" id="bench"]
@@ -32,6 +38,7 @@
 [ext_resource type="PackedScene" path="res://features/greeting/first_greeting.tscn" id="greeting"]
 [ext_resource type="Texture2D" path="res://assets/ui/shop_coin.png" id="coin"]
 [ext_resource type="Script" path="res://features/greeting/house_entry_iris.gd" id="house_entry"]
+[ext_resource type="Script" path="res://features/greeting/village_feast.gd" id="village_feast"]
 [ext_resource type="Shader" path="res://features/greeting/house_entry_iris.gdshader" id="iris_shader"]
 
 [ext_resource type="Script" path="res://features/world/placement_grid.gd" id="placement_grid"]
@@ -60,6 +67,26 @@ script = ExtResource("1")
 [node name="SeasonMusic" type="AudioStreamPlayer" parent="."]
 volume_db = -24.0
 
+[node name="NewDayJingle" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("new_day")
+volume_db = -13.0
+
+[node name="GatherPickup" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("gather_pickup")
+volume_db = -13.0
+
+[node name="PlantingSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("planting")
+volume_db = -13.0
+
+[node name="ChopBlockedSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("chop_blocked")
+volume_db = -13.0
+
+[node name="ShopDoorBell" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("shop_bell")
+volume_db = -13.0
+
 [node name="Farm" type="Node2D" parent="."]
 y_sort_enabled = true
 
@@ -69,6 +96,10 @@ script = ExtResource("world")
 [node name="FarmView" type="Node2D" parent="Farm"]
 y_sort_enabled = true
 script = ExtResource("2")
+
+[node name="VillageFeast" type="Node2D" parent="Farm"]
+y_sort_enabled = true
+script = ExtResource("village_feast")
 
 [node name="Weather" parent="Farm" instance=ExtResource("weather")]
 
@@ -147,6 +178,8 @@ offset_top = 20.0
 [node name="Controls" parent="HUD" instance=ExtResource("help")]
 
 [node name="CabinRoom" parent="HUD" instance=ExtResource("cabin_room")]
+
+[node name="CoupleRoom" parent="HUD" instance=ExtResource("couple_room")]
 
 [node name="WoodyRoom" parent="HUD" instance=ExtResource("woody_room")]
 

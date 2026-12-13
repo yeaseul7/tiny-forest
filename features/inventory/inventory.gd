@@ -194,7 +194,7 @@ func available(id: String, bag_only := false) -> int:
 func can_store(id: String, amount: int) -> bool:
 	return amount > 0 and amount <= available(id)
 
-func add_item(id: String, amount := 1, harvested_crop := "") -> bool:
+func add_item(id: String, amount := 1, harvested_crop := "", harvest_tool := "") -> bool:
 	if not harvested_crop.is_empty():
 		var crop: Resource = _crops_by_produce.get(id)
 		if crop == null or crop.id != harvested_crop:
@@ -204,6 +204,10 @@ func add_item(id: String, amount := 1, harvested_crop := "") -> bool:
 	store.put(id, amount)
 	if not harvested_crop.is_empty():
 		progression.record_action("harvest", harvested_crop, id, amount)
+		if not harvest_tool.is_empty():
+			progression.record_action("harvest_tool", harvested_crop, harvest_tool, amount)
+	if id == ShopOrder.WOOD_ID:
+		progression.record_action("acquire", id, "", amount)
 	changed.emit()
 	return true
 
@@ -248,7 +252,7 @@ func credit_request_rewards(earned: Dictionary[String, int]) -> int:
 		changed.emit()
 	return total
 
-func harvest_for_delivery(id: String, amount: int) -> Dictionary[String, int]:
+func harvest_for_delivery(id: String, amount: int, require_full := true, rooted_only := false) -> Dictionary[String, int]:
 	var items: Dictionary[String, int] = {}
 	var crop: Resource = _crops_by_produce.get(id)
 	if amount <= 0 or crop == null:
@@ -257,15 +261,19 @@ func harvest_for_delivery(id: String, amount: int) -> Dictionary[String, int]:
 		if item.is_empty():
 			break
 		var take := mini(amount, harvested_quantity(item))
+		if rooted_only:
+			take = mini(take, progression.history.rooted(item))
 		if take > 0:
 			items[item] = take
 			amount -= take
 		if amount == 0:
 			return items
-	return {}
+	if require_full:
+		items.clear()
+	return items
 
-func deliver_harvest(id: String, amount: int, recipient: String) -> bool:
-	var items := harvest_for_delivery(id, amount)
+func deliver_harvest(id: String, amount: int, recipient: String, rooted_only := false) -> bool:
+	var items := harvest_for_delivery(id, amount, true, rooted_only)
 	if items.is_empty():
 		return false
 	for item: String in items:
@@ -434,23 +442,10 @@ func fulfill_shop_order(request: ShopOrder) -> int:
 	if total == 0:
 		return 0
 	_paid_request_rewards[request.RECEIPT] = total
+	for id: String in items:
+		progression.history.record("feast_order", id, "", items[id])
 	_settle_sale(items, total)
-	progression.complete_request(ShopOrder.RECEIPT)
 	request_rewards_changed.emit()
-	return total
-
-func fulfill_wood_request(request: ShopOrder) -> int:
-	if not request.wood_active(self) or quantity(request.WOOD_ID) < request.WOOD_GOAL:
-		return 0
-	var total := request.wood_price(self)
-	_paid_request_rewards[request.WOOD_MISSION] = total
-	store.take(request.WOOD_ID, request.WOOD_GOAL)
-	money += total
-	var delivered: Dictionary[String, int] = {request.WOOD_ID: request.WOOD_GOAL}
-	progression.record_delivery(delivered, "shop")
-	progression.complete_request(request.WOOD_MISSION)
-	request_rewards_changed.emit()
-	_finish_change()
 	return total
 
 func _settle_sale(order: Dictionary, total: int) -> void:

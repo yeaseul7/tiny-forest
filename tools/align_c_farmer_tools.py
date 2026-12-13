@@ -1,7 +1,6 @@
 """한국 호미 원화의 투명 배경·팔레트 정리와 C안 손 접점별 프레임 후처리."""
 from math import atan2, cos, degrees, hypot, radians, sin
 from pathlib import Path
-import re
 
 from PIL import Image, ImageChops
 
@@ -105,21 +104,11 @@ def prepare_work(master):
     atlas.save(OUT / 'hoe_tool.png')
 
 
-def region(match):
-    x, y = map(int, match.groups())
-    return f'region = Rect2({x//48*72}, {y//64*96}, 72, 96)'
-
-
 def main():
+    # 시트가 같은 72×96 프레임 격자를 사용하므로 기존 SpriteFrames를 재사용한다.
     master = prepare_icon()
     prepare_carry(master)
     prepare_work(master)
-    frames = (ROOT / 'assets/items/hoe_frames.tres').read_text()
-    frames = frames.replace('res://assets/items/hoe_held.png', 'res://assets/player/c_farmer/hoe_carry.png')
-    frames = frames.replace('res://assets/items/hoe_work.png', 'res://assets/player/c_farmer/hoe_tool.png')
-    frames, count = re.subn(r'region = Rect2\((\d+), (\d+), 48, 64\)', region, frames)
-    assert count == 56
-    (OUT / 'hoe_tool_frames.tres').write_text(frames)
 
 
 if __name__ == '__main__':

@@ -1,6 +1,7 @@
 extends AnimatedSprite2D
 
 @export var art: Resource = preload("res://config/art/default_character_art.tres")
+const FACING_ROW := {Vector2i.DOWN: 0, Vector2i.LEFT: 1, Vector2i.RIGHT: 2, Vector2i.UP: 3}
 var _display_scale: float = 1.0
 
 func _ready() -> void:
@@ -54,15 +55,10 @@ func update_state(direction: Vector2i, moving: bool, tiles_per_second: float, wo
 		play(next_animation)
 
 func weed_contact(direction: Vector2i) -> Vector2:
-	# 3·4번 프레임에서 잡초 밑동을 쥔 손바닥 중심. 발 기준 논리 픽셀이다.
-	var hand: Vector2 = {Vector2i.DOWN: Vector2(1,-3), Vector2i.LEFT: Vector2(-3,-3),
-		Vector2i.RIGHT: Vector2(5,-2), Vector2i.UP: Vector2(-8,-8)}[direction]
-	return hand * _display_scale
+	return art.weed_contacts[FACING_ROW[direction]] * _display_scale
 
 func weed_recoil(direction: Vector2i) -> Vector2:
-	var lift: Vector2 = {Vector2i.DOWN: Vector2(-8,-13), Vector2i.LEFT: Vector2(6,-11),
-		Vector2i.RIGHT: Vector2(-7,-12), Vector2i.UP: Vector2(-4,-8)}[direction]
-	return lift * _display_scale
+	return art.weed_recoils[FACING_ROW[direction]] * _display_scale
 
 func pose_tree_grip(direction: Vector2i, tree_foot: Vector2) -> float:
 	var stance := Vector2(-direction.x * 16, 3)

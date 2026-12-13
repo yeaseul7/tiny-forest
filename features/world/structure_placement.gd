@@ -136,7 +136,23 @@ func resident_in_talk_range() -> StringName:
 		return &"headman"
 	if can_talk_to_woody() and not _points_at_woody_house():
 		return &"woody"
+	if can_talk_to_couple() and not _points_at_door(player.grid.couple_home.door_foot(), 1.0, player.grid.couple_home.HOUSE_HEIGHT_SCALE):
+		return &"couple"
 	return &""
+
+func can_talk_to_couple() -> bool:
+	if not _in_field or editing or player.interaction_blocked or work.is_working() or active():
+		return false
+	var home = player.grid.couple_home
+	if not home.outside() or home.facing != &"seated" or home.sheltered:
+		return false
+	var position_in_yard: Vector2 = (player.position - home.origin) / home.pixel
+	if not Rect2(13, 52, 118, 26).has_point(position_in_yard):
+		return false
+	for foot: Vector2 in home.resident_feet():
+		if player.position.distance_to(foot) <= player.grid.tile_size * 1.15:
+			return true
+	return false
 
 func can_talk_to_woody() -> bool:
 	return _in_field and not editing and not player.interaction_blocked and not work.is_working() and not active() and _woody_in_reach()
@@ -179,14 +195,14 @@ func _points_at_woody_house() -> bool:
 	var grid: RefCounted = player.grid
 	return grid.woody_lot.has_area() and _points_at_door(grid.woody_door, grid.woody_house_scale)
 
-func _points_at_door(door: Vector2, house_scale: float) -> bool:
+func _points_at_door(door: Vector2, house_scale: float, height_scale: float = 1.0) -> bool:
 	var grid: RefCounted = player.grid
 	var porch := Rect2(door + Vector2(-0.5, 0) * grid.tile_size, Vector2(1.0, 1.1) * grid.tile_size)
 	if not porch.has_point(player.position) or grid.crosses_fence(player.position, door):
 		return false
 	if not using_mouse():
 		return player.facing == Vector2i.UP
-	var pixel: float = grid.tile_size / 32.0 * house_scale
+	var pixel: Vector2 = Vector2(1.0, height_scale) * (grid.tile_size / 32.0 * house_scale)
 	return Rect2(door - Vector2(11, 35) * pixel, Vector2(22, 40) * pixel).has_point(pointer_in_farm())
 
 func _targets_resident(actor: Node2D, aim: Vector2i) -> bool:
@@ -206,6 +222,8 @@ func field_action(aim: Vector2i, work_cell: Vector2i) -> StringName:
 	if not active():
 		if grid.cabin_lot.has_area() and _points_at_door(grid.cabin_door, grid.cabin_scale):
 			return &"cabin"
+		if grid.couple_home.lot.has_area() and _points_at_door(grid.couple_home.door_foot(), 1.0, grid.couple_home.HOUSE_HEIGHT_SCALE):
+			return &"couple_home"
 		if _points_at_woody_house():
 			return &"woody_home"
 		if _points_at_home(aim):
@@ -214,6 +232,12 @@ func field_action(aim: Vector2i, work_cell: Vector2i) -> StringName:
 			return &"headman"
 		if _targets_woody(aim):
 			return &"woody"
+		if using_mouse() and can_talk_to_couple():
+			var home = grid.couple_home
+			var size: Vector2 = home.SEATED_SIZE * home.pixel
+			var seated := Rect2(home.foot - Vector2(size.x * 0.5, size.y), size)
+			if seated.has_point(pointer_in_farm()):
+				return &"couple"
 		var door: Vector2 = grid.shop_door
 		var porch := Rect2(door - Vector2(0.48, 0.4) * grid.tile_size, Vector2(0.96, 1.20) * grid.tile_size)
 		if not shopkeeper_away and grid.shop_bounds.has_area() and porch.has_point(player.position):

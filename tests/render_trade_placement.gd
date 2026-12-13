@@ -59,7 +59,7 @@ func run() -> void:
 	game.inventory.progression.learned["recipe_wooden_chest"] = true
 	game.inventory.add_item("wood", 24)
 	game.inventory.add_item("vine", 8)
-	bench._category_chosen("보관 시설")
+	bench._category_chosen("설치물")
 	await process_frame
 	bench._select("recipe_wooden_chest")
 	bench.quantity.get_node("%Max").pressed.emit()

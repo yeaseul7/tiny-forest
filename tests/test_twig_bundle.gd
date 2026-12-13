@@ -72,9 +72,11 @@ func check_chest_shop() -> void:
 	shop._choose_category(inv.catalog.wooden_chest.Kind.STORAGE)
 	await process_frame
 	var buy: Button = shop.find_child("Submit", true, false)
-	check(shop.selected == "wooden_chest" and buy.disabled and inv.purchase_error(shop.selected).contains("채집 Lv.2"), "보관 탭 · Lv.1 상자 잠금")
+	check(shop.selected == "wooden_chest" and buy.disabled and inv.purchase_error(shop.selected).contains("설치 Lv.2"), "보관 탭 · 설치 Lv.1 상자 잠금")
 	preload("res://tests/mission_fixture.gd").foraging(inv.progression)
-	check(not buy.disabled and inv.money == 150, "채집 Lv.2 달성 즉시 상자 구매 가능")
+	check(buy.disabled, "채집 Lv.2로는 상자가 해금되지 않음")
+	inv.progression.record_action("expand_fence", "wooden_fence", "", 8)
+	check(not buy.disabled and inv.money == 150, "설치 Lv.2 달성 즉시 상자 구매 가능")
 	click(buy)
 	check(inv.quantity("wooden_chest") == 1 and inv.money == 0, "상점 버튼으로 상자 1개에 150원 결제")
 	shop._choose_category(shop.CATALOG.RECIPES)
@@ -123,6 +125,7 @@ func unlock_and_craft() -> void:
 	check(inv.bag_size() == 18 and not inv.progression.learned.has(RECIPE), "Lv.2 직전")
 	preload("res://tests/mission_fixture.gd").foraging(inv.progression)
 	check(not inv.progression.learned.has(CHEST) and not inv.progression.learned.has(RECIPE) and inv.bag_size() == 24, "Lv.2 승급 직후 가방은 늘고 두 제작법은 미습득")
+	inv.progression.record_action("expand_fence", "wooden_fence", "", 8)
 	check(inv.purchase(CHEST) and inv.purchase(RECIPE) and inv.money == 150, "각 제작법을 직접 선택하면 무료로 습득")
 	check(inv.add_item("twig", 99) and inv.assign_slot(0, "twig"), "퀵슬롯 50개와 가방 49개")
 	check(not bench.job.start(RECIPE, 1) and inv.quantity("twig") == 99, "가지 99개일 때 제작 거절")
@@ -146,6 +149,7 @@ func unlock_and_craft() -> void:
 	bagged.progression.recipes.erase(RECIPE)
 	check(copy.restore_snapshot(bagged) and not copy.progression.learned.has(CHEST) and not copy.progression.learned.has(RECIPE), "가방에 완성품이 있는 이전 Lv.2 저장도 미습득 제작법을 지급하지 않는다")
 	bagged.progression.levels.foraging = 1
+	bagged.progression.levels.installation = 1
 	bagged.progression.history.clear()
 	bagged.progression.completed.clear()
 	bagged.slots = bagged.slots.slice(0, 4) + bagged.slots.slice(inv.SLOT_COUNT, inv.SLOT_COUNT + 18)
@@ -153,6 +157,10 @@ func unlock_and_craft() -> void:
 	bagged.slots[4] = {"id": "wooden_chest", "count": 1}
 	bagged.progression.recipes.append(CHEST)
 	check(copy.restore_snapshot(bagged) and copy.quantity("wooden_chest") == 1 and copy.progression.learned.has(CHEST), "이전 Lv.1 저장의 상자 보유량 보존")
+	copy.store.take("wood", copy.quantity("wood"))
+	copy.add_item("wood", 6)
+	copy.add_item("vine", 2)
+	check(copy.craft(CHEST, 1), "이전 저장에서 배운 제작법은 설치 Lv.1에서도 사용 가능")
 
 func place() -> void:
 	var grid = game.grid

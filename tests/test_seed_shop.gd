@@ -218,9 +218,9 @@ func check_first_day(first_purchase: String = "") -> void:
 			check(inv.purchase_lock_reason("spinach_seed").is_empty(), "사계절 시금치 씨앗은 여름에도 판매")
 		game.free()
 		return
-	check(inv.quantity("spinach_seed") == 0 and inv.quantity("spinach") == 5, "시작 씨앗 다섯 개로 다섯 포기 수확")
+	check(inv.quantity("spinach_seed") == 1 and inv.quantity("spinach") == 5, "시작 씨앗 여섯 개 중 다섯 포기 수확")
 	check(inv.sell({"spinach": 5}) and inv.money == 100, "다섯 포기 판매 대금")
-	check(inv.purchase("spinach_seed", 5) and inv.quantity("spinach_seed") == 5 and inv.money == 50, "씨앗 다섯 개 재구매 후 50원")
+	check(inv.purchase("spinach_seed", 5) and inv.quantity("spinach_seed") == 6 and inv.money == 50, "씨앗 다섯 개 재구매 후 50원")
 	check(inv.can_purchase("axe") and inv.can_purchase("hoe") and inv.purchase("axe") and inv.money == 0, "남은 돈으로 손도끼 또는 호미 한 개 구매 가능")
 	game.free()
 
@@ -234,7 +234,7 @@ func check_starter_field_economy() -> void:
 	grid.rarity_rules = grid.rarity_rules.duplicate()
 	grid.rarity_rules.unfertilized_percent = 0
 	game.grid.events.draw = func(): return 100
-	check(inv.money == 0 and inv.quantity("spinach_seed") == 5, "첫 두 작기의 시작 자금과 씨앗")
+	check(inv.money == 0 and inv.quantity("spinach_seed") == 6, "첫 두 작기의 시작 자금과 씨앗")
 	for plot_count: int in [5, 9]:
 		var cells: Array[Vector2i] = []
 		for i in plot_count:
@@ -274,7 +274,13 @@ func check_pea_unlock() -> void:
 	inv.money = 80
 	await shop._enter()
 	shop._open_trade(shop.Page.BUY)
-	shop._select("pea_seed")
+	var selection_sound: AudioStreamPlayer = shop.get_node("SelectionSound")
+	check(not selection_sound.playing, "상품이 자동 선택될 때 효과음은 재생되지 않는다")
+	shop.slots.pea_seed.pressed.emit()
+	check(selection_sound.playing and shop.selected == "pea_seed", "상품을 선택하면 선택 효과음이 재생된다")
+	selection_sound.stop()
+	shop._refresh()
+	check(not selection_sound.playing, "선택한 상품의 목록 갱신은 효과음을 재생하지 않는다")
 	check(shop.controls.get_node("%Submit").disabled and not inv.purchase("pea_seed") and inv.money == 80, "자금이 충분해도 농사 Lv.1은 완두콩 구매 불가")
 	var unlock: Label = shop.detail_view.get_node("%Unlock")
 	var harvest_tool: HBoxContainer = shop.detail_view.get_node("%HarvestTool")
@@ -371,6 +377,8 @@ func run() -> void:
 	var trail: Line2D = scene.get_node("Farm/FarmView/ShopPath")
 	var inv = scene.inventory
 	var balance: Label = shop.header.get_node("%Funds")
+	var purchase_sound: AudioStreamPlayer = shop.get_node("%PurchaseSound")
+	var trade_chime: AudioStreamPlayer = shop.get_node("%Chime")
 	check(not balance.is_visible_in_tree() and not scene.has_node("HUD/Wallet"), "농장 HUD에 소지금을 표시하지 않는다")
 	tap(KEY_I)
 	check(bag.panel.visible and not bag.has_node("%Money") and not balance.is_visible_in_tree(), "가방에도 소지금을 표시하지 않는다")
@@ -413,8 +421,17 @@ func run() -> void:
 	work.clear_mouse_target()
 	scene._process(0.0)
 	var room = scene.get_node("HUD/ShopRoom")
+	var bell: AudioStreamPlayer = scene.get_node("ShopDoorBell")
+	var bell_stream := bell.stream as AudioStreamWAV
+	var bell_crossings: Array[bool] = []
+	var note_crossing := func():
+		if bell.playing:
+			bell_crossings.append(room.visible)
+	room.visibility_changed.connect(note_crossing)
+	check(bell_stream != null and bell_stream.resource_path == "res://assets/audio/shop_door_bell.wav" and bell_stream.loop_mode == AudioStreamWAV.LOOP_DISABLED, "상점 현관의 문종 원본을 한 번만 재생")
 	tap(KEY_SPACE)
 	check(not shop.visible and not room.visible and not player.interaction_blocked, "건물 옆에서는 대화나 입장 불가")
+	check(not bell.playing and bell_crossings.is_empty(), "입장에 실패하면 문종 재생 없음")
 	work.cancel()
 	player.position = grid.shop_door
 	Input.action_press("move_up")
@@ -425,6 +442,7 @@ func run() -> void:
 	check(player.greeting_open and not shop.visible, "현관을 누르면 대화 대신 실내로 전환")
 	await scene.get_node("HouseEntry").finished
 	check(room.visible and room.is_physics_processing() and not shop.visible, "남쪽 출입문에서 탐색 시작")
+	check(bell_crossings == [true], "상점 안으로 바뀌는 순간 문종 재생")
 	for control in ["Controls", "Position", "WorkStatus", "Inventory"]:
 		check(not scene.get_node("HUD/" + control).is_visible_in_tree(), "상점 입장 중 HUD 숨김 " + control)
 	tap(KEY_SPACE)
@@ -436,13 +454,13 @@ func run() -> void:
 	check(room._near_host() and not room._can_stand(room.guest.position + Vector2.UP * 2), "계산대에 다가가고 가구 앞에서 정지")
 	tap(KEY_SPACE)
 	await create_timer(0.8).timeout
-	check(shop.get_node("%Speech").text == "처음 뵙네요. 반가워요!\n이 마을에서 농사를 시작하셨나요?", "첫 방문 인사")
+	check(shop.get_node("%Speech").text == "처음 뵙네요! 여기서 농사를 시작하셨나요?", "첫 방문 인사")
 	check_speech_layout(shop.get_node("%Portrait"), shop.get_node("%GreetingBubble"), shop.get_node("%Speech"))
 	# 긴 대사 다음 짧은 대사로 바뀌어도 이전 높이가 남아 글자가 말풍선 테두리에 겹치지 않는다.
 	var first_line: String = shop.get_node("%Speech").text
 	for locale in ["ko", "en", "ja", "zh_CN"]:
 		TranslationServer.set_locale(locale)
-		for line in ["실은 가게 작업대 다리 하나가 우지끈 부러졌지 뭐예요. 혹시 목재 다섯 개만 구해 주실 수 있을까요?", shop.REPAIRED_BENCH_LINE, "다음에 또 들러 주세요!"]:
+		for line in ["마을 잔치에 내놓을 제철 채소가 필요해요. %s 좀 길러 주실래요?", shop.DAILY_LINES[2], "다음에 또 들러 주세요!"]:
 			shop._say(tr(line).replace("%s", "나리"), shop.Mood.NEUTRAL)
 			await process_frame
 			var bubble_rect: Rect2 = shop.get_node("%GreetingBubble").get_global_rect()
@@ -518,6 +536,8 @@ func run() -> void:
 	check(shop.get_node("%Trade").get_global_rect().get_center().is_equal_approx(root.get_visible_rect().get_center()), "상점 패널 화면 중앙 정렬")
 	check(shop.slots["lettuce_seed"].get_node("Price/Value").text == "%d원" % inv.catalog.lettuce_seed.buy_price, "슬롯 바로 아래 구매 단가")
 	check(shop.controls.get_node("%Submit").disabled and not inv.purchase("lettuce_seed"), "첫 수입 전에는 씨앗을 구매할 수 없다")
+	shop._submit()
+	check(not purchase_sound.playing, "거절된 거래에는 구매음이 울리지 않음")
 	check(not shop.get_node("%Portrait").is_visible_in_tree() and scroll.end.y == content.end.y, "상품 목록이 대화 영역까지 확장")
 	check(shop.controls.get_node("%Status").text == "농사 Lv.2 필요", "Lv.1 상추 잠금 사유")
 	var submit_rect: Rect2 = shop.controls.get_node("%Submit").get_global_rect()
@@ -596,7 +616,10 @@ func run() -> void:
 	check(shop.controls.get_node("%Submit").get_global_rect() == submit_rect, "잔액과 수량 변경 후 거래 버튼 고정")
 	await capture("shop_buy_ready")
 	click(shop.controls.get_node("%Submit"))
+	check(purchase_sound.stream.resource_path == "res://assets/audio/buy.wav" and purchase_sound.playing and not trade_chime.playing, "두 개를 한 번에 구매해도 구매음만 재생")
+	purchase_sound.stop()
 	click(shop.controls.get_node("%Submit"))
+	check(not purchase_sound.playing, "이중 클릭으로 차단된 구매는 소리를 다시 재생하지 않음")
 	check(inv.money == 2 * (inv.catalog.lettuce.sell_price - inv.catalog.lettuce_seed.buy_price) and inv.quantity("lettuce_seed") == 2, "두 개 구매, 이중 클릭 방지")
 	check(balance.is_visible_in_tree() and balance.text == "%d원" % inv.money, "구매 직후 상점 잔액 갱신")
 	check(shop.controls.get_node("%Status").text.is_empty() and shop.header.get_node("%CoinEffect").visible, "구매 성공 후 금화 효과")
@@ -643,8 +666,8 @@ func run() -> void:
 	check(not bag.quick_bar.is_visible_in_tree() and not balance.is_visible_in_tree(), "실내에 머무는 동안 필드 HUD 숨김")
 	click_at(room.host.get_global_transform_with_canvas() * Vector2(0, -48))
 	await create_timer(0.8).timeout
-	check(shop.get_node("%Speech").text in shop.revisit_lines(false), "재방문 인사는 기본 인사나 평소 이야기")
-	check(not shop.revisit_lines(false).has(shop.REPAIRED_DAILY_LINES[0]) and shop.revisit_lines(true).has(shop.REPAIRED_DAILY_LINES[0]), "작업대 수리 이야기는 수리 뒤에만 섞음")
+	check(shop.get_node("%Speech").text in shop.revisit_lines(true), "재방문 인사는 기본 인사나 평소 이야기")
+	check((shop.revisit_lines(true) + shop.revisit_lines(false)).all(func(line: String) -> bool: return not line.contains("작업대")), "재방문 인사에 작업대 수리 대사가 없음")
 	click(shop.get_node("%BuyMenu"))
 	click(shop.trade_tabs.get_node("%SellTab"))
 	click(shop.trade_tabs.get_node("%BuyTab"))
@@ -663,6 +686,7 @@ func run() -> void:
 		await process_frame
 	click(shop.controls.get_node("%Submit"))
 	check(inv.money == inv.catalog.lettuce.sell_price and inv.quantity("lettuce") == 1 and inv.quantity("spinach") == 3, "선택한 품목만 한 개 판매")
+	check(trade_chime.playing and not purchase_sound.playing, "판매 성공에는 금화 소리 재생")
 	check(shop.controls.get_node("%Status").text.is_empty(), "판매 성공 후 상태 초기화")
 	click(shop.slots.spinach)
 	click(shop.controls.get_node("%SellAll"))
@@ -699,6 +723,8 @@ func run() -> void:
 	check(not shop.visible and room.is_physics_processing(), "Esc로 계산대 대화 마침")
 	await preload("res://tests/work_fixture.gd").leave_shop_room(scene)
 	check(not room.visible and not player.interaction_blocked and bag.quick_bar.is_visible_in_tree(), "남쪽 문을 걸어 나와 농장 조작과 퀵슬롯 복구")
+	check(bell_crossings == [true, false], "계산대 대화와 구분해 상점 현관을 나설 때 문종 재생")
+	room.visibility_changed.disconnect(note_crossing)
 	# 모든 품종을 등록된 데이터에서 가져와 구매·파종·성장·괭이 수확·판매·재구매한다.
 	var cell: Vector2i = grid.bed_rect.get_center()
 	player.position = grid.cell_center(cell + Vector2i.UP)

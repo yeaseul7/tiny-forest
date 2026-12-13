@@ -15,7 +15,7 @@ screen_fraction = 0.96
 walkable_floor = Rect2(19, 72, 249, 105)
 doorway = Rect2(123, 176, 42, 16)
 entry_position = Vector2(144, 165)
-furniture = Array[Rect2]([Rect2(25, 47, 73, 34), Rect2(201, 47, 23, 27), Rect2(224, 37, 40, 49), Rect2(8, 91, 21, 60), Rect2(9, 150, 26, 21)])
+furniture = Array[Rect2]([Rect2(25, 47, 73, 34), Rect2(124, 60, 39, 24), Rect2(201, 47, 23, 27), Rect2(224, 37, 40, 49), Rect2(8, 91, 21, 60), Rect2(9, 150, 26, 21), Rect2(169, 117, 110, 40)])
 
 [node name="Background" parent="Layout" index="0"]
 material = null
@@ -35,7 +35,6 @@ stride_height = 103.0
 pose_frames = ExtResource("poses")
 action_animation = &"plane"
 action_interval = Vector2(0.45, 0.9)
-facing_frames = Dictionary[StringName, int]({&"left": -1, &"right": -1, &"up": 1})
 
 [node name="RequestMarker" parent="Layout/Actors/Host" index="0"]
 position = Vector2(0, -99)

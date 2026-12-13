@@ -28,7 +28,7 @@ func _physics_process(delta: float) -> void:
 
 func face_host() -> void:
 	super()
-	host.face_farmer(guest)
+	host.start_talking(guest)
 
 func set_woody_present(present: bool) -> void:
 	if present and not host.visible:

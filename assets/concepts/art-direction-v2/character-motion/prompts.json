@@ -1,0 +1,104 @@
+{
+  "도구": "내장 ImageGen",
+  "공식 화풍": "../village-reference.png",
+  "요청": "기존 얼굴·복장·방향별 동작을 재참조하고 투명 원본을 기존 게임의 발과 손 기준점에 맞췄다.",
+  "제작 지시": {
+    "farmer_walk": [
+      "player/c_farmer/movement.png",
+      "candidates/buildings-and-character.png",
+      "Farmer has red kerchief, dark brown single braid, olive green overalls, light tan sleeves and dark brown boots. EXACT 4 by 4 atlas of walk. Rows facing down/front, left/profile, right/profile, up/back. Columns contact A, passing A, contact B, passing B. Keep tiny asymmetric braid, balanced silhouette, neutral passing poses. No tool."
+    ],
+    "farmer_idle": [
+      "player/c_farmer/movement.png",
+      "candidates/buildings-and-character.png",
+      "Farmer has red kerchief, dark brown single braid, olive green overalls, light tan sleeves and dark brown boots. EXACT 4×4 atlas of standing idle: each row is respectively front, left profile, right profile, and back; the four columns are almost identical relaxed static pose, blink, subtle breath, relaxed static pose, both feet planted. Arms down and holding nothing."
+    ],
+    "farmer_hoe": [
+      "player/c_farmer/hoe.png",
+      "candidates/buildings-and-character.png",
+      "Farmer has red kerchief, dark brown single braid, olive green overalls, light tan sleeves and dark brown boots. EXACT 6 columns × 4 rows body-only farming motions like original. Directions down/front, left/profile, right/profile, up/back. In every row the six poses are ready holding hands toward waist, raise hands to chest, stretch hands up near head, strike with hand low and bend knees, pause near lowest stance, and recover. Hands visible with shape wrapped as if holding long-handled hoe, ONLY body no actual tool. Keep both feet planted (ground height constant). Match reference timings and elbows. Left face clearly left and right face clearly right."
+    ],
+    "farmer_water": [
+      "player/c_farmer/water.png",
+      "candidates/buildings-and-character.png",
+      "Farmer has red kerchief, dark brown single braid, olive green overalls, light tan sleeves and dark brown boots. EXACT 6 columns × 4 rows for each animation body ONLY. Row directions front, left profile, right profile, back. Columns ready with one hand at waist on imagined watering can handle, hand raised slightly, lean and extend, lean and extend, lean and extend, reset to ready. Hands visible with curled fingers around hypothetical invisible handle. NO tools, NO liquid, no ground, no watering can. Direction and pose follow the original atlas. Feet rooted."
+    ],
+    "farmer_other": [
+      "player/c_farmer/plant.png",
+      "candidates/buildings-and-character.png",
+      "Farmer has red kerchief, dark brown single braid, olive green overalls, light tan sleeves and dark brown boots. EXACT 6 columns × 4 rows for bare hand cultivation and planting in directions front, left, right, back. In every row pose sequence stand ready, half squat with arm reaching, bend and lower toward soil, low squat holding soil with two hands together, withdraw hands still low, stand ready. No hand item, bare hands only. Maintain planted legs and belly orientation, six figures per row."
+    ],
+    "woody_walk": [
+      "npcs/woody_walk.png",
+      "approved-style-sources/portrait_woody.png",
+      "Woody carpenter with unshaven-looking rugged eyebrows but no beard, tousled brown hair, tan rolled shirt and chestnut brown apron. EXACT four columns by four rows, directions front, left profile, right profile, back. Four standard walk phases leading left foot, passing stance feet together, leading right foot, passing stance feet together. Keep body and dress same as existing approved portrait, both eyes normal. Nothing in hand."
+    ],
+    "headman_walk": [
+      "npcs/village_headman_walk.png",
+      "approved-style-sources/portrait_headman.png",
+      "Older headman with navy flat cap, white side hair, round glasses, amber checkered shirt, dark trousers. EXACT four columns by four rows in directions down/front, left/profile, right/profile, up/back with four phases step A, passing A, step B, passing B. Retain current identity from approved sources, no additional objects."
+    ],
+    "shop_walk": [
+      "npcs/shopkeeper_walk.png",
+      "approved-style-sources/portrait_shop.png",
+      "Warm smile, middle-aged seedshop keeper, chestnut hair tied up, dusty pink collared shirt, chestnut brown waist apron. EXACT four columns by four rows in directions down/front, left/profile, right/profile, up/back. Four walk phases step A, passing A, step B, passing B. Retain identity from approved portrait, no hat or extra adornments."
+    ],
+    "woody_work": [
+      "npcs/woody_plane.png",
+      "approved-style-sources/portrait_woody.png",
+      "A 6-column 2-row sprite atlas of same Woody woodworker with light tan rolled sleeves and brown apron. Top row planing lumber front-left: first FOUR cells only are hold hand plane toward front at bench height, pull plane back, extend plane forward with both hands, return; leave top fifth and sixth empty. Bottom row splitting logs with dark steel axe held in both hands sequence ready, lift, above head, downswing, impact below waist, recover. Keep feet and pose position anchored, original workbench visual not included. Hand plane and axe attach to grips and are appropriate for reference sequence. No other scenery."
+    ],
+    "residents_work": [
+      "npcs/shopkeeper_dust.png",
+      "approved-style-sources/portrait_shop.png",
+      "A 6-column by 2-row animation atlas. Top row the same seed shop keeper with chestnut tied-up hair pink shirt and apron, upright feet planted, lightly dusting a counter with a small muted cloth in six poses. Bottom row older village headman with navy cap, white hair, glasses, checked caramel shirt, standing quietly and nodding over four frames then cells five and six empty. Existing front facing proportions same baseline; no counter, scenery, text or frame."
+    ],
+    "couple": [
+      "npcs/farm_couple_walk.png",
+      "npcs/farm_couple.png",
+      "Original tiny woodland Korean farming couple from reference. Two people side by side at same scale: one short dark-haired man with muted sage work shirt and apron, one woman with warm brown hair and modest mustard straw hat. Exact three columns by four rows, double-person WALK sprite in each cell. Three columns at clear step, opposite foot passing, other step; four rows facing FRONT, LEFT, RIGHT, BACK. No duplicate persons outside cells and no scenery. The pair moves side by side and maintains their spacing throughout. Retain existing dress and proportions from the second and third references."
+    ],
+    "farmer_plant": [
+      "player/c_farmer/plant.png",
+      "Farmer red kerchief, dark long braid, olive brown overalls and cream sleeves. Exact 6 columns × 4 rows. Body only for seed planting, waist-low reaching arm and fingers pinching as though sprinkling seed, lowering knees and coming back up. At cell 0 stand, 1 reach forward, 2 start kneeling, 3 place seeds near ground with palm closed, 4 withdraw hand, 5 standing. Down/front, left/profile, right/profile, up/back in this row order. Same boot line and original proportions, tiny 16 bit hard steps. No actual seeds or packet, tile or objects."
+    ],
+    "farmer_weed": [
+      "player/c_farmer/weed_pull.png",
+      "Original red kerchief, olive green overall and light tan shirt female farmer. Exact 6 columns by 4 rows in directions down front, left profile, right profile, up back. One planted feet full body sprite per cell. Columns neutral, reach down, crouch, grasp, pull upward still crouched, stand with recently lifted fist. The body robs no tools, grass or weeds, show clear fist to hold the separately animated weeds. Distinct tiny original 16-bit proportions. No props."
+    ],
+    "couple_porchtime": [
+      "npcs/farm_couple_seated.png",
+      "A very exact Tiny Forest pixel atlas: four columns and two rows of matching pair, grown farmer couple from existing image. TOP ROW the pair seated on invisible bench, complete bodies not hiding boots, slight head turn to each other in four incremental poses. BOTTOM ROW the same pair standing side by side indoors with their tiny cups, gradually holding the cups at chest, one takes a sip, back at chest, other person takes a sip. Same indoor and outdoor costumes and character roles as original, couple retains relative foot spacing, earthy village palette. NO porch, bench, ground or background."
+    ],
+    "couple_rise": [
+      "npcs/farm_couple_rise.png",
+      "Original existing Tiny Forest farmer couple stand up in 4 phases, sitting, lean forward hands on knees, partially rise, standing relaxed. Exact 4 columns by 1 row, one pair in each cell, full body, both pairs keep boots at equal level and same positions relative to each other. Preserve their existing red-haired woman apron and olive-clothed man straw cap identities by following original asset. Same subtle warm color palette and outline of approved first image, no props or scene."
+    ],
+    "idle_woody": [
+      "woody",
+      "Woody, light tan rolled sleeves, dark chestnut apron, casually tousled hair and brown boots. Keep existing Woody's lean build and recognizable bangs."
+    ],
+    "idle_headman": [
+      "village_headman",
+      "Elder headman in navy flat cap, clean-shaven face with white side hair, round eyeglasses, amber cream checkered shirt and warm dark trousers. Keep mild smile, height, and exact costume."
+    ],
+    "idle_shop": [
+      "shopkeeper",
+      "Female shopkeeper with dark chestnut hair tied back, dusty pink blouse, brown warm apron and no headwear. Keep her existing comfortable round build and smiling eyes."
+    ],
+    "headman_nod": [
+      "npcs/village_headman_nod.png",
+      "A 4 columns 1 row transparent pixel-game sprite sheet, animation of EXACT existing village headman from reference: navy flat beret cap, white sideburns, round dark glasses, peach checked long-sleeve shirt, muted olive trousers, brown boots, no jacket, no waistcoat, no bowtie, no beard. Straight front, evenly separated four full body sprites, same pose and legs. Column 1 standing, 2 start lowering chin, 3 lower chin in a small nod with eyes closed, 4 return to exact first stance. Keep his two shoes perfectly planted and same height through all four. Keep tiny pixel opacity and warm brown outline."
+    ],
+    "farmer_shake": [
+      "player/c_farmer/shake.png",
+      "Exact 2 columns x 4 rows transparent tiny native farmer pose sprites in order facing front/down, left, right, back/up. Same original farmer with red kerchief, dark braid, olive dungarees, tan sleeves. In each row first sprite hands both extended forward at chest-height for gripping an invisible tree trunk, second sprite same fixed feet torso leans back while still clutching the same target. No tree, no hand item. Preserve direction, keep compact proportions and small stepped warm color clusters with crisp alpha."
+    ],
+    "farmer_seated": [
+      "player/c_farmer/seated.png",
+      "Single isolated Tiny Forest female farmer sitting in neutral pose with both legs visibly dangling side by side, front facing. Red kerchief, dark single braid, olive dungarees, tan sleeve, brown boots as in exact sprite. Do not include bench, chair, ground, text or shadow. Pixel artwork at 32x48 game scale, crisp native hard edges."
+    ]
+  },
+  "물줄기": "세 칸의 투명 시트. 주둥이로부터 휘어 내려오는 좁고 이어진 청록색 물줄기와 끝의 작은 물방울. 각 칸은 물방울과 밝은 점만 달라진다.",
+  "부부 기립 재검토": "승인된 두 밀짚모자와 앞치마를 유지하며 앉기부터 무릎을 펴는 여섯 칸. 자세 변화가 충분히 읽히는지 확인한다."
+}

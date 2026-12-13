@@ -244,7 +244,16 @@ func check_path_placement() -> void:
 	var grid = game.grid
 	var inv = game.inventory
 	var gate: Vector2i = grid.boundary.gate_cell()
-	var road := gate + Vector2i.DOWN * 3
+	var road := Vector2i.ZERO
+	for y in range(grid.bed_rect.end.y + 1, grid.home.end.y - 2):
+		var point: Vector2 = grid.village_paths.junction_at(grid.cell_center(Vector2i(0, y)).y)
+		var cell: Vector2i = grid.cell_at(point)
+		if grid.surface_at(cell + Vector2i.DOWN) == grid.Surface.SOIL and grid.surface_at(cell + Vector2i.ONE) == grid.Surface.GRASS:
+			road = cell
+			break
+	if road == Vector2i.ZERO:
+		check(false, "남쪽 큰길에 세로 설치를 시험할 두 칸이 있어야 함")
+		return
 	var standing := road + Vector2i.DOWN * 2
 	stand(standing)
 	key(KEY_2)
@@ -327,6 +336,7 @@ func run() -> void:
 	equip(grid.Chest.ITEM, 2)
 	var right := standing + Vector2i.RIGHT
 	var up := standing + Vector2i.UP
+	grid.forage.erase(up)
 	var chests = farm.get_node("Chests")
 	hover(screen_at(right))
 	chests._process(0)

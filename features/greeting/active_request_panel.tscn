@@ -23,10 +23,6 @@ theme_override_constants/separation = 2
 theme_type_variation = &"FieldRequestHeading"
 autowrap_mode = 3
 
-[node name="Prepare" parent="Content" instance=ExtResource("row")]
-mouse_filter = 2
-label_style = &"FieldRequestText"
-
 [node name="Action" parent="Content" instance=ExtResource("row")]
 mouse_filter = 2
 label_style = &"FieldRequestText"
@@ -41,12 +37,22 @@ visible = false
 mouse_filter = 2
 label_style = &"FieldRequestText"
 
-[node name="VisitTitle" type="Label" parent="Content"]
+[node name="HoeTitle" type="Label" parent="Content"]
 visible = false
 theme_type_variation = &"FieldRequestHeading"
 autowrap_mode = 3
 
-[node name="Visit" parent="Content" instance=ExtResource("row")]
+[node name="Hoe" parent="Content" instance=ExtResource("row")]
+visible = false
+mouse_filter = 2
+label_style = &"FieldRequestText"
+
+[node name="RepairTitle" type="Label" parent="Content"]
+visible = false
+theme_type_variation = &"FieldRequestHeading"
+autowrap_mode = 3
+
+[node name="Repair" parent="Content" instance=ExtResource("row")]
 visible = false
 mouse_filter = 2
 label_style = &"FieldRequestText"

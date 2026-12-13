@@ -228,6 +228,9 @@ func _cross_threshold(outside: float, direction: Vector2) -> void:
 
 func _route_to(goal: Vector2) -> PackedVector2Array:
 	var blockers: PackedVector2Array = _residents.blocking_feet(_actor)
+	# 목적지를 다른 사람이 차지한 동안에는 어느 길로 가도 도착할 수 없다.
+	if _grid.overlaps_actor(goal, blockers):
+		return PackedVector2Array()
 	var origin: Vector2i = _grid.cell_at(_actor.position)
 	var queue: Array[Vector2i] = [origin]
 	var previous: Dictionary[Vector2i, Vector2i] = {origin: origin}

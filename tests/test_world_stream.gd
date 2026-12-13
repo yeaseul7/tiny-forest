@@ -1,5 +1,7 @@
 extends SceneTree
 
+const NatureRules := preload("res://config/art/undergrowth_rules.gd")
+
 var failures := 0
 var checks := 0
 var game
@@ -27,6 +29,7 @@ func visit(cell: Vector2i) -> void:
 func check_forest_layout() -> void:
 	var feet: Dictionary[Vector2i, Vector2] = {}
 	var nearest := INF
+	var grove_nearest := INF
 	for y in range(0, grid.size.y, stream.chunk_size):
 		for x in range(0, grid.size.x, stream.chunk_size):
 			visit(Vector2i(x, y))
@@ -41,8 +44,32 @@ func check_forest_layout() -> void:
 			for x in range(cell.x - 3, cell.x + 4):
 				var other := Vector2i(x, y)
 				if other > cell and feet.has(other):
-					nearest = minf(nearest, feet[cell].distance_to(feet[other]))
-	check(is_finite(nearest) and nearest >= grid.tile_size * 3, "청크 경계를 포함한 모든 나무의 최소 수관 간격")
+					var distance := feet[cell].distance_to(feet[other])
+					var both_in_village: bool = grid.home.has_point(cell) and grid.home.has_point(other)
+					var village_pair: bool = both_in_village and (grid._grove_trees.has(cell) or grid._grove_trees.has(other))
+					if village_pair or stream._east_groves.has(cell) or stream._east_groves.has(other):
+						grove_nearest = minf(grove_nearest, distance)
+					else:
+						nearest = minf(nearest, distance)
+	check(is_finite(nearest) and nearest >= grid.tile_size * grid.layout.canopy_spacing, "청크 경계를 포함한 숲 나무의 최소 간격")
+	if not grid._grove_trees.is_empty():
+		check(is_finite(grove_nearest) and grove_nearest >= grid.tile_size * grid.layout.village_grove_spacing, "마을 군집의 나무줄기 간격")
+	check(stream._east_groves.size() >= 16, "이장님 댁 뒤에서 동쪽 숲까지 이어지는 군집")
+	check(stream._east_groves.keys().any(func(cell: Vector2i) -> bool: return cell.x >= grid.size.x - 5), "동쪽 숲길 건너 월드 가장자리에도 나무 배치")
+	for cell: Vector2i in stream._east_groves:
+		check(feet.has(cell) and not grid.near_trail(feet[cell] / grid.tile_size, 1.65), "동쪽 나무가 청크에서 생성되고 숲길 여백 유지")
+	var plant_types := {}
+	for cell: Vector2i in stream._east_understory:
+		var index: int = stream._east_understory[cell]
+		check(not grid.home.has_point(cell) and not grid.near_trail(Vector2(cell) + Vector2(0.5, 0.5), 1.65), "동쪽 숲의 식생이 길과 마을 현관 여백을 침범하지 않는다")
+		if not feet.has(cell):
+			plant_types[index] = cell
+	check(plant_types.has(NatureRules.SHORT_GRASS) and plant_types.has(NatureRules.FLOWERS) and plant_types.has(NatureRules.BUSHES), "동쪽 숲에 풀·들꽃·덤불을 함께 배치")
+	for index: int in plant_types:
+		var cell: Vector2i = plant_types[index]
+		visit(cell)
+		var chunk = stream.chunks[cell / int(stream.chunk_size)]
+		check(chunk.details.get_cell_source_id(cell) == NatureRules.source(index), "동쪽 숲에 계절 식생 타일 표시")
 	# 모든 청크를 조사한 뒤 실제 줄기·울타리·건물 충돌을 가진 같은 크기의 모델에서 탐색한다.
 	var model := preload("res://features/farm/farm_grid.gd").new(grid.size, grid.tile_size)
 	for cell: Vector2i in feet:
@@ -65,6 +92,11 @@ func check_forest_layout() -> void:
 			if reached.has(cell) or feet.has(cell) or model.boundary.posts.has(cell) or model.yard_props.get(cell, "") in ["bench", "timber", "block", "sawbench"]:
 				continue
 			if model.woody_base.has_point(model.cell_center(cell)) or model.cell_center(cell) == model.woody_foot:
+				continue
+			var center: Vector2 = model.cell_center(cell)
+			if model.couple_home.outlines.any(func(shape): return Geometry2D.is_point_in_polygon(center, shape)):
+				continue
+			if model.overlaps_actor(center, model.couple_home.resident_feet()):
 				continue
 			if not grid.shop_bounds.has_point(grid.cell_center(cell)) and not Geometry2D.is_point_in_polygon(grid.cell_center(cell), model._house_outline) and not model.cabin_base.has_point(grid.cell_center(cell)):
 				missed.append(cell)
@@ -193,7 +225,7 @@ func run() -> void:
 	check(grid.home.size == Vector2i(26, 16), "새 농장 구역은 26×16칸")
 	check(grid.at_shop_door(grid.shop_door), "상점 문턱에서 입장 가능")
 	check(grid.farm_meadow.size == Vector2i(9, 7) and grid.cabin_lot.end.y == grid.farm_meadow.position.y, "집은 확장 평지의 북쪽 모서리에 놓인다")
-	for cells in [grid.village_paths.main_cells, grid.village_paths.headman_cells, grid.village_paths.shop_cells, grid.village_paths.woody_cells]:
+	for cells in [grid.village_paths.main_cells, grid.village_paths.headman_cells, grid.village_paths.shop_cells, grid.village_paths.woody_cells, grid.village_paths.couple_cells]:
 		check(not cells.keys().any(func(c: Vector2i): return grid.farm_meadow.has_point(c)), "확장 평지를 가로지르는 마을길이 없다")
 	var meadow: Vector2i = bed + Vector2i(-7, -4)
 	var west: Vector2 = grid.cell_center(meadow + Vector2i.LEFT * 2)
@@ -209,12 +241,19 @@ func run() -> void:
 	var doors := [grid.cell_at(grid.woody_door), entrance, grid.cell_at(grid.shop_door)]
 	for door: Vector2i in doors:
 		check(door.x > bed.x and door.distance_to(doors[0]) <= 9.0 and door.distance_to(doors[-1]) <= 9.0, "세 주민 건물은 밭 동쪽 한 마당에 모인다")
+	check(grid.cabin_lot.end.x < grid.bed_rect.position.x and grid.couple_home.lot.position.x >= grid.woody_lot.end.x, "왼쪽은 플레이어 집, 오른쪽은 주민 네 건물")
 	var square: Vector2i = grid.cell_at(grid.village_paths.square_center(grid))
 	check(grid.village_paths.shop_cells.has(square) and grid.village_paths.headman_cells.has(square), "상점과 이장님 댁은 밭 앞 분기 한 곳을 공유한다")
 	var lane = grid.village_paths
 	check(lane.main[0].is_equal_approx(lane.woody[0]) and lane.main[-1].is_equal_approx(grid.trail_point(0, grid.home.end.y) * grid.tile_size), "목공소 문 앞에서 남쪽 숲길까지 잇는다")
+	var bends: Array[float] = []
 	for point: Vector2 in lane.main:
-		check(is_equal_approx(point.x, lane.main[0].x), "중심길이 남북 한 축을 따른다")
+		bends.append(point.x - lane.main[0].x)
+	check(bends.min() < -0.25 * grid.tile_size and bends.max() > 0.25 * grid.tile_size, "큰길이 동서 양쪽으로 완만한 곡선을 그린다")
+	for i in range(1, lane.main.size() - 1):
+		var incoming: Vector2 = lane.main[i - 1].direction_to(lane.main[i])
+		var outgoing: Vector2 = lane.main[i].direction_to(lane.main[i + 1])
+		check(incoming.angle_to(outgoing) ** 2 < 0.04, "큰길에서 급격히 꺾이지 않는다")
 	var opening: Vector2i = grid.boundary.gate_cell()
 	for y in range(grid.bed_rect.position.y, grid.bed_rect.end.y):
 		var verge := Vector2i(grid.bed_rect.end.x, y)
@@ -224,7 +263,11 @@ func run() -> void:
 	var junction: Vector2 = lane.junction_at(grid.cell_center(opening).y)
 	check(grid.walk_to(grid.cell_center(opening + Vector2i.LEFT), junction).is_equal_approx(junction), "밭에서 동쪽 출입구를 거쳐 중심길까지 통행")
 	check(view._footpath.width_curve == null and view._footpath.width > view._shop_path.width, "본길 폭은 일정하고 진입길은 더 좁다")
-	check(lane.shop_cells.size() <= 4 and lane.woody_cells.size() == 2, "상점은 짧은 오른쪽 길, 목공소는 문턱만 연결")
+	check(lane.shop_cells.size() <= 4 and lane.woody_cells.size() <= 5, "상점과 목공소는 큰길에서 짧게 이어진다")
+	var couple_path: PackedVector2Array = view.get_node("CouplePath").points
+	check(couple_path.size() >= 2 and couple_path[-1] == grid.couple_home.gate_foot() and couple_path[0].is_equal_approx(lane.junction_at(couple_path[0].y)), "큰길에서 농부 부부 집 대문까지 연결")
+	for i in range(1, couple_path.size()):
+		check(grid.walk_to(couple_path[i - 1], couple_path[i]).is_equal_approx(couple_path[i]), "농부 부부 집 진입로를 따라 통행")
 	var flag := view.get_node("HeadmanFlag") as Sprite2D
 	check(house.position == grid.headman_door and (house.transform * house.get_rect()).size.is_equal_approx(Vector2(96, 86) * (4.0 / 3.0)) and is_equal_approx(grid.shop_bounds.size.x, 115.2) and house.offset == Vector2(-48, -86), "이장님 댁 너비 4칸, 상점 너비 3.6칸과 정면 문턱 접지점")
 	check(flag.position.y > house.position.y and flag.position.x < house.position.x and flag.texture == view.art.headman_flag, "현관 왼쪽 지면에 별도 깃발")

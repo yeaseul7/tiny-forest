@@ -95,6 +95,7 @@ func run() -> void:
 	player._physics_process(0.01)
 	Input.action_release("move_right")
 	check(is_equal_approx(visual.speed_scale, 0.5), "Walking tempo follows movement speed")
+	check_ground_frames(visual)
 	var held: AnimatedSprite2D = player.get_node("HeldItem")
 	for id in ["hoe", "lettuce_seed", "watering_can", "fertilizer"]:
 		var item = load("res://config/items/%s.tres" % id)
@@ -110,8 +111,9 @@ func run() -> void:
 				check(held.position == visual.position and held.rotation == 0.0, "도구 포즈는 노드 이동·회전 대신 프레임에 들어 있다")
 				var atlas: AtlasTexture = held.sprite_frames.get_frame_texture(held.animation, 3)
 				check((atlas.get_size() * held.scale).is_equal_approx(Vector2(48, 64)), "도구의 논리 프레임은 48×64px이다")
-				if id == "watering_can" and state != "work":
-					check(atlas.atlas == item.held_texture and held.scale == visual.scale and held.offset == Vector2(0, -30), "휴대 물뿌리개를 C안 본체와 같은 밀도와 발 기준점으로 정렬한다")
+				if id == "watering_can":
+					var sheet: Texture2D = item.work_texture if state == "work" else item.held_texture
+					check(atlas.atlas == sheet and held.scale == visual.scale and held.offset == Vector2(0, -30), "휴대·급수 물뿌리개를 본체와 같은 밀도와 발 기준점으로 정렬한다")
 				if id == "hoe":
 					var sheet: Texture2D = item.work_texture if state == "work" else item.held_texture
 					check(atlas.atlas == sheet and held.scale == visual.scale, "호미는 본체와 같은 밀도의 동작별 시트를 사용한다")
@@ -119,3 +121,13 @@ func run() -> void:
 	scene.free()
 	print("Animation checks: %d, failures: %d" % [checks, failures])
 	quit(1 if failures else 0)
+
+func check_ground_frames(visual: AnimatedSprite2D) -> void:
+	for direction in ["down", "left", "right", "up"]:
+		for state in ["idle", "walk", "hands", "hoe", "water", "plant"]:
+			var name := StringName(state + "_" + direction)
+			var foot: Vector2 = visual.art.idle_foot if state in ["idle", "walk"] else visual.art.work_foot
+			var frames := visual.sprite_frames
+			for index in frames.get_frame_count(name):
+				var drawn := frames.get_frame_texture(name, index).get_image().get_used_rect()
+				check(drawn.end.y == int(foot.y), "%s %d번 발선" % [name, index])

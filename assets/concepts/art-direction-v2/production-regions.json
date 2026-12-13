@@ -1,0 +1,8691 @@
+{
+  "assets": [
+    {
+      "path": "assets/items/wood.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "621ef74962d0d6eed085fe0283b7c325edbc74d27d75a76318db6aa158bd7a12",
+      "regions": [
+        {
+          "source": "items.png",
+          "grid": [
+            5,
+            3
+          ],
+          "cell": 0,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/axe.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "bedc0b5bbd531341cc45dc37655a00d4b840191e7c52663c05d9e7aea9c30c48",
+      "regions": [
+        {
+          "source": "items.png",
+          "grid": [
+            5,
+            3
+          ],
+          "cell": 1,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/felling_axe.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "23aee689c994dc00952a29032ae9e98e350be5827fed1c9b2e51b7471f535b3e",
+      "regions": [
+        {
+          "source": "items.png",
+          "grid": [
+            5,
+            3
+          ],
+          "cell": 2,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/hoe.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "8076fba65806bc6cc49ca165bb1ccb5577b7232741f27c558cfed709c133389a",
+      "regions": [
+        {
+          "source": "items.png",
+          "grid": [
+            5,
+            3
+          ],
+          "cell": 3,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/mattock.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "7e7394a35effd6f72ad8e79ca00aee2c1a9bf29c89b99d14e9e456b146fa4623",
+      "regions": [
+        {
+          "source": "items.png",
+          "grid": [
+            5,
+            3
+          ],
+          "cell": 4,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/watering_can.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "fc30a20f8755ec956d99105756e55efc86d46b5643f83f2e14d23964101b34fb",
+      "regions": [
+        {
+          "source": "items.png",
+          "grid": [
+            5,
+            3
+          ],
+          "cell": 5,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/cow_manure.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "dc237c68f2d5bc1ffdb160ff7012ebc445b771e7781f0cf4caee202032ad4e77",
+      "regions": [
+        {
+          "source": "items.png",
+          "grid": [
+            5,
+            3
+          ],
+          "cell": 6,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/bone_meal.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "cd514c97c988977a173c250eea421ac03d3c5ac21292dc5d0b73962b7a4b1016",
+      "regions": [
+        {
+          "source": "items.png",
+          "grid": [
+            5,
+            3
+          ],
+          "cell": 7,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/bat_guano.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "a2d614d95dd149b6b43a743d8c1e54aba605a761037e9bb4f04452ccb60e4ccf",
+      "regions": [
+        {
+          "source": "items.png",
+          "grid": [
+            5,
+            3
+          ],
+          "cell": 8,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/fertilizer.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "7b71956efb41938bee8b9d2654835eb0e2aaeca7d2a4dbb63b24509b8e9ced96",
+      "regions": [
+        {
+          "source": "items.png",
+          "grid": [
+            5,
+            3
+          ],
+          "cell": 9,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/spring/spinach_seed.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "4c515055dd65f2ec73ed3ee7f312b10a97badcfa980a014ca1f0525c26db1431",
+      "regions": [
+        {
+          "source": "items.png",
+          "grid": [
+            5,
+            3
+          ],
+          "cell": 10,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/shop/spinach_seed.png",
+      "size": [
+        192,
+        192
+      ],
+      "previous_sha256": "d29990df5714b83b0c751adbea1198e987fd0005532b9e14fb6bad7dae368292",
+      "regions": [
+        {
+          "source": "items.png",
+          "grid": [
+            5,
+            3
+          ],
+          "cell": 10,
+          "bounds": [
+            14,
+            14,
+            177,
+            177
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/spring/lettuce_seed.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "bd4a654ffdd9ee6e0e5e0f54f9c55d69c08d0724f2c7fb715f864c414ecc06f2",
+      "regions": [
+        {
+          "source": "items.png",
+          "grid": [
+            5,
+            3
+          ],
+          "cell": 11,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/shop/lettuce_seed.png",
+      "size": [
+        192,
+        192
+      ],
+      "previous_sha256": "92b308cc7631fb5cfed77a8b7e96b2f22a4732379938808b80b0e1d10e9cf495",
+      "regions": [
+        {
+          "source": "items.png",
+          "grid": [
+            5,
+            3
+          ],
+          "cell": 11,
+          "bounds": [
+            14,
+            14,
+            177,
+            177
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/year_round/scallion_seed.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "9aa0938efd51fcbe577bb23c7266bd33c707c5864e8eb4b919a2afde756cbc0d",
+      "regions": [
+        {
+          "source": "items.png",
+          "grid": [
+            5,
+            3
+          ],
+          "cell": 12,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/spring/spinach_produce.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "936aac0386bbf80bff8b35cde55beb53703f5a807d634806fb80de5ddff55593",
+      "regions": [
+        {
+          "source": "items.png",
+          "grid": [
+            5,
+            3
+          ],
+          "cell": 13,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/shop/spinach_produce.png",
+      "size": [
+        192,
+        192
+      ],
+      "previous_sha256": "22a0b839da0496803ec41291b80fe6592aa959f45654a128d05d754baeac7cd9",
+      "regions": [
+        {
+          "source": "items.png",
+          "grid": [
+            5,
+            3
+          ],
+          "cell": 13,
+          "bounds": [
+            14,
+            14,
+            177,
+            177
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/spring/lettuce_produce.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "90cabf421ee642ed51b1471c271a437a3b1a162285e3f5f7e81fd7e6260b2982",
+      "regions": [
+        {
+          "source": "items.png",
+          "grid": [
+            5,
+            3
+          ],
+          "cell": 14,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/shop/lettuce_produce.png",
+      "size": [
+        192,
+        192
+      ],
+      "previous_sha256": "8756fe09c3ba1c6595832c706d7cca08d5d20c9338264e82f7405705b5652b88",
+      "regions": [
+        {
+          "source": "items.png",
+          "grid": [
+            5,
+            3
+          ],
+          "cell": 14,
+          "bounds": [
+            14,
+            14,
+            177,
+            177
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/structures/headman_bench.png",
+      "size": [
+        32,
+        19
+      ],
+      "previous_sha256": "0357c428cf931ca0c84b63bc18f1306da354fe46cab84d1684d44db9544f8872",
+      "regions": [
+        {
+          "source": "props.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 0,
+          "bounds": [
+            0,
+            0,
+            32,
+            19
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/terrain/forage/twig.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "f387ce35b3af274d8b12be0848a099c26c5e1ba48b71b8b5425451d0b650a041",
+      "regions": [
+        {
+          "source": "props.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 9,
+          "bounds": [
+            4,
+            4,
+            28,
+            28
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/items/twig.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "61662d9d75257ebeb51e9acec1c67bf6f3470aa0557fc9106c887e9aed25b3ba",
+      "regions": [
+        {
+          "source": "props.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 9,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ],
+          "align": "center"
+        }
+      ]
+    },
+    {
+      "path": "assets/field_events/field_weed.png",
+      "size": [
+        16,
+        16
+      ],
+      "previous_sha256": "63795355c81e256e478be9be3584b9fa81a0e38fdb47eeec04571707f7cb1efe",
+      "regions": [
+        {
+          "source": "props.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 10,
+          "bounds": [
+            0,
+            4,
+            16,
+            15
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/items/weed.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "2bd0831b6b10a0e7bffaad47c12644a629deb02845250dc2f188d16595c29261",
+      "regions": [
+        {
+          "source": "props.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 10,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ],
+          "align": "center"
+        }
+      ]
+    },
+    {
+      "path": "assets/terrain/forage/pebble.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "a071e4c415ae5f1326ed45e76c8763c966700d7514d678fa576c10675b89dda9",
+      "regions": [
+        {
+          "source": "props.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 11,
+          "bounds": [
+            8,
+            11,
+            24,
+            21
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/items/forage/pebble.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "f845bf8d02f003fc1f96020525ff4c3fe57660bc909efc23c4e960d4f56cae4a",
+      "regions": [
+        {
+          "source": "props.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 11,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ],
+          "align": "center"
+        }
+      ]
+    },
+    {
+      "path": "assets/structures/tree_stump.png",
+      "size": [
+        34,
+        12
+      ],
+      "previous_sha256": "96e87a1a57045a5287c34c982c783e34287757939077f9668fd3217dc7721dcc",
+      "regions": [
+        {
+          "source": "props.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 1,
+          "bounds": [
+            0,
+            0,
+            34,
+            12
+          ],
+          "align": "bottom",
+          "fit": false
+        }
+      ]
+    },
+    {
+      "path": "assets/items/year_round/scallion_produce.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "7dd59eeb835c36d7f09f4202181d1ec1bb6989be5b60b4d3b90c9471559f6223",
+      "regions": [
+        {
+          "source": "produce.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 1,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/year_round/minari_produce.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "079572a64e938191e24b5aae54b4268f5925a45a0dea36a657b30a9e8f82706e",
+      "regions": [
+        {
+          "source": "produce.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 2,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/spring/young_radish_produce.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "5dbb05ddce600440e971ca3c57756d692572337ea4a781c851d94f738eabfb83",
+      "regions": [
+        {
+          "source": "produce.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 4,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/spring/pea_produce.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "27d918b3a9d37bce977bb348e325d812ee335429c546e7f9c6208bdcbf2d9752",
+      "regions": [
+        {
+          "source": "produce.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 5,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/year_round/cucumber_produce.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "90d0b8f579f696fdf6a20fc1ce25e4410c3991217178ceab3eccae3aad15b51d",
+      "regions": [
+        {
+          "source": "produce.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 6,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/seasonal/strawberry_produce.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "40c53ab99466e3949cc51577c9c3fae2b794407b180e5fd1ff01f540b5ae6c42",
+      "regions": [
+        {
+          "source": "produce.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 7,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/seasonal/zucchini_produce.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "9d5e826ee3f336f3d277ca28d91cb8aa993e26fa61fb03dc1426051c884aaeaa",
+      "regions": [
+        {
+          "source": "produce.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 8,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/year_round/autumn_radish_produce.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "f1f49aa4dc1f2fcc3d0e8d6874a99867273130224eed70d3b067fbd79b8350d5",
+      "regions": [
+        {
+          "source": "produce.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 9,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/seasonal/sweet_potato_produce.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "008216b64ad8d131fb59e2a1d43d6ed5a37dbfc0509f45dc27ff1384c14d905e",
+      "regions": [
+        {
+          "source": "produce.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 10,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/seasonal/winter_carrot_produce.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "7c9b996c6c40f3129388a1e0860f78aedbc6542c8d83a25003f61480c8803f19",
+      "regions": [
+        {
+          "source": "produce.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 11,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/year_round/bomdong_produce.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "c3285d4ef89da9b4ac14bb32c83486210b7a1c815ef35702beb8165c979e6d8c",
+      "regions": [
+        {
+          "source": "produce.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 12,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/seasonal/broccoli_produce.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "2b4f8feb008fa4f8ef25d504f54d81de1283524766203574578d6ecec2be678d",
+      "regions": [
+        {
+          "source": "produce.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 13,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/seasonal/red_chard_produce.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "b41759278dad8d1fdd8ef7240a753c54d1c02c5c7549d6d3d8ff41343154e35b",
+      "regions": [
+        {
+          "source": "produce.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 14,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/seasonal/kale_produce.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "bc9d9634a3501bd34c8fdd50869507660bdad3f0dba4ffec8f3d4df6fbff86ce",
+      "regions": [
+        {
+          "source": "produce.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 15,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/shop/pea_produce.png",
+      "size": [
+        192,
+        192
+      ],
+      "previous_sha256": "d9ad0182b51d0d5b71a5cebf94b7cea830cc18c14e9b721bd503959973074466",
+      "regions": [
+        {
+          "source": "produce.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 5,
+          "bounds": [
+            14,
+            14,
+            178,
+            178
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/shop/young_radish_produce.png",
+      "size": [
+        192,
+        192
+      ],
+      "previous_sha256": "b2b267cabebc9bf5578e91cdda4285c05b73947888a51ecf7700ee715650ed32",
+      "regions": [
+        {
+          "source": "produce.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 4,
+          "bounds": [
+            14,
+            14,
+            178,
+            178
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/spring/spinach_stages.png",
+      "size": [
+        160,
+        32
+      ],
+      "previous_sha256": "1a1665ec8a2895e7358140523e567247cc73c6eff687f53204ae1ee36516a357",
+      "regions": [
+        {
+          "source": "spring_crop.png",
+          "grid": [
+            5,
+            2
+          ],
+          "cell": 0,
+          "bounds": [
+            10,
+            7,
+            22,
+            19
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "spring_crop.png",
+          "grid": [
+            5,
+            2
+          ],
+          "cell": 1,
+          "bounds": [
+            42,
+            7,
+            54,
+            19
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "spring_crop.png",
+          "grid": [
+            5,
+            2
+          ],
+          "cell": 2,
+          "bounds": [
+            72,
+            7,
+            88,
+            23
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "spring_crop.png",
+          "grid": [
+            5,
+            2
+          ],
+          "cell": 3,
+          "bounds": [
+            100,
+            2,
+            124,
+            25
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "spring_crop.png",
+          "grid": [
+            5,
+            2
+          ],
+          "cell": 4,
+          "bounds": [
+            129,
+            0,
+            159,
+            29
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/spring/young_radish_stages.png",
+      "size": [
+        160,
+        32
+      ],
+      "previous_sha256": "d128ceb29cb5ecb747fec8c791cb5e836124bec83e69bee636eab82a612face3",
+      "regions": [
+        {
+          "source": "spring_crop.png",
+          "grid": [
+            5,
+            2
+          ],
+          "cell": 5,
+          "bounds": [
+            10,
+            7,
+            22,
+            19
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "spring_crop.png",
+          "grid": [
+            5,
+            2
+          ],
+          "cell": 6,
+          "bounds": [
+            42,
+            7,
+            54,
+            19
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "spring_crop.png",
+          "grid": [
+            5,
+            2
+          ],
+          "cell": 7,
+          "bounds": [
+            71,
+            6,
+            89,
+            23
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "spring_crop.png",
+          "grid": [
+            5,
+            2
+          ],
+          "cell": 8,
+          "bounds": [
+            100,
+            3,
+            124,
+            26
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "spring_crop.png",
+          "grid": [
+            5,
+            2
+          ],
+          "cell": 9,
+          "bounds": [
+            129,
+            0,
+            159,
+            28
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/structures/woodland_trees.png",
+      "size": [
+        192,
+        112
+      ],
+      "previous_sha256": "a344839f95f9501ca37b4e753d7de3c4d9fb9e12c0ca14364e2d9b8240be953e",
+      "regions": [
+        {
+          "source": "season_props.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 0,
+          "bounds": [
+            2,
+            5,
+            94,
+            106
+          ],
+          "fit": false,
+          "align": "bottom"
+        },
+        {
+          "source": "season_props.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 0,
+          "bounds": [
+            108,
+            7,
+            181,
+            106
+          ],
+          "fit": false,
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/structures/cherry_blossom_trees.png",
+      "size": [
+        192,
+        112
+      ],
+      "previous_sha256": "ab391e8edcbc01f6cb0c39805a6a44a317f1e9606a8bd6ac82b32e37fbf2281b",
+      "regions": [
+        {
+          "source": "season_props.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 4,
+          "bounds": [
+            8,
+            2,
+            89,
+            102
+          ],
+          "fit": false,
+          "align": "bottom"
+        },
+        {
+          "source": "season_props.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 4,
+          "bounds": [
+            105,
+            2,
+            183,
+            102
+          ],
+          "fit": false,
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/terrain/terrain.png",
+      "size": [
+        128,
+        96
+      ],
+      "previous_sha256": "72c9f6806971e96a502e53336cc96cfe3fb4ce31ef4f10b4d2c0273675893892",
+      "regions": [
+        {
+          "source": "ground.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 0,
+          "bounds": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "trim": false,
+          "fit": false
+        },
+        {
+          "source": "ground.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 1,
+          "bounds": [
+            32,
+            0,
+            64,
+            32
+          ],
+          "trim": false,
+          "fit": false
+        },
+        {
+          "source": "ground.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 2,
+          "bounds": [
+            64,
+            0,
+            96,
+            32
+          ],
+          "trim": false,
+          "fit": false
+        },
+        {
+          "source": "ground.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 3,
+          "bounds": [
+            96,
+            0,
+            128,
+            32
+          ],
+          "trim": false,
+          "fit": false
+        },
+        {
+          "source": "ground.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 4,
+          "bounds": [
+            0,
+            32,
+            32,
+            64
+          ],
+          "trim": false,
+          "fit": false
+        },
+        {
+          "source": "ground.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 5,
+          "bounds": [
+            32,
+            32,
+            64,
+            64
+          ],
+          "trim": false,
+          "fit": false
+        },
+        {
+          "source": "ground.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 6,
+          "bounds": [
+            64,
+            32,
+            96,
+            64
+          ],
+          "trim": false,
+          "fit": false
+        },
+        {
+          "source": "ground.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 7,
+          "bounds": [
+            96,
+            32,
+            128,
+            64
+          ],
+          "trim": false,
+          "fit": false
+        }
+      ],
+      "preserve_canvas": true
+    },
+    {
+      "path": "assets/structures/seasons/summer/woodland_trees.png",
+      "size": [
+        192,
+        112
+      ],
+      "previous_sha256": "9bff198a13f81741bd054d94492a02c0712bacc02e9f16d475be066e3a63d2cc",
+      "regions": [
+        {
+          "source": "season_props.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 1,
+          "bounds": [
+            7,
+            4,
+            89,
+            106
+          ],
+          "fit": false,
+          "align": "bottom"
+        },
+        {
+          "source": "season_props.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 1,
+          "bounds": [
+            108,
+            7,
+            181,
+            106
+          ],
+          "fit": false,
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/structures/seasons/summer/cherry_blossom_trees.png",
+      "size": [
+        192,
+        112
+      ],
+      "previous_sha256": "f8d59df91fc1094828eece07114bdebea1b83bee5216209f120f3b3d608c74cf",
+      "regions": [
+        {
+          "source": "season_props.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 5,
+          "bounds": [
+            8,
+            2,
+            89,
+            102
+          ],
+          "fit": false,
+          "align": "bottom"
+        },
+        {
+          "source": "season_props.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 5,
+          "bounds": [
+            105,
+            2,
+            183,
+            102
+          ],
+          "fit": false,
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/terrain/seasons/summer/terrain.png",
+      "size": [
+        128,
+        96
+      ],
+      "previous_sha256": "f43132b1bb4c5bae9412604b6e8d5fb7f341e049a43be1117f0736fe3ee49189",
+      "regions": [
+        {
+          "source": "ground.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 4,
+          "bounds": [
+            0,
+            32,
+            32,
+            64
+          ],
+          "trim": false,
+          "fit": false
+        },
+        {
+          "source": "ground.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 5,
+          "bounds": [
+            32,
+            32,
+            64,
+            64
+          ],
+          "trim": false,
+          "fit": false
+        },
+        {
+          "source": "ground.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 6,
+          "bounds": [
+            64,
+            32,
+            96,
+            64
+          ],
+          "trim": false,
+          "fit": false
+        },
+        {
+          "source": "ground.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 7,
+          "bounds": [
+            96,
+            32,
+            128,
+            64
+          ],
+          "trim": false,
+          "fit": false
+        }
+      ],
+      "preserve_canvas": true
+    },
+    {
+      "path": "assets/structures/seasons/autumn/woodland_trees.png",
+      "size": [
+        192,
+        112
+      ],
+      "previous_sha256": "5f370d93503b5fd8980748b18a589ab15e0a693ce5248cda7ea91e7aa9053230",
+      "regions": [
+        {
+          "source": "season_props.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 2,
+          "bounds": [
+            7,
+            4,
+            89,
+            106
+          ],
+          "fit": false,
+          "align": "bottom"
+        },
+        {
+          "source": "season_props.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 2,
+          "bounds": [
+            108,
+            7,
+            181,
+            106
+          ],
+          "fit": false,
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/structures/seasons/autumn/cherry_blossom_trees.png",
+      "size": [
+        192,
+        112
+      ],
+      "previous_sha256": "42ded89c9017dee8483812fa5d051ca51dfb330df6a5a24f17faa73513ea846c",
+      "regions": [
+        {
+          "source": "season_props.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 6,
+          "bounds": [
+            8,
+            2,
+            89,
+            102
+          ],
+          "fit": false,
+          "align": "bottom"
+        },
+        {
+          "source": "season_props.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 6,
+          "bounds": [
+            105,
+            2,
+            183,
+            102
+          ],
+          "fit": false,
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/terrain/seasons/autumn/terrain.png",
+      "size": [
+        128,
+        96
+      ],
+      "previous_sha256": "3d0c3815807c781284c9d3c809e8ae3d7d68844b711bafed1d024b93cbe8a01b",
+      "regions": [
+        {
+          "source": "ground.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 4,
+          "bounds": [
+            0,
+            32,
+            32,
+            64
+          ],
+          "trim": false,
+          "fit": false
+        },
+        {
+          "source": "ground.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 5,
+          "bounds": [
+            32,
+            32,
+            64,
+            64
+          ],
+          "trim": false,
+          "fit": false
+        },
+        {
+          "source": "ground.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 6,
+          "bounds": [
+            64,
+            32,
+            96,
+            64
+          ],
+          "trim": false,
+          "fit": false
+        },
+        {
+          "source": "ground.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 7,
+          "bounds": [
+            96,
+            32,
+            128,
+            64
+          ],
+          "trim": false,
+          "fit": false
+        }
+      ],
+      "preserve_canvas": true
+    },
+    {
+      "path": "assets/structures/seasons/winter/woodland_trees.png",
+      "size": [
+        192,
+        112
+      ],
+      "previous_sha256": "66034e124e4f9585e7d3927668741e582f13af359c96ac2257a1fa0286d10130",
+      "regions": [
+        {
+          "source": "season_props.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 3,
+          "bounds": [
+            7,
+            4,
+            89,
+            106
+          ],
+          "fit": false,
+          "align": "bottom"
+        },
+        {
+          "source": "season_props.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 3,
+          "bounds": [
+            108,
+            7,
+            181,
+            106
+          ],
+          "fit": false,
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/structures/seasons/winter/cherry_blossom_trees.png",
+      "size": [
+        192,
+        112
+      ],
+      "previous_sha256": "e6aaf281c782ae82de77b7215eab2f36509b3b8659e22927de6b828b322eb04a",
+      "regions": [
+        {
+          "source": "season_props.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 7,
+          "bounds": [
+            8,
+            2,
+            89,
+            102
+          ],
+          "fit": false,
+          "align": "bottom"
+        },
+        {
+          "source": "season_props.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 7,
+          "bounds": [
+            105,
+            2,
+            183,
+            102
+          ],
+          "fit": false,
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/terrain/seasons/winter/terrain.png",
+      "size": [
+        128,
+        96
+      ],
+      "previous_sha256": "608088b1ef8ed7606c3099a6c7e98687e8a7cd2254fe6ebfd40e6c28f099be48",
+      "regions": [
+        {
+          "source": "ground.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 4,
+          "bounds": [
+            0,
+            32,
+            32,
+            64
+          ],
+          "trim": false,
+          "fit": false
+        },
+        {
+          "source": "ground.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 5,
+          "bounds": [
+            32,
+            32,
+            64,
+            64
+          ],
+          "trim": false,
+          "fit": false
+        },
+        {
+          "source": "ground.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 6,
+          "bounds": [
+            64,
+            32,
+            96,
+            64
+          ],
+          "trim": false,
+          "fit": false
+        },
+        {
+          "source": "ground.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 7,
+          "bounds": [
+            96,
+            32,
+            128,
+            64
+          ],
+          "trim": false,
+          "fit": false
+        }
+      ],
+      "preserve_canvas": true
+    },
+    {
+      "path": "assets/terrain/footpath.png",
+      "size": [
+        128,
+        32
+      ],
+      "previous_sha256": "0122f48a62ba9663c78bc92be4d5d745032a495fa422af2b25ee54ef2441b85f",
+      "regions": [
+        {
+          "source": "ground.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 4,
+          "bounds": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "trim": false,
+          "fit": false,
+          "mask": "path-connection-alpha.png",
+          "mask_rect": [
+            0,
+            0,
+            32,
+            32
+          ]
+        },
+        {
+          "source": "ground.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 5,
+          "bounds": [
+            32,
+            0,
+            64,
+            32
+          ],
+          "trim": false,
+          "fit": false,
+          "mask": "path-connection-alpha.png",
+          "mask_rect": [
+            32,
+            0,
+            64,
+            32
+          ]
+        },
+        {
+          "source": "ground.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 6,
+          "bounds": [
+            64,
+            0,
+            96,
+            32
+          ],
+          "trim": false,
+          "fit": false,
+          "mask": "path-connection-alpha.png",
+          "mask_rect": [
+            64,
+            0,
+            96,
+            32
+          ]
+        },
+        {
+          "source": "ground.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 7,
+          "bounds": [
+            96,
+            0,
+            128,
+            32
+          ],
+          "trim": false,
+          "fit": false,
+          "mask": "path-connection-alpha.png",
+          "mask_rect": [
+            96,
+            0,
+            128,
+            32
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/terrain/untilled.png",
+      "size": [
+        128,
+        32
+      ],
+      "previous_sha256": "545d20552818104b0bd72e1c10f9b91f4a4382000fd506c36ca3a35dbfddcca1",
+      "regions": [
+        {
+          "source": "ground.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 8,
+          "bounds": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "trim": false,
+          "fit": false
+        },
+        {
+          "source": "ground.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 9,
+          "bounds": [
+            32,
+            0,
+            64,
+            32
+          ],
+          "trim": false,
+          "fit": false
+        },
+        {
+          "source": "ground.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 10,
+          "bounds": [
+            64,
+            0,
+            96,
+            32
+          ],
+          "trim": false,
+          "fit": false
+        },
+        {
+          "source": "ground.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 11,
+          "bounds": [
+            96,
+            0,
+            128,
+            32
+          ],
+          "trim": false,
+          "fit": false
+        }
+      ]
+    },
+    {
+      "path": "assets/terrain/tilled_natural.png",
+      "size": [
+        256,
+        1536
+      ],
+      "previous_sha256": "6a55a13322dccff2db6fdca2b076b96c91e7049b1ab54124e415bffe96966eb6",
+      "regions": [],
+      "connected_layers": [
+        {
+          "variants": [
+            {
+              "source": "ground.png",
+              "grid": [
+                4,
+                3
+              ],
+              "cell": 8,
+              "trim": false,
+              "fit": false
+            },
+            {
+              "source": "ground.png",
+              "grid": [
+                4,
+                3
+              ],
+              "cell": 9,
+              "trim": false,
+              "fit": false
+            },
+            {
+              "source": "ground.png",
+              "grid": [
+                4,
+                3
+              ],
+              "cell": 10,
+              "trim": false,
+              "fit": false
+            },
+            {
+              "source": "ground.png",
+              "grid": [
+                4,
+                3
+              ],
+              "cell": 11,
+              "trim": false,
+              "fit": false
+            },
+            {
+              "source": "ground.png",
+              "grid": [
+                4,
+                3
+              ],
+              "cell": 8,
+              "trim": false,
+              "fit": false
+            },
+            {
+              "source": "ground.png",
+              "grid": [
+                4,
+                3
+              ],
+              "cell": 9,
+              "trim": false,
+              "fit": false
+            },
+            {
+              "source": "ground.png",
+              "grid": [
+                4,
+                3
+              ],
+              "cell": 10,
+              "trim": false,
+              "fit": false
+            },
+            {
+              "source": "ground.png",
+              "grid": [
+                4,
+                3
+              ],
+              "cell": 11,
+              "trim": false,
+              "fit": false
+            }
+          ]
+        },
+        {
+          "variants": [
+            {
+              "source": "soil.png",
+              "crop": [
+                4,
+                4,
+                434,
+                434
+              ],
+              "trim": false,
+              "fit": false
+            },
+            {
+              "source": "soil.png",
+              "crop": [
+                448,
+                4,
+                878,
+                434
+              ],
+              "trim": false,
+              "fit": false
+            },
+            {
+              "source": "soil.png",
+              "crop": [
+                891,
+                4,
+                1321,
+                434
+              ],
+              "trim": false,
+              "fit": false
+            },
+            {
+              "source": "soil.png",
+              "crop": [
+                1334,
+                4,
+                1764,
+                434
+              ],
+              "trim": false,
+              "fit": false
+            },
+            {
+              "source": "soil.png",
+              "crop": [
+                29,
+                29,
+                434,
+                434
+              ],
+              "trim": false,
+              "fit": false
+            },
+            {
+              "source": "soil.png",
+              "crop": [
+                473,
+                29,
+                878,
+                434
+              ],
+              "trim": false,
+              "fit": false
+            },
+            {
+              "source": "soil.png",
+              "crop": [
+                916,
+                29,
+                1321,
+                434
+              ],
+              "trim": false,
+              "fit": false
+            },
+            {
+              "source": "soil.png",
+              "crop": [
+                1359,
+                29,
+                1764,
+                434
+              ],
+              "trim": false,
+              "fit": false
+            }
+          ],
+          "mask": "soil-connection-alpha.png",
+          "overlay": true,
+          "brightness": 0.8
+        }
+      ],
+      "intermediate_sha256": "e7e0e983eb34afcc3d05c4b0242b067a381c39561db817b51d6fd3582797c6d0"
+    },
+    {
+      "path": "assets/terrain/wet_natural.png",
+      "size": [
+        256,
+        1536
+      ],
+      "previous_sha256": "b5027b75ff358274d7695b9ec4ceec4c5be48d7a90fe5d1406e58d88cd574393",
+      "regions": [],
+      "connected_layers": [
+        {
+          "variants": [
+            {
+              "source": "soil.png",
+              "crop": [
+                4,
+                448,
+                434,
+                878
+              ],
+              "trim": false,
+              "fit": false
+            },
+            {
+              "source": "soil.png",
+              "crop": [
+                448,
+                448,
+                878,
+                878
+              ],
+              "trim": false,
+              "fit": false
+            },
+            {
+              "source": "soil.png",
+              "crop": [
+                891,
+                448,
+                1321,
+                878
+              ],
+              "trim": false,
+              "fit": false
+            },
+            {
+              "source": "soil.png",
+              "crop": [
+                1334,
+                448,
+                1764,
+                878
+              ],
+              "trim": false,
+              "fit": false
+            },
+            {
+              "source": "soil.png",
+              "crop": [
+                29,
+                473,
+                434,
+                878
+              ],
+              "trim": false,
+              "fit": false
+            },
+            {
+              "source": "soil.png",
+              "crop": [
+                473,
+                473,
+                878,
+                878
+              ],
+              "trim": false,
+              "fit": false
+            },
+            {
+              "source": "soil.png",
+              "crop": [
+                916,
+                473,
+                1321,
+                878
+              ],
+              "trim": false,
+              "fit": false
+            },
+            {
+              "source": "soil.png",
+              "crop": [
+                1359,
+                473,
+                1764,
+                878
+              ],
+              "trim": false,
+              "fit": false
+            }
+          ],
+          "mask": "soil-connection-alpha.png"
+        }
+      ]
+    },
+    {
+      "path": "assets/effects/oak_leaf.png",
+      "size": [
+        4,
+        3
+      ],
+      "previous_sha256": "cf2948b4237ccb76ac45468f2f0551b3ceca562d999a17332b8d70f6ed5b5cff",
+      "regions": [
+        {
+          "source": "effects.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 0,
+          "bounds": [
+            0,
+            0,
+            4,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/effects/cherry_petal.png",
+      "size": [
+        4,
+        3
+      ],
+      "previous_sha256": "88a81b3bcfcdce90c8c20f632aa95d35f414e6e9812c7f47dabc60401d001aeb",
+      "regions": [
+        {
+          "source": "effects.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 1,
+          "bounds": [
+            0,
+            0,
+            3,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/effects/seasons/autumn/oak_leaf.png",
+      "size": [
+        4,
+        3
+      ],
+      "previous_sha256": "cdf3044724269aad6444edb027e6844dac25388b602e3973187e7b566212ef6c",
+      "regions": [
+        {
+          "source": "effects.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 2,
+          "bounds": [
+            0,
+            0,
+            4,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/effects/seasons/winter/cherry_petal.png",
+      "size": [
+        4,
+        3
+      ],
+      "previous_sha256": "61c5e964e1d0a85af7d75ec28d1370e01d5214d489a9ca85162780130f67aab2",
+      "regions": [
+        {
+          "source": "effects.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 3,
+          "bounds": [
+            0,
+            0,
+            3,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/year_round/minari_seed.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "99a68e4c3bcbbb90f5111580cd9257501bc04d64749bc0b83a78b268d56599f3",
+      "regions": [
+        {
+          "source": "seed_packets.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 0,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/spring/young_radish_seed.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "502ea33d804d694c2ad85a8a4358c12a292f63e508aa3006868e7f0624f192ae",
+      "regions": [
+        {
+          "source": "seed_packets.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 1,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/spring/pea_seed.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "e448737090e8377b3d77e049fc007a637940d5880d3cc6ce30747495b0ead08e",
+      "regions": [
+        {
+          "source": "seed_packets.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 2,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/year_round/cucumber_seed.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "851d01cecdb28544f530d64ca0bae3d11a004dd68b3388d6ee7afbc5e0efc561",
+      "regions": [
+        {
+          "source": "seed_packets.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 3,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/seasonal/strawberry_seed.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "b2bafb7dd408ee34f9c1c1f87b63422fdad59a646decdde4c32fb9fdebc2daa3",
+      "regions": [
+        {
+          "source": "seed_packets.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 4,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/seasonal/zucchini_seed.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "5b11d967aec316e671592b954625e3dc2104987bd7018524f0e368a943854002",
+      "regions": [
+        {
+          "source": "seed_packets.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 5,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/year_round/autumn_radish_seed.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "60f5b7177cf08251bdc7a650519b5c6500af13e98caafa6a067514bee2c806b4",
+      "regions": [
+        {
+          "source": "seed_packets.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 6,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/seasonal/sweet_potato_seed.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "41be7c848f7f04b404d5a601df9393b1df0d4cc9200db7839fd42a4f18e7136d",
+      "regions": [
+        {
+          "source": "seed_packets.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 7,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/seasonal/winter_carrot_seed.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "469c18a52f746e7c30527f85f6f13be14d6bbda562f5fa38de227f4ee5a9a1ad",
+      "regions": [
+        {
+          "source": "seed_packets.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 8,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/year_round/bomdong_seed.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "e62711c6b3296a541e0dc25f0fbc400c5ec798e4974657d44a1d5e4aa401e7c2",
+      "regions": [
+        {
+          "source": "seed_packets.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 9,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/seasonal/broccoli_seed.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "e10c61fd5e9dc5a7f00f88e80086601ee79f9ed083b83813c2133e1c0a1a7090",
+      "regions": [
+        {
+          "source": "seed_packets.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 10,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/seasonal/red_chard_seed.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "5d5ec94ed0c6011cd934ee42cf7f7f22b500a94e2e46c2418bf9664582eabbb5",
+      "regions": [
+        {
+          "source": "seed_packets.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 11,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/seasonal/kale_seed.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "71b02c0cea38cb53f7482c93e011a9f19e7c4c7886c9c87d438276bdea23da5b",
+      "regions": [
+        {
+          "source": "seed_packets.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 12,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/seasonal/cherry_tomato_seed.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "7a53d8cb0ba2bd4fdaf7b7dc8314d8a42c5416ef7bc5663ab5d306d861cc990e",
+      "regions": [
+        {
+          "source": "seed_packets.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 13,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/seasonal/eggplant_seed.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "e57f0978d20a6e6ee35fcff7e42bbced1a97045484e94ae3bcf336e12dd076db",
+      "regions": [
+        {
+          "source": "seed_packets.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 14,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/seasonal/winter_leek_seed.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "2e6b0336ae642e6c115608eb8e1a10b8cf8aa0c34015a3d223b29ca809e94fb9",
+      "regions": [
+        {
+          "source": "seed_packets.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 15,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/shop/minari_seed.png",
+      "size": [
+        192,
+        192
+      ],
+      "previous_sha256": "55b421231ca0165292d210b333b794848eb00ac1be54b9ba1bdd5f3e66d5606e",
+      "regions": [
+        {
+          "source": "seed_packets.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 0,
+          "bounds": [
+            14,
+            14,
+            178,
+            178
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/shop/young_radish_seed.png",
+      "size": [
+        192,
+        192
+      ],
+      "previous_sha256": "0f6ae59fbed93c499a016f1bb2fbeac1601e490f63e1c1c835a0f6dd534600e3",
+      "regions": [
+        {
+          "source": "seed_packets.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 1,
+          "bounds": [
+            14,
+            14,
+            178,
+            178
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/shop/pea_seed.png",
+      "size": [
+        192,
+        192
+      ],
+      "previous_sha256": "7d716a21927492f5377106f73ee545ca966556706d2f4fd3a3593276db925cea",
+      "regions": [
+        {
+          "source": "seed_packets.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 2,
+          "bounds": [
+            14,
+            14,
+            178,
+            178
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/terrain/meadow_details.png",
+      "size": [
+        192,
+        32
+      ],
+      "previous_sha256": "e8fa1cab479e6f357ca38f20c533018daf396627f45d4cf2c2cce910b34abda5",
+      "regions": [
+        {
+          "source": "props.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 5,
+          "bounds": [
+            43,
+            23,
+            53,
+            32
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "props.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 4,
+          "bounds": [
+            108,
+            22,
+            116,
+            32
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "props.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 6,
+          "bounds": [
+            129,
+            10,
+            158,
+            32
+          ],
+          "align": "bottom"
+        }
+      ],
+      "preserve_canvas": true
+    },
+    {
+      "path": "assets/terrain/seasons/summer/meadow_details.png",
+      "size": [
+        192,
+        32
+      ],
+      "previous_sha256": "9239e526bd11b76b28b26bfbd8aba653802fd3dd1732d89564c9263de7620a23",
+      "regions": [
+        {
+          "source": "season_props.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 9,
+          "bounds": [
+            129,
+            10,
+            158,
+            32
+          ],
+          "align": "bottom"
+        }
+      ],
+      "preserve_canvas": true
+    },
+    {
+      "path": "assets/terrain/seasons/autumn/meadow_details.png",
+      "size": [
+        192,
+        32
+      ],
+      "previous_sha256": "ff9eaf3369910029aaaf37160492e0da1611b0bf658a6180cf3641b1a6e5f919",
+      "regions": [
+        {
+          "source": "season_props.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 10,
+          "bounds": [
+            129,
+            10,
+            158,
+            32
+          ],
+          "align": "bottom"
+        }
+      ],
+      "preserve_canvas": true
+    },
+    {
+      "path": "assets/terrain/seasons/winter/meadow_details.png",
+      "size": [
+        192,
+        32
+      ],
+      "previous_sha256": "61ebeece56cd019db29cc4d61677f5444d1bd818da81ac06cb2dc3a41c711ce6",
+      "regions": [
+        {
+          "source": "season_props.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 11,
+          "bounds": [
+            129,
+            10,
+            158,
+            32
+          ],
+          "align": "bottom"
+        }
+      ],
+      "preserve_canvas": true
+    },
+    {
+      "path": "assets/structures/starter_cabin/interior.png",
+      "size": [
+        384,
+        256
+      ],
+      "previous_sha256": "41c56bcec36bc7a87f7b7d6f360aac16e441139ac93fc0d366c11c9547522a38",
+      "regions": [
+        {
+          "source": "rooms.png",
+          "grid": [
+            2,
+            2
+          ],
+          "cell": 0,
+          "bounds": [
+            0,
+            0,
+            384,
+            256
+          ],
+          "crop": [
+            59,
+            44,
+            734,
+            493
+          ],
+          "trim": false,
+          "fit": false
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/year_round/bomdong_stages.png",
+      "size": [
+        160,
+        32
+      ],
+      "previous_sha256": "a443cf570f7876363e42fb7deb22014c20681ce804bf7e3aa9e9ab3a43dc6c4d",
+      "regions": [
+        {
+          "source": "later_crops.png",
+          "grid": [
+            5,
+            4
+          ],
+          "cell": 0,
+          "bounds": [
+            11,
+            19,
+            21,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "later_crops.png",
+          "grid": [
+            5,
+            4
+          ],
+          "cell": 1,
+          "bounds": [
+            42,
+            17,
+            54,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "later_crops.png",
+          "grid": [
+            5,
+            4
+          ],
+          "cell": 2,
+          "bounds": [
+            71,
+            11,
+            89,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "later_crops.png",
+          "grid": [
+            5,
+            4
+          ],
+          "cell": 3,
+          "bounds": [
+            100,
+            5,
+            124,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "later_crops.png",
+          "grid": [
+            5,
+            4
+          ],
+          "cell": 4,
+          "bounds": [
+            129,
+            0,
+            159,
+            29
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/seasonal/sweet_potato_stages.png",
+      "size": [
+        160,
+        32
+      ],
+      "previous_sha256": "888e4d8c8dbc121ec5bb09b375dcaade3574e9d8d33c9b01a1ff19f02975e48c",
+      "regions": [
+        {
+          "source": "later_crops.png",
+          "grid": [
+            5,
+            4
+          ],
+          "cell": 5,
+          "bounds": [
+            10,
+            19,
+            22,
+            30
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "later_crops.png",
+          "grid": [
+            5,
+            4
+          ],
+          "cell": 6,
+          "bounds": [
+            40,
+            15,
+            56,
+            30
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "later_crops.png",
+          "grid": [
+            5,
+            4
+          ],
+          "cell": 7,
+          "bounds": [
+            70,
+            11,
+            90,
+            30
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "later_crops.png",
+          "grid": [
+            5,
+            4
+          ],
+          "cell": 8,
+          "bounds": [
+            99,
+            5,
+            125,
+            30
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "later_crops.png",
+          "grid": [
+            5,
+            4
+          ],
+          "cell": 9,
+          "bounds": [
+            129,
+            0,
+            159,
+            30
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/year_round/cucumber_stages.png",
+      "size": [
+        160,
+        32
+      ],
+      "previous_sha256": "225be1a7a3b26942b3bf690afa83b47dc044ddbba3271b171f0bfdd01bc9720d",
+      "regions": [
+        {
+          "source": "later_crops.png",
+          "grid": [
+            5,
+            4
+          ],
+          "cell": 10,
+          "bounds": [
+            11,
+            19,
+            21,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "later_crops.png",
+          "grid": [
+            5,
+            4
+          ],
+          "cell": 11,
+          "bounds": [
+            42,
+            17,
+            54,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "later_crops.png",
+          "grid": [
+            5,
+            4
+          ],
+          "cell": 12,
+          "bounds": [
+            71,
+            11,
+            89,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "later_crops.png",
+          "grid": [
+            5,
+            4
+          ],
+          "cell": 13,
+          "bounds": [
+            100,
+            5,
+            124,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "later_crops.png",
+          "grid": [
+            5,
+            4
+          ],
+          "cell": 14,
+          "bounds": [
+            129,
+            0,
+            159,
+            29
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/seasonal/winter_carrot_stages.png",
+      "size": [
+        160,
+        32
+      ],
+      "previous_sha256": "6206cb9477ce2138ca81311c6c55353ca9f1e3eab470d20431076eb931db391f",
+      "regions": [
+        {
+          "source": "later_crops.png",
+          "grid": [
+            5,
+            4
+          ],
+          "cell": 15,
+          "bounds": [
+            10,
+            19,
+            22,
+            30
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "later_crops.png",
+          "grid": [
+            5,
+            4
+          ],
+          "cell": 16,
+          "bounds": [
+            40,
+            15,
+            56,
+            30
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "later_crops.png",
+          "grid": [
+            5,
+            4
+          ],
+          "cell": 17,
+          "bounds": [
+            70,
+            11,
+            90,
+            30
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "later_crops.png",
+          "grid": [
+            5,
+            4
+          ],
+          "cell": 18,
+          "bounds": [
+            99,
+            5,
+            125,
+            30
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "later_crops.png",
+          "grid": [
+            5,
+            4
+          ],
+          "cell": 19,
+          "bounds": [
+            129,
+            0,
+            159,
+            30
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/structures/workbench.png",
+      "size": [
+        48,
+        48
+      ],
+      "previous_sha256": "c3de8454b7c6e1b49ea3566249f6ed55ba736c851106b82c15cf67332a4c2331",
+      "regions": [
+        {
+          "source": "furniture.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 0,
+          "bounds": [
+            1,
+            4,
+            47,
+            44
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/structures/twig_bundle.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "f78b32f792af0671f5ed21605927c649839a27c43272bedd009cc2cc7dfed81b",
+      "regions": [
+        {
+          "source": "furniture.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 4,
+          "bounds": [
+            1,
+            6,
+            31,
+            26
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/items/twig_bundle.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "60002be9a66424149db3465342fdade73be2a8344dd599a2adeaa58b210189d0",
+      "regions": [
+        {
+          "source": "furniture.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 4,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/structures/chopping_block.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "c60cb448efa378d42d9d07ba40d7744f16e570676c73dfcab1106b94c065ac40",
+      "regions": [
+        {
+          "source": "furniture.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 5,
+          "bounds": [
+            1,
+            6,
+            30,
+            30
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/items/chopping_block.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "c60cb448efa378d42d9d07ba40d7744f16e570676c73dfcab1106b94c065ac40",
+      "regions": [
+        {
+          "source": "furniture.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 5,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/items/log_pile.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "a492582a6631dc6248f1af0b580ade3669dc62564c3b47ea725822e9cc699010",
+      "regions": [
+        {
+          "source": "furniture.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 6,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/structures/workbench_views.png",
+      "size": [
+        256,
+        72
+      ],
+      "previous_sha256": "afd4d6724f35640f2584a0339ea5ec33939ecd45d8a9986d5901cd9a7b7cd9ce",
+      "regions": [
+        {
+          "source": "furniture.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 0,
+          "bounds": [
+            2,
+            26,
+            62,
+            72
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "furniture.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 1,
+          "bounds": [
+            80,
+            21,
+            112,
+            72
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "furniture.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 2,
+          "bounds": [
+            130,
+            29,
+            190,
+            72
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "furniture.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 3,
+          "bounds": [
+            208,
+            23,
+            240,
+            72
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/structures/starter_cabin/red.png",
+      "size": [
+        70,
+        80
+      ],
+      "previous_sha256": "d1a9b078d231cff6937b729ecc2b091aac2f88ce3637914d8d994e467950588c",
+      "regions": [
+        {
+          "source": "cabins.png",
+          "grid": [
+            4,
+            1
+          ],
+          "cell": 0,
+          "bounds": [
+            0,
+            0,
+            70,
+            80
+          ],
+          "fit": false,
+          "align": "bottom",
+          "alpha_cutoff": 246
+        }
+      ]
+    },
+    {
+      "path": "assets/structures/starter_cabin/yellow.png",
+      "size": [
+        70,
+        80
+      ],
+      "previous_sha256": "a88b98426cfd1c6fba870e5bc98e5c1955cb0bb83f9bde5af6c42cc9785994a8",
+      "regions": [
+        {
+          "source": "cabins.png",
+          "grid": [
+            4,
+            1
+          ],
+          "cell": 1,
+          "bounds": [
+            0,
+            0,
+            70,
+            80
+          ],
+          "fit": false,
+          "align": "bottom",
+          "alpha_cutoff": 246
+        }
+      ]
+    },
+    {
+      "path": "assets/structures/starter_cabin/green.png",
+      "size": [
+        70,
+        80
+      ],
+      "previous_sha256": "6680d8ec16f75baf5047db66ee1138b9b0e70ebc8a4d9e45951291984e103e84",
+      "regions": [
+        {
+          "source": "cabins.png",
+          "grid": [
+            4,
+            1
+          ],
+          "cell": 2,
+          "bounds": [
+            0,
+            0,
+            70,
+            80
+          ],
+          "fit": false,
+          "align": "bottom",
+          "alpha_cutoff": 246
+        }
+      ]
+    },
+    {
+      "path": "assets/structures/starter_cabin/blue.png",
+      "size": [
+        70,
+        80
+      ],
+      "previous_sha256": "822699842e247d10d3a9b764953d7291ba5ab61b4294b6128011a14b84c26c42",
+      "regions": [
+        {
+          "source": "cabins.png",
+          "grid": [
+            4,
+            1
+          ],
+          "cell": 3,
+          "bounds": [
+            0,
+            0,
+            70,
+            80
+          ],
+          "fit": false,
+          "align": "bottom",
+          "alpha_cutoff": 246
+        }
+      ]
+    },
+    {
+      "path": "assets/structures/woody_house.png",
+      "size": [
+        96,
+        92
+      ],
+      "previous_sha256": "f32d5525bda7aa503f5bee7527578acef436d069dc874ef321b44f70ce79e3fb",
+      "regions": [
+        {
+          "source": "buildings.png",
+          "grid": [
+            3,
+            2
+          ],
+          "cell": 3,
+          "bounds": [
+            0,
+            3,
+            96,
+            92
+          ],
+          "fit": false,
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/structures/headman_house.png",
+      "size": [
+        96,
+        86
+      ],
+      "previous_sha256": "dd61eabdf668e7fa758df13fd3da16856aa4418db99a002a2b64cbd52add544d",
+      "regions": [
+        {
+          "source": "buildings.png",
+          "grid": [
+            3,
+            2
+          ],
+          "cell": 2,
+          "bounds": [
+            0,
+            0,
+            96,
+            86
+          ],
+          "fit": false,
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/portraits/woody.png",
+      "size": [
+        128,
+        133
+      ],
+      "previous_sha256": "7e076b4f619308c730dc7a109968320d64cad57a77c0324a5b3988fc6e7f586a",
+      "regions": [
+        {
+          "source": "portrait_woody.png",
+          "grid": [
+            1,
+            1
+          ],
+          "cell": 0,
+          "bounds": [
+            19,
+            2,
+            109,
+            133
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/portraits/village_headman.png",
+      "size": [
+        128,
+        133
+      ],
+      "previous_sha256": "7c8a208aeffb39bb72d7c423b83b390b5c56dea27bce9a7fa384597ddeeec08d",
+      "regions": [
+        {
+          "source": "portrait_headman.png",
+          "grid": [
+            1,
+            1
+          ],
+          "cell": 0,
+          "bounds": [
+            12,
+            2,
+            116,
+            133
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/portraits/shopkeeper.png",
+      "size": [
+        576,
+        224
+      ],
+      "previous_sha256": "79f58fc2062b9a05433744e8d3b16b216fd49991804f2d227f82fcc24d5a5313",
+      "regions": [
+        {
+          "source": "portrait_shop.png",
+          "grid": [
+            4,
+            1
+          ],
+          "cell": 0,
+          "bounds": [
+            3,
+            11,
+            141,
+            221
+          ],
+          "align": "bottom",
+          "fit": false
+        },
+        {
+          "source": "portrait_shop.png",
+          "grid": [
+            4,
+            1
+          ],
+          "cell": 1,
+          "bounds": [
+            147,
+            11,
+            285,
+            221
+          ],
+          "align": "bottom",
+          "fit": false
+        },
+        {
+          "source": "portrait_shop.png",
+          "grid": [
+            4,
+            1
+          ],
+          "cell": 2,
+          "bounds": [
+            291,
+            11,
+            429,
+            221
+          ],
+          "align": "bottom",
+          "fit": false
+        },
+        {
+          "source": "portrait_shop.png",
+          "grid": [
+            4,
+            1
+          ],
+          "cell": 3,
+          "bounds": [
+            435,
+            11,
+            573,
+            221
+          ],
+          "align": "bottom",
+          "fit": false
+        }
+      ]
+    },
+    {
+      "path": "assets/structures/seed_shop.png",
+      "size": [
+        144,
+        130
+      ],
+      "previous_sha256": "9995dc55606db9ff08cf80ae72804900b08f8982357d464d1bf1103b092d970b",
+      "regions": [
+        {
+          "source": "shop_exact.png",
+          "grid": [
+            1,
+            1
+          ],
+          "cell": 0,
+          "bounds": [
+            0,
+            0,
+            144,
+            130
+          ],
+          "fit": false,
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/rare/red_spinach.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "b31fedfdaa841825bb509c3e1f55c8c5b9d2f043f44ab4459305b987274f3918",
+      "regions": [
+        {
+          "source": "flora_rare.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 0,
+          "bounds": [
+            1,
+            6,
+            31,
+            26
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/rare/giant_lettuce.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "43b248718add7920549b4ef5ceb653ee3e06b7f3b80a1a61cc9e184217711430",
+      "regions": [
+        {
+          "source": "flora_rare.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 1,
+          "bounds": [
+            1,
+            4,
+            31,
+            28
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/year_round/minari_rare.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "cfd8705a54c12cfc55d6e2cdbac7dcb6bd67f6f8acb7e99388ee80975741e574",
+      "regions": [
+        {
+          "source": "flora_rare.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 3,
+          "bounds": [
+            1,
+            1,
+            31,
+            29
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/rare/twin_radish.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "bb66c1c262dfdd3fadd1830c15d0a8e41af5afebaa0e9db8b58a167a0af4f727",
+      "regions": [
+        {
+          "source": "flora_rare.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 4,
+          "bounds": [
+            4,
+            1,
+            28,
+            31
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/rare/golden_pea.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "957970f4e8c7137931a4323344d1d4b4ba502183b0c9d6701a54e792dcdf95c8",
+      "regions": [
+        {
+          "source": "flora_rare.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 5,
+          "bounds": [
+            1,
+            1,
+            31,
+            30
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/rare/rare_cucumber.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "7a9913988e25273a3c65811ce11f711a211908d4fa78b3cb88d1185c75f3daef",
+      "regions": [
+        {
+          "source": "flora_rare.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 6,
+          "bounds": [
+            3,
+            1,
+            28,
+            30
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/rare/rare_strawberry.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "6b9f80777a43d610782fad3af2e50891bc078671d349a3e4a3844f250d49a155",
+      "regions": [
+        {
+          "source": "flora_rare.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 7,
+          "bounds": [
+            3,
+            1,
+            28,
+            31
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/rare/rare_zucchini.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "f63d7fd90e739135f05b1a326c0513a3e52ecc91e168cf9bc738ef5f86ab2610",
+      "regions": [
+        {
+          "source": "flora_rare.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 8,
+          "bounds": [
+            5,
+            1,
+            26,
+            31
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/rare/rare_autumn_radish.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "b2e48e2cbdb0227cf866658dfe3570c5654308a85ecd6f27bfac81b50276ff7c",
+      "regions": [
+        {
+          "source": "flora_rare.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 9,
+          "bounds": [
+            1,
+            1,
+            30,
+            30
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/rare/rare_sweet_potato.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "d4114442bf1ebcaefa1fe1416fda52b794672ebcdd084027de27de4793897384",
+      "regions": [
+        {
+          "source": "flora_rare.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 10,
+          "bounds": [
+            1,
+            2,
+            31,
+            29
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/rare/rare_winter_carrot.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "2d2c9e4cad43f8eb004c546003d6ec14c87f26b7a85c9b744896408044c0993f",
+      "regions": [
+        {
+          "source": "flora_rare.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 11,
+          "bounds": [
+            5,
+            1,
+            26,
+            31
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/rare/rare_bomdong.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "a7cd16f306a24f840a2c4caf55042fcd39ac6c98d677dfd7de1f97727bd4b674",
+      "regions": [
+        {
+          "source": "flora_rare.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 12,
+          "bounds": [
+            1,
+            7,
+            31,
+            30
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/autumn/broccoli_rare.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "7ae7cb335edd57bf41474d9e29dfdd53fd82587eefe2bdf239788597087ef5a0",
+      "regions": [
+        {
+          "source": "flora_rare.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 13,
+          "bounds": [
+            0,
+            0,
+            30,
+            25
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/autumn/red_chard_rare.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "30cecbdb03b6c8b8c2d15223c69699de3df264b1752a7accd38114c1b366b79e",
+      "regions": [
+        {
+          "source": "flora_rare.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 14,
+          "bounds": [
+            2,
+            2,
+            31,
+            29
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/winter/kale_rare.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "876e8b8c24d245523b1aadc62a5f239012105b87ec7b01d33691d8a9d7775dae",
+      "regions": [
+        {
+          "source": "flora_rare.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 15,
+          "bounds": [
+            0,
+            0,
+            30,
+            26
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/items/year_round/minari_rare_produce.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "7813de50254a460843357fb341c02132d6eebb0eef334439171b77ebd0b29a41",
+      "regions": [
+        {
+          "source": "flora_rare.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 3,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/seasonal/broccoli_rare_produce.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "8fde6bb2dc2f3998e951b8a9767df5994e752eeb8368366f6a976486f34946c3",
+      "regions": [
+        {
+          "source": "flora_rare.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 13,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/seasonal/red_chard_rare_produce.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "1fdee5bb9dd679b2c4e2043e92c928736ee8bc8d0e63da1a530c6e4ae0a892de",
+      "regions": [
+        {
+          "source": "flora_rare.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 14,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/seasonal/kale_rare_produce.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "371ff643b178822c85e289143e96776a6a1220ac2e44ae4dca31d11cf6790cc1",
+      "regions": [
+        {
+          "source": "flora_rare.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 15,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/forage/silvergrass.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "d51200654e52b9b906de538f15d5a2473fe483992e5a01a6ca0b224c4cf78beb",
+      "regions": [
+        {
+          "source": "wild_foraging.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 2,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/terrain/forage/silvergrass.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "cc2217e69414a62c036952a4438e4b6dc492544f78c4a8ab0a19bcfef47315de",
+      "regions": [
+        {
+          "source": "wild_foraging.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 2,
+          "bounds": [
+            4,
+            2,
+            27,
+            27
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/items/forage/shepherds_purse.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "69855a5ab9444149dbec4ee95c31cf05b75fe86591af8648f32079d50bc92f5c",
+      "regions": [
+        {
+          "source": "wild_foraging.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 3,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/terrain/forage/shepherds_purse.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "c2ea89c141f7599cbdce34c3f7e1d594af2876110a71c6473f01edab119be627",
+      "regions": [
+        {
+          "source": "wild_foraging.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 3,
+          "bounds": [
+            6,
+            7,
+            25,
+            27
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/items/forage/wild_raspberry.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "0ae26ccd1c407bc73339e383b2393140b62aa4f42eff8c094c38c025f972749d",
+      "regions": [
+        {
+          "source": "wild_foraging.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 4,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/terrain/forage/wild_raspberry.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "781d375987f4a4183446bef94728c9c38ff2b6bcd3951348d2308f5ad7c46f11",
+      "regions": [
+        {
+          "source": "wild_foraging.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 5,
+          "bounds": [
+            1,
+            7,
+            31,
+            27
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/items/forage/acorn.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "8f5e3da4e6c38ab902ce5c4064cdacb81a6b29802b019aedc3da852d8b745ba7",
+      "regions": [
+        {
+          "source": "wild_foraging.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 7,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/terrain/forage/acorn.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "e7bf156217e66d5fa4304e2a3361bb86ea86b4215269c9723fb484c950e7473b",
+      "regions": [
+        {
+          "source": "wild_foraging.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 7,
+          "bounds": [
+            10,
+            13,
+            22,
+            27
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/terrain/forage/raspberry_bush.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "8b8cecf349d02e7f6bf8e53c100000f4085dfdfc98d16e87ba37cba48132f4ac",
+      "regions": [
+        {
+          "source": "wild_foraging.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 6,
+          "bounds": [
+            1,
+            7,
+            31,
+            27
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/items/vine.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "3c177e415539ddf725f2f2fc51db79322d79728f409a3d58d09fb75e0129d627",
+      "regions": [
+        {
+          "source": "wild_foraging.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 0,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ],
+          "align": "center"
+        }
+      ]
+    },
+    {
+      "path": "assets/terrain/forage/vine.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "b2b59c02613d2d47f62a23fc696be438a82af524798852ecf2cb4cf9d50b51ae",
+      "regions": [
+        {
+          "source": "wild_foraging.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 0,
+          "bounds": [
+            2,
+            7,
+            29,
+            25
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/terrain/forage/seasons/winter/vine.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "4086025c15c3d7e751ba733113097313bf09eeb60f02b3b9cd02ec33976596f5",
+      "regions": [
+        {
+          "source": "wild_foraging.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 1,
+          "bounds": [
+            2,
+            7,
+            29,
+            25
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/structures/seasons/winter/snowman.png",
+      "size": [
+        32,
+        40
+      ],
+      "previous_sha256": "d046e15af8165a561fa6cc2cb499cdca0148c6bc1796b909b8f6368a3371e1ff",
+      "regions": [
+        {
+          "source": "winter_props.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 0,
+          "bounds": [
+            3,
+            2,
+            28,
+            38
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/structures/seasons/winter/christmas_trees.png",
+      "size": [
+        192,
+        112
+      ],
+      "previous_sha256": "3f717fc4058ba12cd78610c13632d11f3e7cbd8196947bc91b13ec43b10b1761",
+      "regions": [
+        {
+          "source": "winter_props.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 1,
+          "bounds": [
+            13,
+            4,
+            81,
+            105
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "winter_props.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 2,
+          "bounds": [
+            112,
+            4,
+            185,
+            105
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/items/wooden_chest.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "e49bb1991ee84b486b9db7b1218ebf8a79a60db080a6328d1ef1a8063206dd34",
+      "regions": [
+        {
+          "source": "winter_props.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 4,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/effects/ripe_glint.png",
+      "size": [
+        36,
+        9
+      ],
+      "previous_sha256": "30eab6b811b0ab9ea8faf9fa96d726395b68b55d25afd19073ac4738b7591054",
+      "regions": [
+        {
+          "source": "effects.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 5,
+          "bounds": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        {
+          "source": "effects.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 4,
+          "bounds": [
+            11,
+            2,
+            16,
+            7
+          ]
+        },
+        {
+          "source": "effects.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 4,
+          "bounds": [
+            18,
+            2,
+            26,
+            7
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/structures/woody_room.png",
+      "size": [
+        384,
+        256
+      ],
+      "previous_sha256": "32bccba6114e6e59cedd50228693be2ae8de914056fdb99a6c08b55a06cf6f3b",
+      "intermediate_sha256": "05506aa8f3abf06721b7b166276f48a7dbf4d66d4d60e94ee30bbe68ed102e8f",
+      "regions": [
+        {
+          "source": "../../woody/interior_kennel_table_matched_source.png",
+          "grid": [
+            1,
+            1
+          ],
+          "cell": 0,
+          "bounds": [
+            0,
+            0,
+            384,
+            256
+          ],
+          "trim": false,
+          "fit": false
+        }
+      ]
+    },
+    {
+      "path": "assets/structures/headman_room.png",
+      "size": [
+        384,
+        256
+      ],
+      "previous_sha256": "456daffd4f9fe7264ff2941a835036b95f42e41c2478f171cb5ec3f700cc0996",
+      "regions": [
+        {
+          "source": "room_headman.png",
+          "grid": [
+            1,
+            1
+          ],
+          "cell": 0,
+          "bounds": [
+            0,
+            0,
+            384,
+            256
+          ],
+          "trim": false,
+          "fit": false
+        }
+      ]
+    },
+    {
+      "path": "assets/structures/shop_room.png",
+      "size": [
+        384,
+        300
+      ],
+      "previous_sha256": "c0f8fef4dc6de9d783d4fe32b5ad11e4afe27683d23cad0e1103c54c0e1385b5",
+      "regions": [
+        {
+          "source": "room_shop.png",
+          "grid": [
+            1,
+            1
+          ],
+          "cell": 0,
+          "bounds": [
+            0,
+            0,
+            384,
+            300
+          ],
+          "trim": false,
+          "fit": false
+        }
+      ]
+    },
+    {
+      "path": "assets/structures/farm_couple_room.png",
+      "size": [
+        384,
+        256
+      ],
+      "previous_sha256": "abb1beab5003e18a481e019bcb92e27d8e38771ce0fcf4b4e73c99a944f49ad5",
+      "regions": [
+        {
+          "source": "../../farm-couple/interior_v2.png",
+          "grid": [
+            1,
+            1
+          ],
+          "cell": 0,
+          "bounds": [
+            0,
+            0,
+            384,
+            256
+          ],
+          "trim": false,
+          "fit": false
+        }
+      ]
+    },
+    {
+      "path": "assets/field_events/sparrow.png",
+      "size": [
+        256,
+        32
+      ],
+      "previous_sha256": "155b487c650b985a23c77bb4998757aa19dfda77928581c489e54b2acd3deb8d",
+      "regions": [
+        {
+          "source": "sparrow.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 0,
+          "bounds": [
+            5,
+            6,
+            27,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "sparrow.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 1,
+          "bounds": [
+            36,
+            11,
+            59,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "sparrow.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 2,
+          "bounds": [
+            70,
+            13,
+            90,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "sparrow.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 3,
+          "bounds": [
+            102,
+            12,
+            122,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "sparrow.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 4,
+          "bounds": [
+            133,
+            15,
+            155,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "sparrow.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 5,
+          "bounds": [
+            166,
+            16,
+            186,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "sparrow.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 6,
+          "bounds": [
+            196,
+            5,
+            219,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "sparrow.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 7,
+          "bounds": [
+            228,
+            15,
+            252,
+            29
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/structures/chest_closed.png",
+      "size": [
+        40,
+        40
+      ],
+      "previous_sha256": "1e42225e17206dcaea6f880147836bec0b42d31d608e4e646253827ea8fc23ea",
+      "regions": [
+        {
+          "source": "winter_props.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 4,
+          "bounds": [
+            7,
+            12,
+            33,
+            38
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/structures/chest_half.png",
+      "size": [
+        40,
+        40
+      ],
+      "previous_sha256": "907ae44113771e8a927342bb1e05b14be0606768a68fb5e17b228626e684955a",
+      "regions": [
+        {
+          "source": "winter_props.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 5,
+          "bounds": [
+            7,
+            13,
+            33,
+            38
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/structures/chest_open.png",
+      "size": [
+        40,
+        40
+      ],
+      "previous_sha256": "079fb64dfae139ba79fec8f11fa5f905575f395393065fb8824cf28b2b9e910c",
+      "regions": [
+        {
+          "source": "winter_props.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 6,
+          "bounds": [
+            7,
+            5,
+            33,
+            38
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/structures/chest_turns.png",
+      "size": [
+        120,
+        120
+      ],
+      "previous_sha256": "598929b8ef2fa7478976d7566d3764e41be0d0a86d96b51ad0858a1cd2625566",
+      "regions": [
+        {
+          "source": "chest_turns.png",
+          "grid": [
+            3,
+            3
+          ],
+          "cell": 0,
+          "bounds": [
+            10,
+            14,
+            30,
+            38
+          ],
+          "align": "bottom",
+          "fit": false
+        },
+        {
+          "source": "chest_turns.png",
+          "grid": [
+            3,
+            3
+          ],
+          "cell": 1,
+          "bounds": [
+            50,
+            10,
+            71,
+            38
+          ],
+          "align": "bottom",
+          "fit": false
+        },
+        {
+          "source": "chest_turns.png",
+          "grid": [
+            3,
+            3
+          ],
+          "cell": 2,
+          "bounds": [
+            90,
+            5,
+            112,
+            38
+          ],
+          "align": "bottom",
+          "fit": false
+        },
+        {
+          "source": "chest_turns.png",
+          "grid": [
+            3,
+            3
+          ],
+          "cell": 3,
+          "bounds": [
+            8,
+            54,
+            33,
+            78
+          ],
+          "align": "bottom",
+          "fit": false
+        },
+        {
+          "source": "chest_turns.png",
+          "grid": [
+            3,
+            3
+          ],
+          "cell": 4,
+          "bounds": [
+            48,
+            51,
+            74,
+            78
+          ],
+          "align": "bottom",
+          "fit": false
+        },
+        {
+          "source": "chest_turns.png",
+          "grid": [
+            3,
+            3
+          ],
+          "cell": 5,
+          "bounds": [
+            88,
+            47,
+            114,
+            78
+          ],
+          "align": "bottom",
+          "fit": false
+        },
+        {
+          "source": "chest_turns.png",
+          "grid": [
+            3,
+            3
+          ],
+          "cell": 6,
+          "bounds": [
+            11,
+            93,
+            31,
+            118
+          ],
+          "align": "bottom",
+          "fit": false
+        },
+        {
+          "source": "chest_turns.png",
+          "grid": [
+            3,
+            3
+          ],
+          "cell": 7,
+          "bounds": [
+            50,
+            90,
+            71,
+            118
+          ],
+          "align": "bottom",
+          "fit": false
+        },
+        {
+          "source": "chest_turns.png",
+          "grid": [
+            3,
+            3
+          ],
+          "cell": 8,
+          "bounds": [
+            89,
+            85,
+            111,
+            118
+          ],
+          "align": "bottom",
+          "fit": false
+        }
+      ]
+    },
+    {
+      "path": "assets/structures/wooden_fence.png",
+      "size": [
+        64,
+        72
+      ],
+      "previous_sha256": "181b52f2dbc845a758bf0a2a99048d9ca680d854762f6c80a4de756b8559460e",
+      "regions": [
+        {
+          "source": "fence_parts.png",
+          "grid": [
+            2,
+            3
+          ],
+          "cell": 0,
+          "bounds": [
+            0,
+            1,
+            32,
+            7
+          ],
+          "fit": false,
+          "align": "bottom"
+        },
+        {
+          "source": "fence_parts.png",
+          "grid": [
+            2,
+            3
+          ],
+          "cell": 1,
+          "bounds": [
+            0,
+            11,
+            32,
+            17
+          ],
+          "fit": false,
+          "align": "bottom"
+        },
+        {
+          "source": "fence_parts.png",
+          "grid": [
+            2,
+            3
+          ],
+          "cell": 2,
+          "bounds": [
+            0,
+            20,
+            8,
+            52
+          ],
+          "fit": false,
+          "align": "bottom"
+        },
+        {
+          "source": "fence_parts.png",
+          "grid": [
+            2,
+            3
+          ],
+          "cell": 4,
+          "bounds": [
+            17,
+            20,
+            31,
+            44
+          ],
+          "fit": false,
+          "align": "bottom"
+        },
+        {
+          "source": "fence_parts.png",
+          "grid": [
+            2,
+            3
+          ],
+          "cell": 5,
+          "bounds": [
+            33,
+            20,
+            47,
+            44
+          ],
+          "fit": false,
+          "align": "bottom"
+        },
+        {
+          "source": "fence_parts.png",
+          "grid": [
+            2,
+            3
+          ],
+          "cell": 5,
+          "bounds": [
+            49,
+            20,
+            63,
+            44
+          ],
+          "fit": false,
+          "align": "bottom"
+        }
+      ],
+      "preserve_canvas": true
+    },
+    {
+      "path": "assets/field_events/green_strawberry.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "ca45d356baeb9b2ada4e886a2e0b62d519bc13c7468d999930a46d007ed5faa2",
+      "regions": [
+        {
+          "source": "animal_care.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 0,
+          "bounds": [
+            2,
+            2,
+            30,
+            29
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/effects/wood_chip.png",
+      "size": [
+        4,
+        3
+      ],
+      "previous_sha256": "3b49d9a2018c37f47579ef9941176cc0349dea202b5c365914668f62b901bf47",
+      "regions": [
+        {
+          "source": "animal_care.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 2,
+          "bounds": [
+            0,
+            0,
+            4,
+            3
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/effects/seasons/summer/oak_leaf.png",
+      "size": [
+        4,
+        3
+      ],
+      "previous_sha256": "751c2a3cdc88f69470498b8b38c94f0c91eb449960bd0fc0fac937a8038e02e5",
+      "regions": [
+        {
+          "source": "animal_care.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 4,
+          "bounds": [
+            0,
+            0,
+            4,
+            3
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/effects/seasons/summer/cherry_petal.png",
+      "size": [
+        4,
+        3
+      ],
+      "previous_sha256": "f7a6260e44b13dfbb67af29d8410afa0db21971b54c7685f5ad143801231f28e",
+      "regions": [
+        {
+          "source": "animal_care.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 5,
+          "bounds": [
+            0,
+            0,
+            3,
+            3
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/effects/seasons/autumn/cherry_petal.png",
+      "size": [
+        4,
+        3
+      ],
+      "previous_sha256": "637daf4e5dc081f83bfc1cff718aa9dc3a75c5d7fa6bcef4bb25167e20237863",
+      "regions": [
+        {
+          "source": "animal_care.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 6,
+          "bounds": [
+            0,
+            0,
+            3,
+            3
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/effects/seasons/winter/oak_leaf.png",
+      "size": [
+        4,
+        3
+      ],
+      "previous_sha256": "922d89fd6d640f737afc400f2cc9971def0b366adc4ae2725dcc44f095e4a1ff",
+      "regions": [
+        {
+          "source": "animal_care.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 7,
+          "bounds": [
+            0,
+            0,
+            4,
+            3
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/year_round/scallion_stages.png",
+      "size": [
+        352,
+        32
+      ],
+      "previous_sha256": "fbb7de0abdf880186eb4dccc407e06fc717c2755243d7bc32f020a4854f08098",
+      "regions": [
+        {
+          "source": "crop_scallion.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 0,
+          "bounds": [
+            12,
+            12,
+            20,
+            20
+          ],
+          "align": "center"
+        },
+        {
+          "source": "crop_scallion.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 1,
+          "bounds": [
+            43,
+            11,
+            53,
+            21
+          ],
+          "align": "center"
+        },
+        {
+          "source": "crop_scallion.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 2,
+          "bounds": [
+            72,
+            8,
+            88,
+            24
+          ],
+          "align": "center"
+        },
+        {
+          "source": "crop_scallion.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 3,
+          "bounds": [
+            101,
+            5,
+            123,
+            27
+          ],
+          "align": "center"
+        },
+        {
+          "source": "crop_scallion.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 4,
+          "bounds": [
+            129,
+            1,
+            159,
+            31
+          ],
+          "align": "center"
+        },
+        {
+          "source": "crop_scallion.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 5,
+          "bounds": [
+            170,
+            10,
+            182,
+            22
+          ],
+          "align": "center"
+        },
+        {
+          "source": "crop_scallion.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 6,
+          "bounds": [
+            198,
+            6,
+            218,
+            26
+          ],
+          "align": "center"
+        },
+        {
+          "source": "crop_scallion.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 7,
+          "bounds": [
+            227,
+            3,
+            253,
+            29
+          ],
+          "align": "center"
+        },
+        {
+          "source": "crop_scallion.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 8,
+          "bounds": [
+            266,
+            10,
+            278,
+            22
+          ],
+          "align": "center"
+        },
+        {
+          "source": "crop_scallion.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 9,
+          "bounds": [
+            294,
+            6,
+            314,
+            26
+          ],
+          "align": "center"
+        },
+        {
+          "source": "crop_scallion.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 10,
+          "bounds": [
+            321,
+            1,
+            351,
+            31
+          ],
+          "align": "center"
+        }
+      ],
+      "intermediate_sha256": "fb2ac2ee44bca3fc403b4e5567300cb95186c65b3e98dde9c12b12e33e52a191"
+    },
+    {
+      "path": "assets/crops/year_round/minari_stages.png",
+      "size": [
+        352,
+        32
+      ],
+      "previous_sha256": "0e1db2f60012f9d637b20e75a84819bbfa940ec65c76f1a9b6576dda478e3997",
+      "regions": [
+        {
+          "source": "crop_minari.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 0,
+          "bounds": [
+            12,
+            22,
+            20,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_minari.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 1,
+          "bounds": [
+            43,
+            19,
+            53,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_minari.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 2,
+          "bounds": [
+            73,
+            15,
+            87,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_minari.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 3,
+          "bounds": [
+            101,
+            8,
+            123,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_minari.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 4,
+          "bounds": [
+            129,
+            0,
+            159,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_minari.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 5,
+          "bounds": [
+            171,
+            20,
+            181,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_minari.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 6,
+          "bounds": [
+            198,
+            9,
+            218,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_minari.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 7,
+          "bounds": [
+            225,
+            0,
+            255,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_minari.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 8,
+          "bounds": [
+            267,
+            19,
+            277,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_minari.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 9,
+          "bounds": [
+            294,
+            10,
+            314,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_minari.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 10,
+          "bounds": [
+            321,
+            0,
+            351,
+            29
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/winter/kale_stages.png",
+      "size": [
+        352,
+        32
+      ],
+      "previous_sha256": "3320faf86d2faad090d1600ccda901bb731244b10d8fc329ff5f2b83d5923d4d",
+      "regions": [
+        {
+          "source": "crop_kale.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 0,
+          "bounds": [
+            13,
+            16,
+            19,
+            21
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_kale.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 1,
+          "bounds": [
+            42,
+            11,
+            54,
+            23
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_kale.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 2,
+          "bounds": [
+            70,
+            4,
+            90,
+            24
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_kale.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 3,
+          "bounds": [
+            100,
+            1,
+            124,
+            24
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_kale.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 4,
+          "bounds": [
+            128,
+            0,
+            160,
+            25
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_kale.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 5,
+          "bounds": [
+            167,
+            8,
+            185,
+            25
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_kale.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 6,
+          "bounds": [
+            192,
+            0,
+            224,
+            25
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_kale.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 7,
+          "bounds": [
+            224,
+            0,
+            256,
+            25
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_kale.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 8,
+          "bounds": [
+            263,
+            8,
+            281,
+            25
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_kale.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 9,
+          "bounds": [
+            288,
+            0,
+            320,
+            25
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_kale.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 10,
+          "bounds": [
+            320,
+            0,
+            352,
+            26
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/summer/eggplant_stages.png",
+      "size": [
+        352,
+        32
+      ],
+      "previous_sha256": "e76c9275fbd3beef293cba555a3e7223b6006eedd89a9836f331ff47edc7ab2c",
+      "regions": [
+        {
+          "source": "crop_eggplant.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 0,
+          "bounds": [
+            10,
+            16,
+            22,
+            28
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_eggplant.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 1,
+          "bounds": [
+            42,
+            16,
+            54,
+            28
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_eggplant.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 2,
+          "bounds": [
+            71,
+            11,
+            89,
+            28
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_eggplant.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 3,
+          "bounds": [
+            101,
+            6,
+            123,
+            28
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_eggplant.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 4,
+          "bounds": [
+            131,
+            2,
+            157,
+            28
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_eggplant.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 5,
+          "bounds": [
+            163,
+            2,
+            189,
+            28
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_eggplant.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 6,
+          "bounds": [
+            198,
+            8,
+            218,
+            28
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_eggplant.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 7,
+          "bounds": [
+            226,
+            1,
+            254,
+            28
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_eggplant.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 8,
+          "bounds": [
+            262,
+            8,
+            282,
+            28
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_eggplant.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 9,
+          "bounds": [
+            295,
+            10,
+            313,
+            28
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_eggplant.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 10,
+          "bounds": [
+            322,
+            1,
+            350,
+            28
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/summer/cherry_tomato_stages.png",
+      "size": [
+        352,
+        32
+      ],
+      "previous_sha256": "53ed87cfb70ece52921cd31836ef8c6e623447d458a9655873365b41b91b1473",
+      "regions": [
+        {
+          "source": "crop_cherry_tomato.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 0,
+          "bounds": [
+            8,
+            13,
+            24,
+            28
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_cherry_tomato.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 1,
+          "bounds": [
+            40,
+            13,
+            56,
+            28
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_cherry_tomato.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 2,
+          "bounds": [
+            70,
+            8,
+            90,
+            28
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_cherry_tomato.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 3,
+          "bounds": [
+            100,
+            4,
+            124,
+            28
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_cherry_tomato.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 4,
+          "bounds": [
+            130,
+            1,
+            158,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_cherry_tomato.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 5,
+          "bounds": [
+            162,
+            2,
+            190,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_cherry_tomato.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 6,
+          "bounds": [
+            194,
+            1,
+            222,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_cherry_tomato.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 7,
+          "bounds": [
+            226,
+            1,
+            254,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_cherry_tomato.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 8,
+          "bounds": [
+            258,
+            1,
+            286,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_cherry_tomato.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 9,
+          "bounds": [
+            290,
+            1,
+            318,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_cherry_tomato.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 10,
+          "bounds": [
+            321,
+            0,
+            351,
+            29
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/autumn/broccoli_stages.png",
+      "size": [
+        352,
+        32
+      ],
+      "previous_sha256": "d4aa838a82764e44d46154a2ac8a718ce37af9c3cfeb6f7b3fea1efaf8d304b5",
+      "regions": [
+        {
+          "source": "crop_broccoli.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 0,
+          "bounds": [
+            11,
+            15,
+            21,
+            25
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_broccoli.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 1,
+          "bounds": [
+            42,
+            12,
+            54,
+            24
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_broccoli.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 2,
+          "bounds": [
+            70,
+            5,
+            90,
+            24
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_broccoli.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 3,
+          "bounds": [
+            99,
+            0,
+            125,
+            25
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_broccoli.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 4,
+          "bounds": [
+            129,
+            0,
+            159,
+            25
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_broccoli.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 5,
+          "bounds": [
+            162,
+            0,
+            190,
+            25
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_broccoli.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 6,
+          "bounds": [
+            193,
+            0,
+            223,
+            25
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "crop_broccoli.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 7,
+          "bounds": [
+            225,
+            0,
+            255,
+            25
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/spring/lettuce_stages.png",
+      "size": [
+        256,
+        32
+      ],
+      "previous_sha256": "daef57e09674b92a3425d19c6829554afcc21aae02264e2e0bfd8fc878d7088b",
+      "regions": [
+        {
+          "source": "common_growth.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 0,
+          "bounds": [
+            11,
+            9,
+            21,
+            19
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "common_growth.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 1,
+          "bounds": [
+            42,
+            8,
+            54,
+            20
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "common_growth.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 2,
+          "bounds": [
+            71,
+            6,
+            89,
+            23
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "common_growth.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 3,
+          "bounds": [
+            100,
+            2,
+            124,
+            25
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "common_growth.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 4,
+          "bounds": [
+            129,
+            0,
+            159,
+            27
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "common_growth.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 5,
+          "bounds": [
+            169,
+            15,
+            183,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "common_growth.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 6,
+          "bounds": [
+            197,
+            7,
+            219,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "common_growth.png",
+          "grid": [
+            4,
+            4
+          ],
+          "cell": 7,
+          "bounds": [
+            225,
+            0,
+            255,
+            29
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/seasonal/strawberry_stages.png",
+      "size": [
+        160,
+        32
+      ],
+      "previous_sha256": "d78f2c8fc488e4fc004590b5e81f50a972c1ec73ff0c0ec1a9672679e2f6821c",
+      "regions": [
+        {
+          "source": "single_growth.png",
+          "grid": [
+            5,
+            3
+          ],
+          "cell": 0,
+          "bounds": [
+            10,
+            19,
+            22,
+            30
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "single_growth.png",
+          "grid": [
+            5,
+            3
+          ],
+          "cell": 1,
+          "bounds": [
+            40,
+            15,
+            56,
+            30
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "single_growth.png",
+          "grid": [
+            5,
+            3
+          ],
+          "cell": 2,
+          "bounds": [
+            70,
+            11,
+            90,
+            30
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "single_growth.png",
+          "grid": [
+            5,
+            3
+          ],
+          "cell": 3,
+          "bounds": [
+            99,
+            5,
+            125,
+            30
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "single_growth.png",
+          "grid": [
+            5,
+            3
+          ],
+          "cell": 4,
+          "bounds": [
+            129,
+            0,
+            159,
+            30
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/seasonal/zucchini_stages.png",
+      "size": [
+        160,
+        32
+      ],
+      "previous_sha256": "3dbaffa85a69181e4b1b869e950ab16f874dbfd736eb830e0c77c7394c19aab3",
+      "regions": [
+        {
+          "source": "single_growth.png",
+          "grid": [
+            5,
+            3
+          ],
+          "cell": 5,
+          "bounds": [
+            10,
+            19,
+            22,
+            30
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "single_growth.png",
+          "grid": [
+            5,
+            3
+          ],
+          "cell": 6,
+          "bounds": [
+            40,
+            15,
+            56,
+            30
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "single_growth.png",
+          "grid": [
+            5,
+            3
+          ],
+          "cell": 7,
+          "bounds": [
+            70,
+            11,
+            90,
+            30
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "single_growth.png",
+          "grid": [
+            5,
+            3
+          ],
+          "cell": 8,
+          "bounds": [
+            99,
+            5,
+            125,
+            30
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "single_growth.png",
+          "grid": [
+            5,
+            3
+          ],
+          "cell": 9,
+          "bounds": [
+            129,
+            0,
+            159,
+            30
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/year_round/autumn_radish_stages.png",
+      "size": [
+        160,
+        32
+      ],
+      "previous_sha256": "6ba63771780e36511a016275c9a18c5172cc3e831ab7f59e2463487dc246e289",
+      "regions": [
+        {
+          "source": "single_growth.png",
+          "grid": [
+            5,
+            3
+          ],
+          "cell": 10,
+          "bounds": [
+            11,
+            19,
+            21,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "single_growth.png",
+          "grid": [
+            5,
+            3
+          ],
+          "cell": 11,
+          "bounds": [
+            42,
+            17,
+            54,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "single_growth.png",
+          "grid": [
+            5,
+            3
+          ],
+          "cell": 12,
+          "bounds": [
+            71,
+            11,
+            89,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "single_growth.png",
+          "grid": [
+            5,
+            3
+          ],
+          "cell": 13,
+          "bounds": [
+            100,
+            5,
+            124,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "single_growth.png",
+          "grid": [
+            5,
+            3
+          ],
+          "cell": 14,
+          "bounds": [
+            129,
+            0,
+            159,
+            29
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/spring/chives_stages.png",
+      "size": [
+        352,
+        32
+      ],
+      "previous_sha256": "afc5e40aaae8be231244831d1ba34288dc909ef49f8efef72211dc568be9ed1c",
+      "regions": [
+        {
+          "source": "repeat_growth.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 0,
+          "bounds": [
+            14,
+            17,
+            18,
+            21
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "repeat_growth.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 1,
+          "bounds": [
+            42,
+            11,
+            54,
+            23
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "repeat_growth.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 2,
+          "bounds": [
+            73,
+            10,
+            87,
+            23
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "repeat_growth.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 3,
+          "bounds": [
+            105,
+            9,
+            119,
+            23
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "repeat_growth.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 4,
+          "bounds": [
+            132,
+            3,
+            156,
+            27
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "repeat_growth.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 5,
+          "bounds": [
+            170,
+            14,
+            182,
+            26
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "repeat_growth.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 6,
+          "bounds": [
+            199,
+            9,
+            217,
+            27
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "repeat_growth.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 7,
+          "bounds": [
+            227,
+            1,
+            253,
+            27
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "repeat_growth.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 8,
+          "bounds": [
+            266,
+            15,
+            278,
+            26
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "repeat_growth.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 9,
+          "bounds": [
+            295,
+            9,
+            313,
+            27
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "repeat_growth.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 10,
+          "bounds": [
+            323,
+            1,
+            349,
+            27
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/items/iron_hoe.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "21970504fe7825620fcd2c1f6fc4a237d581a9cef4065504b96b5de0a9e3d006",
+      "regions": [
+        {
+          "source": "misc_icons.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 0,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/pitchfork.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "7c01ce23ea3eb60dfee2f1a882cc857b8e951c1930f09929d2fb6576356b7fc5",
+      "regions": [
+        {
+          "source": "misc_icons.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 1,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/wheel_hoe.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "da18a10a106d1678524180e45577cb1dc73b2f47bbd586619099be862ab617c9",
+      "regions": [
+        {
+          "source": "misc_icons.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 2,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/split_firewood.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "62d82858f03c9d8960ffae699191f8632dda8ba7e8145933f77352c8aa19999f",
+      "regions": [
+        {
+          "source": "misc_icons.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 3,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/seasonal/cherry_tomato_produce.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "18f30493748f36f0bfb2790e866de361e94b706c8ae5062dc4e891515a60d3b3",
+      "regions": [
+        {
+          "source": "misc_icons.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 4,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/seasonal/eggplant_produce.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "a9abd8cca1df4c98425be67d879ee3e59f4afba2ed90859b607914723c7a4bde",
+      "regions": [
+        {
+          "source": "misc_icons.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 5,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/seasonal/chives_produce.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "7861c9c28d4f190ebb1046337c8ebfd7b54d9358827f6ad50e53764d27207b0e",
+      "regions": [
+        {
+          "source": "misc_icons.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 6,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/seasonal/winter_leek_produce.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "f94dc2a30e92c72de5e4a46aa7392ad676f074433b6df89055a83b33571c1475",
+      "regions": [
+        {
+          "source": "misc_icons.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 7,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/seasonal/cherry_tomato_rare_produce.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "e058c377333e3a26d195688b558741e13dcc58a221be43eac441a12dc803aae5",
+      "regions": [
+        {
+          "source": "misc_icons.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 8,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/seasonal/eggplant_rare_produce.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "32bfa41c5b8c82ce82663c499f8887d7b2d924bf08a0b964e4e9f71e4da8a802",
+      "regions": [
+        {
+          "source": "misc_icons.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 9,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/seasonal/chives_rare_produce.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "f4ddbb12beafe7d1776f335446fb656b458934763857cf5b8cd499dfbe610cd1",
+      "regions": [
+        {
+          "source": "misc_icons.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 10,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/items/seasonal/winter_leek_rare_produce.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "4f57bf21509c781f620fa261aa79ecf7d5683361434430a807eb69346f573401",
+      "regions": [
+        {
+          "source": "misc_icons.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 11,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/terrain/spring_wildflowers.png",
+      "size": [
+        128,
+        32
+      ],
+      "previous_sha256": "1134350dff24ad3d00d8e8799350b697d5a78794640dda761780e47ad5c2071c",
+      "regions": [
+        {
+          "source": "seasonal_extras.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 0,
+          "bounds": [
+            5,
+            14,
+            26,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "seasonal_extras.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 1,
+          "bounds": [
+            38,
+            18,
+            58,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "seasonal_extras.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 2,
+          "bounds": [
+            69,
+            16,
+            90,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "seasonal_extras.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 3,
+          "bounds": [
+            103,
+            16,
+            121,
+            29
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/terrain/seasons/summer/spring_wildflowers.png",
+      "size": [
+        128,
+        32
+      ],
+      "previous_sha256": "06a32197b881af8c5de4fb5912517ddcaa3f6c02ea9e5ef26ba8d5baaaf4a432",
+      "regions": [
+        {
+          "source": "seasonal_extras.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 4,
+          "bounds": [
+            5,
+            14,
+            25,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "seasonal_extras.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 5,
+          "bounds": [
+            39,
+            18,
+            58,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "seasonal_extras.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 0,
+          "bounds": [
+            69,
+            16,
+            90,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "seasonal_extras.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 3,
+          "bounds": [
+            103,
+            16,
+            120,
+            29
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/terrain/seasons/autumn/spring_wildflowers.png",
+      "size": [
+        128,
+        32
+      ],
+      "previous_sha256": "90ab83ef933e88b213e5db86c651aad09f418e9d59581faa52a856d18da611d6",
+      "regions": [
+        {
+          "source": "seasonal_extras.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 6,
+          "bounds": [
+            5,
+            14,
+            26,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "seasonal_extras.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 7,
+          "bounds": [
+            38,
+            18,
+            58,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "seasonal_extras.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 0,
+          "bounds": [
+            69,
+            16,
+            90,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "seasonal_extras.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 2,
+          "bounds": [
+            103,
+            16,
+            121,
+            29
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/terrain/seasons/winter/spring_wildflowers.png",
+      "size": [
+        128,
+        32
+      ],
+      "previous_sha256": "fc09e233b86add4ba451e37aa32bbcdb88f2f62d192a4c29b28806832de71b3d",
+      "regions": [
+        {
+          "source": "seasonal_extras.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 8,
+          "bounds": [
+            5,
+            14,
+            25,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "seasonal_extras.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 9,
+          "bounds": [
+            39,
+            18,
+            58,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "seasonal_extras.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 10,
+          "bounds": [
+            69,
+            16,
+            90,
+            29
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "seasonal_extras.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 11,
+          "bounds": [
+            103,
+            16,
+            121,
+            29
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/winter/winter_leek_stages.png",
+      "size": [
+        352,
+        32
+      ],
+      "previous_sha256": "e827c20cc2f4e511a1f5e298a69447cfc4e6b5e3e1ae03db299306267a8cb971",
+      "regions": [
+        {
+          "source": "winter_growth.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 0,
+          "bounds": [
+            12,
+            17,
+            20,
+            24
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "winter_growth.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 1,
+          "bounds": [
+            40,
+            11,
+            56,
+            26
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "winter_growth.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 2,
+          "bounds": [
+            73,
+            12,
+            87,
+            26
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "winter_growth.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 3,
+          "bounds": [
+            103,
+            8,
+            121,
+            26
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "winter_growth.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 4,
+          "bounds": [
+            130,
+            1,
+            158,
+            28
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "winter_growth.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 5,
+          "bounds": [
+            170,
+            16,
+            182,
+            28
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "winter_growth.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 6,
+          "bounds": [
+            200,
+            12,
+            216,
+            28
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "winter_growth.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 7,
+          "bounds": [
+            226,
+            1,
+            254,
+            28
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/autumn/red_chard_stages.png",
+      "size": [
+        352,
+        32
+      ],
+      "previous_sha256": "7cb4963642d923fbb375e61c937e4370dcc4a91b1e0a58fd9890b0573bec3498",
+      "regions": [
+        {
+          "source": "red_chard.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 0,
+          "bounds": [
+            9,
+            13,
+            23,
+            27
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "red_chard.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 1,
+          "bounds": [
+            41,
+            13,
+            55,
+            27
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "red_chard.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 2,
+          "bounds": [
+            71,
+            9,
+            89,
+            27
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "red_chard.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 3,
+          "bounds": [
+            101,
+            6,
+            123,
+            27
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "red_chard.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 4,
+          "bounds": [
+            130,
+            0,
+            158,
+            28
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "red_chard.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 5,
+          "bounds": [
+            168,
+            12,
+            184,
+            28
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "red_chard.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 6,
+          "bounds": [
+            198,
+            8,
+            218,
+            28
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "red_chard.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 7,
+          "bounds": [
+            225,
+            0,
+            255,
+            28
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "red_chard.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 8,
+          "bounds": [
+            264,
+            12,
+            280,
+            28
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "red_chard.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 9,
+          "bounds": [
+            294,
+            8,
+            314,
+            28
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "red_chard.png",
+          "grid": [
+            4,
+            3
+          ],
+          "cell": 10,
+          "bounds": [
+            320,
+            0,
+            352,
+            28
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/structures/headman_flag.png",
+      "size": [
+        23,
+        31
+      ],
+      "previous_sha256": "f894a95fb1c45cbb6a43f787ddfc79d845b83474e96050d40a675ca38564b7d8",
+      "regions": [
+        {
+          "source": "prop_small.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 1,
+          "bounds": [
+            0,
+            0,
+            23,
+            31
+          ],
+          "align": "bottom",
+          "alpha_cutoff": 226
+        }
+      ]
+    },
+    {
+      "path": "assets/structures/shop_bench_broken.png",
+      "size": [
+        48,
+        48
+      ],
+      "previous_sha256": "8d8183ee2b90cf8431d24f84f4c53c9224e0b0aedafeb884f2ae963f5920c796",
+      "regions": [
+        {
+          "source": "prop_small.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 2,
+          "bounds": [
+            1,
+            4,
+            47,
+            44
+          ],
+          "align": "bottom",
+          "alpha_cutoff": 226
+        }
+      ]
+    },
+    {
+      "path": "assets/structures/shop_bench_repaired.png",
+      "size": [
+        48,
+        48
+      ],
+      "previous_sha256": "9652d09114a04e2dd899b61bb61baa7bc85bd452a5b92bf7da529410ec6b3cfe",
+      "regions": [
+        {
+          "source": "prop_small.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 3,
+          "bounds": [
+            1,
+            4,
+            47,
+            44
+          ],
+          "align": "bottom",
+          "alpha_cutoff": 226
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/summer/cherry_tomato_rare.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "29dfaa49e78c420d702e9f4284864a9bb6ad2c27cd5f908020edbb0c2c187760",
+      "regions": [
+        {
+          "source": "prop_small.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 4,
+          "bounds": [
+            2,
+            1,
+            29,
+            30
+          ],
+          "align": "bottom",
+          "alpha_cutoff": 226
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/summer/eggplant_rare.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "3e40d5f4ce20fcb58d79fffa1ff454ff5cc0ea811569848f02b343591130c727",
+      "regions": [
+        {
+          "source": "prop_small.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 5,
+          "bounds": [
+            3,
+            4,
+            30,
+            28
+          ],
+          "align": "bottom",
+          "alpha_cutoff": 226
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/winter/winter_leek_rare.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "ed4015a62d94811742afad64120934000cbebd8b994b29b2f34086c60d6bb3cd",
+      "regions": [
+        {
+          "source": "prop_small.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 6,
+          "bounds": [
+            0,
+            0,
+            32,
+            25
+          ],
+          "align": "bottom",
+          "alpha_cutoff": 226
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/spring/chives_rare.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "3b725ae97521a30eec9086476b0affafbaf4ec8e0a9bcea86747930065b8c535",
+      "regions": [
+        {
+          "source": "prop_small.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 7,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ],
+          "align": "bottom",
+          "alpha_cutoff": 226
+        }
+      ]
+    },
+    {
+      "path": "assets/structures/sprinkler.png",
+      "size": [
+        12,
+        7
+      ],
+      "previous_sha256": "f6baa91fadd5c391ff35298bf820477a9c5b27fbcf40088a61b31a60d5f162b4",
+      "regions": [
+        {
+          "source": "prop_small.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 0,
+          "bounds": [
+            0,
+            0,
+            12,
+            7
+          ],
+          "crop": [
+            160,
+            165,
+            290,
+            260
+          ],
+          "fit": false,
+          "alpha_cutoff": 226
+        }
+      ]
+    },
+    {
+      "path": "assets/items/sprinkler.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "27926c35261de45f32b93b69bf2432f2e077330eed12d1cfc5530902bfaf7b07",
+      "regions": [
+        {
+          "source": "prop_small.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 0,
+          "bounds": [
+            2,
+            2,
+            30,
+            30
+          ],
+          "crop": [
+            160,
+            165,
+            290,
+            410
+          ],
+          "alpha_cutoff": 226
+        }
+      ]
+    },
+    {
+      "path": "assets/crops/spring/pea_repeat_stages.png",
+      "size": [
+        256,
+        32
+      ],
+      "previous_sha256": "e78a457396d592b2c1234f95b78031112415cf97a8eca074af41316f0a1a7b76",
+      "regions": [
+        {
+          "source": "pea_growth.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 0,
+          "bounds": [
+            10,
+            7,
+            22,
+            19
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "pea_growth.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 1,
+          "bounds": [
+            42,
+            8,
+            54,
+            20
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "pea_growth.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 2,
+          "bounds": [
+            71,
+            7,
+            89,
+            24
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "pea_growth.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 3,
+          "bounds": [
+            100,
+            4,
+            124,
+            27
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "pea_growth.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 4,
+          "bounds": [
+            129,
+            1,
+            159,
+            30
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "pea_growth.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 5,
+          "bounds": [
+            162,
+            3,
+            190,
+            30
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "pea_growth.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 6,
+          "bounds": [
+            194,
+            3,
+            222,
+            30
+          ],
+          "align": "bottom"
+        },
+        {
+          "source": "pea_growth.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 7,
+          "bounds": [
+            226,
+            2,
+            254,
+            30
+          ],
+          "align": "bottom"
+        }
+      ]
+    },
+    {
+      "path": "assets/structures/farm_couple_house.png",
+      "size": [
+        144,
+        83
+      ],
+      "previous_sha256": "2222218bceee41187311311ed64d0b10b4dc8d5283f8bba5ad7421514087ee1d",
+      "regions": [
+        {
+          "source": "couple_house.png",
+          "grid": [
+            1,
+            1
+          ],
+          "cell": 0,
+          "bounds": [
+            0,
+            0,
+            144,
+            83
+          ],
+          "fit": false
+        }
+      ]
+    },
+    {
+      "path": "assets/effects/weather/drought_cracks.png",
+      "size": [
+        32,
+        32
+      ],
+      "previous_sha256": "cecb636efce0079dc3b64f509a435e3905219a674628a2cbb77c19452698b0d0",
+      "regions": [
+        {
+          "source": "weather_marks.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 0,
+          "bounds": [
+            0,
+            0,
+            32,
+            32
+          ],
+          "fit": false
+        }
+      ]
+    },
+    {
+      "path": "assets/effects/weather/rain_streak.png",
+      "size": [
+        8,
+        8
+      ],
+      "previous_sha256": "bbeb375395305f9bf1b3dbb464befe6eadbaaa9c5d171339d81127aa4d0c25d6",
+      "regions": [
+        {
+          "source": "weather_marks.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 4,
+          "bounds": [
+            4,
+            0,
+            5,
+            5
+          ],
+          "fit": false
+        }
+      ]
+    },
+    {
+      "path": "assets/effects/weather/storm_streak.png",
+      "size": [
+        8,
+        8
+      ],
+      "previous_sha256": "7461c3f591cd4d363656fa792dff330aba771462e30b271798f8991c352392a5",
+      "regions": [
+        {
+          "source": "weather_marks.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 5,
+          "bounds": [
+            2,
+            0,
+            8,
+            6
+          ],
+          "fit": false
+        }
+      ]
+    },
+    {
+      "path": "assets/effects/weather/dust_motes.png",
+      "size": [
+        6,
+        2
+      ],
+      "previous_sha256": "d8c303d953574aecd3ceb1a7d1799d77208c92ccc3bd4a4f9a31a3a042e6d25e",
+      "regions": [
+        {
+          "source": "weather_marks.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 1,
+          "bounds": [
+            0,
+            0,
+            2,
+            2
+          ],
+          "align": "bottom",
+          "fit": false
+        },
+        {
+          "source": "weather_marks.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 1,
+          "bounds": [
+            4,
+            0,
+            5,
+            1
+          ],
+          "align": "bottom",
+          "fit": false
+        }
+      ]
+    },
+    {
+      "path": "assets/effects/weather/snowflakes.png",
+      "size": [
+        15,
+        5
+      ],
+      "previous_sha256": "4849c5feaf11a164e37c6f43fe9f5fa26cc013cdd3dfc8fd28cb264565710138",
+      "regions": [
+        {
+          "source": "weather_marks.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 3,
+          "bounds": [
+            2,
+            2,
+            3,
+            3
+          ],
+          "align": "bottom",
+          "fit": false
+        },
+        {
+          "source": "weather_marks.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 3,
+          "bounds": [
+            6,
+            1,
+            9,
+            4
+          ],
+          "align": "bottom",
+          "fit": false
+        },
+        {
+          "source": "weather_marks.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 3,
+          "bounds": [
+            10,
+            0,
+            15,
+            5
+          ],
+          "align": "bottom",
+          "fit": false
+        }
+      ]
+    },
+    {
+      "path": "assets/effects/weather/rain_splash.png",
+      "size": [
+        32,
+        4
+      ],
+      "previous_sha256": "dc75190443b4f3d1ac84647123f1c24e1a572b854bab417046e6f78860a4bdc9",
+      "regions": [
+        {
+          "source": "weather_marks.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 6,
+          "bounds": [
+            3,
+            3,
+            5,
+            4
+          ],
+          "align": "bottom",
+          "fit": false
+        },
+        {
+          "source": "weather_marks.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 7,
+          "bounds": [
+            10,
+            1,
+            14,
+            3
+          ],
+          "align": "bottom",
+          "fit": false
+        },
+        {
+          "source": "weather_marks.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 7,
+          "bounds": [
+            17,
+            0,
+            23,
+            2
+          ],
+          "align": "bottom",
+          "fit": false
+        },
+        {
+          "source": "weather_marks.png",
+          "grid": [
+            4,
+            2
+          ],
+          "cell": 6,
+          "bounds": [
+            25,
+            0,
+            31,
+            1
+          ],
+          "align": "bottom",
+          "fit": false
+        }
+      ]
+    }
+  ]
+}

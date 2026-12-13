@@ -7,6 +7,7 @@ signal axe_struck(cell: Vector2i, player_foot: Vector2)
 signal chop_blocked(cell: Vector2i)
 signal rare_harvested(cell: Vector2i, icon: Texture2D)
 signal harvest_collected(tool_id: String, produce_id: String)
+signal seed_planted
 signal preview_changed(cell: Vector2i, kind: PreviewKind)
 signal world_focus_changed(area: Rect2i)
 signal tillable_changed(cells: Array[Vector2i], row: Array[Vector2i])
@@ -60,10 +61,10 @@ var progress: float:
 func configure(player: Node2D, grid: RefCounted, equipment: Resource) -> void:
 	assert(equipment == null or equipment.work_duration > 0.0)
 	_player = player
-	if _grid != null and _grid.tile_updated.is_connected(_on_tile_updated):
-		_grid.tile_updated.disconnect(_on_tile_updated)
+	if _grid != null and _grid.tiles_changed.is_connected(update_target):
+		_grid.tiles_changed.disconnect(update_target)
 	_grid = grid
-	_grid.tile_updated.connect(_on_tile_updated)
+	_grid.tiles_changed.connect(update_target)
 	clear_mouse_target()
 	_last_auto_cell = NO_CELL
 	tool = equipment
@@ -230,9 +231,6 @@ func has_feedback_target(cell: Vector2i) -> bool:
 		return true
 	return _grid.can_plant(cell) and selected != null and selected.crop != null
 
-func _on_tile_updated(_cell: Vector2i) -> void:
-	update_target()
-
 func update_target() -> void:
 	if _player == null:
 		return
@@ -277,7 +275,7 @@ func update_target() -> void:
 		if placement != null and _player.inventory != null:
 			field_action = placement.field_action(aim, next)
 			match field_action:
-				&"headman", &"woody", &"cabin", &"woody_home": next = NO_CELL
+				&"headman", &"woody", &"couple", &"cabin", &"woody_home", &"couple_home": next = NO_CELL
 				&"storage": next = aim
 				&"bench": next = _grid.cell_at(_grid.bench_bounds.position)
 				&"shop": next = _grid.cell_at(_grid.shop_door)
@@ -495,7 +493,7 @@ func advance(delta: float) -> void:
 			var produce_id: String = _grid.harvest_id(work_cell)
 			applied = _grid.harvest(work_cell)
 			if applied:
-				if _player.inventory.add_item(produce_id, 1, crop_id):
+				if _player.inventory.add_item(produce_id, 1, crop_id, _active_item_id):
 					_grid.events.first_harvest = true
 					harvest_collected.emit("" if active_tool == _player.bare_hands_tool else _active_item_id, produce_id)
 				var produce: Resource = _player.inventory.catalog[produce_id]
@@ -510,6 +508,8 @@ func advance(delta: float) -> void:
 	if applied:
 		if active_action in CONSUMABLE_KINDS:
 			_player.inventory.consume(_active_item_id)
+		if active_action == "plant":
+			seed_planted.emit()
 		if _player.inventory != null and active_action not in ["gather", "harvest", "weed_pull"]:
 			_player.inventory.progression.record_action(active_action, subject, detail)
 		message = {"weed_pull": tr("잡초 뽑기 완료"), "lift_post": tr("울타리 회수 완료"), "expand": tr("한 칸 개간 완료"), "place_fence": tr("울타리 설치 완료"), "collect_fence": tr("울타리 회수 완료"), "shake": tr("나무 흔들기 완료"), "gather": tr("채집 완료"), "chop": tr("벌목 완료 · 목재 획득"), "split": tr("장작 쪼개기 완료 · 쪼갠 장작 획득"), "uproot": tr("그루터기 제거 완료"), "till": tr("경작 완료"), "water": tr("물 주기 완료"), "fertilize": tr("비료 주기 완료"), "plant": tr("씨앗 심기 완료"), "harvest": tr("수확 완료")}[active_action]

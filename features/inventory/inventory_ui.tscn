@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://features/ui/wood_frame.tscn" id="wood_frame"]
 [ext_resource type="Script" path="res://features/inventory/inventory_ui.gd" id="ui"]
+[ext_resource type="AudioStream" path="res://assets/audio/ui-click.wav" id="selection_sound"]
 [ext_resource type="PackedScene" path="res://features/ui/field_shortcut_hint.tscn" id="shortcut_hint"]
 [ext_resource type="Texture2D" path="res://assets/ui/nameplate.png" id="plaque"]
 [ext_resource type="PackedScene" path="res://features/progression/skill_panel.tscn" id="skills"]
@@ -22,6 +23,10 @@ anchor_bottom = 1.0
 texture_filter = 1
 mouse_filter = 2
 script = ExtResource("ui")
+
+[node name="SelectionSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("selection_sound")
+volume_db = -13.0
 
 [node name="FieldHUD" type="Control" parent="."]
 anchor_right = 1.0

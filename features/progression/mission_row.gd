@@ -20,7 +20,3 @@ func present_task(caption: String, complete: bool) -> void:
 		$Body/Goal.add_theme_color_override("font_color", get_theme_color(&"completed_font_color", label_style))
 	else:
 		$Body/Goal.remove_theme_color_override("font_color")
-
-func show_reward(caption: String) -> void:
-	$Body/Reward.visible = not caption.is_empty()
-	$Body/Reward/Amount.text = caption

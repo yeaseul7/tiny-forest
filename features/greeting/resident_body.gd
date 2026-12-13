@@ -2,11 +2,12 @@ extends Sprite2D
 
 ## 필드에서 얼굴의 눈과 안경테가 구분되는 표시 배율. 발의 원점은 그대로 둔다.
 const FIELD_SCALE := 1.125
+const STAND_FRAME := {&"down": 0, &"left": 1, &"right": 2, &"up": 3}
 
 @export var stride_frames: SpriteFrames
 @export var stride_height := 105.0
+@export var display_scale := FIELD_SCALE
 @export var threshold_travel := 6.0
-@export var mirror_second_front_step := false
 ## 정면 `idle`(반복)과 `action`(1회) 동작. 칸 크기와 발 기준점은 정면 대기 원화와 같다.
 @export var pose_frames: SpriteFrames
 ## 장소별 작업은 첫 프레임에서 도구를 준비하고 같은 동작을 한 번씩 재생한다.
@@ -15,20 +16,21 @@ const FIELD_SCALE := 1.125
 @export var action_interval := Vector2(8.0, 15.0)
 ## 플레이어를 바라보기 시작하는 거리(칸).
 @export var notice_tiles := 1.6
-## 농부를 바라볼 때 쓰는 걷기 시트의 발 모은 프레임. 없는 방향은 0번이고,
-## -1이면 그 방향에 서 있는 프레임이 없어 정면 대기 첫 자세를 유지한다.
+## 별도 서기 자세가 없는 주민이 농부를 바라볼 때 쓰는 걷기 시트의 프레임.
 @export var facing_frames: Dictionary[StringName, int] = {}
 var _walk := AnimatedSprite2D.new()
 var _pose := Sprite2D.new()
+var _boots: Sprite2D
 var _moving := false
 var _acting := false
 var _frame := 0
 var _frame_time := 0.0
 var _until_action := 0.0
 var _rng := RandomNumberGenerator.new()
+var _talk_motion: Tween
 
 func _ready() -> void:
-	scale *= FIELD_SCALE
+	scale *= display_scale
 	_walk.sprite_frames = stride_frames
 	_walk.centered = false
 	_walk.offset = Vector2(-32, -106)
@@ -39,6 +41,13 @@ func _ready() -> void:
 	_pose.offset = offset
 	_pose.hide()
 	add_child(_pose)
+	# 우디의 옆·뒤 서기 자세는 방향별 상체에 대기 자세의 장화를 맞춘다.
+	if pose_frames != null and pose_frames.has_animation(&"boots"):
+		_boots = Sprite2D.new()
+		_boots.texture = pose_frames.get_frame_texture(&"boots", 0)
+		_boots.offset.y = -_boots.texture.get_height() * 0.5
+		_boots.show_behind_parent = true
+		_pose.add_child(_boots)
 	# 게임에서는 전역 난수가 실행마다 달라지고, 테스트가 전역 시작값을 고정하면 행동 간격도 고정된다.
 	_rng.seed = randi()
 	_until_action = _next_interval()
@@ -83,7 +92,7 @@ func is_acting() -> bool:
 
 ## 화면 갱신에서만 동작을 고른다. 게임 상태는 바꾸지 않는다.
 func _process(delta: float) -> void:
-	if pose_frames == null or _moving or not is_visible_in_tree():
+	if pose_frames == null or _moving or _talk_motion != null or not is_visible_in_tree():
 		return
 	var farmer := _nearby_farmer()
 	if farmer != null and (not _acting or farmer.get("interaction_blocked")):
@@ -124,15 +133,54 @@ func _advance(animation: StringName, delta: float) -> void:
 	_show_pose(animation, _frame)
 
 func face_farmer(farmer: Node2D) -> void:
+	face_direction(farmer.global_position - global_position)
+
+func face_direction(direction: Vector2) -> void:
 	_acting = false
-	var facing := _facing(farmer.global_position - global_position)
+	var facing := _facing(direction)
 	_frame = 0
 	_frame_time = 0.0
-	var index: int = facing_frames.get(facing, 0)
-	if facing == &"down" or index < 0:
+	if facing == &"down":
 		_show_pose(&"idle", 0)
+	elif pose_frames.has_animation(&"stand"):
+		_show_pose(&"stand", STAND_FRAME[facing])
+		if _boots != null:
+			_boots.flip_h = facing == &"left"
 	else:
-		_show_stride(facing, index)
+		_show_stride(facing, facing_frames.get(facing, 0))
+
+## 실내 이동과 작업이 멈춘 동안에도 대화 상대의 상체만 움직인다.
+func start_talking(farmer: Node2D) -> void:
+	stop_talking()
+	face_farmer(farmer)
+	var motion := ShaderMaterial.new()
+	motion.shader = preload("res://features/greeting/talk_motion.gdshader")
+	var sprite: CanvasItem = _pose if _pose.visible else _walk
+	sprite.material = motion
+	_talk_motion = create_tween().set_loops()
+	var animate := func(phase: float) -> void: motion.set_shader_parameter(&"phase", phase)
+	_talk_motion.tween_method(animate, 0.0, 1.0, 4.8)
+
+## 이장님은 발이 고정된 정면 원화로 한 번 끄덕이고 잠시 쉰다.
+func start_front_talking() -> void:
+	if _talk_motion != null:
+		return
+	stand()
+	_talk_motion = create_tween().set_loops()
+	_talk_motion.tween_interval(0.3)
+	var frame_time := 1.0 / pose_frames.get_animation_speed(&"action")
+	for frame in pose_frames.get_frame_count(&"action"):
+		_talk_motion.tween_callback(_show_pose.bind(&"action", frame)).set_delay(frame_time)
+	_talk_motion.tween_callback(_show_pose.bind(&"idle", 0))
+	_talk_motion.tween_interval(3.0)
+
+func stop_talking() -> void:
+	if _talk_motion == null:
+		return
+	_talk_motion.kill()
+	_talk_motion = null
+	_pose.material = null
+	_walk.material = null
 
 func _nearby_farmer() -> Node2D:
 	var farmer := get_tree().get_first_node_in_group(&"farmer") as Node2D
@@ -152,6 +200,9 @@ func _weather_calms() -> bool:
 
 func _show_pose(animation: StringName, index: int) -> void:
 	_walk.hide()
+	if _boots != null:
+		_boots.visible = animation == &"stand"
+		_boots.self_modulate = Color(self_modulate, 1)
 	_pose.texture = pose_frames.get_frame_texture(animation, index)
 	# 작업 셀은 긴 도구의 여백만 넓다. 정면 원화와 아래쪽 중앙 발선을 맞춘다.
 	_pose.offset = offset + (texture.get_size() - _pose.texture.get_size()) * Vector2(0.5, 1.0)
@@ -161,10 +212,10 @@ func _show_pose(animation: StringName, index: int) -> void:
 
 func _show_stride(facing: StringName, index: int) -> void:
 	_pose.hide()
+	# 문턱을 넘을 때의 높이는 cross_threshold가 해당 프레임에만 적용한다.
+	_walk.position.y = 0.0
 	_walk.animation = facing
 	_walk.frame = index
-	# 두 번째 디딤만 반전한다. 발을 모은 프레임까지 뒤집으면 얼굴이 좌우로 깜빡인다.
-	_walk.flip_h = mirror_second_front_step and facing == &"down" and index == 2
 	_walk.self_modulate = Color(self_modulate, 1)
 	self_modulate.a = 0
 	_walk.show()

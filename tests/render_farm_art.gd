@@ -40,7 +40,8 @@ func run() -> void:
 		view.configure(grid)
 		# 지면 연결을 검수하는 화면에는 장식이나 UI를 겹치지 않는다.
 		for decoration in view.get_children():
-			decoration.hide()
+			if decoration is CanvasItem and decoration.name != &"BedRim":
+				decoration.hide()
 		var camera := Camera2D.new()
 		camera.position = (Vector2(grid.bed_rect.position) + Vector2(grid.bed_rect.size) * 0.5) * grid.tile_size
 		camera.zoom = Vector2.ONE * (3.0 if example < 2 else 2.0)

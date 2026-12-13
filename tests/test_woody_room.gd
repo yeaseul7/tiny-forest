@@ -54,7 +54,9 @@ func run() -> void:
 		check(room.guest.position.y < start.y - 35 and player.position == porch, "입구에서 방 중앙까지 걸어간다")
 		check(not room._can_stand(Vector2(50, 78)) and not room._can_stand(Vector2(211, 73)) and not room._can_stand(Vector2(242, 82)), "바이스 작업대·등불 협탁·침대의 발치에서 멈춘다")
 		check(not room._can_stand(Vector2(24, 113)) and not room._can_stand(Vector2(30, 164)), "서쪽 벽의 판재와 통나무를 통과하지 않는다")
-		check(room._can_stand(Vector2(53, 132)) and room._can_stand(Vector2(150, 75)) and room._can_stand(Vector2(242, 92)), "목재 더미 옆 마루와 창가, 침대 앞을 걸을 수 있다")
+		check(not room._can_stand(Vector2(150, 75)) and not room._can_stand(Vector2(216, 139)), "싱크대와 강아지 집 작업 책상을 통과하지 않는다")
+		check(room._can_stand(Vector2(53, 132)) and room._can_stand(Vector2(150, 90)) and room._can_stand(Vector2(242, 92)), "목재 더미 옆 마루와 싱크대 앞, 침대 앞을 걸을 수 있다")
+		check(room._can_stand(Vector2(158, 139)) and room._can_stand(Vector2(216, 162)), "작업 책상 옆 중앙 통로와 책상 앞은 열려 있다")
 		key(KEY_SPACE)
 		check(not greeting.talking_to_woody and not iris.mask.visible, "방 중앙에서 멀리 있는 우디와 문은 작동하지 않는다")
 		if rainy:
@@ -103,7 +105,10 @@ func check_rainy_visit(room: Control, greeting: Node) -> void:
 	check(body.is_acting(), "손님이 곁에 서 있어도 말을 걸기 전에는 작업을 이어간다")
 	click(room.layout.get_global_transform_with_canvas() * (room.host.position + Vector2.UP * 14))
 	check(greeting.talking_to_woody and room.is_visible_in_tree() and not room.is_physics_processing() and not room.request_marker.is_visible_in_tree(), "우디를 누르면 목공소에서 대화하고 이동을 멈춘다")
-	check(not body.is_acting() and body._pose.texture == body.pose_frames.get_frame_texture(&"idle", 0) and not body.is_processing(), "대패질 중 말을 걸면 즉시 손을 멈추고 손님을 맞는다")
+	check(not body.is_acting() and body._pose.texture == body.pose_frames.get_frame_texture(&"idle", 0) and not body._boots.is_visible_in_tree() and not body.is_processing(), "대패질 중 말을 걸면 평소 정면 모습으로 손님을 맞는다")
+	await create_timer(0.4).timeout
+	var motion: ShaderMaterial = body._pose.material
+	check(motion != null and float(motion.get_shader_parameter(&"phase")) > 0.0 and body.position == foot and not body.is_acting(), "실내 이동이 멈춰도 발을 고정한 채 대화 동작이 진행된다")
 	game.calendar.played_seconds = 0
 	game._update_weather()
 	check(room.host.is_visible_in_tree() and game.grid.woody_indoors and not farm.get_node("FarmView").find_child("Woody", true, false).visible, "대화 도중 비가 그쳐도 우디는 방 안에만 있다")
@@ -114,6 +119,7 @@ func check_rainy_visit(room: Control, greeting: Node) -> void:
 		await process_frame
 	check(not greeting.talking_to_woody and greeting.woody == greeting.Woody.MET and room.is_physics_processing() and player.interaction_blocked, "실내 대화도 같은 의뢰를 진행시키고 방 안 이동으로 복귀한다")
 	check(not room.host.visible, "대화를 끝낸 뒤 맑아진 날씨를 반영한다")
+	check(body._pose.material == null, "대화 중 날씨가 바뀌어도 실내 대화 동작이 끝난다")
 	room.guest.position = room.host.position
 	game._process(900)
 	check(room.host.visible and room._can_stand(room.guest.position), "손님이 작업 자리에 있을 때 비가 와도 발이 겹치지 않는다")

@@ -24,6 +24,7 @@ var facing := Vector2i.LEFT
 func _ready() -> void:
 	background.scale = Vector2.ONE * ROOM_SCALE
 	$Layout/Vignette.scale = background.scale * background.texture.get_size() / $Layout/Vignette.texture.get_size()
+	host.set_process(false)
 	set_physics_process(false)
 
 func fit(screen: Rect2) -> void:
@@ -103,8 +104,11 @@ func interact(event: InputEvent) -> void:
 	elif host.visible and _near_host():
 		var target := layout.to_global(point)
 		var on_marker := request_marker.is_visible_in_tree() and request_marker.get_rect().has_point(request_marker.to_local(target))
-		if not click or on_marker or host.get_rect().has_point(host.to_local(target)):
+		if not click or on_marker or _points_at_host(target):
 			talk_requested.emit()
+
+func _points_at_host(target: Vector2) -> bool:
+	return host.get_rect().has_point(host.to_local(target))
 
 func _request_exit() -> void:
 	stop_walking()

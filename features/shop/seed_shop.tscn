@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" path="res://features/ui/wood_frame.tscn" id="wood_frame"]
 [ext_resource type="Script" path="res://features/shop/seed_shop.gd" id="script"]
 [ext_resource type="AudioStream" path="res://assets/audio/coin.wav" id="sound"]
+[ext_resource type="AudioStream" path="res://assets/audio/buy.wav" id="purchase_sound"]
+[ext_resource type="AudioStream" path="res://assets/audio/ui-click.wav" id="selection_sound"]
 
 [ext_resource type="Texture2D" path="res://assets/ui/empty_basket.png" id="basket"]
 
@@ -88,12 +90,13 @@ offset_bottom = -58.0
 grow_horizontal = 0
 grow_vertical = 0
 
-[node name="WoodRequest" type="Button" parent="Dialogue/Requests"]
+[node name="FirstOrder" type="Button" parent="Dialogue/Requests"]
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(0, 36)
 theme_type_variation = &"DialogueChoice"
 mouse_default_cursor_shape = 2
+text = "제철 채소 의뢰 받기"
 
 [node name="DeliverOrder" type="Button" parent="Dialogue/Requests"]
 unique_name_in_owner = true
@@ -236,3 +239,12 @@ size_flags_horizontal = 4
 unique_name_in_owner = true
 stream = ExtResource("sound")
 volume_db = -10.0
+
+[node name="PurchaseSound" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("purchase_sound")
+volume_db = -13.0
+
+[node name="SelectionSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("selection_sound")
+volume_db = -13.0

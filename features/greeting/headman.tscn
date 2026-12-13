@@ -29,12 +29,7 @@ centered = false
 offset = Vector2(-24, -105)
 script = ExtResource("motion")
 stride_frames = ExtResource("body")
-mirror_second_front_step = true
 pose_frames = ExtResource("poses")
-facing_frames = Dictionary[StringName, int]({
-&"left": 1,
-&"right": 1
-})
 
 [node name="RequestMarker" type="Sprite2D" parent="."]
 visible = false

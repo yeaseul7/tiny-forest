@@ -25,11 +25,11 @@ missions = {2: [
     "detail": "axe"
   },
   {
-    "id": "shop_wood_order",
-    "giver": "shopkeeper",
-    "on_request": true,
-    "preview": "상점 주인에게\n목재가 필요한지 물어보기",
-    "label": "상점에 목재 5개 가져다주기"
+    "id": "logging_collect_wood",
+    "label": "목재 5개 모으기",
+    "action": "acquire",
+    "items": ["wood"],
+    "goal": 5
   }
 ], 3: [
   {

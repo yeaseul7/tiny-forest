@@ -166,6 +166,8 @@ func _convert_selected() -> void:
 	inventory.apply_bag_conversion(_bag_cursor, conversion.action)
 
 func choose(slot: Slot) -> void:
+	if panel.visible and not slot.item_id.is_empty():
+		$SelectionSound.play()
 	if slot.quick:
 		_bag_cursor = -1
 		inventory.select_slot(slot.index)
@@ -209,6 +211,8 @@ func _shortcut(slot_index: int) -> void:
 			id = hovered.item_id
 	if id.is_empty():
 		inventory.select_slot(slot_index)
+		if panel.visible and not inventory.slot_item(slot_index).is_empty():
+			$SelectionSound.play()
 	else:
 		var source := _bag_cursor if _bag_cursor >= 0 else hovered.index
 		_bag_cursor = -1

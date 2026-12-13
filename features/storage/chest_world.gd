@@ -1,6 +1,7 @@
 extends Node2D
 
 signal open_requested(cell: Vector2i)
+signal bundle_unpacked
 signal notice(text: String)
 const FRAMES := preload("res://assets/structures/chest_frames.tres")
 const FACING_ANIMATIONS: Array[StringName] = [&"open", &"open_west", &"open_north", &"open_east"]
@@ -133,5 +134,7 @@ func interact(target: Vector2i) -> void:
 	if grid.chests.has(target):
 		open_requested.emit(target)
 	elif grid.bundles.has(target):
-		if not grid.unpack_bundle(target, inventory):
+		if grid.unpack_bundle(target, inventory):
+			bundle_unpacked.emit()
+		else:
 			notice.emit(tr("나뭇가지 100개를 담을 공간이 부족해요."))

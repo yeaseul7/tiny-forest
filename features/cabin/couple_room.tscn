@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://features/cabin/cabin_room.tscn" id="cabin"]
+[ext_resource type="Script" path="res://features/cabin/couple_room.gd" id="room"]
+[ext_resource type="Texture2D" path="res://assets/structures/farm_couple_room.png" id="interior"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/farm_couple_frames.tres" id="residents"]
+
+[node name="CoupleRoom" instance=ExtResource("cabin")]
+script = ExtResource("room")
+screen_fraction = 0.96
+walkable_floor = Rect2(16, 74, 256, 105)
+doorway = Rect2(122, 176, 43, 16)
+entry_position = Vector2(144, 166)
+furniture = Array[Rect2]([
+Rect2(23, 52, 64, 46),
+Rect2(34, 120, 55, 41),
+Rect2(19, 119, 26, 42),
+Rect2(79, 119, 26, 42),
+Rect2(176, 56, 83, 30),
+Rect2(250, 53, 29, 65),
+Rect2(199, 105, 80, 38)
+])
+
+[node name="Background" parent="Layout" index="0"]
+material = null
+texture = ExtResource("interior")
+
+[node name="Vignette" parent="Layout" index="2"]
+visible = false
+
+[node name="Host" parent="Layout/Actors" index="0"]
+position = Vector2(141, 83)
+texture = null
+scale = Vector2(0.92, 0.92)
+display_scale = 1.0
+pose_frames = null
+stride_frames = null
+
+[node name="Couple" type="AnimatedSprite2D" parent="Layout/Actors/Host"]
+texture_filter = 1
+sprite_frames = ExtResource("residents")
+animation = &"window_tea"
+centered = false
+offset = Vector2(-24, -41)
+
+[node name="TalkHint" type="Label" parent="."]
+visible = false
+offset_left = 8.0
+offset_top = 8.0
+mouse_filter = 2
+theme_type_variation = &"HudText"
+text = "클릭 / Space · 부부와 대화"

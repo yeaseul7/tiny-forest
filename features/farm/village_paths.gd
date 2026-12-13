@@ -15,11 +15,15 @@ var headman_cells: Dictionary[Vector2i, bool] = {}
 var woody := PackedVector2Array()
 var woody_route := PackedVector2Array()
 var woody_cells: Dictionary[Vector2i, bool] = {}
+var couple := PackedVector2Array()
+var couple_cells: Dictionary[Vector2i, bool] = {}
 
 func configure(grid: RefCounted, occupied: Dictionary, saved_route := PackedVector2Array()) -> void:
 	woody.clear()
 	woody_route.clear()
 	woody_cells.clear()
+	couple.clear()
+	couple_cells.clear()
 	main.clear()
 	main_cells.clear()
 	gate.clear()
@@ -35,18 +39,29 @@ func configure(grid: RefCounted, occupied: Dictionary, saved_route := PackedVect
 	var top: float = grid.fence_rect().end.y
 	var bottom: float = grid.home.end.y * tile
 	var exit_x: float = grid.trail_exit_x * tile
-	if grid.uses_straight_lane():
+	if grid.uses_east_lane():
 		var porch_y: int = grid.bed_rect.get_center().y + grid.layout.woody_house_offset.y + 1
-		for y in range(porch_y, grid.home.end.y):
-			main.append(Vector2(exit_x, (y + 0.5) * tile))
-			main_cells[Vector2i(floori(grid.trail_exit_x), y)] = true
-		main.append(Vector2(exit_x, bottom))
+		if grid.uses_curved_lane():
+			var start := (porch_y + 0.5) * tile
+			var steps := ceili((bottom - start) / (tile * 0.25))
+			for i in range(steps + 1):
+				var t := float(i) / steps
+				var taper := smoothstep(0.0, 0.15, t) * smoothstep(0.0, 0.15, 1.0 - t)
+				var bend := (0.52 * sin(TAU * t) + 0.14 * sin(2.0 * TAU * t)) * taper
+				main.append(Vector2(exit_x + tile * bend, lerpf(start, bottom, t)))
+			for y in range(porch_y, grid.home.end.y):
+				main_cells[grid.cell_at(junction_at((y + 0.5) * tile))] = true
+		else:
+			for y in range(porch_y, grid.home.end.y):
+				main.append(Vector2(exit_x, (y + 0.5) * tile))
+				main_cells[Vector2i(floori(grid.trail_exit_x), y)] = true
+			main.append(Vector2(exit_x, bottom))
 		var opening: Vector2i = grid.boundary.gate_cell()
-		var lane_x := floori(grid.trail_exit_x)
-		if opening.x < lane_x:
-			var y := (opening.y + 0.5) * tile
-			gate = PackedVector2Array([Vector2(opening.x * tile, y), Vector2(exit_x, y)])
-			for x in range(opening.x, lane_x):
+		var y := (opening.y + 0.5) * tile
+		var join := junction_at(y)
+		if join.is_finite() and opening.x < floori(join.x / tile):
+			gate = PackedVector2Array([Vector2(opening.x * tile, y), join])
+			for x in range(opening.x, floori(join.x / tile)):
 				main_cells[Vector2i(x, opening.y)] = true
 	elif grid.farm_meadow.has_area():
 		var center := Vector2(grid.bed_rect.get_center())
@@ -100,6 +115,27 @@ func set_woody_route(grid: RefCounted, route: PackedVector2Array) -> void:
 	woody_route = route
 	woody = _register_route(grid, route, woody_cells)
 
+func connect_couple(grid: RefCounted, occupied: Dictionary) -> void:
+	couple.clear()
+	couple_cells.clear()
+	if not grid.uses_curved_lane() or not grid.couple_home.lot.has_area() or main.is_empty():
+		return
+	var blocked := occupied.duplicate()
+	var lot: Rect2i = grid.couple_home.lot
+	var gate_foot: Vector2 = grid.couple_home.gate_foot()
+	var approach: Vector2i = grid.cell_at(gate_foot) + Vector2i.DOWN
+	for y in range(lot.position.y, lot.end.y):
+		for x in range(lot.position.x, lot.end.x):
+			var cell := Vector2i(x, y)
+			if cell != approach:
+				blocked[cell] = true
+	blocked[grid.cell_at(grid.woody_foot)] = true
+	for cell: Vector2i in grid.yard_props:
+		blocked[cell] = true
+	var fork_y := maxf(grid.cell_center(approach).y, main[0].y + grid.tile_size)
+	var route := route_to(grid, blocked, gate_foot, Rect2i(), fork_y)
+	couple = _register_route(grid, route, couple_cells)
+
 func connect_cabin(grid: RefCounted) -> void:
 	cabin.clear()
 	cabin_cells.clear()
@@ -142,7 +178,7 @@ func _cabin_to_field(grid: RefCounted, door: Vector2) -> PackedVector2Array:
 	return PackedVector2Array()
 
 func has_resident_path(cell: Vector2i) -> bool:
-	return headman_cells.has(cell) or woody_cells.has(cell)
+	return headman_cells.has(cell) or woody_cells.has(cell) or couple_cells.has(cell)
 
 # 설치물 아래의 길도 같은 자리에 복원한다. 옛 저장이나 집이 이전된 경우에는 새로 연결한다.
 func matches_road(grid: RefCounted, route: PackedVector2Array, door: Vector2) -> bool:
@@ -167,9 +203,9 @@ func _register_route(grid: RefCounted, route: PackedVector2Array, cells: Diction
 		cells[grid.cell_at(point)] = true
 	if route.is_empty():
 		return PackedVector2Array()
-	if grid.uses_straight_lane():
+	if grid.uses_east_lane() and not grid.uses_curved_lane():
 		return _bevel_turns(route, grid.tile_size * 0.15)
-	var lane := _bevel_turns(route, grid.tile_size * 0.36)
+	var lane := _bevel_turns(route, grid.tile_size * (0.25 if grid.uses_curved_lane() else 0.36))
 	if grid.layout.generation < 2:
 		return lane
 	var path := PackedVector2Array([lane[0]])
@@ -198,7 +234,9 @@ func junction_at(y: float) -> Vector2:
 	return Vector2.INF
 
 func square_center(grid: RefCounted) -> Vector2:
-	if grid.uses_straight_lane():
+	if grid.uses_east_lane():
+		if grid.uses_curved_lane():
+			return junction_at(grid.shop_door.y + grid.tile_size)
 		return Vector2(grid.trail_exit_x * grid.tile_size, grid.shop_door.y + grid.tile_size)
 	if grid.farm_meadow.has_area():
 		return (Vector2(grid.bed_rect.get_center()) + grid.COMMON_OFFSET) * grid.tile_size
@@ -214,14 +252,15 @@ func village_fork(grid: RefCounted) -> Vector2:
 		height = minf(height, (grid.bed_rect.end.y + 2.5) * grid.tile_size)
 	return junction_at(height)
 
-func route_to(grid: RefCounted, occupied: Dictionary, door: Vector2, reserved := Rect2i()) -> PackedVector2Array:
+func route_to(grid: RefCounted, occupied: Dictionary, door: Vector2, reserved := Rect2i(), branch_y := INF) -> PackedVector2Array:
 	var approach: Vector2i = grid.cell_at(door) + Vector2i.DOWN
 	var tile: int = grid.tile_size
 	var preferred_fork := village_fork(grid)
 	var preferred_y: float = preferred_fork.y if preferred_fork.is_finite() else grid.cell_center(approach).y
-	var straight_lane: bool = grid.uses_straight_lane()
+	var straight_lane: bool = grid.uses_east_lane()
 	if straight_lane:
-		preferred_y = clampf(grid.cell_center(approach).y, main[0].y, main[-1].y)
+		var target_y: float = branch_y if is_finite(branch_y) else grid.cell_center(approach).y
+		preferred_y = clampf(target_y, main[0].y, main[-1].y)
 	var lane := floori(preferred_y / tile)
 	var fork_point := junction_at(preferred_y)
 	var map := AStarGrid2D.new()

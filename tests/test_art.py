@@ -132,10 +132,10 @@ class ArtTests(unittest.TestCase):
                             self.assertEqual(image.crop(rect).tobytes(), spring.crop(rect).tobytes())
                 self.assertEqual(len(variants), 4, source)
 
-    def test_original_common_crop_frames(self):
+    def test_common_crop_base_frames_match_art_record(self):
         sheets = {
-            'spring/lettuce_stages.png': 'efe9a5094d51462224da19d19d46322f8cfee47c463d5678ab9ce4145c4f34ef',
-            'year_round/scallion_stages.png': '3e7bdaab916b48c653cd613ccdaae9f6a2b2b2dad6a9bc08ebb75563245d1810',
+            'spring/lettuce_stages.png': '99bd3b605941f6b1903c539f55275d1062a1f2d2421a07ae906878ad51159bf1',
+            'year_round/scallion_stages.png': '32c77e117e70c55beeb9927b01621f79bc53a8a41ef131b97290f33a55c4fcd9',
         }
         for path, expected in sheets.items():
             with self.subTest(path=path), Image.open(ROOT / 'assets/crops' / path) as sheet:

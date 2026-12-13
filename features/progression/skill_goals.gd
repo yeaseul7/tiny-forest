@@ -3,7 +3,7 @@ extends ScrollContainer
 const ROW := preload("res://features/progression/mission_row.tscn")
 const LEVEL := preload("res://features/progression/mission_level.tscn")
 
-func present(inventory: RefCounted, groups: Dictionary, rewards: Dictionary) -> void:
+func present(groups: Dictionary) -> void:
 	for child in %Rows.get_children():
 		%Rows.remove_child(child)
 		child.queue_free()
@@ -20,17 +20,6 @@ func present(inventory: RefCounted, groups: Dictionary, rewards: Dictionary) -> 
 			var row := ROW.instantiate()
 			section.get_node("Content/Missions").add_child(row)
 			row.present(entry, entry.value, entry.complete)
-			row.show_reward(_reward_text(inventory, entry.get("reward_steps", []), rewards))
-
-func _reward_text(inventory: RefCounted, steps: Array, rewards: Dictionary) -> String:
-	var lines := PackedStringArray()
-	for step: Dictionary in steps:
-		var paid: int = inventory.paid_request_amount(step.id)
-		if paid > 0:
-			lines.append(tr(step.label) % paid)
-		elif rewards.has(step.id):
-			lines.append(tr(step.label) % inventory.remaining_request_amount(step.id, rewards[step.id]))
-	return "\n".join(lines)
 
 func reveal_latest() -> void:
 	if %Rows.get_child_count() > 0:

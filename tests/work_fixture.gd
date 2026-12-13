@@ -43,7 +43,9 @@ static func finish_first_greeting(game: Node) -> void:
 			if greeting.phase != greeting.Phase.APPROACH:
 				break
 			game.get_node("Farm/Headman/Visit").advance(0.1)
-	for page in range(greeting.phase, greeting.Phase.ASK_WORKBENCH + 1):
+	for page in greeting.LINES.size():
+		if not greeting.visible:
+			break
 		if greeting.phase == greeting.Phase.NAME:
 			greeting.name_field.text = "나리"
 			greeting.name_field.text_submitted.emit("나리")

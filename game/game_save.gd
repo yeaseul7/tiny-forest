@@ -1,6 +1,6 @@
 extends RefCounted
 
-const VERSION := 3
+const VERSION := 4
 const MAX_BYTES := 4 * 1024 * 1024
 const INTERVAL := 5.0
 const OLD_TWIG_BUNDLE := "twig_bundle_5"
@@ -157,7 +157,56 @@ func read(candidate: String) -> Dictionary:
 	if bytes.is_empty() or hash(bytes) != checksum:
 		return {}
 	var data = bytes_to_var(bytes)
-	return data if data is Dictionary else {}
+	if not data is Dictionary:
+		return {}
+	if version < 4:
+		migrate_quest_layers(data)
+	return data
+
+# 옛 의뢰와 관련된 증거만 옮긴다. 지급 영수증, 지갑, 숙련도 레벨은 그대로 둔다.
+static func migrate_quest_layers(data: Dictionary) -> void:
+	var bag: Variant = data.get("inventory")
+	if not bag is Dictionary or not bag.get("progression") is Dictionary:
+		return
+	var progress: Dictionary = bag.progression
+	var completed: Variant = progress.get("completed", [])
+	var records: Variant = progress.get("history", {})
+	var receipts: Variant = bag.get("paid_request_rewards", {})
+	if not completed is Array or not records is Dictionary or not receipts is Dictionary:
+		return
+	var feast_done: bool = data.get("feast_request") == 2 or "farming_deliver_lettuce" in completed
+	if feast_done:
+		data["feast_request"] = 2
+		# 전달 직후에는 수업 값이 없거나 NONE인 구버전도 있다.
+		if data.get("fertilizer_lesson", 0) == 0:
+			data["fertilizer_lesson"] = 5
+		if "farming_deliver_lettuce" not in completed:
+			completed.append("farming_deliver_lettuce")
+		var recipes: Variant = progress.get("recipes", [])
+		if recipes is Array and "recipe_fertilizer" not in recipes:
+			recipes.append("recipe_fertilizer")
+			progress["recipes"] = recipes
+	var hoe_harvests: Variant = data.get("shop_hoe_harvests", -1)
+	if hoe_harvests is int and hoe_harvests > 0 and not records.keys().any(func(key): return key is String and key.begins_with("harvest_tool/") and key.ends_with("/hoe")):
+		records["harvest_tool//hoe"] = hoe_harvests
+	if data.get("shop_hoe_followup_seen", false) and "shop_hoe_lesson" not in completed:
+		completed.append("shop_hoe_lesson")
+	if receipts.get("shop_wood_order", 0) is int and receipts.get("shop_wood_order", 0) > 0 and "shop_wood_order" not in completed:
+		completed.append("shop_wood_order")
+	if data.get("kimjang_request") == 2 and "farming_deliver_scallion" not in completed:
+		completed.append("farming_deliver_scallion")
+	if data.get("fertilizer_lesson") == 6 and "farming_make_fertilizer" not in completed:
+		completed.append("farming_make_fertilizer")
+	if (data.get("feast_request") in [1, 2] or "headman_workbench" in receipts) and "farming_place_workbench" not in completed:
+		completed.append("farming_place_workbench")
+	progress["completed"] = completed
+	progress["history"] = records
+	# 선물을 받았다면 카운터에서 바로 납품할 수 있다. 수령 전에는 카운터에서 이어 받는다.
+	if data.get("shop_intro") in [5, 6]:
+		data["shop_intro"] = 7
+	# 망가진 작업대 납품을 이미 기다리던 농장은 기존 카운터 납품을 유지한다.
+	if data.get("shop_wood_request") == 1:
+		data["shop_wood_request"] = 2
 
 func write(data: Dictionary) -> bool:
 	var bytes := var_to_bytes(data)

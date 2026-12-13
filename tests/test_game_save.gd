@@ -448,6 +448,55 @@ func check_old_twig_bundles() -> void:
 		DirAccess.remove_absolute(path + suffix)
 	path = original
 
+func write_v3(candidate: String, data: Dictionary) -> bool:
+	var file := FileAccess.open(candidate, FileAccess.WRITE)
+	if file == null:
+		return false
+	var bytes := var_to_bytes(data)
+	file.store_buffer("TFRM".to_ascii_buffer())
+	file.store_32(3)
+	file.store_32(hash(bytes))
+	file.store_buffer(bytes)
+	file.close()
+	return true
+
+func check_quest_layer_migration() -> void:
+	var data := {
+		"feast_request": 2,
+		"fertilizer_lesson": 7,
+		"shop_intro": 5,
+		"shop_order_season": "spring",
+		"shop_hoe_harvests": 3,
+		"shop_hoe_followup_seen": true,
+		"shop_wood_request": 1,
+		"kimjang_request": 2,
+		"inventory": {
+			"money": 17,
+			"paid_request_rewards": {"headman_workbench": 10, "feast_deliver_lettuce": 30},
+			"progression": {"levels": {"farming": 4, "logging": 2}, "completed": ["shop_wood_order"], "recipes": []},
+		},
+	}
+	var original: Dictionary = data.duplicate(true)
+	var candidate := path + ".quest-v3"
+	check(write_v3(candidate, data), "이전 형식의 의뢰 저장 파일 준비")
+	var migrated := Save.new().read(candidate)
+	var bag: Dictionary = migrated.inventory
+	var progress := preload("res://features/progression/progression.gd").new()
+	progress.restore(bag.progression)
+	check(bag.money == original.inventory.money and bag.paid_request_rewards == original.inventory.paid_request_rewards, "이미 지급한 제작대 10원과 지갑을 보존")
+	check(progress.level("farming") == 4 and progress.level("logging") == 2 and progress.learned.has("recipe_fertilizer"), "기존 레벨을 유지하고 다시 찾아가기 대신 제작법 지급")
+	for id in ["farming_harvest_spinach", "farming_harvest_with_hoe", "logging_collect_wood", "farming_harvest_scallion"]:
+		check(progress.completed.has(id), "이전 의뢰를 기본 미션 이력으로 이관 · " + id)
+	check(migrated.shop_intro == 7 and migrated.shop_wood_request == 2, "받은 제철 씨앗을 중복 지급하지 않고 옛 목재 의뢰는 상점에서 이어서 진행")
+	var waiting := original.duplicate(true)
+	waiting.erase("feast_request")
+	waiting.fertilizer_lesson = 0
+	waiting.inventory.progression.completed = ["farming_deliver_lettuce"]
+	check(write_v3(candidate, waiting), "전달 완료 ID만 남고 비료 수업을 시작하지 않은 저장 준비")
+	var recovered := Save.new().read(candidate)
+	check(recovered.feast_request == 2 and recovered.fertilizer_lesson == 5 and "recipe_fertilizer" in recovered.inventory.progression.recipes, "다시 찾아가기 없이 전달 상태와 비료 제작법 복구")
+	DirAccess.remove_absolute(candidate)
+
 func check_old_house_site() -> void:
 	var original := path
 	var save := Save.new()
@@ -465,7 +514,7 @@ func check_old_house_site() -> void:
 	chest.slots[1] = {"id": "spinach", "count": 3}
 	path += ".old-house-site"
 	save.path = path
-	check(save.write(data), "이장님 댁 예정지에 상자가 있는 이전 저장 준비")
+	check(write_v3(path, data), "이장님 댁 예정지에 상자가 있는 이전 저장 준비")
 	var game = await open_farm()
 	var new_door: Vector2 = game.grid.headman_door
 	check(game.grid.chests.has(site) and game.grid.headman_lot.has_area() and not game.grid.is_headman_site(site), "상자를 보존하고 빈자리에 집 배치")
@@ -476,7 +525,7 @@ func check_old_house_site() -> void:
 	var inv = game.inventory
 	var chest_store = game.grid.chests[site].store
 	check(chest_store.total("mattock") == 1 and inv.progression.learned.has("recipe_fertilizer"), "집터 재배치와 같은 저장에서 예전 괭이와 비료 제작법 복원")
-	check(inv.progression.history.count("place", "workbench") == 1 and inv.progression.history.count("deliver", "lettuce", "headman") == 5, "재접속해도 옛 제작대 설치와 전달 실적을 한 번씩만 복구")
+	check(inv.progression.completed.has("farming_place_workbench") and inv.progression.completed.has("farming_harvest_spinach"), "재접속해도 옛 설치 및 시금치 의뢰를 새 기본 미션으로 보존")
 	check(inv.harvested_quantity("spinach") == 1 and inv.add_item("spinach", 3) and inv.harvested_quantity("spinach") == 1, "이전 상자에 보관한 세 포기는 지급받은 시금치로 대체할 수 없음")
 	check(inv.transfer(chest_store, false, chest_store.find("spinach"), 3) and inv.harvested_quantity("spinach") == 4, "이전 상자에서 꺼낸 수확물 출처 복원")
 	check(game.grid.headman_door == new_door and game.grid.chests.has(site), "다시 불러와도 집과 상자의 위치 보존")
@@ -487,6 +536,7 @@ func check_old_house_site() -> void:
 	path = original
 
 func run() -> void:
+	check_quest_layer_migration()
 	var args := OS.get_cmdline_user_args()
 	if args.size() == 2 and args[0] in ["--prepare", "--resume", "--resume-legacy"]:
 		path = args[1]

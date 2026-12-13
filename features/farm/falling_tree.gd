@@ -42,6 +42,7 @@ func start(tree: Sprite2D, direction: float, pixel: float, keep_stump := false) 
 	side = signf(direction)
 	body = standing_body(tree)
 	var density := body.region_rect.size.x / 96.0
+	scale = Vector2.ONE * (tree.scale.x * density / pixel)
 	body.reparent($Projection, false)
 	body.name = "Body"
 	body.position = Vector2.ZERO

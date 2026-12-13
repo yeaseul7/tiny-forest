@@ -43,7 +43,7 @@ func run() -> void:
 	for i in 4:
 		body._process(0.26)
 	body._process(0.01)
-	check(not body.is_acting() and stride.visible and stride.animation == &"right" and stride.frame == 1 and not pose.visible, "행동을 마치면 오른쪽의 농부를 발 모은 자세(이장님 1번)로 바라본다")
+	check(not body.is_acting() and pose.visible and not stride.visible and pose.texture == poses.get_frame_texture(&"stand", 2), "행동을 마치면 오른쪽 전용 서기 자세로 바라본다")
 	farmer.position = headman.position + Vector2(0, 30)
 	body._process(0.01)
 	check(pose.visible and pose.texture == poses.get_frame_texture(&"idle", 0) and not stride.visible, "아래쪽 농부는 정면 대기 첫 자세로 바라본다")
@@ -55,10 +55,26 @@ func run() -> void:
 	farmer.position = headman.position + Vector2(40, 0)
 	farmer.interaction_blocked = true
 	body._process(0.01)
-	check(not body.is_acting() and stride.animation == &"right" and stride.frame == 1, "말을 걸면 행동을 즉시 멈추고 농부를 바라본다")
+	check(not body.is_acting() and pose.visible and pose.texture == poses.get_frame_texture(&"stand", 2), "말을 걸면 행동을 즉시 멈추고 농부를 바라본다")
 	farmer.interaction_blocked = false
 
+	for direction in [Vector2.LEFT, Vector2.UP]:
+		farmer.position = headman.position + direction * 30.0
+		body.face_farmer(farmer)
+		var frame := 1 if direction == Vector2.LEFT else 3
+		check(not stride.visible and pose.texture == poses.get_frame_texture(&"stand", frame) and pose.offset == Vector2(-32, -105), "왼쪽과 뒤쪽 대기는 전용 원화와 같은 발선 사용")
+	for direction in [&"down", &"left", &"right", &"up"]:
+		var frames: SpriteFrames = stride.sprite_frames
+		check(frames.get_frame_count(direction) == 4, "이장님 각 방향의 걷기 네 프레임")
+		for index in 4:
+			var image := frames.get_frame_texture(direction, index).get_image()
+			check(image.get_size() == Vector2i(64, 108) and image.get_used_rect().end.y == 106, "이장님 걷기 셀 및 발선 고정")
+		check(not same_visible(frames.get_frame_texture(direction, 0).get_image(), frames.get_frame_texture(direction, 2).get_image()), "이장님 양쪽 디딤 자세 구분")
+
+	body.cross_threshold(0.5, Vector2.LEFT)
+	check(stride.position.y < 0.0, "문턱을 넘는 중에만 몸체를 위로 표시한다")
 	headman.walk(PI, Vector2.LEFT)
+	check(is_zero_approx(stride.position.y), "문턱에서 일반 걷기로 돌아오면 발 높이를 복원한다")
 	body._process(1.0)
 	check(stride.visible and not pose.visible and stride.animation == &"left", "걷는 동안에는 걷기 시트만 표시한다")
 	farmer.position = headman.position + Vector2(200, 0)
@@ -75,18 +91,32 @@ func run() -> void:
 	woody.set("stride_frames", load("res://assets/npcs/woody_frames.tres"))
 	woody.set("pose_frames", load("res://assets/npcs/woody_poses.tres"))
 	woody.set("action_animation", &"split")
-	woody.set("facing_frames", {&"left": -1, &"right": -1, &"up": 1} as Dictionary[StringName, int])
 	woody.texture = load("res://assets/npcs/woody.png")
+	woody.offset = Vector2(-24, -84)
 	root.add_child(woody)
 	woody.set_process(false)
 	var woody_stride: AnimatedSprite2D = woody.get_child(0)
 	var woody_pose: Sprite2D = woody.get_child(1)
-	farmer.position = woody.position + Vector2(40, 0)
-	woody._process(0.01)
-	check(woody_pose.visible and not woody_stride.visible and woody_pose.texture == woody.pose_frames.get_frame_texture(&"idle", 0), "옆에 선 프레임이 없는 방향은 정면 대기 첫 자세를 유지한다")
-	farmer.position = woody.position + Vector2(0, -40)
-	woody._process(0.01)
-	check(woody_stride.visible and woody_stride.animation == &"up" and woody_stride.frame == 1, "위쪽 농부는 뒷모습 발 모은 프레임으로 바라본다")
+	var directions := [Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT, Vector2.UP]
+	for index in directions.size():
+		var direction: Vector2 = directions[index]
+		farmer.position = woody.position + direction * 40
+		woody._process(0.01)
+		var upper: AtlasTexture = woody.pose_frames.get_frame_texture(&"idle" if index == 0 else &"stand", index)
+		check(woody_pose.visible and not woody_stride.visible and woody_pose.texture == upper, "우디가 농부 쪽으로 돌아선다 %s" % direction)
+		check(woody_pose.offset == woody.offset, "서 있는 네 방향에서 두 발을 같은 발선에 고정한다")
+		if index == 0:
+			check(not woody._boots.is_visible_in_tree() and upper.get_image().get_used_rect().end.y == -woody.offset.y, "정면은 대기 원화 한 장으로 발까지 표시한다")
+		else:
+			check(woody._boots.is_visible_in_tree() and woody._boots.get_rect().end.y == 0.0, "옆·뒤 서기 자세의 장화는 같은 발선에 놓인다")
+			check(woody._boots.flip_h == (direction == Vector2.LEFT), "옆을 향할 때 장화 앞코도 농부 쪽을 향한다")
+		woody.start_talking(farmer)
+		check(woody_pose.texture == upper and woody_pose.material != null and woody._boots.material == null, "대화 중에는 같은 방향을 유지하고 상체만 움직인다")
+		woody.stop_talking()
+	woody.play_action()
+	check(not woody._boots.is_visible_in_tree(), "장작을 팰 때 서기 자세의 장화가 겹치지 않는다")
+	woody.walk(0.0, Vector2.LEFT)
+	check(woody_stride.visible and not woody._boots.is_visible_in_tree(), "걸을 때 걷기 시트의 발만 보인다")
 	woody.free()
 	farmer.free()
 	print("주민 평소 동작 검사 %d개, 실패 %d개" % [checks, failures])

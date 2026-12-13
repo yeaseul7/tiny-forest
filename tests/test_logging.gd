@@ -61,7 +61,8 @@ func young_trees(grid) -> Array:
 	return grid.tree_feet.keys().filter(func(c: Vector2i) -> bool: return grid.tree_at(c).id == "young_tree")
 
 # 큰 나무는 벌목용 도끼부터 벨 수 있고, 같은 원화 열의 나무는 재생 후에도 같은 종류로 남는다.
-func check_big_tree(grid, player, work, inv) -> Vector2i:
+func check_big_tree(game: Node, player, work, inv) -> Vector2i:
+	var grid = game.grid
 	var big: Array = grid.tree_feet.keys().filter(func(c: Vector2i) -> bool: return grid.tree_at(c).id == "big_tree")
 	check(not big.is_empty() and not young_trees(grid).is_empty(), "숲에 어린 나무와 큰 나무가 함께 있음")
 	if big.is_empty():
@@ -74,13 +75,33 @@ func check_big_tree(grid, player, work, inv) -> Vector2i:
 	player.refresh_visual()
 	inv.select_slot(1)
 	work.select_cell(cell)
-	check(not work.try_start() and grid.tree_feet.has(cell) and work.action_hint() == "큰 나무 · 벌목용 도끼가 필요해요", "손도끼로는 큰 나무를 흔들지도 베지도 않고 필요한 도끼 안내")
+	var blocked_sound: AudioStreamPlayer = game.get_node("ChopBlockedSound")
+	check(not blocked_sound.playing and blocked_sound.stream.resource_path == "res://assets/audio/ui-error.wav", "큰 나무를 겨누는 동안에는 오류음 대기")
+	tap(KEY_SPACE)
+	check(not work.is_working() and grid.tree_feet.has(cell) and work.action_hint() == "큰 나무 · 벌목용 도끼가 필요해요", "손도끼로는 큰 나무를 흔들지도 베지도 않고 필요한 도끼 안내")
+	check(blocked_sound.playing, "Space로 벌목이 막히면 오류음 재생")
+	blocked_sound.stop()
+	tap(KEY_SPACE)
+	check(not blocked_sound.playing, "같은 큰 나무를 계속 겨눈 채 연타해도 오류음은 한 번만 재생")
+	inv.select_slot(0)
+	work.update_target()
+	inv.select_slot(1)
+	game._follow_player()
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.position = player.get_parent().get_global_transform_with_canvas() * (grid.tree_feet[cell] + Vector2.UP * 12)
+	click.pressed = true
+	root.push_input(click, true)
+	click.pressed = false
+	root.push_input(click, true)
+	check(blocked_sound.playing and not work.is_working(), "클릭으로 벌목이 막혀도 오류음 재생")
+	blocked_sound.stop()
 	inv.add_item("felling_axe")
 	inv.assign_slot(5, "felling_axe")
 	inv.select_slot(5)
 	work.select_cell(cell)
 	var before: int = inv.quantity("wood")
-	check(work.try_start() and is_equal_approx(work._duration, 5.0), "벌목용 도끼로 큰 나무를 5초에 벰")
+	check(work.try_start() and is_equal_approx(work._duration, 5.0) and not blocked_sound.playing, "벌목용 도끼로 오류음 없이 큰 나무를 5초에 벰")
 	work.advance(4.99)
 	check(work.is_working() and inv.quantity("wood") == before, "완료 전에는 큰 나무 보상 보류")
 	work.advance(0.02)
@@ -300,7 +321,7 @@ func run() -> void:
 	var pivot := body.global_position
 	var initial_shadow := shadow.scale
 	check(stump.texture == view.FallingTree.STUMP and stump.position == foot and is_zero_approx(stump.rotation), "독립된 그루터기 위치")
-	check(pivot.is_equal_approx(foot + Vector2.UP * 8 * grid.tile_size / 32.0), "밑동 회전축")
+	check(pivot.is_equal_approx(foot + Vector2.UP * 8 * grid.tile_size / 32.0 * grid.village_tree_scale(cell)), "표시 크기에 맞춰 밑동 회전축 유지")
 	capture_sequence(stump)
 	await create_timer(0.29).timeout
 	var early_angle := absf(body.rotation)
@@ -484,7 +505,7 @@ func run() -> void:
 	work.advance(0.01)
 	check(not grid.tree_feet.has(fast_cell) and inv.quantity("wood") == wood_before_fast + 3, "Lv.2 손도끼는 4초에 목재 3개 지급")
 	check(grid.stumps.has(fast_cell), "Lv.2에서도 손도끼로 벤 자리에는 그루터기가 남는다")
-	var big_cell := check_big_tree(grid, player, work, inv)
+	var big_cell := check_big_tree(game, player, work, inv)
 	await check_stump_uproot(game, cell, foot, saved_stump, big_cell)
 	check_farm_regrowth(game)
 	game.free()

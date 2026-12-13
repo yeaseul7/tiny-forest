@@ -19,6 +19,7 @@ doorway = Rect2(121, 200, 40, 25)
 texture = ExtResource("background")
 
 [node name="Host" parent="Layout/Actors" index="0"]
+script = null
 texture = ExtResource("keeper")
 position = Vector2(131, 117)
 offset = Vector2(-24, -66)

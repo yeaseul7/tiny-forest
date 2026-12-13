@@ -3,6 +3,26 @@
 [ext_resource type="Texture2D" path="res://assets/npcs/woody_idle.png" id="idle"]
 [ext_resource type="Texture2D" path="res://assets/npcs/woody_plane.png" id="plane"]
 [ext_resource type="Texture2D" path="res://assets/npcs/woody_split.png" id="split"]
+[ext_resource type="Texture2D" path="res://assets/npcs/woody_walk.png" id="walk"]
+
+[sub_resource type="AtlasTexture" id="stand_left"]
+atlas = ExtResource("walk")
+region = Rect2(72, 130, 48, 62)
+margin = Rect2(0, 0, 0, 26)
+
+[sub_resource type="AtlasTexture" id="stand_right"]
+atlas = ExtResource("walk")
+region = Rect2(72, 238, 48, 62)
+margin = Rect2(0, 0, 0, 26)
+
+[sub_resource type="AtlasTexture" id="stand_up"]
+atlas = ExtResource("walk")
+region = Rect2(72, 346, 48, 62)
+margin = Rect2(0, 0, 0, 26)
+
+[sub_resource type="AtlasTexture" id="boots"]
+atlas = ExtResource("idle")
+region = Rect2(6, 62, 36, 22)
 
 [sub_resource type="AtlasTexture" id="idle0"]
 atlas = ExtResource("idle")
@@ -62,5 +82,7 @@ region = Rect2(640, 0, 128, 116)
 
 [resource]
 animations = [{"frames": [{"duration": 1.0, "texture": SubResource("idle0")}, {"duration": 1.0, "texture": SubResource("idle1")}, {"duration": 1.0, "texture": SubResource("idle2")}, {"duration": 1.0, "texture": SubResource("idle3")}], "loop": true, "name": &"idle", "speed": 3.3333},
+{"frames": [{"duration": 1.0, "texture": SubResource("idle0")}, {"duration": 1.0, "texture": SubResource("stand_left")}, {"duration": 1.0, "texture": SubResource("stand_right")}, {"duration": 1.0, "texture": SubResource("stand_up")}], "loop": false, "name": &"stand", "speed": 1.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("boots")}], "loop": false, "name": &"boots", "speed": 1.0},
 {"frames": [{"duration": 1.0, "texture": SubResource("plane0")}, {"duration": 1.0, "texture": SubResource("plane1")}, {"duration": 1.0, "texture": SubResource("plane2")}, {"duration": 1.0, "texture": SubResource("plane3")}], "loop": false, "name": &"plane", "speed": 6.0},
 {"frames": [{"duration": 1.0, "texture": SubResource("split0")}, {"duration": 1.0, "texture": SubResource("split1")}, {"duration": 1.0, "texture": SubResource("split2")}, {"duration": 1.0, "texture": SubResource("split3")}, {"duration": 1.0, "texture": SubResource("split4")}, {"duration": 1.0, "texture": SubResource("split5")}], "loop": false, "name": &"split", "speed": 7.0}]

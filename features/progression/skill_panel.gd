@@ -2,9 +2,6 @@ extends VBoxContainer
 
 signal category_changed
 var selected_id := ""
-var request_reward_amounts: Callable
-var received_goals: Callable
-var goal_captions: Callable
 var _tree_skill: Resource
 var _tree_level := 0
 var _tree_locale := ""
@@ -40,18 +37,12 @@ func refresh(inventory: RefCounted) -> void:
 		selected_id = progress.skills.keys()[0]
 	var skill: Resource = progress.skills[selected_id]
 	var level: int = progress.level(selected_id)
-	var requests: Dictionary = received_goals.call(inventory) if received_goals.is_valid() else {}
-	var captions: Dictionary = goal_captions.call(inventory) if goal_captions.is_valid() else {}
-	var groups: Dictionary = progress.goal_timeline(selected_id, requests, captions)
+	var groups: Dictionary = progress.goal_timeline(selected_id)
 	var current: Array = groups.get(level, [])
 	var done := current.filter(func(entry: Dictionary): return entry.complete).size()
 	%Tabs.present(progress, selected_id)
-	var missions: Array = progress.active_missions(selected_id)
-	var npc_requests := not missions.is_empty() and missions.all(func(mission: Dictionary): return mission.get("on_request", false))
-	$Body/Right/Heading.visible = not npc_requests
-	%Status.present(skill, level, done, missions.size(), npc_requests)
-	var rewards: Dictionary = request_reward_amounts.call() if request_reward_amounts.is_valid() else {}
-	%Goals.present(inventory, groups, rewards)
+	%Status.present(skill, level, done, current.size())
+	%Goals.present(groups)
 	var locale := TranslationServer.get_locale()
 	if skill != _tree_skill or level != _tree_level or locale != _tree_locale:
 		var advanced := skill == _tree_skill and level > _tree_level

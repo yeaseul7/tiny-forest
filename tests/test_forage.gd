@@ -128,8 +128,11 @@ func run() -> void:
 		check(item.id in ["vine", "twig", "pebble", "shepherds_purse"] and item.world_texture != item.icon, "봄 채집물의 월드·가방 원화 구분")
 		check(grid.surface_at(cell) == grid.Surface.GRASS and not grid.at_shop_door(grid.cell_center(cell)) and not grid.tree_feet.has(cell), "농지·흙길·출입문·줄기 제외")
 		if grid.home.has_point(cell):
-			nearby[item.id] = cell
 			check(game.get_node("Farm/FarmView").is_open_meadow(cell), "농장 진입로와 구조물 외부")
+			# 주민 옆에서는 대화가 우선되므로 채집 입력은 대화 범위 밖에서 시험한다.
+			Fixture.stand_by(player, cell, Vector2i.RIGHT)
+			if player.placement.resident_in_talk_range().is_empty():
+				nearby[item.id] = cell
 	check(nearby.has("vine") and nearby.has("twig"), "농장 주변에서 두 종류를 발견 가능")
 	for id in ["vine", "twig"]:
 		var previous_count: int = inv.progression.history.count("gather")

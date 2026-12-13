@@ -5,6 +5,8 @@
 [ext_resource type="Texture2D" path="res://assets/npcs/village_headman.png" id="host"]
 [ext_resource type="Texture2D" path="res://assets/ui/skill_unread_bubble.png" id="request_marker"]
 [ext_resource type="Script" path="res://features/player/player_visual.gd" id="visual"]
+[ext_resource type="Script" path="res://features/greeting/resident_body.gd" id="motion"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/village_headman_poses.tres" id="poses"]
 
 [sub_resource type="Shader" id="soft_room_edges"]
 code = "shader_type canvas_item;
@@ -67,6 +69,9 @@ texture = ExtResource("host")
 centered = false
 offset = Vector2(-24, -105)
 scale = Vector2(0.34, 0.34)
+script = ExtResource("motion")
+display_scale = 1.0
+pose_frames = ExtResource("poses")
 
 [node name="RequestMarker" type="Sprite2D" parent="Layout/Actors/Host"]
 visible = false

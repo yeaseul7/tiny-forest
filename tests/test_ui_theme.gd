@@ -135,7 +135,7 @@ func check_world_notices(game: Node) -> void:
 	progress.record_action("gather", "twig")
 	check(not tip.visible, "완료한 목표를 반복해도 레벨업 알림 재생 없음")
 	check(tip.find_children("*", "TextureRect", true, false).is_empty() and tip.icon == null, "레벨업 문구와 명패에 아이콘 없음")
-	progress.complete_request("shop_wood_order") # 벌목 Lv.2에 필요한 상점 목재 의뢰
+	progress.record_action("acquire", "wood", "", 5) # 벌목 Lv.2에 필요한 누적 목재 획득
 	progress.record_action("craft", "axe")
 	progress.record_action("chop", "", "axe")
 	check(tip.text == "벌목 Lv.2 레벨 업!" and progress.unread_levels.has_all(["foraging", "logging"]), "확인 전 두 분야의 승급 기록을 보존")

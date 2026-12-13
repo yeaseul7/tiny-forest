@@ -41,11 +41,13 @@ func run() -> void:
 	preload("res://tests/work_fixture.gd").finish_first_greeting(game)
 	game.set_process(false)
 	check(game.calendar.played_seconds == 0 and game.get_node("HUD/Calendar/%Date").text == "봄 1일차", "저장 없는 실행의 첫 날짜")
+	var first_jingle: AudioStreamPlayer = game.get_node("NewDayJingle")
+	check(not first_jingle.playing and first_jingle.stream.resource_path == "res://assets/audio/jingle-new-day.wav", "첫 실행은 조용히 시작하고 날짜 전환 효과음을 연결한다")
 	var spring: AudioStreamMP3 = game.get_node("SeasonMusic").stream
-	check(spring.resource_path == "res://assets/audio/sunday_morning_in_the_garden.mp3" and spring.loop, "봄에는 새 배경음악을 반복 재생")
+	check(spring.resource_path == "res://assets/audio/sunlit_furrows.mp3" and spring.loop and spring.loop_offset == 0.0, "봄에는 Sunlit Furrows를 처음부터 반복 재생")
 	game._process(599.75)
 	game._process(0.25)
-	check(game.calendar.day == 1, "첫 회차 10분")
+	check(game.calendar.day == 1 and not first_jingle.playing, "같은 날짜에는 효과음을 재생하지 않는다")
 	var next = MAIN.instantiate()
 	next.save_path = path
 	next.legacy_calendar_path = path + ".legacy"
@@ -53,10 +55,16 @@ func run() -> void:
 	await scene_changed
 	next.set_process(false)
 	check(next.calendar.played_seconds == 600.0, "새 게임 인스턴스가 종료 시점의 시간만 복원")
+	var jingle: AudioStreamPlayer = next.get_node("NewDayJingle")
+	check(not jingle.playing, "저장을 불러올 때 날짜 전환 효과음을 재생하지 않는다")
 	var bag = next.get_node("HUD/Inventory")
 	bag.set_inventory_open(true)
 	next._process(300)
 	check(next.calendar.day == 2 and next.calendar.played_seconds == 900 and not next.get_node("HUD/Calendar").visible, "가방에서 남은 5분 경과")
+	check(jingle.playing, "가방이 열린 상태에서도 다음 날 효과음을 재생한다")
+	jingle.stop()
+	next._process(0.0)
+	check(not jingle.playing, "날짜가 바뀐 다음 프레임에는 효과음을 다시 재생하지 않는다")
 	bag.set_inventory_open(false)
 
 	next._process(SEASON_SECONDS - 21 - next.calendar.played_seconds)
@@ -67,8 +75,10 @@ func run() -> void:
 	grid.water(cell)
 	next._process(20)
 	check(grid.growth_stage(cell) == 1 and next.calendar.day == 30, "봄에 누적된 시금치 성장")
+	jingle.stop()
 	next._process(1)
 	check(next.get_node("HUD/Calendar/%Date").text == "여름 1일차", "계절 경계에서 달력 표시 갱신")
+	check(jingle.playing, "계절 첫날에도 날짜 전환 효과음을 재생한다")
 	var summer_player: AudioStreamPlayer = next.get_node("SeasonMusic")
 	var summer: AudioStreamMP3 = summer_player.stream
 	check(summer.resource_path == "res://assets/audio/morning_on_the_porch.mp3" and summer.loop, "여름 첫날 여름 곡으로 전환하고 반복 재생")

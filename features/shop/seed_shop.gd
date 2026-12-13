@@ -1,7 +1,7 @@
 extends ColorRect
 
 signal conversation_closed
-signal wood_accepted
+signal first_order_accepted
 signal order_filled(amount_paid: int)
 
 const ShopOrder := preload("res://features/greeting/shop_order.gd")
@@ -24,9 +24,8 @@ const SHOP_ICONS = {
 }
 enum Page { CLOSED, ENTERING, TALK, BUY, SELL, LEAVING }
 enum Mood { NEUTRAL, HAPPY, SURPRISED, WORRIED }
-enum Conversation { GREETING, THANKS, WOOD_THANKS }
+enum Conversation { GREETING, THANKS, ORDER_ACCEPTED }
 # 납품 감사 인사를 읽을 시간. 이후 대화창이 저절로 닫힌다.
-# 감사 인사와 판매 안내 두 줄을 읽을 시간.
 const THANKS_HOLD := 3.0
 const WELCOME_LINE := "어서 오세요! 오늘은 어떤 걸 찾으세요?"
 # 다시 찾아온 손님에게 하는 평소 이야기. 기본 인사와 함께 무작위로 고른다.
@@ -35,18 +34,17 @@ const DAILY_LINES := [
 	"이장님은 가게에 오시면 꼭 한참 이야기를 하다 가세요.",
 	"새로 들어온 씨앗 봉투는 그림부터 예쁘지 않아요? 저도 모르게 자꾸 보게 돼요.",
 ]
-const REPAIRED_DAILY_LINES := [
-	"작업대가 튼튼해지니까 자꾸 물건을 더 올려놓고 싶어지네요. 참아야겠죠?",
-]
-const REPAIRED_BENCH_LINE := "저 작업대 보이세요? 아직도 아주 튼튼해요. 물론 이번엔 물건을 잔뜩 쌓아 두지 않았답니다!"
+const FEAST_CUSTOMERS := "잔치 날엔 손님이 몰려요! 벌써 신나네요!"
 
 var inventory: RefCounted
 var player: Node2D
 var page := Page.CLOSED
 var visited := false
+var feast_held := false
 var _customer_name := ""
+var _counter_season := ""
+var _offer_first_order := false
 var _conversation := Conversation.GREETING
-var _bench_greeting := false
 var _daily_line := WELCOME_LINE
 var category: int = -1
 var selected := ""
@@ -69,7 +67,7 @@ func configure(model: RefCounted, actor: Node2D, request: ShopOrder) -> void:
 	first_order = request
 	resized.connect(_fit_dialogue)
 	_fit_dialogue()
-	%WoodRequest.pressed.connect(_wood_request_pressed)
+	%FirstOrder.pressed.connect(_accept_first_order)
 	%DeliverOrder.pressed.connect(_deliver_order)
 	inventory = model
 	player = actor
@@ -154,75 +152,51 @@ func _choices(enabled: bool) -> void:
 	%Requests.offset_top = %Requests.offset_bottom - 36.0
 	%Choices.visible = enabled
 	%Leave.visible = enabled
-	%DeliverOrder.visible = enabled and (first_order.active(inventory) or first_order.wood_active(inventory))
-	var overlap := first_order.active(inventory) and first_order.wood_active(inventory)
-	%WoodRequest.visible = enabled and (overlap or first_order.can_accept_at_counter(inventory))
-	%WoodRequest.text = tr("목재 %d개 건네기") % ShopOrder.WOOD_GOAL if overlap else tr("작업대 수리 맡기")
-	%WoodRequest.disabled = overlap and first_order.wood_in_bag(inventory) < ShopOrder.WOOD_GOAL
+	%FirstOrder.visible = enabled and _offer_first_order
+	%DeliverOrder.visible = enabled and first_order.active(inventory)
 	if %DeliverOrder.visible:
-		_present_order() if first_order.active(inventory) else _present_wood_order()
+		_present_order(_conversation == Conversation.GREETING)
 	if enabled:
 		%BuyMenu.grab_focus()
 
-func _present_order() -> void:
+func _present_order(speak := true) -> void:
 	var count := first_order.count_items(first_order.basket(inventory))
 	var crop: Resource = inventory.catalog[first_order.seed_id()].crop
 	var crop_name := tr(crop.display_name)
 	%DeliverOrder.disabled = count < ShopOrder.QUANTITY
 	if count == ShopOrder.QUANTITY:
 		%DeliverOrder.text = tr(first_order.terms.handover) % ShopOrder.QUANTITY
-		_say(tr("어머, 제가 부탁드린 거죠? 어디 한번 볼까요?"), Mood.HAPPY)
+		if speak:
+			_say(tr("어머, 제가 부탁드린 거죠? 어디 한번 볼까요?"), Mood.HAPPY)
 	else:
 		%DeliverOrder.text = tr("%s 건네기 %d/%d") % [crop_name, count, ShopOrder.QUANTITY]
+		if not speak:
+			return
 		var line := tr("이제 하나만 더 있으면 되겠네요! 거의 다 왔어요.") if count == ShopOrder.QUANTITY - 1 else tr("어서 오세요! 농사는 잘되어 가세요? 주문은 천천히 가져다주셔도 괜찮아요.")
 		_say(line, Mood.NEUTRAL)
 
-# 망가진 작업대를 고칠 목재 의뢰. 가방의 목재가 모자라면 다음 할 일을 안내하고 건네기를 막는다.
-func _present_wood_order() -> void:
-	var count := first_order.wood_in_bag(inventory)
-	var ready := count == ShopOrder.WOOD_GOAL
-	%DeliverOrder.disabled = not ready
-	if ready:
-		%DeliverOrder.text = tr("목재 %d개 건네기") % ShopOrder.WOOD_GOAL
-		_say(tr("목재 가져오셨어요? 이거면 다리를 새로 달고도 남겠어요!"), Mood.HAPPY)
-		return
-	%DeliverOrder.text = tr("목재 건네기 %d/%d") % [count, ShopOrder.WOOD_GOAL]
-	if not first_order.has_chopping_tool(inventory) and count == 0:
-		_say(tr("나무는 손도끼로 베면 돼요. 손도끼는 나뭇가지랑 돌멩이로 만들 수 있대요!"), Mood.WORRIED)
-	else:
-		_say(tr("목재가 %d개 더 필요해요. 그동안 물건은 바닥에 내려놨으니 걱정 마세요!") % (ShopOrder.WOOD_GOAL - count), Mood.NEUTRAL)
-
 func _customer() -> String:
-	return _customer_name if not _customer_name.is_empty() else tr("농부")
+	# 긴 이름은 저장된 원문을 유지하고, 좁은 말풍선에서는 호칭만 쓴다.
+	return _customer_name if 0 < _customer_name.length() and _customer_name.length() <= 8 else tr("농부")
 
-func _wood_request_pressed() -> void:
-	if page != Page.TALK:
+func _accept_first_order() -> void:
+	if page != Page.TALK or not _offer_first_order:
 		return
-	if first_order.accept_at_counter(inventory):
-		wood_accepted.emit()
-		_choices(true)
-		_say(tr("실은 가게 작업대 다리 하나가 우지끈 부러졌지 뭐예요. 혹시 목재 다섯 개만 구해 주실 수 있을까요?"), Mood.WORRIED)
-	elif first_order.wood_active(inventory):
-		_deliver_wood()
-
-func _deliver_wood() -> void:
-	var amount_paid: int = inventory.fulfill_wood_request(first_order)
-	if amount_paid > 0:
-		_conversation = Conversation.WOOD_THANKS
-		_choices(true)
-		_greeting()
-		order_filled.emit(amount_paid)
-		%Chime.play()
+	if not ShopOrder.BY_SEASON.has(first_order.season):
+		first_order.season = _counter_season
+	first_order.accepted = true
+	_offer_first_order = false
+	inventory.grant_reward(first_order.seed_id(), ShopOrder.GIFT_SEEDS)
+	first_order_accepted.emit()
+	_conversation = Conversation.ORDER_ACCEPTED
+	_choices(true)
+	_greeting()
 
 func _deliver_order() -> void:
 	if page != Page.TALK:
 		return
-	if not first_order.active(inventory) and first_order.wood_active(inventory):
-		_deliver_wood()
-		return
 	var amount_paid: int = inventory.fulfill_shop_order(first_order)
 	if amount_paid > 0:
-		# 감사 인사만 하고 대화를 닫는다. 다음 부탁은 머리 위 느낌표를 보고 다시 말을 걸면 듣는다.
 		_conversation = Conversation.THANKS
 		_greeting()
 		order_filled.emit(amount_paid)
@@ -231,26 +205,30 @@ func _deliver_order() -> void:
 
 func _greeting() -> void:
 	if _conversation == Conversation.THANKS:
-		_say(tr("와, 정말 싱싱하네요! 앞으로 %s님 농장에 자주 부탁드려야겠어요.") % _customer() + "\n" + tr("남은 건 저희 가게에 팔아 주세요. 값은 제대로 쳐 드릴게요!"), Mood.HAPPY)
-	elif _conversation == Conversation.WOOD_THANKS:
-		_say(tr("덕분에 작업대를 버리지 않아도 되겠네요. 정말 고마워요, %s님!") % _customer(), Mood.HAPPY)
+		_say(tr("싱싱하네요! 고마워요, %s님!") % _customer(), Mood.HAPPY)
+	elif _conversation == Conversation.ORDER_ACCEPTED:
+		_say(tr("씨앗은 제가 드릴게요! 수확하면 들러 주세요."), Mood.HAPPY)
+	elif _offer_first_order:
+		var season: String = first_order.season if ShopOrder.BY_SEASON.has(first_order.season) else _counter_season
+		var crop: Resource = inventory.catalog[String(ShopOrder.BY_SEASON[season].id) + "_seed"].crop
+		_say(tr("마을 잔치에 내놓을 제철 채소가 필요해요. %s 좀 길러 주실래요?") % tr(crop.display_name).to_lower(), Mood.HAPPY)
 	elif first_order.active(inventory):
 		_present_order()
-	elif first_order.wood_active(inventory):
-		_present_wood_order()
-	elif _bench_greeting:
-		_say(tr(REPAIRED_BENCH_LINE), Mood.HAPPY)
 	elif visited:
 		_say(tr(_daily_line), Mood.NEUTRAL if _daily_line == WELCOME_LINE else Mood.HAPPY)
 	else:
-		_say(tr("처음 뵙네요. 반가워요!\n이 마을에서 농사를 시작하셨나요?"), Mood.SURPRISED)
+		_say(tr("처음 뵙네요! 여기서 농사를 시작하셨나요?"), Mood.SURPRISED)
 
-## 다시 찾아온 손님에게 하는 인사 후보. 작업대를 고친 뒤에는 수리 이야기도 섞는다.
-static func revisit_lines(repaired: bool) -> Array:
-	return [WELCOME_LINE] + DAILY_LINES + (REPAIRED_DAILY_LINES if repaired else [])
+static func revisit_lines(before_order: bool) -> Array:
+	var lines := [WELCOME_LINE] + DAILY_LINES
+	if before_order:
+		lines.append(FEAST_CUSTOMERS)
+	return lines
 
-func _enter(customer_name := "") -> void:
+func _enter(customer_name := "", season := "", can_offer_order := false) -> void:
 	_customer_name = customer_name
+	_counter_season = season
+	_offer_first_order = can_offer_order and ShopOrder.BY_SEASON.has(season) and not first_order.accepted
 	_conversation = Conversation.GREETING
 	page = Page.ENTERING
 	player.shop_open = true
@@ -263,12 +241,15 @@ func _enter(customer_name := "") -> void:
 	var dim := create_tween()
 	dim.tween_property(self, "color:a", 0.18, 0.25)
 	await dim.finished
-	# 고친 작업대는 수리 뒤 첫 방문에 꼭 자랑하고, 이후에는 가끔 인사에 섞는다.
-	_bench_greeting = first_order.wood_delivered(inventory) and (not first_order.repair_remarked or randi() % 3 == 0)
-	if _bench_greeting:
-		first_order.repair_remarked = true
+	if first_order.repair_payment_pending(inventory):
+		var paid: int = inventory.credit_request_rewards({ShopOrder.WOOD_MISSION: first_order.wood_price(inventory)} as Dictionary[String, int])
+		if paid > 0:
+			order_filled.emit(paid)
+			%Chime.play()
 	# 크기·언어가 바뀌어 인사를 다시 그려도 같은 이야기가 남도록 들어올 때 정한다.
-	var lines := revisit_lines(first_order.wood_delivered(inventory))
+	var lines := revisit_lines(not first_order.accepted and not feast_held)
+	if feast_held:
+		lines.append("마을 잔치에 낸 채소가 인기였어요! 그때 사 가신 채소를 또 찾는 손님도 계세요!")
 	lines.erase(_daily_line)
 	_daily_line = lines.pick_random()
 	_greeting()
@@ -390,6 +371,7 @@ func _refresh() -> void:
 	_show_details()
 
 func _select(id: String) -> void:
+	$SelectionSound.play()
 	%DetailScroll.scroll_vertical = 0
 	selected = id
 	amount = 1
@@ -464,7 +446,7 @@ func _submit() -> void:
 	next_trade_ms = Time.get_ticks_msec() + 300
 	if page == Page.SELL and selected.is_empty():
 		%ReturnToBuy.grab_focus()
-	%Chime.play()
+	(%PurchaseSound if buying else %Chime).play()
 	if coin_tween:
 		coin_tween.kill()
 	header.get_node("%CoinEffect").show()

@@ -115,7 +115,7 @@ func advance_bird(grid: RefCounted, foot: Vector2, delta: float) -> void:
 		if id == "strawberry":
 			states[cell] = State.RECOVERY
 			remaining[cell] = RECOVERY_SECONDS
-			grid.tile_updated.emit(cell)
+			grid.notify_tile_updated(cell)
 		else:
 			grid.harvest(cell)
 		if grid.planted_crop(cell) != null:

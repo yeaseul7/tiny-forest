@@ -44,7 +44,7 @@ func run() -> void:
 	for node in view.get_children():
 		if node is Sprite2D and node.material is ShaderMaterial and node.material.shader == original_farm.building_material.shader:
 			toned.append(node.texture)
-	check(original_farm.building_material != null and toned.size() == 5 and toned.has(original_farm.woody_house) and toned.has(original_farm.starter_cabins[scene.grid.CABIN_COLORS.find(scene.grid.cabin_color)]) and toned.has(original_farm.seed_shop) and toned.has(original_farm.headman_house) and toned.has(original_farm.headman_flag), "건물 색 보정은 시작집·상점·우디 집·이장님 댁·마을 깃발에 적용")
+	check(original_farm.building_material != null and toned.size() == 8 and toned.count(original_farm.couple_house) == 3 and toned.has(original_farm.woody_house) and toned.has(original_farm.starter_cabins[scene.grid.CABIN_COLORS.find(scene.grid.cabin_color)]) and toned.has(original_farm.seed_shop) and toned.has(original_farm.headman_house) and toned.has(original_farm.headman_flag), "건물 색 보정은 귀농 부부의 집과 앞 울타리·시작집·상점·우디 집·이장님 댁·마을 깃발에 적용")
 	view.art = original_farm.duplicate()
 	view.art.terrain_density = 2.0
 	view.art.structure_density = 3.0

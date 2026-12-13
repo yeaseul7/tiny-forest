@@ -255,6 +255,21 @@ func run() -> void:
 		player._physics_process(0.15)
 		check(player.current_cell == grid.bed_rect.get_center() and not player.is_moving, "방향키를 놓으면 칸 안에서도 멈춘다")
 		check(player.input_direction() == Vector2i.ZERO, "방향키를 놓으면 이동 입력이 해제된다")
+	# 한 물리 프레임 사이에 눌렀다 뗀 키도 짧은 이동으로 반영한다.
+	for entry in [[KEY_LEFT, Vector2.LEFT], [KEY_D, Vector2.RIGHT], [KEY_W, Vector2.UP], [KEY_DOWN, Vector2.DOWN]]:
+		player.configure(grid, 5.0, grid.bed_rect.get_center())
+		var start: Vector2 = player.position
+		for pressed in [true, false]:
+			var event := InputEventKey.new()
+			event.physical_keycode = entry[0]
+			event.pressed = pressed
+			Input.parse_input_event(event)
+			Input.flush_buffered_events()
+		player._physics_process(1.0 / 60.0)
+		var endpoint: Vector2 = start + entry[1] * 5.0 * grid.tile_size / 60.0
+		check(player.position.is_equal_approx(endpoint), "짧게 떼는 방향키와 WASD도 한 프레임 이동")
+		player._physics_process(1.0 / 60.0)
+		check(player.position.is_equal_approx(endpoint) and not player.is_moving, "짧은 입력은 한 번만 적용")
 	var page_up := InputEventKey.new()
 	page_up.physical_keycode = KEY_PAGEUP
 	page_up.pressed = true

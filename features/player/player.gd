@@ -39,6 +39,7 @@ var bare_hands_tool: Resource = preload("res://config/bare_hands.tres")
 var _gripping_tree := false
 var _equipped_id: String = ""
 var _held_move_keys: Dictionary[Key, StringName] = {}
+var _pending_direction := Vector2i.ZERO
 
 func _ready() -> void:
 	# 주민이 가까이 온 농부를 바라볼 때 찾는다.
@@ -55,6 +56,7 @@ func configure(farm_grid: RefCounted, speed: float, start_cell: Vector2i, equipm
 	tiles_per_second = speed
 	_bench_approach = Vector2.INF
 	is_moving = false
+	_pending_direction = Vector2i.ZERO
 	position = grid.cell_center(start_cell)
 	diagonal_aim = Vector2i.ZERO
 	facing = Vector2i.DOWN
@@ -121,6 +123,7 @@ func stand_from_bench() -> void:
 
 func _clear_movement_input() -> void:
 	_held_move_keys.clear()
+	_pending_direction = Vector2i.ZERO
 	for action in MOVE_ACTIONS:
 		Input.action_release(action)
 
@@ -137,12 +140,15 @@ func _input(event: InputEvent) -> void:
 				if is_seated:
 					stand_from_bench()
 				_held_move_keys[key] = action
-				if not is_moving and placement != null and placement.active() and not $Tilling.is_working():
-					# 짧은 탭도 다음 물리 프레임 전에 설치 방향에 반영한다.
-					var direction := input_direction()
-					if direction != Vector2i.ZERO:
+				var direction := input_direction()
+				if placement != null and placement.active():
+					# 설치 중에는 짧은 탭으로 위치를 옮기지 않고 방향만 바꾼다.
+					_pending_direction = Vector2i.ZERO
+					if not is_moving and not $Tilling.is_working() and direction != Vector2i.ZERO:
 						_face_movement(direction)
 						refresh_visual()
+				else:
+					_pending_direction = direction
 			elif event.echo and (not Input.is_physical_key_pressed(key) or (not menu_or_dialogue_open and not _held_move_keys.has(key))):
 				# Godot은 키를 뗀 뒤 도착한 반복 이벤트로도 액션을 켠다.
 				# 대화·실내 탐색 중에는 실내 방이 같은 액션을 읽으므로 실제로 누른 키의 반복은 유지한다.
@@ -176,7 +182,13 @@ func _face_movement(direction: Vector2i) -> void:
 func _physics_process(delta: float) -> void:
 	if grid == null:
 		return
-	var direction := Vector2i.ZERO if $Tilling.is_working() and $Tilling.active_action == "weed_pull" else input_direction()
+	var direction := Vector2i.ZERO
+	if not menu_or_dialogue_open and not ($Tilling.is_working() and $Tilling.active_action == "weed_pull"):
+		direction = input_direction()
+		if direction == Vector2i.ZERO and _pending_direction != Vector2i.ZERO and not MOVE_ACTIONS.any(_move_pressed):
+			# 눌렀다 떼는 입력이 물리 프레임 사이에 끝나도 한 번 움직인다.
+			direction = _pending_direction
+	_pending_direction = Vector2i.ZERO
 	if direction != Vector2i.ZERO:
 		if is_seated:
 			stand_from_bench()

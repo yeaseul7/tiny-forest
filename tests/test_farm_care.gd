@@ -152,6 +152,7 @@ func run() -> void:
 	check(not grid.is_watered(cell + Vector2i.RIGHT) and grid.can_till(cell + Vector2i.RIGHT), "주변 칸은 변경하지 않는다")
 	check_grades(scene, cell + Vector2i.RIGHT)
 	check_spring_maturity(inventory)
+	check_batch_updates()
 	scene.free()
 	print("물·비료 검증: %d개, 실패: %d" % [checks, failures])
 	quit(1 if failures else 0)
@@ -217,3 +218,19 @@ func check_spring_maturity(inventory: RefCounted) -> void:
 			check(not grid.can_harvest(cell), "%s / %s · %.2f초 직전" % [crop, feed, seconds])
 			grid.advance_growth(0.01)
 			check(grid.harvest(cell), "%s / %s · %.2f초에 성숙" % [crop, feed, seconds])
+
+func check_batch_updates() -> void:
+	var grid := Grid.new(Vector2i(3, 3), 32)
+	for cell in [Vector2i.ZERO, Vector2i.ONE]:
+		grid.till(cell)
+		grid.plant(cell, "spinach_seed")
+	var cells: Array[Vector2i] = []
+	var batches: Array[int] = []
+	grid.tile_updated.connect(func(cell: Vector2i): cells.append(cell))
+	grid.tiles_changed.connect(func(): batches.append(cells.size()))
+	grid.set_raining(true)
+	grid.set_raining(true)
+	check(batches == [2] and cells.has(Vector2i.ZERO) and cells.has(Vector2i.ONE), "비가 오면 두 칸 급수 후 한 번만 작업 대상 갱신")
+	grid.advance_growth(60.0)
+	grid.advance_growth(1.0)
+	check(batches == [2, 4] and grid.can_harvest(Vector2i.ZERO) and grid.can_harvest(Vector2i.ONE), "동시 성장 후 한 번만 갱신하고 변화가 없으면 생략")

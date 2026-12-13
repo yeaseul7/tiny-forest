@@ -55,8 +55,7 @@ func run() -> void:
 	var greeting = game.get_node("FirstGreeting")
 	greeting.feast = Greeting.Feast.DELIVERED
 	greeting.lesson = Greeting.Lesson.COMPLETE
-	game._invite_shopkeeper()
-	check(game.shop_visit.place == Visit.Place.TO_FARM, "의뢰를 전하러 오는 상점 주인은 비가 와도 출발한다")
+	check(not game.get_node("Farm/FarmView").shopkeeper.visible, "상점 주인은 비 오는 날에도 상점에서 주문을 받는다")
 
 	check(game._save_game(), "비 오는 날 저장")
 	game.queue_free()

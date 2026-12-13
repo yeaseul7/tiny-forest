@@ -106,12 +106,15 @@ func run() -> void:
 	forage._process(grid.layout.forage_respawn_seconds)
 	check(forage._pending.is_empty(), "다음 계절에 덩굴 재생성")
 	check_world(game, "autumn")
+	# 마을 부지에 두 수종이 모두 남는다는 보장이 없으므로 로드된 숲도 검사한다.
+	var standing: Dictionary = view._trees.duplicate()
+	standing.merge(view.forest_trees)
+	standing.erase(tree_cell) # 아래 청크 재생성 검증에 사용한다.
 	var cut: Array[Vector2i] = []
 	for texture: Texture2D in [view.art.trees, view.art.cherry_trees]:
-		for site in view._trees.keys():
-			if view._trees[site].texture == texture:
+		for site in standing:
+			if standing[site].texture == texture and grid.fell_tree(site, foot):
 				cut.append(site)
-				grid.fell_tree(site, foot)
 				break
 	check(cut.size() == 2, "일반 나무와 벚나무 벌목 시작")
 	game.calendar.advance(duration)

@@ -33,6 +33,21 @@ func evaluate(condition: Dictionary, delivery_crops: Dictionary[String, Resource
 func harvested_available(item: String) -> int:
 	return maxi(0, count("harvest", "", item) - count("sell", item, "harvested") - count("discard", item, "harvested") - count("deliver", item) - count("stored_harvest", item))
 
+# 호미 의뢰에 쓸 수 있는 수확물은 누적 수확 기록과 달리 가방·상자 사이를 이동한다.
+func rooted(item: String, storage_key := "") -> int:
+	return records.get("rooted/%s/%s" % [item, storage_key], 0)
+
+func take_rooted(item: String, amount: int, storage_key := "") -> int:
+	var available := rooted(item, storage_key)
+	var moved := mini(available, amount)
+	if moved > 0:
+		var key := "rooted/%s/%s" % [item, storage_key]
+		if moved == available:
+			records.erase(key)
+		else:
+			records[key] = available - moved
+	return moved
+
 # 상자 안에 있는 동안에는 이 수량을 가방의 판매·폐기·의뢰 판정에서 제외한다.
 func move_stored_harvest(item: String, storage_key: String, quantity: int, deposit: bool) -> void:
 	var key := "/".join(["stored_harvest", item, storage_key])
@@ -40,6 +55,9 @@ func move_stored_harvest(item: String, storage_key: String, quantity: int, depos
 	var moved := mini(quantity, harvested_available(item) if deposit else stored)
 	if moved == 0:
 		return
+	var roots := take_rooted(item, moved, "" if deposit else storage_key)
+	if roots > 0:
+		record("rooted", item, storage_key if deposit else "", roots)
 	var balance := stored + moved if deposit else stored - moved
 	if balance > 0:
 		records[key] = balance
@@ -49,6 +67,7 @@ func move_stored_harvest(item: String, storage_key: String, quantity: int, depos
 func record_removal(action: String, item: String, amount: int) -> void:
 	var grown := mini(amount, harvested_available(item))
 	if grown > 0:
+		take_rooted(item, grown)
 		record(action, item, "harvested", grown)
 	var gathered := mini(amount - grown, gathered_available(item))
 	if gathered > 0:
