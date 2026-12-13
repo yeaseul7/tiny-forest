@@ -161,9 +161,14 @@ func check_editor_move() -> void:
 	await process_frame
 	check(grid.cabin_lot == lot and editor.step == editor.Step.MOVE, "불가 자리 확정 거절")
 	var destination := lot.position
-	for offset: Vector2i in [Vector2i(-4, 4), Vector2i(-3, 3), Vector2i(-4, 3), Vector2i(-2, 4)]:
-		if grid.cabin_move_error(lot.position, lot.position + offset, standing).is_empty():
-			destination = lot.position + offset
+	var movable: Rect2i = grid.cabin_range()
+	for y: int in range(movable.position.y, movable.end.y):
+		for x: int in range(movable.position.x, movable.end.x):
+			var candidate := Vector2i(x, y)
+			if candidate != lot.position and grid.cabin_move_error(lot.position + Vector2i.ONE, candidate + Vector2i.ONE, standing).is_empty():
+				destination = candidate
+				break
+		if destination != lot.position:
 			break
 	check(destination != lot.position, "새 마을 평지에 옮길 수 있는 집터")
 	var target: Vector2i = destination + Vector2i.ONE

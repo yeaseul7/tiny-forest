@@ -179,7 +179,7 @@ func run() -> void:
 		seconds.append(inv.catalog[id + "_seed"].crop.growth_seconds)
 	for i in range(CROPS.size()):
 		var seed: String = CROPS[i] + "_seed"
-		check(inv.quantity(seed) == (5 if seed == "spinach_seed" else 0), seed + " 기본 수량")
+		check(inv.quantity(seed) == (6 if seed == "spinach_seed" else 0), seed + " 기본 수량")
 		if seed != "spinach_seed":
 			inv.add_item(seed, 5)
 		else:

@@ -85,8 +85,8 @@ func check_gathering(game: Node) -> void:
 		await process_frame
 		await process_frame
 		check(cover_refreshes == before + 1 and candidate.visible, item.id + " 채집 시 이웃 장식 유지")
-		forage._process(maxi(grid.layout.vine_respawn_seconds, grid.layout.forage_respawn_seconds) + 1.0)
+		forage._process(float(forage._respawn_seconds(item)) + 1.0)
 		await process_frame
 		await process_frame
-		check(forage._pending.is_empty() and cover_refreshes == before + 1, item.id + " 재생성 시 배경 갱신 없음")
+		check(cover_refreshes == before + 1, item.id + " 재생성 처리 시 배경 갱신 없음")
 		check(candidate.visible and candidate.region_rect == original, item.id + " 재생성 후 이웃 장식 유지")

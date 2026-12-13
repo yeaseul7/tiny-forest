@@ -65,6 +65,8 @@ func prepare(remarks: Variant) -> void:
 	data.erase("resident_visits")
 	data["player_name"] = "나리"
 	data["feast_request"] = GREETING.Feast.DELIVERED
+	data["feast_held"] = true
+	data["kimjang_request"] = GREETING.Kimjang.DELIVERED
 	data["fertilizer_lesson"] = GREETING.Lesson.ASSIGNED
 	if remarks == null:
 		data.erase("headman_remarks")
@@ -77,9 +79,10 @@ func run() -> void:
 	var game = await open_farm()
 	var greeting = game.get_node("FirstGreeting")
 	var inv = game.inventory
-	check(await chat(game) == GREETING.FERTILIZER_REMINDER, "제작 전에는 재촉하지 않고 재료를 다시 알려 줌")
-	greeting.workbench_crafted(inv.catalog["fertilizer"], 1, inv.progression)
-	check(greeting.lesson == GREETING.Lesson.COMPLETE, "비료를 만들면 제작 의뢰 완료")
+	check(await chat(game) in GREETING.idle_lines(game.grid.season_id), "비료를 만들기 전에는 평소 이야기를 함")
+	inv.add_item("weed")
+	inv.add_item("vine")
+	check(inv.craft(GREETING.FERTILIZER_RECIPE, 1), "소똥 비료를 만들어 제작 성과를 기록")
 	inv.progression.history.record("expand")
 	inv.progression.history.record("harvest", "spinach", "red_spinach")
 	check(await chat(game) == GREETING.REMARK_LINES.fertilizer, "만든 뒤 처음 말을 걸면 비료 제작부터 칭찬")

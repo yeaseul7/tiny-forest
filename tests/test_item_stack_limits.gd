@@ -20,6 +20,7 @@ func verify_stacks(inv: RefCounted) -> void:
 
 func _initialize() -> void:
 	var inv := Inventory.new(Setup)
+	var expected_seeds: int = inv.quantity("spinach_seed") + 120
 	inv.money = 100000
 	check(inv.purchase("hoe", 3) and inv.quantity("hoe") == 3, "동일 도구 여러 개 구매")
 	check(inv.purchase_error("hoe").is_empty(), "기존 도구가 있어도 총량 제한 안내 없음")
@@ -27,14 +28,14 @@ func _initialize() -> void:
 	check(inv.add_item("hoe", 2) and inv.store.count_at(0) == 1, "추가 도구는 장착한 도구에 합치지 않는다")
 	var source: int = inv.bag_index("hoe")
 	check(not inv.move_to_bag("hoe", source + 1, -1, source), "두 도구를 같은 칸에 합칠 수 없다")
-	check(inv.add_item("spinach_seed", 120) and inv.quantity("spinach_seed") == 125, "씨앗은 99개 이상 보관하며 여러 칸으로 분리")
+	check(inv.add_item("spinach_seed", 120) and inv.quantity("spinach_seed") == expected_seeds, "씨앗은 99개 이상 보관하며 여러 칸으로 분리")
 	check(inv.add_item("fertilizer", 120) and inv.quantity("fertilizer") == 120, "비료 총량 제한 제거")
 	inv.store.tidy()
 	verify_stacks(inv)
-	check(inv.quantity("hoe") == 5 and inv.quantity("spinach_seed") == 125, "정렬 후 도구 분리와 총수량 보존")
+	check(inv.quantity("hoe") == 5 and inv.quantity("spinach_seed") == expected_seeds, "정렬 후 도구 분리와 총수량 보존")
 	var saved := inv.snapshot()
 	var restored := Inventory.new(Setup)
-	check(restored.restore_snapshot(saved) and restored.quantity("hoe") == 5 and restored.quantity("spinach_seed") == 125, "복수 도구와 99개 이상 씨앗 저장·복원")
+	check(restored.restore_snapshot(saved) and restored.quantity("hoe") == 5 and restored.quantity("spinach_seed") == expected_seeds, "복수 도구와 99개 이상 씨앗 저장·복원")
 	var invalid := saved.duplicate(true)
 	invalid.slots[0].count = 2
 	check(not restored.validate_snapshot(invalid), "중첩된 도구 저장 데이터 거절")

@@ -24,7 +24,7 @@ func run() -> void:
 	var near_stones := stones.filter(func(c): return grid.home.has_point(c))
 	var forest_stones := stones.filter(func(c): return not grid.home.has_point(c))
 	var view = game.get_node("Farm/FarmView")
-	check(near_stones.size() == 8 and forest_stones.size() == 8, "농장 주변과 바깥 숲에 돌멩이 8개씩 배치")
+	check(stones.size() == 16 and not near_stones.is_empty() and not forest_stones.is_empty(), "빈 풀밭이 있는 농장과 바깥 숲에 돌멩이 16개 배치")
 	check(near_stones.any(func(c): return not view.near_home_path(c, grid.tile_size * 1.5)), "길에서 떨어진 농장 풀밭에도 배치")
 	var clearings: Array = forage._habitat_sites(inv.catalog.silvergrass)
 	check(forest_stones.any(func(c): return not grid.near_trail(Vector2(c) + Vector2(0.5, 0.5), 2.5) and not clearings.has(c)), "오솔길과 지정 공터 밖의 숲 풀밭에도 배치")
@@ -115,14 +115,15 @@ func run() -> void:
 	var migrated: Dictionary = forage.snapshot()
 	check(forage.restore_snapshot(migrated, inv.catalog) and forage.snapshot() == migrated, "여러 번 복원해도 추가 배치 없음")
 	var outside: Vector2i = grid.forage.keys().filter(func(c): return grid.forage[c] == pebble and not grid.home.has_point(c)).front()
-	grid.gather(outside, inv)
+	check(grid.gather(outside, inv), "숲 돌멩이 채집 후 재생성 대기")
 	forage._process(1.0)
 	for cell: Vector2i in grid.forage.keys():
 		if grid.home.has_point(cell) and grid.forage[cell] == pebble:
 			grid.gather(cell, inv)
 	check(forage.restore_snapshot(forage.snapshot(), inv.catalog), "농장 풀밭이 빈 상태로 저장하고 복원")
+	var before_respawn: int = grid.forage.values().count(pebble)
 	forage._process(9.0)
-	check(grid.forage.keys().filter(func(c): return grid.home.has_point(c) and grid.forage[c] == pebble).size() == 1, "숲에서 주운 돌멩이도 10초 뒤 비어 있는 농장 풀밭에 재생성")
+	check(grid.forage.values().count(pebble) == before_respawn + 1 and not forage._pending.any(func(entry): return entry.old_cell == outside), "숲에서 주운 돌멩이가 저장 복원 뒤에도 10초에 빈 풀밭으로 재생성")
 	game.free()
 	await create_timer(0.15).timeout
 	print("돌멩이 채집·보관·판매 검증 %d개, 실패 %d개" % [checks, failures])

@@ -30,7 +30,13 @@ func run() -> void:
 			var texture: Texture2D = held.sprite_frames.get_frame_texture(held.animation, 0)
 			var foot: Vector2 = item.work_foot if working else item.held_foot
 			check(foot.x >= 0 and foot.y >= 0 and foot.x <= texture.get_width() and foot.y <= texture.get_height(), "손 아이템 기준점이 원본 프레임 안에 있다")
-			check((held.offset - texture.get_size() / 2.0 + foot).is_zero_approx(), "원본 크기와 관계없이 도구 접지점은 플레이어 원점이다")
+			var expected_grip := Vector2.ZERO
+			if id not in ["hoe", "watering_can"]:
+				var art: Resource = visual.get("art")
+				var shifts: PackedVector2Array = art.work_grip_shifts[&"hoe"] if working else art.carry_grip_shifts
+				expected_grip = shifts[0] * (player.grid.tile_size / 32.0)
+			var grip: Vector2 = (held.offset - texture.get_size() / 2.0 + foot) * held.scale
+			check(grip.is_equal_approx(expected_grip), "원본 크기와 관계없이 도구의 손 접점은 논리 픽셀 기준을 따른다")
 	var art = scene.get_node("Farm/FarmView").art.duplicate()
 	art.terrain_density = 2.0
 	check(art.source_region(art.terrain, Rect2(32, 64, 32, 32)) == Rect2(64, 128, 64, 64), "지형의 2배 원본 좌표와 논리 타일을 분리한다")

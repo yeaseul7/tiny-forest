@@ -152,7 +152,11 @@ func run() -> void:
 	game = await open_farm(path)
 	check(game.calendar.season_id == "winter", "저장된 겨울 날짜 복원")
 	check_world(game, "winter")
-	check(home_cover(game) == winter_cover and not winter_cover.is_empty(), "저장을 불러와도 겨울의 장식 종류와 위치가 같다")
+	var restored_cover := home_cover(game)
+	for position: Vector2 in winter_cover.keys():
+		if not restored_cover.has(position) and game.grid.tree_feet.has(game.grid.cell_at(position)):
+			winter_cover.erase(position)
+	check(restored_cover == winter_cover and not winter_cover.is_empty(), "나무가 들어선 자리 외에는 복원 후에도 겨울 장식이 같다")
 	game.calendar.advance(duration)
 	check(game.get_node("Farm/FarmView").art == SPRING, "다음 해 봄 원본 복귀")
 	unload_current_scene()

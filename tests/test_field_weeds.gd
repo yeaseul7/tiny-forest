@@ -186,7 +186,7 @@ func direct_recipe() -> void:
 	check(inv.quantity("weed") == 1 and inv.quantity("vine") == 1 and inv.quantity("fertilizer") == 0 and lesson.lesson == lesson.Lesson.ASSIGNED, "제작 취소 시 두 재료·의뢰 상태 보존")
 	check(job.start(lesson.FERTILIZER_RECIPE, 1), "취소 후 다시 제작")
 	job.advance(2)
-	check(lesson.lesson == lesson.Lesson.COMPLETE and inv.quantity("weed") == 0 and inv.quantity("vine") == 0 and inv.quantity("fertilizer") == 1, "밭에서 얻은 재료로 의뢰 완료")
+	check(inv.progression.history.count("craft", "fertilizer") == 1 and inv.quantity("weed") == 0 and inv.quantity("vine") == 0 and inv.quantity("fertilizer") == 1, "밭에서 얻은 재료로 비료를 만들고 농사 미션에 기록")
 
 func seasons() -> void:
 	setup()
