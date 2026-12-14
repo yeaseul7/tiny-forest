@@ -521,7 +521,7 @@ func check_bench() -> void:
 	var learned_light: float = known.get_node("Slot/Paper").self_modulate.get_luminance()
 	var available_light: float = offered.get_node("Slot/Paper").self_modulate.get_luminance()
 	var available_chroma: float = offered.get_node("Slot/Tool").material.get_shader_parameter("saturation")
-	check(tool.texture == inv.catalog.hoe.icon and tool.size == Vector2(32, 32) and not known.has_node("Book"), "중앙에 완성 도구 표시")
+	check(tool.texture == inv.catalog.hoe.icon and tool.size == Vector2(18, 18) and not known.has_node("Book"), "중앙에 완성 도구 표시")
 	check(known.get_node("Slot/LearnedCheck").visible and learned_light > available_light, "습득 카드의 밝은 바탕과 작은 체크")
 	offered.pressed.emit()
 	check(available_chroma < tool.material.get_shader_parameter("saturation") and bench.get_node("%Make").is_visible_in_tree() and bench.get_node("%Make").disabled and not bench.get_node("%Status").visible and not bench.job.start("recipe_mattock",1), "미습득 제작법은 상세에서 확인할 수 있고 제작은 잠겨 있다")
@@ -547,8 +547,8 @@ func check_bench() -> void:
 	check(offered.get_node("Slot/Lock").size.y >= 16, "잠긴 카드의 확대된 자물쇠")
 	for card in bench.slots.values():
 		var socket: Control = card.get_node("Slot")
-		check(socket.size == bench.get_node("%Result").size and socket.size.x == socket.size.y, "제작법과 완성품에 같은 정사각 슬롯 적용")
-		check(card.custom_minimum_size.x == 74 and card.custom_minimum_size.y >= 63 and card.get_node("Name").visible, "아이콘 중심 카드 크기와 이름 표시")
+		check(socket.size == Vector2(28, 28) and bench.get_node("%Result").size == Vector2(42, 42), "제작 행과 완성품 상세에 각 역할의 정사각 슬롯 적용")
+		check(card.custom_minimum_size.y == 32 and card.get_node("Name").visible, "아이콘과 이름이 있는 32px 제작 행")
 		check(card.get_node("Slot/Selection").visible == (card == offered), "선택한 제작법만 금빛 모서리")
 	inv.progression.levels.farming = farming_xp
 	inv.progression.changed.emit()
@@ -571,7 +571,7 @@ func check_bench() -> void:
 	var list_rect: Rect2 = bench.slots.recipe_wooden_chest.get_global_rect().grow(3)
 	var recipe_list: ScrollContainer = bench.catalog.get_node("%ListScroll")
 	var offers: GridContainer = bench.catalog.get_node("%Offers")
-	check(recipe_list.get_global_rect().encloses(list_rect) and offers.columns == 4, "4열 제작 목록과 포커스 여백")
+	check(recipe_list.get_global_rect().encloses(list_rect) and offers.columns == 1, "1열 제작 목록과 포커스 여백")
 	check(recipe_list.horizontal_scroll_mode == ScrollContainer.SCROLL_MODE_DISABLED, "가로 스크롤 없이 제작 목록 확장")
 	check(bench.get_node("%Result").global_position.y < bench.get_node("%Materials").global_position.y, "완성품 아래 재료 목록")
 	check(wood_count.get_parent().tooltip_text.contains("보유 0 / 필요 6"), "재료 수량과 아이콘 툴팁")

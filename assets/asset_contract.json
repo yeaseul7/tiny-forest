@@ -1,6 +1,7 @@
 {
   "description": "실제 PNG 조사 결과와 교체 시 검증할 현재 원본 규격. 그림을 생성하는 파일이 아니다.",
   "selected_front_design": "C",
+  "ui_design_reference": "assets/concepts/ui-design-system/reference.jpeg",
   "concepts": [
     {
       "path": "assets/concepts/art-direction-v2/village-reference.png",
@@ -2930,8 +2931,8 @@
       "alpha": "hard",
       "source": "assets/concepts/inventory/woodwork.png",
       "license": "대화 내 이미지 생성 도구로 제작한 원본. 별도 라이선스 표기 없음.",
-      "status": "가방 리디자인 적용",
-      "approval": "2026-12-01 사용자 요청에 따라 픽셀아트 인벤토리용으로 제작·적용"
+      "status": "가방 리디자인 적용 공식 UI 시안의 목재·양피지 팔레트로 색상 후처리.",
+      "approval": "2026-12-01 사용자 요청에 따라 픽셀아트 인벤토리용으로 제작·적용 사용자가 지정한 UI 시안 적용 요청."
     },
     {
       "path": "assets/ui/slot.png",
@@ -2944,8 +2945,8 @@
       "alpha": "hard",
       "source": "assets/concepts/inventory/woodwork.png",
       "license": "대화 내 이미지 생성 도구로 제작한 원본. 별도 라이선스 표기 없음.",
-      "status": "가방 리디자인 적용",
-      "approval": "2026-12-01 사용자 요청에 따라 픽셀아트 인벤토리용으로 제작·적용"
+      "status": "가방 리디자인 적용 공식 UI 시안의 목재·양피지 팔레트로 색상 후처리.",
+      "approval": "2026-12-01 사용자 요청에 따라 픽셀아트 인벤토리용으로 제작·적용 사용자가 지정한 UI 시안 적용 요청."
     },
     {
       "path": "assets/ui/slot_gold.png",
@@ -2958,8 +2959,8 @@
       "alpha": "hard",
       "source": "assets/concepts/inventory/woodwork.png",
       "license": "대화 내 이미지 생성 도구로 제작한 원본. 별도 라이선스 표기 없음.",
-      "status": "가방 리디자인 적용",
-      "approval": "2026-12-01 사용자 요청에 따라 픽셀아트 인벤토리용으로 제작·적용"
+      "status": "가방 리디자인 적용 공식 UI 시안의 목재·양피지 팔레트로 색상 후처리.",
+      "approval": "2026-12-01 사용자 요청에 따라 픽셀아트 인벤토리용으로 제작·적용 사용자가 지정한 UI 시안 적용 요청."
     },
     {
       "path": "assets/ui/nameplate.png",
@@ -2972,8 +2973,8 @@
       "alpha": "hard",
       "source": "assets/concepts/inventory/woodwork.png",
       "license": "대화 내 이미지 생성 도구로 제작한 원본. 별도 라이선스 표기 없음.",
-      "status": "가방 리디자인 적용",
-      "approval": "2026-12-01 사용자 요청에 따라 픽셀아트 인벤토리용으로 제작·적용"
+      "status": "가방 리디자인 적용 공식 UI 시안의 목재·양피지 팔레트로 색상 후처리.",
+      "approval": "2026-12-01 사용자 요청에 따라 픽셀아트 인벤토리용으로 제작·적용 사용자가 지정한 UI 시안 적용 요청."
     },
     {
       "path": "assets/effects/ripe_glint.png",
@@ -3108,8 +3109,8 @@
       "alpha": "hard",
       "source": "assets/concepts/farm-shop/shop-dialogue-art.png",
       "license": "내장 이미지 생성 도구로 제작한 원화.",
-      "status": "상점 주인 대사",
-      "approval": "사용자가 상점의 꼬리 달린 픽셀 말풍선과 시계 아이콘을 요청함"
+      "status": "상점 주인 대사 공식 UI 시안의 목재·양피지 팔레트로 색상 후처리.",
+      "approval": "사용자가 상점의 꼬리 달린 픽셀 말풍선과 시계 아이콘을 요청함 사용자가 지정한 UI 시안 적용 요청."
     },
     {
       "path": "assets/items/shop/lettuce_seed.png",
@@ -3282,8 +3283,8 @@
       "alpha": "hard",
       "source": "assets/concepts/inventory/button-original.png",
       "license": "이 프로젝트용 이미지 생성 원화",
-      "status": "목조 버튼 원화를 9분할 런타임 규격으로 후처리",
-      "approval": "기존 명패를 기준으로 요청한 신규 UI 버튼. 최종 미감 검토 전."
+      "status": "목조 버튼 원화를 9분할 런타임 규격으로 후처리 공식 UI 시안의 목재·양피지 팔레트로 색상 후처리.",
+      "approval": "기존 명패를 기준으로 요청한 신규 UI 버튼. 최종 미감 검토 전. 사용자가 지정한 UI 시안 적용 요청."
     },
     {
       "path": "assets/ui/button_leaf.png",
@@ -3296,8 +3297,8 @@
       "alpha": "hard",
       "source": "assets/concepts/inventory/button-original.png",
       "license": "이 프로젝트용 이미지 생성 원화",
-      "status": "목조 버튼 원화를 9분할 런타임 규격으로 후처리",
-      "approval": "기존 명패를 기준으로 요청한 신규 UI 버튼. 최종 미감 검토 전."
+      "status": "목조 버튼 원화를 9분할 런타임 규격으로 후처리 공식 UI 시안의 목재·양피지 팔레트로 색상 후처리.",
+      "approval": "기존 명패를 기준으로 요청한 신규 UI 버튼. 최종 미감 검토 전. 사용자가 지정한 UI 시안 적용 요청."
     },
     {
       "path": "assets/ui/button_birch.png",
@@ -3310,8 +3311,8 @@
       "alpha": "hard",
       "source": "assets/concepts/inventory/button-original.png",
       "license": "이 프로젝트용 이미지 생성 원화",
-      "status": "목조 버튼 원화를 9분할 런타임 규격으로 후처리",
-      "approval": "기존 명패를 기준으로 요청한 신규 UI 버튼. 최종 미감 검토 전."
+      "status": "목조 버튼 원화를 9분할 런타임 규격으로 후처리 공식 UI 시안의 목재·양피지 팔레트로 색상 후처리.",
+      "approval": "기존 명패를 기준으로 요청한 신규 UI 버튼. 최종 미감 검토 전. 사용자가 지정한 UI 시안 적용 요청."
     },
     {
       "path": "assets/ui/button_gold.png",
@@ -3324,8 +3325,8 @@
       "alpha": "hard",
       "source": "assets/concepts/inventory/button-original.png",
       "license": "이 프로젝트용 이미지 생성 원화",
-      "status": "목조 버튼 원화를 9분할 런타임 규격으로 후처리",
-      "approval": "기존 명패를 기준으로 요청한 신규 UI 버튼. 최종 미감 검토 전."
+      "status": "목조 버튼 원화를 9분할 런타임 규격으로 후처리 공식 UI 시안의 목재·양피지 팔레트로 색상 후처리.",
+      "approval": "기존 명패를 기준으로 요청한 신규 UI 버튼. 최종 미감 검토 전. 사용자가 지정한 UI 시안 적용 요청."
     },
     {
       "path": "assets/items/cow_manure.png",
@@ -6476,8 +6477,9 @@
       "alpha": "hard",
       "source": "assets/concepts/ui/season_calendar_b_source.png · 내장 image_gen으로 제작한 B안의 종이 달력",
       "license": "프로젝트용 생성 에셋",
-      "approval": "2026-12-05 사용자 선택 · B안으로 적용",
-      "processing": "승인 원본 자르기, Nearest 축소, 꽃 자리에 같은 원본의 빈 종이 적용, 무디더 24색 정리, 알파 0/255. 계절 아이콘과 날짜는 실행 중 표시."
+      "approval": "2026-12-05 사용자 선택 · B안으로 적용 사용자가 지정한 UI 시안 적용 요청.",
+      "processing": "승인 원본 자르기, Nearest 축소, 꽃 자리에 같은 원본의 빈 종이 적용, 무디더 24색 정리, 알파 0/255. 계절 아이콘과 날짜는 실행 중 표시.",
+      "status": "공식 UI 시안의 목재·양피지 팔레트로 색상 후처리."
     },
     {
       "path": "assets/ui/harvest_hand.png",

@@ -159,7 +159,7 @@ func _refresh() -> void:
 	%Meter.value = job.elapsed / job.duration if busy else 0.0
 	quantity.present(batches, limit, busy, tr("회"))
 	%Status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	%Status.add_theme_color_override("font_color", Color("#486338") if reason.is_empty() else Color("#973d26"))
+	%Status.add_theme_color_override("font_color", get_theme_color(&"success" if reason.is_empty() else &"error", &"UiPalette"))
 	%Title.text = tr(recipe.product.display_name)
 	%Make.disabled = busy or not reason.is_empty()
 	%Make.visible = not busy

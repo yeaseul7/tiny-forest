@@ -46,7 +46,7 @@ stretch_mode = 5
 offset_left = 12
 offset_top = 8
 offset_right = 108
-offset_bottom = 156
+offset_bottom = 130
 
 [node name="GreetingBubble" type="Control" parent="Dialogue"]
 unique_name_in_owner = true
@@ -93,7 +93,7 @@ grow_vertical = 0
 [node name="FirstOrder" type="Button" parent="Dialogue/Requests"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(0, 36)
+custom_minimum_size = Vector2(0, 24)
 theme_type_variation = &"DialogueChoice"
 mouse_default_cursor_shape = 2
 text = "제철 채소 의뢰 받기"
@@ -101,7 +101,7 @@ text = "제철 채소 의뢰 받기"
 [node name="DeliverOrder" type="Button" parent="Dialogue/Requests"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(0, 36)
+custom_minimum_size = Vector2(0, 24)
 theme_type_variation = &"DialogueChoice"
 mouse_default_cursor_shape = 2
 
@@ -112,7 +112,7 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -230.0
-offset_top = -52.0
+offset_top = -40.0
 offset_right = -16.0
 offset_bottom = -16.0
 alignment = 2
@@ -121,14 +121,14 @@ mouse_filter = 2
 
 [node name="BuyMenu" type="Button" parent="Dialogue/Choices"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(104, 36)
+custom_minimum_size = Vector2(82, 24)
 theme_type_variation = &"DialogueChoice"
 text = "구매하기"
 mouse_default_cursor_shape = 2
 
 [node name="SellMenu" type="Button" parent="Dialogue/Choices"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(104, 36)
+custom_minimum_size = Vector2(82, 24)
 theme_type_variation = &"DialogueChoice"
 self_modulate = Color(0.88, 0.98, 1, 1)
 text = "판매하기"
@@ -156,21 +156,21 @@ anchor_right = 0.5
 anchor_bottom = 0.5
 mouse_filter = 2
 visible = false
-offset_left = -322
-offset_top = -194
-offset_right = 322
-offset_bottom = 194
+offset_left = -240
+offset_top = -151
+offset_right = 240
+offset_bottom = 151
 
 [node name="Margin" type="MarginContainer" parent="Trade"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_bottom = 16
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_bottom = 10
 
 [node name="Layout" type="VBoxContainer" parent="Trade/Margin"]
-theme_override_constants/separation = 12
+theme_override_constants/separation = 7
 
 [node name="Header" parent="Trade/Margin/Layout" instance=ExtResource("trade_header")]
 unique_name_in_owner = true
@@ -182,8 +182,8 @@ theme_override_constants/separation = 10
 
 [node name="Catalog" parent="Trade/Margin/Layout/Content" instance=ExtResource("trade_catalog")]
 unique_name_in_owner = true
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 0.55
+size_flags_horizontal = 1
+custom_minimum_size = Vector2(204, 0)
 
 [node name="Divider" type="ColorRect" parent="Trade/Margin/Layout/Content"]
 unique_name_in_owner = true
@@ -233,8 +233,9 @@ horizontal_alignment = 1
 [node name="ReturnToBuy" type="Button" parent="Trade/Margin/Layout/Empty/Stack"]
 unique_name_in_owner = true
 text = "구매하러 가기"
-custom_minimum_size = Vector2(128, 32)
+custom_minimum_size = Vector2(0, 24)
 size_flags_horizontal = 4
+
 [node name="Chime" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true
 stream = ExtResource("sound")

@@ -77,6 +77,8 @@ func run() -> void:
 	await process_frame
 	click(shop.catalog_view.get_node("%Tabs").get_child(2))
 	await process_frame
+	shop.catalog_view.get_node("%ListScroll").ensure_control_visible(shop.slots[id])
+	await process_frame
 	click(shop.slots[id])
 	check(shop.detail_view.get_node("%Info").text.contains("2×2") and not shop.controls.get_node("%Submit").disabled, "상점 도구 탭에서 범위와 구매 버튼 표시")
 	click(shop.controls.get_node("%Submit"))

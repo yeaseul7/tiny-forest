@@ -111,8 +111,17 @@ func _input(event: InputEvent) -> void:
 		elif page == Page.TALK:
 			_leave()
 
+var ui_scale := 1.0
+
 func _fit_dialogue() -> void:
-	%Dialogue.offset_top = -226 if %Dialogue.size.x < 550 else -176
+	var dialogue: Control = %Dialogue
+	var width := minf(526, (size.x - 24) / ui_scale)
+	var height := 226 if width < 450 else 176
+	dialogue.scale = Vector2.ONE * ui_scale
+	dialogue.offset_left = (size.x - width * ui_scale) * 0.5
+	dialogue.offset_right = dialogue.offset_left + width - size.x
+	dialogue.offset_top = -12 - height * ui_scale
+	dialogue.offset_bottom = dialogue.offset_top + height
 	if page == Page.TALK:
 		_greeting()
 
@@ -123,7 +132,7 @@ func _say(line: String, face: Mood) -> void:
 	label.text = line
 	var padding := Vector2(label.offset_left - label.offset_right, label.offset_top - label.offset_bottom)
 	var panel_width: float = %Dialogue.size.x
-	var right_margin := 48 if panel_width < 550 else 246
+	var right_margin := 32 if panel_width < 550 else 246
 	var room := panel_width - bubble.position.x - right_margin
 	# 줄 수를 유지하는 가장 좁은 폭으로 말풍선을 맞춰 마지막 줄에 몇 글자만 남지 않게 한다.
 	var font := label.get_theme_font("font")
@@ -307,7 +316,7 @@ func _open_trade(target: Page) -> void:
 	if page == target:
 		return
 	page = target
-	color.a = 0.55
+	color.a = 0.30
 	%Dialogue.hide()
 	%Trade.show()
 	catalog_view.get_node("%Tabs").visible = page == Page.BUY

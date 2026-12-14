@@ -55,7 +55,7 @@ func _fit() -> void:
 	if not visible:
 		return
 	for grid: GridContainer in [%BagGrid, %ChestGrid]:
-		grid.columns = clampi(floori(($Frame.size.x - 48) / (2 * 49.0)), 1, 6)
+		grid.columns = clampi(floori((($Frame.size.x - 32) / 2.0 - 10) / 39.0), 1, 6)
 
 func skin_texture(_role: StringName, fallback: Texture2D) -> Texture2D:
 	return fallback

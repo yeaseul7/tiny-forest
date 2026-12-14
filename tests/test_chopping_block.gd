@@ -70,7 +70,7 @@ func place_block() -> Vector2i:
 	Fixture.point_at(game, grid.cell_center(player.occupied_cell() + player.facing))
 	tap(KEY_SPACE)
 	check(grid.blocks.is_empty() and inv.quantity(BLOCK) == 1, "농지에는 설치하지 않고 소비하지 않음")
-	player.position = grid.cell_center(grid.bed_rect.end + Vector2i(2, 1))
+	player.position = grid.cell_center(grid.bed_rect.end + Vector2i(1, 3))
 	player.facing = Vector2i.RIGHT
 	var target: Vector2i = player.occupied_cell() + player.facing
 	# 월드 생성에 따라 생긴 채집물을 치워 빈 칸에서 설치를 검증한다.

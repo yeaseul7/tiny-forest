@@ -119,15 +119,16 @@ func check_field_inputs(standing: Vector2i, chest_cell: Vector2i) -> void:
 func check_bed_side_workbench() -> void:
 	var grid = game.grid
 	var work = player.get_node("Tilling")
-	var edge: Vector2i = grid.bed_rect.get_center() + Vector2i.UP
-	var bench := edge + Vector2i.UP
-	var plot := edge + Vector2i.DOWN
+	var edge: Vector2i = grid.bed_rect.get_center() + Vector2i.DOWN
+	var bench := edge + Vector2i.DOWN
+	var plot := edge + Vector2i.UP
 	stand(edge)
+	player.facing = Vector2i.DOWN
 	work.clear_mouse_target()
 	key(KEY_2)
 	key(KEY_SPACE)
 	check(grid.bench_bounds.has_point(grid.cell_center(bench)) and grid.at_workbench(player.position), "농지에 서서 바로 옆 잔디에 제작대 설치")
-	player.facing = Vector2i.DOWN
+	player.facing = Vector2i.UP
 	key(KEY_1)
 	work.update_target()
 	check(work.field_action == &"work" and work.selected_cell == plot, "제작대가 바로 뒤에 있어도 앞의 농지를 예고")
@@ -158,10 +159,10 @@ func check_bed_side_workbench() -> void:
 	click(screen_at(bench))
 	key(KEY_SPACE)
 	check(not player.crafting_open and not work.is_working(), "농지에서 제작대를 눌러도 제작창이 열리지 않음")
-	var grass := bench + Vector2i.LEFT
-	var next_plot := edge + Vector2i.LEFT
+	var grass := bench + Vector2i.RIGHT
+	var next_plot := edge + Vector2i.RIGHT
 	stand(grass)
-	player.facing = Vector2i.DOWN
+	player.facing = Vector2i.UP
 	work.clear_mouse_target()
 	key(KEY_1)
 	key(KEY_SPACE)
@@ -170,7 +171,7 @@ func check_bed_side_workbench() -> void:
 	click(screen_at(bench))
 	check(player.crafting_open, "잔디에서 제작대를 클릭하면 제작창 열기")
 	key(KEY_ESCAPE)
-	player.facing = Vector2i.RIGHT
+	player.facing = Vector2i.LEFT
 	work.clear_mouse_target()
 	key(KEY_SPACE)
 	check(player.crafting_open, "잔디에서 제작대를 바라보고 Space로 열기")

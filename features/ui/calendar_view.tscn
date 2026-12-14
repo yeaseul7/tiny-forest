@@ -6,16 +6,16 @@
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -230.0
-offset_right = -46.0
-offset_top = 13.0
-offset_bottom = 39.0
+offset_right = -38.0
+offset_top = 8.0
+offset_bottom = 32.0
 alignment = 2
 texture_filter = 1
 mouse_filter = 2
 script = ExtResource("view")
 
 [node name="Paper" type="PanelContainer" parent="."]
-custom_minimum_size = Vector2(104, 26)
+custom_minimum_size = Vector2(104, 24)
 theme_type_variation = &"SeasonCalendar"
 mouse_filter = 2
 

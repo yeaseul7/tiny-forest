@@ -25,14 +25,14 @@ size_flags_horizontal = 3
 
 [node name="SellAll" type="Button" parent="Sale"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(72, 26)
+custom_minimum_size = Vector2(0, 20)
 theme_type_variation = &"QuantityButton"
 text = "전체 판매"
 mouse_default_cursor_shape = 2
 
 [node name="Status" type="Label" parent="."]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 18)
+custom_minimum_size = Vector2(0, 14)
 autowrap_mode = 3
 horizontal_alignment = 2
 mouse_filter = 2
@@ -57,7 +57,7 @@ text = "구매"
 mouse_default_cursor_shape = 2
 theme_override_fonts/font = ExtResource("close_font")
 theme_type_variation = &"TradeButton"
-custom_minimum_size = Vector2(94, 32)
+custom_minimum_size = Vector2(0, 24)
 
 [node name="LearnedStatus" type="HBoxContainer" parent="Checkout"]
 unique_name_in_owner = true
@@ -65,7 +65,7 @@ visible = false
 mouse_filter = 2
 alignment = 2
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(0, 36)
+custom_minimum_size = Vector2(0, 24)
 theme_override_constants/separation = 4
 
 [node name="Check" type="TextureRect" parent="Checkout/LearnedStatus"]

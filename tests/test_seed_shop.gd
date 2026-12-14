@@ -21,6 +21,10 @@ func tap(key: Key) -> void:
 		root.push_input(event, true)
 
 func click(button: Button) -> void:
+	if button.theme_type_variation == &"OfferSlot":
+		var scroll := button.get_parent().get_parent().get_parent() as ScrollContainer
+		if scroll != null:
+			scroll.ensure_control_visible(button)
 	click_at(button.get_global_rect().get_center())
 
 func click_at(point: Vector2) -> void:
@@ -103,6 +107,8 @@ func check_hoe_purchase(scene: Node) -> void:
 	check(shop.slots.keys() == ["hoe", "axe", "mattock", "iron_hoe", "pitchfork", "wheel_hoe", "sprinkler", "wooden_fence"] and inv.quantity("hoe") == 0, "농기구와 설치용 스프링클러 진열")
 	check(shop.detail_view.get_node("%Growth").text == hoe.tilling_tool.duration_text() and shop.detail_view.get_node("%Reach").text == hoe.tilling_tool.range_text() and shop.detail_view.get_node("%SeedPrice").text == "%d원" % hoe.buy_price, "호미 상세 시간·범위·단가")
 	await check_tillage_offers(shop, inv)
+	await process_frame
+	shop.catalog_view.get_node("%ListScroll").ensure_control_visible(shop.slots.wooden_fence)
 	await process_frame
 	click(shop.slots.wooden_fence)
 	check(shop.selected == "wooden_fence" and shop.detail_view.get_node("%Info").visible and shop.detail_view.get_node("%SeedPrice").text == "10원", "울타리 설치 안내와 추가 구매 가격")
@@ -517,15 +523,15 @@ func run() -> void:
 	var content: Rect2 = shop.get_node("%Content").get_global_rect()
 	var scroll: Rect2 = shop.catalog_view.get_node("%ListScroll").get_global_rect()
 	var details: Rect2 = shop.get_node("%Details").get_global_rect()
-	check(shop.catalog_view.get_node("%Offers").columns == 4 and root.get_visible_rect().encloses(frame), "화면 안에 들어오는 4열 씨앗 목록")
-	check(frame.grow(-16).encloses(header) and content.position.y - header.end.y == 12, "프레임과 헤더 안쪽 여백 및 본문 간격")
-	check(details.position.x - scroll.end.x == 21 and scroll.position.x == header.position.x and absf(scroll.size.x / (scroll.size.x + details.size.x) - 0.55) < 0.005, "목록과 상세 사이 간격 및 목록 기준선")
+	check(shop.catalog_view.get_node("%Offers").columns == 1 and root.get_visible_rect().encloses(frame), "화면 안에 들어오는 씨앗 목록")
+	check(frame.grow(-10).encloses(header) and content.position.y - header.end.y == 7, "프레임과 헤더 안쪽 여백 및 본문 간격")
+	check(details.position.x - scroll.end.x == 21 and scroll.position.x == header.position.x and is_equal_approx(scroll.size.x, 204), "목록과 상세 사이 간격 및 목록 기준선")
 	for id in shop.slots:
 		var slot: Button = shop.slots[id]
 		shop.catalog_view.get_node("%ListScroll").ensure_control_visible(slot)
 		await process_frame
 		var locked: bool = not inv.purchase_lock_reason(id).is_empty()
-		check(slot.size.y == 66 and absf(slot.size.x - shop.slots.values()[0].size.x) <= 1, "카드 크기 통일 " + id)
+		check(slot.size.y == 32 and absf(slot.size.x - shop.slots.values()[0].size.x) <= 1, "카드 크기 통일 " + id)
 		check(slot.tooltip_text == inv.catalog[id].display_name and slot.get_node("Price/Value").text == "%d원" % inv.catalog[id].buy_price, "상품명 툴팁과 단가 " + id)
 		check(slot.get_node("Locked").visible == locked and scroll.encloses(slot.get_global_rect()), "잠금 상태와 슬롯 배치 " + id)
 		for path in ["Price", "Icon", "Locked/Mark"]:
@@ -549,7 +555,7 @@ func run() -> void:
 	for slot: Button in shop.slots.values():
 		if scroll.encloses(slot.get_global_rect()):
 			visible_cards += 1
-	check(visible_cards == 12, "기본 해상도에서 씨앗 12종이 세 줄에 표시")
+	check(visible_cards >= 5 and visible_cards < seed_count, "기본 해상도에서 상품 목록 일부 표시 및 스크롤 사용")
 	var fixtures: Array[String] = []
 	for index in 24:
 		var extra: Resource = inv.catalog.spinach_seed.duplicate()

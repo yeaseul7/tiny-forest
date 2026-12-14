@@ -22,12 +22,16 @@ func open(model: RefCounted, slot: Control, bounds: Rect2) -> void:
 		return
 	%Stack.visible = stack_count > 1
 	$Menu.size.y = 66 if %Stack.visible else 39
-	$Confirm.global_position = (bounds.get_center() - $Confirm.size / 2).floor()
+	var ui_scale := slot.get_global_transform().x.length()
+	$Menu.scale = Vector2.ONE * ui_scale
+	$Confirm.scale = Vector2.ONE * ui_scale
+	var menu_size: Vector2 = $Menu.size * ui_scale
+	$Confirm.global_position = (bounds.get_center() - $Confirm.size * ui_scale / 2).floor()
 	var source := slot.get_global_rect()
 	var corner := Vector2(source.end.x + 2, source.position.y + 4)
-	if corner.x + $Menu.size.x > bounds.end.x:
-		corner.x = source.position.x - $Menu.size.x - 2
-	$Menu.global_position = corner.clamp(bounds.position, (bounds.end - $Menu.size).max(bounds.position))
+	if corner.x + menu_size.x > bounds.end.x:
+		corner.x = source.position.x - menu_size.x - 2
+	$Menu.global_position = corner.clamp(bounds.position, (bounds.end - menu_size).max(bounds.position))
 	$Shade.hide()
 	$Confirm.hide()
 	$Menu.show()

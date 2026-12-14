@@ -113,6 +113,7 @@ var actors_focus := Vector2.ZERO
 @onready var name_field: LineEdit = %PlayerName
 
 var phase := Phase.DONE
+var ui_scale := 1.0
 const FESTIVAL_ANNOUNCEMENT := "준비가 다 됐구먼. 마을 사람들 모이라고 하겠네. 이장님 댁 앞 깃발 옆으로 오게나."
 const FESTIVAL_GUIDE := "깃발 옆 마당을 비워 뒀다네. 준비되면 그리 오게나."
 const FESTIVAL_WEATHER := "비 맞으며 잔치를 할 수는 없지. 날이 개면 하세."
@@ -404,16 +405,18 @@ func _fit_dialogue() -> void:
 	var screen := get_viewport().get_visible_rect().intersection(get_viewport().get_final_transform().affine_inverse() * Rect2(Vector2.ZERO, _window_size))
 	if $Interior.visible:
 		$Interior.fit(screen)
-	var compact := screen.size.x < 560
+	var logical_width := screen.size.x / ui_scale
+	var compact := logical_width < 560
 	var inset := Vector2(8, 8) if compact else Vector2(18, 15)
 	var panel: Control = $Dialogue
-	panel.size = Vector2(screen.size.x - inset.x * 2, 155 if compact else 148)
-	panel.position = Vector2(screen.position.x + inset.x, screen.end.y - panel.size.y - inset.y).round()
+	panel.scale = Vector2.ONE * ui_scale
+	panel.size = Vector2(minf(526, logical_width - inset.x * 2), 155 if compact else 148)
+	panel.position = Vector2(screen.get_center().x - panel.size.x * ui_scale * 0.5, screen.end.y - panel.size.y * ui_scale - inset.y).round()
 	actors_focus = Vector2(screen.get_center().x, lerpf(screen.position.y, panel.position.y, 0.8)).round()
-	var left := 100 if compact else 165
+	var left := 100 if compact else 138
 	var portrait: TextureRect = $Dialogue/Portrait
 	portrait.position = Vector2(8, 37) if compact else Vector2(19, 7)
-	portrait.scale = Vector2(0.66, 0.66) if compact else Vector2.ONE
+	portrait.scale = Vector2.ONE * (0.66 if compact else 0.84)
 	portrait.size = _portrait_size
 	if portrait.texture and portrait.texture.get_width() > _portrait_size.x:
 		portrait.size.x = portrait.texture.get_width()

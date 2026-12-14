@@ -178,7 +178,7 @@ func place() -> void:
 	check(inv.quantity(BUNDLE) == 1 and grid.bundles.is_empty(), "설치 실패 시 소비 없음")
 	if "--capture" in OS.get_cmdline_user_args() and not game.get_node("HUD/Notice/Timer").is_stopped():
 		await game.get_node("HUD/Notice/Timer").timeout
-	player.position = grid.cell_center(grid.bed_rect.end + Vector2i(2, 1))
+	player.position = grid.cell_center(grid.bed_rect.end + Vector2i(1, 3))
 	player.facing = Vector2i.RIGHT
 	var target: Vector2i = player.occupied_cell() + player.facing
 	# 월드 생성에 따라 생긴 채집물을 치워 빈 칸에서 설치를 검증한다.

@@ -180,10 +180,11 @@ func run() -> void:
 	var amount: int = grid.tree_definition.yield_quantity
 	check(amount == 3, "나무 한 그루의 목재 수량은 3개")
 	var cell: Vector2i = young_trees(grid)[0]
-	var bed_center: Vector2 = grid.cell_center(grid.bed_rect.get_center())
-	for candidate: Vector2i in young_trees(grid):
-		if bed_center.distance_to(grid.tree_feet[candidate]) < bed_center.distance_to(grid.tree_feet[cell]):
-			cell = candidate
+	if "--capture" in OS.get_cmdline_user_args():
+		var bed_center: Vector2 = grid.cell_center(grid.bed_rect.get_center())
+		for candidate: Vector2i in young_trees(grid):
+			if bed_center.distance_to(grid.tree_feet[candidate]) < bed_center.distance_to(grid.tree_feet[cell]):
+				cell = candidate
 	work.axe_struck.connect(func(_cell, _origin): impacts += 1)
 
 	await preload("res://tests/work_fixture.gd").visit_shop(game)

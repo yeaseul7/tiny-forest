@@ -972,7 +972,7 @@ func _process(delta: float) -> void:
 	$HUD/Position.text = ""
 	if grid.is_farmland(cell):
 		var soil_state := tr("미경작 · 마른 흙") if grid.can_till(cell) else (tr("경작 · 젖은 흙") if grid.is_watered(cell) else tr("경작 · 마른 흙"))
-		$HUD/Position.text = tr("대상 (%d, %d) · %s") % [cell.x, cell.y, soil_state]
+		$HUD/Position.text = soil_state
 		if grid.is_fertilized(cell):
 			$HUD/Position.text += tr(" · 비료 완료")
 		var crop: Resource = grid.planted_crop(cell)

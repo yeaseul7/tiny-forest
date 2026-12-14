@@ -27,7 +27,7 @@ func run() -> void:
 	var grove_cover := {}
 	var layout := []
 	var grove_cells: Array = grid._grove_trees.keys()
-	check(grove_cells.size() >= 23, "기본 마을 외곽과 건물 주변에 촘촘한 나무 군집")
+	check(grove_cells.size() >= 16, "새 길과 마을회관 자리를 비우면서 외곽과 건물 주변의 나무 군집 유지")
 	check(grove_cells.any(func(cell): return grid.tree_feet[cell] != grid.cell_center(cell)), "군집에서 줄기 위치를 칸 중앙과 어긋나게 배치")
 	check(grove_cells.any(func(cell): return grid.village_tree_scale(cell) < 1.0) and grove_cells.any(func(cell): return grid.village_tree_scale(cell) == 1.0), "중간 크기와 큰 나무를 함께 배치")
 	for cell: Vector2i in grove_cells:

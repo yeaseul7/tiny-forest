@@ -2700,3 +2700,24 @@ msgstr "起始帐篷"
 
 msgid "클릭 / Space · 텐트 들어가기"
 msgstr "点击 / Space · 进入帐篷"
+
+msgid "UI 배율"
+msgstr "界面缩放"
+
+msgid "자동"
+msgstr "自动"
+
+msgid "작게"
+msgstr "小"
+
+msgid "기본"
+msgstr "默认"
+
+msgid "크게"
+msgstr "大"
+
+msgid "매우 크게"
+msgstr "特大"
+
+msgid "설정을 저장할 수 없습니다."
+msgstr "无法保存设置。"

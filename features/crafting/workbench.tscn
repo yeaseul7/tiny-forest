@@ -14,7 +14,7 @@ visible = false
 anchor_right = 1.0
 anchor_bottom = 1.0
 texture_filter = 1
-color = Color(0.09, 0.065, 0.042, 0.55)
+color = Color(0.09, 0.065, 0.042, 0.30)
 script = ExtResource("script")
 
 [node name="Frame" parent="." instance=ExtResource("frame")]
@@ -22,21 +22,21 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -322
-offset_top = -194
-offset_right = 322
-offset_bottom = 194
+offset_left = -228
+offset_top = -143
+offset_right = 228
+offset_bottom = 143
 
 [node name="Margin" type="MarginContainer" parent="Frame"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_bottom = 16
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_bottom = 10
 
 [node name="Layout" type="VBoxContainer" parent="Frame/Margin"]
-theme_override_constants/separation = 12
+theme_override_constants/separation = 7
 
 [node name="Header" parent="Frame/Margin/Layout" instance=ExtResource("header")]
 unique_name_in_owner = true
@@ -44,7 +44,7 @@ unique_name_in_owner = true
 [node name="Body" type="HBoxContainer" parent="Frame/Margin/Layout"]
 unique_name_in_owner = true
 size_flags_vertical = 3
-theme_override_constants/separation = 16
+theme_override_constants/separation = 10
 
 [node name="Catalog" parent="Frame/Margin/Layout/Body" instance=ExtResource("catalog")]
 unique_name_in_owner = true
@@ -127,14 +127,14 @@ theme_override_constants/h_separation = 4
 
 [node name="Make" type="Button" parent="Frame/Margin/Layout/Body/Detail/Actions"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(112, 30)
+custom_minimum_size = Vector2(0, 24)
 text = "제작"
 theme_type_variation = &"TradeButton"
 
 [node name="CancelCraft" type="Button" parent="Frame/Margin/Layout/Body/Detail/Actions"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(112, 30)
+custom_minimum_size = Vector2(0, 20)
 text = "제작 취소"
 theme_type_variation = &"QuantityButton"
 

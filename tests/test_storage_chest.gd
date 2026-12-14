@@ -71,9 +71,9 @@ func _initialize() -> void:
 	for cell: Vector2i in [inside + Vector2i.UP, inside + Vector2i.LEFT, inside + Vector2i.DOWN]:
 		isolated.chests[cell] = isolated.Chest.new(10, cell, 12, 50)
 	check(not isolated.can_place_chest(inside + Vector2i.RIGHT, inside), "마지막 통로를 막아 시설에 갈 수 없는 배치 차단")
-	var edge: Vector2i = grid.bed_rect.get_center() + Vector2i.UP
-	var target := edge + Vector2i.UP
-	for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP]:
+	var edge: Vector2i = grid.bed_rect.get_center() + Vector2i.DOWN
+	var target := edge + Vector2i.DOWN
+	for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.DOWN]:
 		var neighbor := target + side
 		grid.chests[neighbor] = grid.Chest.new(100, neighbor, 12, 50)
 	check(not grid.can_place_chest(target, edge), "상자를 농지 쪽에서만 열 수 있게 되는 배치 차단")

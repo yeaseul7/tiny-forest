@@ -53,7 +53,7 @@ func run() -> void:
 	var list: ScrollContainer = bench.catalog.get_node("%ListScroll")
 	list.ensure_control_visible(slot)
 	await process_frame
-	check(bench.catalog.get_node("%Offers").columns == 4 and list.scroll_vertical > 0, "제작법 36개에서 4열과 세로 스크롤")
+	check(bench.catalog.get_node("%Offers").columns == 1 and list.scroll_vertical > 0, "제작법 36개를 한 열 목록에서 세로로 스크롤")
 	check(list.get_global_rect().encloses(slot.get_global_rect()) and not list.get_v_scroll_bar().get_global_rect().intersects(slot.get_global_rect()), "마지막 슬롯과 스크롤바 사이 여백")
 	check(not bench.slots.recipe_hoe.visible and bench.slots.recipe_axe.visible, "제작법 분류별 표시")
 	check(bench.get_node("%Materials").get_child_count() == 8 and bench.get_node("%MaterialScroll").get_v_scroll_bar().visible, "8종 재료 목록은 독립 스크롤")

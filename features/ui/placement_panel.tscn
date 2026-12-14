@@ -11,7 +11,7 @@ anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -220
 offset_right = 220
-offset_top = -50
+offset_top = -40
 offset_bottom = -10
 grow_horizontal = 2
 grow_vertical = 0
@@ -28,7 +28,7 @@ mouse_filter = 2
 
 [node name="Actions" type="HBoxContainer" parent="Plaque/Contents"]
 alignment = 1
-theme_override_constants/separation = 15
+theme_override_constants/separation = 9
 mouse_filter = 2
 
 [node name="Move" type="HBoxContainer" parent="Plaque/Contents/Actions"]

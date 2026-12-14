@@ -131,10 +131,14 @@ func _refresh() -> void:
 	if $DiscardMenu.visible and not $DiscardMenu.matches_stack():
 		$DiscardMenu.hide()
 	%BagFullNotice.hide()
+	var used := 0
 	for slot in bag_slots:
 		slot.visible = slot.index < inventory.bag_size()
 		var id: String = inventory.bag_item(slot.index)
+		if slot.visible and not id.is_empty():
+			used += 1
 		slot.refresh(id, inventory.catalog.get(id), inventory.store.count_at(inventory.SLOT_COUNT + slot.index), slot.index == _bag_cursor)
+	%BagTitle.text = tr("%s   %d / %d칸") % [tr("소지품"), used, inventory.bag_size()]
 	_refresh_conversion()
 	for slot in quick_slots:
 		var id: String = inventory.slot_item(slot.index)
@@ -267,6 +271,12 @@ func _process(_delta: float) -> void:
 	if get_window().size != _window_size:
 		_fit_layout()
 
+var _ui_scale := 1.0
+
+func set_ui_scale(value: float) -> void:
+	_ui_scale = value
+	_fit_layout()
+
 func _fit_layout() -> void:
 	if not is_node_ready() or inventory == null:
 		return
@@ -277,25 +287,28 @@ func _fit_layout() -> void:
 	var window_rect := Rect2(Vector2.ZERO, _window_size)
 	var visible_area := get_global_rect().intersection(get_viewport().get_final_transform().affine_inverse() * window_rect)
 	$FieldHUD.global_position = visible_area.position
-	$FieldHUD.size = visible_area.size
-	$FieldHUD/RequestCorner.offset_right = minf(230, floorf(visible_area.size.x * 0.48))
+	$FieldHUD.scale = Vector2.ONE * _ui_scale
+	$FieldHUD.size = (visible_area.size / _ui_scale).floor()
+	$FieldHUD/RequestCorner.offset_right = minf(230, floorf($FieldHUD.size.x * 0.48))
 	_fit_field_shortcuts()
 	if not (panel.visible or skills_panel.visible):
 		return
 	var center := visible_area.get_center()
 	if skills_panel.visible:
-		var width := minf(752, floorf(visible_area.size.x * 0.44) * 2)
-		var height := minf(500, floorf(visible_area.size.y * 0.425) * 2)
+		var width := minf(488, floorf(visible_area.size.x / _ui_scale * 0.445) * 2)
+		var height := minf(308, floorf(visible_area.size.y / _ui_scale * 0.425) * 2)
 		skills_panel.size = Vector2(width, height)
-		skills_panel.global_position = (center - skills_panel.size * 0.5).floor()
+		skills_panel.scale = Vector2.ONE * _ui_scale
+		skills_panel.global_position = (center - skills_panel.size * _ui_scale * 0.5).floor()
 	else:
 		var expanded: bool = inventory.bag_size() > inventory.BAG_COLUMNS * inventory.INITIAL_BAG_ROWS
 		var base_height := 196 if expanded else 169
 		var footer := 36 if inventory.progression.level("logging") >= 2 else 0
 		%BagGrid.get_parent().offset_bottom = -16 - footer
-		var half_height := minf(base_height + footer * 0.5, floorf(visible_area.size.y * 0.5) - 6)
+		var half_height := minf(base_height + footer * 0.5, floorf(visible_area.size.y / _ui_scale * 0.5) - 6)
 		panel.size = Vector2(380, half_height * 2)
-		panel.global_position = (center - panel.size * 0.5).floor()
+		panel.scale = Vector2.ONE * _ui_scale
+		panel.global_position = (center - panel.size * _ui_scale * 0.5).floor()
 
 func _fit_field_shortcuts() -> void:
 	if not is_node_ready():

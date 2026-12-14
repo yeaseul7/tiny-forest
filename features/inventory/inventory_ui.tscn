@@ -298,9 +298,10 @@ offset_bottom = 108
 mouse_filter = 2
 
 [node name="BagTitle" type="Label" parent="InventoryPanel/BagPage"]
+unique_name_in_owner = true
 offset_left = 30
 offset_top = 132
-offset_right = 150
+offset_right = 220
 offset_bottom = 157
 text = "소지품"
 vertical_alignment = 1

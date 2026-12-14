@@ -2700,3 +2700,24 @@ msgstr "最初のテント"
 
 msgid "클릭 / Space · 텐트 들어가기"
 msgstr "クリック / Space · テントに入る"
+
+msgid "UI 배율"
+msgstr "UI倍率"
+
+msgid "자동"
+msgstr "自動"
+
+msgid "작게"
+msgstr "小"
+
+msgid "기본"
+msgstr "標準"
+
+msgid "크게"
+msgstr "大"
+
+msgid "매우 크게"
+msgstr "特大"
+
+msgid "설정을 저장할 수 없습니다."
+msgstr "設定を保存できません。"
