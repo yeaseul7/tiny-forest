@@ -67,6 +67,7 @@ var _footpath := Line2D.new()
 var _cabin_path := Line2D.new()
 var _shop_path := Line2D.new()
 var _woody_path := Line2D.new()
+var _hall_path := Line2D.new()
 var _couple_path := Line2D.new()
 var _headman_path := Line2D.new()
 var _gate_path := Line2D.new()
@@ -174,6 +175,7 @@ func set_season(season: String) -> void:
 	_headman_path.texture = art.footpath
 	_gate_path.texture = art.footpath
 	_woody_path.texture = art.footpath
+	_hall_path.texture = art.footpath
 	_couple_path.texture = art.footpath
 	for sprite in _scenery:
 		if sprite.has_meta("garden"):
@@ -209,6 +211,8 @@ func _place_cabin(refresh_cover := true) -> void:
 	_cabin.position = Vector2(grid.cabin_lot.position + Vector2i(1, 2)) * grid.tile_size
 	_set_path(_cabin_path, "CabinPath", grid.village_paths.cabin, 0.51)
 	if refresh_cover:
+		if grid.layout.generation == 2:
+			_set_path(_hall_path, "VillageHallPath", grid.village_paths.hall, 0.67)
 		schedule_cover_refresh()
 
 func cover_blocked(cell: Vector2i) -> bool:
@@ -364,14 +368,22 @@ func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 			continue
 		_add_scenery(art.meadow_details, Rect2((4 + i % 2) * 32, 0, 32, 32), foot / pixel_scale, Vector2(-16, -32))
 	_cabin = null
-	if grid.cabin_lot.has_area() and not art.starter_cabins.is_empty():
-		var cabin: Texture2D = art.starter_cabins[grid.CABIN_COLORS.find(grid.cabin_color)]
+	var cabin: Texture2D = art.starter_home_texture(grid.CABIN_COLORS.find(grid.cabin_color))
+	if grid.cabin_lot.has_area() and cabin != null:
 		var cabin_size: Vector2 = cabin.get_size() / art.density(cabin)
 		_cabin = _add_scenery(cabin, Rect2(Vector2.ZERO, cabin_size), Vector2.ZERO, Vector2(-cabin_size.x / 2, -cabin_size.y))
 		_cabin.scale *= grid.cabin_scale
 		_cabin.name = "StarterCabin"
 		_place_cabin(false)
 	_build_couple_home()
+	if grid.village_hall.lot.has_area():
+		for key: StringName in grid.village_hall.FEET:
+			var texture: Texture2D = art.village_hall_parts[key]
+			var size: Vector2 = texture.get_size() / art.density(texture)
+			var foot: Vector2 = grid.village_hall.door / pixel_scale + grid.village_hall.FEET[key]
+			var part := _add_scenery(texture, Rect2(Vector2.ZERO, size), foot, Vector2(-size.x / 2, -size.y))
+			part.name = "VillageHall_" + String(key)
+			part.material = art.building_material
 	if grid.woody_lot.has_area():
 		var size: Vector2 = art.woody_house.get_size() / art.density(art.woody_house)
 		var house := _add_scenery(art.woody_house, Rect2(Vector2.ZERO, size), grid.woody_door / pixel_scale, Vector2(-size.x * 0.5, -size.y))
@@ -505,7 +517,7 @@ func show_couple() -> void:
 			_couple.pause()
 			_couple.animation = &"rise"
 			var count := _couple.sprite_frames.get_frame_count(&"rise")
-			_couple.frame = mini(count - 1, floori(home.time / home.RISE_SECONDS * count))
+			_couple.frame = mini(count - 1, floori(home.rise_progress() * count))
 		elif _couple_talking:
 			_couple.stop()
 		else:
@@ -564,6 +576,9 @@ func _add_village_yards() -> void:
 				var size: Vector2 = art.headman_bench.get_size() / art.density(art.headman_bench)
 				var seat := _add_scenery(art.headman_bench, Rect2(Vector2.ZERO, size), foot, Vector2(-size.x / 2.0, -size.y))
 				seat.name = "HeadmanBench"
+				if cell == grid.village_bench_cell:
+					seat.name = "VillageBench"
+					seat.scale.x *= 1.5
 			"sawbench":
 				var bench: Texture2D = art.workbench_views.get_frame_texture(&"default", 0)
 				var table := _add_scenery(bench, Rect2(Vector2.ZERO, bench.get_size()), foot, Vector2(-bench.get_width() / 2.0, -bench.get_height()))
@@ -616,7 +631,7 @@ func _scatter_grove_cover(occupied: Dictionary) -> void:
 	for y in range(grid.home.position.y, grid.home.end.y):
 		for x in range(grid.home.position.x, grid.home.end.x):
 			var cell := Vector2i(x, y)
-			if occupied.has(cell) or grid.tree_feet.has(cell) or cover_blocked(cell) or grid.surface_at(cell) != grid.Surface.GRASS:
+			if occupied.has(cell) or grid.tree_feet.has(cell) or grid.felled_cells.has(cell) or cover_blocked(cell) or grid.surface_at(cell) != grid.Surface.GRASS:
 				continue
 			if grid.bed_rect.grow(2).has_point(cell) or near_home_path(cell, grid.tile_size * 0.65):
 				continue
@@ -664,7 +679,7 @@ func _add_scenery(texture: Texture2D, region: Rect2, foot: Vector2, offset: Vect
 		sprite.self_modulate = art.background_tint
 	if texture == TREES or texture == art.cherry_trees or texture == art.christmas_trees:
 		sprite.self_modulate *= art.tree_tint
-	elif art.starter_cabins.has(texture) or texture == art.couple_house or texture == art.woody_house or texture == art.headman_house or texture == art.headman_flag or texture == art.seed_shop:
+	elif texture == art.starter_tent or art.starter_cabins.has(texture) or texture == art.couple_house or texture == art.woody_house or texture == art.headman_house or texture == art.headman_flag or texture == art.seed_shop:
 		sprite.material = art.building_material
 	sprite.texture = texture
 	sprite.region_enabled = true
@@ -1053,6 +1068,7 @@ func _build_village_paths() -> void:
 	_set_path(_headman_path, "HeadmanPath", grid.village_paths.headman, 0.72)
 	_set_path(_gate_path, "GatePath", grid.village_paths.gate, 0.72)
 	_set_path(_woody_path, "WoodyPath", grid.village_paths.woody, 0.72)
+	_set_path(_hall_path, "VillageHallPath", grid.village_paths.hall, 0.67)
 	_set_path(_couple_path, "CouplePath", grid.village_paths.couple, 0.72)
 
 func _set_path(path: Line2D, node_name: String, points: PackedVector2Array, width_in_tiles: float) -> void:
@@ -1077,7 +1093,8 @@ func _set_path(path: Line2D, node_name: String, points: PackedVector2Array, widt
 	path.width = width_in_tiles * grid.tile_size
 	path.points = points
 	if grid.uses_east_lane():
-		path.width = (TRAIL_WIDTH if path == _footpath else 0.48) * grid.tile_size
+		var is_main: bool = path == _footpath or (grid.layout.generation >= 8 and path == _hall_path)
+		path.width = (grid.layout.main_path_width if is_main else grid.layout.side_path_width) * grid.tile_size
 		path.width_curve = null
 		path.joint_mode = Line2D.LINE_JOINT_ROUND
 	elif grid.layout.generation >= 2 and points.size() >= 2:
@@ -1281,7 +1298,7 @@ func near_home_path(cell: Vector2i, margin: float, include_headman := true) -> b
 		return _path_distances[cell] < margin
 	var foot: Vector2 = grid.cell_center(cell)
 	var distance := INF
-	for path in [_footpath, _shop_path, _headman_path, _woody_path, _couple_path, _cabin_path]:
+	for path in [_footpath, _shop_path, _headman_path, _woody_path, _couple_path, _hall_path, _cabin_path]:
 		if not include_headman and (path == _headman_path or path == _woody_path or path == _couple_path):
 			continue
 		var points: PackedVector2Array = path.points

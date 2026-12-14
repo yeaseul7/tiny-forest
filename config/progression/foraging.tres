@@ -8,7 +8,7 @@ script = ExtResource("1")
 id = "foraging"
 title = "채집"
 icon = ExtResource("icon")
-level_cap = 3
+level_cap = 5
 missions = {2: [
   {
     "id": "foraging_find_twig",
@@ -35,5 +35,71 @@ missions = {2: [
       "hoe"
     ],
     "detail": "gathered"
+  }
+], 3: [
+  {
+    "id": "foraging_bundle_twigs",
+    "label": "나뭇가지 더미 만들기",
+    "action": "craft",
+    "items": ["twig_bundle"]
+  },
+  {
+    "id": "foraging_gather_vines",
+    "label": "덩굴 15개 줍기",
+    "action": "gather",
+    "items": ["vine"],
+    "goal": 15
+  },
+  {
+    "id": "foraging_gather_pebbles",
+    "label": "돌멩이 10개 줍기",
+    "action": "gather",
+    "items": ["pebble"],
+    "goal": 10
+  }
+], 4: [
+  {
+    "id": "foraging_seasonal_pair",
+    "label": "제철 채집물 2종 채집하기",
+    "action": "gather",
+    "items": ["shepherds_purse", "wild_raspberry", "acorn", "silvergrass"],
+    "distinct": true,
+    "goal": 2
+  },
+  {
+    "id": "foraging_shake_trees",
+    "label": "나무 10번 흔들기",
+    "action": "shake",
+    "goal": 10
+  },
+  {
+    "id": "foraging_sell_gathered",
+    "label": "채집물 15개 팔기",
+    "action": "sell",
+    "detail": "gathered",
+    "goal": 15
+  }
+], 5: [
+  {
+    "id": "foraging_all_seasons",
+    "label": "사계절 채집물 4종 모두 채집하기",
+    "action": "gather",
+    "items": ["shepherds_purse", "wild_raspberry", "acorn", "silvergrass"],
+    "distinct": true,
+    "goal": 4
+  },
+  {
+    "id": "foraging_gather_100",
+    "label": "채집 100번 하기",
+    "action": "gather",
+    "goal": 100
+  },
+  {
+    "id": "foraging_craft_with_gathered",
+    "label": "채집한 재료로 도구 3개 만들기",
+    "action": "craft",
+    "items": ["axe", "hoe", "mattock", "felling_axe"],
+    "detail": "gathered",
+    "goal": 3
   }
 ]}

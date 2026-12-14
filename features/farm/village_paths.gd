@@ -17,8 +17,14 @@ var woody_route := PackedVector2Array()
 var woody_cells: Dictionary[Vector2i, bool] = {}
 var couple := PackedVector2Array()
 var couple_cells: Dictionary[Vector2i, bool] = {}
+var hall := PackedVector2Array()
+var hall_route := PackedVector2Array()
+var hall_cells: Dictionary[Vector2i, bool] = {}
 
 func configure(grid: RefCounted, occupied: Dictionary, saved_route := PackedVector2Array()) -> void:
+	hall.clear()
+	hall_route.clear()
+	hall_cells.clear()
 	woody.clear()
 	woody_route.clear()
 	woody_cells.clear()
@@ -41,7 +47,9 @@ func configure(grid: RefCounted, occupied: Dictionary, saved_route := PackedVect
 	var exit_x: float = grid.trail_exit_x * tile
 	if grid.uses_east_lane():
 		var porch_y: int = grid.bed_rect.get_center().y + grid.layout.woody_house_offset.y + 1
-		if grid.uses_curved_lane():
+		if grid.layout.generation >= 8:
+			porch_y += 1
+		if grid.layout.generation == 7:
 			var start := (porch_y + 0.5) * tile
 			var steps := ceili((bottom - start) / (tile * 0.25))
 			for i in range(steps + 1):
@@ -115,6 +123,92 @@ func set_woody_route(grid: RefCounted, route: PackedVector2Array) -> void:
 	woody_route = route
 	woody = _register_route(grid, route, woody_cells)
 
+# 큰길에서 마당 입구까지 빈 땅을 따라가고, 마지막 두 칸은 계단 정면으로 들어간다.
+func connect_hall(grid: RefCounted, occupied: Dictionary, saved: Variant = null) -> void:
+	hall.clear()
+	hall_route.clear()
+	hall_cells.clear()
+	var lot: Rect2i = grid.village_hall.lot
+	if not lot.has_area() or main.is_empty():
+		return
+	var door: Vector2 = grid.village_hall.door
+	var entrance := Vector2i(grid.cell_at(door).x, lot.end.y - 1)
+	var map := AStarGrid2D.new()
+	map.region = grid.home.merge(lot).grow(1).intersection(Rect2i(Vector2i.ZERO, grid.size))
+	map.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	map.update()
+	for y in range(map.region.position.y, map.region.end.y):
+		for x in range(map.region.position.x, map.region.end.x):
+			var cell := Vector2i(x, y)
+			if cell.y == entrance.y and absi(cell.x - entrance.x) <= 1:
+				continue
+			var on_house_lot: bool = (grid.cabin_lot.has_point(cell) or grid.headman_lot.has_point(cell)
+				or grid.woody_lot.has_point(cell) or grid.couple_home.lot.has_point(cell))
+			if on_house_lot or grid.farm_meadow.has_point(cell) or not grid.is_clear_village_site(Rect2i(cell, Vector2i.ONE), occupied):
+				map.set_point_solid(cell)
+	var anchors: Dictionary[Vector2i, Vector2] = {}
+	var junctions := main.duplicate()
+	# 옛 지도에서는 집 앞길이 큰길에 바로 닿는다. 같은 구간에 두 번째 갈림길을 만들지 않는다.
+	if grid.layout.generation == 2 and cabin.size() > 1:
+		for point in cabin:
+			if point.distance_to(cabin[-1]) >= grid.tile_size * 1.25:
+				junctions.append(point)
+	for point in junctions:
+		var cell: Vector2i = grid.cell_at(point)
+		if map.region.has_point(cell) and not map.is_point_solid(cell):
+			if not anchors.has(cell) or point.distance_squared_to(door) < door.distance_squared_to(anchors[cell]):
+				anchors[cell] = point
+	if saved is PackedVector2Array and _valid_hall_route(grid, map, saved, entrance, door, anchors):
+		hall_route = saved
+	else:
+		var shortest := INF
+		for start in anchors:
+			var cells := map.get_id_path(start, entrance)
+			if cells.is_empty():
+				continue
+			var route := PackedVector2Array([anchors[start]])
+			var length := 0.0
+			for i in range(1, cells.size()):
+				var next: Vector2 = grid.cell_center(cells[i])
+				length += route[-1].distance_to(next)
+				route.append(next)
+			if length < shortest:
+				shortest = length
+				route.append(door)
+				hall_route = route
+	hall = _register_route(grid, hall_route, hall_cells)
+	# 대각선 통행에 필요한 양옆 칸도 비워야 채집물 생성 후 같은 길을 복원할 수 있다.
+	for i in range(1, hall_route.size() - 1):
+		var from: Vector2i = grid.cell_at(hall_route[i - 1])
+		var to: Vector2i = grid.cell_at(hall_route[i])
+		if (from - to).abs() == Vector2i.ONE:
+			hall_cells[Vector2i(from.x, to.y)] = true
+			hall_cells[Vector2i(to.x, from.y)] = true
+	for i in range(1, hall.size()):
+		var a := hall[i - 1]
+		var b := hall[i]
+		var steps := maxi(1, ceili(a.distance_to(b) / (grid.tile_size * 0.25)))
+		for step in range(1, steps + 1):
+			hall_cells[grid.cell_at(a.lerp(b, float(step) / steps))] = true
+
+func _valid_hall_route(grid: RefCounted, map: AStarGrid2D, route: PackedVector2Array, entrance: Vector2i, door: Vector2, anchors: Dictionary) -> bool:
+	if route.size() < 3 or route.size() > map.region.get_area() + 1 or route[-1] != door or route[-2] != grid.cell_center(entrance):
+		return false
+	if not route[0].is_finite() or anchors.get(grid.cell_at(route[0])) != route[0]:
+		return false
+	var previous: Vector2i = grid.cell_at(route[0])
+	for i in range(1, route.size() - 1):
+		if not route[i].is_finite():
+			return false
+		var cell: Vector2i = grid.cell_at(route[i])
+		var delta := (cell - previous).abs()
+		if not map.region.has_point(cell) or map.is_point_solid(cell) or route[i] != grid.cell_center(cell) or maxi(delta.x, delta.y) != 1:
+			return false
+		if delta == Vector2i.ONE and (map.is_point_solid(Vector2i(previous.x, cell.y)) or map.is_point_solid(Vector2i(cell.x, previous.y))):
+			return false
+		previous = cell
+	return true
+
 func connect_couple(grid: RefCounted, occupied: Dictionary) -> void:
 	couple.clear()
 	couple_cells.clear()
@@ -132,7 +226,8 @@ func connect_couple(grid: RefCounted, occupied: Dictionary) -> void:
 	blocked[grid.cell_at(grid.woody_foot)] = true
 	for cell: Vector2i in grid.yard_props:
 		blocked[cell] = true
-	var fork_y := maxf(grid.cell_center(approach).y, main[0].y + grid.tile_size)
+	var first_row: float = main[0].y if grid.layout.generation >= 8 else main[0].y + grid.tile_size
+	var fork_y := maxf(grid.cell_center(approach).y, first_row)
 	var route := route_to(grid, blocked, gate_foot, Rect2i(), fork_y)
 	couple = _register_route(grid, route, couple_cells)
 
@@ -144,10 +239,63 @@ func connect_cabin(grid: RefCounted) -> void:
 	var blocked := {grid.cell_at(grid.woody_foot): true}
 	var door: Vector2 = Vector2(grid.cabin_lot.position + Vector2i(1, 2)) * grid.tile_size - Vector2.DOWN
 	if grid.uses_village_square():
-		cabin = _register_route(grid, _cabin_to_field(grid, door), cabin_cells)
+		if grid.layout.generation >= 8:
+			var route := _cabin_to_lane(grid, door, grid.bed_rect.grow_individual(1, 0, 1, 1))
+			if route.is_empty():
+				route = _cabin_to_lane(grid, door, grid.bed_rect)
+			if route.is_empty():
+				route = PackedVector2Array([door, door + Vector2.DOWN * grid.tile_size * 0.5])
+			cabin = _register_route(grid, route, cabin_cells)
+		else:
+			cabin = _register_route(grid, _cabin_to_field(grid, door), cabin_cells)
 		return
 	var route := route_to(grid, blocked, door, grid.cabin_lot)
 	cabin = _register_route(grid, route, cabin_cells)
+
+# 텐트에서 가까운 밭 바깥쪽으로 우회하고, 서쪽 확장 평지를 가르는 길은 피한다.
+func _cabin_to_lane(grid: RefCounted, door: Vector2, clearance: Rect2i) -> PackedVector2Array:
+	var front: Vector2i = grid.cell_at(door) + Vector2i.DOWN
+	if not grid.home.has_point(front) or grid.is_farmland(front):
+		return PackedVector2Array()
+	var preferred_y: int = front.y
+	if front.x < clearance.end.x and front.y >= clearance.position.y and front.y < clearance.end.y:
+		preferred_y = clearance.position.y - 1 if front.y <= clearance.get_center().y else clearance.end.y
+	var queue: Array[Vector2i] = [front]
+	var previous: Dictionary[Vector2i, Vector2i] = {front: front}
+	var index := 0
+	var best_distance := INF
+	var junction := Vector2.INF
+	var last := front
+	while index < queue.size():
+		var cell := queue[index]
+		index += 1
+		var lane := junction_at(grid.cell_center(cell).y)
+		if lane.is_finite() and grid.cell_at(lane) == cell:
+			var distance := absi(cell.y - preferred_y)
+			if distance < best_distance:
+				best_distance = distance
+				junction = lane
+				last = cell
+				if distance == 0:
+					break
+			continue
+		for direction: Vector2i in [Vector2i.DOWN, Vector2i.RIGHT, Vector2i.UP, Vector2i.LEFT]:
+			var next := cell + direction
+			if previous.has(next) or not grid.home.has_point(next) or clearance.has_point(next) or grid.is_farmland(next):
+				continue
+			if grid.cabin_lot.has_point(next) or grid.has_ground_object(next) or not grid.can_move(cell, next):
+				continue
+			previous[next] = cell
+			queue.append(next)
+	if not junction.is_finite():
+		return PackedVector2Array()
+	var route := PackedVector2Array([junction])
+	while last != front:
+		last = previous[last]
+		route.append(grid.cell_center(last))
+	route.append(door)
+	route.reverse()
+	return route
 
 # 문 앞에서 실제로 걸어 들어갈 수 있는 가장 가까운 밭 가장자리를 찾는다.
 func _cabin_to_field(grid: RefCounted, door: Vector2) -> PackedVector2Array:
@@ -178,7 +326,7 @@ func _cabin_to_field(grid: RefCounted, door: Vector2) -> PackedVector2Array:
 	return PackedVector2Array()
 
 func has_resident_path(cell: Vector2i) -> bool:
-	return headman_cells.has(cell) or woody_cells.has(cell) or couple_cells.has(cell)
+	return headman_cells.has(cell) or woody_cells.has(cell) or couple_cells.has(cell) or hall_cells.has(cell)
 
 # 설치물 아래의 길도 같은 자리에 복원한다. 옛 저장이나 집이 이전된 경우에는 새로 연결한다.
 func matches_road(grid: RefCounted, route: PackedVector2Array, door: Vector2) -> bool:
@@ -203,6 +351,8 @@ func _register_route(grid: RefCounted, route: PackedVector2Array, cells: Diction
 		cells[grid.cell_at(point)] = true
 	if route.is_empty():
 		return PackedVector2Array()
+	if grid.layout.generation >= 8:
+		return _bevel_turns(route, grid.tile_size * 0.25)
 	if grid.uses_east_lane() and not grid.uses_curved_lane():
 		return _bevel_turns(route, grid.tile_size * 0.15)
 	var lane := _bevel_turns(route, grid.tile_size * (0.25 if grid.uses_curved_lane() else 0.36))

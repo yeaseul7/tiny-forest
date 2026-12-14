@@ -81,7 +81,7 @@ func run() -> void:
 	var expected := {
 		"farming": [["hoe", "fertilizer", "spinach_seed", "seasonal_seeds_lv1"], ["mattock", "bone_meal", "lettuce_seed", "seasonal_seeds_lv2"], ["bat_guano", "scallion_seed", "iron_hoe"], ["minari_seed", "seasonal_seeds_lv4", "pitchfork"], ["wheel_hoe"]],
 		"logging": [["axe"], ["felling_axe", "chopping_block", "logging_power"]],
-		"foraging": [["base_inventory", "basic_gather"], ["twig_bundle", "bag_row_2"], ["seasonal_gather", "bag_row_3"]],
+		"foraging": [["base_inventory", "basic_gather"], ["twig_bundle", "bag_row_2"], ["seasonal_gather", "bag_row_3"], ["bag_row_4"], ["bag_row_5"]],
 		"installation": [["wooden_fence"], ["wooden_chest", "sprinkler"]]
 	}
 	for id: String in expected:
@@ -166,9 +166,9 @@ func run() -> void:
 			for leaf: Control in tree.get_child(i).get_node("%Rewards").get_children():
 				check(leaf.get_node("Lock").visible == (i >= level), "선택 분야의 레벨로 해금 표시")
 	click(tabs.get_node("foraging"))
-	check(not summary.get_node("%Empty").visible and not status.get_node("Gauge").visible, "다음 목표가 없어도 받은 목표 기록 유지")
+	check(not summary.get_node("%Empty").visible and status.get_node("Gauge").visible, "채집 Lv.2에서 다음 목표와 받은 목표 기록 표시")
 	await capture("skills")
-	inv.progression.restore({"levels": {"foraging": 3}})
+	inv.progression.restore({"levels": {"foraging": 5}})
 	check(status.get_node("Summary").text == "MAX" and not tree.find_child("seasonal_gather",true,false).get_node("Lock").visible, "최고 레벨과 해금 슬롯 즉시 갱신")
 	var extra: Resource = inv.progression.skills.logging.duplicate(true)
 	extra.id = "fixture_crafting"

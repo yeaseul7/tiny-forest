@@ -85,6 +85,14 @@ func check_forest_layout() -> void:
 			if not reached.has(next) and model.can_move(here, next):
 				reached[next] = true
 				queue.append(next)
+	var hall = model.village_hall
+	check(hall.lot.has_area() and hall.outlines.size() == 5, "마을회관 본채와 마당 소품 네 개를 배치")
+	var lane: PackedVector2Array = model.village_paths.hall
+	check(lane.size() >= 2 and model.village_paths.main.has(lane[0]) and lane[-1] == hall.door, "회관 진입로 양 끝이 큰길과 계단에 접한다")
+	for i in range(1, lane.size()):
+		check(model.walk_to(lane[i - 1], lane[i]).is_equal_approx(lane[i]), "회관 진입로 중심선을 따라 통행")
+	var approach: Vector2 = hall.door + Vector2.DOWN * grid.tile_size * 2
+	check(reached.has(grid.cell_at(approach)) and model.walk_to(approach, hall.door).is_equal_approx(hall.door), "농장에서 마당을 지나 회관 계단까지 통행")
 	var missed: Array[Vector2i] = []
 	for y in grid.size.y:
 		for x in grid.size.x:
@@ -94,6 +102,8 @@ func check_forest_layout() -> void:
 			if model.woody_base.has_point(model.cell_center(cell)) or model.cell_center(cell) == model.woody_foot:
 				continue
 			var center: Vector2 = model.cell_center(cell)
+			if model.village_hall.outlines.any(func(shape): return Geometry2D.is_point_in_polygon(center, shape)):
+				continue
 			if model.couple_home.outlines.any(func(shape): return Geometry2D.is_point_in_polygon(center, shape)):
 				continue
 			if model.overlaps_actor(center, model.couple_home.resident_feet()):
@@ -128,12 +138,13 @@ func check_tree_activation() -> void:
 
 func check_regrowth(key: Vector2i, cut: Vector2i, replacement: Vector2i, survivor: Vector2i, population: int) -> void:
 	var opposite: Vector2i = grid.size - Vector2i.ONE
+	var regrowth_time := maxf(grid.tree_at(replacement).regrowth_seconds, grid.tree_at(survivor).regrowth_seconds)
 	check(grid.fell_tree(replacement, player.position) and grid.fell_tree(survivor, player.position), "재생한 나무를 포함해 연속 두 그루 벌목")
 	check(not grid.fell_tree(survivor, player.position) and grid.pending_tree_regrowth.size() == 2, "중복 완료로 예약 추가 방지")
 	var camera := game.get_node("Farm/Camera2D") as Camera2D
 	var zoom := camera.zoom
 	camera.zoom = Vector2.ONE * 0.05
-	game._process(grid.tree_definition.regrowth_seconds)
+	game._process(regrowth_time)
 	check(grid.regrown_trees.is_empty() and grid.pending_tree_regrowth.size() == 2, "후보 수관이 모두 화면 안이면 두 건 모두 보류")
 	camera.zoom = zoom
 	visit(opposite)
@@ -221,10 +232,14 @@ func run() -> void:
 	player = game.get_node("Farm/Player")
 	var view = game.get_node("Farm/FarmView")
 	var bed: Vector2i = grid.bed_rect.get_center()
+	var hall_yard: Rect2 = grid.village_hall.yard
+	var plaza: Vector4 = stream._ground_material.get_shader_parameter("hall_yard")
+	var rendered_yard := Rect2(Vector2(plaza.x, plaza.y) * grid.tile_size, Vector2(plaza.z, plaza.w) * grid.tile_size)
+	check(rendered_yard.is_equal_approx(hall_yard) and rendered_yard.size.x > view._hall_path.width * 4.0, "회관 진입로보다 넓은 흙광장을 마당 전체에 표시")
 	check(grid.size == Vector2i(64, 64) and grid.bed_rect.size == Vector2i(3, 3), "월드와 농지 크기")
-	check(grid.home.size == Vector2i(26, 16), "새 농장 구역은 26×16칸")
+	check(grid.home.size == Vector2i(28, 16), "주민 집 두 열 사이에 한 칸 더 확보한 마을 구역")
 	check(grid.at_shop_door(grid.shop_door), "상점 문턱에서 입장 가능")
-	check(grid.farm_meadow.size == Vector2i(9, 7) and grid.cabin_lot.end.y == grid.farm_meadow.position.y, "집은 확장 평지의 북쪽 모서리에 놓인다")
+	check(grid.farm_meadow.size == Vector2i(9, 7) and grid.cabin_lot.end.y == grid.bed_rect.position.y - 1 and grid.cabin_lot.end.x < grid.bed_rect.position.x, "시작 텐트는 확장 평지 위쪽의 밭 북서편에 놓인다")
 	for cells in [grid.village_paths.main_cells, grid.village_paths.headman_cells, grid.village_paths.shop_cells, grid.village_paths.woody_cells, grid.village_paths.couple_cells]:
 		check(not cells.keys().any(func(c: Vector2i): return grid.farm_meadow.has_point(c)), "확장 평지를 가로지르는 마을길이 없다")
 	var meadow: Vector2i = bed + Vector2i(-7, -4)
@@ -234,7 +249,7 @@ func run() -> void:
 	# 채집물이 없는 같은 지형에서 설치 판정을 독립적으로 확인한다.
 	var model := preload("res://features/farm/farm_grid.gd").new(grid.size, grid.tile_size, grid.bed_rect.size, game.settings.inventory_settings, grid.world_seed, grid.layout)
 	check(model.surface_at(meadow) == model.Surface.GRASS and model.can_place_chest(meadow, meadow + Vector2i.DOWN), "북서쪽 평지의 빈 잔디에 상자 설치 가능")
-	check(is_equal_approx(view.get_node("WoodyHouse").scale.x, 0.78) and grid.yard_props.values().has("sawbench"), "목공소 22% 축소와 야외 작업대")
+	check(is_equal_approx(view.get_node("WoodyHouse").scale.x, 1.25) and grid.yard_props.values().has("sawbench"), "목공소 외관 배율 1.25와 야외 작업대")
 	var house := view.get_node("HeadmanHouse") as Sprite2D
 	var entrance: Vector2i = grid.cell_at(grid.headman_door)
 	var approach := entrance + Vector2i.DOWN
@@ -246,14 +261,10 @@ func run() -> void:
 	check(grid.village_paths.shop_cells.has(square) and grid.village_paths.headman_cells.has(square), "상점과 이장님 댁은 밭 앞 분기 한 곳을 공유한다")
 	var lane = grid.village_paths
 	check(lane.main[0].is_equal_approx(lane.woody[0]) and lane.main[-1].is_equal_approx(grid.trail_point(0, grid.home.end.y) * grid.tile_size), "목공소 문 앞에서 남쪽 숲길까지 잇는다")
-	var bends: Array[float] = []
 	for point: Vector2 in lane.main:
-		bends.append(point.x - lane.main[0].x)
-	check(bends.min() < -0.25 * grid.tile_size and bends.max() > 0.25 * grid.tile_size, "큰길이 동서 양쪽으로 완만한 곡선을 그린다")
-	for i in range(1, lane.main.size() - 1):
-		var incoming: Vector2 = lane.main[i - 1].direction_to(lane.main[i])
-		var outgoing: Vector2 = lane.main[i].direction_to(lane.main[i + 1])
-		check(incoming.angle_to(outgoing) ** 2 < 0.04, "큰길에서 급격히 꺾이지 않는다")
+		check(is_equal_approx(point.x, grid.village_hall.door.x), "큰길의 중심선과 회관 계단 정렬")
+	check(is_equal_approx(grid.woody_door.x, grid.shop_door.x) and is_equal_approx(grid.couple_home.gate_foot().x - grid.woody_door.x, 7 * grid.tile_size), "목공소는 상점 열을 유지하고 부부 집 대문은 동쪽으로 일곱 칸")
+	check(lane.couple[0].is_equal_approx(lane.woody[0]) and lane.headman[0].is_equal_approx(lane.shop[-1]), "각 줄의 두 건물이 같은 앞길 사용")
 	var opening: Vector2i = grid.boundary.gate_cell()
 	for y in range(grid.bed_rect.position.y, grid.bed_rect.end.y):
 		var verge := Vector2i(grid.bed_rect.end.x, y)
@@ -262,8 +273,8 @@ func run() -> void:
 		check(grid.surface_at(verge) == surface, "밭과 큰길 사이는 출입구만 흙길이고 양옆은 잔디 · %s" % verge)
 	var junction: Vector2 = lane.junction_at(grid.cell_center(opening).y)
 	check(grid.walk_to(grid.cell_center(opening + Vector2i.LEFT), junction).is_equal_approx(junction), "밭에서 동쪽 출입구를 거쳐 중심길까지 통행")
-	check(view._footpath.width_curve == null and view._footpath.width > view._shop_path.width, "본길 폭은 일정하고 진입길은 더 좁다")
-	check(lane.shop_cells.size() <= 4 and lane.woody_cells.size() <= 5, "상점과 목공소는 큰길에서 짧게 이어진다")
+	check(view._footpath.width_curve == null and is_equal_approx(view._footpath.width / grid.tile_size, 1.65) and is_equal_approx(view._shop_path.width / grid.tile_size, 0.95) and view._hall_path.width == view._footpath.width, "본길 폭은 일정하고 진입길은 더 좁다")
+	check(lane.shop_cells.size() <= 5 and lane.woody_cells.size() <= 6, "상점과 목공소는 큰길에서 짧게 이어진다")
 	var couple_path: PackedVector2Array = view.get_node("CouplePath").points
 	check(couple_path.size() >= 2 and couple_path[-1] == grid.couple_home.gate_foot() and couple_path[0].is_equal_approx(lane.junction_at(couple_path[0].y)), "큰길에서 농부 부부 집 대문까지 연결")
 	for i in range(1, couple_path.size()):
@@ -319,6 +330,7 @@ func run() -> void:
 		quit(1)
 		return
 	var cut: Vector2i = original[0]
+	var regrowth_time: float = grid.tree_at(cut).regrowth_seconds
 	var survivor: Vector2i = original[-1]
 	var foot: Vector2 = grid.tree_feet[survivor]
 	var ground: PackedByteArray = chunk.ground.tile_map_data
@@ -329,10 +341,10 @@ func run() -> void:
 	visit(grid.size - Vector2i.ONE)
 	check(not stream.chunks.has(key) and not grid.tree_feet.has(survivor), "먼 청크의 줄기 충돌도 해제")
 	check(not stream.chunks.has(grid.size / stream.chunk_size), "월드 밖 청크 제외")
-	game._process(59.0)
-	check(grid.regrown_trees.is_empty() and grid.pending_tree_regrowth.size() == 1, "벌목 59초에는 재생성 전")
+	game._process(regrowth_time - 1.0)
+	check(grid.regrown_trees.is_empty() and grid.pending_tree_regrowth.size() == 1, "재생성 1초 전에는 벌목 예약 유지")
 	game._process(1.0)
-	check(grid.regrown_trees.size() == 1 and grid.pending_tree_regrowth.is_empty(), "미로드 청크도 60초에 한 그루 복원")
+	check(grid.regrown_trees.size() == 1 and grid.pending_tree_regrowth.is_empty(), "미로드 청크도 수종별 재생 시간이 끝나면 한 그루 복원")
 	var replacement: Vector2i = grid.regrown_trees.keys()[0]
 	check(replacement != cut and replacement / stream.chunk_size == key and not grid.tree_feet.has(replacement), "같은 숲 청크의 다른 좌표에 기록하고 미로드 충돌은 비활성")
 	game._process(10.0)

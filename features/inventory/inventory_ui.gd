@@ -4,7 +4,6 @@ const Inventory = preload("res://features/inventory/inventory.gd")
 const Slot = preload("res://features/inventory/inventory_slot.gd")
 const SLOT_SCENE := preload("res://features/inventory/inventory_slot.tscn")
 const FRAME := preload("res://assets/ui/bag_frame.png")
-const PLAQUE := preload("res://assets/ui/nameplate.png")
 
 @export var png_skin: Theme = preload("res://assets/ui/farm_theme.tres"):
 	set(value):
@@ -54,7 +53,8 @@ func skin_texture(role: StringName, fallback: Texture2D) -> Texture2D:
 func _apply_skin() -> void:
 	panel.texture = skin_texture(&"inventory_panel", FRAME)
 	skills_panel.texture = panel.texture
-	%QuickSlotFrame.texture = skin_texture(&"quickslot_frame", PLAQUE)
+	var tint_role := &"inventory_panel_tint"
+	panel.self_modulate = png_skin.get_color(tint_role, &"FarmUI") if png_skin != null and png_skin.has_color(tint_role, &"FarmUI") else Color.WHITE
 	if inventory != null:
 		_refresh()
 
@@ -62,7 +62,7 @@ func _add_slot(parent: Container, quick: bool, index: int) -> Slot:
 	var slot: Slot = SLOT_SCENE.instantiate()
 	slot.name = "Slot%d" % (index + 1)
 	parent.add_child(slot)
-	slot.setup(self, quick, index)
+	slot.setup(self, quick, index, true)
 	if not quick:
 		slot.discard_requested.connect(_open_discard_menu.bind(slot))
 	return slot

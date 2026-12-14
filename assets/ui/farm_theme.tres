@@ -10,8 +10,6 @@
 [ext_resource type="Texture2D" path="res://assets/ui/nameplate.png" id="plaque"]
 [ext_resource type="Texture2D" path="res://assets/ui/shop_bubble.png" id="bubble"]
 [ext_resource type="Texture2D" path="res://assets/ui/bag_frame.png" id="bag"]
-[ext_resource type="Texture2D" path="res://assets/ui/slot.png" id="socket"]
-[ext_resource type="Texture2D" path="res://assets/ui/slot_gold.png" id="socket_gold"]
 [ext_resource type="Texture2D" path="res://assets/ui/season_calendar_paper.png" id="calendar_paper"]
 
 [sub_resource type="StyleBoxTexture" id="calendar_paper_style"]
@@ -577,38 +575,61 @@ corner_radius_bottom_right = 3
 corner_detail = 1
 anti_aliasing = false
 
-[sub_resource type="StyleBoxTexture" id="quickslot_frame"]
-texture = ExtResource("plaque")
-texture_margin_left = 6
-content_margin_left = 0
-texture_margin_top = 6
-content_margin_top = 0
-texture_margin_right = 6
-content_margin_right = 0
-texture_margin_bottom = 6
-content_margin_bottom = 0
+[sub_resource type="StyleBoxFlat" id="thin_slot"]
+bg_color = Color(0.87, 0.76, 0.61, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.57, 0.40, 0.25, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_left = 2
+corner_radius_bottom_right = 2
+corner_detail = 1
+anti_aliasing = false
 
-[sub_resource type="StyleBoxTexture" id="slot_normal"]
-texture = ExtResource("socket")
-texture_margin_left = 8
-content_margin_left = 0
-texture_margin_top = 8
-content_margin_top = 0
-texture_margin_right = 8
-content_margin_right = 0
-texture_margin_bottom = 8
-content_margin_bottom = 0
+[sub_resource type="StyleBoxFlat" id="thin_slot_selected"]
+bg_color = Color(0.97, 0.89, 0.69, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.69, 0.44, 0.14, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_left = 2
+corner_radius_bottom_right = 2
+corner_detail = 1
+anti_aliasing = false
 
-[sub_resource type="StyleBoxTexture" id="slot_selected"]
-texture = ExtResource("socket_gold")
-texture_margin_left = 8
-content_margin_left = 0
-texture_margin_top = 8
-content_margin_top = 0
-texture_margin_right = 8
-content_margin_right = 0
-texture_margin_bottom = 8
-content_margin_bottom = 0
+[sub_resource type="StyleBoxFlat" id="bag_slot"]
+bg_color = Color(0.60, 0.40, 0.26, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.40, 0.25, 0.15, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_left = 2
+corner_radius_bottom_right = 2
+corner_detail = 1
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="bag_slot_selected"]
+bg_color = Color(0.88, 0.73, 0.53, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.62, 0.39, 0.15, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_left = 2
+corner_radius_bottom_right = 2
+corner_detail = 1
+anti_aliasing = false
 
 [sub_resource type="StyleBoxTexture" id="tooltip"]
 texture = ExtResource("plaque")
@@ -663,22 +684,6 @@ content_margin_top = 0
 content_margin_bottom = 1
 bg_color = Color(0.93,0.82,0.66,1)
 border_color = Color(0.44,0.29,0.18,1)
-border_width_left = 1
-border_width_right = 1
-border_width_top = 1
-border_width_bottom = 3
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_left = 2
-corner_radius_bottom_right = 2
-corner_detail = 1
-anti_aliasing = false
-
-[sub_resource type="StyleBoxFlat" id="key_selected"]
-content_margin_top = 0
-content_margin_bottom = 1
-bg_color = Color(1,0.78,0.31,1)
-border_color = Color(0.61,0.34,0.10,1)
 border_width_left = 1
 border_width_right = 1
 border_width_top = 1
@@ -769,10 +774,8 @@ DialogueChoice/styles/hover = SubResource("choice_hover")
 DialogueChoice/styles/hover_pressed = SubResource("choice_pressed")
 DialogueChoice/styles/normal = SubResource("choice_wood")
 DialogueChoice/styles/pressed = SubResource("choice_pressed")
+FarmUI/colors/inventory_panel_tint = Color(0.91, 0.88, 0.83, 1)
 FarmUI/styles/inventory_panel = SubResource("inventory_panel")
-FarmUI/styles/quickslot_frame = SubResource("quickslot_frame")
-FarmUI/styles/slot_normal = SubResource("slot_normal")
-FarmUI/styles/slot_selected = SubResource("slot_selected")
 WoodPickupCount/base_type = &"HudText"
 WoodPickupCount/fonts/font = ExtResource("digits")
 WoodPickupCount/font_sizes/font_size = 8
@@ -856,11 +859,27 @@ QuickKey/fonts/font = ExtResource("bold")
 QuickKey/font_sizes/font_size = 12
 QuickKey/colors/font_color = Color(0.23,0.15,0.10,1)
 QuickKey/styles/normal = SubResource("key_normal")
-SelectedQuickKey/base_type = &"QuickKey"
-SelectedQuickKey/styles/normal = SubResource("key_selected")
+ThinSlot/base_type = &"Panel"
+ThinSlot/styles/panel = SubResource("thin_slot")
+SelectedThinSlot/base_type = &"ThinSlot"
+SelectedThinSlot/styles/panel = SubResource("thin_slot_selected")
+BagSlot/base_type = &"ThinSlot"
+BagSlot/styles/panel = SubResource("bag_slot")
+SelectedBagSlot/base_type = &"BagSlot"
+SelectedBagSlot/styles/panel = SubResource("bag_slot_selected")
 SlotNumber/base_type = &"Label"
 SlotNumber/font_sizes/font_size = 8
 SlotNumber/fonts/font = ExtResource("digits")
+QuickSlotNumber/base_type = &"Label"
+QuickSlotNumber/fonts/font = ExtResource("bold")
+QuickSlotNumber/font_sizes/font_size = 10
+QuickSlotNumber/colors/font_color = Color(0.263, 0.157, 0.082, 1)
+SelectedQuickSlotNumber/base_type = &"QuickSlotNumber"
+SelectedQuickSlotNumber/colors/font_color = Color(0.48, 0.28, 0.08, 1)
+BagQuickSlotNumber/base_type = &"QuickSlotNumber"
+BagQuickSlotNumber/colors/font_color = Color(1, 0.98, 0.91, 1)
+SelectedBagQuickSlotNumber/base_type = &"QuickSlotNumber"
+SelectedBagQuickSlotNumber/colors/font_color = Color(0.36, 0.20, 0.06, 1)
 RecipePaper/base_type = &"Panel"
 RecipePaper/styles/panel = SubResource("recipe_paper")
 RecipeTab/base_type = &"Button"

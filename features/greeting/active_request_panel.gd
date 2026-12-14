@@ -61,12 +61,12 @@ func _refresh() -> void:
 	_present($Content/HoeTitle, $Content/Hoe, tr("이장님 · 잔칫날까지 싱싱한 나물"), hoe_task)
 	var wood_task := ""
 	if request.repair_payment_pending(_inventory):
-		wood_task = tr("상점에서 작업대 수리 사례 받기")
+		wood_task = tr("상점에서 평상 수리 사례 받기")
 	elif request.woody_active():
 		wood_task = tr("우디에게 목재 가져가기 %d/%d") % [request.wood_in_bag(_inventory), request.WOOD_GOAL]
 	elif _greeting.has_woody and request.can_offer_wood_request(_inventory):
-		wood_task = tr("작업대 수리에 대해 우디와 이야기하기")
-	_present($Content/RepairTitle, $Content/Repair, tr("상점 작업대 수리"), wood_task)
+		wood_task = tr("평상 수리에 대해 우디와 이야기하기")
+	_present($Content/RepairTitle, $Content/Repair, tr("마을회관 평상 수리"), wood_task)
 	var woody_task := _woody_task()
 	var woody_title := tr("우디 만나기") if _greeting.woody == Greeting.Woody.INTRODUCED else tr("우디의 목공 요령")
 	_present($Content/WoodyTitle, $Content/Woody, woody_title, woody_task)

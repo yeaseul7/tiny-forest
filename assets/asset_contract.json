@@ -1279,9 +1279,99 @@
       "license": "프로젝트용 생성 원화",
       "status": "게임 동작 후처리 원본",
       "sha256": "240bede32f522705e1363755a900b5cc5d84d34e8574ce55ff3e2d31963ff24c"
+    },
+    {
+      "path": "assets/concepts/hanok-village-hall/hall-parts-source.png",
+      "size": [
+        1774,
+        887
+      ],
+      "sha256": "90a8b83cd6a26f3d7f0d77e6d9620c90dfd514ebb8f400c4513baeb30ee2460d",
+      "license": "프로젝트용 생성 원화",
+      "approval": "2026-12-14 사용자 확인 후 본채·항아리·평상·담장 분리 배치의 게임 적용 승인",
+      "source": "ImageGen · 마을회관 마당 시안과 공식 마을 화풍 참조",
+      "status": "분리 원화"
+    },
+    {
+      "path": "assets/concepts/starter-tent/exterior_source.png",
+      "size": [
+        1312,
+        1199
+      ],
+      "source": "ImageGen 생성 원본. 공식 마을 화풍의 세이지색 A형 천막, 남향 크림색 출입구와 황토색 기운 자국, 나무 말뚝, 좌상단 광원, 투명 배경.",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "2026-12-14 사용자가 시작 텐트 적용을 승인",
+      "status": "플레이어 시작 텐트 시안",
+      "sha256": "70c831edb255b57f75001d0e38c0f40557541bf591655c78149ac4ba6e7d8d63"
+    },
+    {
+      "path": "assets/concepts/starter-tent/exterior.png",
+      "size": [
+        70,
+        64
+      ],
+      "source": "assets/concepts/starter-tent/exterior_source.png 최근접 축소 및 게임 규격 정리.",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "2026-12-14 사용자가 시작 텐트 적용을 승인",
+      "status": "플레이어 시작 텐트 시안",
+      "sha256": "6944b6e1d72e55a28106eb2f629d5e3a6ff70b2ce3cc46848b09b25369b9b59e"
+    },
+    {
+      "path": "assets/concepts/starter-tent/interior_source.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "source": "ImageGen 생성 원본. 같은 천막의 3:2 실내. 뒤쪽 왼편의 등불과 상자, 오른편의 침낭, 중앙 보행 공간과 남쪽 출입구.",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "2026-12-14 사용자가 시작 텐트 적용을 승인",
+      "status": "플레이어 시작 텐트 시안",
+      "sha256": "5d539cef48f274961bed5368a0ea330a743466abc2843801927cc5fd564487a6"
+    },
+    {
+      "path": "assets/concepts/starter-tent/interior.png",
+      "size": [
+        384,
+        256
+      ],
+      "source": "assets/concepts/starter-tent/interior_source.png 최근접 축소 및 게임 규격 정리.",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "2026-12-14 사용자가 시작 텐트 적용을 승인",
+      "status": "플레이어 시작 텐트 시안",
+      "sha256": "87a8516cd420eb8430fd49cd65f14d57dfd954efd19c9c2a0a0c8b9c77d2d428"
     }
   ],
   "assets": [
+    {
+      "path": "assets/structures/starter_tent/exterior.png",
+      "category": "structures",
+      "size": [
+        70,
+        64
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/starter-tent/exterior.png 승인 원화와 동일.",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 기존 후처리",
+      "approval": "2026-12-14 사용자가 시작 텐트 적용을 승인",
+      "status": "시작 텐트 외관. 남쪽 문턱 중심을 발선에 맞춘다.",
+      "sha256": "6944b6e1d72e55a28106eb2f629d5e3a6ff70b2ce3cc46848b09b25369b9b59e"
+    },
+    {
+      "path": "assets/structures/starter_tent/interior.png",
+      "category": "structures",
+      "size": [
+        384,
+        256
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/starter-tent/interior.png 승인 원화와 동일.",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 기존 후처리",
+      "approval": "2026-12-14 사용자가 시작 텐트 적용을 승인",
+      "status": "시작 텐트 실내. 등불과 상자, 침낭, 남쪽 출입구가 있다.",
+      "sha256": "87a8516cd420eb8430fd49cd65f14d57dfd954efd19c9c2a0a0c8b9c77d2d428"
+    },
     {
       "path": "assets/ui/placement_move.png",
       "category": "ui",
@@ -7075,6 +7165,81 @@
       "source": "assets/concepts/farm-couple/stand_sit_source.png 및 기존 착석·정면 보행 원화의 분리, 최근접 축소, 정렬",
       "license": "프로젝트용 생성 원화",
       "approval": "날씨에 따른 부부의 착석·기립 애니메이션 요청"
+    },
+    {
+      "path": "assets/structures/village_hall/house.png",
+      "size": [
+        304,
+        119
+      ],
+      "sha256": "3ff4bab621c34d467097045bff1c1f183d236cb1c578aff6608f081fdac55514",
+      "license": "프로젝트용 생성 원화",
+      "approval": "2026-12-14 사용자 확인 후 본채·항아리·평상·담장 분리 배치의 게임 적용 승인",
+      "category": "structures",
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/hanok-village-hall/hall-parts-source.png",
+      "status": "마을회관 독립 배치용 정면 원화"
+    },
+    {
+      "path": "assets/structures/village_hall/jars.png",
+      "size": [
+        47,
+        37
+      ],
+      "sha256": "12b6d5b16db4dbb891986a235a2ef9c24d6618e7ffac35ddb9dd4ae5994cc649",
+      "license": "프로젝트용 생성 원화",
+      "approval": "2026-12-14 사용자 확인 후 본채·항아리·평상·담장 분리 배치의 게임 적용 승인",
+      "category": "structures",
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/hanok-village-hall/hall-parts-source.png",
+      "status": "마을회관 독립 배치용 정면 원화"
+    },
+    {
+      "path": "assets/structures/village_hall/platform.png",
+      "size": [
+        68,
+        28
+      ],
+      "sha256": "12794c4241f065f4e48066c7a734bbbe9280b7901e66facfc813a4a7ebc826f5",
+      "license": "프로젝트용 생성 원화",
+      "approval": "2026-12-14 사용자 확인 후 본채·항아리·평상·담장 분리 배치의 게임 적용 승인",
+      "category": "structures",
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/hanok-village-hall/hall-parts-source.png",
+      "status": "마을회관 독립 배치용 정면 원화"
+    },
+    {
+      "path": "assets/structures/village_hall/wall_left.png",
+      "size": [
+        39,
+        42
+      ],
+      "sha256": "5fd7f3b0051ccc8c3b21ea7dfdb4653de2a068b911950c276eefb70d386b1e4c",
+      "license": "프로젝트용 생성 원화",
+      "approval": "2026-12-14 사용자 확인 후 본채·항아리·평상·담장 분리 배치의 게임 적용 승인",
+      "category": "structures",
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/hanok-village-hall/hall-parts-source.png",
+      "status": "마을회관 독립 배치용 정면 원화"
+    },
+    {
+      "path": "assets/structures/village_hall/wall_right.png",
+      "size": [
+        39,
+        42
+      ],
+      "sha256": "c1dbe28a018081adcf78ea135d99bd4b109d3545dbf294c5ae044ca6e9ddb5ea",
+      "license": "프로젝트용 생성 원화",
+      "approval": "2026-12-14 사용자 확인 후 본채·항아리·평상·담장 분리 배치의 게임 적용 승인",
+      "category": "structures",
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/hanok-village-hall/hall-parts-source.png",
+      "status": "마을회관 독립 배치용 정면 원화"
     }
   ]
 }

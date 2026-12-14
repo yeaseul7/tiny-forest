@@ -1,5 +1,10 @@
 [gd_resource type="Resource" format=3]
 
+[ext_resource type="Texture2D" path="res://assets/structures/village_hall/house.png" id="hall_house"]
+[ext_resource type="Texture2D" path="res://assets/structures/village_hall/jars.png" id="hall_jars"]
+[ext_resource type="Texture2D" path="res://assets/structures/village_hall/platform.png" id="hall_platform"]
+[ext_resource type="Texture2D" path="res://assets/structures/village_hall/wall_left.png" id="hall_wall_left"]
+[ext_resource type="Texture2D" path="res://assets/structures/village_hall/wall_right.png" id="hall_wall_right"]
 [ext_resource type="Texture2D" path="res://assets/structures/farm_couple_house.png" id="couple_house"]
 [ext_resource type="SpriteFrames" path="res://assets/npcs/farm_couple_frames.tres" id="couple_frames"]
 [ext_resource type="Script" path="res://config/art/farm_art.gd" id="1"]
@@ -28,6 +33,7 @@
 [ext_resource type="Texture2D" path="res://assets/structures/starter_cabin/yellow.png" id="cabin_yellow"]
 [ext_resource type="Texture2D" path="res://assets/structures/starter_cabin/green.png" id="cabin_green"]
 [ext_resource type="Texture2D" path="res://assets/structures/starter_cabin/blue.png" id="cabin_blue"]
+[ext_resource type="Texture2D" path="res://assets/structures/starter_tent/exterior.png" id="starter_tent"]
 [ext_resource type="Texture2D" path="res://assets/npcs/woody.png" id="woody"]
 [ext_resource type="Texture2D" path="res://assets/structures/woody_house.png" id="woody_house"]
 [ext_resource type="Texture2D" path="res://assets/structures/headman_house.png" id="headman_house"]
@@ -87,6 +93,8 @@ shader_parameter/highlight_color = Color(0.96, 0.94, 0.85, 1)
 script = ExtResource("1")
 seed_shop = ExtResource("shop")
 starter_cabins = Array[Texture2D]([ExtResource("cabin_red"), ExtResource("cabin_yellow"), ExtResource("cabin_green"), ExtResource("cabin_blue")])
+starter_tent = ExtResource("starter_tent")
+village_hall_parts = Dictionary[StringName, Texture2D]({&"house": ExtResource("hall_house"), &"jars": ExtResource("hall_jars"), &"platform": ExtResource("hall_platform"), &"wall_left": ExtResource("hall_wall_left"), &"wall_right": ExtResource("hall_wall_right")})
 couple_house = ExtResource("couple_house")
 couple_frames = ExtResource("couple_frames")
 woody_house = ExtResource("woody_house")

@@ -21,7 +21,7 @@ const GUESTS := [
 	{"title": "상점 주인", "body": preload("res://assets/npcs/shopkeeper.png"), "foot": Vector2(24, 68), "scale": 0.60,
 		"lines": ["제철 채소 보이세요? 자꾸 어디서 난 거냐고 물으셔서 농부님 밭에서 기른 거라고 했어요!"]},
 	{"title": "우디", "body": preload("res://assets/npcs/woody.png"), "poses": preload("res://assets/npcs/woody_poses.tres"), "portrait": preload("res://assets/portraits/woody.png"), "foot": Vector2(24, 84), "scale": 0.56,
-		"lines": ["평상에 기대 앉아서들 이야기하는 걸 보니 만들길 잘했어. 가게 작업대도 이제 끄떡없어."]},
+		"lines": ["다들 평상에 앉아 이야기하는 걸 보니 고치길 잘했어. 목재를 구해 줘서 고마워!"]},
 	{"title": CoupleDialogue.SEONGHO, "body": preload("res://assets/npcs/farm_couple.png"), "portrait": CoupleDialogue.PORTRAIT, "foot": Vector2(24, 41), "scale": 1.0, "shadow_feet": [Vector2(-12, 0), Vector2(14, 0)],
 		"lines": ["우리도 저쪽 밭을 돌보고 있어요. 이렇게 다 같이 만나니 반갑네요.", "같은 마을에서 농사짓는 사람끼리, 지나가다 보면 인사하며 지내요."]},
 ]

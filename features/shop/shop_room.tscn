@@ -7,7 +7,6 @@
 [ext_resource type="PackedScene" path="res://features/greeting/active_request_panel.tscn" id="request"]
 
 [ext_resource type="Texture2D" path="res://assets/structures/shop_bench_repaired.png" id="bench"]
-[ext_resource type="Texture2D" path="res://assets/structures/shop_bench_broken.png" id="broken_bench"]
 
 [node name="ShopRoom" instance=ExtResource("room")]
 script = ExtResource("script")
@@ -38,15 +37,9 @@ texture = ExtResource("background")
 region_enabled = true
 region_rect = Rect2(114, 136, 115, 51)
 
-[node name="RepairedBench" type="Sprite2D" parent="Layout/Actors"]
-visible = false
+[node name="Workbench" type="Sprite2D" parent="Layout/Actors"]
 position = Vector2(48, 149)
 texture = ExtResource("bench")
-offset = Vector2(0, -20)
-
-[node name="BrokenBench" type="Sprite2D" parent="Layout/Actors"]
-position = Vector2(48, 149)
-texture = ExtResource("broken_bench")
 offset = Vector2(0, -20)
 
 [node name="RequestCorner" type="VBoxContainer" parent="."]

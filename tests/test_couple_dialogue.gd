@@ -105,6 +105,20 @@ func run() -> void:
 	change_scene_to_node(resumed)
 	await scene_changed
 	check(resumed._couple_dialogue.met, "농장을 다시 열어도 첫 만남을 반복하지 않음")
+	resumed.set_process(false)
+	var village_grid = resumed.grid
+	var village_home = village_grid.couple_home
+	var village_player = resumed.get_node("Farm/Player")
+	village_home.set_weather(false)
+	village_home.advance(6.0, Vector2.INF)
+	village_home.advance(30.0, Vector2.INF, village_grid, true)
+	village_player.position = village_grid.cell_center(village_grid.village_bench_cell + Vector2i.DOWN)
+	village_player.facing = Vector2i.UP
+	village_player.get_node("Tilling").clear_mouse_target()
+	resumed.get_node("Farm/FarmView").show_couple()
+	check(village_player.placement.can_talk_to_couple() and not village_player.can_sit_on_bench(), "부부가 앉은 광장 벤치에서는 대화가 우선")
+	key(KEY_SPACE)
+	check(resumed.get_node("FirstGreeting/Dialogue").visible, "광장 벤치 근처에서 Space로 부부와 대화")
 	resumed._save_enabled = false
 	unload_current_scene()
 	await process_frame

@@ -14,6 +14,10 @@ const TRIP_END := RISE_SECONDS + WALK_SECONDS
 const STOPS := [SEAT, SEAT, Vector2(56, 67), Vector2(96, 67), DOOR]
 const TIMES := [0.0, RISE_SECONDS, RISE_SECONDS + 0.45, RISE_SECONDS + 2.45, TRIP_END]
 const PARTNER_OFFSET := 12.0
+const OUTING_SPEED := 42.0
+const BENCH_STEP_SECONDS := 0.45
+const OUTING_START := 45.0
+const OUTING_END := 120.0
 var lot := Rect2i()
 var origin := Vector2.ZERO
 var pixel := 1.0
@@ -25,15 +29,31 @@ var indoors: bool:
 		return time >= TRIP_END
 var sheltered := false
 var outlines: Array[PackedVector2Array] = []
+var _bench_walk := Curve2D.new()
+var _bench_seat := Vector2.ZERO
+var _bench_walk_end := 0.0
+var _outing_time := 0.0
+var _outing_attempted := false
+var _outing_returning := false
+
+# 동쪽 끝의 주민 집터만 마을 경계 밖까지 허용한다. 대문과 앞길은 마을에 남는다.
+func _site_bounds(grid: RefCounted) -> Rect2i:
+	var preferred := Rect2i(grid.bed_rect.get_center() + grid.layout.couple_home_offset, LOT_SIZE)
+	var world := Rect2i(Vector2i.ZERO, grid.size)
+	return grid.home.merge(preferred).intersection(world)
 
 func configure(grid: RefCounted, occupied: Dictionary, preferred: Vector2i, saved_time := 0.0) -> void:
 	lot = Rect2i()
 	outlines.clear()
+	_bench_walk.clear_points()
+	_outing_time = 0.0
+	_outing_attempted = false
 	if grid.home.size.x < 20 or grid.home.size.y < 12:
 		return
 	var candidates: Array[Vector2i] = []
-	for y in range(grid.home.position.y, grid.home.end.y - LOT_SIZE.y + 1):
-		for x in range(grid.home.position.x, grid.home.end.x - LOT_SIZE.x + 1):
+	var bounds := _site_bounds(grid)
+	for y in range(bounds.position.y, bounds.end.y - LOT_SIZE.y + 1):
+		for x in range(bounds.position.x, bounds.end.x - LOT_SIZE.x + 1):
 			candidates.append(Vector2i(x, y))
 	candidates.sort_custom(func(a: Vector2i, b: Vector2i): return a.distance_squared_to(preferred) < b.distance_squared_to(preferred))
 	for cell in candidates:
@@ -51,7 +71,9 @@ func configure(grid: RefCounted, occupied: Dictionary, preferred: Vector2i, save
 		return
 
 func can_use_site(grid: RefCounted, site: Rect2i, occupied: Dictionary) -> bool:
-	if not grid.home.encloses(site) or site.intersects(grid.cabin_lot.merge(grid.cabin_front(grid.cabin_lot.position))) or site.intersects(grid.headman_lot) or site.intersects(grid.bed_rect.grow(1)):
+	if not _site_bounds(grid).encloses(site) or not grid.home.has_point(site.position + Vector2i(2, 3)):
+		return false
+	if site.intersects(grid.cabin_lot.merge(grid.cabin_front(grid.cabin_lot.position))) or site.intersects(grid.headman_lot) or site.intersects(grid.bed_rect.grow(1)):
 		return false
 	if site.intersects(grid.farm_meadow) or not grid.is_clear_village_site(site, occupied):
 		return false
@@ -83,6 +105,17 @@ func gate_foot() -> Vector2:
 func at_door() -> bool:
 	return outside() and time >= TRIP_END - 0.62
 
+func at_village_bench() -> bool:
+	return _bench_walk.point_count > 0 and _outing_time >= _bench_walk_end
+
+func rise_progress() -> float:
+	if at_village_bench():
+		return 1.0 - clampf((_outing_time - _bench_walk_end - BENCH_STEP_SECONDS) / RISE_SECONDS, 0.0, 1.0)
+	return (_outing_time if _bench_walk.point_count > 0 else time) / RISE_SECONDS
+
+func wants_village_bench(elapsed_days: int, seconds_today: float, clear: bool) -> bool:
+	return clear and elapsed_days % 3 == 0 and seconds_today >= OUTING_START and seconds_today < OUTING_END
+
 func _place(at: float) -> void:
 	time = at
 	var segment := 1
@@ -106,11 +139,19 @@ func _place(at: float) -> void:
 
 func set_weather(stay_inside: bool, settle := false) -> void:
 	sheltered = stay_inside
-	if settle and lot.has_area():
+	if settle and lot.has_area() and _bench_walk.point_count == 0:
 		_place(TRIP_END if sheltered else 0.0)
 
-func advance(delta: float, player_foot: Vector2) -> void:
+func advance(delta: float, player_foot: Vector2, grid: RefCounted = null, visit_square := false) -> void:
 	if not lot.has_area():
+		return
+	if not visit_square:
+		_outing_attempted = false
+	if visit_square and not sheltered and time == 0.0 and not _outing_attempted and _bench_walk.point_count == 0:
+		_outing_attempted = true
+		_plan_outing(grid)
+	if _bench_walk.point_count > 0:
+		_advance_outing(delta, player_foot, grid, visit_square and not sheltered)
 		return
 	var target := TRIP_END if sheltered else 0.0
 	while delta > 0.0 and time != target:
@@ -127,3 +168,91 @@ func advance(delta: float, player_foot: Vector2) -> void:
 				if time > RISE_SECONDS and not indoors:
 					facing = &"idle"
 				return
+
+func _plan_outing(grid: RefCounted) -> void:
+	var bench: Vector2i = grid.village_bench_cell
+	if not grid.home.has_point(bench):
+		return
+	var start: Vector2i = grid.cell_at(gate_foot()) + Vector2i.DOWN
+	var entry: Vector2 = grid.cell_center(start)
+	var goal := bench + Vector2i.DOWN
+	if not _can_walk_together(grid, gate_foot(), entry):
+		return
+	var pending: Array[Vector2i] = [start]
+	var previous: Dictionary[Vector2i, Vector2i] = {start: start}
+	var index := 0
+	while index < pending.size() and not previous.has(goal):
+		var current := pending[index]
+		index += 1
+		for direction in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+			var next: Vector2i = current + direction
+			if not grid.home.has_point(next) or previous.has(next) or grid.yard_props.has(next) or grid.is_farmland(next):
+				continue
+			if _can_walk_together(grid, grid.cell_center(current), grid.cell_center(next)):
+				previous[next] = current
+				pending.append(next)
+	if not previous.has(goal):
+		return
+	var cells: Array[Vector2i] = [goal]
+	while cells[-1] != start:
+		cells.append(previous[cells[-1]])
+	cells.reverse()
+	_bench_walk.bake_interval = pixel
+	for point: Vector2 in [SEAT, Vector2(56, 67), Vector2(72, 67)]:
+		_bench_walk.add_point(origin + point * pixel)
+	_bench_walk.add_point(gate_foot())
+	for cell in cells:
+		_bench_walk.add_point(grid.cell_center(cell))
+	_bench_seat = grid.yard_prop_foot(bench) + Vector2.DOWN * pixel
+	_bench_walk_end = RISE_SECONDS + _bench_walk.get_baked_length() / (OUTING_SPEED * pixel)
+	_outing_returning = false
+
+func _can_walk_together(grid: RefCounted, from: Vector2, to: Vector2) -> bool:
+	for side in [-1.0, 1.0]:
+		var offset: Vector2 = Vector2.RIGHT * PARTNER_OFFSET * pixel * side
+		if not grid.walk_to(from + offset, to + offset, Rect2i(), PackedVector2Array(), false).is_equal_approx(to + offset):
+			return false
+	return true
+
+func _outing_foot(at: float) -> Vector2:
+	if at >= _bench_walk_end:
+		return _bench_walk.get_point_position(_bench_walk.point_count - 1).lerp(
+			_bench_seat, clampf((at - _bench_walk_end) / BENCH_STEP_SECONDS, 0.0, 1.0))
+	return _bench_walk.sample_baked(maxf(at - RISE_SECONDS, 0.0) * OUTING_SPEED * pixel)
+
+func _advance_outing(delta: float, player_foot: Vector2, grid: RefCounted, stay_out := true) -> void:
+	_outing_returning = _outing_returning or not stay_out
+	var sit_start := _bench_walk_end + BENCH_STEP_SECONDS
+	var target := 0.0 if _outing_returning else sit_start + RISE_SECONDS
+	while delta > 0.0 and _outing_time != target:
+		var step := minf(delta, 0.1)
+		delta -= step
+		var next := move_toward(_outing_time, target, step)
+		var next_foot := _outing_foot(next)
+		var movement := next_foot - foot
+		for partner in resident_feet():
+			var toward := partner - player_foot + movement
+			if absf(toward.x) < 16.0 * pixel and absf(toward.y) < 9.0 * pixel \
+					and toward.length_squared() < (toward - movement).length_squared():
+				if facing not in [&"rise", &"seated"]:
+					facing = &"idle"
+				return
+		if _outing_time < _bench_walk_end and next < _bench_walk_end and not movement.is_zero_approx() \
+				and not _can_walk_together(grid, foot, next_foot):
+			_outing_returning = true
+			facing = &"idle"
+			return
+		_outing_time = next
+		foot = next_foot
+		if _outing_time == 0.0:
+			_bench_walk.clear_points()
+			_place(0.0)
+			return
+		if _outing_time >= sit_start + RISE_SECONDS:
+			facing = &"seated"
+		elif _outing_time <= RISE_SECONDS or _outing_time >= sit_start:
+			facing = &"rise"
+		elif absf(movement.x) > absf(movement.y):
+			facing = &"right" if movement.x > 0 else &"left"
+		else:
+			facing = &"down" if movement.y > 0 else &"up"

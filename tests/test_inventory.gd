@@ -179,12 +179,12 @@ func run() -> void:
 		send_key(KEY_1 + slot, false)
 		check(inventory.selected_slot == slot, "Physical number key selects matching slot")
 		check(held.visible == (slot in [2, 3]), "Held layer matches selected item")
-		check(ui.quick_slots[slot].get_node("Socket").texture == ui.quick_slots[slot].GOLD, "Selected slot is highlighted")
+		check(ui.quick_slots[slot].get_node("ThinSocket").theme_type_variation == &"SelectedThinSlot", "필드 선택 슬롯의 금테 강조")
 	send_key(KEY_1, true, true)
 	check(inventory.selected_slot == 5, "Number key echo is ignored")
 	ui.quick_slots[0].pressed.emit()
 	check(inventory.selected_slot == 0 and not held.visible, "Mouse slot selection also equips hands")
-	check(ui.quick_slots[0].get_node("Socket") is NinePatchRect, "슬롯은 픽셀 PNG를 9분할해 표시한다")
+	check(ui.get_node("%QuickSlotFrame").get_class() == "Control", "필드 퀵슬롯에 공통 외곽 프레임을 그리지 않는다")
 	check(not ui.has_node("QuickSlotTitle"), "슬롯 위에는 제목을 표시하지 않는다")
 	check(inventory.add_item("spinach_seed", 93), "수량 표시 최대 두 자릿수 준비")
 	await process_frame
@@ -192,13 +192,16 @@ func run() -> void:
 	check(ui.quick_slots[2].get_node("Count").text == "50" and inventory.store.count_at(inventory.SLOT_COUNT + inventory.bag_index("spinach_seed")) == 49, "퀵슬롯과 소지품에 각 스택 수량을 표시한다")
 	for slot in range(Inventory.SLOT_COUNT):
 		var button: Button = ui.quick_slots[slot]
+		var field_socket: Panel = button.get_node("ThinSocket")
+		var field_style: StyleBoxFlat = field_socket.get_theme_stylebox("panel")
 		check(Rect2(Vector2.ZERO, button.size).encloses(ui.quick_slots[slot].get_node("Count").get_rect()), "수량은 슬롯 바깥으로 튀어나오지 않는다")
 		check(ui.quick_slots[slot].get_node("Icon").get_rect().encloses(ui.quick_slots[slot].get_node("Count").get_rect()), "수량은 아이템 이미지 영역 안에서 우하단에 겹쳐 표시한다")
-		check(ui.quick_slots[slot].get_node("Icon").get_rect().get_center().is_equal_approx(button.get_node("Socket").get_rect().get_center() + Vector2(1, 0)), "아이템은 슬롯 중앙보다 오른쪽 1px에 표시한다")
+		check(field_socket.visible and not button.get_node("Socket").visible and field_style.border_width_left == 1 and field_style.border_width_top == 1 and field_style.border_width_right == 1 and field_style.border_width_bottom == 1, "필드 아이템 칸은 사방 1px 테두리만 표시")
+		check(ui.quick_slots[slot].get_node("Icon").get_rect().get_center().is_equal_approx(field_socket.get_rect().get_center() + Vector2(1, 0)), "아이템은 슬롯 중앙보다 오른쪽 1px에 표시한다")
 		check(Rect2(Vector2.ZERO, button.size).encloses(ui.quick_slots[slot].get_node("Key").get_rect()), "키 번호는 슬롯 밖으로 올라가지 않는다")
 		var badge_rect: Rect2 = ui.quick_slots[slot].get_node("Key").get_rect()
-		check(badge_rect.get_center().x == button.size.x / 2 and button.get_node("Key").text == str(slot + 1), "키캡을 각 퀵슬롯 상단 중앙에 표시")
-		check(button.get_node("Key").theme_type_variation == (&"SelectedQuickKey" if inventory.selected_slot == slot else &"QuickKey"), "선택한 키캡만 강조")
+		check(badge_rect.position == Vector2(2, 2) and button.get_node("Key").text == str(slot + 1), "번호는 각 필드 퀵슬롯 내부 왼쪽 위에 표시")
+		check(button.get_node("Key").theme_type_variation == (&"SelectedQuickSlotNumber" if inventory.selected_slot == slot else &"QuickSlotNumber"), "번호 박스를 사용하지 않고 선택한 번호만 강조")
 		for item in inventory.catalog.values():
 			var icon: TextureRect = ui.quick_slots[slot].get_node("Icon")
 			var pixels: Image = item.icon.get_image()
@@ -280,6 +283,13 @@ func run() -> void:
 	var seed_slot = ui.bag_slots[8]
 	for i in Inventory.SLOT_COUNT:
 		check(ui.quick_slots[i].global_position.x == ui.bag_slots[i].global_position.x, "가방에서 퀵슬롯과 소지품 열 정렬")
+		var bag_key: Label = ui.quick_slots[i].get_node("Key")
+		var number_style := &"SelectedBagQuickSlotNumber" if inventory.selected_slot == i else &"BagQuickSlotNumber"
+		check(bag_key.position == Vector2(2, 2) and bag_key.theme_type_variation == number_style, "가방 퀵슬롯 번호의 칸 내부 위치와 색상 확인")
+	for slot in [ui.quick_slots[0], ui.bag_slots[0]]:
+		var surface: Panel = slot.get_node("ThinSocket")
+		var style: StyleBoxFlat = surface.get_theme_stylebox("panel")
+		check(surface.visible and not slot.get_node("Socket").visible and style.border_width_left == 2 and style.border_width_top == 2 and style.border_width_right == 2 and style.border_width_bottom == 2, "가방 퀵슬롯과 소지품 칸은 2px 테두리 사용")
 	var grid = ui.panel.find_child("BagGrid", true, false)
 	check(grid.columns == 6 and grid.get_child_count() == 18 and ui.quick_bar.columns == 6 and ui.quick_slots.size() == 6, "소지품 6열 18칸과 가로 퀵슬롯 여섯 칸")
 	check(ui.panel.get_global_rect().get_center().is_equal_approx(root.get_visible_rect().get_center()), "가방을 화면 중앙에 표시한다")
@@ -328,7 +338,7 @@ func run() -> void:
 	check(inventory.quantity("spinach_seed") == 6 and inventory.quantity("watering_can") == 1, "이동과 등록 중 보유 수량을 보존한다")
 	send_key(KEY_LEFT)
 	send_key(KEY_LEFT, false)
-	check(ui.bag_slots[6].get_node("Socket").texture == ui.bag_slots[6].GOLD, "방향키로 가방 선택 칸을 옮긴다")
+	check(ui.bag_slots[6].get_node("ThinSocket").theme_type_variation == &"SelectedBagSlot", "방향키로 가방 선택 칸을 옮기면 얇은 금테 표시")
 	check(not selection_sound.playing, "빈 가방 칸에서는 선택 효과음이 재생되지 않는다")
 	send_key(KEY_RIGHT)
 	send_key(KEY_RIGHT, false)

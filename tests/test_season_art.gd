@@ -126,8 +126,9 @@ func run() -> void:
 		check(fall.landed and fall.get_node("Leaves").emitting, "착지할 때 계절 파티클 방출")
 	check_world(game, "winter")
 	# 화면 밖에서 재생시킨 나무를 실제 청크 재생성 경로로 다시 불러온다.
+	var regrowth_time: float = grid.tree_at(tree_cell).regrowth_seconds
 	check(grid.fell_tree(tree_cell, foot), "숲 나무 벌목")
-	stream.advance_regrowth(grid.tree_definition.regrowth_seconds, cell)
+	stream.advance_regrowth(regrowth_time, cell)
 	var regrown := false
 	for site: Vector2i in grid.regrown_trees:
 		if site / int(stream.chunk_size) == key:

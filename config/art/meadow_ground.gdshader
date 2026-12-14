@@ -7,12 +7,23 @@ uniform bool shade_ground = true;
 uniform bool landscape = false;
 uniform vec2 garden;
 uniform vec2 workyard;
+uniform vec4 hall_yard;
+uniform vec4 tent_yard;
 varying vec2 ground_position;
 varying vec4 tint;
 
 void vertex() {
 	ground_position = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy / tile_size;
 	tint = COLOR;
+}
+
+float yard_edge(vec2 point, vec4 yard, float corner) {
+	if (yard.z <= 0.0 || yard.w <= 0.0) {
+		return 1000.0;
+	}
+	vec2 extent = yard.zw * 0.5;
+	vec2 inset = abs(point - (yard.xy + extent)) - (extent - vec2(corner));
+	return length(max(inset, vec2(0.0))) + min(max(inset.x, inset.y), 0.0) - corner;
 }
 
 void fragment() {
@@ -45,6 +56,18 @@ void fragment() {
 		float grain = 0.055 * sin(p.x * 4.5 + p.y * 2.3) + 0.03 * sin(p.y * 8.9);
 		if (yard + grain < 1.0) {
 			color = mix(color, earth, yard + grain < 0.83 ? 0.80 : 0.42);
+		}
+	}
+	if (hall_yard.z > 0.0 || tent_yard.z > 0.0) {
+		float edge = min(yard_edge(p, hall_yard, 0.32), yard_edge(p, tent_yard, 0.48));
+		edge += 0.045 * sin(p.x * 9.0 + p.y * 7.0) + 0.035 * sin(p.x * 17.0 - p.y * 19.0);
+		if (edge < 0.0) {
+			// 큰길과 같은 흙 원화를 같은 월드 좌표에서 읽어 마당 입구에 이음새를 남기지 않는다.
+			vec2 soil_uv = vec2(fract(ground_position.x / 4.0), (1.0 + fract(ground_position.y)) / 3.0);
+			vec3 dirt = texture(soil_atlas, soil_uv).rgb;
+			vec3 matte = texture(soil_atlas, vec2(0.375, 0.5)).rgb;
+			vec3 packed_soil = mix(matte, dirt, 0.58) * vec3(0.98, 1.03, 1.04);
+			color = mix(color, packed_soil, edge < -0.09 ? 1.0 : 0.55);
 		}
 	}
 	COLOR = vec4(shade_ground ? color : grass, rim_overlay ? surface.a : 1.0) * tint;

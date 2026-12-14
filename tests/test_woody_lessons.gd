@@ -148,14 +148,15 @@ func run() -> void:
 	game._open_woody_conversation()
 	await process_frame
 	heard = await listen(game)
-	check(heard[0].begins_with("제법인데?") and heard.any(func(line): return line.contains("작업대")), "목재 쓰임새와 상점 작업대 복선")
+	check(heard[0].begins_with("제법인데?") and heard[1] == "마을회관 평상이 부러졌더라. 잔치 전에 고쳐야겠어.", "목재 쓰임새와 마을회관 평상 수리 이야기")
+	check(heard[-1] == "목재를 구해다줄래? 5개가 모이면 나한테 가져다줘." and tasks(game).has("우디에게 목재 가져가기 0/5"), "수락 대사와 의뢰 패널에서 목재 5개 안내")
 	check(greeting.woody == GREETING.Woody.WOOD and not tasks(game).has("우디와 벌목 이야기하기") and not woody_marker(game), "요령을 다 들으면 우디 할 일 정리")
 	check(inv.progression.level("logging") == 1, "우디 대화만으로 숙련도가 오르지 않음")
 
 	game._open_woody_conversation()
 	await process_frame
 	heard = await listen(game)
-	check(heard.any(func(line): return line.contains("작업대 다리에 쓸 목재")), "목재를 가져오라는 의뢰 진행 안내")
+	check(heard == ["목재가 5개 모이면 나한테 가져다줘."], "목재가 부족하면 필요한 수량과 납품 대상 안내")
 
 	check(game._save_game(), "우디 진행 저장")
 	await close_farm()
@@ -177,6 +178,7 @@ func run() -> void:
 	game._open_woody_conversation()
 	await process_frame
 	heard = await listen(game)
+	check(heard == ["고마워! 이제 수리할 수 있겠어!"], "납품하면 평상을 수리할 수 있다는 감사 인사")
 	check(order.repair_payment_pending(inv) and inv.quantity("wood") == 0 and inv.money == wallet, "우디 납품으로 수리 완료, 사례는 상점에서 지급")
 	check(game._save_game(), "우디에게 납품하고 사례 받기 전 저장")
 	await close_farm()

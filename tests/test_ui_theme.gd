@@ -207,7 +207,13 @@ func run() -> void:
 	for surface in [shop, bag, game.get_node("HUD/Controls")]:
 		for button: Button in surface.find_children("*", "Button", true, false):
 			if button.theme_type_variation == &"SocketButton":
-				check(button.get_theme_stylebox("normal") is StyleBoxEmpty and button.get_node("Socket").texture != null, "슬롯 PNG 표시")
+				var thin_socket := button.get_node_or_null("ThinSocket") as Panel
+				if thin_socket != null and thin_socket.visible:
+					var style := thin_socket.get_theme_stylebox("panel")
+					var width := 2 if thin_socket.theme_type_variation in [&"BagSlot", &"SelectedBagSlot"] else 1
+					check(style is StyleBoxFlat and not style.anti_aliasing and style.border_width_left == width, "퀵슬롯과 가방 슬롯의 픽셀 테두리")
+				else:
+					check(button.get_theme_stylebox("normal") is StyleBoxEmpty and button.get_node("Socket").texture != null, "슬롯 PNG 표시")
 				continue
 			for state in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]:
 				var style := button.get_theme_stylebox(state)

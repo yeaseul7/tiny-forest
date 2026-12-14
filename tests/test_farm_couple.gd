@@ -19,7 +19,7 @@ func run() -> void:
 	var home := grid.couple_home
 	var art := preload("res://config/art/default_farm_art.tres")
 	var inventory := preload("res://features/inventory/inventory.gd").new(Settings.inventory_settings)
-	check(home.lot.has_area() and grid.home.encloses(home.lot) and home.lot.position.x >= grid.woody_lot.end.x and home.lot.position.x <= grid.woody_lot.end.x + 1, "우디 집 오른쪽에 잔디 여백을 둔 집터")
+	check(home.lot.has_area() and Rect2i(Vector2i.ZERO, grid.size).encloses(home.lot) and grid.home.has_point(grid.cell_at(home.gate_foot())) and home.lot.position.x == grid.woody_lot.end.x + 3, "우디 집 오른쪽에 잔디 여백을 둔 집터")
 	check(not grid.footprint_obstacle_reason(home.lot).is_empty(), "집과 산책길에 시설 설치 차단")
 	home.advance(60.0, Vector2.ZERO)
 	check(home.facing == &"seated" and home.foot == home.origin + home.SEAT and art.couple_frames.has_animation(&"seated"), "맑은 날에는 평상에 계속 앉아 있음")
@@ -29,6 +29,9 @@ func run() -> void:
 	check(home.facing == &"rise" and home.foot == seat_foot and art.couple_frames.get_frame_count(&"rise") == 6, "비가 오면 평상의 발선을 고정하고 여섯 자세로 일어남")
 	var rising_save := grid.snapshot()
 	var restored := Grid.new(Vector2i(64, 64), 32)
+	var former := rising_save.duplicate(true)
+	former.couple_origin = grid.bed_rect.get_center() + Vector2i(9, -7)
+	check(restored.restore_snapshot(former, inventory.catalog) and restored.couple_home.lot == home.lot, "8세대의 기존 윗줄 집터도 두 칸 동쪽으로 이동")
 	check(restored.restore_snapshot(rising_save, inventory.catalog) and is_equal_approx(restored.couple_home.time, home.time) and restored.couple_home.facing == &"rise", "일어나는 중간 프레임을 저장하고 복원")
 	home.set_weather(false)
 	home.advance(home.RISE_SECONDS * 0.25, Vector2.ZERO)
@@ -81,5 +84,32 @@ func run() -> void:
 	snapshot.erase("couple_porch_time")
 	snapshot.erase("couple_rise_time")
 	check(next.restore_snapshot(snapshot, inventory.catalog, {home.lot.position: true}) and next.couple_home.lot.has_area() and not next.couple_home.lot.has_point(home.lot.position), "이전 저장의 점유 칸을 피해 배치")
+	check_village_outing()
 	print("귀농 부부 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(int(failures > 0))
+
+func check_village_outing() -> void:
+	var grid := Grid.new(Vector2i(64, 64), 32)
+	var home := grid.couple_home
+	var bench := grid.village_bench_cell
+	check(grid.yard_props.get(bench) == "bench" and grid.village_paths.square_center(grid).distance_to(grid.cell_center(bench)) <= grid.tile_size * 3.0, "광장 가까운 길가에 벤치 배치")
+	check(not home.wants_village_bench(0, 44.0, true) and home.wants_village_bench(0, 45.0, true) \
+		and not home.wants_village_bench(0, 45.0, false) and not home.wants_village_bench(1, 45.0, true) \
+		and not home.wants_village_bench(0, 120.0, true), "정해진 맑은 날 시간대에만 방문")
+	var porch := home.foot
+	home.advance(0.4, Vector2.INF, grid, true)
+	check(home.facing == &"rise" and home.foot == porch, "집 앞 평상에서 일어나 출발")
+	home.advance(4.0, Vector2.INF, grid, true)
+	var stopped := home.foot
+	var direction: Vector2 = stopped.direction_to(home._outing_foot(home._outing_time + 0.1))
+	home.advance(0.1, home.resident_feet()[0] + direction * 9.0, grid, true)
+	check(home.foot == stopped and home.facing == &"idle", "광장으로 가다 플레이어가 길을 막으면 기다림")
+	home.advance(30.0, Vector2.INF, grid, true)
+	check(home.at_village_bench() and home.facing == &"seated" and home.foot.is_equal_approx(grid.yard_prop_foot(bench) + Vector2.DOWN), "광장 벤치에 도착해 나란히 착석")
+	home.advance(30.0, Vector2.INF, grid, false)
+	check(not home.at_village_bench() and home.facing == &"seated" and home.foot == porch, "방문 시간이 끝나면 집 앞 평상으로 귀가")
+	home.advance(30.0, Vector2.INF, grid, true)
+	home.set_weather(true)
+	home.advance(30.0, Vector2.INF, grid, false)
+	home.advance(5.0, Vector2.INF, grid, false)
+	check(home.indoors and not home.at_village_bench(), "광장에 있다가 비가 오면 돌아와 실내로 들어감")

@@ -28,31 +28,32 @@ const WOODY_INTRO := [
 ]
 const WOODY_HELLO := "응? 새로 왔구나. 난 이 마을 목수 우디야."
 const WOODY_HATCHET_HINT := "작은 나무부터 베어 봐. 다시 자라려면 오래 걸리니 필요한 만큼만 베고."
-const WOODY_REPAIR_REQUEST := "작업대 다리를 고치게 목재 좀 가져다줄래?"
+const WOODY_REPAIR_REQUEST := "목재를 구해다줄래? %d개가 모이면 나한테 가져다줘."
 const ShopOrder := preload("res://features/greeting/shop_order.gd")
 const DialogueWrap := preload("res://features/ui/dialogue_wrap.gd")
 # 과거 저장의 비료 수업 상태 번호를 보존한다.
 enum Lesson { NONE, SOIL, OFFER, VINE, BENCH, ASSIGNED, COMPLETE, INVITED, PAST, TEA, CATCH_UP, HINT }
 
-const HOE_OFFER := "잔칫날까지 나물을 싱싱하게 두고 싶다네."
+const HOE_OFFER := "아이고, 내 호미가 어디 갔는지 통 안 보이는구먼."
+const HOE_FEAST_LINE := "잔칫상에 올릴 나물을 뿌리째 캐야 하는데 말일세."
 const HOE_CRAFT_HINT := "호미는 제작대에서 나뭇가지 두 개와 돌멩이 하나로 만들 수 있지."
-const HOE_REQUEST_LINE := "호미로 뿌리째 거둔 나물을 가져다주겠나?"
+const HOE_REQUEST_LINE := "자네 호미로 나물 하나만 캐다 주겠나?"
 const HOE_REMINDER := "호미로 뿌리 밑 흙을 살짝 들어 보게. 어떤 작물이든 좋다네."
-const HOE_THANKS := "뿌리가 실하구먼! 흙만 살살 털어 두면 오래 싱싱하다네."
+const HOE_THANKS := "뿌리가 실하구먼! 내 호미는… 허허, 창고에 있었다네."
 const FEAST_IDLE := "잔치에 쓸 깨를 볶았더니 온 집에 고소한 냄새가 가득하구먼."
 const WOODY_DAILY_LINES := [
-	"잔칫날 쓸 평상을 만들고 있어. 오래 앉아 있어도 편해야지.",
+	"잔칫날엔 평상에 둘러앉아서 이야기 나누면 좋겠어.",
 	"나무도 결을 보고 다뤄야 오래 써. 급할수록 한 번 더 들여다보는 게 좋아.",
 	"비 오는 날엔 나무에 습기가 차. 그럴 땐 목공소 문을 열어 바람부터 들여.",
 ]
-const WOODY_BENCH_HINT := "상점 작업대가 삐걱거리던데, 잔치 전에 한 번 봐 줘야겠어."
+const WOODY_BENCH_HINT := "마을회관 평상이 부러졌더라. 잔치 전에 고쳐야겠어."
 
 const REMARK_LINES := {
 	"fertilizer": "오, 벌써 만들어 보았다고? 허허, 자네도 이제 제법 농부 티가 나는구먼!",
 	"farming_level": "자네 밭이 날로 좋아지는구먼. 지나가다 보면 내 다 보인다네.",
 	"rare_harvest": "실한 놈을 거뒀다면서? 비료 덕을 봤나 보구먼. 허허.",
 	"shop_order": "상점 주인이 자네 작물 칭찬을 어찌나 하던지. 내 어깨가 다 으쓱하더군.",
-	"shop_repair": "상점 작업대를 고쳐 줬다며? 마을에 일손이 하나 늘었구먼.",
+	"shop_repair": "마을회관 평상 고치는 데 목재를 보탰다며? 덕분에 잔치 준비가 한결 수월하겠구먼.",
 	"farm_expanded": "밭을 넓혔구먼. 너무 무리하지는 말게나.",
 }
 const IDLE_LINES := [
@@ -303,8 +304,7 @@ func visit(headman: Node2D, inventory: RefCounted, at_home := false) -> void:
 func _visit_hoe(inventory: RefCounted) -> bool:
 	if shop_order.can_offer_hoe_lesson(inventory):
 		_visit_lines.append(HOE_OFFER)
-		if inventory.quantity("hoe") == 0:
-			_visit_lines.append(HOE_CRAFT_HINT)
+		_visit_lines.append(HOE_FEAST_LINE)
 		_visit_lines.append(HOE_REQUEST_LINE)
 		_offering_hoe = true
 		return true
@@ -316,7 +316,7 @@ func _visit_hoe(inventory: RefCounted) -> bool:
 		# 호미 수확물이 없어도 김장 의뢰는 받고 준비한 쪽파도 건넬 수 있다.
 		return false
 	else:
-		_visit_lines.append(HOE_REMINDER)
+		_visit_lines.append(HOE_CRAFT_HINT if inventory.quantity("hoe") == 0 else HOE_REMINDER)
 	return true
 
 ## 시금치가 자라는 동안 들를 곳으로 우디를 소개한다. 한 번만 이야기한다.
@@ -681,18 +681,18 @@ func talk_to_woody(inventory: RefCounted) -> void:
 	if shop_order.woody_active():
 		if shop_order.hand_wood_to_woody(inventory):
 			woody_repair_remarked = true
-			_visit_lines.append("목재 고마워! 작업대는 고쳐 놨어. 가게에 들러 봐.")
+			_visit_lines.append("고마워! 이제 수리할 수 있겠어!")
 		elif woody < Woody.WOOD:
 			_woodcutting_advice(inventory)
 		else:
-			_visit_lines.append("작업대 다리에 쓸 목재, 모이면 나한테 가져와.")
+			_visit_lines.append(tr("목재가 %d개 모이면 나한테 가져다줘.") % ShopOrder.WOOD_GOAL)
 	elif shop_order.can_offer_wood_request(inventory):
 		if woody < Woody.MET:
 			_visit_lines.append(WOODY_HELLO)
 		elif woody < Woody.WOOD and has_chopped(inventory):
 			_visit_lines.append("제법인데? 목재는 도구에도, 가구에도 쓰여.")
 		_visit_lines.append(WOODY_BENCH_HINT)
-		_visit_lines.append(WOODY_REPAIR_REQUEST)
+		_visit_lines.append(tr(WOODY_REPAIR_REQUEST) % ShopOrder.WOOD_GOAL)
 		_offering_repair = true
 		if has_chopped(inventory):
 			woody = Woody.WOOD
@@ -702,7 +702,7 @@ func talk_to_woody(inventory: RefCounted) -> void:
 		_woodcutting_advice(inventory)
 	elif shop_order.repair_finished(inventory) and not woody_repair_remarked:
 		woody_repair_remarked = true
-		_visit_lines.append("네가 가져온 목재로 고쳤어. 이젠 작업대가 끄떡없지!")
+		_visit_lines.append("네가 가져온 목재로 평상을 고쳤어. 이젠 여럿이 앉아도 끄떡없어!")
 	else:
 		var lines := WOODY_DAILY_LINES.duplicate()
 		if feast_held:

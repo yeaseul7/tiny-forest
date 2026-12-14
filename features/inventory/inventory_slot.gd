@@ -10,24 +10,21 @@ var controller: Control
 var quick := false
 var index := -1
 var item_id := ""
+var _thin_bag := false
 var _pulse: Tween
 
-func setup(ui: Control, is_quick: bool, slot_index: int) -> void:
+func setup(ui: Control, is_quick: bool, slot_index: int, thin_bag := false) -> void:
 	controller = ui
 	quick = is_quick
+	_thin_bag = thin_bag
 	index = slot_index
 	$Key.text = str(index + 1) if quick else ""
 	$Key.visible = quick
-	if quick:
-		custom_minimum_size.y = 60
-		$Socket.offset_top = 12
-		$Icon.position.y += 12
-		$Count.position.y += 12
-	else:
+	if not quick:
 		$Icon.position.x = 8
 	pressed.connect(func(): controller.choose(self))
-	mouse_entered.connect(func(): $Socket.modulate = Color(1.10, 1.08, 1.02))
-	mouse_exited.connect(func(): $Socket.modulate = Color.WHITE)
+	mouse_entered.connect(_tint_socket.bind(Color(1.10, 1.08, 1.02)))
+	mouse_exited.connect(_tint_socket.bind(Color.WHITE))
 	gui_input.connect(_on_slot_input)
 
 func refresh(id: String, item: Resource, quantity: int, selected: bool) -> void:
@@ -35,9 +32,21 @@ func refresh(id: String, item: Resource, quantity: int, selected: bool) -> void:
 	$Icon.texture = item.icon if item != null else null
 	$Count.text = str(quantity) if item != null and (not quick or quantity > 1 or item.consumable or item.kind in [item.Kind.CROP, item.Kind.MATERIAL]) else ""
 	var role := &"slot_selected" if selected else &"slot_normal"
-	$Socket.texture = controller.skin_texture(role, GOLD if selected else NORMAL)
+	var texture: Texture2D = controller.skin_texture(role, null)
+	$Socket.texture = texture if texture != null else (GOLD if selected else NORMAL)
+	var field: bool = quick and not controller.panel.visible
+	var thin := field or (_thin_bag and texture == null)
+	$Socket.visible = not thin
+	$ThinSocket.visible = thin
+	if field:
+		$ThinSocket.theme_type_variation = &"SelectedThinSlot" if selected else &"ThinSlot"
+	elif thin:
+		$ThinSocket.theme_type_variation = &"SelectedBagSlot" if selected else &"BagSlot"
 	if quick:
-		$Key.theme_type_variation = &"SelectedQuickKey" if selected else &"QuickKey"
+		if not field and thin:
+			$Key.theme_type_variation = &"SelectedBagQuickSlotNumber" if selected else &"BagQuickSlotNumber"
+		else:
+			$Key.theme_type_variation = &"SelectedQuickSlotNumber" if selected else &"QuickSlotNumber"
 	if item == null:
 		# 맨손은 필드에서 툴팁을 띄우지 않고, 가방에서는 등록 안내만 보인다.
 		tooltip_text = ((tr("%d번 · 맨손") % (index + 1)) if quick else tr("빈 소지품 칸")) if controller.panel.visible else ""
@@ -47,9 +56,16 @@ func refresh(id: String, item: Resource, quantity: int, selected: bool) -> void:
 func flash() -> void:
 	if _pulse:
 		_pulse.kill()
-	$Socket.self_modulate = Color(1.45, 1.33, 1.05)
+		$Socket.self_modulate = Color.WHITE
+		$ThinSocket.self_modulate = Color.WHITE
+	var surface: Control = $ThinSocket if $ThinSocket.visible else $Socket
+	surface.self_modulate = Color(1.45, 1.33, 1.05)
 	_pulse = create_tween()
-	_pulse.tween_property($Socket, "self_modulate", Color.WHITE, 0.18)
+	_pulse.tween_property(surface, "self_modulate", Color.WHITE, 0.18)
+
+func _tint_socket(color: Color) -> void:
+	$Socket.modulate = color
+	$ThinSocket.modulate = color
 
 func _on_slot_input(event: InputEvent) -> void:
 	if not controller.panel.visible or not event is InputEventMouseButton:

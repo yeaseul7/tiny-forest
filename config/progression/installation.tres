@@ -12,10 +12,58 @@ script = ExtResource("skill")
 id = "installation"
 title = "설치"
 icon = SubResource("post")
-level_cap = 2
+level_cap = 5
 missions = {2: [{
   "id": "installation_expand_fence",
   "label": "울타리 늘리기",
   "action": "expand_fence",
   "goal": 8
+}], 3: [{
+  "id": "installation_expand_fence_20",
+  "label": "울타리를 20칸까지 늘리기",
+  "action": "expand_fence",
+  "goal": 20
+}, {
+  "id": "installation_place_chest",
+  "label": "나무 상자 설치하기",
+  "action": "place",
+  "items": ["wooden_chest"]
+}, {
+  "id": "installation_expand_field_3",
+  "label": "밭 3칸 개간하기",
+  "action": "expand",
+  "goal": 3
+}], 4: [{
+  "id": "installation_place_sprinklers_2",
+  "label": "스프링클러 2개 설치하기",
+  "action": "place",
+  "items": ["sprinkler"],
+  "goal": 2
+}, {
+  "id": "installation_expand_field_8",
+  "label": "밭 8칸 개간하기",
+  "action": "expand",
+  "goal": 8
+}, {
+  "id": "installation_expand_fence_40",
+  "label": "울타리를 40칸까지 늘리기",
+  "action": "expand_fence",
+  "goal": 40
+}], 5: [{
+  "id": "installation_place_chests_3",
+  "label": "나무 상자 3개 설치하기",
+  "action": "place",
+  "items": ["wooden_chest"],
+  "goal": 3
+}, {
+  "id": "installation_place_sprinklers_4",
+  "label": "스프링클러 4개 설치하기",
+  "action": "place",
+  "items": ["sprinkler"],
+  "goal": 4
+}, {
+  "id": "installation_expand_fence_60",
+  "label": "울타리를 60칸까지 늘리기",
+  "action": "expand_fence",
+  "goal": 60
 }]}

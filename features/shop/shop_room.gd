@@ -6,12 +6,8 @@ const PRODUCE_STAND := Rect2(177, 99, 95, 31)
 const BENCH := Rect2(234, 119, 44, 77)
 const SERVICE_AREA := Rect2(103, 141, 58, 20)
 
-func set_repaired(repaired: bool) -> void:
-	$Layout/Actors/RepairedBench.visible = repaired
-	$Layout/Actors/BrokenBench.visible = not repaired
-
 func _can_stand(foot: Vector2) -> bool:
-	# 부서진 작업대도 같은 자리를 차지한다.
+	# 작업대가 차지하는 바닥 영역.
 	if Rect2(27, 131, 42, 18).has_point(foot):
 		return false
 	return super(foot) and not (COUNTER.has_point(foot) or PRODUCE_STAND.has_point(foot) or BENCH.has_point(foot))

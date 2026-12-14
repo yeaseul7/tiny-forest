@@ -196,6 +196,9 @@ func check_rules() -> void:
 	var skill: Resource = progress.skills.foraging.duplicate(true)
 	progress.skills.foraging = skill
 	skill.missions[3] = [{"id": "test_gather_five", "action": "gather", "goal": 5}]
+	skill.level_cap = 3
+	skill.missions.erase(4)
+	skill.missions.erase(5)
 	check(progress.goal_timeline("foraging").keys() == [1], "받기 전의 다음 레벨 목표는 기록에 표시하지 않음")
 	preload("res://tests/mission_fixture.gd").foraging(progress)
 	check(progress.level("foraging") == 2 and progress.progress_for(progress.active_missions("foraging")[0]) == 4, "테스트용 다음 단계에 이전 채집 4회 반영")

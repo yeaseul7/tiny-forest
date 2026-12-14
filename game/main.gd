@@ -166,7 +166,6 @@ func _ready() -> void:
 	if $FirstGreeting.shop_order.wood == Greeting.ShopOrder.Wood.ACCEPTED:
 		# 예전 상점 납품은 진행과 지급 여부를 유지한 채 우디에게 넘긴다.
 		$FirstGreeting.shop_order.wood = Greeting.ShopOrder.Wood.REPAIRED if $FirstGreeting.shop_order.wood_delivered(inventory) else Greeting.ShopOrder.Wood.WOODY
-	$HUD/ShopRoom.set_repaired($FirstGreeting.shop_order.repair_finished(inventory))
 	$FirstGreeting.shop_order.hoe_lesson_changed.connect(_on_hoe_lesson_changed)
 	$FirstGreeting.shop_page_changed.connect(_save_game)
 	$FirstGreeting.lesson = saved.get("fertilizer_lesson", Greeting.Lesson.NONE)
@@ -264,7 +263,6 @@ func _settle_request_rewards(save_payment := true) -> void:
 		_save_game.call_deferred()
 
 func _on_shop_order_filled(amount_paid: int) -> void:
-	$HUD/ShopRoom.set_repaired($FirstGreeting.shop_order.repair_finished(inventory))
 	if _headman_waiting_in_yard():
 		_wait_in_headman_yard()
 	_save_game()
@@ -299,7 +297,6 @@ func _on_first_order_accepted() -> void:
 	$FirstGreeting.shop_page_changed.emit()
 
 func _on_wood_request_changed() -> void:
-	$HUD/ShopRoom.set_repaired($FirstGreeting.shop_order.repair_finished(inventory))
 	_update_headman_marker()
 	_save_game()
 
@@ -367,6 +364,7 @@ func _new_models(generation := 0) -> void:
 		4: layout = preload("res://config/world_layout_v4.tres")
 		5: layout = preload("res://config/world_layout_v5.tres")
 		6: layout = preload("res://config/world_layout_v6.tres")
+		7: layout = preload("res://config/world_layout_v7.tres")
 	grid = FarmGrid.new(Vector2i(settings.farm_width, settings.farm_height), settings.tile_size, settings.bed_size, settings.inventory_settings, settings.world_seed, layout)
 	inventory = Inventory.new(settings.inventory_settings)
 
@@ -493,6 +491,7 @@ func _load_game() -> Dictionary:
 			if path == save_path:
 				damaged_primary = true
 			continue
+		grid = preload("res://game/village_layout_upgrade.gd").apply(grid, settings, data, inventory.catalog)
 		if not data.inventory.progression.has("levels"):
 			Save.restore_action_evidence(inventory.progression, grid, data.farm, data.forage)
 		inventory.restore_stored_harvest(grid.chests)
@@ -874,7 +873,7 @@ func _close_couple_conversation() -> void:
 func _set_starting_zoom() -> void:
 	var tile: float = grid.tile_size
 	# 시작 밭과 주변 잔디가 들어오던 구도를 설치한 울타리 수와 관계없이 유지한다.
-	var farm_frame := (Vector2(grid.bed_rect.size) + Vector2(2.5, 3.45)) * tile
+	var farm_frame := (Vector2(grid.bed_rect.size) + Vector2(2.0, 2.6)) * tile
 
 	var available := (get_viewport_rect().size - Vector2(32, 114)).max(Vector2.ONE)
 	var fit := available / farm_frame
@@ -955,7 +954,9 @@ func _process(delta: float) -> void:
 		$HUD/Calendar.present(calendar)
 		_update_weather()
 	if not _couple_chat_open:
-		grid.couple_home.advance(delta, Vector2.INF if $HUD/CoupleRoom.visible else $Farm/Player.position)
+		var today := fposmod(calendar.played_seconds, calendar.DAY_SECONDS)
+		var visit_square: bool = grid.couple_home.wants_village_bench(calendar.elapsed_days, today, weather != null and weather.id == &"clear")
+		grid.couple_home.advance(delta, Vector2.INF if $HUD/CoupleRoom.visible else $Farm/Player.position, grid, visit_square)
 	$HUD/CoupleRoom.set_couple_present(grid.couple_home.indoors, weather != null and weather.calms_residents)
 	$Farm/FarmView.show_couple()
 	grid.advance_growth(delta)
@@ -988,7 +989,7 @@ func _process(delta: float) -> void:
 		&"storage":
 			prompt = tr("클릭 / Space · 나무 상자 열기") if grid.chests.has(cell) else tr("클릭 / Space · 나뭇가지 100개 풀기")
 		&"bench": prompt = tr("클릭 / Space · 제작대 열기")
-		&"cabin": prompt = tr("클릭 / Space · 내 집 들어가기")
+		&"cabin": prompt = tr("클릭 / Space · 텐트 들어가기")
 		&"couple_home": prompt = tr("클릭 / Space · 부부의 집 들어가기")
 		&"woody_home": prompt = tr("클릭 / Space · 우디의 목공소 들어가기")
 		&"shop": prompt = tr("클릭 / Space · 농장 상점 들어가기")

@@ -35,7 +35,9 @@ extends Resource
 @export var trees: Texture2D
 @export var fence: Texture2D
 @export var seed_shop: Texture2D
+@export var starter_tent: Texture2D
 @export var starter_cabins: Array[Texture2D]
+@export var village_hall_parts: Dictionary[StringName, Texture2D]
 @export var couple_house: Texture2D
 @export var couple_frames: SpriteFrames
 @export var woody_house: Texture2D
@@ -51,11 +53,18 @@ func density(texture: Texture2D) -> float:
 		return woody_density
 	if texture == shopkeeper:
 		return shopkeeper_density
-	if starter_cabins.has(texture) or texture == fence or texture == trees or texture == cherry_trees or texture == christmas_trees or texture == snowman or texture == seed_shop or texture == couple_house or texture == woody_house or texture == headman_house or texture == headman_flag or texture == headman_bench:
+	if village_hall_parts.values().has(texture):
+		return structure_density
+	if texture == starter_tent or starter_cabins.has(texture) or texture == fence or texture == trees or texture == cherry_trees or texture == christmas_trees or texture == snowman or texture == seed_shop or texture == couple_house or texture == woody_house or texture == headman_house or texture == headman_flag or texture == headman_bench:
 		return structure_density
 	if texture == planted or texture == wet_planted:
 		return crop_density
 	return terrain_density
+
+func starter_home_texture(roof_index: int) -> Texture2D:
+	if starter_tent != null:
+		return starter_tent
+	return starter_cabins[roof_index] if roof_index >= 0 and roof_index < starter_cabins.size() else null
 
 func source_region(texture: Texture2D, logical_region: Rect2) -> Rect2:
 	var factor := density(texture)

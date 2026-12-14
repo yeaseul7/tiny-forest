@@ -5,22 +5,25 @@
 [resource]
 script = ExtResource("layout")
 chunk_size = 16
-generation = 7
+generation = 8
+main_path_width = 1.65
+side_path_width = 0.95
 shop_west_tiles = -4
-shop_door_offset = Vector2i(5, 1)
-headman_house_offset = Vector2i(10, 1)
-woody_house_offset = Vector2i(5, -5)
-couple_home_offset = Vector2i(8, -8)
-lane_clearance = 1.42
-starter_cabin_offset = Vector2i(-4, -2)
+shop_door_offset = Vector2i(6, 1)
+headman_house_offset = Vector2i(11, 1)
+woody_house_offset = Vector2i(6, -5)
+couple_home_offset = Vector2i(11, -7)
+woody_exterior_scale = 1.25
+lane_clearance = 1.5
+starter_cabin_offset = Vector2i(-4, -4)
 cabin_move_margin = Vector2i(9, 5)
-home_size = Vector2i(26, 16)
+home_size = Vector2i(28, 16)
 village_groves = Array[Vector3i]([
 Vector3i(0, 0, 1), Vector3i(4, 1, 0), Vector3i(8, 0, 1), Vector3i(12, 0, 0), Vector3i(16, 0, 1),
 Vector3i(7, 3, 0), Vector3i(13, 4, 1), Vector3i(5, 15, 0), Vector3i(10, 15, 1), Vector3i(14, 13, 0), Vector3i(25, 6, 0),
-Vector3i(2, 0, 0), Vector3i(6, 0, 1), Vector3i(10, 1, 1), Vector3i(14, 1, 1), Vector3i(18, 1, 0), Vector3i(20, 1, 1),
+Vector3i(18, 1, 0), Vector3i(20, 1, 1),
 Vector3i(0, 9, 0), Vector3i(2, 11, 1), Vector3i(0, 15, 1), Vector3i(8, 15, 0),
-Vector3i(2, 4, 1), Vector3i(6, 2, 0), Vector3i(11, 2, 1), Vector3i(15, 2, 1),
+Vector3i(2, 4, 1), Vector3i(11, 2, 1),
 Vector3i(0, 5, 1), Vector3i(3, 14, 1), Vector3i(12, 15, 1), Vector3i(18, 14, 1),
 Vector3i(25, 11, 1), Vector3i(23, 5, 1)])
 village_grove_spacing = 1.6
@@ -32,10 +35,11 @@ Vector3i(0, 16, 1), Vector3i(6, 2, 1), Vector3i(7, 5, 0), Vector3i(6, 9, 1), Vec
 Vector3i(13, 2, 1), Vector3i(15, 0, 0), Vector3i(15, 5, 0), Vector3i(17, 3, 1),
 Vector3i(13, 7, 0), Vector3i(16, 9, 1), Vector3i(14, 12, 0), Vector3i(17, 13, 1), Vector3i(15, 16, 1)])
 canopy_spacing = 3
-tree_density = 1.8
+tree_density = 2.2
+minimum_grove_weight = 0.48
 grove_frequency = 0.075
 clearings = PackedVector2Array(0.25, 0.27, 0.75, 0.22, 0.24, 0.75)
-clearing_radius = Vector2(0.075, 0.06)
+clearing_radius = Vector2(0.05, 0.045)
 trail_offsets = Vector2(0.47, 0.42)
 trail_bend = 0.055
 forest_edge_width = 0.23

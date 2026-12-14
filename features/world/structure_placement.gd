@@ -147,10 +147,10 @@ func can_talk_to_couple() -> bool:
 	if not home.outside() or home.facing != &"seated" or home.sheltered:
 		return false
 	var position_in_yard: Vector2 = (player.position - home.origin) / home.pixel
-	if not Rect2(13, 52, 118, 26).has_point(position_in_yard):
+	if not home.at_village_bench() and not Rect2(13, 52, 118, 26).has_point(position_in_yard):
 		return false
 	for foot: Vector2 in home.resident_feet():
-		if player.position.distance_to(foot) <= player.grid.tile_size * 1.15:
+		if player.position.distance_to(foot) <= player.grid.tile_size * 1.15 and not player.grid.crosses_fence(player.position, foot):
 			return true
 	return false
 

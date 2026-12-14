@@ -56,6 +56,7 @@ var regrown_trees: Dictionary[Vector2i, int] = {}
 var cleared_meadow: Dictionary[Vector2i, bool] = {}
 var wild_weeds: Dictionary[Vector2i, bool] = {}
 var yard_props: Dictionary[Vector2i, String] = {}
+var village_bench_cell := Vector2i(-1, -1)
 var pending_tree_regrowth: Dictionary[Vector2i, float] = {}
 var size: Vector2i
 var tile_size: int
@@ -72,7 +73,7 @@ var farm_meadow := Rect2i()
 var cabin_scale: float:
 	get: return 1.125 if farm_meadow.has_area() else 1.0
 var woody_house_scale: float:
-	get: return 0.78 if farm_meadow.has_area() else 1.0
+	get: return layout.woody_exterior_scale if farm_meadow.has_area() else 1.0
 var shop_scale: float:
 	get:
 		if farm_meadow.has_area(): return 0.8
@@ -90,6 +91,7 @@ const SHOP_FOOTPRINTS := [
 	[Vector2(2, 113), Vector2(9, 103), Vector2(24, 104), Vector2(28, 115), Vector2(25, 124), Vector2(4, 124)],
 	[Vector2(71, 108), Vector2(122, 105), Vector2(125, 115), Vector2(122, 125), Vector2(72, 125)],
 	[Vector2(126, 104), Vector2(142, 104), Vector2(139, 118), Vector2(129, 118)]]
+var village_hall := preload("res://features/farm/village_hall.gd").new()
 var _shop_outlines: Array[PackedVector2Array] = []
 var village_paths := preload("res://features/farm/village_paths.gd").new()
 const CABIN_COLORS := ["red", "yellow", "green", "blue"]
@@ -228,6 +230,8 @@ func _init(dimensions: Vector2i, cell_size: int, bed_size: Vector2i = Vector2i(3
 	village_paths.connect_cabin(self)
 	couple_home.configure(self, {}, center + layout.couple_home_offset)
 	village_paths.connect_couple(self, {})
+	village_hall.configure(self)
+	village_paths.connect_hall(self, {})
 	_place_village_groves()
 
 func uses_east_lane() -> bool:
@@ -326,7 +330,7 @@ func cabin_site_error(origin: Vector2i, occupied := {}, legacy := false) -> Stri
 		return tr("집 문 앞은 비워 두세요.")
 	for x in range(front.position.x, front.end.x):
 		var cell := Vector2i(x, front.position.y)
-		if occupied.has(cell) or tree_feet.has(cell) or regrown_trees.has(cell) or not footprint_obstacle_reason(Rect2i(cell, Vector2i.ONE), cabin_lot).is_empty():
+		if is_farmland(cell) or occupied.has(cell) or tree_feet.has(cell) or regrown_trees.has(cell) or not footprint_obstacle_reason(Rect2i(cell, Vector2i.ONE), cabin_lot).is_empty():
 			return tr("집 문 앞은 비워 두세요.")
 	return ""
 
@@ -446,8 +450,9 @@ func _site_woody_house(preferred: Vector2i, occupied: Dictionary, saved_route :=
 				unload_tree(tree_cell)
 		return
 
-func _set_village_details(occupied: Dictionary) -> void:
+func _set_village_details(occupied: Dictionary, player_cell := Vector2i(-1, -1)) -> void:
 	yard_props.clear()
+	village_bench_cell = Vector2i(-1, -1)
 	wild_weeds.clear()
 	if layout.generation < 2 or home.size.x < 24 or home.size.y < 16:
 		return
@@ -459,10 +464,23 @@ func _set_village_details(occupied: Dictionary) -> void:
 
 	if woody_lot.has_area():
 		var door := cell_at(woody_door)
-		_add_yard_prop(door + Vector2i(-2, 0), "timber", occupied)
-		_add_yard_prop(door + Vector2i(-2, 1), "block", occupied)
+		var work_side := 2 if layout.generation >= 8 else -2
+		_add_yard_prop(door + Vector2i(work_side, 0), "timber", occupied)
+		_add_yard_prop(door + Vector2i(work_side, 1), "block", occupied)
 		if farm_meadow.has_area():
-			_add_yard_prop(door + Vector2i(-3, 1), "sawbench", occupied)
+			var tool_site := Vector2i(3, -1) if layout.generation >= 8 else Vector2i(-3, 1)
+			_add_yard_prop(door + tool_site, "sawbench", occupied)
+	if uses_village_square():
+		var center: Vector2 = village_paths.square_center(self)
+		if center.is_finite():
+			var square := cell_at(center)
+			for offset in [Vector2i(2, 0), Vector2i(2, 1), Vector2i(-2, 0), Vector2i(1, 2), Vector2i(-2, 1)]:
+				var cell: Vector2i = square + offset
+				if cell != player_cell and not yard_props.has(cell) and _free_yard_cell(cell, occupied) \
+						and not yard_props.has(cell + Vector2i.DOWN) and _free_yard_cell(cell + Vector2i.DOWN, occupied):
+					village_bench_cell = cell
+					yard_props[cell] = "bench"
+					break
 	for offset: Vector2i in [Vector2i(-2, -4), Vector2i(-3, -3), Vector2i(-5, 2), Vector2i(1, -5)]:
 		var cell := bed_rect.get_center() + offset
 		if not cleared_meadow.has(cell) and _free_yard_cell(cell, occupied):
@@ -508,7 +526,7 @@ func set_home_trees_loaded(loaded: bool) -> void:
 		var bounds := Rect2(foot - Vector2(48, 102) * pixel, Vector2(96, 112) * pixel)
 		if bounds.intersects(bed) or bounds.intersects(shop_bounds) or not world.encloses(bounds):
 			continue
-		if _hides_woody(foot, bounds):
+		if _hides_woody(foot, bounds) or village_hall.canopy_covers_yard(foot, pixel):
 			unload_tree(cell_at(foot))
 			continue
 		if loaded:
@@ -528,6 +546,8 @@ func _place_village_groves(occupied := {}, player_cell := Vector2i(-1, -1)) -> v
 	for entry in layout.village_groves:
 		var cell := home.position + Vector2i(entry.x, entry.y)
 		var foot := _grove_foot(cell)
+		if village_hall.canopy_covers_yard(foot, tile_size / 32.0):
+			continue
 		if not home.has_point(cell) or cell.distance_squared_to(player_cell) <= 1 or occupied.has(cell):
 			continue
 		if surface_at(cell) != Surface.GRASS or bed_rect.grow(2).has_point(cell) or farm_meadow.has_point(cell):
@@ -535,7 +555,7 @@ func _place_village_groves(occupied := {}, player_cell := Vector2i(-1, -1)) -> v
 		if has_ground_object(cell) or not footprint_obstacle_reason(Rect2i(cell, Vector2i.ONE)).is_empty() or installation_at(foot) or regrown_trees.has(cell):
 			continue
 		var approach_clear := true
-		for path: PackedVector2Array in [village_paths.main, village_paths.gate, village_paths.shop, village_paths.cabin, village_paths.headman, village_paths.woody, village_paths.couple]:
+		for path: PackedVector2Array in [village_paths.main, village_paths.gate, village_paths.shop, village_paths.cabin, village_paths.headman, village_paths.woody, village_paths.couple, village_paths.hall]:
 			for i in range(1, path.size()):
 				var nearest := Geometry2D.get_closest_point_to_segment(foot, path[i - 1], path[i])
 				if foot.distance_squared_to(nearest) < float(tile_size * 1.25) ** 2:
@@ -715,7 +735,7 @@ func _trunk_overlaps_tile(cell: Vector2i) -> bool:
 func _cell_obstacle_reason(cell: Vector2i, vacated := Rect2i()) -> String:
 	if wild_weeds.has(cell):
 		return tr("채집물이 있습니다 · %s") % tr("잡초")
-	if couple_home.lot.has_point(cell) or yard_props.has(cell) or is_woody_site(cell) or (cabin_lot.has_point(cell) and not vacated.has_point(cell)):
+	if village_hall.lot.has_point(cell) or couple_home.lot.has_point(cell) or yard_props.has(cell) or is_woody_site(cell) or (cabin_lot.has_point(cell) and not vacated.has_point(cell)):
 		return tr("시설과 겹칩니다.")
 	if is_headman_site(cell):
 		return tr("이장님 댁과 출입구는 비워 두세요.")
@@ -737,7 +757,7 @@ func _cell_obstacle_reason(cell: Vector2i, vacated := Rect2i()) -> String:
 	return ""
 
 func has_ground_object(cell: Vector2i) -> bool:
-	return yard_props.has(cell) or wild_weeds.has(cell) or has_storage_at(cell) or boundary.posts.has(cell) or boundary.drops.has(cell)
+	return village_hall.lot.has_point(cell) or yard_props.has(cell) or wild_weeds.has(cell) or has_storage_at(cell) or boundary.posts.has(cell) or boundary.drops.has(cell)
 
 func installation_at(foot: Vector2) -> bool:
 	var cell := cell_at(foot)
@@ -786,6 +806,10 @@ func _shape_placement_error(shape: Resource, target: Vector2i, standing: Vector2
 		return tr("농지와 겹칩니다.")
 	if area.has_point(boundary.gate_cell()):
 		return tr("밭 출입구는 비워 두세요.")
+	if layout.generation >= 8:
+		for cell: Vector2i in village_paths.cabin_cells:
+			if area.has_point(cell):
+				return tr("설치하면 통로가 막힙니다.")
 	if bounds.intersects(_shop_base) or (shop_bounds.has_area() and area.has_point(cell_at(shop_door))):
 		return tr("상점 건물과 겹칩니다.")
 	if bounds.intersects(bench_bounds) and not vacated.has_point(cell_at(bench_bounds.position)):
@@ -838,7 +862,8 @@ func expansion_error(cell: Vector2i, standing: Vector2i) -> String:
 		return tr("밭 안에서 바로 옆 잔디를 향하세요.")
 	if cell == boundary.gate_cell():
 		return tr("밭 출입구는 비워 두세요.")
-	if not home.has_point(cell) or surface_at(cell) != Surface.GRASS or village_paths.has_resident_path(cell) or village_paths.shop_cells.has(cell) or (layout.generation == 2 and village_paths.cabin_cells.has(cell)):
+	var cabin_access := (layout.generation == 2 or layout.generation >= 8) and village_paths.cabin_cells.has(cell)
+	if not home.has_point(cell) or surface_at(cell) != Surface.GRASS or village_paths.has_resident_path(cell) or village_paths.shop_cells.has(cell) or cabin_access:
 		return tr("농장 안 빈 잔디만 개간할 수 있어요.")
 	var tile := Rect2(Vector2(cell) * tile_size, Vector2.ONE * tile_size)
 	if bench_bounds.intersects(tile) or shop_bounds.intersects(tile):
@@ -871,7 +896,7 @@ func fence_placement_error(standing: Vector2i, cell: Vector2i, original := Vecto
 		return tr("캐릭터가 서 있는 칸은 비워 두세요.")
 	if cell == boundary.gate_cell():
 		return tr("밭 출입구는 비워 두세요.")
-	if cell == _trail_exit_cell():
+	if cell == _trail_exit_cell() or (layout.generation >= 8 and village_paths.cabin_cells.has(cell)):
 		return tr("설치하면 통로가 막힙니다.")
 	if boundary.posts.has(cell) and cell != original:
 		return tr("이미 울타리가 있어요.")
@@ -1005,6 +1030,7 @@ func place_sprinkler(vertex: Vector2i, standing: Vector2i, inventory: RefCounted
 	if not inventory.consume(SPRINKLER_ITEM):
 		return false
 	sprinklers[vertex] = true
+	inventory.progression.record_action("place", SPRINKLER_ITEM)
 	sprinklers_changed.emit()
 	structure_placed.emit()
 	for offset: Vector2i in SPRINKLER_CELLS:
@@ -1320,6 +1346,8 @@ func snapshot() -> Dictionary:
 		"headman_route": village_paths.headman_route.duplicate(),
 		"woody_door": cell_at(woody_door) if woody_lot.has_area() else null,
 		"couple_origin": couple_home.lot.position if couple_home.lot.has_area() else null,
+		"hall_route": village_paths.hall_route.duplicate(),
+		"hall_door": cell_at(village_hall.door) if village_hall.lot.has_area() else null,
 		"couple_porch_time": maxf(0.0, couple_home.time - couple_home.RISE_SECONDS),
 		"couple_rise_time": minf(couple_home.time, couple_home.RISE_SECONDS),
 		"woody_route": village_paths.woody_route.duplicate(),
@@ -1667,7 +1695,9 @@ func restore_snapshot(data: Dictionary, catalog: Dictionary, occupied := {}, pla
 	if data.has("cabin_relocated") and origin is Vector2i:
 		# 마을 개편 직후 자동 배치한 집만, 새 집터와 문 앞이 비어 있을 때 가까이 옮긴다.
 		var center := bed_rect.get_center()
-		if layout.generation in [2, 3] and not cabin_relocated and origin == center + Vector2i(-8, -1):
+		var old_cabin: bool = layout.generation in [2, 3] and origin == center + Vector2i(-8, -1)
+		var old_tent_site: bool = layout.generation >= 8 and layout.starter_cabin_offset == Vector2i(-4, -4) and origin == center + Vector2i(-4, -2)
+		if not cabin_relocated and (old_cabin or old_tent_site):
 			_set_cabin_origin(Vector2i.ZERO, false)
 			var target := center + layout.starter_cabin_offset
 			var target_area := Rect2i(target, CABIN_SIZE).merge(cabin_front(target))
@@ -1686,7 +1716,7 @@ func restore_snapshot(data: Dictionary, catalog: Dictionary, occupied := {}, pla
 	if not woody_origin is Vector2i and home.has_point(player_cell):
 		woody_blocked[player_cell] = true
 	_site_woody_house(woody_origin if woody_origin is Vector2i and home.has_point(woody_origin) else bed_rect.get_center() + layout.woody_house_offset, woody_blocked, woody_route if woody_route is PackedVector2Array else PackedVector2Array(), woody_origin is Vector2i)
-	_set_village_details(occupied)
+	_set_village_details(occupied, player_cell)
 	village_paths.connect_cabin(self)
 	var couple_origin: Variant = data.get("couple_origin")
 	var reserved := occupied.duplicate()
@@ -1694,6 +1724,14 @@ func restore_snapshot(data: Dictionary, catalog: Dictionary, occupied := {}, pla
 	if not couple_origin is Vector2i or not home.has_point(couple_origin):
 		couple_origin = default_couple_origin
 		reserved[player_cell] = true
+	elif layout.generation >= 8 and couple_origin == bed_rect.get_center() + Vector2i(9, -7):
+		# 새 터가 점유돼 있으면 한 칸만 옮기거나 종전 집터를 유지한다.
+		reserved[player_cell] = true
+		for offset: Vector2i in [Vector2i.ZERO, Vector2i.LEFT]:
+			var site := Rect2i(default_couple_origin + offset, couple_home.LOT_SIZE)
+			if couple_home.can_use_site(self, site, reserved):
+				couple_origin = site.position
+				break
 	elif layout.generation >= 6 and woody_lot.has_area() and couple_origin.x < woody_lot.end.x and default_couple_origin.x >= woody_lot.end.x:
 		# 저장된 시설이나 캐릭터 자리와 겹치지 않을 때만 우디 집 오른쪽으로 옮긴다.
 		var site := Rect2i(default_couple_origin, couple_home.LOT_SIZE)
@@ -1708,6 +1746,8 @@ func restore_snapshot(data: Dictionary, catalog: Dictionary, occupied := {}, pla
 		rise = clampf(float(rise_time), 0.0, couple_home.RISE_SECONDS)
 	couple_home.configure(self, reserved, couple_origin, walk_time + rise)
 	village_paths.connect_couple(self, reserved)
+	village_hall.configure(self, occupied, data.get("hall_door"), player_cell)
+	village_paths.connect_hall(self, occupied, data.get("hall_route"))
 	_place_village_groves(occupied, player_cell)
 	_update_boundary()
 	chests_changed.emit()
@@ -1882,6 +1922,7 @@ func place_chest(cell: Vector2i, standing: Vector2i, inventory: RefCounted, faci
 	if not inventory.consume(Chest.ITEM):
 		chests.erase(cell)
 		return false
+	inventory.progression.record_action("place", Chest.ITEM)
 	chests_changed.emit()
 	structure_placed.emit()
 	return true
@@ -1953,6 +1994,8 @@ func move_structure(id: String, source: Vector2i, target: Vector2i, standing: Ve
 			_set_cabin_origin(structure_move_area(id, source, target, rotation).position)
 			cabin_relocated = true
 			village_paths.connect_cabin(self)
+			if layout.generation == 2:
+				village_paths.connect_hall(self, forage)
 			cabin_moved.emit()
 		BENCH_ITEM:
 			var area := structure_move_area(id, source, target, rotation)
@@ -2095,28 +2138,28 @@ func overlaps_actor(foot: Vector2, other_feet: PackedVector2Array) -> bool:
 			return true
 	return false
 
-func walk_to(start: Vector2, destination: Vector2, vacated := Rect2i(), other_feet := PackedVector2Array()) -> Vector2:
+func walk_to(start: Vector2, destination: Vector2, vacated := Rect2i(), other_feet := PackedVector2Array(), include_couple := true) -> Vector2:
 	if start == destination:
 		return start
 	var margin := Vector2.ONE * tile_size * 0.5
 	var end := destination.clamp(margin, Vector2(size) * tile_size - margin)
 	if end == start:
 		return start
-	var stop := _walk_step(start, end, vacated, other_feet)
+	var stop := _walk_step(start, end, vacated, other_feet, include_couple)
 	if stop.tangent == Vector2.ZERO:
 		return end
 	var at := _before_contact(start, end, stop.fraction)
 	var slide_end := (at + (end - at).project(stop.tangent)).clamp(margin, Vector2(size) * tile_size - margin)
 	if at.is_equal_approx(slide_end):
 		return at
-	var second := _walk_step(at, slide_end, vacated, other_feet)
+	var second := _walk_step(at, slide_end, vacated, other_feet, include_couple)
 	return slide_end if second.tangent == Vector2.ZERO else _before_contact(at, slide_end, second.fraction)
 
 func _before_contact(start: Vector2, end: Vector2, fraction: float) -> Vector2:
 	var travel := start.distance_to(end) * fraction
 	return start.move_toward(end, maxf(0.0, travel - tile_size / 32.0))
 
-func _walk_step(start: Vector2, end: Vector2, vacated: Rect2i, other_feet: PackedVector2Array) -> WalkContact:
+func _walk_step(start: Vector2, end: Vector2, vacated: Rect2i, other_feet: PackedVector2Array, include_couple: bool) -> WalkContact:
 	var contact := WalkContact.new()
 	var motion := end - start
 	for foot in other_feet:
@@ -2136,9 +2179,13 @@ func _walk_step(start: Vector2, end: Vector2, vacated: Rect2i, other_feet: Packe
 	if couple_home.lot.has_area() and Rect2(Vector2(couple_home.lot.position) * tile_size, Vector2(couple_home.lot.size) * tile_size).intersects(near, true):
 		for outline in couple_home.outlines:
 			contact.sweep(start, motion, outline)
-		if feast_feet.is_empty():
-			for resident in couple_home.resident_feet():
+	if include_couple and feast_feet.is_empty() and couple_home.outside():
+		for resident in couple_home.resident_feet():
+			if near.grow(tile_size).has_point(resident):
 				contact.sweep(start - resident, motion, _actor_outline)
+	if village_hall.world_bounds.intersects(near):
+		for outline in village_hall.outlines:
+			contact.sweep(start, motion, outline)
 	if near.intersects(headman_base, true):
 		contact.sweep(start, motion, _house_outline)
 	if near.intersects(shop_bounds, true):

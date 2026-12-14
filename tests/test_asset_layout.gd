@@ -50,8 +50,9 @@ func run() -> void:
 	png_style.texture = scene.inventory.catalog["lettuce_seed"].icon
 	skin.set_stylebox(&"slot_normal", &"FarmUI", png_style)
 	ui.png_skin = skin
-	check(ui.quick_slots[1].get_node("Socket").texture == png_style.texture, "UI 스킨에서 PNG StyleBoxTexture를 선택한다")
-	check(ui.quick_slots[0].get_node("Socket").texture == ui.quick_slots[0].GOLD, "미지정 스킨은 기존 표시를 유지한다")
+	ui.set_inventory_open(true)
+	check(ui.quick_slots[1].get_node("Socket").texture == png_style.texture and ui.quick_slots[1].get_node("Socket").visible, "가방에서 지정한 PNG 스킨을 표시한다")
+	check(ui.quick_slots[0].get_node("ThinSocket").visible, "미지정 상태는 가방의 기본 얇은 테두리를 사용한다")
 	scene.free()
 	print("에셋 교체·접지 검증: %d개, 실패: %d" % [checks, failures])
 	quit(1 if failures else 0)

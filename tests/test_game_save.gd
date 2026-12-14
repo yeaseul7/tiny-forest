@@ -497,6 +497,43 @@ func check_quest_layer_migration() -> void:
 	check(recovered.feast_request == 2 and recovered.fertilizer_lesson == 5 and "recipe_fertilizer" in recovered.inventory.progression.recipes, "다시 찾아가기 없이 전달 상태와 비료 제작법 복구")
 	DirAccess.remove_absolute(candidate)
 
+func check_village_layout_upgrade() -> void:
+	var original_path := path
+	path += ".village-v2"
+	var writer := Save.new()
+	writer.path = path
+	var data := writer.read(original_path)
+	var old_grid := preload("res://features/farm/farm_grid.gd").new(Vector2i(64, 64), 32, Vector2i(3, 3),
+		preload("res://config/initial_inventory.tres"), 57319, preload("res://config/world_layout_v2.tres"))
+	var cell: Vector2i = old_grid.bed_rect.get_center()
+	old_grid.till(cell)
+	old_grid.plant(cell, "spinach_seed")
+	data.farm = old_grid.snapshot()
+	data.farm.bench = {"present": true, "cell": [33, 34], "size": [2, 1], "facing": 0}
+	data.position = old_grid.cell_center(cell)
+	data.forage.active = [{"id": "twig", "cell": [38, 26]}]
+	data.forage.pending = []
+	data.forage.shake_drops = [{"cell": [38, 26], "count": 3}]
+	check(writer.write(data), "2세대 마을 저장 준비")
+	var game = await open_farm()
+	var grid = game.grid
+	var buildings := [grid.cabin_lot.position, grid.cell_at(grid.shop_door), grid.cell_at(grid.headman_door),
+		grid.cell_at(grid.woody_door), grid.couple_home.lot.position, grid.cell_at(grid.village_hall.door)]
+	check(grid.layout.generation == game.settings.world_layout.generation and buildings == [
+		Vector2i(28, 28), Vector2i(38, 33), Vector2i(43, 33), Vector2i(38, 27), Vector2i(43, 25), Vector2i(35, 21)], "구형 저장의 텐트와 주민 건물은 최신 기본 위치로 이관")
+	check(grid.planted_seed(cell) == "spinach_seed" and grid.cell_at(grid.bench_bounds.position) == Vector2i(33, 34), "파종한 작물과 설치된 제작대 보존")
+	check(game._save_game(), "갱신된 마을 저장")
+	var updated := writer.read(path)
+	check(updated.forage.shake_drops.size() == 1 and updated.forage.shake_drops[0].count == 3 and updated.forage.shake_drops[0].cell != [38, 26], "목공소와 겹치던 가지 묶음 위치만 변경")
+	check(updated.farm.world.generation == game.settings.world_layout.generation and writer.read(path + ".bak").farm.world.generation == 2, "갱신된 지도 저장과 이전 세대 백업")
+	unload_current_scene()
+	await process_frame
+	game = await open_farm()
+	check(game.grid.cell_at(game.grid.village_hall.door) == buildings[-1] and game.grid.village_paths.hall_route == updated.farm.hall_route, "재접속해도 회관과 큰길 유지")
+	unload_current_scene()
+	await process_frame
+	path = original_path
+
 func check_old_house_site() -> void:
 	var original := path
 	var save := Save.new()
@@ -554,6 +591,7 @@ func run() -> void:
 		await check_common_crop_file()
 		await check_legacy_bag_files()
 		await check_old_twig_bundles()
+		await check_village_layout_upgrade()
 		await check_old_house_site()
 		await check_old_mattocks()
 		var good := FileAccess.get_file_as_bytes(path)

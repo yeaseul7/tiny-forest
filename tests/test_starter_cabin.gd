@@ -51,13 +51,21 @@ func check_grid_rules() -> void:
 	var bed: Rect2i = grid.bed_rect
 	var margin: Vector2i = grid.layout.cabin_move_margin
 	check(lot.size == Vector2i(2, 2) and lot.end.x == bed.position.x - 1, "새 게임 시작 집은 잔디 한 칸을 두고 밭 서쪽에 배치")
-	check(lot.position.y >= bed.position.y - 1 and lot.end.y <= bed.end.y, "시작 집은 밭과 같은 높이")
+	check(lot.end.y == bed.position.y - 1, "시작 텐트는 밭 북서쪽에 가까이 배치")
 	var front: Rect2i = grid.cabin_front(lot.position)
 	check(reachable(grid, front.position, grid.boundary.gate_cell() + Vector2i.DOWN) and reachable(grid, front.position + Vector2i.RIGHT, grid.bed_rect.get_center() + Vector2i(0, 3)), "집 문 앞에서 밭 출입구까지 이어짐")
 	var lane: PackedVector2Array = grid.village_paths.cabin
-	check(lane.size() >= 2 and is_equal_approx(lane[-1].x, bed.position.x * grid.tile_size) and grid.is_farmland(grid.cell_at(lane[-1] + Vector2.RIGHT)), "집 문턱에서 밭 서쪽 흙까지 직접 연결")
+	check(lane.size() > 2 and lane[-1].is_equal_approx(grid.village_paths.junction_at(lane[-1].y)), "텐트 입구에서 큰길까지 연결")
+	check(lane[-1].y < bed.position.y * grid.tile_size and not grid.village_paths.cabin_cells.keys().any(func(cell: Vector2i): return grid.is_farmland(cell)), "텐트 진입로가 밭 북쪽으로 우회")
+	var route_cell := Vector2i(bed.get_center().x, bed.position.y - 1)
+	check(grid.village_paths.cabin_cells.has(route_cell) and not grid.can_place_chest(route_cell, route_cell + Vector2i.DOWN) and not grid.fence_placement_error(route_cell + Vector2i.DOWN, route_cell).is_empty(), "텐트 진입로에는 보관 상자와 울타리를 설치할 수 없음")
+	check(not grid.expansion_error(route_cell, route_cell + Vector2i.DOWN).is_empty(), "밭을 확장해도 텐트 진입로는 개간할 수 없음")
+	var bed_west := Vector2i(bed.position.x - 1, bed.get_center().y)
+	check(not grid.village_paths.cabin_cells.has(bed_west) and grid.surface_at(bed_west) == grid.Surface.GRASS, "집과 밭 사이의 서쪽 한 칸은 풀밭 유지")
+	var gate: Vector2i = grid.boundary.gate_cell()
+	check(grid.village_paths.gate[0].x == bed.end.x * grid.tile_size and grid.surface_at(gate) == grid.Surface.SOIL and reachable(grid, front.position, gate), "동쪽 샛길에서 밭으로 들어갈 수 있음")
 	for i in range(1, lane.size()):
-		check(grid.walk_to(lane[i - 1], lane[i]).is_equal_approx(lane[i]), "집 앞길을 따라 밭까지 통행")
+		check(grid.walk_to(lane[i - 1], lane[i]).is_equal_approx(lane[i]), "텐트 진입로를 따라 통행")
 	check(not grid.can_move(front.position, front.position + Vector2i.UP), "집 정면 벽 통과 차단")
 	check(grid.cabin_range() == bed.grow_individual(margin.x, margin.y, margin.x, margin.y).intersection(grid.home), "이동 범위는 밭 기준 가로·세로 여유 칸")
 	var standing := front.position + Vector2i.DOWN * 2
@@ -73,6 +81,8 @@ func check_grid_rules() -> void:
 	check(not grid.cabin_move_error(source, low, standing).is_empty(), "문 앞 한 줄이 범위 밖이면 거절")
 	# 밭·울타리와 겹침.
 	check(not grid.cabin_move_error(source, bed.position, standing).is_empty(), "밭과 겹치는 자리 거절")
+	var blocked_entry := bed.position + Vector2i.UP * grid.CABIN_SIZE.y
+	check(grid.cabin_move_error(source, blocked_entry, standing) == grid.tr("집 문 앞은 비워 두세요."), "밭이 텐트 입구를 막는 자리 거절")
 	var beside := Vector2i(bed.position.x - 2, bed.position.y)
 	check(grid.cabin_move_error(source, beside, standing).is_empty(), "울타리가 없는 밭 바로 옆 허용")
 	check(not grid.cabin_move_error(source, Vector2i(bed.end.x, bed.position.y + 1), bed.end + Vector2i(0, 2)).is_empty(), "밭 동쪽 중심길 위 집 이동 거절")
@@ -118,6 +128,12 @@ func check_grid_rules() -> void:
 	var auto_save: Dictionary = Grid.new(grid.size, grid.tile_size).snapshot()
 	auto_save.cabin_origin = destination
 	check(auto_save.cabin_relocated == false and restored.restore_snapshot(auto_save, inv.catalog) and restored.cabin_lot.position == destination, "이동 기록 키가 있는 저장은 저장된 자리 유지")
+	var old_cabin_site := bed.get_center() + Vector2i(-4, -2)
+	auto_save.cabin_origin = old_cabin_site
+	check(restored.restore_snapshot(auto_save, inv.catalog) and restored.cabin_lot == default_lot, "이전 자동 시작 집은 텐트의 기본 위치로 갱신")
+	check(restored.restore_snapshot(auto_save, inv.catalog, {default_lot.position: true}) and restored.cabin_lot.position == old_cabin_site, "새 텐트 자리를 사용 중이면 기존 터 보존")
+	auto_save.cabin_relocated = true
+	check(restored.restore_snapshot(auto_save, inv.catalog) and restored.cabin_lot.position == old_cabin_site, "직접 옮긴 시작 주거는 기존 터 보존")
 	# 서쪽 옛집을 기본 집으로 이관하는 규칙은 그 집터가 있던 3세대 지도에서 검증한다.
 	var older := Grid.new(grid.size, grid.tile_size, bed.size, preload("res://config/initial_inventory.tres"), grid.world_seed, preload("res://config/world_layout_v3.tres"))
 	auto_save = older.snapshot()
@@ -144,6 +160,10 @@ func check_editor_move() -> void:
 	var editor: PanelContainer = game.get_node("HUD/Inventory/%StructureEditor")
 	var view = farm.get_node("FarmView")
 	var lot: Rect2i = grid.cabin_lot
+	var ground: ShaderMaterial = farm.get_node("WorldStream")._ground_material
+	var initial_yard: Vector4 = ground.get_shader_parameter("tent_yard")
+	var yard_bounds := Rect2(initial_yard.x, initial_yard.y, initial_yard.z, initial_yard.w)
+	check(yard_bounds.has_point(grid.cabin_door / grid.tile_size) and yard_bounds.has_point(grid.village_paths.cabin[1] / grid.tile_size), "흙마당이 문턱과 진입길 첫 굽이를 포함")
 	var standing: Vector2i = grid.cabin_front(lot.position).position + Vector2i.DOWN
 	stand(standing)
 	await capture("cabin_default")
@@ -180,6 +200,9 @@ func check_editor_move() -> void:
 	await process_frame
 	var cabin: Sprite2D = view.get_node("StarterCabin")
 	check(grid.cabin_lot.position == destination and cabin.position == Vector2(grid.cabin_lot.position + Vector2i(1, 2)) * grid.tile_size, "편집기로 집 이동과 원화 위치 갱신")
+	var shift := destination - lot.position
+	var moved_yard: Vector4 = ground.get_shader_parameter("tent_yard")
+	check(moved_yard.is_equal_approx(initial_yard + Vector4(shift.x, shift.y, 0, 0)), "텐트를 옮기면 흙마당도 같은 거리만큼 이동")
 	editor.close()
 	await capture("cabin_moved")
 
@@ -205,6 +228,7 @@ func check_room(mouse_entry: bool) -> void:
 		return
 	await iris.finished
 	check(room.visible and room.is_physics_processing() and not room.host.is_visible_in_tree() and not game.get_node("HUD/Inventory").visible, "기본집에서 농장 조작을 잠그고 탐색 시작")
+	check(room.background.texture == preload("res://assets/structures/starter_tent/interior.png"), "승인된 시작 텐트 실내 표시")
 	var start: Vector2 = room.guest.position
 	Input.action_press("move_up")
 	for i in 34:
@@ -213,7 +237,7 @@ func check_room(mouse_entry: bool) -> void:
 	check(room.guest.position.y < start.y - 32 and player.position == porch, "실내 중앙을 걸어도 바깥 캐릭터는 현관에 대기")
 	key(KEY_SPACE)
 	check(not iris.mask.visible and room.is_physics_processing(), "방 중앙에서 Space를 눌러도 퇴장하지 않음")
-	check(not room._can_stand(Vector2(47,75)) and not room._can_stand(Vector2(240,90)) and not room._can_stand(Vector2(145,60)), "책상·침대·북쪽 벽에 진입할 수 없음")
+	check(not room._can_stand(Vector2(47,75)) and not room._can_stand(Vector2(240,90)) and not room._can_stand(Vector2(145,60)), "등불·침낭·북쪽 벽에 진입할 수 없음")
 	room._physics_process(0.0)
 	if not mouse_entry:
 		await capture("cabin_interior")

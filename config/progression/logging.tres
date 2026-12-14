@@ -8,7 +8,7 @@ script = ExtResource("1")
 id = "logging"
 title = "벌목"
 icon = ExtResource("icon")
-level_cap = 3
+level_cap = 5
 missions = {2: [
   {
     "id": "logging_make_hatchet",
@@ -48,5 +48,47 @@ missions = {2: [
       "big_tree"
     ],
     "goal": 3
+  }
+], 4: [
+  {
+    "id": "logging_place_block",
+    "label": "장작 받침대 설치하기",
+    "action": "place",
+    "items": ["chopping_block"]
+  },
+  {
+    "id": "logging_split_firewood",
+    "label": "장작 5번 쪼개기",
+    "action": "split",
+    "goal": 5
+  },
+  {
+    "id": "logging_uproot_stumps",
+    "label": "그루터기 3개 뽑기",
+    "action": "uproot",
+    "goal": 3
+  }
+], 5: [
+  {
+    "id": "logging_fell_with_felling_axe",
+    "label": "벌목용 도끼로 큰 나무 8그루 베기",
+    "action": "chop",
+    "items": ["big_tree"],
+    "detail": "felling_axe",
+    "goal": 8
+  },
+  {
+    "id": "logging_collect_wood_60",
+    "label": "목재 60개 모으기",
+    "action": "acquire",
+    "items": ["wood"],
+    "goal": 60
+  },
+  {
+    "id": "logging_sell_firewood",
+    "label": "쪼갠 장작 10개 팔기",
+    "action": "sell",
+    "items": ["split_firewood"],
+    "goal": 10
   }
 ]}

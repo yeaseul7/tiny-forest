@@ -30,6 +30,10 @@ var _original_home_trees: Dictionary[Vector2i, Vector2] = {}
 var _east_groves: Dictionary[Vector2i, int] = {}
 var _east_understory: Dictionary[Vector2i, int] = {}
 
+var _couple_tree_clearance := Rect2i()
+var _wild_tree_exclusion := Rect2i()
+var _reserved_cells := {}
+
 func configure(grid: RefCounted, view: Node2D, reserved := {}) -> void:
 	_grid = grid
 	chunk_size = grid.layout.chunk_size
@@ -45,19 +49,40 @@ func configure(grid: RefCounted, view: Node2D, reserved := {}) -> void:
 		_ground_material.shader = preload("res://config/art/meadow_ground.gdshader")
 		_ground_material.set_shader_parameter("soil_atlas", art.terrain)
 		_ground_material.set_shader_parameter("tile_size", float(grid.tile_size))
+		var hall_yard: Rect2 = grid.village_hall.yard
+		if hall_yard.has_area():
+			var origin := hall_yard.position / float(grid.tile_size)
+			var extent := hall_yard.size / float(grid.tile_size)
+			_ground_material.set_shader_parameter("hall_yard", Vector4(origin.x, origin.y, extent.x, extent.y))
 		if grid.farm_meadow.has_area():
 			_ground_material.set_shader_parameter("landscape", true)
-			_ground_material.set_shader_parameter("workyard", grid.woody_door / grid.tile_size + Vector2(-1.35, 0.75))
+			var workyard_offset := Vector2(2, 0) if grid.layout.generation >= 8 else Vector2(-1.35, 0.75)
+			_ground_material.set_shader_parameter("workyard", grid.woody_door / grid.tile_size + workyard_offset)
 			_ground_material.set_shader_parameter("garden", grid.headman_door / grid.tile_size + Vector2(0.6, 0.85))
-	view.set_rim_ground_material(_ground_material)
+	if grid.layout.generation >= 8:
+		grid.cabin_moved.connect(_refresh_tent_yard)
+		_refresh_tent_yard()
+	else:
+		view.set_rim_ground_material(_ground_material)
 	_tiles.tile_size = Vector2i.ONE * roundi(32 * art.terrain_density)
 	_add_atlas(0, art.terrain, 4)
 	_add_atlas(1, art.meadow_details, 6)
 	if art.spring_flowers != null:
 		_add_atlas(2, art.spring_flowers, 4)
 	_original_home_trees.assign(grid.tree_feet)
+	_wild_tree_exclusion = grid.home if grid.layout.generation >= 8 else grid.home.grow(2)
+	_reserved_cells = reserved.duplicate()
+	_couple_tree_clearance = grid.couple_home.lot.grow_side(SIDE_BOTTOM, 2)
 	_place_east_groves(reserved)
 	_place_east_understory()
+
+func _refresh_tent_yard() -> void:
+	var bounds := Rect2()
+	if _grid.cabin_lot.has_area():
+		# 문 앞 두 칸을 중심으로 말뚝 아래와 진입길의 첫 굽이까지 흙을 잇는다.
+		bounds = Rect2(_grid.cabin_front(_grid.cabin_lot.position)).grow_individual(0.34, 0.38, 0.34, 0.18)
+	_ground_material.set_shader_parameter("tent_yard", Vector4(bounds.position.x, bounds.position.y, bounds.size.x, bounds.size.y))
+	_view.set_rim_ground_material(_ground_material)
 
 func _place_east_groves(reserved: Dictionary) -> void:
 	var origin := Vector2i(_grid.home.end.x, _grid.home.position.y)
@@ -65,7 +90,7 @@ func _place_east_groves(reserved: Dictionary) -> void:
 	var spacing_squared := float(_grid.tile_size * _grid.layout.village_grove_spacing) ** 2
 	for entry: Vector3i in _grid.layout.east_groves:
 		var cell := origin + Vector2i(entry.x, entry.y)
-		if not _grid.contains(cell) or reserved.has(cell) or _grid.regrown_trees.has(cell) or _grid.is_shop_clearing(cell):
+		if not _grid.contains(cell) or reserved.has(cell) or _grid.regrown_trees.has(cell) or _grid.is_shop_clearing(cell) or _couple_tree_clearance.has_point(cell):
 			continue
 		var foot := _tree_foot(cell, hash(Vector3i(cell.x, cell.y, _grid.world_seed)))
 		if _grid.near_trail(Vector2(cell) + Vector2(0.5, 0.5), 1.65) or _grid.near_trail(foot / _grid.tile_size, 1.65):
@@ -146,7 +171,7 @@ func update_focus(foot: Vector2, direction: Vector2) -> void:
 	var home_margin := 7 if _view.visible else 4
 	var home_visible: bool = _grid.home.has_point(cell) or _grid.home.intersects(cells.grow(home_margin))
 	var shop_visible: bool = _grid.shop_bounds.has_area() and visible_world.intersects(_grid.shop_bounds.grow(_grid.tile_size * 2))
-	home_visible = home_visible or shop_visible
+	home_visible = home_visible or shop_visible or _grid.village_hall.lot.intersects(cells)
 	if _view.visible != home_visible:
 		_grid.set_home_trees_loaded(home_visible)
 		_view.set_home_loaded(home_visible)
@@ -232,7 +257,7 @@ func _forest_edge_weight(point: Vector2) -> float:
 
 func _grove_at(point: Vector2, edge: float) -> float:
 	var noise: float = _grid.woodland_noise.get_noise_2d(point.x, point.y)
-	var grove := smoothstep(-0.28, 0.42, noise + edge * 0.36)
+	var grove := lerpf(_grid.layout.minimum_grove_weight, 1.0, smoothstep(-0.28, 0.42, noise + edge * 0.36))
 	var radius: Vector2 = Vector2(_grid.size) * _grid.layout.clearing_radius
 	for center: Vector2 in _grid.layout.clearings:
 		var distance := ((point - center * Vector2(_grid.size)) / radius).length()
@@ -263,7 +288,7 @@ func _has_canopy_space(cell: Vector2i, foot: Vector2, priority: int) -> bool:
 			var point := Vector2(other) + Vector2(0.5, 0.5)
 			var edge := _forest_edge_weight(point)
 			if _has_tree_candidate(_tree_chance(bits), _grove_at(point, edge), edge):
-				if not _grid.home.grow(2).has_point(other) and not _grid.near_trail(point, 1.65):
+				if not _wild_tree_exclusion.has_point(other) and not _grid.near_trail(point, 1.65):
 					return false
 	return true
 
@@ -273,9 +298,11 @@ func _tree_bounds(foot: Vector2) -> Rect2:
 
 # 처음 방문하지 않은 청크도 실제 생성 때와 같은 위치를 돌려준다.
 func _native_foot(cell: Vector2i, bits: int) -> Vector2:
+	if _reserved_cells.has(cell) or _grid.regrown_trees.has(cell) or _couple_tree_clearance.has_point(cell) or _grid.village_paths.hall_cells.has(cell) or _grid.village_hall.lot.has_point(cell) or _grid.village_hall.canopy_covers_yard(_tree_foot(cell, bits), _grid.tile_size / 32.0):
+		return Vector2.INF
 	if _east_groves.has(cell):
 		return _tree_foot(cell, bits)
-	if _grid.home.grow(2).has_point(cell) or _grid.is_shop_clearing(cell):
+	if _wild_tree_exclusion.has_point(cell) or _grid.is_shop_clearing(cell):
 		return Vector2.INF
 	var point := Vector2(cell) + Vector2(0.5, 0.5)
 	var edge := _forest_edge_weight(point)
@@ -283,6 +310,10 @@ func _native_foot(cell: Vector2i, bits: int) -> Vector2:
 		return Vector2.INF
 	var foot := _tree_foot(cell, bits)
 	var spacing_squared := float(tree_spacing * _grid.tile_size) ** 2
+	if _grid.layout.generation >= 8 and _grid.home.grow(tree_spacing + 1).has_point(cell):
+		for village_foot: Vector2 in _original_home_trees.values():
+			if foot.distance_squared_to(village_foot) < spacing_squared:
+				return Vector2.INF
 	for grove_cell in _east_groves:
 		if cell.distance_squared_to(grove_cell) > (tree_spacing + 1) ** 2:
 			continue
@@ -324,7 +355,7 @@ func _fill_cell(chunk: Chunk, cell: Vector2i) -> void:
 	var edge := _forest_edge_weight(Vector2(cell) + Vector2(0.5, 0.5))
 	var bits := hash(Vector3i(cell.x, cell.y, _grid.world_seed))
 	chunk.ground.set_cell(cell, 0, Vector2i(bits % 4, 0))
-	if _grid.home.has_point(cell) or _grid.is_shop_clearing(cell):
+	if _grid.couple_home.lot.has_point(cell) or _grid.village_paths.hall_cells.has(cell) or _grid.home.has_point(cell) or _grid.is_shop_clearing(cell) or _grid.village_hall.lot.has_point(cell):
 		return
 	var point := Vector2(cell) + Vector2(0.5, 0.5)
 	if _grid.near_trail(point, 1.65):
@@ -395,6 +426,7 @@ func _add_trail_line(chunk: Chunk, points: PackedVector2Array, route: int) -> vo
 	line.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	line.width = _grid.tile_size * 0.9
 	if route == 0 and _grid.uses_east_lane():
+		line.width = _grid.tile_size * _grid.layout.main_path_width
 		line.material = _view.get_node("Footpath").material
 	line.default_color = _view.art.background_tint
 	line.z_index = -3
@@ -442,7 +474,7 @@ func tree_covers_ground(cell: Vector2i) -> bool:
 
 func is_open_grass(cell: Vector2i, bare_ground := false) -> bool:
 	var point := Vector2(cell) + Vector2(0.5, 0.5)
-	if _grid.is_shop_clearing(cell) or _grid.near_trail(point, 1.4):
+	if _grid.village_paths.hall_cells.has(cell) or _grid.village_hall.lot.has_point(cell) or _grid.is_shop_clearing(cell) or _grid.near_trail(point, 1.4):
 		return false
 	var edge := _forest_edge_weight(point)
 	var bits := hash(Vector3i(cell.x, cell.y, _grid.world_seed))
@@ -482,6 +514,8 @@ func _regrow_in_chunk(origin: Vector2i, player_cell: Vector2i, camera_rect: Rect
 	for offset in area.get_area():
 		var index := (start + offset) % area.get_area()
 		var cell := area.position + Vector2i(index % area.size.x, index / area.size.x)
+		if _couple_tree_clearance.has_point(cell) or _grid.village_paths.hall_cells.has(cell) or _grid.village_hall.canopy_covers_yard(_grid.cell_center(cell), _grid.tile_size / 32.0):
+			continue
 		if _grid.home.has_point(cell) or _grid.felled_cells.has(cell) or _grid.cleared_meadow.has(cell) or _grid.is_farmland(cell) or cell == player_cell or _grid.forage.has(cell) or _grid.picked_bush_cells.has(cell) or _grid.has_ground_object(cell):
 			continue
 		var foot: Vector2 = _grid.cell_center(cell)

@@ -96,6 +96,8 @@ func can_sit_on_bench() -> bool:
 	var cell := occupied_cell() + facing
 	if grid.yard_props.get(cell, "") != "bench":
 		return false
+	if cell == grid.village_bench_cell and grid.couple_home.at_village_bench():
+		return false
 	var center: Vector2 = grid.cell_center(cell)
 	if position.distance_to(center) > grid.tile_size * 1.35 or grid.crosses_fence(position, center):
 		return false
