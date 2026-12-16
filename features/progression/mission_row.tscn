@@ -4,6 +4,8 @@
 
 [ext_resource type="Texture2D" path="res://assets/ui/recipe_check.png" id="check"]
 
+[ext_resource type="Texture2D" path="res://assets/ui/crafting_lock.png" id="lock"]
+
 [node name="Mission" type="HBoxContainer"]
 script = ExtResource("row")
 theme_override_constants/separation = 4
@@ -22,6 +24,15 @@ offset_bottom = 16
 expand_mode = 1
 stretch_mode = 5
 texture = ExtResource("check")
+mouse_filter = 2
+
+[node name="Lock" type="TextureRect" parent="Mark"]
+visible = false
+offset_right = 13
+offset_bottom = 15
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("lock")
 mouse_filter = 2
 
 [node name="Body" type="VBoxContainer" parent="."]

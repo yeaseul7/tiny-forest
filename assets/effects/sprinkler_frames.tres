@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://cip3753vghswd"]
 
-[ext_resource type="Texture2D" path="res://assets/effects/sprinkler_spray.png" id="sheet"]
+[ext_resource type="Texture2D" uid="uid://dcnxjhudlk37k" path="res://assets/effects/sprinkler_spray.png" id="sheet"]
 
 [sub_resource type="AtlasTexture" id="full"]
 atlas = ExtResource("sheet")
@@ -12,8 +12,14 @@ region = Rect2(144, 0, 48, 20)
 
 [resource]
 animations = [{
-"frames": [{"duration": 1.0, "texture": SubResource("full")}, {"duration": 1.0, "texture": SubResource("flutter")}],
-"loop": true,
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("full")
+}, {
+"duration": 1.0,
+"texture": SubResource("flutter")
+}],
+"loop": 1,
 "name": &"spray",
 "speed": 8.0
 }]

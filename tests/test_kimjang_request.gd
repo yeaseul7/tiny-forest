@@ -84,6 +84,11 @@ func run() -> void:
 	check(not tasks(game).has(["이장님 찾아가기", false]), "받기 전 김장 의뢰는 패널에 미리 표시하지 않음")
 	check(not inv.can_purchase("minari_seed"), "Lv.4 작물은 아직 잠김")
 	await talk(game)
+	greeting.get_node("%SkipOffer").pressed.emit()
+	check(speech(game).contains("김장 양념에 쓸 쪽파") and greeting.get_node("%DeclineOffer").is_visible_in_tree(), "김장 의뢰 건너뛰기는 부탁 내용과 선택지를 표시")
+	greeting.get_node("%DeclineOffer").pressed.emit()
+	check(greeting.can_offer_kimjang(inv) and not greeting.get_node("Dialogue").is_visible_in_tree(), "김장 의뢰를 거절한 뒤 다시 받을 수 있음")
+	await talk(game)
 	check(speech(game) == "올해도 이웃과 김장을 나눠 먹을 참이라네.", "김장 부탁 첫 대사")
 	key(KEY_SPACE)
 	check(speech(game).begins_with("쪽파는 베어 내도"), "다시 자라는 작물 설명")
@@ -104,16 +109,35 @@ func run() -> void:
 	inv.add_item("scallion", 6)
 	check(not greeting.can_report_request(inv), "직접 수확하지 않은 쪽파로는 전달할 수 없음")
 	inv.add_item("scallion", 5, "scallion")
-	check(not greeting.can_report_request(inv), "직접 수확한 쪽파가 다섯 단이면 아직 부족")
+	check(not greeting.can_report_request(inv) and tasks(game).has([to_house + "  5/6", false]) and game.active_request.get_node("Content/Title").text == "이장님 · 김장 준비", "직접 수확한 쪽파 다섯 단은 준비 중으로 표시")
 	await talk(game)
 	check(speech(game).begins_with("김장에 쓸 쪽파는 다 거뒀나?"), "쪽파가 모자라면 다시 안내")
 	await finish_talk(game)
 	check(greeting.kimjang == GREETING.Kimjang.ACTIVE and inv.quantity("scallion") == 11, "모자라면 수량과 의뢰 유지")
 	inv.add_item("rare_scallion", 1, "scallion")
-	check(greeting.can_report_request(inv) and tasks(game)[0] == [to_house + "  6/6", false], "일반·희귀 쪽파를 합쳐 여섯 단이면 준비 완료")
+	check(inv.harvest_for_delivery("scallion", 6) == {"scallion": 5, "rare_scallion": 1} and greeting.can_report_request(inv), "일반·희귀 쪽파 여섯 단을 납품할 수 있음")
+	check(tasks(game).has([to_house + "  6/6", false]) and game.active_request.get_node("Content/Title").text == "이장님 · 김장 준비 완료", "다른 의뢰와 함께 표시돼도 김장 준비 완료가 보임")
 	check(inv.progression.level("farming") == 4, "납품 전에 쪽파 수확으로 Lv.4 달성")
+	check(game._save_game(), "김장 준비 완료 상태 저장")
+	await close_farm()
+	game = await open_farm()
+	greeting = game.get_node("FirstGreeting")
+	inv = game.inventory
+	check(greeting.can_report_request(inv) and game.active_request.get_node("Content/Title").text == "이장님 · 김장 준비 완료", "준비한 일반·희귀 쪽파와 준비 완료 표시를 다시 불러옴")
+	var player = game.get_node("Farm/Player")
+	player.position = game.grid.headman_door
+	player.facing = Vector2i.UP
+	player.get_node("Tilling").clear_mouse_target()
+	var iris = game.get_node("HouseEntry")
+	key(KEY_SPACE)
+	check(iris.mask.visible, "준비한 쪽파를 들고 이장님 댁에 입장")
+	if iris.mask.visible:
+		await iris.finished
+	var room = greeting.get_node("Interior")
+	check(room.is_visible_in_tree() and room.request_marker.is_visible_in_tree(), "실내 이장님 머리 위에 납품 안내 표시")
 	var money: int = inv.money
-	await talk(game)
+	key(KEY_SPACE)
+	await process_frame
 	check(speech(game).begins_with("이렇게 실한 쪽파라니"), "전달하면 감사 인사")
 	check(greeting.kimjang == GREETING.Kimjang.DELIVERED and inv.harvested_quantity("scallion") == 0 and inv.quantity("rare_scallion") == 0 and inv.quantity("scallion") == 6, "직접 수확한 일반 다섯 단과 희귀 한 단만 전달하고 받은 쪽파는 보존")
 	check(inv.progression.level("farming") == 4 and inv.progression.completed.has("farming_harvest_scallion"), "김장 완료 후에도 기존 수확 미션 달성 상태 유지")
@@ -123,6 +147,11 @@ func run() -> void:
 	check(receipt.visible and receipt.get_node("Coin").visible and receipt.get_node("Amount").text == "의뢰 보상 +%d원" % reward, "전달 순간 금화와 보상 금액 표시")
 	check(inv.purchase_lock_reason("minari_seed").is_empty() and inv.purchase_lock_reason("chives_seed").is_empty(), "Lv.4 반복 수확 씨앗 해금")
 	await finish_talk(game)
+	room.guest.position = room.doorway.get_center()
+	key(KEY_SPACE)
+	if iris.mask.visible:
+		await iris.finished
+	await process_frame
 	check(not tasks(game).any(func(row): return row[0].begins_with(to_house)) and not tasks(game).has(["이장님 찾아가기", false]), "전달 후 김장 목표 숨김")
 	check(game._save_game(), "전달 완료 저장")
 	await close_farm()

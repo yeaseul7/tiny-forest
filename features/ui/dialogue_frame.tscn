@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://features/ui/wood_frame.tscn" id="frame"]
+[ext_resource type="Texture2D" path="res://assets/ui/nameplate.png" id="plaque"]
+
+[node name="Dialogue" instance=ExtResource("frame")]
+texture_filter = 1
+
+[node name="PortraitWell" type="Panel" parent="."]
+anchor_bottom = 1.0
+offset_left = 10
+offset_top = 10
+offset_right = 126
+offset_bottom = -10
+theme_type_variation = &"DialoguePortrait"
+mouse_filter = 2
+
+[node name="Page" type="Panel" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 132
+offset_top = 10
+offset_right = -10
+offset_bottom = -10
+theme_type_variation = &"DialoguePaper"
+mouse_filter = 2
+
+[node name="Rule" type="HSeparator" parent="Page"]
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 10
+offset_right = -10
+offset_top = -40
+offset_bottom = -38
+theme_type_variation = &"DialogueRule"
+mouse_filter = 2
+
+[node name="Nameplate" type="NinePatchRect" parent="."]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 14
+offset_right = 122
+offset_top = -39
+offset_bottom = -12
+z_index = 1
+mouse_filter = 2
+texture = ExtResource("plaque")
+patch_margin_left = 7
+patch_margin_top = 7
+patch_margin_right = 7
+patch_margin_bottom = 7
+
+[node name="Speaker" type="Label" parent="Nameplate"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_type_variation = &"WoodTitle"
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "이장님"
+mouse_filter = 2

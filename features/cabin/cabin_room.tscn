@@ -1,18 +1,49 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://features/greeting/headman_room.tscn" id="room"]
-[ext_resource type="Script" path="res://features/greeting/walk_in_room.gd" id="script"]
+[ext_resource type="Script" path="res://features/cabin/cabin_room.gd" id="script"]
 [ext_resource type="Texture2D" path="res://assets/structures/starter_tent/interior.png" id="background"]
+[ext_resource type="SpriteFrames" path="res://assets/player/c_farmer/rest_frames.tres" id="rest_frames"]
 
 [node name="CabinRoom" instance=ExtResource("room")]
 script = ExtResource("script")
 walkable_floor = Rect2(17, 71, 254, 105)
 doorway = Rect2(126, 175, 36, 17)
 entry_position = Vector2(144, 167)
-furniture = Array[Rect2]([Rect2(35, 65, 53, 17), Rect2(210, 59, 52, 39)])
+furniture = Array[Rect2]([Rect2(35, 65, 53, 17)])
+sleeping_bag = Rect2(210, 59, 52, 39)
+pillow_position = Vector2(232, 55)
 
 [node name="Background" parent="Layout" index="0"]
 texture = ExtResource("background")
 
 [node name="Host" parent="Layout/Actors" index="0"]
 visible = false
+
+[node name="RestingGuest" type="AnimatedSprite2D" parent="Layout/Actors" index="2"]
+visible = false
+scale = Vector2(0.57, 0.57)
+centered = false
+offset = Vector2(-24, -66)
+sprite_frames = ExtResource("rest_frames")
+animation = &"lie_down"
+
+[node name="SleepText" type="Label" parent="Layout/Actors/RestingGuest"]
+visible = false
+mouse_filter = 2
+theme_type_variation = &"HudText"
+text = "Zzz"
+
+[node name="RestHint" type="Label" parent="." index="2"]
+visible = false
+anchor_left = 0.15
+anchor_top = 1.0
+anchor_right = 0.85
+anchor_bottom = 1.0
+offset_top = -36.0
+offset_bottom = -16.0
+mouse_filter = 2
+theme_type_variation = &"HudText"
+text = "Space · 일어나기"
+horizontal_alignment = 1
+vertical_alignment = 1

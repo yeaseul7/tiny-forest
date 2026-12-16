@@ -237,8 +237,7 @@ func run() -> void:
 	if "--prepare" not in args and failures == 0:
 		await open_farm()
 		resume_and_unpack()
-		unload_current_scene()
-		await process_frame
+		await preload("res://tests/work_fixture.gd").finish_scene(game)
 	if args.is_empty():
 		for suffix in ["", ".bak"]:
 			if FileAccess.file_exists(path + suffix):

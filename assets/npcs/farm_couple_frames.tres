@@ -1,11 +1,62 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://bqlbberyppyqk"]
 
-[ext_resource type="Texture2D" path="res://assets/npcs/farm_couple.png" id="idle"]
-[ext_resource type="Texture2D" path="res://assets/npcs/farm_couple_walk.png" id="walk"]
+[ext_resource type="Texture2D" uid="uid://cv1mpmtdtggg" path="res://assets/npcs/farm_couple_idle.png" id="idle"]
+[ext_resource type="Texture2D" uid="uid://o87kth78g32n" path="res://assets/npcs/farm_couple_porch.png" id="porch"]
+[ext_resource type="Texture2D" uid="uid://c0v35nwje2pbd" path="res://assets/npcs/farm_couple_rise.png" id="rise"]
+[ext_resource type="Texture2D" uid="uid://4n1uef61jr5s" path="res://assets/npcs/farm_couple_tea.png" id="tea"]
+[ext_resource type="Texture2D" uid="uid://cfu7jed6nrb5g" path="res://assets/npcs/farm_couple_walk.png" id="walk"]
 
-[ext_resource type="Texture2D" path="res://assets/npcs/farm_couple_porch.png" id="porch"]
-[ext_resource type="Texture2D" path="res://assets/npcs/farm_couple_tea.png" id="tea"]
-[ext_resource type="Texture2D" path="res://assets/npcs/farm_couple_rise.png" id="rise"]
+[sub_resource type="AtlasTexture" id="idle0"]
+atlas = ExtResource("idle")
+region = Rect2(0, 0, 48, 41)
+
+[sub_resource type="AtlasTexture" id="idle1"]
+atlas = ExtResource("idle")
+region = Rect2(48, 0, 48, 41)
+
+[sub_resource type="AtlasTexture" id="idle2"]
+atlas = ExtResource("idle")
+region = Rect2(96, 0, 48, 41)
+
+[sub_resource type="AtlasTexture" id="idle3"]
+atlas = ExtResource("idle")
+region = Rect2(144, 0, 48, 41)
+
+[sub_resource type="AtlasTexture" id="down0"]
+atlas = ExtResource("walk")
+region = Rect2(0, 0, 52, 44)
+
+[sub_resource type="AtlasTexture" id="down1"]
+atlas = ExtResource("walk")
+region = Rect2(52, 0, 52, 44)
+
+[sub_resource type="AtlasTexture" id="down2"]
+atlas = ExtResource("walk")
+region = Rect2(104, 0, 52, 44)
+
+[sub_resource type="AtlasTexture" id="left0"]
+atlas = ExtResource("walk")
+region = Rect2(0, 132, 52, 44)
+
+[sub_resource type="AtlasTexture" id="left1"]
+atlas = ExtResource("walk")
+region = Rect2(52, 132, 52, 44)
+
+[sub_resource type="AtlasTexture" id="left2"]
+atlas = ExtResource("walk")
+region = Rect2(104, 132, 52, 44)
+
+[sub_resource type="AtlasTexture" id="right0"]
+atlas = ExtResource("walk")
+region = Rect2(0, 88, 52, 44)
+
+[sub_resource type="AtlasTexture" id="right1"]
+atlas = ExtResource("walk")
+region = Rect2(52, 88, 52, 44)
+
+[sub_resource type="AtlasTexture" id="right2"]
+atlas = ExtResource("walk")
+region = Rect2(104, 88, 52, 44)
 
 [sub_resource type="AtlasTexture" id="rise0"]
 atlas = ExtResource("rise")
@@ -47,6 +98,18 @@ region = Rect2(96, 0, 48, 59)
 atlas = ExtResource("porch")
 region = Rect2(144, 0, 48, 59)
 
+[sub_resource type="AtlasTexture" id="up0"]
+atlas = ExtResource("walk")
+region = Rect2(0, 44, 52, 44)
+
+[sub_resource type="AtlasTexture" id="up1"]
+atlas = ExtResource("walk")
+region = Rect2(52, 44, 52, 44)
+
+[sub_resource type="AtlasTexture" id="up2"]
+atlas = ExtResource("walk")
+region = Rect2(104, 44, 52, 44)
+
 [sub_resource type="AtlasTexture" id="tea0"]
 atlas = ExtResource("tea")
 region = Rect2(0, 0, 48, 41)
@@ -63,110 +126,147 @@ region = Rect2(96, 0, 48, 41)
 atlas = ExtResource("tea")
 region = Rect2(144, 0, 48, 41)
 
-[sub_resource type="AtlasTexture" id="down0"]
-atlas = ExtResource("walk")
-region = Rect2(0, 0, 52, 44)
-
-[sub_resource type="AtlasTexture" id="down1"]
-atlas = ExtResource("walk")
-region = Rect2(52, 0, 52, 44)
-
-[sub_resource type="AtlasTexture" id="down2"]
-atlas = ExtResource("walk")
-region = Rect2(104, 0, 52, 44)
-
-[sub_resource type="AtlasTexture" id="up0"]
-atlas = ExtResource("walk")
-region = Rect2(0, 44, 52, 44)
-
-[sub_resource type="AtlasTexture" id="up1"]
-atlas = ExtResource("walk")
-region = Rect2(52, 44, 52, 44)
-
-[sub_resource type="AtlasTexture" id="up2"]
-atlas = ExtResource("walk")
-region = Rect2(104, 44, 52, 44)
-
-[sub_resource type="AtlasTexture" id="right0"]
-atlas = ExtResource("walk")
-region = Rect2(0, 88, 52, 44)
-
-[sub_resource type="AtlasTexture" id="right1"]
-atlas = ExtResource("walk")
-region = Rect2(52, 88, 52, 44)
-
-[sub_resource type="AtlasTexture" id="right2"]
-atlas = ExtResource("walk")
-region = Rect2(104, 88, 52, 44)
-
-[sub_resource type="AtlasTexture" id="left0"]
-atlas = ExtResource("walk")
-region = Rect2(0, 132, 52, 44)
-
-[sub_resource type="AtlasTexture" id="left1"]
-atlas = ExtResource("walk")
-region = Rect2(52, 132, 52, 44)
-
-[sub_resource type="AtlasTexture" id="left2"]
-atlas = ExtResource("walk")
-region = Rect2(104, 132, 52, 44)
-
 [resource]
 animations = [{
-"frames": [
-{"duration": 38.0, "texture": SubResource("porch0")},
-{"duration": 3.0, "texture": SubResource("porch1")},
-{"duration": 6.0, "texture": SubResource("porch2")},
-{"duration": 3.0, "texture": SubResource("porch3")}
-],
-"loop": true,
-"name": &"seated",
-"speed": 5.0
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("down0")
 }, {
-"frames": [
-{"duration": 1.0, "texture": SubResource("rise0")},
-{"duration": 1.0, "texture": SubResource("rise1")},
-{"duration": 1.0, "texture": SubResource("rise2")},
-{"duration": 1.0, "texture": SubResource("rise3")},
-{"duration": 1.0, "texture": SubResource("rise4")},
-{"duration": 1.0, "texture": SubResource("rise5")}
-],
-"loop": false,
-"name": &"rise",
-"speed": 9.6
+"duration": 1.0,
+"texture": SubResource("down1")
 }, {
-"frames": [
-{"duration": 38.0, "texture": SubResource("tea0")},
-{"duration": 2.0, "texture": SubResource("tea1")},
-{"duration": 5.0, "texture": SubResource("tea2")},
-{"duration": 5.0, "texture": SubResource("tea3")}
-],
-"loop": true,
-"name": &"window_tea",
-"speed": 5.0
+"duration": 1.0,
+"texture": SubResource("down2")
 }, {
-"frames": [{"duration": 1.0, "texture": ExtResource("idle")}],
-"loop": true,
-"name": &"idle",
-"speed": 1.0
-}, {
-"frames": [{"duration": 1.0, "texture": SubResource("down0")}, {"duration": 1.0, "texture": SubResource("down1")}, {"duration": 1.0, "texture": SubResource("down2")}, {"duration": 1.0, "texture": SubResource("down1")}],
-"loop": true,
+"duration": 1.0,
+"texture": SubResource("down1")
+}],
+"loop": 1,
 "name": &"down",
 "speed": 6.0
 }, {
-"frames": [{"duration": 1.0, "texture": SubResource("up0")}, {"duration": 1.0, "texture": SubResource("up1")}, {"duration": 1.0, "texture": SubResource("up2")}, {"duration": 1.0, "texture": SubResource("up1")}],
-"loop": true,
-"name": &"up",
+"frames": [{
+"duration": 1.65,
+"texture": SubResource("idle0")
+}, {
+"duration": 0.13,
+"texture": SubResource("idle1")
+}, {
+"duration": 2.05,
+"texture": SubResource("idle2")
+}, {
+"duration": 0.13,
+"texture": SubResource("idle3")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("left0")
+}, {
+"duration": 1.0,
+"texture": SubResource("left1")
+}, {
+"duration": 1.0,
+"texture": SubResource("left2")
+}, {
+"duration": 1.0,
+"texture": SubResource("left1")
+}],
+"loop": 1,
+"name": &"left",
 "speed": 6.0
 }, {
-"frames": [{"duration": 1.0, "texture": SubResource("right0")}, {"duration": 1.0, "texture": SubResource("right1")}, {"duration": 1.0, "texture": SubResource("right2")}, {"duration": 1.0, "texture": SubResource("right1")}],
-"loop": true,
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("right0")
+}, {
+"duration": 1.0,
+"texture": SubResource("right1")
+}, {
+"duration": 1.0,
+"texture": SubResource("right2")
+}, {
+"duration": 1.0,
+"texture": SubResource("right1")
+}],
+"loop": 1,
 "name": &"right",
 "speed": 6.0
 }, {
-"frames": [{"duration": 1.0, "texture": SubResource("left0")}, {"duration": 1.0, "texture": SubResource("left1")}, {"duration": 1.0, "texture": SubResource("left2")}, {"duration": 1.0, "texture": SubResource("left1")}],
-"loop": true,
-"name": &"left",
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("rise0")
+}, {
+"duration": 1.0,
+"texture": SubResource("rise1")
+}, {
+"duration": 1.0,
+"texture": SubResource("rise2")
+}, {
+"duration": 1.0,
+"texture": SubResource("rise3")
+}, {
+"duration": 1.0,
+"texture": SubResource("rise4")
+}, {
+"duration": 1.0,
+"texture": SubResource("rise5")
+}],
+"loop": 0,
+"name": &"rise",
+"speed": 9.6
+}, {
+"frames": [{
+"duration": 38.0,
+"texture": SubResource("porch0")
+}, {
+"duration": 3.0,
+"texture": SubResource("porch1")
+}, {
+"duration": 6.0,
+"texture": SubResource("porch2")
+}, {
+"duration": 3.0,
+"texture": SubResource("porch3")
+}],
+"loop": 1,
+"name": &"seated",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("up0")
+}, {
+"duration": 1.0,
+"texture": SubResource("up1")
+}, {
+"duration": 1.0,
+"texture": SubResource("up2")
+}, {
+"duration": 1.0,
+"texture": SubResource("up1")
+}],
+"loop": 1,
+"name": &"up",
 "speed": 6.0
+}, {
+"frames": [{
+"duration": 38.0,
+"texture": SubResource("tea0")
+}, {
+"duration": 2.0,
+"texture": SubResource("tea1")
+}, {
+"duration": 5.0,
+"texture": SubResource("tea2")
+}, {
+"duration": 5.0,
+"texture": SubResource("tea3")
+}],
+"loop": 1,
+"name": &"window_tea",
+"speed": 5.0
 }]

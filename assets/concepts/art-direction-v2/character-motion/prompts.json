@@ -94,9 +94,25 @@
       "player/c_farmer/shake.png",
       "Exact 2 columns x 4 rows transparent tiny native farmer pose sprites in order facing front/down, left, right, back/up. Same original farmer with red kerchief, dark braid, olive dungarees, tan sleeves. In each row first sprite hands both extended forward at chest-height for gripping an invisible tree trunk, second sprite same fixed feet torso leans back while still clutching the same target. No tree, no hand item. Preserve direction, keep compact proportions and small stepped warm color clusters with crisp alpha."
     ],
+    "farmer_rest": [
+      "player/c_farmer/rest.png",
+      "player/c_farmer/movement.png",
+      "structures/starter_tent/interior.png",
+      "세 번째 첨부한 3열 2행 투명 픽셀 스프라이트 시트를 수정한다. 첫 번째 마을 시안의 좌상단 빛과 두 번째 주인공의 갈색 땋은 머리, 크림 셔츠, 올리브 멜빵바지와 부츠를 유지한다. 위쪽 세 자세는 그대로 보존한다. 아래 세 자세에서는 이불을 완전히 없애고 두 손으로 몸을 받치며 뒤로 기대기, 두 다리를 펴고 팔꿈치를 내리며 눈을 반쯤 감기, 등을 바닥에 대고 편하게 누워 배 위에 두 손을 얹고 눈 감기 순으로 그린다. 모든 프레임에서 양쪽 바짓단과 갈색 부츠가 끝까지 보이는 전신이다. 머리를 위로 발을 아래로 두고 정면 탑다운 시점과 같은 머리 크기를 유지한다. 마지막 자세는 누워 있어 발끝이 살짝 바깥으로 벌어지고 머리카락이 양옆으로 퍼진다. 침구, 베개, 바닥, 소품, 그림자, 격자, 글자, 블러, 안티앨리어싱은 제외한다. 1536×1024 가로 캔버스에서 512px 정사각형 여섯 칸마다 완전한 전신 그림 하나씩, 각각 투명 여백으로 분리한다."
+    ],
     "farmer_seated": [
       "player/c_farmer/seated.png",
       "Single isolated Tiny Forest female farmer sitting in neutral pose with both legs visibly dangling side by side, front facing. Red kerchief, dark single braid, olive dungarees, tan sleeve, brown boots as in exact sprite. Do not include bench, chair, ground, text or shadow. Pixel artwork at 32x48 game scale, crisp native hard edges."
+    ],
+    "woody_black_hair": [
+      "concepts/woody/woody-talk-black-hair-source.png",
+      "npcs/woody_split.png",
+      "Tiny Forest의 마을 시안과 승인된 우디 정면의 검정 가르마, 목덜미의 짧은 꽁지머리, 깔끔한 눈썹과 주근깨 없는 얼굴을 따른다. 좌상단 빛, 불투명한 도트, 투명 배경. 정면 눈 감기·왼쪽 옆면·뒷면과 장작 패기 및 대패질에 쓸 왼쪽 사선 세 시선을 3열 2행에 배치한다. 목과 어깨는 제외하고 턱부터 정수리까지, 귀와 묶은 머리가 모두 보이게 한다."
+    ],
+    "portrait_woody_black_hair": [
+      "concepts/woody/woody-talk-black-hair-source.png",
+      "portraits/woody.png",
+      "Tiny Forest의 마을 시안과 승인된 우디 정면의 검정 가르마, 목덜미의 짧은 꽁지머리, 깔끔한 눈썹과 주근깨 없는 얼굴을 따른다. 좌상단 빛, 불투명한 도트, 투명 배경. 기존 초상화의 구도에 맞춰 오른쪽을 바라보는 목수의 상반신을 2열 2행에 배치한다. 크림색 소매와 황동 단추가 달린 가죽 앞치마를 입고 같은 자세에서 기본 미소·눈을 감고 활짝 웃기·눈이 커진 놀람·걱정으로 표정만 바꾼다."
     ]
   },
   "물줄기": "세 칸의 투명 시트. 주둥이로부터 휘어 내려오는 좁고 이어진 청록색 물줄기와 끝의 작은 물방울. 각 칸은 물방울과 밝은 점만 달라진다.",

@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/shop_bubble.png" id="paper"]
+
+[sub_resource type="AtlasTexture" id="tail"]
+atlas = ExtResource("paper")
+region = Rect2(0, 0, 19, 8)
+
+[node name="AmbientBubble" type="Control"]
+visible = false
+texture_filter = 1
+mouse_filter = 2
+
+[node name="Paper" type="NinePatchRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+mouse_filter = 2
+texture = ExtResource("paper")
+region_rect = Rect2(22, 0, 170, 48)
+patch_margin_top = 8
+patch_margin_right = 10
+patch_margin_bottom = 8
+
+[node name="LeftEdge" type="NinePatchRect" parent="."]
+anchor_bottom = 1.0
+offset_right = 10.0
+pivot_offset_ratio = Vector2(0.5, 0.5)
+scale = Vector2(-1, 1)
+mouse_filter = 2
+texture = ExtResource("paper")
+region_rect = Rect2(182, 0, 10, 48)
+patch_margin_top = 8
+patch_margin_bottom = 8
+
+[node name="Tail" type="TextureRect" parent="."]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -2.0
+offset_right = 19.0
+offset_bottom = 6.0
+mouse_filter = 2
+texture = SubResource("tail")
+flip_v = true
+
+[node name="Line" type="Label" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 13.0
+offset_top = 6.0
+offset_right = -10.0
+offset_bottom = -10.0
+mouse_filter = 2
+autowrap_mode = 3

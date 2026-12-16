@@ -14,7 +14,10 @@ func check(ok: bool, note: String) -> void:
 
 func run() -> void:
 	var game = preload("res://game/main.tscn").instantiate()
+	game.save_path = "user://test-cover-%d.save" % OS.get_process_id()
+	game.legacy_calendar_path = game.save_path + ".legacy"
 	root.add_child(game)
+	game._save_enabled = false
 	game.set_process(false)
 	game.get_node("Farm/Player").set_physics_process(false)
 	var view = game.get_node("Farm/FarmView")
@@ -46,13 +49,15 @@ func run() -> void:
 	for tree in view._trees.values():
 		check(tree.get_node_or_null("RootCover") == null, "나무 밑동에 제거한 장식 오버레이가 없다")
 	game.inventory.progression.restore({"levels": {"foraging": 3}})
-	view.cover_obstacles_changed.connect(func(): cover_refreshes += 1)
+	view.cover_obstacles_changed.connect(func(_animate_removals: bool): cover_refreshes += 1)
 	var duration: int = game.calendar.DAY_SECONDS * game.calendar.DAYS_PER_SEASON
 	for i in 4:
 		if i > 0:
 			game.calendar.advance(duration)
 		await process_frame
 		await check_gathering(game)
+	game.calendar.advance(duration)
+	await check_placement_effect(game)
 	game.free()
 	print("계절 자연 장식 실패 ", failures)
 	quit(int(failures > 0))
@@ -90,3 +95,44 @@ func check_gathering(game: Node) -> void:
 		await process_frame
 		check(cover_refreshes == before + 1, item.id + " 재생성 처리 시 배경 갱신 없음")
 		check(candidate.visible and candidate.region_rect == original, item.id + " 재생성 후 이웃 장식 유지")
+
+func check_placement_effect(game: Node) -> void:
+	var view = game.get_node("Farm/FarmView")
+	var stream = game.get_node("Farm/WorldStream")
+	var grid = game.grid
+	var targets: Dictionary[Vector2i, Node2D] = {}
+	for sprite: Sprite2D in view.ground_details.get_children():
+		var cell: Vector2i = grid.cell_at(sprite.position)
+		if sprite.visible and grid.can_place_chest(cell, cell + Vector2i.DOWN):
+			targets[cell] = sprite
+			break
+	for chunk in stream.chunks.values():
+		if chunk.is_inside_tree():
+			for cell: Vector2i in chunk.details.get_used_cells():
+				var adjacent := cell + Vector2i.RIGHT
+				if adjacent / stream.chunk_size == cell / stream.chunk_size and chunk.details.get_cell_source_id(adjacent) == -1 and grid.can_place_workbench(cell, cell + Vector2i.DOWN):
+					targets[cell] = chunk.details
+					break
+		if targets.size() == 2:
+			break
+	check(targets.size() == 2, "농장과 청크의 설치 가능한 장식 칸을 찾는다")
+	var inventory = game.inventory
+	inventory.add_item(grid.Chest.ITEM)
+	inventory.assign_slot(0, grid.Chest.ITEM)
+	for cell: Vector2i in targets:
+		var decoration: Node2D = targets[cell]
+		var place: Callable = grid.place_workbench if decoration is TileMapLayer else grid.place_chest
+		inventory.select_slot(1 if decoration is TileMapLayer else 0)
+		check(not place.call(cell, cell, inventory), "플레이어가 선 칸에는 설치하지 않는다")
+		await process_frame
+		check(get_node_count_in_group("cover_removal_effect") == 0, "설치 실패에는 장식 제거 효과가 없다")
+		check(place.call(cell, cell + Vector2i.DOWN, inventory), "장식이 있는 칸에 설치한다")
+		await process_frame
+		var effect := get_first_node_in_group("cover_removal_effect") as AnimatedSprite2D
+		check(get_node_count_in_group("cover_removal_effect") == 1 and effect != null and grid.cell_at(effect.global_position) == cell, "장식이 사라진 칸에만 효과를 한 번 재생한다")
+		if decoration is TileMapLayer:
+			check(decoration.get_cell_source_id(cell) == -1, "청크 장식이 사라진다")
+		else:
+			check(not decoration.visible, "농장 장식이 사라진다")
+		await create_timer(0.55).timeout
+		check(get_node_count_in_group("cover_removal_effect") == 0, "효과가 끝나면 노드를 정리한다")

@@ -28,4 +28,15 @@ static func balanced_width(text: String, font: Font, size: int, max_width: float
 			high = middle
 		else:
 			low = middle
+	# 따옴표 뒤의 조사가 다음 줄로 밀리면 그 어절 끝까지 본문 폭을 늘린다.
+	if lang.begins_with("ko") and "’" in text:
+		var paragraph := TextParagraph.new()
+		paragraph.break_flags = FLAGS
+		paragraph.add_string(text, font, size, lang)
+		while high < max_width:
+			paragraph.width = high
+			var end := paragraph.get_line_range(0).y
+			if end <= 0 or end >= text.length() or text[end - 1] != "’" or text[end] == " ":
+				break
+			high = minf(max_width, high + size)
 	return high

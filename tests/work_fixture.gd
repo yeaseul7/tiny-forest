@@ -1,5 +1,18 @@
 extends RefCounted
 
+# 희귀 수확처럼 연출과 함께 사라지는 노드도 포함한다. 반복 음악은 기다리지 않는다.
+static func finish_scene(game: Node) -> void:
+	var tree := game.get_tree()
+	for sound in game.find_children("*", "AudioStreamPlayer", true, false):
+		if not is_instance_valid(sound) or not sound.stream is AudioStreamWAV:
+			continue
+		if sound.stream.loop_mode != AudioStreamWAV.LOOP_DISABLED:
+			continue
+		while is_instance_valid(sound) and sound.playing and not sound.stream_paused:
+			await tree.process_frame
+	game.queue_free()
+	await tree.process_frame
+
 static func advance_to_season(game: Node, season_id: String) -> void:
 	var calendar = game.calendar
 	var ids: Array = calendar.SeasonCatalog.SEASONS.map(func(entry): return entry.id)

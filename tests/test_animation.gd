@@ -18,6 +18,20 @@ func run() -> void:
 	var player = scene.get_node("Farm/Player")
 	var visual: AnimatedSprite2D = player.get_node("Visual")
 	player.set_physics_process(false)
+	visual.update_state(Vector2i.DOWN, false, 5.0)
+	check(visual.animation == &"idle_down" and visual.frame == 3, "정면 정지 시 마지막 대기 프레임 표시")
+	var approved := Image.load_from_file("res://assets/concepts/character-style/farmer-braid-yellow.png")
+	var eyes := approved.get_region(Rect2i(17, 26, 15, 5))
+	for direction in [&"idle_down", &"walk_down"]:
+		for index in visual.sprite_frames.get_frame_count(direction):
+			var face := visual.sprite_frames.get_frame_texture(direction, index).get_image()
+			var bob := index % 2 if direction == &"walk_down" else 0
+			var tie := face.get_region(Rect2i(26, 40 + bob, 3, 3))
+			check(tie.get_data() == approved.get_region(Rect2i(26, 40, 3, 3)).get_data(), "%s %d 노란 고무줄과 머리 끝 일치" % [direction, index])
+			if direction == &"idle_down" and index == 1:
+				continue # 눈을 감는 프레임
+			var actual := face.get_region(Rect2i(17, 26 + bob, 15, 5))
+			check(actual.get_data() == eyes.get_data(), "%s %d 승인 정면과 양쪽 눈 일치" % [direction, index])
 	var farm_view = scene.get_node("Farm/FarmView")
 	check(farm_view.bed_rect.size == Vector2i(3, 3), "Default bed is 3 by 3")
 	check(farm_view.get_children().all(func(node): return not node is Sprite2D or node.texture != farm_view.FENCE or node.has_meta("bench")), "새 게임 화면에 기둥과 난간이 없다")

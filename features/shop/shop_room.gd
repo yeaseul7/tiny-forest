@@ -5,11 +5,34 @@ const COUNTER := Rect2(83, 98, 91, 44)
 const PRODUCE_STAND := Rect2(177, 99, 95, 31)
 const BENCH := Rect2(234, 119, 44, 77)
 const SERVICE_AREA := Rect2(103, 141, 58, 20)
+const AMBIENT_LINES := [
+	"진열대도 한 번 닦아야겠네요.",
+	"이 씨앗 봉투는 앞에 둬야겠어요.",
+	"단골손님 발소리는 금방 알아요!",
+	"어라, 연필이 또 귀에 꽂혀 있었네요!",
+	"씨앗 봉투가 바스락대는 소리, 참 좋죠?",
+	"장부 한 장이 벌써 다 찼네요!",
+]
+const AMBIENT_SEASONS := {
+	"spring": "봄엔 씨앗 고르는 손님이 오래 머무세요.",
+	"summer": "여름엔 오이 얘기가 꼭 나와요!",
+	"autumn": "가을엔 빈 바구니가 귀해요!",
+	"winter": "겨울엔 봄 씨앗 문의가 벌써 와요!",
+}
+
+func enter() -> void:
+	host.stand()
+	super()
+
+func _physics_process(delta: float) -> void:
+	super(delta)
+	host.advance_idle(delta)
+
+func face_host() -> void:
+	host.stand()
+	super()
 
 func _can_stand(foot: Vector2) -> bool:
-	# 작업대가 차지하는 바닥 영역.
-	if Rect2(27, 131, 42, 18).has_point(foot):
-		return false
 	return super(foot) and not (COUNTER.has_point(foot) or PRODUCE_STAND.has_point(foot) or BENCH.has_point(foot))
 
 func _near_host() -> bool:

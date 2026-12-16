@@ -1,9 +1,9 @@
-[gd_resource type="Resource" load_steps=5 format=3]
+[gd_resource type="Resource" format=3 uid="uid://dbdioec37j1ph"]
 
-[ext_resource type="Script" path="res://config/weather/weather_definition.gd" id="definition"]
-[ext_resource type="Script" path="res://config/weather/weather_particles.gd" id="particles"]
-[ext_resource type="Texture2D" path="res://assets/ui/weather/snow.png" id="icon"]
-[ext_resource type="Texture2D" path="res://assets/effects/weather/snowflakes.png" id="flakes"]
+[ext_resource type="Script" uid="uid://b44sqqhkvi0iu" path="res://config/weather/weather_definition.gd" id="definition"]
+[ext_resource type="Texture2D" uid="uid://cpwa8o5x421sh" path="res://assets/effects/weather/snowflakes.png" id="flakes"]
+[ext_resource type="Texture2D" uid="uid://4i3n3okdx0pb" path="res://assets/ui/weather/snow.png" id="icon"]
+[ext_resource type="Script" uid="uid://psr0xfc1dcqg" path="res://config/weather/weather_particles.gd" id="particles"]
 
 [sub_resource type="Resource" id="fall"]
 script = ExtResource("particles")
@@ -19,5 +19,7 @@ script = ExtResource("definition")
 id = &"snow"
 icon = ExtResource("icon")
 tint = Color(0.9, 0.95, 1, 1)
-season_chances = {"winter": 0.35}
+season_chances = {
+"winter": 0.35
+}
 particles = Array[Resource]([SubResource("fall")])

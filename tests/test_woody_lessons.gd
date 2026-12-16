@@ -40,6 +40,10 @@ func key(code: Key) -> void:
 func speech(game: Node) -> String:
 	return game.get_node("FirstGreeting/Dialogue/Speech").get_parsed_text()
 
+func check_portrait(game: Node, mood: int) -> void:
+	var portrait: AtlasTexture = game.get_node("FirstGreeting/Dialogue/Portrait").texture as AtlasTexture
+	check(portrait != null and portrait.atlas == GREETING.WOODY_PORTRAITS and portrait.region == Rect2(128 * mood, 0, 128, 133), "우디 대사에 맞는 표정 한 칸 표시 · " + speech(game))
+
 func tasks(game: Node) -> Array:
 	var result := []
 	for row in game.active_request.get_node("Content").get_children():
@@ -121,8 +125,13 @@ func run() -> void:
 	var motion: ShaderMaterial = woodcutter._pose.material
 	check(motion != null and float(motion.get_shader_parameter(&"phase")) > 0.0 and not woodcutter.is_acting(), "마당에서 장작 패기를 멈추고 대화 동작을 이어 간다")
 	check(speech(game).begins_with("응? 새로 왔구나"), "우디 첫 만남 대사")
+	check_portrait(game, GREETING.WoodyMood.HAPPY)
 	heard = await listen(game)
-	check(heard[-1].contains("손도끼부터 하나 만들어"), "손도끼 제작 권유로 마무리")
+	var hatchet_steps := [
+		"손도끼엔 나뭇가지 2개랑 돌멩이 2개가 필요해. 풀밭에서 주워 와.",
+		"목조 제작대를 열고 ‘벌목 도구’에서 손도끼를 골라 만들어 봐.",
+	]
+	check(heard.size() == 3 and heard.slice(1) == hatchet_steps, "첫 만남에서 재료와 제작대 메뉴를 안내")
 	check(greeting.woody == GREETING.Woody.MET and not greeting.talking_to_woody and not player.menu_or_dialogue_open, "대화를 마치면 조작 복귀")
 	check(woodcutter._pose.material == null and woodcutter._talk_motion == null, "대화가 끝나면 마당의 대화 동작을 정리한다")
 	check(tasks(game).has("손도끼 제작") and not woody_marker(game), "다음 할 일은 손도끼 제작")
@@ -130,7 +139,7 @@ func run() -> void:
 	game._open_woody_conversation()
 	await process_frame
 	heard = await listen(game)
-	check(heard == ["손도끼는 나뭇가지 두 개랑 돌멩이 두 개면 제작대에서 만들 수 있어."], "손도끼가 없으면 재료만 다시 알려 줌")
+	check(heard == hatchet_steps, "손도끼가 없으면 재료와 제작 방법을 다시 안내")
 	check(greeting.woody == GREETING.Woody.MET, "손도끼 전에는 다음 단계로 넘어가지 않음")
 
 	inv.add_item("axe", 1)
@@ -138,6 +147,7 @@ func run() -> void:
 	check(tasks(game).has("우디와 손도끼 이야기하기") and woody_marker(game), "손도끼를 얻으면 우디에게 보여 주기")
 	game._open_woody_conversation()
 	await process_frame
+	check_portrait(game, GREETING.WoodyMood.SURPRISED)
 	heard = await listen(game)
 	check(heard[0].begins_with("오, 벌써 손도끼가 있네") and heard[-1].contains("필요한 만큼만"), "작은 나무와 필요한 만큼 베기 요령")
 	check(greeting.woody == GREETING.Woody.AXE and tasks(game).has("손도끼로 나무 베기"), "다음 할 일은 나무 베기")
@@ -145,6 +155,17 @@ func run() -> void:
 	inv.progression.record_action("chop", "young_tree", "axe")
 	game._update_headman_marker()
 	check(tasks(game).has("우디와 벌목 이야기하기") and woody_marker(game), "나무를 베면 우디와 벌목 이야기하기")
+	game._open_woody_conversation()
+	await process_frame
+	check_portrait(game, GREETING.WoodyMood.HAPPY)
+	key(KEY_SPACE)
+	await process_frame
+	check_portrait(game, GREETING.WoodyMood.WORRIED)
+	greeting.get_node("%SkipOffer").pressed.emit()
+	check_portrait(game, GREETING.WoodyMood.NEUTRAL)
+	check(greeting.get_node("%DeclineOffer").is_visible_in_tree() and greeting.shop_order.wood == GREETING.ShopOrder.Wood.NONE, "우디의 수리 의뢰 대사만 건너뜀")
+	greeting.get_node("%DeclineOffer").pressed.emit()
+	check(not greeting.talking_to_woody and greeting.shop_order.wood == GREETING.ShopOrder.Wood.NONE, "평상 수리 의뢰 거절은 수락 상태를 바꾸지 않음")
 	game._open_woody_conversation()
 	await process_frame
 	heard = await listen(game)
@@ -190,7 +211,7 @@ func run() -> void:
 	order.season = "spring"
 	order.accepted = true
 	await shop._enter("나리")
-	check(shop.get_node("%Speech").text.contains("주문은 천천히") and shop.get_node("%DeliverOrder").visible, "수리 보상을 받아도 진행 중인 제철 주문 대사를 표시")
+	check(shop.get_node("%Speech").text.contains("주문은 천천히") and not shop.get_node("%DeliverOrder").is_visible_in_tree(), "수리 보상을 받아도 준비 중인 제철 주문의 대사만 표시")
 	check(order.wood_delivered(inv) and inv.money == wallet + 75, "상점 카운터에서 수리 사례 75원")
 	await shop._close(0.0)
 	await shop._enter("나리")
@@ -202,7 +223,7 @@ func run() -> void:
 	game._open_woody_conversation()
 	await process_frame
 	heard = await listen(game)
-	check(heard.has("벌써 나무도 베어 봤구나? 손이 제법 야무진데.") and not heard.any(func(line): return line.contains("손도끼부터")), "나무를 벤 농부는 손도끼 단계 건너뜀")
+	check(heard.has("벌써 나무도 베어 봤구나? 손이 제법 야무진데.") and not heard.any(func(line): return line.contains("목조 제작대를 열고")), "나무를 벤 농부는 손도끼 단계 건너뜀")
 	check(greeting.woody == GREETING.Woody.WOOD, "건너뛰어도 요령을 모두 들은 상태")
 	await close_farm()
 

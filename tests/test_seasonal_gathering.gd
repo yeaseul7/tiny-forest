@@ -104,7 +104,6 @@ func run() -> void:
 		check(forage.restore_snapshot(state, inv.catalog) and item not in grid.forage.values() and inv.quantity(id) == before and chest.store.total(id) == 1, id + " 재로드·보관 수량 보존")
 		var cash: int = inv.money
 		check(inv.sell({id: 1}) and inv.money == cash + item.sell_price, id + " 계절이 지나도 판매")
-	game.free()
-	await create_timer(0.15).timeout
+	await Fixture.finish_scene(game)
 	print("계절 채집·보관·재생성 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(int(failures > 0))

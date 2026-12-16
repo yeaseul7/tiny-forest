@@ -57,9 +57,9 @@ func run() -> void:
 	check(feet.size() == 2 and feet[1] - feet[0] == Vector2.RIGHT * 24, "두 주민의 발 높이와 좌우 간격 유지")
 	var stationary := home.foot
 	home.advance(0.1, feet[1] + Vector2(6, 0))
-	check(home.foot == stationary, "앞이 막히면 부부가 함께 멈춤")
+	check(home.foot == stationary and home.waiting_for_player, "앞이 막히면 부부가 함께 멈춤")
 	home.advance(0.1, Vector2.ZERO)
-	check(home.foot != stationary and home.facing == &"right", "길이 열리면 함께 다시 걷기")
+	check(home.foot != stationary and home.facing == &"right" and not home.waiting_for_player, "길이 열리면 함께 다시 걷기")
 	home.advance(5.0, Vector2.ZERO)
 	check(not home.outside() and home.resident_feet().is_empty(), "악천후에는 두 사람 모두 실내에 머묾")
 	var legacy := grid.snapshot()
@@ -85,6 +85,7 @@ func run() -> void:
 	snapshot.erase("couple_rise_time")
 	check(next.restore_snapshot(snapshot, inventory.catalog, {home.lot.position: true}) and next.couple_home.lot.has_area() and not next.couple_home.lot.has_point(home.lot.position), "이전 저장의 점유 칸을 피해 배치")
 	check_village_outing()
+	await check_waiting_bubble()
 	print("귀농 부부 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(int(failures > 0))
 
@@ -103,7 +104,7 @@ func check_village_outing() -> void:
 	var stopped := home.foot
 	var direction: Vector2 = stopped.direction_to(home._outing_foot(home._outing_time + 0.1))
 	home.advance(0.1, home.resident_feet()[0] + direction * 9.0, grid, true)
-	check(home.foot == stopped and home.facing == &"idle", "광장으로 가다 플레이어가 길을 막으면 기다림")
+	check(home.foot == stopped and home.facing == &"idle" and home.waiting_for_player, "광장으로 가다 플레이어가 길을 막으면 기다림")
 	home.advance(30.0, Vector2.INF, grid, true)
 	check(home.at_village_bench() and home.facing == &"seated" and home.foot.is_equal_approx(grid.yard_prop_foot(bench) + Vector2.DOWN), "광장 벤치에 도착해 나란히 착석")
 	home.advance(30.0, Vector2.INF, grid, false)
@@ -113,3 +114,42 @@ func check_village_outing() -> void:
 	home.advance(30.0, Vector2.INF, grid, false)
 	home.advance(5.0, Vector2.INF, grid, false)
 	check(home.indoors and not home.at_village_bench(), "광장에 있다가 비가 오면 돌아와 실내로 들어감")
+
+func check_waiting_bubble() -> void:
+	var game = preload("res://game/main.tscn").instantiate()
+	root.add_child(game)
+	preload("res://tests/work_fixture.gd").finish_first_greeting(game)
+	game.set_process(false)
+	var player = game.get_node("Farm/Player")
+	player.set_physics_process(false)
+	var home = game.grid.couple_home
+	home.advance(4.4, Vector2.INF, game.grid, true)
+	var stopped: Vector2 = home.foot
+	var direction := stopped.direction_to(home._outing_foot(home._outing_time + 0.1))
+	player.position = home.resident_feet()[0] + direction * 9.0
+	home.advance(0.1, player.position, game.grid, true)
+	var view = game.get_node("Farm/FarmView")
+	view.show_couple()
+	var couple: AnimatedSprite2D = view._couple
+	check(couple.animation == &"idle" and couple.is_playing() and couple.sprite_frames.get_frame_count(&"idle") == 4, "길이 막히면 네 프레임의 눈 깜빡임 재생")
+	var bubble = game.get_node("HUD/CoupleAmbient")
+	var line = bubble.get_node("Line")
+	game._update_couple_ambient(0.5)
+	check(not bubble.visible, "잠깐 스치는 동안에는 말풍선을 숨김")
+	game._update_couple_ambient(0.25)
+	var story: Array = game._couple_ambient_story[1]
+	check(bubble.visible and line.text == story[0] and not player.interaction_blocked, "고른 대화의 첫 대사를 조작을 잠그지 않고 표시")
+	for index in range(1, story.size()):
+		game._update_couple_ambient(5.0)
+		check(bubble.visible and line.text == story[index], "고른 이야기의 대사를 차례로 표시")
+	game._update_couple_ambient(5.0)
+	game._update_couple_ambient(30.0)
+	check(not bubble.visible and home.foot == stopped, "한 번의 대기는 한 대화만 재생")
+	player.position = stopped + Vector2(0, 80)
+	home.advance(0.1, player.position, game.grid, true)
+	game._update_couple_ambient(0.1)
+	view.show_couple()
+	check(couple.animation == home.facing and couple.animation != &"idle" and couple.is_playing(), "길이 비면 대기 동작에서 보행으로 전환")
+	check(not bubble.visible and home.foot != stopped, "길이 비면 말풍선을 숨기고 함께 걷기 재개")
+	game.free()
+	await process_frame

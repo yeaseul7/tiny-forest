@@ -5,6 +5,7 @@ signal discard_requested
 const ItemTooltip := preload("res://features/inventory/item_tooltip.gd")
 const NORMAL := preload("res://assets/ui/slot.png")
 const GOLD := preload("res://assets/ui/slot_gold.png")
+const QUICK_SIZE_REDUCTION := 12
 
 var controller: Control
 var quick := false
@@ -18,10 +19,13 @@ func setup(ui: Control, is_quick: bool, slot_index: int, thin_bag := false) -> v
 	quick = is_quick
 	_thin_bag = thin_bag
 	index = slot_index
-	$Key.text = str(index + 1) if quick else ""
+	$Key.text = str((index + 1) % 10) if quick else ""
 	$Key.visible = quick
-	if not quick:
-		$Icon.position.x = 8
+	if quick:
+		custom_minimum_size -= Vector2.ONE * QUICK_SIZE_REDUCTION
+	else:
+		$Icon.offset_left = 8
+		$Icon.offset_right = -8
 	pressed.connect(func(): controller.choose(self))
 	mouse_entered.connect(_tint_socket.bind(Color(1.10, 1.08, 1.02)))
 	mouse_exited.connect(_tint_socket.bind(Color.WHITE))
@@ -49,7 +53,7 @@ func refresh(id: String, item: Resource, quantity: int, selected: bool) -> void:
 			$Key.theme_type_variation = &"SelectedQuickSlotNumber" if selected else &"QuickSlotNumber"
 	if item == null:
 		# 맨손은 필드에서 툴팁을 띄우지 않고, 가방에서는 등록 안내만 보인다.
-		tooltip_text = ((tr("%d번 · 맨손") % (index + 1)) if quick else tr("빈 소지품 칸")) if controller.panel.visible else ""
+		tooltip_text = ((tr("%d번 · 맨손") % int($Key.text)) if quick else tr("빈 소지품 칸")) if controller.panel.visible else ""
 		return
 	tooltip_text = tr(item.display_name)
 
@@ -83,8 +87,8 @@ func _get_drag_data(_position: Vector2) -> Variant:
 	var holder := Control.new()
 	var preview := TextureRect.new()
 	preview.texture = $Icon.texture
-	preview.position = Vector2(-16, -16)
-	preview.size = Vector2(32, 32)
+	preview.size = $Icon.size
+	preview.position = -preview.size * 0.5
 	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	preview.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	holder.add_child(preview)
@@ -110,7 +114,7 @@ func _make_custom_tooltip(value: String) -> Object:
 	if controller.panel.visible:
 		var hint := Label.new()
 		hint.theme_type_variation = &"TooltipLabel"
-		hint.text = tr("드래그로 등록 · 우클릭으로 해제") if quick else tr("1–6 또는 드래그 · 퀵슬롯 등록\n우클릭 · 폐기 메뉴")
+		hint.text = tr("드래그로 등록 · 우클릭으로 해제") if quick else tr("1–9, 0 또는 드래그 · 퀵슬롯 등록\n우클릭 · 폐기 메뉴")
 		if controller.has_method("slot_hint"):
 			hint.text = controller.slot_hint(self)
 		tip.add_child(hint)

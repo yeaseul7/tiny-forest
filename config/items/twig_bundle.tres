@@ -1,9 +1,8 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" format=3 uid="uid://70trwpaul6gh"]
 
-[ext_resource type="Script" path="res://config/item_definition.gd" id="item"]
-[ext_resource type="Texture2D" path="res://assets/items/twig_bundle.png" id="icon"]
-
-[ext_resource type="Script" path="res://config/placement_shape.gd" id="shape"]
+[ext_resource type="Texture2D" uid="uid://d2p61pmfls42l" path="res://assets/items/twig_bundle.png" id="icon"]
+[ext_resource type="Script" uid="uid://fn3qirx6n5ge" path="res://config/item_definition.gd" id="item"]
+[ext_resource type="Script" uid="uid://bkx4u36ut40cx" path="res://config/placement_shape.gd" id="shape"]
 
 [sub_resource type="Resource" id="placement"]
 script = ExtResource("shape")
@@ -11,10 +10,10 @@ foot_fraction = 0.3125
 
 [resource]
 script = ExtResource("item")
-placement = SubResource("placement")
 id = "twig_bundle"
 display_name = "나뭇가지 더미"
 description = "바닥에 놓은 뒤 풀면 나뭇가지 100개를 돌려받습니다."
 kind = 6
+placement = SubResource("placement")
 icon = ExtResource("icon")
 consumable = true

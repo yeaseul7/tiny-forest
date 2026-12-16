@@ -13,7 +13,7 @@ signal woody_changed
 signal woody_visit_finished
 
 # 저장에 진행 중인 단계만 기록한다. 이 필드가 없는 기존 농장은 인사를 마친 상태다.
-enum Phase { DONE, APPROACH, NAME = 4, COMPLIMENT = 5, GIFT = 10 }
+enum Phase { DONE, APPROACH, NAME = 4, COMPLIMENT = 5, WORKBENCH_GIFT = 10, SEED_GIFT = 11 }
 enum Feast { NOT_OFFERED, ACTIVE, DELIVERED }
 # 이장님의 김장 준비 의뢰 상태. 숙련도는 쪽파 수확 미션에서 올린다.
 enum Kimjang { NOT_OFFERED, ACTIVE, DELIVERED }
@@ -21,7 +21,8 @@ enum ShopIntro { NOT_STARTED, EXPECTED, HELLO, MARKET, OFFER, SHORTAGE, REQUEST,
 # 시금치를 기다리는 동안 이장님이 목수 우디를 소개한다. 우디는 손도끼 제작 → 작은 나무 베기 → 목재 쓰임새 순으로 요령을 알려 준다.
 # NONE: 소개 전, INTRODUCED: 소개를 들음, MET: 손도끼를 권함, AXE: 베는 요령을 들음, WOOD: 목재 쓰임새까지 들음.
 enum Woody { NONE, INTRODUCED, MET, AXE, WOOD }
-const WOODY_PORTRAIT := preload("res://assets/portraits/woody.png")
+enum WoodyMood { NEUTRAL, HAPPY, SURPRISED, WORRIED }
+const WOODY_PORTRAITS := preload("res://assets/portraits/woody.png")
 const WOODY_INTRO := [
 	"마을 위쪽에 우디라는 목수가 살고 있다네.",
 	"가면 도움이 될걸세 한번 들러 보게.",
@@ -31,6 +32,7 @@ const WOODY_HATCHET_HINT := "작은 나무부터 베어 봐. 다시 자라려면
 const WOODY_REPAIR_REQUEST := "목재를 구해다줄래? %d개가 모이면 나한테 가져다줘."
 const ShopOrder := preload("res://features/greeting/shop_order.gd")
 const DialogueWrap := preload("res://features/ui/dialogue_wrap.gd")
+const Player := preload("res://features/player/player.gd")
 # 과거 저장의 비료 수업 상태 번호를 보존한다.
 enum Lesson { NONE, SOIL, OFFER, VINE, BENCH, ASSIGNED, COMPLETE, INVITED, PAST, TEA, CATCH_UP, HINT }
 
@@ -41,21 +43,73 @@ const HOE_REQUEST_LINE := "자네 호미로 나물 하나만 캐다 주겠나?"
 const HOE_REMINDER := "호미로 뿌리 밑 흙을 살짝 들어 보게. 어떤 작물이든 좋다네."
 const HOE_THANKS := "뿌리가 실하구먼! 내 호미는… 허허, 창고에 있었다네."
 const FEAST_IDLE := "잔치에 쓸 깨를 볶았더니 온 집에 고소한 냄새가 가득하구먼."
+const WOODY_YARD_LINES := [
+	"오, 한 번에 쫙 갈라졌네!",
+	"이 장작은 아랫집에 좀 갖다 줄까?",
+	"이 나뭇결 좀 봐. 물결 같네.",
+	"이만하면 됐어. 나머진 더 자라라.",
+]
+const WOODY_ROOM_LINES := [
+	"강아지 집 문턱은 좀 더 낮춰야겠어.",
+	"대팻밥이 꼭 사과 껍질 같네.",
+	"이 자투리로 문손잡이나 만들까?",
+	"빗소리에 대패 소리, 제법 잘 어울리네.",
+]
+const WOODY_REST_LINES := [
+	"오늘은 도끼도 나도 쉬는 날이야.",
+	"지붕이 튼튼하니 마음이 놓이네.",
+	"이럴 땐 따뜻한 차 한 잔이지.",
+]
+
 const WOODY_DAILY_LINES := [
 	"잔칫날엔 평상에 둘러앉아서 이야기 나누면 좋겠어.",
 	"나무도 결을 보고 다뤄야 오래 써. 급할수록 한 번 더 들여다보는 게 좋아.",
 	"비 오는 날엔 나무에 습기가 차. 그럴 땐 목공소 문을 열어 바람부터 들여.",
 ]
 const WOODY_BENCH_HINT := "마을회관 평상이 부러졌더라. 잔치 전에 고쳐야겠어."
+const WOODY_AXE_REACTION := "오, 벌써 손도끼가 있네!"
+const WOODY_FIRST_CHOP := "벌써 나무도 베어 봤구나? 손이 제법 야무진데."
+const WOODY_PRAISE := "제법인데? 목재는 도구에도, 가구에도 쓰여."
+const WOODY_THANKS := "고마워! 이제 수리할 수 있겠어!"
+const WOODY_REPAIRED := "네가 가져온 목재로 평상을 고쳤어. 이젠 여럿이 앉아도 끄떡없어!"
+const WOODY_FEAST_MEMORY := "평상에 앉아 이야기 나누던 거 기억나? 다음 잔치에도 쓰자고 잘 닦아 놨어."
+const WOODY_MOODS := {
+	WOODY_HELLO: WoodyMood.HAPPY,
+	WOODY_AXE_REACTION: WoodyMood.SURPRISED,
+	WOODY_FIRST_CHOP: WoodyMood.SURPRISED,
+	WOODY_PRAISE: WoodyMood.HAPPY,
+	WOODY_THANKS: WoodyMood.HAPPY,
+	WOODY_REPAIRED: WoodyMood.HAPPY,
+	WOODY_FEAST_MEMORY: WoodyMood.HAPPY,
+	WOODY_BENCH_HINT: WoodyMood.WORRIED,
+}
 
 const REMARK_LINES := {
-	"fertilizer": "오, 벌써 만들어 보았다고? 허허, 자네도 이제 제법 농부 티가 나는구먼!",
 	"farming_level": "자네 밭이 날로 좋아지는구먼. 지나가다 보면 내 다 보인다네.",
 	"rare_harvest": "실한 놈을 거뒀다면서? 비료 덕을 봤나 보구먼. 허허.",
 	"shop_order": "상점 주인이 자네 작물 칭찬을 어찌나 하던지. 내 어깨가 다 으쓱하더군.",
 	"shop_repair": "마을회관 평상 고치는 데 목재를 보탰다며? 덕분에 잔치 준비가 한결 수월하겠구먼.",
 	"farm_expanded": "밭을 넓혔구먼. 너무 무리하지는 말게나.",
 }
+const HEADMAN_YARD_LINES := [
+	"허허, 밭 한 바퀴 돌면 밥맛이 난다네.",
+	"새싹이 날 땐 나도 매일 들여다봤지.",
+	"흙 묻은 장화가 제일 편하구먼.",
+	"밭일은 둘이 하면 금세라네.",
+]
+const HEADMAN_ROOM_LINES := [
+	"허허, 차를 두 잔 우려 놓길 잘했구먼.",
+	"저 찻잔도 나랑 나이가 비슷하다네.",
+	"이 마루에 앉으면 옛날 생각이 난다네.",
+	"나물은 여럿이 무쳐야 맛이 나지.",
+]
+const AMBIENT_SEASONS := {
+	"spring": "봄나물 한 줌이면 밥 한 그릇 뚝딱이지.",
+	"summer": "여름엔 오이 한 입이 참 시원하다네.",
+	"autumn": "고구마 굽는 냄새가 그리운 계절이구먼.",
+	"winter": "겨울 밭도 봄을 준비하고 있다네.",
+}
+
 const IDLE_LINES := [
 	"밭을 돌보는 것도 좋지만 너무 무리하지는 말게. 농사는 하루 이틀 하고 말 일이 아니니 말일세.",
 	"비 온 다음 날 흙 냄새가 참 좋다네. 그런 날은 일 안 해도 밭에 나가고 싶어지지.",
@@ -84,9 +138,8 @@ const SEASON_IDLE_LINES := {
 }
 const FEAST_THANKS_LINES := [
 	"고맙네! 자네가 기른 시금치를 맛보게 되는구먼.",
-	"참, 비료는 써 봤나?",
-	"목조 제작대에서 잡초 한 포기와 덩굴 한 줄기를 섞으면 소똥 비료를 만들 수 있다네.",
-	"다음에 씨앗을 심거든 한 번 써 보게나.",
+	"소똥 비료 만드는 법을 알려주겠네. 작물이 더 빨리 자란다네.",
+	"잡초와 덩굴을 모아 목조 제작대에서 직접 만들어 보게나!",
 ]
 
 const FERTILIZER_RECIPE := "recipe_fertilizer"
@@ -99,7 +152,8 @@ const KIMJANG_REWARD := "headman_deliver_scallion"
 const LINES := {
 	Phase.NAME: "어서 오게. 난 이 마을 이장일세. 자네 이름은 뭔가?",
 	Phase.COMPLIMENT: "%s라… 반갑네! 마침 곧 마을 잔치라네.",
-	Phase.GIFT: "이 제작대는 내 선물일세. 시금치 씨앗도 한 봉 더 챙겼네.",
+	Phase.WORKBENCH_GIFT: "이 제작대는 내 선물일세.",
+	Phase.SEED_GIFT: "시금치 씨앗도 한 봉 더 챙겼네.",
 }
 
 @export_range(1, 9999) var feast_delivery_reward := 30
@@ -138,6 +192,8 @@ var _headman: Node2D
 var _visitor: Node
 var _window_size := Vector2i.ZERO
 var _visit_lines := PackedStringArray()
+var _explaining_fertilizer := false
+var _recipe_notice_pending := false
 var _offering_feast := false
 var _offering_kimjang := false
 var _offering_hoe := false
@@ -152,7 +208,6 @@ var _last_woody_line := ""
 # 이장님이 이미 이야기한 성과. 농사 레벨은 "farming_level_2"처럼 레벨마다 따로 기록한다.
 var headman_remarks: Array[String] = []
 @onready var _headman_portrait: Texture2D = $Dialogue/Portrait.texture
-@onready var _portrait_size: Vector2 = $Dialogue/Portrait.size
 
 func _ready() -> void:
 	set_process(false)
@@ -161,6 +216,8 @@ func _ready() -> void:
 	name_field.text_submitted.connect(_confirm_name)
 	%Confirm.pressed.connect(func(): _confirm_name(name_field.text))
 	%Next.pressed.connect(_advance)
+	%SkipOffer.pressed.connect(_skip_visit_dialogue)
+	%DeclineOffer.pressed.connect(_decline_offer)
 	$Dialogue.visibility_changed.connect(_stop_headman_motion_when_closed)
 
 static func meeting_foot(grid: RefCounted) -> Vector2:
@@ -175,8 +232,8 @@ func begin(player: Node2D, headman: Node2D, from_phase: Phase, journey := {}) ->
 	phase = from_phase
 	if phase > Phase.APPROACH and phase < Phase.NAME:
 		phase = Phase.NAME
-	elif phase > Phase.COMPLIMENT:
-		phase = Phase.GIFT
+	elif phase > Phase.COMPLIMENT and phase < Phase.WORKBENCH_GIFT:
+		phase = Phase.WORKBENCH_GIFT
 	_headman = headman
 	_visitor = headman.get_node("Visit")
 	player.position = meeting_foot(player.grid)
@@ -199,6 +256,10 @@ func can_offer_shop_order(inventory: RefCounted) -> bool:
 
 func can_offer_feast() -> bool:
 	return phase == Phase.DONE and not player_name.is_empty() and feast == Feast.NOT_OFFERED
+
+func needs_first_workbench(inventory: RefCounted) -> bool:
+	return phase == Phase.DONE and not player_name.is_empty() and inventory.quantity(FarmGrid.BENCH_ITEM) > 0 \
+		and inventory.progression.history.count("place", FarmGrid.BENCH_ITEM) == 0
 
 func update_festival_weather(raining: bool) -> void:
 	if festival_rain != raining:
@@ -228,7 +289,8 @@ func guest_dialogue(speaker: String, portrait: Texture2D, lines: PackedStringArr
 	_show_line()
 
 func is_request_ready(inventory: RefCounted) -> bool:
-	return can_announce_festival(inventory) or can_offer_feast() or can_report_request(inventory) or can_offer_kimjang(inventory) \
+	return can_announce_festival(inventory) or (can_offer_feast() and not needs_first_workbench(inventory)) \
+		or can_report_request(inventory) or can_offer_kimjang(inventory) \
 		or shop_order.can_offer_hoe_lesson(inventory)
 
 ## 김장은 비료를 만들어 본 뒤 부탁한다. 숙련도는 쪽파 씨앗 해금에 쓰인다.
@@ -282,9 +344,10 @@ func visit(headman: Node2D, inventory: RefCounted, at_home := false) -> void:
 			if inventory.deliver_harvest(FEAST_CROP.id, feast_quantity, "headman"):
 				feast = Feast.DELIVERED
 				lesson = Lesson.ASSIGNED
+				_explaining_fertilizer = true
 				_visit_lines.append_array(FEAST_THANKS_LINES)
-				if _progression.learn_recipe(FERTILIZER_RECIPE):
-					_show_recipe_effect()
+				# 습득은 전달과 함께 기록하고 연출만 설명 페이지까지 미룬다.
+				_recipe_notice_pending = _progression.learn_recipe(FERTILIZER_RECIPE)
 				feast_changed.emit()
 			else:
 				_visit_lines.append("시금치는 다 거뒀나? 농사가 생각처럼 쉽지는 않다네.")
@@ -370,8 +433,6 @@ static func idle_lines(season: String) -> Array:
 func achieved_remarks(inventory: RefCounted) -> Array[String]:
 	var progress: RefCounted = inventory.progression
 	var ids: Array[String] = []
-	if lesson == Lesson.COMPLETE or inventory.progression.history.count("craft", "fertilizer") > 0:
-		ids.append("fertilizer")
 	if progress.level("farming") >= 2:
 		ids.append("farming_level_%d" % progress.level("farming"))
 	for key: String in progress.history.records:
@@ -413,15 +474,16 @@ func _fit_dialogue() -> void:
 	panel.size = Vector2(minf(526, logical_width - inset.x * 2), 155 if compact else 148)
 	panel.position = Vector2(screen.get_center().x - panel.size.x * ui_scale * 0.5, screen.end.y - panel.size.y * ui_scale - inset.y).round()
 	actors_focus = Vector2(screen.get_center().x, lerpf(screen.position.y, panel.position.y, 0.8)).round()
-	var left := 100 if compact else 138
+	# 두 사람이 함께 나온 초상화에만 가로 여백을 더 준다.
 	var portrait: TextureRect = $Dialogue/Portrait
-	portrait.position = Vector2(8, 37) if compact else Vector2(19, 7)
-	portrait.scale = Vector2.ONE * (0.66 if compact else 0.84)
-	portrait.size = _portrait_size
-	if portrait.texture and portrait.texture.get_width() > _portrait_size.x:
-		portrait.size.x = portrait.texture.get_width()
-		left = ceili(portrait.position.x + portrait.size.x * portrait.scale.x + 17)
-	$Dialogue/Nameplate.position.x = left - 5
+	var paired := portrait.texture != null and portrait.texture.get_width() > portrait.texture.get_height()
+	var width := (94 if compact else 144) if paired else (84 if compact else 116)
+	$Dialogue/PortraitWell.offset_right = 10 + width
+	portrait.position = Vector2(13, 12)
+	portrait.size = Vector2(width - 6, panel.size.y - 48)
+	$Dialogue/Nameplate.size.x = width - 8
+	$Dialogue/Page.offset_left = width + 16
+	var left := width + 30
 	$Dialogue/Speech.offset_left = left
 	%NameRow.offset_left = left
 	%Confirm.custom_minimum_size.x = 56 if compact else 80
@@ -429,19 +491,31 @@ func _fit_dialogue() -> void:
 		_present_speech()
 
 func _show_line() -> void:
-	if not talking_to_woody and not _guest_done.is_valid():
+	if talking_to_woody:
+		$Dialogue/Portrait.texture = woody_portrait(WOODY_MOODS.get(_visit_lines[0], WoodyMood.NEUTRAL))
+	elif not _guest_done.is_valid():
 		var body = $Interior.host if $Interior.visible else _headman.get_node("Art/Body")
 		body.start_front_talking()
 	$Dialogue.show()
 	var entering := phase == Phase.NAME
 	%NameRow.visible = entering
 	%Next.visible = not entering
-	$Dialogue/Speech.offset_top = 42 if entering else 49
-	$Dialogue/Speech.offset_bottom = 83 if entering else 105
+	var offer := not entering and _has_quest_offer()
+	var choosing := offer and _visit_lines.size() == 1
+	%SkipOffer.visible = (offer or _explaining_fertilizer) and _visit_lines.size() > 1
+	%DeclineOffer.visible = choosing
+	%Next.focus_mode = Control.FOCUS_ALL if offer or _explaining_fertilizer else Control.FOCUS_NONE
+	$Dialogue/Page/Rule.visible = not entering
+	$Dialogue/Speech.offset_bottom = 84 if entering else 92
 	_present_speech()
 	if not entering:
-		var last_line := phase == Phase.GIFT or _visit_lines.size() == 1
+		var last_line := phase == Phase.SEED_GIFT or _visit_lines.size() == 1
 		%Next.text = tr(_closing_caption() if last_line else "다음")
+		if _explaining_fertilizer:
+			if _recipe_notice_pending and _visit_lines.size() < FEAST_THANKS_LINES.size():
+				_recipe_notice_pending = false
+				_show_recipe_effect()
+			%Next.grab_focus()
 	if entering:
 		_update_confirm(name_field.text)
 		name_field.grab_focus()
@@ -502,7 +576,7 @@ func _with_copula(rest: String) -> String:
 func _wrap_speech(text: String) -> void:
 	var speech: RichTextLabel = $Dialogue/Speech
 	speech.language = DialogueWrap.language()
-	var margin := 20.0
+	var margin := 24.0
 	var room: float = $Dialogue.size.x - speech.offset_left - margin
 	var frame := speech.get_theme_stylebox("normal").get_minimum_size().x + 2
 	var width := DialogueWrap.balanced_width(text, speech.get_theme_font("normal_font"), speech.get_theme_font_size("normal_font_size"), room - frame)
@@ -524,22 +598,57 @@ func _confirm_name(value: String) -> void:
 	_show_line()
 	name_confirmed.emit()
 
-## 마지막 대사의 버튼 문구. 새 의뢰를 받는 대화는 '수락', 그 밖에는 '닫기'다.
 func _closing_caption() -> String:
+	if _explaining_fertilizer:
+		return "네, 만들어 볼게요!"
+	return "수락" if _has_quest_offer() else "닫기"
+
+func _has_quest_offer() -> bool:
+	return _offering_feast or _offering_kimjang or _offering_hoe or _offering_repair
+
+func _skip_visit_dialogue() -> void:
+	if not %SkipOffer.is_visible_in_tree():
+		return
+	var last_line := tr("시금치 %d포기를 길러서 가져다주겠나?") % feast_quantity if _offering_feast else _visit_lines[-1]
+	_visit_lines = PackedStringArray([last_line])
+	_show_line()
+	%Next.grab_focus()
+
+func _decline_offer() -> void:
+	if not %DeclineOffer.is_visible_in_tree():
+		return
+	_offering_feast = false
+	_offering_kimjang = false
+	_offering_hoe = false
+	_introducing_woody = false
+	_visit_lines.clear()
 	if talking_to_woody:
-		return "수락" if _offering_repair else "닫기"
-	var accepting := _offering_feast or _offering_kimjang or _offering_hoe
-	return "수락" if accepting else "닫기"
+		_end_woody_talk()
+	else:
+		_finish_visit_dialogue()
 
 func _input(event: InputEvent) -> void:
 	# 글자·커서·한글 조합 확정은 LineEdit의 GUI 입력 경로에서 처리한다.
 	if phase == Phase.NAME:
 		return
-	# 다음 버튼 위의 마우스 입력은 버튼이 받아 호버·누름을 표시하고 pressed로 한 번만 넘긴다.
+	if phase >= Phase.COMPLIMENT:
+		for action in Player.MOVE_ACTIONS:
+			if event.is_action_pressed(action):
+				# 첫 걸음은 농부가 같은 입력 이벤트로 처리한다.
+				_finish_intro()
+				return
+	# 대화 버튼의 마우스 입력과 키보드 포커스 이동은 GUI에 맡긴다.
 	var mouse := event as InputEventMouse
 	if mouse and $RoomRequestCorner/ActiveRequest.covers_pointer(mouse):
 		return
-	if mouse and %Next.is_visible_in_tree() and %Next.get_global_rect().has_point(mouse.position):
+	for button: Button in [%Next, %SkipOffer, %DeclineOffer]:
+		if not button.is_visible_in_tree():
+			continue
+		if mouse and button.get_global_rect().has_point(mouse.position):
+			return
+		if button.has_focus() and event.is_action("ui_accept"):
+			return
+	if (_has_quest_offer() or _explaining_fertilizer) and (event.is_action("ui_focus_next") or event.is_action("ui_focus_prev")):
 		return
 	get_viewport().set_input_as_handled()
 	if phase == Phase.APPROACH or event.is_echo():
@@ -548,6 +657,8 @@ func _input(event: InputEvent) -> void:
 		$Interior.interact(event)
 		return
 	var click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed
+	if click and %DeclineOffer.is_visible_in_tree():
+		return
 	if not click and not event.is_action_pressed("ui_accept") and not event.is_action_pressed("use_tool"):
 		return
 	_advance()
@@ -594,19 +705,32 @@ func _advance() -> void:
 			woody_changed.emit()
 		if talking_to_woody:
 			if _offering_repair:
+				var before := woody
+				if has_chopped(_visit_inventory):
+					woody = Woody.WOOD
+				elif woody < Woody.MET:
+					woody = Woody.MET
 				shop_order.accept_at_woody(_visit_inventory)
+				if woody != before:
+					woody_changed.emit()
 			_end_woody_talk()
 			return
 		_finish_visit_dialogue()
 	elif phase == Phase.COMPLIMENT:
-		phase = Phase.GIFT
+		phase = Phase.WORKBENCH_GIFT
+		_show_line()
+	elif phase == Phase.WORKBENCH_GIFT:
+		phase = Phase.SEED_GIFT
 		_show_line()
 	else:
-		phase = Phase.DONE
-		set_process_input(false)
-		set_process(false)
-		hide()
-		finished.emit()
+		_finish_intro()
+
+func _finish_intro() -> void:
+	phase = Phase.DONE
+	set_process_input(false)
+	set_process(false)
+	hide()
+	finished.emit()
 
 func _show_recipe_effect() -> void:
 	var notice: Control = %RecipeNotice
@@ -625,6 +749,8 @@ func _show_recipe_effect() -> void:
 	recipe_revealed.emit()
 
 func _finish_visit_dialogue() -> void:
+	_explaining_fertilizer = false
+	_recipe_notice_pending = false
 	$Dialogue.hide()
 	%RecipeNotice.hide()
 	if $Interior.visible:
@@ -674,17 +800,23 @@ static func has_hatchet(inventory: RefCounted) -> bool:
 static func has_chopped(inventory: RefCounted) -> bool:
 	return inventory.progression.history.count("chop") > 0
 
+static func woody_portrait(mood: WoodyMood) -> AtlasTexture:
+	var face := AtlasTexture.new()
+	face.atlas = WOODY_PORTRAITS
+	var width := WOODY_PORTRAITS.get_width() / WoodyMood.size()
+	face.region = Rect2(mood * width, 0, width, WOODY_PORTRAITS.get_height())
+	return face
+
 ## 필드에서 우디에게 말을 건다. 이미 손도끼를 만들었거나 나무를 벤 농부에게는 해당 요령을 건너뛴다.
 func talk_to_woody(inventory: RefCounted) -> void:
 	talking_to_woody = true
 	_visit_inventory = inventory
-	$Dialogue/Portrait.texture = WOODY_PORTRAIT
 	$Dialogue/Nameplate/Speaker.text = "우디"
 	var before := woody
 	if shop_order.woody_active():
 		if shop_order.hand_wood_to_woody(inventory):
 			woody_repair_remarked = true
-			_visit_lines.append("고마워! 이제 수리할 수 있겠어!")
+			_visit_lines.append(WOODY_THANKS)
 		elif woody < Woody.WOOD:
 			_woodcutting_advice(inventory)
 		else:
@@ -693,23 +825,19 @@ func talk_to_woody(inventory: RefCounted) -> void:
 		if woody < Woody.MET:
 			_visit_lines.append(WOODY_HELLO)
 		elif woody < Woody.WOOD and has_chopped(inventory):
-			_visit_lines.append("제법인데? 목재는 도구에도, 가구에도 쓰여.")
+			_visit_lines.append(WOODY_PRAISE)
 		_visit_lines.append(WOODY_BENCH_HINT)
 		_visit_lines.append(tr(WOODY_REPAIR_REQUEST) % ShopOrder.WOOD_GOAL)
 		_offering_repair = true
-		if has_chopped(inventory):
-			woody = Woody.WOOD
-		elif woody < Woody.MET:
-			woody = Woody.MET
 	elif woody < Woody.WOOD:
 		_woodcutting_advice(inventory)
 	elif shop_order.repair_finished(inventory) and not woody_repair_remarked:
 		woody_repair_remarked = true
-		_visit_lines.append("네가 가져온 목재로 평상을 고쳤어. 이젠 여럿이 앉아도 끄떡없어!")
+		_visit_lines.append(WOODY_REPAIRED)
 	else:
 		var lines := WOODY_DAILY_LINES.duplicate()
 		if feast_held:
-			lines.append("평상에 앉아 이야기 나누던 거 기억나? 다음 잔치에도 쓰자고 잘 닦아 놨어.")
+			lines.append(WOODY_FEAST_MEMORY)
 		if not shop_order.repair_finished(inventory):
 			lines.append(WOODY_BENCH_HINT)
 		lines.erase(_last_woody_line)
@@ -728,20 +856,21 @@ func _woodcutting_advice(inventory: RefCounted) -> void:
 	if meeting:
 		_visit_lines.append(WOODY_HELLO)
 	if has_chopped(inventory):
-		_visit_lines.append("벌써 나무도 베어 봤구나? 손이 제법 야무진데." if meeting else "제법인데? 목재는 도구에도, 가구에도 쓰여.")
+		_visit_lines.append(WOODY_FIRST_CHOP if meeting else WOODY_PRAISE)
 		if shop_order.wood == ShopOrder.Wood.NONE and not shop_order.repair_finished(inventory):
 			_visit_lines.append(WOODY_BENCH_HINT)
 		woody = Woody.WOOD
 	elif has_hatchet(inventory):
 		if woody < Woody.AXE:
-			_visit_lines.append("오, 벌써 손도끼가 있네!")
+			_visit_lines.append(WOODY_AXE_REACTION)
 		_visit_lines.append(WOODY_HATCHET_HINT)
 		woody = Woody.AXE
-	elif meeting:
-		_visit_lines.append("농장에 쓸 나무가 필요하지? 손도끼부터 하나 만들어 보는 건 어때?")
-		woody = Woody.MET
 	else:
-		_visit_lines.append("손도끼는 나뭇가지 두 개랑 돌멩이 두 개면 제작대에서 만들 수 있어.")
+		var recipe: Resource = inventory.progression.recipes["recipe_axe"]
+		_visit_lines.append(tr("손도끼엔 나뭇가지 %d개랑 돌멩이 %d개가 필요해. 풀밭에서 주워 와.") % [recipe.materials["twig"], recipe.materials["pebble"]])
+		_visit_lines.append(tr("목조 제작대를 열고 ‘%s’에서 손도끼를 골라 만들어 봐.") % tr(recipe.category))
+		if meeting:
+			woody = Woody.MET
 
 func _end_woody_talk() -> void:
 	talking_to_woody = false

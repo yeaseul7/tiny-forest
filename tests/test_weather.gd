@@ -93,7 +93,7 @@ func run() -> void:
 	grid.till(after_rain)
 	check(grid.is_watered(dry_before) and not grid.is_watered(after_rain), "비가 그쳐도 젖은 흙은 마르지 않고, 이후 경작한 칸은 마른 상태")
 
-	game.queue_free()
+	await preload("res://tests/work_fixture.gd").finish_scene(game)
 	for file in [path, path + ".legacy"]:
 		if FileAccess.file_exists(file):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(file))

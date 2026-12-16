@@ -1,23 +1,7 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://x4cgx6wn22xg"]
 
-[ext_resource type="Texture2D" path="res://assets/npcs/shopkeeper_idle.png" id="idle"]
-[ext_resource type="Texture2D" path="res://assets/npcs/shopkeeper_dust.png" id="action"]
-
-[sub_resource type="AtlasTexture" id="idle0"]
-atlas = ExtResource("idle")
-region = Rect2(0, 0, 48, 72)
-
-[sub_resource type="AtlasTexture" id="idle1"]
-atlas = ExtResource("idle")
-region = Rect2(48, 0, 48, 72)
-
-[sub_resource type="AtlasTexture" id="idle2"]
-atlas = ExtResource("idle")
-region = Rect2(96, 0, 48, 72)
-
-[sub_resource type="AtlasTexture" id="idle3"]
-atlas = ExtResource("idle")
-region = Rect2(144, 0, 48, 72)
+[ext_resource type="Texture2D" uid="uid://dvxv7og1y0pif" path="res://assets/npcs/shopkeeper_dust.png" id="action"]
+[ext_resource type="Texture2D" uid="uid://pom7nomdehfc" path="res://assets/npcs/shopkeeper_idle.png" id="idle"]
 
 [sub_resource type="AtlasTexture" id="action0"]
 atlas = ExtResource("action")
@@ -43,6 +27,61 @@ region = Rect2(192, 0, 48, 72)
 atlas = ExtResource("action")
 region = Rect2(240, 0, 48, 72)
 
+[sub_resource type="AtlasTexture" id="idle0"]
+atlas = ExtResource("idle")
+region = Rect2(0, 0, 48, 72)
+
+[sub_resource type="AtlasTexture" id="idle1"]
+atlas = ExtResource("idle")
+region = Rect2(48, 0, 48, 72)
+
+[sub_resource type="AtlasTexture" id="idle2"]
+atlas = ExtResource("idle")
+region = Rect2(96, 0, 48, 72)
+
+[sub_resource type="AtlasTexture" id="idle3"]
+atlas = ExtResource("idle")
+region = Rect2(144, 0, 48, 72)
+
 [resource]
-animations = [{"frames": [{"duration": 1.0, "texture": SubResource("idle0")}, {"duration": 1.0, "texture": SubResource("idle1")}, {"duration": 1.0, "texture": SubResource("idle2")}, {"duration": 1.0, "texture": SubResource("idle3")}], "loop": true, "name": &"idle", "speed": 4.0},
-{"frames": [{"duration": 1.0, "texture": SubResource("action0")}, {"duration": 1.0, "texture": SubResource("action1")}, {"duration": 1.0, "texture": SubResource("action2")}, {"duration": 1.0, "texture": SubResource("action3")}, {"duration": 1.0, "texture": SubResource("action4")}, {"duration": 1.0, "texture": SubResource("action5")}], "loop": false, "name": &"action", "speed": 6.6667}]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("action0")
+}, {
+"duration": 1.0,
+"texture": SubResource("action1")
+}, {
+"duration": 1.0,
+"texture": SubResource("action2")
+}, {
+"duration": 1.0,
+"texture": SubResource("action3")
+}, {
+"duration": 1.0,
+"texture": SubResource("action4")
+}, {
+"duration": 1.0,
+"texture": SubResource("action5")
+}],
+"loop": 0,
+"name": &"action",
+"speed": 6.6667
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("idle0")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle1")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle2")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle3")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 4.0
+}]

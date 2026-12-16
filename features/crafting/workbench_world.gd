@@ -1,5 +1,8 @@
 extends Sprite2D
 
+const ObjectLight := preload("res://features/farm/object_light.gd")
+const GroundShadow := preload("res://features/farm/ground_shadow.gd")
+
 const Guide := preload("res://features/world/placement_guide.gd")
 
 const ART_SCALE := 0.625
@@ -50,6 +53,9 @@ func _show_installed() -> void:
 		return
 	_reason_label.hide()
 	_pose(grid.bench_bounds, grid.bench_facing)
+	ObjectLight.apply(self, self.get_rect())
+	GroundShadow.fit(self, Vector2(texture.get_width() * 1.06, 16))
+	$GroundShadow.show()
 	_overlay.hide()
 	show()
 
@@ -98,6 +104,8 @@ func _invalidate_cells() -> void:
 func _clear_preview() -> void:
 	_overlay.hide()
 	if not grid.bench_bounds.has_area():
+		if has_node("GroundShadow"):
+			$GroundShadow.hide()
 		hide()
 		_reason_label.hide()
 		_invalidate_cells()

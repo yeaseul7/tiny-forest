@@ -224,8 +224,7 @@ func run() -> void:
 	check(work.try_start(), "가을에 여름 오이 맨손 수확")
 	work.advance(3)
 	check(inv.quantity(autumn_produce) == before + 1 and grid.can_plant(cell), "계절 경계 후 한 포기 입고")
-	game.free()
-	await create_timer(0.15).timeout
+	await Fixture.finish_scene(game)
 	print("사계절 작물 48조합 · 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(int(failures > 0))
 

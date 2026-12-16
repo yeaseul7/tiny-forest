@@ -147,6 +147,9 @@ func run() -> void:
 			inv.assign_slot(4, "workbench")
 			inv.add_item("axe")
 			inv.assign_slot(5, "axe")
+			for id_to_equip in ["iron_hoe", "pitchfork", "wheel_hoe", "felling_axe"]:
+				inv.add_item(id_to_equip)
+				inv.assign_slot(inv.first_empty_slot(), id_to_equip)
 			check(inv.first_empty_slot() < 0, "빈 퀵슬롯 없이 채집")
 		work.update_target()
 		check(work.selected_cell == cell and work.action_hint() == "클릭 / Space · %s 줍기" % grid.forage[cell].display_name, "도구를 든 상태로 채집 대상 선택")
@@ -238,8 +241,6 @@ func run() -> void:
 	shop.controls.get_node("%Submit").pressed.emit()
 	shop.controls.get_node("%Submit").pressed.emit()
 	check(inv.money == before_sales + expected and inv.quantity("wood") == 0 and inv.quantity("vine") == owned_vines and inv.quantity("twig") == twigs and inv.quantity("lettuce") == 1 and inv.quantity("fertilizer") == 1, "목재만 한 번 정산하고 다른 자원·수확물·비료 보존")
-	game.free()
-	# 씬 해제 후 Dummy 오디오 믹서가 진행 중인 효과음 참조를 정리한다.
-	await create_timer(0.15).timeout
+	await Fixture.finish_scene(game)
 	print("자연 채집·자원 판매 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(1 if failures else 0)

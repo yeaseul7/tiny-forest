@@ -1,13 +1,14 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://features/greeting/first_greeting.gd" id="script"]
-[ext_resource type="PackedScene" path="res://features/ui/wood_frame.tscn" id="frame"]
+[ext_resource type="PackedScene" path="res://features/ui/dialogue_frame.tscn" id="frame"]
 [ext_resource type="Texture2D" path="res://assets/portraits/village_headman.png" id="portrait"]
-[ext_resource type="Texture2D" path="res://assets/ui/nameplate.png" id="plaque"]
 
 [ext_resource type="PackedScene" path="res://features/greeting/headman_room.tscn" id="room"]
 [ext_resource type="PackedScene" path="res://features/greeting/active_request_panel.tscn" id="request"]
 [ext_resource type="Texture2D" path="res://assets/ui/recipe_scroll.png" id="scroll"]
+
+[ext_resource type="PackedScene" path="res://features/greeting/couple_ambient_bubble.tscn" id="ambient"]
 
 [node name="FirstGreeting" type="CanvasLayer"]
 layer = 3
@@ -15,6 +16,9 @@ visible = false
 script = ExtResource("script")
 
 [node name="Interior" parent="." instance=ExtResource("room")]
+furniture = Array[Rect2]([Rect2(12, 94, 49, 66), Rect2(162, 73, 37, 15), Rect2(198, 117, 50, 27)])
+
+[node name="AmbientBubble" parent="." instance=ExtResource("ambient")]
 
 [node name="RoomRequestCorner" type="VBoxContainer" parent="."]
 visible = false
@@ -27,15 +31,15 @@ mouse_filter = 2
 
 [node name="Dialogue" parent="." instance=ExtResource("frame")]
 visible = false
-offset_right = 668.0
+offset_right = 526.0
 offset_bottom = 148.0
 texture_filter = 1
 
 [node name="Portrait" type="TextureRect" parent="Dialogue"]
-offset_left = 19.0
-offset_top = 7.0
-offset_right = 147.0
-offset_bottom = 140.0
+offset_left = 13.0
+offset_top = 12.0
+offset_right = 123.0
+offset_bottom = 112.0
 texture = ExtResource("portrait")
 expand_mode = 1
 stretch_mode = 5
@@ -76,31 +80,12 @@ theme_type_variation = &"WoodTitle"
 text = "제작법 습득 · 소똥 비료"
 mouse_filter = 2
 
-[node name="Nameplate" type="NinePatchRect" parent="Dialogue"]
-offset_left = 160.0
-offset_top = 12.0
-offset_right = 262.0
-offset_bottom = 41.0
-texture = ExtResource("plaque")
-patch_margin_left = 7
-patch_margin_top = 7
-patch_margin_right = 7
-patch_margin_bottom = 7
-
-[node name="Speaker" type="Label" parent="Dialogue/Nameplate"]
-anchor_right = 1.0
-anchor_bottom = 1.0
-theme_type_variation = &"WoodTitle"
-horizontal_alignment = 1
-vertical_alignment = 1
-text = "이장님"
-
 [node name="Speech" type="RichTextLabel" parent="Dialogue"]
 anchor_right = 1.0
-offset_left = 165.0
+offset_left = 146.0
 offset_right = -20.0
-offset_top = 49.0
-offset_bottom = 105.0
+offset_top = 20.0
+offset_bottom = 92.0
 theme_override_colors/default_color = Color(0.263, 0.157, 0.082, 1)
 mouse_filter = 2
 scroll_active = false
@@ -114,9 +99,9 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 anchor_top = 1.0
 offset_left = -114.0
-offset_top = -34.0
+offset_top = -42.0
 offset_right = -22.0
-offset_bottom = -10.0
+offset_bottom = -18.0
 grow_horizontal = 0
 grow_vertical = 0
 custom_minimum_size = Vector2(0, 24)
@@ -125,15 +110,47 @@ mouse_default_cursor_shape = 2
 theme_type_variation = &"DialogueChoice"
 text = "다음"
 
+[node name="SkipOffer" type="Button" parent="Dialogue"]
+unique_name_in_owner = true
+visible = false
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -220.0
+offset_top = -42.0
+offset_right = -120.0
+offset_bottom = -18.0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"DialogueChoice"
+text = "건너뛰기"
+
+[node name="DeclineOffer" type="Button" parent="Dialogue"]
+unique_name_in_owner = true
+visible = false
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -220.0
+offset_top = -42.0
+offset_right = -120.0
+offset_bottom = -18.0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"DialogueChoice"
+text = "거절"
+
 
 [node name="NameRow" type="HBoxContainer" parent="Dialogue"]
 unique_name_in_owner = true
 visible = false
 anchor_right = 1.0
-offset_left = 165
+offset_left = 146
 offset_right = -23
-offset_top = 87
-offset_bottom = 126
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -58
+offset_bottom = -19
 theme_override_constants/separation = 9
 
 [node name="PlayerName" type="LineEdit" parent="Dialogue/NameRow"]

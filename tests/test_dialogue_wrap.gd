@@ -5,11 +5,11 @@ const LocaleFonts := preload("res://features/ui/locale_fonts.gd")
 const DialogueWrap := preload("res://features/ui/dialogue_wrap.gd")
 const SOURCES := ["res://features/greeting/first_greeting.gd", "res://features/shop/seed_shop.gd"]
 const LOCALES := ["ko", "en", "ja", "zh_CN"]
-# 기본 704×448 화면의 대화창 본문 폭·높이와 상점 말풍선 최대 글 폭.
-const SPEECH_WIDTH := 481.0
-const SPEECH_HEIGHT := 56.0
-const BUBBLE_WIDTH := 280.0
-const BUBBLE_HEIGHT := 136.0
+# 기본 704×448 화면의 대화창 본문 폭·높이. 상점은 닫기와 납품 버튼 공간을 제외한다.
+const SPEECH_WIDTH := 354.0
+const SPEECH_HEIGHT := 72.0
+const BUBBLE_WIDTH := 325.0
+const BUBBLE_HEIGHT := 66.0
 
 var failures := 0
 
@@ -69,8 +69,8 @@ func run() -> void:
 	quit(int(failures > 0))
 
 func check_page(locale: String, text: String, shop: bool, theme: Theme) -> void:
-	var font: Font = theme.default_font if shop else theme.get_font(&"font", &"PageTitle")
-	var size := theme.default_font_size if shop else theme.get_font_size(&"font_size", &"PageTitle")
+	var font: Font = theme.get_font(&"font", &"PageTitle")
+	var size := theme.get_font_size(&"font_size", &"PageTitle")
 	var room := BUBBLE_WIDTH if shop else SPEECH_WIDTH
 	var width := DialogueWrap.balanced_width(text, font, size, room)
 	var lines := wrapped(text, font, size, width)

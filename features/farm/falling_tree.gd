@@ -1,5 +1,7 @@
 extends Node2D
 
+const GroundShadow := preload("res://features/farm/ground_shadow.gd")
+
 signal converted(world_position: Vector2)
 
 const STUMP := preload("res://assets/structures/tree_stump.png")
@@ -17,6 +19,7 @@ static func set_stump(sprite: Sprite2D, pixel: float) -> void:
 	sprite.offset = Vector2(0, -3)
 	sprite.scale = Vector2.ONE * pixel
 	sprite.rotation = 0.0
+	GroundShadow.fit(sprite, Vector2(31, 9), Vector2(1, 1))
 
 static func standing_body(tree: Sprite2D) -> Sprite2D:
 	var crown := tree.get_node_or_null("StandingBody") as Sprite2D

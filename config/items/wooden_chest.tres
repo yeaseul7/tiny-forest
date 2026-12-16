@@ -1,9 +1,8 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" format=3 uid="uid://djuvkbt68c2um"]
 
-[ext_resource type="Script" path="res://config/item_definition.gd" id="item"]
-[ext_resource type="Texture2D" path="res://assets/items/wooden_chest.png" id="icon"]
-
-[ext_resource type="Script" path="res://config/placement_shape.gd" id="shape"]
+[ext_resource type="Texture2D" uid="uid://dldmpaw8vjamq" path="res://assets/items/wooden_chest.png" id="icon"]
+[ext_resource type="Script" uid="uid://fn3qirx6n5ge" path="res://config/item_definition.gd" id="item"]
+[ext_resource type="Script" uid="uid://bkx4u36ut40cx" path="res://config/placement_shape.gd" id="shape"]
 
 [sub_resource type="Resource" id="placement"]
 script = ExtResource("shape")
@@ -14,11 +13,11 @@ foot_fraction = 0.45
 
 [resource]
 script = ExtResource("item")
-placement = SubResource("placement")
 id = "wooden_chest"
 display_name = "나무 상자"
 description = "농장에 놓아 아이템을 12칸에 보관합니다."
 kind = 6
+placement = SubResource("placement")
 icon = ExtResource("icon")
 buy_price = 150
 consumable = true

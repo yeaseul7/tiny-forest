@@ -22,8 +22,10 @@ missions = {2: [{
   "goal": 3
 }, {
   "id": "farming_make_fertilizer",
-  "label": "소똥 비료 1개 만들기",
+  "label": "소똥 비료 만들기",
+  "lock_hint": "이장님께 시금치 전달",
   "action": "craft",
+  "required_recipe": "recipe_fertilizer",
   "items": ["fertilizer"]
 }], 3: [{
   "id": "farming_harvest_lettuce",

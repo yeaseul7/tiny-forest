@@ -1,9 +1,8 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" format=3 uid="uid://dasq3erirtw7w"]
 
-[ext_resource type="Script" path="res://config/item_definition.gd" id="item"]
-[ext_resource type="Texture2D" path="res://assets/items/sprinkler.png" id="icon"]
-
-[ext_resource type="Script" path="res://config/placement_shape.gd" id="shape"]
+[ext_resource type="Texture2D" uid="uid://birst18xvwcy0" path="res://assets/items/sprinkler.png" id="icon"]
+[ext_resource type="Script" uid="uid://fn3qirx6n5ge" path="res://config/item_definition.gd" id="item"]
+[ext_resource type="Script" uid="uid://bkx4u36ut40cx" path="res://config/placement_shape.gd" id="shape"]
 
 [sub_resource type="Resource" id="placement"]
 script = ExtResource("shape")
@@ -11,10 +10,10 @@ tiles = Vector2i(2, 2)
 
 [resource]
 script = ExtResource("item")
-placement = SubResource("placement")
 id = "sprinkler"
 display_name = "스프링클러"
 description = "밭 네 칸이 만나는 곳에 설치하면 주변 2×2의 마른 경작지에 자동으로 물을 줍니다."
+placement = SubResource("placement")
 icon = ExtResource("icon")
 buy_price = 300
 consumable = true

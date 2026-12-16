@@ -1,10 +1,9 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" format=3 uid="uid://cxs1q82m4fsk7"]
 
-[ext_resource type="Script" path="res://config/item_definition.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/structures/wooden_fence.png" id="atlas"]
+[ext_resource type="Script" uid="uid://fn3qirx6n5ge" path="res://config/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://bxtylx6xsmvic" path="res://assets/structures/wooden_fence.png" id="atlas"]
+[ext_resource type="Script" uid="uid://bkx4u36ut40cx" path="res://config/placement_shape.gd" id="shape"]
 [ext_resource type="Resource" path="res://config/fence_tool.tres" id="tool"]
-
-[ext_resource type="Script" path="res://config/placement_shape.gd" id="shape"]
 
 [sub_resource type="AtlasTexture" id="post"]
 atlas = ExtResource("atlas")
@@ -15,12 +14,12 @@ script = ExtResource("shape")
 
 [resource]
 script = ExtResource("1")
-placement = SubResource("placement")
 id = "wooden_fence"
 display_name = "나무 울타리"
 description = "잔디나 흙길에 기둥을 세우면 상하좌우의 울타리와 이어집니다."
 kind = 5
+placement = SubResource("placement")
 icon = SubResource("post")
-tilling_tool = ExtResource("tool")
-consumable = true
 buy_price = 10
+consumable = true
+tilling_tool = ExtResource("tool")

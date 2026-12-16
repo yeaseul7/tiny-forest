@@ -350,7 +350,7 @@ func run() -> void:
 	check(pickup.position.y < start_y and log_icon.global_scale.is_equal_approx(initial_scale), "통나무가 확대 없이 위로 떠오른다")
 	await create_timer(0.65).timeout
 	check(is_instance_valid(stump) and not is_instance_valid(fall) and grid.stumps.get(cell) == foot and view._stumps.get(cell) == stump, "손도끼로 벤 자리에는 연출이 끝나도 그루터기가 남는다")
-	check(stump.texture == view.FallingTree.STUMP and stump.position == foot and stump.get_child_count() == 0, "남은 그루터기는 밑동 그림만 유지")
+	check(stump.texture == view.FallingTree.STUMP and stump.position == foot and stump.get_child_count() == 1 and stump.has_node("GroundShadow") and stump.get_node("GroundShadow").show_behind_parent, "벌목 연출 후 그루터기 뒤에 접지 그림자 하나만 유지")
 	check(not grid.walk_to(approach, foot).is_equal_approx(foot), "그루터기 밑동 충돌 유지")
 	check(grid.footprint_obstacle_reason(Rect2i(cell, Vector2i.ONE)) == "그루터기와 겹칩니다.", "그루터기 칸에는 설치할 수 없음")
 	player.position = foot + Vector2(-20, -6) * grid.tile_size / 32.0

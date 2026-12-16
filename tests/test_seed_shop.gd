@@ -448,6 +448,16 @@ func run() -> void:
 	check(player.greeting_open and not shop.visible, "현관을 누르면 대화 대신 실내로 전환")
 	await scene.get_node("HouseEntry").finished
 	check(room.visible and room.is_physics_processing() and not shop.visible, "남쪽 출입문에서 탐색 시작")
+	var ambient: Control = room.get_node("AmbientBubble")
+	scene._update_resident_ambient(2.0)
+	check(not ambient.visible, "상점에 들어서면 혼잣말을 잠시 기다린다")
+	scene._update_resident_ambient(0.6)
+	check(ambient.visible and ambient.mouse_filter == Control.MOUSE_FILTER_IGNORE, "혼잣말 말풍선이 입력을 막지 않고 표시된다")
+	var first_remark: String = ambient.get_node("Line").text
+	check(first_remark in room.AMBIENT_LINES or first_remark == room.AMBIENT_SEASONS[scene.calendar.season_id], "상점 일상과 제철 이야기만 표시")
+	scene._update_resident_ambient(5.0)
+	check(not ambient.visible, "잠시 뒤 혼잣말 말풍선이 저절로 사라진다")
+	check(room.get_node_or_null("Layout/Actors/Workbench") == null and room._can_stand(Vector2(48, 143)), "상점 왼쪽 제작대의 표시와 충돌을 제거한다")
 	check(bell_crossings == [true], "상점 안으로 바뀌는 순간 문종 재생")
 	for control in ["Controls", "Position", "WorkStatus", "Inventory"]:
 		check(not scene.get_node("HUD/" + control).is_visible_in_tree(), "상점 입장 중 HUD 숨김 " + control)
@@ -458,7 +468,15 @@ func run() -> void:
 		room._physics_process(1.0 / 60.0)
 	Input.action_release("move_up")
 	check(room._near_host() and not room._can_stand(room.guest.position + Vector2.UP * 2), "계산대에 다가가고 가구 앞에서 정지")
+	room.host._until_action = 0.0
+	room._physics_process(0.01)
+	check(room.host.is_acting(), "상점 주인이 손님을 기다리며 계산대에서 먼지를 턴다")
+	scene._update_resident_ambient(14.0)
+	check(ambient.visible and ambient.get_node("Line").text != first_remark, "사장님의 직전 혼잣말은 다시 뽑지 않는다")
 	tap(KEY_SPACE)
+	check(not room.host.is_acting(), "말을 걸면 먼지 털기를 멈추고 정면을 본다")
+	scene._update_resident_ambient(20.0)
+	check(not ambient.visible and scene._resident_bubble == null, "말을 걸면 혼잣말과 다음 말풍선 대기를 멈춘다")
 	await create_timer(0.8).timeout
 	check(shop.get_node("%Speech").text == "처음 뵙네요! 여기서 농사를 시작하셨나요?", "첫 방문 인사")
 	check_speech_layout(shop.get_node("%Portrait"), shop.get_node("%GreetingBubble"), shop.get_node("%Speech"))
@@ -798,6 +816,12 @@ func run() -> void:
 	inv.money = maxi(inv.money, inv.catalog.pea_seed.buy_price)
 	inv.add_item("wood", inv.available("wood"))
 	check(not inv.purchase("pea_seed") and inv.can_purchase("lettuce_seed"), "가방 만석의 신규/기존 스택")
-	scene.free()
+	# 하루를 넘긴 뒤 판매하므로 새날 알림과 금화 소리가 함께 재생된다.
+	var day_jingle: AudioStreamPlayer = scene.get_node("NewDayJingle")
+	for sound: AudioStreamPlayer in [day_jingle, trade_chime]:
+		if sound.playing:
+			await sound.finished
+	scene.queue_free()
+	await process_frame
 	print("농장 상점 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(1 if failures else 0)

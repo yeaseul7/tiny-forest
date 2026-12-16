@@ -290,7 +290,7 @@ func check_seasonal_logging() -> void:
 				cut = inv.quantity("wood") == wood + 3 and grid.felled_cells.has(cell)
 				break
 			check(cut and inv.progression.level("logging") == 1, season.label + "의 수종별 Lv.1 손도끼 벌목")
-		game.free()
+		await Fixture.finish_scene(game)
 
 func check_logging_clock(game: Node) -> void:
 	var player = game.get_node("Farm/Player")
@@ -329,10 +329,9 @@ func run() -> void:
 	await check_three_harvest_crop(game)
 	compare_captures()
 	await check_forest_bag(game)
-	check_seasonal_logging()
+	await check_seasonal_logging()
 	if "--realtime" in OS.get_cmdline_user_args():
 		await check_logging_clock(game)
-	game.free()
-	await create_timer(0.15).timeout
+	await Fixture.finish_scene(game)
 	print("숙련도 Lv.2 농사·채집·벌목 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(int(failures > 0))

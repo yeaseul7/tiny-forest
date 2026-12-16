@@ -198,6 +198,6 @@ func run() -> void:
 	check(grid.planted_seed(other) == "spinach_seed" and grid.is_fertilized(other), "파종 후 비료 상태 보존")
 	var independent = Grid.new(Vector2i(20, 12), 32)
 	check(independent.planted_seed(cell).is_empty() and not independent.is_watered(cell), "새 밭의 상태는 독립적이다")
-	scene.free()
+	await Fixture.finish_scene(scene)
 	print("파종·물 주기 검증: %d개, 실패: %d" % [checks, failures])
 	quit(1 if failures else 0)

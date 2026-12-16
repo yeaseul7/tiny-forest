@@ -19,6 +19,16 @@ mouse_filter = 2
 mouse_filter = 2
 theme_override_constants/separation = 2
 
+[node name="SetupTitle" type="Label" parent="Content"]
+visible = false
+theme_type_variation = &"FieldRequestHeading"
+autowrap_mode = 3
+
+[node name="Setup" parent="Content" instance=ExtResource("row")]
+visible = false
+mouse_filter = 2
+label_style = &"FieldRequestText"
+
 [node name="Title" type="Label" parent="Content"]
 theme_type_variation = &"FieldRequestHeading"
 autowrap_mode = 3

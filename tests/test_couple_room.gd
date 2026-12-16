@@ -101,8 +101,7 @@ func run() -> void:
 			check(actor.animation == &"rise" and actor.frame < first_frame and home.foot == seat_foot, "평상에 돌아오면 일어나는 자세를 역순으로 재생")
 			game._process(0.3)
 			check(actor.animation == &"seated" and actor.is_playing() and home.foot == seat_foot, "다시 나란히 앉아 평소 대기로 복귀")
-	game.queue_free()
-	await process_frame
+	await preload("res://tests/work_fixture.gd").finish_scene(game)
 	print("부부 집 출입 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(int(failures > 0))
 

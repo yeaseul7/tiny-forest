@@ -1,41 +1,8 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://b7a1mh2km0sgo"]
 
-[ext_resource type="Texture2D" path="res://assets/npcs/village_headman_idle.png" id="idle"]
-[ext_resource type="Texture2D" path="res://assets/npcs/village_headman_nod.png" id="action"]
-
-[ext_resource type="Texture2D" path="res://assets/npcs/village_headman_stand.png" id="stand"]
-
-[sub_resource type="AtlasTexture" id="stand0"]
-atlas = ExtResource("stand")
-region = Rect2(0, 0, 64, 105)
-
-[sub_resource type="AtlasTexture" id="stand1"]
-atlas = ExtResource("stand")
-region = Rect2(64, 0, 64, 105)
-
-[sub_resource type="AtlasTexture" id="stand2"]
-atlas = ExtResource("stand")
-region = Rect2(128, 0, 64, 105)
-
-[sub_resource type="AtlasTexture" id="stand3"]
-atlas = ExtResource("stand")
-region = Rect2(192, 0, 64, 105)
-
-[sub_resource type="AtlasTexture" id="idle0"]
-atlas = ExtResource("idle")
-region = Rect2(0, 0, 48, 105)
-
-[sub_resource type="AtlasTexture" id="idle1"]
-atlas = ExtResource("idle")
-region = Rect2(48, 0, 48, 105)
-
-[sub_resource type="AtlasTexture" id="idle2"]
-atlas = ExtResource("idle")
-region = Rect2(96, 0, 48, 105)
-
-[sub_resource type="AtlasTexture" id="idle3"]
-atlas = ExtResource("idle")
-region = Rect2(144, 0, 48, 105)
+[ext_resource type="Texture2D" uid="uid://41d6sup5dn7k" path="res://assets/npcs/village_headman_nod.png" id="action"]
+[ext_resource type="Texture2D" uid="uid://u3ldyxhx03um" path="res://assets/npcs/village_headman_idle.png" id="idle"]
+[ext_resource type="Texture2D" uid="uid://ibve7v5nxjc" path="res://assets/npcs/village_headman_stand.png" id="stand"]
 
 [sub_resource type="AtlasTexture" id="action0"]
 atlas = ExtResource("action")
@@ -53,7 +20,88 @@ region = Rect2(96, 0, 48, 105)
 atlas = ExtResource("action")
 region = Rect2(144, 0, 48, 105)
 
+[sub_resource type="AtlasTexture" id="idle0"]
+atlas = ExtResource("idle")
+region = Rect2(0, 0, 48, 105)
+
+[sub_resource type="AtlasTexture" id="idle1"]
+atlas = ExtResource("idle")
+region = Rect2(48, 0, 48, 105)
+
+[sub_resource type="AtlasTexture" id="idle2"]
+atlas = ExtResource("idle")
+region = Rect2(96, 0, 48, 105)
+
+[sub_resource type="AtlasTexture" id="idle3"]
+atlas = ExtResource("idle")
+region = Rect2(144, 0, 48, 105)
+
+[sub_resource type="AtlasTexture" id="stand0"]
+atlas = ExtResource("stand")
+region = Rect2(0, 0, 64, 105)
+
+[sub_resource type="AtlasTexture" id="stand1"]
+atlas = ExtResource("stand")
+region = Rect2(64, 0, 64, 105)
+
+[sub_resource type="AtlasTexture" id="stand2"]
+atlas = ExtResource("stand")
+region = Rect2(128, 0, 64, 105)
+
+[sub_resource type="AtlasTexture" id="stand3"]
+atlas = ExtResource("stand")
+region = Rect2(192, 0, 64, 105)
+
 [resource]
-animations = [{"frames": [{"duration": 1.0, "texture": SubResource("idle0")}, {"duration": 1.0, "texture": SubResource("idle1")}, {"duration": 1.0, "texture": SubResource("idle2")}, {"duration": 1.0, "texture": SubResource("idle3")}], "loop": true, "name": &"idle", "speed": 3.3333},
-{"frames": [{"duration": 1.0, "texture": SubResource("action0")}, {"duration": 1.0, "texture": SubResource("action1")}, {"duration": 1.0, "texture": SubResource("action2")}, {"duration": 1.0, "texture": SubResource("action3")}], "loop": false, "name": &"action", "speed": 4.0},
-{"frames": [{"duration": 1.0, "texture": SubResource("stand0")}, {"duration": 1.0, "texture": SubResource("stand1")}, {"duration": 1.0, "texture": SubResource("stand2")}, {"duration": 1.0, "texture": SubResource("stand3")}], "loop": false, "name": &"stand", "speed": 5.0}]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("action0")
+}, {
+"duration": 1.0,
+"texture": SubResource("action1")
+}, {
+"duration": 1.0,
+"texture": SubResource("action2")
+}, {
+"duration": 1.0,
+"texture": SubResource("action3")
+}],
+"loop": 0,
+"name": &"action",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("idle0")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle1")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle2")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle3")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 3.3333
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("stand0")
+}, {
+"duration": 1.0,
+"texture": SubResource("stand1")
+}, {
+"duration": 1.0,
+"texture": SubResource("stand2")
+}, {
+"duration": 1.0,
+"texture": SubResource("stand3")
+}],
+"loop": 0,
+"name": &"stand",
+"speed": 5.0
+}]

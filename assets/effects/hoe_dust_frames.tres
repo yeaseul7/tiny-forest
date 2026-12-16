@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" load_steps=8 format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://brb6faa3o56fd"]
 
-[ext_resource type="Texture2D" path="res://assets/effects/hoe_dust.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://bphs4legl6ioe" path="res://assets/effects/hoe_dust.png" id="1"]
 
 [sub_resource type="AtlasTexture" id="Dust_0"]
 atlas = ExtResource("1")
@@ -27,4 +27,27 @@ atlas = ExtResource("1")
 region = Rect2(160, 0, 32, 32)
 
 [resource]
-animations = [{"frames": [{"duration": 1.0, "texture": SubResource("Dust_0")}, {"duration": 1.0, "texture": SubResource("Dust_1")}, {"duration": 1.0, "texture": SubResource("Dust_2")}, {"duration": 1.0, "texture": SubResource("Dust_3")}, {"duration": 1.0, "texture": SubResource("Dust_4")}, {"duration": 1.0, "texture": SubResource("Dust_5")}], "loop": false, "name": &"puff", "speed": 14.0}]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Dust_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Dust_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Dust_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Dust_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Dust_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Dust_5")
+}],
+"loop": 0,
+"name": &"puff",
+"speed": 14.0
+}]

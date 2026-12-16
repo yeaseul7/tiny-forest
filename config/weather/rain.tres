@@ -1,10 +1,10 @@
-[gd_resource type="Resource" load_steps=7 format=3]
+[gd_resource type="Resource" format=3 uid="uid://baf2ics4olm8l"]
 
-[ext_resource type="Script" path="res://config/weather/weather_definition.gd" id="definition"]
-[ext_resource type="Script" path="res://config/weather/weather_particles.gd" id="particles"]
-[ext_resource type="Texture2D" path="res://assets/ui/weather/rain.png" id="icon"]
-[ext_resource type="Texture2D" path="res://assets/effects/weather/rain_streak.png" id="streak"]
-[ext_resource type="Texture2D" path="res://assets/effects/weather/rain_splash.png" id="splash"]
+[ext_resource type="Script" uid="uid://b44sqqhkvi0iu" path="res://config/weather/weather_definition.gd" id="definition"]
+[ext_resource type="Texture2D" uid="uid://dg8hwfpyh8oph" path="res://assets/ui/weather/rain.png" id="icon"]
+[ext_resource type="Script" uid="uid://psr0xfc1dcqg" path="res://config/weather/weather_particles.gd" id="particles"]
+[ext_resource type="Texture2D" uid="uid://e71o2al08fne" path="res://assets/effects/weather/rain_splash.png" id="splash"]
+[ext_resource type="Texture2D" uid="uid://b80lb2sjwoaf2" path="res://assets/effects/weather/rain_streak.png" id="streak"]
 
 [sub_resource type="Resource" id="fall"]
 script = ExtResource("particles")
@@ -27,7 +27,11 @@ script = ExtResource("definition")
 id = &"rain"
 icon = ExtResource("icon")
 tint = Color(0.84, 0.87, 0.94, 1)
-season_chances = {"autumn": 0.25, "spring": 0.3, "summer": 0.25}
+season_chances = {
+"autumn": 0.25,
+"spring": 0.3,
+"summer": 0.25
+}
 waters_farmland = true
 shelters_residents = true
 particles = Array[Resource]([SubResource("fall"), SubResource("ground")])

@@ -208,6 +208,13 @@ func check_ui_scale(game: Node) -> void:
 			var panel: Control = bag.panel
 			var transform := root.get_final_transform() * panel.get_global_transform_with_canvas()
 			check(screen.encloses(transform * Rect2(Vector2.ZERO, panel.size)), "UI 배율 %d · %s 가방이 화면 안에 들어옴" % [index, resolution])
+			var greeting = game.get_node("FirstGreeting")
+			greeting._fit_dialogue()
+			for dialog: Control in [greeting.get_node("Dialogue"), game.get_node("HUD/SeedShop/%Dialogue")]:
+				var bounds := root.get_final_transform() * dialog.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, dialog.size)
+				check(screen.encloses(bounds), "UI 배율 %d · %s 대화창이 화면 안에 들어옴" % [index, resolution])
+				var well: Rect2 = dialog.get_node("PortraitWell").get_rect()
+				check(well.encloses(dialog.get_node("Nameplate").get_rect()) and not well.intersects(dialog.get_node("Page").get_rect()), "초상화 아래 명패와 대사 영역 분리")
 			var trade: Control = game.get_node("HUD/SeedShop/%Trade")
 			check(is_equal_approx(trade.scale.x, panel.scale.x) and camera.zoom == original_zoom, "모달에 공통 배율 사용, 월드 카메라 배율 보존")
 			bag.set_inventory_open(false)

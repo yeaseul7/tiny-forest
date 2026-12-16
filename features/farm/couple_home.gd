@@ -28,6 +28,7 @@ var indoors: bool:
 	get:
 		return time >= TRIP_END
 var sheltered := false
+var waiting_for_player := false
 var outlines: Array[PackedVector2Array] = []
 var _bench_walk := Curve2D.new()
 var _bench_seat := Vector2.ZERO
@@ -44,6 +45,7 @@ func _site_bounds(grid: RefCounted) -> Rect2i:
 
 func configure(grid: RefCounted, occupied: Dictionary, preferred: Vector2i, saved_time := 0.0) -> void:
 	lot = Rect2i()
+	waiting_for_player = false
 	outlines.clear()
 	_bench_walk.clear_points()
 	_outing_time = 0.0
@@ -143,6 +145,7 @@ func set_weather(stay_inside: bool, settle := false) -> void:
 		_place(TRIP_END if sheltered else 0.0)
 
 func advance(delta: float, player_foot: Vector2, grid: RefCounted = null, visit_square := false) -> void:
+	waiting_for_player = false
 	if not lot.has_area():
 		return
 	if not visit_square:
@@ -165,6 +168,7 @@ func advance(delta: float, player_foot: Vector2, grid: RefCounted = null, visit_
 			if absf(toward.x) < 16 * pixel and absf(toward.y) < 9 * pixel \
 					and (previous_time >= TRIP_END or toward.length_squared() < (toward - foot + previous).length_squared()):
 				_place(previous_time)
+				waiting_for_player = outside()
 				if time > RISE_SECONDS and not indoors:
 					facing = &"idle"
 				return
@@ -234,6 +238,7 @@ func _advance_outing(delta: float, player_foot: Vector2, grid: RefCounted, stay_
 			var toward := partner - player_foot + movement
 			if absf(toward.x) < 16.0 * pixel and absf(toward.y) < 9.0 * pixel \
 					and toward.length_squared() < (toward - movement).length_squared():
+				waiting_for_player = true
 				if facing not in [&"rise", &"seated"]:
 					facing = &"idle"
 				return

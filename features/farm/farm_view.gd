@@ -1,9 +1,12 @@
 extends Node2D
 
+const ObjectLight := preload("res://features/farm/object_light.gd")
+const GroundShadow := preload("res://features/farm/ground_shadow.gd")
+
 @export var art: Resource = preload("res://config/art/default_farm_art.tres")
 
 signal season_art_changed
-signal cover_obstacles_changed
+signal cover_obstacles_changed(animate_removals: bool)
 
 const NatureRules := preload("res://config/art/undergrowth_rules.gd")
 const NATURE := preload("res://config/art/undergrowth_rules.tres")
@@ -17,6 +20,8 @@ func pose_weed(cell: Vector2i, standing: Vector2i) -> void:
 		queue_redraw()
 
 var _cover_dirty := false
+var _animate_cover_removals := false
+const COVER_REMOVAL := preload("res://features/farm/cover_removal.tscn")
 
 var _spring_art: Resource
 var _season := ""
@@ -251,25 +256,45 @@ func _choose_home_cover() -> void:
 		var jitter: Vector2 = ((sprite.position - center) / sprite.scale).clamp(Vector2(-1,-1), Vector2(1,1))
 		sprite.offset = (center - sprite.position) / sprite.scale - sprite.region_rect.size / 2.0 + jitter
 
-func schedule_cover_refresh() -> void:
+func schedule_cover_refresh(animate_removals := false) -> void:
+	_animate_cover_removals = _animate_cover_removals or animate_removals
 	if not _cover_dirty and is_inside_tree():
 		_cover_dirty = true
 		refresh_cover_obstacles.call_deferred()
 
 func refresh_cover_obstacles() -> void:
 	_cover_dirty = false
+	var animate_removals := _animate_cover_removals
+	_animate_cover_removals = false
 	if grid == null or not is_inside_tree():
 		return
 	for sprite: Sprite2D in ground_details.get_children():
 		var cell: Vector2i = grid.cell_at(sprite.position)
 		var on_path := sprite.has_meta("grove_cover") and near_home_path(cell, grid.tile_size * 0.65)
-		sprite.visible = int(sprite.get_meta("cover_index", -1)) >= 0 and not cover_blocked(cell) and not on_path
+		_set_cover_visible(sprite, int(sprite.get_meta("cover_index", -1)) >= 0 and not cover_blocked(cell) and not on_path, animate_removals)
 	for sprite in _scenery:
 		if sprite.texture == art.meadow_details and not sprite.has_meta("yard_shrub"):
 			var cell: Vector2i = grid.cell_at(sprite.position)
-			sprite.visible = not cover_blocked(cell) and not near_home_path(cell, grid.tile_size * 0.4)
+			_set_cover_visible(sprite, not cover_blocked(cell) and not near_home_path(cell, grid.tile_size * 0.4), animate_removals)
 	_refresh_snowman()
-	cover_obstacles_changed.emit()
+	cover_obstacles_changed.emit(animate_removals)
+
+func _set_cover_visible(sprite: Sprite2D, show_cover: bool, animate_removals: bool) -> void:
+	if animate_removals and not show_cover and sprite.is_visible_in_tree():
+		show_cover_removed(sprite.global_position)
+	sprite.visible = show_cover
+
+func show_cover_removed(world_position: Vector2) -> void:
+	var effect := COVER_REMOVAL.instantiate() as AnimatedSprite2D
+	var pixel: float = grid.tile_size / 32.0
+	effect.scale = Vector2.ONE * pixel
+	effect.animation_finished.connect(effect.queue_free)
+	add_sibling(effect)
+	effect.global_position = world_position
+	effect.play(&"puff")
+	var leaves: CPUParticles2D = effect.get_node("Leaves")
+	leaves.texture = art.oak_leaf
+	leaves.emitting = true
 
 func _refresh_snowman() -> void:
 	_snowman.hide()
@@ -310,6 +335,7 @@ func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 		grid.stumps_changed.disconnect(_sync_stumps)
 		grid.workbench_changed.disconnect(schedule_cover_refresh)
 		grid.chests_changed.disconnect(schedule_cover_refresh)
+		grid.structure_placed.disconnect(schedule_cover_refresh.bind(true))
 		grid.cabin_moved.disconnect(_place_cabin)
 	grid = farm_grid
 	if _fence_ghost.get_parent() == null:
@@ -336,6 +362,7 @@ func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 	_sync_stumps.call_deferred()
 	grid.workbench_changed.connect(schedule_cover_refresh)
 	grid.chests_changed.connect(schedule_cover_refresh)
+	grid.structure_placed.connect(schedule_cover_refresh.bind(true))
 	grid.cabin_moved.connect(_place_cabin)
 	_trees.clear()
 	_shakes.clear()
@@ -360,6 +387,7 @@ func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 		var variant: int = grid.tree_variants[cell]
 		var tree := _add_scenery(tree_texture(cell), Rect2(96 * variant, 0, 96, 112), foot / pixel_scale, Vector2(-48, -102))
 		tree.scale *= grid.village_tree_scale(cell)
+		GroundShadow.tree(tree)
 		_trees[cell] = tree
 	for i in range(BUSH_FEET.size()):
 		var foot: Vector2 = Vector2(grid.home.position) * grid.tile_size + (Vector2(BUSH_FEET[i]) * world_size / Vector2(640, 384)).round()
@@ -375,6 +403,9 @@ func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 		_cabin.scale *= grid.cabin_scale
 		_cabin.name = "StarterCabin"
 		_place_cabin(false)
+	else:
+		# 집터가 없는 작은 맵에서도 빈 길을 뷰와 함께 해제한다.
+		_set_path(_cabin_path, "CabinPath", PackedVector2Array(), 0.51)
 	_build_couple_home()
 	if grid.village_hall.lot.has_area():
 		for key: StringName in grid.village_hall.FEET:
@@ -382,6 +413,8 @@ func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 			var size: Vector2 = texture.get_size() / art.density(texture)
 			var foot: Vector2 = grid.village_hall.door / pixel_scale + grid.village_hall.FEET[key]
 			var part := _add_scenery(texture, Rect2(Vector2.ZERO, size), foot, Vector2(-size.x / 2, -size.y))
+			if key in [&"house", &"jars", &"platform"]:
+				GroundShadow.fit(part, Vector2(texture.get_width() * 1.1, 16 if key == &"house" else 9))
 			part.name = "VillageHall_" + String(key)
 			part.material = art.building_material
 	if grid.woody_lot.has_area():
@@ -401,6 +434,7 @@ func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 		yard_block.region_enabled = false
 		yard_block.scale = woody.scale
 		yard_block.offset = Vector2(17, -20)
+		GroundShadow.fit(yard_block, Vector2(29, 8), Vector2(33, 4))
 		woody.name = "Woody"
 		woody.visible = not residents_sheltered
 		_woody = woody
@@ -583,6 +617,7 @@ func _add_village_yards() -> void:
 				var bench: Texture2D = art.workbench_views.get_frame_texture(&"default", 0)
 				var table := _add_scenery(bench, Rect2(Vector2.ZERO, bench.get_size()), foot, Vector2(-bench.get_width() / 2.0, -bench.get_height()))
 				table.scale *= 0.58
+				GroundShadow.fit(table, Vector2(bench.get_width() * 1.08, 16), Vector2(0, -4))
 			"flowers":
 				for offset: Vector2 in [Vector2(-9, -6), Vector2(6, -5), Vector2(1, 3)]:
 					var flower := _add_scenery(art.spring_flowers if art.spring_flowers != null else art.meadow_details, Rect2(0, 0, 32, 32), foot + offset, Vector2(-16, -24))
@@ -590,10 +625,12 @@ func _add_village_yards() -> void:
 					_set_garden_art(flower)
 			"timber":
 				var pile: Texture2D = preload("res://assets/items/log_pile.png")
-				_add_scenery(pile, Rect2(Vector2.ZERO, pile.get_size()), foot, Vector2(-16, -29))
+				var logs := _add_scenery(pile, Rect2(Vector2.ZERO, pile.get_size()), foot, Vector2(-16, -29))
+				GroundShadow.fit(logs, Vector2(34, 9))
 			"block":
 				var block: Texture2D = preload("res://assets/structures/chopping_block.png")
-				_add_scenery(block, Rect2(Vector2.ZERO, block.get_size()), foot, Vector2(-16, -25))
+				var stump := _add_scenery(block, Rect2(Vector2.ZERO, block.get_size()), foot, Vector2(-16, -25))
+				GroundShadow.fit(stump, Vector2(27, 8))
 
 func _set_garden_art(sprite: Sprite2D) -> void:
 	sprite.texture = art.spring_flowers if art.spring_flowers != null else art.meadow_details
@@ -691,7 +728,22 @@ func _add_scenery(texture: Texture2D, region: Rect2, foot: Vector2, offset: Vect
 	if ghost:
 		_fence_ghost.add_child(sprite)
 		return sprite
+	var density: float = art.density(texture)
+	var width := sprite.region_rect.size.x
+	if texture == art.seed_shop:
+		GroundShadow.fit(sprite, Vector2(147, 19) * density, Vector2(72, 9) * density)
+	elif texture == art.couple_house and region.position.y == 0:
+		GroundShadow.fit(sprite, Vector2(151, 11) * density, Vector2(0, 5) * density)
+	elif texture == art.starter_tent or texture in art.starter_cabins or texture == art.woody_house or texture == art.headman_house:
+		GroundShadow.fit(sprite, Vector2(width * 1.08, 13 * density), Vector2(0, -2) * density)
+	elif texture == art.headman_bench:
+		GroundShadow.fit(sprite, Vector2(width * 1.1, 8 * density), Vector2(0, -2) * density)
+	elif texture == art.meadow_details and region.position.x >= 128:
+		GroundShadow.fit(sprite, Vector2(30, 8) * density, Vector2(0, -3) * density)
+	elif texture == FENCE and region.size.x == 16:
+		GroundShadow.fit(sprite, Vector2(18, 6) * density)
 	add_child(sprite)
+	ObjectLight.apply(sprite, sprite.get_rect())
 	_scenery.append(sprite)
 	return sprite
 

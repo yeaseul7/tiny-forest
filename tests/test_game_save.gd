@@ -363,7 +363,7 @@ func check_legacy_bag_files() -> void:
 			var chest_cell: Vector2i = game.grid.home.position + Vector2i(3, 2)
 			check(game.grid.chests[chest_cell].facing == 0, "방향이 없는 구버전 상자는 기존 정면으로 복원")
 			check(inv.quantity("wooden_chest") == 1 and game.grid.chests.size() == 2 and game.grid.chests[chest_cell].store.total("vine") == 11 and game.grid.bundles.is_empty(), "소지 상자와 설치한 상자 내용물 보존")
-			check(inv.bag_size() == sample[2] and not inv.progression.snapshot().has("xp") and inv.selected_id() == "wood" and inv.store.slots.slice(0, 6) == slots.slice(0, 4) + [{}, {}] and inv.store.slots.slice(6, 6 + sample[0]) == slots.slice(4), "%d칸 저장의 %d번째 실행 · 누적 XP·가방·퀵슬롯" % [sample[0], launch + 1])
+			check(inv.bag_size() == sample[2] and not inv.progression.snapshot().has("xp") and inv.selected_id() == "wood" and inv.store.slots.slice(0, 4) == slots.slice(0, 4) and inv.store.slots.slice(4, inv.SLOT_COUNT).all(func(entry): return entry.is_empty()) and inv.store.slots.slice(inv.SLOT_COUNT, inv.SLOT_COUNT + sample[0]) == slots.slice(4), "%d칸 저장의 %d번째 실행 · 누적 XP·가방·퀵슬롯" % [sample[0], launch + 1])
 			unload_current_scene()
 			await process_frame
 		DirAccess.remove_absolute(path)

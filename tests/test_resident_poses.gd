@@ -109,7 +109,8 @@ func run() -> void:
 			check(not woody._boots.is_visible_in_tree() and upper.get_image().get_used_rect().end.y == -woody.offset.y, "정면은 대기 원화 한 장으로 발까지 표시한다")
 		else:
 			check(woody._boots.is_visible_in_tree() and woody._boots.get_rect().end.y == 0.0, "옆·뒤 서기 자세의 장화는 같은 발선에 놓인다")
-			check(woody._boots.flip_h == (direction == Vector2.LEFT), "옆을 향할 때 장화 앞코도 농부 쪽을 향한다")
+			var boots: AtlasTexture = woody._boots.texture
+			check(boots.atlas == upper.atlas and boots.region == Rect2(upper.region.position + Vector2(6, 62), Vector2(36, 22)), "상체 바로 아래의 같은 방향 장화를 표시한다")
 		woody.start_talking(farmer)
 		check(woody_pose.texture == upper and woody_pose.material != null and woody._boots.material == null, "대화 중에는 같은 방향을 유지하고 상체만 움직인다")
 		woody.stop_talking()

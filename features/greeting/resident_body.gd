@@ -41,7 +41,7 @@ func _ready() -> void:
 	_pose.offset = offset
 	_pose.hide()
 	add_child(_pose)
-	# 우디의 옆·뒤 서기 자세는 방향별 상체에 대기 자세의 장화를 맞춘다.
+	# 우디는 대화할 때 상체만 움직이도록 같은 방향의 장화를 분리한다.
 	if pose_frames != null and pose_frames.has_animation(&"boots"):
 		_boots = Sprite2D.new()
 		_boots.texture = pose_frames.get_frame_texture(&"boots", 0)
@@ -145,7 +145,7 @@ func face_direction(direction: Vector2) -> void:
 	elif pose_frames.has_animation(&"stand"):
 		_show_pose(&"stand", STAND_FRAME[facing])
 		if _boots != null:
-			_boots.flip_h = facing == &"left"
+			_boots.texture = pose_frames.get_frame_texture(&"boots", STAND_FRAME[facing])
 	else:
 		_show_stride(facing, facing_frames.get(facing, 0))
 

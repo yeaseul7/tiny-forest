@@ -116,7 +116,6 @@ func run() -> void:
 	check(copy.discard_from_bag(copy.bag_index("spinach"), "spinach", 1), "직접 수확한 작물 폐기")
 	copy.add_item("spinach")
 	check(copy.sell({"spinach": 1}) and copy.progression.history.count("sell", "spinach", "harvested") == 0, "폐기한 작물은 나중에 얻은 같은 품목의 수확물 판매 실적으로 이월되지 않는다")
-	game.free()
-	await process_frame
+	await preload("res://tests/work_fixture.gd").finish_scene(game)
 	print("가방 폐기 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(int(failures > 0))

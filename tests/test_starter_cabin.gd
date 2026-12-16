@@ -206,6 +206,72 @@ func check_editor_move() -> void:
 	editor.close()
 	await capture("cabin_moved")
 
+func walk_in_room(room: Control, action: StringName, frames: int) -> void:
+	Input.action_press(action)
+	for i in frames:
+		room._physics_process(1.0 / 60)
+	Input.action_release(action)
+	room._physics_process(1.0 / 60)
+
+func check_rest(room: Control) -> void:
+	var start: Vector2 = room.guest.position
+	room.guest.position = Vector2(189, 109)
+	walk_in_room(room, &"move_right", 32)
+	check(not room.is_resting() and room.guest.position.x > 225, "침낭 앞을 가로질러 갈 수 있음")
+	Input.action_press("move_up")
+	var poses: Array[int] = []
+	for i in 65:
+		room._physics_process(1.0 / 60)
+		if room.resting_guest.visible and not room.is_resting() and (poses.is_empty() or poses.back() != room.resting_guest.frame):
+			poses.append(room.resting_guest.frame)
+			var pose: Texture2D = room.resting_guest.sprite_frames.get_frame_texture(room.resting_guest.animation, room.resting_guest.frame)
+			check(pose.get_size() == Vector2(48, 72), "눕는 자세마다 발끝까지 전신 프레임을 표시")
+			check(not room.guest.visible and not room.rest_hint.visible and not room.sleep_text.visible, "전환 중에는 침낭 동작만 표시")
+	var bedside: Vector2 = room._bedside
+	check(room.is_resting() and not room.guest.visible and room.rest_hint.is_visible_in_tree(), "침낭에 다가가면 눕고 이동 키를 계속 눌러도 유지")
+	var lying: Vector2 = room.resting_guest.position
+	check(poses == [0, 1, 2, 3, 4, 5], "앉아 다리를 펴고 침낭 위에 눕는 전신 동작을 순서대로 표시")
+	var contact: Vector2 = room.resting_guest.to_global(room.resting_guest.offset + room.PILLOW_CONTACT)
+	check(contact.is_equal_approx(room.layout.to_global(room.pillow_position)), "마지막 프레임에서 머리가 베개 중앙에 닿음")
+	Input.action_release("move_up")
+	room._physics_process(1.0 / 60)
+	check(room.resting_guest.animation == &"breathe" and room.sleep_text.is_visible_in_tree(), "완전히 누우면 호흡과 수면 표시 시작")
+	var first_y: float = room.sleep_text.position.y
+	var first_frame: int = room.resting_guest.frame
+	room._physics_process(1.25)
+	check(room.resting_guest.frame != first_frame and room.resting_guest.position == lying, "호흡 중 베개 접점을 고정하고 전신 프레임을 전환")
+	check(room.sleep_text.position.y < first_y and room.sleep_text.visible_characters == 3 and room.sleep_text.modulate.a > 0.9, "머리 위로 Zzz 세 글자가 떠오름")
+	await capture("cabin_resting")
+	room._physics_process(1.4)
+	check(room.resting_guest.frame == first_frame and room.sleep_text.position.y > first_y - 1, "다음 호흡에 맞춰 수면 표시 반복")
+	key(KEY_SPACE)
+	check(room.resting_guest.animation == &"lie_down" and room.resting_guest.frame == 5 and not room.sleep_text.visible, "일어나기 시작하면 즉시 수면 표시와 호흡 종료")
+	check(not room.is_resting() and not room.rest_hint.visible and room.resting_guest.visible, "Space를 눌러도 누운 자세에서 이어서 일어나기 시작")
+	for i in 12:
+		room._physics_process(1.0 / 60)
+	check(room.resting_guest.visible and room.resting_guest.frame in [3, 4] and room.resting_guest.position.y > lying.y, "일어날 때 중간 자세를 거쳐 침낭 가장자리로 이동")
+	for i in 40:
+		room._physics_process(1.0 / 60)
+	check(not room.is_resting() and not room.rest_hint.visible and room.guest.visible and room.guest.position == bedside, "Space로 침낭 옆에 일어남")
+	walk_in_room(room, &"move_up", 8)
+	check(not room.is_resting() and room.guest.position == bedside, "일어난 직후에는 다시 눕지 않고 침낭 충돌을 유지")
+	walk_in_room(room, &"move_down", 14)
+	walk_in_room(room, &"move_up", 65)
+	check(room.is_resting(), "침낭에서 멀어졌다가 다가가면 다시 눕기 가능")
+	key(KEY_DOWN)
+	check(not room.sleep_text.visible and room.resting_guest.animation == &"lie_down", "방향키로 일어나도 수면 효과 종료")
+	walk_in_room(room, &"move_down", 65)
+	check(not room.is_resting() and room.guest.position.y > bedside.y, "이동 키를 다시 누르면 일어나 걸을 수 있음")
+	room.guest.position = Vector2(199, 84)
+	walk_in_room(room, &"move_right", 18)
+	check(room.guest.visible and room.guest.position.y > 84 and room._can_stand(room.guest.position), "옆에서 접근하면 침낭을 통과하지 않고 마루를 따라 하단으로 이동")
+	var side: Vector2 = room._bedside
+	key(KEY_SPACE)
+	for i in 30:
+		room._physics_process(1.0 / 60)
+	check(room.guest.visible and room.guest.position == side and not room.rest_hint.visible, "눕는 도중 일어나도 같은 경로로 침낭 옆에 돌아옴")
+	room.guest.position = start
+
 func check_room(mouse_entry: bool) -> void:
 	var room = game.get_node("HUD/CabinRoom")
 	var iris = game.get_node("HouseEntry")
@@ -228,6 +294,7 @@ func check_room(mouse_entry: bool) -> void:
 		return
 	await iris.finished
 	check(room.visible and room.is_physics_processing() and not room.host.is_visible_in_tree() and not game.get_node("HUD/Inventory").visible, "기본집에서 농장 조작을 잠그고 탐색 시작")
+	check(not room.is_resting() and room.guest.visible, "텐트에 들어오면 서 있는 상태로 시작")
 	check(room.background.texture == preload("res://assets/structures/starter_tent/interior.png"), "승인된 시작 텐트 실내 표시")
 	var start: Vector2 = room.guest.position
 	Input.action_press("move_up")
@@ -241,6 +308,7 @@ func check_room(mouse_entry: bool) -> void:
 	room._physics_process(0.0)
 	if not mouse_entry:
 		await capture("cabin_interior")
+		await check_rest(room)
 	Input.action_press("move_down")
 	for i in 65:
 		room._physics_process(1.0 / 60)

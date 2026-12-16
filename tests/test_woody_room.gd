@@ -21,6 +21,24 @@ func run() -> void:
 	woodcutter._process(0.01)
 	woodcutter._process(0.45)
 	check(woodcutter.is_acting() and woodcutter._pose.texture == woodcutter.pose_frames.get_frame_texture(&"split", 3) and yard.get_node("WoodyChoppingBlock").visible, "마당에서는 받침대의 장작을 도끼로 내려친다")
+	var ambient = game.get_node("HUD/ResidentAmbient")
+	player.position = game.grid.woody_foot + Vector2(48, 32)
+	game._follow_player()
+	game._clear_resident_ambient()
+	game._update_resident_ambient(2.4)
+	check(not ambient.visible, "마당을 지나칠 때는 혼잣말을 띄우지 않는다")
+	game._update_resident_ambient(0.2)
+	var first: String = ambient.get_node("Line").text
+	check(ambient.visible and first in greeting.WOODY_YARD_LINES and not player.interaction_blocked, "마당에서 조작을 막지 않고 장작 이야기를 한다")
+	game._update_resident_ambient(6.0)
+	check(not ambient.visible, "한마디가 끝나면 잠시 쉰다")
+	game._update_resident_ambient(14.0)
+	check(ambient.visible and ambient.get_node("Line").text != first, "직전 혼잣말을 반복하지 않는다")
+	player.position = game.grid.woody_foot + Vector2.DOWN * game.grid.tile_size * 4
+	game._update_resident_ambient(0.1)
+	check(not ambient.visible, "멀어지면 혼잣말을 닫는다")
+	player.position = door + Vector2.DOWN * 80
+	game._follow_player()
 	var target: Vector2 = farm.get_global_transform_with_canvas() * (door + Vector2.UP * 12)
 	hover(target)
 	click(target)
@@ -71,8 +89,7 @@ func run() -> void:
 			break
 		await iris.finished
 		check(not room.visible and player.position == porch and player.facing == Vector2i.DOWN and not player.interaction_blocked and game.get_node("HUD/Inventory").visible, "나오면 같은 현관에서 농장 조작을 재개한다")
-	game.queue_free()
-	await process_frame
+	await preload("res://tests/work_fixture.gd").finish_scene(game)
 	print("우디 목공소 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(int(failures > 0))
 
@@ -103,7 +120,19 @@ func check_rainy_visit(room: Control, greeting: Node) -> void:
 	body._until_action = 0.0
 	room._physics_process(0.31)
 	check(body.is_acting(), "손님이 곁에 서 있어도 말을 걸기 전에는 작업을 이어간다")
+	var ambient = game.get_node("HUD/ResidentAmbient")
+	game._clear_resident_ambient()
+	game._update_resident_ambient(3.0)
+	check(ambient.visible and ambient.get_node("Line").text in greeting.WOODY_ROOM_LINES, "비 오는 목공소에서는 작업대 이야기를 한다")
+	var rain = game.weather
+	game.weather = preload("res://config/weather/thunderstorm.tres")
+	game._update_resident_ambient(0.1)
+	check(not ambient.visible, "뇌우가 시작되면 작업 이야기를 멈춘다")
+	game._update_resident_ambient(3.0)
+	check(ambient.visible and ambient.get_node("Line").text in greeting.WOODY_REST_LINES, "뇌우에는 쉬는 이야기를 한다")
+	game.weather = rain
 	click(room.layout.get_global_transform_with_canvas() * (room.host.position + Vector2.UP * 14))
+	check(not ambient.visible, "직접 말을 걸면 혼잣말을 즉시 닫는다")
 	check(greeting.talking_to_woody and room.is_visible_in_tree() and not room.is_physics_processing() and not room.request_marker.is_visible_in_tree(), "우디를 누르면 목공소에서 대화하고 이동을 멈춘다")
 	check(not body.is_acting() and body._pose.texture == body.pose_frames.get_frame_texture(&"idle", 0) and not body._boots.is_visible_in_tree() and not body.is_processing(), "대패질 중 말을 걸면 평소 정면 모습으로 손님을 맞는다")
 	await create_timer(0.4).timeout
@@ -132,5 +161,8 @@ func check_rainy_visit(room: Control, greeting: Node) -> void:
 	room.guest.position = room.host.position + Vector2.DOWN * 18
 	key(KEY_SPACE)
 	check(greeting.talking_to_woody, "가까이서 Space로 다시 대화")
+	key(KEY_SPACE)
+	await process_frame
+	check(greeting.talking_to_woody and greeting.get_node("Dialogue/Speech").get_parsed_text().contains("벌목 도구"), "실내에서도 재료 다음에 제작대 메뉴를 안내")
 	key(KEY_SPACE)
 	await process_frame

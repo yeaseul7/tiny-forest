@@ -1,0 +1,60 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/player/c_farmer/rest.png" id="sheet"]
+
+[sub_resource type="AtlasTexture" id="bend"]
+atlas = ExtResource("sheet")
+region = Rect2(0, 0, 48, 72)
+
+[sub_resource type="AtlasTexture" id="sit"]
+atlas = ExtResource("sheet")
+region = Rect2(48, 0, 48, 72)
+
+[sub_resource type="AtlasTexture" id="lean"]
+atlas = ExtResource("sheet")
+region = Rect2(96, 0, 48, 72)
+
+[sub_resource type="AtlasTexture" id="stretch"]
+atlas = ExtResource("sheet")
+region = Rect2(144, 0, 48, 72)
+
+[sub_resource type="AtlasTexture" id="recline"]
+atlas = ExtResource("sheet")
+region = Rect2(192, 0, 48, 72)
+
+[sub_resource type="AtlasTexture" id="rest"]
+atlas = ExtResource("sheet")
+region = Rect2(240, 0, 48, 72)
+
+[sub_resource type="AtlasTexture" id="breath_mid"]
+atlas = ExtResource("sheet")
+region = Rect2(288, 0, 48, 72)
+
+[sub_resource type="AtlasTexture" id="breath_in"]
+atlas = ExtResource("sheet")
+region = Rect2(336, 0, 48, 72)
+
+[resource]
+animations = [{
+"frames": [
+{"duration": 1.0, "texture": SubResource("rest")},
+{"duration": 1.0, "texture": SubResource("breath_mid")},
+{"duration": 1.0, "texture": SubResource("breath_in")},
+{"duration": 1.0, "texture": SubResource("breath_mid")}
+],
+"loop": true,
+"name": &"breathe",
+"speed": 1.5
+}, {
+"frames": [
+{"duration": 1.0, "texture": SubResource("bend")},
+{"duration": 1.0, "texture": SubResource("sit")},
+{"duration": 1.0, "texture": SubResource("lean")},
+{"duration": 1.0, "texture": SubResource("stretch")},
+{"duration": 1.0, "texture": SubResource("recline")},
+{"duration": 1.0, "texture": SubResource("rest")}
+],
+"loop": false,
+"name": &"lie_down",
+"speed": 10.0
+}]

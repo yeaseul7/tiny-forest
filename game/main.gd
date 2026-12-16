@@ -5,6 +5,7 @@ const Inventory = preload("res://features/inventory/inventory.gd")
 const ResidentVisit := preload("res://features/greeting/resident_visit.gd")
 const Greeting := preload("res://features/greeting/first_greeting.gd")
 const CoupleDialogue := preload("res://features/greeting/couple_dialogue.gd")
+const DialogueWrap := preload("res://features/ui/dialogue_wrap.gd")
 const SEASON_MUSIC := {
 	"spring": preload("res://assets/audio/sunlit_furrows.mp3"),
 	"summer": preload("res://assets/audio/morning_on_the_porch.mp3"),
@@ -31,6 +32,15 @@ var inventory: RefCounted
 var weather: Resource
 var _couple_dialogue := CoupleDialogue.new()
 var _couple_chat_open := false
+var _resident_ambient_wait := 2.5
+var _resident_last_lines := {}
+var _resident_lines: Array = []
+var _resident_bubble: Control
+var _couple_ambient_story: Array = []
+var _couple_ambient_line := -1
+var _couple_ambient_wait := 6.0
+var _couple_ambient_indoors := false
+var _couple_ambient_blocked := false
 var _pre_feast_headman_visible := false
 var _pre_feast_headman_walking := false
 
@@ -71,6 +81,10 @@ func _ready() -> void:
 	grid.forage_gathered.connect($Farm/FarmView.show_forage_pickup)
 	var play_pickup: Callable = $GatherPickup.play.bind(0.0)
 	$Farm/Player/Tilling.weed_collected.connect(play_pickup.unbind(2))
+	$Farm/Player/Tilling.harvest_collected.connect(func(_tool_id: String, produce_id: String):
+		if not inventory.catalog[produce_id].is_rare_produce:
+			play_pickup.call()
+	)
 	grid.forage_gathered.connect(play_pickup.unbind(2))
 	$Farm/Chests.bundle_unpacked.connect(play_pickup)
 	$Farm/Player/Tilling.seed_planted.connect($PlantingSound.play.bind(0.0))
@@ -102,6 +116,7 @@ func _ready() -> void:
 	editor.configure($Farm/Player)
 	editor.mode_changed.connect(_update_world_feedback)
 	editor.committed.connect(_save_game)
+	editor.committed.connect($Farm/FarmView.schedule_cover_refresh.bind(true))
 	$HUD/Inventory/%EditButton.pressed.connect(_toggle_editor)
 	$HUD/Inventory/FieldHUD.item_rect_changed.connect(_refresh_work_hint)
 	active_request.visibility_changed.connect(_refresh_work_hint)
@@ -114,6 +129,7 @@ func _ready() -> void:
 
 	$HUD/SeedShop.configure(inventory, $Farm/Player, $FirstGreeting.shop_order)
 	$HUD/SeedShop.first_order_accepted.connect(_on_first_order_accepted)
+	$HUD/SeedShop.first_order_declined.connect(_save_game)
 	$FirstGreeting.shop_order.wood_request_changed.connect(_on_wood_request_changed)
 	$HUD/SeedShop.order_filled.connect(_on_shop_order_filled)
 	$HUD/CabinRoom.exit_requested.connect(_exit_cabin.bind($HUD/CabinRoom))
@@ -153,6 +169,7 @@ func _ready() -> void:
 		$FirstGreeting.shop_order.season = saved.shop_order_season
 		$FirstGreeting.shop_intro = saved.shop_intro
 		$FirstGreeting.shop_order.accepted = $FirstGreeting.shop_intro == Greeting.ShopIntro.DONE
+		$FirstGreeting.shop_order.declined = not $FirstGreeting.shop_order.accepted and saved.get("shop_order_declined") == true
 	$FirstGreeting.shop_order.hoe_harvests = saved.get("shop_hoe_harvests", -1)
 	# 이전 저장의 '상점 주인에게 사용감 전하기' 완료는 이장님께 전달한 것으로 읽는다.
 	$FirstGreeting.shop_order.hoe_delivered = saved.get("shop_hoe_followup_seen", false)
@@ -195,7 +212,7 @@ func _ready() -> void:
 	visitor.arrived.connect(func(_place): _update_headman_marker())
 	visitor.door_changed.connect($Farm/FarmView.set_headman_door_open)
 	var journey: Dictionary = journeys.Headman if journeys.get("Headman") is Dictionary else {}
-	if intro >= Greeting.Phase.APPROACH and intro <= Greeting.Phase.GIFT:
+	if intro >= Greeting.Phase.APPROACH and intro <= Greeting.Phase.SEED_GIFT:
 		$FirstGreeting.name_field.text = saved.get("name_draft", "")
 		$FirstGreeting.name_confirmed.connect(_save_game, CONNECT_ONE_SHOT)
 		$HUD.hide()
@@ -314,7 +331,7 @@ func _update_headman_marker() -> void:
 func _update_shop_marker() -> void:
 	var room = $HUD/ShopRoom
 	var order = $FirstGreeting.shop_order
-	var deliver_crop: bool = order.active(inventory) and order.count_items(order.basket(inventory)) == order.QUANTITY
+	var deliver_crop: bool = order.ready_to_deliver(inventory)
 	room.request_marker.visible = room.visible and not $HUD/SeedShop.visible and (deliver_crop \
 		or $FirstGreeting.can_offer_shop_order(inventory) or order.repair_payment_pending(inventory))
 
@@ -394,7 +411,7 @@ func _load_game() -> Dictionary:
 			if path == save_path:
 				damaged_primary = true
 			continue
-		if data.has("first_greeting") and (not data.first_greeting is int or data.first_greeting < Greeting.Phase.DONE or data.first_greeting > Greeting.Phase.GIFT):
+		if data.has("first_greeting") and (not data.first_greeting is int or data.first_greeting < Greeting.Phase.DONE or data.first_greeting > Greeting.Phase.SEED_GIFT):
 			if path == save_path:
 				damaged_primary = true
 			continue
@@ -546,6 +563,8 @@ func _save_game() -> bool:
 		data["feast_request"] = $FirstGreeting.feast
 	data["shop_intro"] = $FirstGreeting.shop_intro
 	data["shop_order_season"] = $FirstGreeting.shop_order.season
+	if $FirstGreeting.shop_order.declined:
+		data["shop_order_declined"] = true
 	if $FirstGreeting.shop_order.hoe_harvests >= 0:
 		data["shop_hoe_harvests"] = $FirstGreeting.shop_order.hoe_harvests
 		data["shop_hoe_followup_seen"] = $FirstGreeting.shop_order.hoe_delivered
@@ -756,6 +775,7 @@ func _finish_entering_shop() -> void:
 	$HUD/ShopRoom.explore()
 
 func _talk_at_shop_counter() -> void:
+	_clear_resident_ambient()
 	$HUD/ShopRoom.face_host()
 	$HUD/SeedShop._enter($FirstGreeting.player_name, grid.season_id, $FirstGreeting.can_offer_shop_order(inventory))
 
@@ -782,6 +802,7 @@ func _return_from_shop() -> void:
 	$HUD/ShopRoom.hide()
 
 func _open_headman_conversation(at_home: bool) -> void:
+	_clear_resident_ambient()
 	$FirstGreeting.update_festival_weather(weather != null and weather.shelters_residents)
 	$Farm/Player.greeting_open = true
 	$HUD.hide()
@@ -789,6 +810,7 @@ func _open_headman_conversation(at_home: bool) -> void:
 	_update_world_feedback()
 
 func _open_woody_conversation() -> void:
+	_clear_resident_ambient()
 	var player = $Farm/Player
 	if $HUD/WoodyRoom.visible:
 		$HUD/WoodyRoom.face_host()
@@ -851,10 +873,11 @@ func _open_couple_conversation() -> void:
 		$Farm/FarmView.set_couple_talking(true)
 		$HUD.hide()
 	_couple_chat_open = true
-	var story: Array = CoupleDialogue.STORIES[_couple_dialogue.next_topic(indoors, calendar.season_id)]
+	_clear_couple_ambient()
+	var story := _couple_dialogue.next_greeting(indoors)
 	var speaker: String = story[0]
 	var partner := CoupleDialogue.EUNJU if speaker == CoupleDialogue.SEONGHO else CoupleDialogue.SEONGHO
-	$FirstGreeting.guest_dialogue(speaker, CoupleDialogue.PORTRAIT, PackedStringArray(story[1]), _close_couple_conversation, partner)
+	$FirstGreeting.guest_dialogue(speaker, CoupleDialogue.PORTRAIT, PackedStringArray(story[1]), _close_couple_conversation, partner if not _couple_dialogue.met else "")
 	_update_world_feedback()
 
 func _close_couple_conversation() -> void:
@@ -869,6 +892,148 @@ func _close_couple_conversation() -> void:
 	if not _couple_dialogue.met:
 		_couple_dialogue.met = true
 		_save_game()
+
+func _clear_couple_ambient() -> void:
+	$HUD/CoupleAmbient.hide()
+	_couple_ambient_story = []
+	_couple_ambient_line = -1
+	_couple_ambient_wait = 6.0
+
+func _update_couple_ambient(delta: float) -> void:
+	var room = $HUD/CoupleRoom
+	var player = $Farm/Player
+	var home = grid.couple_home
+	var indoors: bool = room.visible
+	var blocked: bool = not indoors and home.waiting_for_player
+	var nearby: bool = room.host.visible and room.couple.is_playing() and room.guest.position.distance_to(room.host.position) <= 105.0 if indoors else (
+		_world_feedback_visible() and not player.interaction_blocked and not editor.visible and $Farm/FarmView.visible
+		and home.outside() and (blocked or (not home.sheltered and home.facing == &"seated"))
+		and player.position.distance_to(home.foot) <= 3.5 * grid.tile_size)
+	if not nearby or _couple_chat_open or $FirstGreeting.visible or $HouseEntry.mask.visible:
+		_clear_couple_ambient()
+		_couple_ambient_blocked = false
+		return
+	if indoors != _couple_ambient_indoors or blocked != _couple_ambient_blocked:
+		_clear_couple_ambient()
+		_couple_ambient_indoors = indoors
+		_couple_ambient_blocked = blocked
+		if blocked:
+			_couple_ambient_wait = 0.75
+	var bubble: Control = $HUD/CoupleAmbient
+	_couple_ambient_wait -= delta
+	if _couple_ambient_wait <= 0.0:
+		if _couple_ambient_story.is_empty():
+			_couple_ambient_story = _couple_dialogue.next_waiting_story(calendar.season_id) if blocked else _couple_dialogue.next_ambient_story(indoors, calendar.season_id)
+		_couple_ambient_line += 1
+		if _couple_ambient_line >= _couple_ambient_story[1].size():
+			_clear_couple_ambient()
+			_couple_ambient_wait = INF if blocked else 14.0
+			return
+		_couple_ambient_wait = _show_ambient_line(bubble, _couple_ambient_story[1][_couple_ambient_line])
+	if not bubble.visible:
+		return
+	var starts_on_left: bool = _couple_ambient_story[0] == CoupleDialogue.SEONGHO
+	var on_left := starts_on_left == (_couple_ambient_line % 2 == 0)
+	var anchor: Vector2
+	if indoors:
+		anchor = room.couple.get_global_transform_with_canvas() * Vector2(-12 if on_left else 12, -42)
+	else:
+		var foot: Vector2 = home.resident_feet()[0 if on_left else 1]
+		anchor = $Farm.get_global_transform_with_canvas() * (foot + Vector2.UP * 40 * home.pixel)
+	_position_ambient(bubble, anchor)
+
+func _clear_resident_ambient() -> void:
+	if _resident_bubble:
+		_resident_bubble.hide()
+	_resident_bubble = null
+	_resident_ambient_wait = 2.5
+
+func _update_resident_ambient(delta: float) -> void:
+	var interior = $FirstGreeting/Interior
+	var shop = $HUD/ShopRoom
+	var room = $HUD/WoodyRoom
+	var player = $Farm/Player
+	var elder = $Farm/Headman
+	if $HouseEntry.mask.visible or $HUD/CoupleAmbient.visible or $HUD/SeedShop.visible:
+		_clear_resident_ambient()
+		return
+	if $FirstGreeting.visible:
+		if not $FirstGreeting/Dialogue.visible and _near_room_host(interior):
+			_advance_resident_line(delta, &"headman", $FirstGreeting/AmbientBubble, interior.request_marker,
+				Greeting.HEADMAN_ROOM_LINES, Greeting.AMBIENT_SEASONS)
+			return
+	elif shop.visible:
+		if _near_room_host(shop):
+			_advance_resident_line(delta, &"shop", shop.get_node("AmbientBubble"), shop.request_marker,
+				shop.AMBIENT_LINES, shop.AMBIENT_SEASONS)
+			return
+	elif room.visible:
+		if _near_room_host(room):
+			var lines := Greeting.WOODY_REST_LINES if weather != null and weather.calms_residents else Greeting.WOODY_ROOM_LINES
+			_advance_resident_line(delta, &"woody", $HUD/ResidentAmbient, room.request_marker, lines)
+			return
+	elif _world_feedback_visible() and not player.interaction_blocked and not editor.visible and $Farm/FarmView.visible:
+		var reach: float = 3.5 * grid.tile_size
+		if elder.visible and $Farm/Headman/Visit.place == ResidentVisit.Place.FARM and player.position.distance_to(elder.position) <= reach:
+			_advance_resident_line(delta, &"headman", $HUD/ResidentAmbient, $Farm/Headman/RequestMarker,
+				Greeting.HEADMAN_YARD_LINES, Greeting.AMBIENT_SEASONS)
+			return
+		if grid.woody_lot.has_area() and not grid.woody_indoors and player.position.distance_to(grid.woody_foot) <= reach:
+			_advance_resident_line(delta, &"woody", $HUD/ResidentAmbient, $Farm/FarmView/Woody/RequestMarker, Greeting.WOODY_YARD_LINES)
+			return
+	_clear_resident_ambient()
+
+func _near_room_host(room) -> bool:
+	return room.is_physics_processing() and room.host.is_visible_in_tree() and room.guest.position.distance_to(room.host.position) <= 105.0
+
+func _advance_resident_line(delta: float, speaker: StringName, bubble: Control, marker: Sprite2D, lines: Array, seasons := {}) -> void:
+	if bubble != _resident_bubble or lines != _resident_lines:
+		_clear_resident_ambient()
+		_resident_bubble = bubble
+		_resident_lines = lines
+	_resident_ambient_wait -= delta
+	if _resident_ambient_wait <= 0.0:
+		if bubble.visible:
+			bubble.hide()
+			_resident_ambient_wait = 14.0
+			return
+		var choices := lines.duplicate()
+		if seasons.has(calendar.season_id):
+			choices.append(seasons[calendar.season_id])
+		choices.erase(_resident_last_lines.get(speaker, ""))
+		var line: String = choices.pick_random()
+		_resident_last_lines[speaker] = line
+		_resident_ambient_wait = _show_ambient_line(bubble, line)
+	if bubble.visible:
+		var anchor := marker.get_global_transform_with_canvas().origin
+		if marker.visible:
+			anchor.y -= marker.texture.get_height() * marker.get_global_transform_with_canvas().get_scale().y * 0.5
+		_position_ambient(bubble, anchor)
+
+func _show_ambient_line(bubble: Control, text: String) -> float:
+	var label: Label = bubble.get_node("Line")
+	label.language = DialogueWrap.language()
+	label.text = text
+	var line := tr(label.text)
+	var font := label.get_theme_font("font")
+	var font_size := label.get_theme_font_size("font_size")
+	var width := maxf(48.0, DialogueWrap.balanced_width(line, font, font_size, 208.0) + 1.0)
+	var lines := DialogueWrap.line_count(line, font, font_size, width)
+	var spacing := label.get_theme_constant("line_spacing")
+	bubble.size = Vector2(width + 23.0, ceilf(lines * (font.get_height(font_size) + spacing) - spacing) + 16.0)
+	bubble.show()
+	return clampf(1.6 + line.length() * 0.05, 2.6, 5.0)
+
+func _position_ambient(bubble: Control, anchor: Vector2) -> void:
+	var viewport_width := get_viewport_rect().size.x
+	var bubble_left := clampf(anchor.x - bubble.size.x * 0.5, 4, maxf(4, viewport_width - bubble.size.x - 4))
+	bubble.position = Vector2(bubble_left, maxf(4, anchor.y - bubble.size.y - 8)).round()
+	var tail: TextureRect = bubble.get_node("Tail")
+	# 화면 가장자리에서 본체만 밀려도 원본 꼬리 끝은 화자 위에 둔다.
+	var tail_anchor := roundf(anchor.x - bubble.position.x)
+	tail.flip_h = tail_anchor > bubble.size.x - tail.size.x
+	var tip := tail.size.x - 3.0 if tail.flip_h else 3.0
+	tail.position.x = tail_anchor - tip
 
 func _set_starting_zoom() -> void:
 	var tile: float = grid.tile_size
@@ -938,6 +1103,8 @@ func _finish_village_feast() -> void:
 
 func _process(delta: float) -> void:
 	if village_feast.active:
+		_clear_resident_ambient()
+		_clear_couple_ambient()
 		$Farm/FarmView.set_residents_sheltered(grid.woody_indoors or not grid.feast_feet.is_empty())
 		$Farm/FarmView.show_couple()
 		_follow_player()
@@ -963,6 +1130,8 @@ func _process(delta: float) -> void:
 	$Farm/FieldSparrow.advance(grid, $Farm/Player.position, delta, $Farm/Player.interaction_blocked or not _world_feedback_visible())
 	grid.advance_tree_cooldowns(delta)
 	_follow_player()
+	_update_couple_ambient(delta)
+	_update_resident_ambient(delta)
 	if grid.size != grid.home.size:
 		$Farm/WorldStream.update_focus($Farm/Player.displayed_foot, $Farm/Player.input_direction())
 		$Farm/WorldStream.advance_regrowth(delta, grid.cell_at($Farm/Player.standing_position))

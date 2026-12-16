@@ -1,28 +1,25 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://bsyyucrbsmqcg"]
 
-[ext_resource type="Texture2D" path="res://assets/npcs/woody_idle.png" id="idle"]
-[ext_resource type="Texture2D" path="res://assets/npcs/woody_plane.png" id="plane"]
-[ext_resource type="Texture2D" path="res://assets/npcs/woody_split.png" id="split"]
-[ext_resource type="Texture2D" path="res://assets/npcs/woody_walk.png" id="walk"]
-
-[sub_resource type="AtlasTexture" id="stand_left"]
-atlas = ExtResource("walk")
-region = Rect2(72, 130, 48, 62)
-margin = Rect2(0, 0, 0, 26)
-
-[sub_resource type="AtlasTexture" id="stand_right"]
-atlas = ExtResource("walk")
-region = Rect2(72, 238, 48, 62)
-margin = Rect2(0, 0, 0, 26)
-
-[sub_resource type="AtlasTexture" id="stand_up"]
-atlas = ExtResource("walk")
-region = Rect2(72, 346, 48, 62)
-margin = Rect2(0, 0, 0, 26)
+[ext_resource type="Texture2D" uid="uid://bhdsocqv4ltqt" path="res://assets/npcs/woody_idle.png" id="idle"]
+[ext_resource type="Texture2D" uid="uid://cnn46l818cnml" path="res://assets/npcs/woody_plane.png" id="plane"]
+[ext_resource type="Texture2D" uid="uid://b4ln6fqs77rde" path="res://assets/npcs/woody_split.png" id="split"]
+[ext_resource type="Texture2D" uid="uid://ccamm77leshvw" path="res://assets/npcs/woody_walk.png" id="walk"]
 
 [sub_resource type="AtlasTexture" id="boots"]
 atlas = ExtResource("idle")
 region = Rect2(6, 62, 36, 22)
+
+[sub_resource type="AtlasTexture" id="boots_left"]
+atlas = ExtResource("walk")
+region = Rect2(78, 192, 36, 22)
+
+[sub_resource type="AtlasTexture" id="boots_right"]
+atlas = ExtResource("walk")
+region = Rect2(78, 300, 36, 22)
+
+[sub_resource type="AtlasTexture" id="boots_up"]
+atlas = ExtResource("walk")
+region = Rect2(78, 408, 36, 22)
 
 [sub_resource type="AtlasTexture" id="idle0"]
 atlas = ExtResource("idle")
@@ -80,9 +77,111 @@ region = Rect2(512, 0, 128, 116)
 atlas = ExtResource("split")
 region = Rect2(640, 0, 128, 116)
 
+[sub_resource type="AtlasTexture" id="stand_left"]
+atlas = ExtResource("walk")
+region = Rect2(72, 130, 48, 62)
+margin = Rect2(0, 0, 0, 26)
+
+[sub_resource type="AtlasTexture" id="stand_right"]
+atlas = ExtResource("walk")
+region = Rect2(72, 238, 48, 62)
+margin = Rect2(0, 0, 0, 26)
+
+[sub_resource type="AtlasTexture" id="stand_up"]
+atlas = ExtResource("walk")
+region = Rect2(72, 346, 48, 62)
+margin = Rect2(0, 0, 0, 26)
+
 [resource]
-animations = [{"frames": [{"duration": 1.0, "texture": SubResource("idle0")}, {"duration": 1.0, "texture": SubResource("idle1")}, {"duration": 1.0, "texture": SubResource("idle2")}, {"duration": 1.0, "texture": SubResource("idle3")}], "loop": true, "name": &"idle", "speed": 3.3333},
-{"frames": [{"duration": 1.0, "texture": SubResource("idle0")}, {"duration": 1.0, "texture": SubResource("stand_left")}, {"duration": 1.0, "texture": SubResource("stand_right")}, {"duration": 1.0, "texture": SubResource("stand_up")}], "loop": false, "name": &"stand", "speed": 1.0},
-{"frames": [{"duration": 1.0, "texture": SubResource("boots")}], "loop": false, "name": &"boots", "speed": 1.0},
-{"frames": [{"duration": 1.0, "texture": SubResource("plane0")}, {"duration": 1.0, "texture": SubResource("plane1")}, {"duration": 1.0, "texture": SubResource("plane2")}, {"duration": 1.0, "texture": SubResource("plane3")}], "loop": false, "name": &"plane", "speed": 6.0},
-{"frames": [{"duration": 1.0, "texture": SubResource("split0")}, {"duration": 1.0, "texture": SubResource("split1")}, {"duration": 1.0, "texture": SubResource("split2")}, {"duration": 1.0, "texture": SubResource("split3")}, {"duration": 1.0, "texture": SubResource("split4")}, {"duration": 1.0, "texture": SubResource("split5")}], "loop": false, "name": &"split", "speed": 7.0}]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("boots")
+}, {
+"duration": 1.0,
+"texture": SubResource("boots_left")
+}, {
+"duration": 1.0,
+"texture": SubResource("boots_right")
+}, {
+"duration": 1.0,
+"texture": SubResource("boots_up")
+}],
+"loop": 0,
+"name": &"boots",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("idle0")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle1")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle2")
+}, {
+"duration": 1.0,
+"texture": SubResource("idle3")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 3.3333
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("plane0")
+}, {
+"duration": 1.0,
+"texture": SubResource("plane1")
+}, {
+"duration": 1.0,
+"texture": SubResource("plane2")
+}, {
+"duration": 1.0,
+"texture": SubResource("plane3")
+}],
+"loop": 0,
+"name": &"plane",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("split0")
+}, {
+"duration": 1.0,
+"texture": SubResource("split1")
+}, {
+"duration": 1.0,
+"texture": SubResource("split2")
+}, {
+"duration": 1.0,
+"texture": SubResource("split3")
+}, {
+"duration": 1.0,
+"texture": SubResource("split4")
+}, {
+"duration": 1.0,
+"texture": SubResource("split5")
+}],
+"loop": 0,
+"name": &"split",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("idle0")
+}, {
+"duration": 1.0,
+"texture": SubResource("stand_left")
+}, {
+"duration": 1.0,
+"texture": SubResource("stand_right")
+}, {
+"duration": 1.0,
+"texture": SubResource("stand_up")
+}],
+"loop": 0,
+"name": &"stand",
+"speed": 1.0
+}]

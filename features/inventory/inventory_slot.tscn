@@ -28,17 +28,19 @@ mouse_filter = 2
 theme_type_variation = &"ThinSlot"
 
 [node name="Icon" type="TextureRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
 offset_left = 9.0
 offset_top = 8.0
-offset_right = 41.0
-offset_bottom = 40.0
+offset_right = -7.0
+offset_bottom = -8.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
 [node name="Key" type="Label" parent="."]
 theme_type_variation = &"QuickSlotNumber"
-offset_left = 2
+offset_left = 4
 offset_top = 2
 offset_right = 9
 offset_bottom = 15
@@ -48,10 +50,12 @@ vertical_alignment = 1
 
 [node name="Count" type="Label" parent="."]
 theme_type_variation = &"SlotNumber"
+anchor_right = 1.0
+anchor_bottom = 1.0
 offset_left = 9.0
 offset_top = 17.0
-offset_right = 40.0
-offset_bottom = 40.0
+offset_right = -8.0
+offset_bottom = -8.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.97, 0.86, 1)
 theme_override_colors/font_outline_color = Color(0.25, 0.14, 0.09, 1)

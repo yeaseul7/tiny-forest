@@ -1,5 +1,7 @@
 extends Node2D
 
+const ObjectLight := preload("res://features/farm/object_light.gd")
+const GroundShadow := preload("res://features/farm/ground_shadow.gd")
 const Tilling := preload("res://features/tools/tilling.gd")
 const ForageItem = preload("res://config/forage_item.gd")
 const NO_CELL := Vector2i(-1, -1)
@@ -262,16 +264,34 @@ func _refresh_season() -> void:
 	for cell in _sprites:
 		if grid.forage[cell].id == "vine":
 			_sprites[cell].texture = _view.art.ground_vine
+			_sprites[cell].get_node("GroundShadow").texture = _view.art.ground_vine
 
 func _place(cell: Vector2i, item: Resource) -> void:
-	_sprites[cell] = _ground_sprite(cell, _view.art.ground_vine if item.id == "vine" else item.world_texture)
+	_sprites[cell] = _ground_sprite(cell, _view.art.ground_vine if item.id == "vine" else item.world_texture, item.id)
 	grid.forage[cell] = item
 
-func _ground_sprite(cell: Vector2i, texture: Texture2D) -> Sprite2D:
+func _ground_sprite(cell: Vector2i, texture: Texture2D, kind := "wild_raspberry") -> Sprite2D:
 	var sprite := Sprite2D.new()
 	sprite.texture = texture
 	sprite.position = grid.cell_center(cell)
 	sprite.scale = Vector2.ONE * grid.tile_size / 32.0
+	ObjectLight.apply(sprite, sprite.get_rect())
+	match kind:
+		"twig", "vine":
+			# 바닥에 누운 가느다란 채집물은 원래 윤곽을 따라 그림자를 붙인다.
+			var shade := Sprite2D.new()
+			shade.name = "GroundShadow"
+			shade.texture = texture
+			shade.position = Vector2(1, 2)
+			shade.show_behind_parent = true
+			shade.self_modulate = Color(0.08, 0.07, 0.04, 0.31)
+			sprite.add_child(shade)
+		"pebble":
+			GroundShadow.fit(sprite, Vector2(16, 5), Vector2(0, 4))
+		"acorn":
+			GroundShadow.fit(sprite, Vector2(14, 5), Vector2(0, 10))
+		_:
+			GroundShadow.fit(sprite, Vector2(23, 6), Vector2(0, 9))
 	add_child(sprite)
 	return sprite
 

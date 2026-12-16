@@ -108,12 +108,11 @@ func _set_modal(target: Control) -> void:
 	var mount: Control = %EquipMount if panel.visible else %FieldMount
 	if quick_bar.get_parent() != mount:
 		quick_bar.reparent(mount, false)
-		quick_bar.add_theme_constant_override("h_separation", %BagGrid.get_theme_constant("h_separation") if panel.visible else 4)
 		quick_bar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	quick_bar.visible = not skills_panel.visible
 	_fit_layout()
 	if skills_panel.visible:
-		%Skills.open_to("" if unread.is_empty() else unread.back())
+		%Skills.open_to(inventory.progression.unread_goal_skill() if unread.is_empty() else unread.back())
 	_refresh_skills()
 	_refresh()
 
@@ -306,7 +305,7 @@ func _fit_layout() -> void:
 		var footer := 36 if inventory.progression.level("logging") >= 2 else 0
 		%BagGrid.get_parent().offset_bottom = -16 - footer
 		var half_height := minf(base_height + footer * 0.5, floorf(visible_area.size.y / _ui_scale * 0.5) - 6)
-		panel.size = Vector2(380, half_height * 2)
+		panel.size.y = half_height * 2
 		panel.scale = Vector2.ONE * _ui_scale
 		panel.global_position = (center - panel.size * _ui_scale * 0.5).floor()
 
@@ -338,7 +337,7 @@ func _refresh_skills() -> void:
 			for mission: Dictionary in missions:
 				progress.unread_missions.erase(mission.id)
 	var has_unread_level: bool = not progress.unread_levels.is_empty()
-	%SkillsButton.get_node("Unread").visible = has_unread_level
+	%SkillsButton.get_node("Unread").visible = has_unread_level or not progress.unread_goal_skill().is_empty()
 	if not has_unread_level:
 		%SkillTip.hide()
 

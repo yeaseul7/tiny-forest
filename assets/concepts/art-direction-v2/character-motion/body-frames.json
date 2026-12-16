@@ -1,5 +1,6 @@
 [
   {
+    "bob_hair": true,
     "path": "assets/player/c_farmer/movement.png",
     "size": [
       48,
@@ -13,7 +14,6 @@
     "columns": 8,
     "cycle": 4,
     "width_cap": 46,
-    "side_walk_kerchief": true,
     "interleave": [
       {
         "source": "farmer_idle",
@@ -68,6 +68,7 @@
     ]
   },
   {
+    "bob_hair": true,
     "path": "assets/player/c_farmer/hoe.png",
     "source": "farmer_hoe",
     "grid": [
@@ -118,6 +119,7 @@
     "width_cap": 62
   },
   {
+    "bob_hair": true,
     "path": "assets/player/c_farmer/water.png",
     "source": "farmer_water",
     "grid": [
@@ -168,6 +170,7 @@
     "width_cap": 62
   },
   {
+    "bob_hair": true,
     "path": "assets/player/c_farmer/hands.png",
     "source": "farmer_other",
     "grid": [
@@ -218,6 +221,7 @@
     "width_cap": 62
   },
   {
+    "bob_hair": true,
     "path": "assets/player/c_farmer/plant.png",
     "source": "farmer_plant",
     "grid": [
@@ -268,6 +272,7 @@
     "width_cap": 62
   },
   {
+    "bob_hair": true,
     "path": "assets/player/c_farmer/weed_pull.png",
     "source": "farmer_weed",
     "grid": [
@@ -319,11 +324,6 @@
   },
   {
     "path": "assets/npcs/woody_idle.png",
-    "source": "idle_woody",
-    "grid": [
-      4,
-      1
-    ],
     "size": [
       48,
       88
@@ -332,23 +332,11 @@
       24,
       84
     ],
-    "height": 80,
     "columns": 4,
-    "cycle": 4,
-    "indexes": [
-      0,
-      1,
-      2,
-      3
-    ],
-    "alpha_cutoff": 225,
     "close_cycle": true,
     "front": "assets/npcs/woody.png",
-    "height_samples": [
-      0,
-      3
-    ],
-    "hold_feet": true
+    "hold_feet": true,
+    "woody_idle": true
   },
   {
     "path": "assets/npcs/shopkeeper_idle.png",
@@ -788,6 +776,7 @@
     "close_cycle": true
   },
   {
+    "bob_hair": true,
     "path": "assets/player/c_farmer/seated.png",
     "source": "farmer_seated",
     "grid": [
@@ -810,6 +799,7 @@
     ]
   },
   {
+    "bob_hair": true,
     "path": "assets/player/c_farmer/shake.png",
     "source": "farmer_shake",
     "grid": [

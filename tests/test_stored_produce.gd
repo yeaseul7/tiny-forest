@@ -64,7 +64,6 @@ func run() -> void:
 			check(inv.transfer(chest.store, false, i, chest.store.count_at(i)), "오래 보관한 수확물 꺼내기")
 	check(inv.sell({"lettuce": 53, "giant_lettuce": 1}) and inv.money == spinach_income + 54 * 24 + 48, "보존된 전체 수확물 판매와 희귀 가격 정산")
 	check(grid.remove_chest(target, inv) and not grid.remove_chest(target, inv), "내용물을 꺼낸 상자 한 번만 회수")
-	game.free()
-	await process_frame
+	await preload("res://tests/work_fixture.gd").finish_scene(game)
 	print("보관 상자 장기 보관·분리·판매·청크 왕복 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(int(failures > 0))

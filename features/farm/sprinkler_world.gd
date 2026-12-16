@@ -1,5 +1,7 @@
 extends Node2D
 
+const GroundShadow := preload("res://features/farm/ground_shadow.gd")
+
 const Guide := preload("res://features/world/placement_guide.gd")
 const HEAD := preload("res://features/farm/sprinkler_head.tscn")
 var grid: RefCounted
@@ -39,6 +41,7 @@ func _sync_heads() -> void:
 		head.scale = preview.scale
 		add_child(head)
 		head.configure(art)
+		GroundShadow.fit(head, Vector2(16, 5), Vector2(0, 3))
 		heads[vertex] = head
 	_update_sprays(0.0)
 

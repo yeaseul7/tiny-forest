@@ -12,6 +12,7 @@ const WALK_SPEED := 80.0
 
 @export var walkable_floor := FLOOR
 @export var doorway := DOORWAY
+@export var furniture: Array[Rect2] = []
 @export_range(0.5, 1.0) var screen_fraction := ROOM_SCALE
 
 @onready var layout: Node2D = $Layout
@@ -52,6 +53,9 @@ func stop_walking() -> void:
 	$DoorHint.hide()
 
 func _can_stand(foot: Vector2) -> bool:
+	for obstacle in furniture:
+		if obstacle.has_point(foot):
+			return false
 	var host_feet := Rect2(host.position - Vector2(10, 5), Vector2(20, 10))
 	return (walkable_floor.has_point(foot) or doorway.has_point(foot)) and not (host.visible and host_feet.has_point(foot))
 

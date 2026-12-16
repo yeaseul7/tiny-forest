@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/effects/hoe_dust_frames.tres" id="dust"]
+
+[node name="CoverRemoval" type="AnimatedSprite2D" groups=["cover_removal_effect"]]
+texture_filter = 1
+z_index = 5
+sprite_frames = ExtResource("dust")
+animation = &"puff"
+offset = Vector2(0, -8)
+
+[node name="Leaves" type="CPUParticles2D" parent="."]
+position = Vector2(0, -3)
+emitting = false
+amount = 4
+lifetime = 0.36
+one_shot = true
+explosiveness = 1.0
+direction = Vector2(0, -1)
+spread = 64.0
+gravity = Vector2(0, 110)
+initial_velocity_min = 22.0
+initial_velocity_max = 42.0
+angular_velocity_min = -130.0
+angular_velocity_max = 130.0

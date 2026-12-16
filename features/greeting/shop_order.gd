@@ -16,14 +16,15 @@ const GIFT_SEEDS := 5
 const QUANTITY := 3
 const HOE_GOAL := 3 # 이전 저장에 기록된 수확 횟수의 상한
 const BY_SEASON := {
-	"spring": {"id": "young_radish", "portion": "열무 세 포기", "handover": "열무 %d포기 건네기"},
-	"summer": {"id": "cucumber", "portion": "오이 세 개", "handover": "오이 %d개 건네기"},
-	"autumn": {"id": "autumn_radish", "portion": "가을무 세 뿌리", "handover": "가을무 %d뿌리 건네기"},
-	"winter": {"id": "bomdong", "portion": "봄동 세 포기", "handover": "봄동 %d포기 건네기"},
+	"spring": {"id": "young_radish", "portion": "열무 세 포기"},
+	"summer": {"id": "cucumber", "portion": "오이 세 개"},
+	"autumn": {"id": "autumn_radish", "portion": "가을무 세 뿌리"},
+	"winter": {"id": "bomdong", "portion": "봄동 세 포기"},
 }
 
 var season := ""
 var accepted := false
+var declined := false
 # 호미 의뢰를 수락한 뒤부터 납품할 수확물을 기록한다. -1은 수락 전이다.
 var hoe_harvests := -1
 # 이장님께 호미로 거둔 작물을 전달했는지. 이전 저장의 '상점 주인에게 사용감 전하기' 완료도 같은 뜻으로 읽는다.
@@ -137,6 +138,9 @@ func count_items(items: Dictionary) -> int:
 	for amount: int in items.values():
 		count += amount
 	return count
+
+func ready_to_deliver(inventory: RefCounted) -> bool:
+	return active(inventory) and count_items(basket(inventory)) == QUANTITY
 
 func price(inventory: RefCounted, items: Dictionary) -> int:
 	if not active(inventory) or count_items(items) != QUANTITY:

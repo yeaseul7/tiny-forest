@@ -1,5 +1,8 @@
 extends Node2D
 
+const ObjectLight := preload("res://features/farm/object_light.gd")
+const GroundShadow := preload("res://features/farm/ground_shadow.gd")
+
 var chunk_size: int
 var tree_spacing: int
 const BUILD_BUDGET_USEC := 1400
@@ -336,6 +339,8 @@ func _make_tree(chunk: Chunk, cell: Vector2i, foot: Vector2, variant: int) -> Sp
 		sprite.scale *= 0.84
 	sprite.self_modulate = _view.art.tree_tint * _view.art.background_tint
 	sprite.position = foot
+	ObjectLight.apply(sprite, sprite.get_rect())
+	GroundShadow.tree(sprite)
 	chunk.add_child(sprite)
 	chunk.props.append(sprite)
 	# 미리 있던 장식 자리로 나무가 재생된 경우에도 뿌리 한 종류만 남긴다.
@@ -386,16 +391,18 @@ func _choose_cover(chunk: Chunk, cell: Vector2i) -> void:
 	chunk.cover_types[cell] = index
 	_display_cover(chunk, cell, index)
 
-func _display_cover(chunk: Chunk, cell: Vector2i, index: int) -> void:
+func _display_cover(chunk: Chunk, cell: Vector2i, index: int, animate_removals := false) -> void:
 	if index < 0 or _grid.regrown_trees.has(cell) or _view.cover_blocked(cell):
+		if animate_removals and chunk.details.is_visible_in_tree() and chunk.details.get_cell_source_id(cell) >= 0:
+			_view.show_cover_removed(chunk.details.to_global(chunk.details.map_to_local(cell)))
 		chunk.details.erase_cell(cell)
 	else:
 		chunk.details.set_cell(cell, NatureRules.source(index), NatureRules.coords(index))
 
-func _refresh_clearance() -> void:
+func _refresh_clearance(animate_removals: bool) -> void:
 	for chunk: Chunk in chunks.values():
 		for cell: Vector2i in chunk.cover_types:
-			_display_cover(chunk, cell, chunk.cover_types[cell])
+			_display_cover(chunk, cell, chunk.cover_types[cell], animate_removals)
 
 func _add_trails(chunk: Chunk, key: Vector2i) -> void:
 	for route in 3:

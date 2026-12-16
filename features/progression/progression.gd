@@ -43,6 +43,9 @@ func learn_recipe(id: String) -> bool:
 	if recipe.learn_on_level and level(recipe.skill) < recipe.required_level:
 		return false
 	learned[id] = true
+	var goal := recipe_goal(recipe)
+	if not goal.is_empty():
+		unread_missions[goal] = true
 	changed.emit()
 	return true
 
@@ -50,6 +53,23 @@ func active_missions(id: String) -> Array:
 	if level(id) >= skills[id].level_cap:
 		return []
 	return skills[id].missions.get(level(id) + 1, [])
+
+func recipe_goal(recipe: Resource) -> String:
+	if learned.has(recipe.id):
+		for mission: Dictionary in active_missions(recipe.skill):
+			if mission.get("required_recipe", "") == recipe.id and not completed.has(mission.id):
+				return mission.id
+	return ""
+
+func unread_goal_skill() -> String:
+	for id in skills:
+		for mission: Dictionary in active_missions(id):
+			if unread_missions.has(mission.id) and not completed.has(mission.id):
+				return id
+	return ""
+
+func _locked(mission: Dictionary) -> bool:
+	return mission.has("required_recipe") and not learned.has(mission.required_recipe)
 
 func goal_timeline(id: String) -> Dictionary[int, Array]:
 	var groups: Dictionary[int, Array] = {}
@@ -59,6 +79,7 @@ func goal_timeline(id: String) -> Dictionary[int, Array]:
 				continue
 			var entry := mission.duplicate()
 			entry.complete = completed.has(mission.id)
+			entry.locked = not entry.complete and _locked(mission)
 			entry.value = mission.get("goal", 1) if entry.complete else progress_for(mission)
 			if not groups.has(target - 1):
 				groups[target - 1] = []
@@ -69,6 +90,8 @@ func progress_for(mission: Dictionary) -> int:
 	var goal: int = mission.get("goal", 1)
 	if completed.has(mission.id):
 		return goal
+	if _locked(mission):
+		return 0
 	return mini(history.evaluate(mission, _crops_by_produce), goal) if mission.has("action") else 0
 
 func delivered_crop_quantity(crop_id: String, recipient: String) -> int:

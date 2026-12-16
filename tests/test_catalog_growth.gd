@@ -31,13 +31,13 @@ func run() -> void:
 	var bench = game.get_node("HUD/Workbench")
 	bench.show()
 	bench._refresh()
-	var tabs = bench.catalog.get_node("%Tabs")
+	var tabs = bench.get_node("%Tabs")
 	var logging_tab: Button
 	for tab: Button in tabs.get_children():
-		check(tab.text != "전체" and tab.theme_type_variation == &"RecipeTab", "제작 분류만 책갈피에 표시")
+		check(tab.icon != null and tab.theme_type_variation == &"CraftTab", "분류 탭마다 아이콘과 목재 버튼 적용")
 		if tab.text == "벌목 도구":
 			logging_tab = tab
-	check(tabs.get_child(0).button_pressed and bench.slots.recipe_hoe.visible and not bench.slots.recipe_axe.visible, "처음 연 분류와 제작법 일치")
+	check(tabs.get_child(0).text == "전체" and tabs.get_child(0).button_pressed and bench.slots.recipe_hoe.visible and bench.slots.recipe_axe.visible, "전체 탭에 농기구와 벌목 도구 함께 표시")
 	logging_tab.grab_focus()
 	for pressed in [true, false]:
 		var event := InputEventKey.new()
@@ -50,15 +50,19 @@ func run() -> void:
 	await process_frame
 	await process_frame
 	var slot: Button = bench.slots.test_recipe_35
-	var list: ScrollContainer = bench.catalog.get_node("%ListScroll")
+	var list: ScrollContainer = bench.get_node("%ListScroll")
 	list.ensure_control_visible(slot)
 	await process_frame
-	check(bench.catalog.get_node("%Offers").columns == 1 and list.scroll_vertical > 0, "제작법 36개를 한 열 목록에서 세로로 스크롤")
+	check(bench.get_node("%Offers").columns == 4 and list.scroll_vertical > 0, "제작법 36개를 네 열 목록에서 세로로 스크롤")
 	check(list.get_global_rect().encloses(slot.get_global_rect()) and not list.get_v_scroll_bar().get_global_rect().intersects(slot.get_global_rect()), "마지막 슬롯과 스크롤바 사이 여백")
 	check(not bench.slots.recipe_hoe.visible and bench.slots.recipe_axe.visible, "제작법 분류별 표시")
 	check(bench.get_node("%Materials").get_child_count() == 8 and bench.get_node("%MaterialScroll").get_v_scroll_bar().visible, "8종 재료 목록은 독립 스크롤")
 	check(bench.get_node("%Detail").get_global_rect().encloses(bench.get_node("%Title").get_global_rect()) and bench.get_node("%Make").is_visible_in_tree(), "긴 완성품 이름과 하단 제작 버튼 영역 분리")
 	check(not bench.quantity.visible, "최대 1개 보유 도구의 수량 조작 숨김")
+	bench._category_chosen("설치물")
+	await process_frame
+	check(bench.slots.recipe_chopping_block.visible and bench.slots.recipe_wooden_chest.visible, "설치물 탭에 가공 시설 포함")
+	check(bench.get_node("%Offers").get_children().filter(func(node): return node.visible).size() == 12 and list.scroll_vertical == 0, "적은 품목은 빈칸을 채워 4열 3행으로 표시")
 	game.free()
 	print("제작 목록 확장 검증 %d개, 실패 %d개" % [checks, failed])
 	quit(int(failed > 0))

@@ -4,6 +4,114 @@
   "ui_design_reference": "assets/concepts/ui-design-system/reference.jpeg",
   "concepts": [
     {
+      "path": "assets/concepts/woody/woody-talk-black-hair-source.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "source": "내장 ImageGen exec-295ecf89-cf51-4b0a-ab99-135a4661277b로 공식 마을 시안을 참조해 woody-talk-ponytail-source.png를 편집했다. 우디의 머리를 검정으로 바꾸고 묶은 끝을 목덜미까지 줄였다. 주근깨를 지우고 눈썹은 바깥쪽으로 갈수록 가늘게 다듬었다.",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "2026-12-16 사용자가 흑발 정면을 승인하고 모든 방향·작업과 대화 일러스트 교체를 요청",
+      "status": "우디의 필드 정면과 방향별 동작 및 대화 초상화 기준",
+      "sha256": "678c7dafc8b7fc031e057dacdc2ffe20d25fce41a5629341288248beede003ec"
+    },
+    {
+      "path": "assets/concepts/art-direction-v2/approved-style-sources/portrait_woody_black_hair.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "source": "내장 ImageGen exec-6db4e04d-49c8-4365-b6c1-10318fa40189. 공식 마을 시안과 우디 흑발 정면, 기존 대화 초상화 구도 참조.",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "2026-12-16 사용자가 흑발 정면을 승인하고 모든 방향·작업과 대화 일러스트 교체를 요청",
+      "status": "우디 대화 초상화 기본·기쁨·놀람·걱정 2열 2행",
+      "sha256": "afc8c0f1921512cae66f261967514f8ee1196d7d5d599e0e10155d8f68a6b42b"
+    },
+    {
+      "path": "assets/concepts/art-direction-v2/character-motion/sources/woody_black_hair.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "source": "내장 ImageGen exec-bc70cf27-225f-4926-8faf-5762b38a7f2e. 공식 마을 시안과 우디 흑발 정면, 장작 패기 참조.",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "2026-12-16 사용자가 흑발 정면을 승인하고 모든 방향·작업과 대화 일러스트 교체를 요청",
+      "status": "정면 눈 감기, 옆면, 뒷면과 작업 중 시선 세 가지",
+      "sha256": "801ff46dc1d8a9e68378848b93287aee7d5645485f8ee665db1446a4b259cc18"
+    },
+    {
+      "path": "assets/concepts/woody/woody-talk-ponytail-source.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "source": "내장 ImageGen exec-713c5afd-c0c3-4fea-a9ef-4ea984d6a012로 우디의 woody-talk-front-v2-source.png를 편집했다. 공식 마을 시안의 픽셀 밀도와 기존 정면 시안의 얼굴·복장·자세를 참조하고, 뒤로 단단히 묶은 긴 갈색 머리 한 가닥의 끝이 정면에서도 어깨 뒤로 보이도록 요청했다.",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "장발 방향은 사용자 요청, 정면 시안 검토 대기",
+      "status": "우디 대화용 장발 정면 비교 시안 원본",
+      "sha256": "e8616dbef2a3d99d72f6cdd0941226a94dda3dd71da93a74ddf2ab54886025e1"
+    },
+    {
+      "path": "assets/concepts/woody/woody-talk-front-v2-source.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "source": "내장 ImageGen exec-b73f9ed0-ec18-4e17-9964-76b71f299437. 첫 정면 시안 exec-52b079f0-794f-4058-978e-e77e4b33b4dc를 장작 패기 프레임과 공식 마을 시안에 맞춰 편집했다. 넓은 머리 실루엣, 짙은 갈색 앞치마, 짧은 바짓단과 넓은 장화, 크림색 소매, 좌상단 광원을 참조했다. 빈손을 내리고 양발을 디딘 완만한 탑뷰 정면 한 자세를 그리도록 요청했다.",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "정면 비교 검토 대기",
+      "status": "우디 대화용 정면 비교 시안 원본",
+      "sha256": "63045f2abc05aaec4fade7c431e062b224ea81f12a381d672fcf1844a96e8c08"
+    },
+    {
+      "path": "assets/concepts/village_headman/furnished_room_v2_source.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "source": "내장 ImageGen으로 furnished_room_source.png를 편집했다. 옷장 옆에는 접은 누비이불을 두고, 오른쪽 마루에는 작은 소반과 남색·적갈색 방석을 놓았다. 현관에서 이장님에게 가는 가운데 통로를 비워 둔다.",
+      "license": "프로젝트용 생성 원화",
+      "approval": "2026-12-16 사용자가 이불과 좌식 가구를 포함한 실내 시안의 게임 적용을 요청",
+      "status": "이장님 댁 좌식 가구 추가 시안 원본",
+      "sha256": "6703207ca972bd6afbf6321b5a4a2bbebe0240c154ad13edd8a47a08f7029d66"
+    },
+    {
+      "path": "assets/concepts/village_headman/furnished_room_v2.png",
+      "size": [
+        384,
+        256
+      ],
+      "source": "furnished_room_v2_source.png를 최근접 축소하고 Godot 실내 화면에서 확인했다.",
+      "license": "프로젝트용 생성 원화",
+      "approval": "2026-12-16 사용자가 이불과 좌식 가구를 포함한 실내 시안의 게임 적용을 요청",
+      "status": "좌식 공간이 있는 실내 검토용 PNG",
+      "sha256": "5146927e2abcf40877d97efd1e86c6a1d7ad991ab0a35797c3a48f376a079476"
+    },
+    {
+      "path": "assets/concepts/village_headman/furnished_room_source.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "source": "기존 이장님 댁 실내와 공식 마을 시안을 참조한 내장 ImageGen 원화. 기존 창, 마루, 출입구를 기준으로 왼쪽 뒤에 유리 찻장, 오른쪽 뒤에 양문 옷장, 왼쪽 벽에 올리브색 2인 소파를 배치한다. 방 중앙 통로는 비워 둔다.",
+      "license": "프로젝트용 생성 원화",
+      "approval": "가구 디자인과 실내 배치 검토 대기",
+      "status": "이장님 댁 가구 추가 시안 원본",
+      "sha256": "33e2bd81956289c765c0523e7a0d4668de4629b03aa2f7cd52ebc71531a6ab26"
+    },
+    {
+      "path": "assets/concepts/village_headman/furnished_room.png",
+      "size": [
+        384,
+        256
+      ],
+      "source": "furnished_room_source.png의 최근접 축소본. 기존 이장님 댁과 같은 Godot 배율로 비교했다.",
+      "license": "프로젝트용 생성 원화",
+      "approval": "가구 디자인과 실내 배치 검토 대기",
+      "status": "실내 배치 검토용 PNG",
+      "sha256": "0918f05f18ec831174a0505002c0236cab2824f0a2b8f808dcaae26b5f227507"
+    },
+    {
       "path": "assets/concepts/art-direction-v2/village-reference.png",
       "size": [
         1536,
@@ -1432,13 +1540,18 @@
       "alpha": "hard",
       "source": "assets/concepts/art-direction-v2/character-motion/sources/woody_work.png",
       "license": "Tiny Forest용 생성 원화와 승인된 도구 원화",
-      "approval": "2026-12-13 사용자가 승인한 아트 디렉션에 맞춘 인물 동작 적용 요청",
-      "status": "아트 디렉션 v2 인물·도구 동작",
+      "approval": "2026-12-16 사용자가 흑발 정면을 승인하고 모든 방향·작업과 대화 일러스트 교체를 요청",
+      "status": "우디의 흑발 정면과 방향별 원화를 기존 동작의 목·손·발 기준점에 정렬",
       "motion_art": {
-        "previous_source": "assets/concepts/woody/work/planing_source.png. ImageGen exec-1b81c95e-ad10-46ce-87f4-ad6a87382f40 원본을 우디 정면 팔레트와 발선에 정렬.",
-        "previous_sha256": "0de1d02a2e1e25171fdfd2e2dc7151060cae7f233b019bf2442e96f35e28e067"
+        "previous_source": "assets/concepts/art-direction-v2/character-motion/sources/woody_work.png",
+        "previous_sha256": "b2b9862a432508fc2535a6a1582b5ad170d78d58be1b8e982949c442f939f75f",
+        "sources": [
+          "assets/concepts/woody/woody-talk-black-hair-source.png",
+          "assets/concepts/art-direction-v2/character-motion/sources/woody_black_hair.png",
+          "assets/concepts/art-direction-v2/character-motion/sources/woody_work.png"
+        ]
       },
-      "sha256": "b2b9862a432508fc2535a6a1582b5ad170d78d58be1b8e982949c442f939f75f",
+      "sha256": "ed25e37f39ccd4fdb2505e7e75a21cff397238bf7bc6bd5a3f2dd43040cc76b8",
       "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json"
     },
     {
@@ -1452,13 +1565,18 @@
       "alpha": "hard",
       "source": "assets/concepts/art-direction-v2/character-motion/sources/woody_work.png",
       "license": "Tiny Forest용 생성 원화와 승인된 도구 원화",
-      "approval": "2026-12-13 사용자가 승인한 아트 디렉션에 맞춘 인물 동작 적용 요청",
-      "status": "아트 디렉션 v2 인물·도구 동작",
+      "approval": "2026-12-16 사용자가 흑발 정면을 승인하고 모든 방향·작업과 대화 일러스트 교체를 요청",
+      "status": "우디의 흑발 정면과 방향별 원화를 기존 동작의 목·손·발 기준점에 정렬",
       "motion_art": {
-        "previous_source": "assets/concepts/woody/shop-repair/woody_events.png의 수리 자세에서 작은 망치를 분리하고 axe_work.png의 도끼와 기존 목재 및 장작 PNG를 손·타점에 정렬. 후처리는 assets/concepts/woody/work/prepare.py.",
-        "previous_sha256": "9ccf4cf5854e44487a6a09f6d328604f191a46bfa90378de1192d9cd35ae7062"
+        "previous_source": "assets/concepts/art-direction-v2/character-motion/sources/woody_work.png",
+        "previous_sha256": "726f75e1a5cb2835f0889a030e1fb375c260766da34c94df24e2237d1c0a1859",
+        "sources": [
+          "assets/concepts/woody/woody-talk-black-hair-source.png",
+          "assets/concepts/art-direction-v2/character-motion/sources/woody_black_hair.png",
+          "assets/concepts/art-direction-v2/character-motion/sources/woody_work.png"
+        ]
       },
-      "sha256": "726f75e1a5cb2835f0889a030e1fb375c260766da34c94df24e2237d1c0a1859",
+      "sha256": "24d71bd38e222062a341ea0dbde2772786940e655d28791cb881138139e3f0bb",
       "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json"
     },
     {
@@ -1470,15 +1588,19 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "assets/concepts/art-direction-v2/character-motion/sources/idle_woody.png",
+      "source": "assets/concepts/woody/woody-talk-black-hair-source.png",
       "license": "Tiny Forest용 생성 원화와 승인된 도구 원화",
-      "approval": "2026-12-13 사용자가 승인한 아트 디렉션에 맞춘 인물 동작 적용 요청",
-      "status": "아트 디렉션 v2 인물·도구 동작",
+      "approval": "2026-12-16 사용자가 흑발 정면을 승인하고 모든 방향·작업과 대화 일러스트 교체를 요청",
+      "status": "우디의 흑발 정면과 방향별 원화를 기존 동작의 목·손·발 기준점에 정렬",
       "motion_art": {
-        "previous_source": "승인된 woody_open_eyes.png의 얼굴을 동작 프레임에 적용.",
-        "previous_sha256": "f47457c5f22eba5fff1c169d7200b8b41b396e30703d86f6cb3119adcc3f100b"
+        "previous_source": "assets/concepts/art-direction-v2/character-motion/sources/idle_woody.png",
+        "previous_sha256": "93b2fb849c9d5c1b9d29fc45aee336316000d02f26154c2ad8254674641152e4",
+        "sources": [
+          "assets/concepts/woody/woody-talk-black-hair-source.png",
+          "assets/concepts/art-direction-v2/character-motion/sources/woody_black_hair.png"
+        ]
       },
-      "sha256": "93b2fb849c9d5c1b9d29fc45aee336316000d02f26154c2ad8254674641152e4",
+      "sha256": "d09484876016739e5b2783b08475a75aa73258528f76634e5ca906f27469434f",
       "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json"
     },
     {
@@ -1570,15 +1692,18 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "assets/concepts/art-direction-v2/character-motion/sources/idle_woody.png",
+      "source": "assets/concepts/woody/woody-talk-black-hair-source.png",
       "license": "Tiny Forest용 생성 원화와 승인된 도구 원화",
-      "approval": "2026-12-13 사용자가 승인한 아트 디렉션에 맞춘 인물 동작 적용 요청",
-      "status": "아트 디렉션 v2 인물·도구 동작",
+      "approval": "2026-12-16 사용자가 흑발 정면을 승인하고 모든 방향·작업과 대화 일러스트 교체를 요청",
+      "status": "우디의 흑발 정면과 방향별 원화를 기존 동작의 목·손·발 기준점에 정렬",
       "motion_art": {
-        "previous_source": "assets/concepts/character-style/woody_open_eyes.png의 승인된 정면 원화.",
-        "previous_sha256": "9d041f454b6b79bc7b49a164e3fb65a3fa5a140340dccbc4fce070bef3f8b89d"
+        "previous_source": "assets/concepts/art-direction-v2/character-motion/sources/idle_woody.png",
+        "previous_sha256": "94be42a3fccb3b279eb4b7f32cde11fab5e39310d911d50bd47f7e7440346fa8",
+        "sources": [
+          "assets/concepts/woody/woody-talk-black-hair-source.png"
+        ]
       },
-      "sha256": "94be42a3fccb3b279eb4b7f32cde11fab5e39310d911d50bd47f7e7440346fa8",
+      "sha256": "3d941d5a89e507058d14fe229637615318a9f04164bae3415c9df45e86900adb",
       "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json"
     },
     {
@@ -1592,13 +1717,18 @@
       "alpha": "hard",
       "source": "assets/concepts/art-direction-v2/character-motion/sources/woody_walk.png",
       "license": "Tiny Forest용 생성 원화와 승인된 도구 원화",
-      "approval": "2026-12-13 사용자가 승인한 아트 디렉션에 맞춘 인물 동작 적용 요청",
-      "status": "아트 디렉션 v2 인물·도구 동작",
+      "approval": "2026-12-16 사용자가 흑발 정면을 승인하고 모든 방향·작업과 대화 일러스트 교체를 요청",
+      "status": "우디의 흑발 정면과 방향별 원화를 기존 동작의 목·손·발 기준점에 정렬",
       "motion_art": {
-        "previous_source": "assets/concepts/woody/woody_walk_v4.png의 48×88px 셀을 확대 없이 64×108px 셀(발 기준점 32,106)로 옮김. tools/prepare_woody_walk.py.",
-        "previous_sha256": "b551ee3a8e0a941a3881e73ea1a5e308c26a90ba8415fdabb30ced53f63bd56b"
+        "previous_source": "assets/concepts/art-direction-v2/character-motion/sources/woody_walk.png",
+        "previous_sha256": "8d816a85b54252422e8093f0f36771b76ebb05e783633102f2fe265762ec406f",
+        "sources": [
+          "assets/concepts/woody/woody-talk-black-hair-source.png",
+          "assets/concepts/art-direction-v2/character-motion/sources/woody_black_hair.png",
+          "assets/concepts/art-direction-v2/character-motion/sources/woody_walk.png"
+        ]
       },
-      "sha256": "8d816a85b54252422e8093f0f36771b76ebb05e783633102f2fe265762ec406f",
+      "sha256": "03484d635fc42d8e3927bbaffbbf2b83a6c7776581c3fdba4d9071280d0d24f7",
       "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json"
     },
     {
@@ -1914,15 +2044,15 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "assets/concepts/art-direction-v2/approved-style-sources/room_headman.png",
+      "source": "assets/concepts/village_headman/furnished_room_v2_source.png를 최근접 축소",
       "license": "프로젝트용 ImageGen 원화 및 기존 셀·알파 후처리",
-      "approval": "2026-12-13 승인 대표 화풍에 따른 후속 적용",
-      "status": "자택에서 보고할 때의 실내 배경.",
+      "approval": "2026-12-16 사용자가 확인한 최종 시안의 게임 적용 요청",
+      "status": "찻장, 옷장, 소파, 접은 이불, 소반과 방석 두 개를 배치한 이장님 댁 실내 배경.",
       "previous_art": {
-        "source": "assets/structures/headman_house.png 참조, assets/concepts/village_headman/room_source.png",
-        "sha256": "456daffd4f9fe7264ff2941a835036b95f42e41c2478f171cb5ec3f700cc0996"
+        "source": "assets/concepts/art-direction-v2/approved-style-sources/room_headman.png",
+        "sha256": "99634720209a42ab031ae09bac9adfa3ef06a73d99f2ea0471020b2e740f27c7"
       },
-      "sha256": "99634720209a42ab031ae09bac9adfa3ef06a73d99f2ea0471020b2e740f27c7",
+      "sha256": "5146927e2abcf40877d97efd1e86c6a1d7ad991ab0a35797c3a48f376a079476",
       "production_rule": "assets/concepts/art-direction-v2/production-regions.json"
     },
     {
@@ -2024,20 +2154,20 @@
       "path": "assets/portraits/woody.png",
       "category": "portraits",
       "size": [
-        128,
+        512,
         133
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "assets/concepts/art-direction-v2/approved-style-sources/portrait_woody.png",
+      "source": "assets/concepts/art-direction-v2/approved-style-sources/portrait_woody_black_hair.png",
       "license": "프로젝트용 ImageGen 원화 및 기존 셀·알파 후처리",
-      "approval": "2026-12-13 승인 대표 화풍에 따른 후속 적용",
-      "status": "공용 대화창의 128×133px 칸에 맞춘 기본 표정. 상단 여백 2px, 하단 정렬.",
+      "approval": "2026-12-16 사용자가 흑발 정면을 승인하고 모든 방향·작업과 대화 일러스트 교체를 요청",
+      "status": "128×133px 4칸. 왼쪽부터 기본·기쁨·놀람·걱정. 아래 정렬.",
       "previous_art": {
         "source": "내장 ImageGen exec-28fdf9df-60af-4c2c-a90b-546829113b2c.png. 사용자 제공 우디 설정화, 필드 정면, 이장님과 상점 주인의 초상화를 참조.",
         "sha256": "7e076b4f619308c730dc7a109968320d64cad57a77c0324a5b3988fc6e7f586a"
       },
-      "sha256": "5cfb99784d0f7fddf2dfef2aa7a296a287d34a5231382c7e27ccdb0aa91d5af2",
+      "sha256": "de513e1d9696a4a99b04656c2f23f67062dfb68066076db86a14be7254ec9866",
       "production_rule": "assets/concepts/art-direction-v2/production-regions.json"
     },
     {
@@ -2456,6 +2586,19 @@
       "status": "기존 임시 PNG · 승인 에셋으로 교체 대기"
     },
     {
+      "path": "assets/player/c_farmer/rest.png",
+      "category": "player",
+      "size": [384, 72],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "침낭에 눕는 전신 6프레임과 호흡용 전신 2프레임",
+      "source": "assets/concepts/art-direction-v2/character-motion/sources/farmer_rest.png",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "2026-12-16 사용자 요청에 따라 이불을 덮지 않고 눕도록 수정. 새 동작 검토 대기",
+      "production_rule": "512px 셀의 알파 경계 정리 후 최근접 축소, 48×72px 셀에 정렬. 발선 (24,66), 베개 접점 (24,22). 마지막 자세의 34~49행만 최근접 리사이징해 손을 1px, 2px 올린 전신 프레임을 추가했다.",
+      "sha256": "4675a8963696743b56c84fc2051ba5ddd0ff1fd59ad27b83c2c6e2d2a711aeed"
+    },
+    {
       "path": "assets/player/c_farmer/seated.png",
       "category": "player",
       "size": [
@@ -2465,15 +2608,23 @@
       "mode": "RGBA",
       "alpha": "hard",
       "source": "assets/concepts/art-direction-v2/character-motion/sources/farmer_seated.png",
-      "license": "Tiny Forest용 생성 원화와 승인된 도구 원화",
-      "approval": "2026-12-13 사용자가 승인한 아트 디렉션에 맞춘 인물 동작 적용 요청",
+      "license": "Tiny Forest용 ImageGen 생성 원화와 기존 동작 원화",
+      "approval": "2026-12-16 노란 고무줄로 묶은 옆 땋은 머리 정면 시안 승인 및 전체 동작 적용",
       "status": "아트 디렉션 v2 인물·도구 동작",
       "motion_art": {
         "previous_source": "assets/concepts/character-style/farmer_seated_source.png. C안 농부를 참조해 생성한 착석 자세를 기존 팔레트로 정리하고 movement.png의 두건과 얼굴을 결합했다.",
         "previous_sha256": "0470bc2edac9731dbd48390facb0c0b8467c3f8dbeb6e64f7d3c6a0c3c43c1af"
       },
-      "sha256": "255d87a4880525a4cc1f1deafd78c09712795b03872ebbf003cdcfdfe7c63a91",
-      "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json"
+      "sha256": "6bbc1c91b8c290aec2eb07b6174bf810c5d6bc234b8944680f88eb0b35d43290",
+      "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json",
+      "additional_sources": [
+        "assets/concepts/character-style/farmer-bob.png",
+        "assets/concepts/character-style/farmer-bob-source.png",
+        "assets/concepts/character-style/farmer-bob-turn.png",
+        "assets/concepts/character-style/farmer-braid-v2-source.png",
+        "assets/concepts/character-style/farmer-braid-yellow-source.png",
+        "assets/concepts/character-style/farmer-braid-yellow.png"
+      ]
     },
     {
       "path": "assets/player/c_farmer/movement.png",
@@ -2492,11 +2643,16 @@
       "source": "assets/concepts/art-direction-v2/character-motion/sources/farmer_idle.png",
       "additional_sources": [
         "assets/concepts/art-direction-v2/character-motion/sources/farmer_walk.png",
-        "assets/concepts/character-style/farmer-side-walk-comparison.png"
+        "assets/concepts/character-style/farmer-bob.png",
+        "assets/concepts/character-style/farmer-bob-source.png",
+        "assets/concepts/character-style/farmer-bob-turn.png",
+        "assets/concepts/character-style/farmer-braid-v2-source.png",
+        "assets/concepts/character-style/farmer-braid-yellow-source.png",
+        "assets/concepts/character-style/farmer-braid-yellow.png"
       ],
-      "approval": "2026-12-13 인물 동작 적용 및 좌우 보행 두건 비교 시안 승인",
-      "license": "Tiny Forest용 생성 원화와 승인된 도구 원화",
-      "sha256": "d7d6d812bec4a36644677c0a2b63b23b35e0a9fe14661e8f9528d0d1223ae1d8",
+      "approval": "2026-12-16 노란 고무줄로 묶은 옆 땋은 머리 정면 시안 승인 및 전체 동작 적용",
+      "license": "Tiny Forest용 ImageGen 생성 원화와 기존 동작 원화",
+      "sha256": "1a132abf9dc4fad90b994713b32c9ddfebb898ddfeb0ac2a04886d180fa6a707",
       "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json"
     },
     {
@@ -2514,10 +2670,18 @@
         "previous_sha256": "b14525c97b654da03b5f4a5eeb65573cd3a42a7c1c9ec9addc13094e0c3a2342"
       },
       "source": "assets/concepts/art-direction-v2/character-motion/sources/farmer_hoe.png",
-      "approval": "2026-12-13 사용자가 승인한 아트 디렉션에 맞춘 인물 동작 적용 요청",
-      "license": "Tiny Forest용 생성 원화와 승인된 도구 원화",
-      "sha256": "bedb0dd12f9e07d0193e5848aa38a9ec90ba213ec508a3556b6d67bf36af9fce",
-      "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json"
+      "approval": "2026-12-16 노란 고무줄로 묶은 옆 땋은 머리 정면 시안 승인 및 전체 동작 적용",
+      "license": "Tiny Forest용 ImageGen 생성 원화와 기존 동작 원화",
+      "sha256": "5ce3eb593adcc35ae4cefd024a727edec4ab4000d1a1192042c77c719b8f1fe1",
+      "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json",
+      "additional_sources": [
+        "assets/concepts/character-style/farmer-bob.png",
+        "assets/concepts/character-style/farmer-bob-source.png",
+        "assets/concepts/character-style/farmer-bob-turn.png",
+        "assets/concepts/character-style/farmer-braid-v2-source.png",
+        "assets/concepts/character-style/farmer-braid-yellow-source.png",
+        "assets/concepts/character-style/farmer-braid-yellow.png"
+      ]
     },
     {
       "path": "assets/player/c_farmer/hands.png",
@@ -2534,10 +2698,18 @@
         "previous_sha256": "586995e6279625f2b77fe74459ec8bc0642901da6bb018dbc09e214391e33014"
       },
       "source": "assets/concepts/art-direction-v2/character-motion/sources/farmer_other.png",
-      "approval": "2026-12-13 사용자가 승인한 아트 디렉션에 맞춘 인물 동작 적용 요청",
-      "license": "Tiny Forest용 생성 원화와 승인된 도구 원화",
-      "sha256": "c7c44d99727ad6e2a5fc7597101b0867fe3aaab516a76edc2c32937cc071090c",
-      "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json"
+      "approval": "2026-12-16 노란 고무줄로 묶은 옆 땋은 머리 정면 시안 승인 및 전체 동작 적용",
+      "license": "Tiny Forest용 ImageGen 생성 원화와 기존 동작 원화",
+      "sha256": "57ac7d5a769198b33cfb5dfc797455dee691f72df35378cbb49f986bfb855c39",
+      "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json",
+      "additional_sources": [
+        "assets/concepts/character-style/farmer-bob.png",
+        "assets/concepts/character-style/farmer-bob-source.png",
+        "assets/concepts/character-style/farmer-bob-turn.png",
+        "assets/concepts/character-style/farmer-braid-v2-source.png",
+        "assets/concepts/character-style/farmer-braid-yellow-source.png",
+        "assets/concepts/character-style/farmer-braid-yellow.png"
+      ]
     },
     {
       "path": "assets/player/c_farmer/shake.png",
@@ -2549,15 +2721,23 @@
       "mode": "RGBA",
       "alpha": "hard",
       "source": "assets/concepts/art-direction-v2/character-motion/sources/farmer_shake.png",
-      "license": "Tiny Forest용 생성 원화와 승인된 도구 원화",
+      "license": "Tiny Forest용 ImageGen 생성 원화와 기존 동작 원화",
       "status": "아트 디렉션 v2 인물·도구 동작",
-      "approval": "2026-12-13 사용자가 승인한 아트 디렉션에 맞춘 인물 동작 적용 요청",
+      "approval": "2026-12-16 노란 고무줄로 묶은 옆 땋은 머리 정면 시안 승인 및 전체 동작 적용",
       "motion_art": {
         "previous_source": "assets/player/c_farmer/sources/shake.png",
         "previous_sha256": "9deaad543a9cbb06016447ad1ca2578e2097aeff4020829a323d8432994b4adc"
       },
-      "sha256": "527ca163b3684c89964ed6a76f428e7e3916c969a80b58d841f43b606e42cda1",
-      "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json"
+      "sha256": "450aaf5996fa20bf6f8b3839d359688db339968bb82e706a0f0ef9dc007c865a",
+      "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json",
+      "additional_sources": [
+        "assets/concepts/character-style/farmer-bob.png",
+        "assets/concepts/character-style/farmer-bob-source.png",
+        "assets/concepts/character-style/farmer-bob-turn.png",
+        "assets/concepts/character-style/farmer-braid-v2-source.png",
+        "assets/concepts/character-style/farmer-braid-yellow-source.png",
+        "assets/concepts/character-style/farmer-braid-yellow.png"
+      ]
     },
     {
       "path": "assets/player/c_farmer/plant.png",
@@ -2574,10 +2754,18 @@
         "previous_sha256": "77b4cf5a20075dcd5e4a3ed34e48a08b91b4091a5eb28aa751fa0062d2b260f7"
       },
       "source": "assets/concepts/art-direction-v2/character-motion/sources/farmer_plant.png",
-      "approval": "2026-12-13 사용자가 승인한 아트 디렉션에 맞춘 인물 동작 적용 요청",
-      "license": "Tiny Forest용 생성 원화와 승인된 도구 원화",
-      "sha256": "89b2b181c5dc3383caa809b6ba1f1185eb33807e014ab52704863dc6453d3fec",
-      "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json"
+      "approval": "2026-12-16 노란 고무줄로 묶은 옆 땋은 머리 정면 시안 승인 및 전체 동작 적용",
+      "license": "Tiny Forest용 ImageGen 생성 원화와 기존 동작 원화",
+      "sha256": "0280401d2c1bf75179fe7940b453166ce878d56d7e325702da60ed5c5436c1ff",
+      "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json",
+      "additional_sources": [
+        "assets/concepts/character-style/farmer-bob.png",
+        "assets/concepts/character-style/farmer-bob-source.png",
+        "assets/concepts/character-style/farmer-bob-turn.png",
+        "assets/concepts/character-style/farmer-braid-v2-source.png",
+        "assets/concepts/character-style/farmer-braid-yellow-source.png",
+        "assets/concepts/character-style/farmer-braid-yellow.png"
+      ]
     },
     {
       "path": "assets/player/c_farmer/water.png",
@@ -2594,10 +2782,18 @@
         "previous_sha256": "fdefa45f6f6936fa55106e5318c30e6e26c17870758e68bbc97478b2f8c22e10"
       },
       "source": "assets/concepts/art-direction-v2/character-motion/sources/farmer_water.png",
-      "approval": "2026-12-13 사용자가 승인한 아트 디렉션에 맞춘 인물 동작 적용 요청",
-      "license": "Tiny Forest용 생성 원화와 승인된 도구 원화",
-      "sha256": "2fbb3b284dfa21c8a0d92c2a4960387237419baedd3176614e332c663b0672b4",
-      "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json"
+      "approval": "2026-12-16 노란 고무줄로 묶은 옆 땋은 머리 정면 시안 승인 및 전체 동작 적용",
+      "license": "Tiny Forest용 ImageGen 생성 원화와 기존 동작 원화",
+      "sha256": "0cccf91724a58dad2372bc0fe6f309e1a0eccee3f57934bea86fd0f169764fde",
+      "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json",
+      "additional_sources": [
+        "assets/concepts/character-style/farmer-bob.png",
+        "assets/concepts/character-style/farmer-bob-source.png",
+        "assets/concepts/character-style/farmer-bob-turn.png",
+        "assets/concepts/character-style/farmer-braid-v2-source.png",
+        "assets/concepts/character-style/farmer-braid-yellow-source.png",
+        "assets/concepts/character-style/farmer-braid-yellow.png"
+      ]
     },
     {
       "path": "assets/player/c_farmer/hoe_carry.png",
@@ -6392,6 +6588,36 @@
       "prompt": "노즐 입구에서 넓어지는 낮은 부채꼴 물살과 가장자리의 잔물방울"
     },
     {
+      "path": "assets/ui/workbench_hammer.png",
+      "category": "ui",
+      "size": [
+        20,
+        20
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "OpenAI ImageGen exec-d941b020-7d02-4cb2-9943-ad34bb9f58f6 · 목조 제작대 A안",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "2026-12-16 사용자 승인 · 제작대 A안 적용",
+      "processing": "시안 원본에서 229,115,68,68 영역 분리, 배경 알파 정리, Nearest 축소",
+      "sha256": "1d15c33a1762df953af90a1f5271c73c7c1108762110358874538da698127d31"
+    },
+    {
+      "path": "assets/ui/workbench_grid.png",
+      "category": "ui",
+      "size": [
+        16,
+        16
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "OpenAI ImageGen exec-d941b020-7d02-4cb2-9943-ad34bb9f58f6 · 목조 제작대 A안",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "2026-12-16 사용자 승인 · 제작대 A안 적용",
+      "processing": "시안 원본에서 252,226,44,44 영역 분리, 배경 알파 정리, Nearest 축소",
+      "sha256": "8e78520aaa2120fb011be4e932987618eb3b9f34f6a2e6207b21adaaf5228fc5"
+    },
+    {
       "path": "assets/ui/crafting_lock.png",
       "category": "ui",
       "size": [
@@ -6680,15 +6906,23 @@
       "mode": "RGBA",
       "alpha": "hard",
       "source": "assets/concepts/art-direction-v2/character-motion/sources/farmer_weed.png",
-      "license": "Tiny Forest용 생성 원화와 승인된 도구 원화",
-      "approval": "2026-12-13 사용자가 승인한 아트 디렉션에 맞춘 인물 동작 적용 요청",
+      "license": "Tiny Forest용 ImageGen 생성 원화와 기존 동작 원화",
+      "approval": "2026-12-16 노란 고무줄로 묶은 옆 땋은 머리 정면 시안 승인 및 전체 동작 적용",
       "status": "아트 디렉션 v2 인물·도구 동작",
       "motion_art": {
         "previous_source": "ImageGen exec-33f8f975-ee0a-4e51-a9a7-b5e4f6187714.png · 투명 영역 분리 및 최근접 축소",
         "previous_sha256": "6e50d7056a0504e9b0082c7b5326f929333502354b0e502e3ab8ee357f666edb"
       },
-      "sha256": "ca30f864c3874fc7ec38b7eef339114ea5a2da06f7d5c0c2ffe2c6bdd8273d0a",
-      "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json"
+      "sha256": "be6a67887bf656a548999785b4776fd7d466be39ea4b357ea3bc5b23839cb33d",
+      "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json",
+      "additional_sources": [
+        "assets/concepts/character-style/farmer-bob.png",
+        "assets/concepts/character-style/farmer-bob-source.png",
+        "assets/concepts/character-style/farmer-bob-turn.png",
+        "assets/concepts/character-style/farmer-braid-v2-source.png",
+        "assets/concepts/character-style/farmer-braid-yellow-source.png",
+        "assets/concepts/character-style/farmer-braid-yellow.png"
+      ]
     },
     {
       "path": "assets/items/weed.png",
@@ -7053,6 +7287,21 @@
       },
       "sha256": "de57b1293361f5d9d5f36bb7eb4b14278878726d3f7f584ce40353ce6737b9ec",
       "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json"
+    },
+    {
+      "path": "assets/npcs/farm_couple_idle.png",
+      "category": "npcs",
+      "size": [
+        192,
+        41
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "부부 서 있는 대기 동작",
+      "source": "assets/concepts/farm-couple/standing-idle-v2.png",
+      "license": "Tiny Forest용 생성 원화와 기존 부부 정면 원화 후처리",
+      "approval": "2026-12-16 양쪽 눈을 맞추고 번갈아 깜빡이는 수정 시안 사용자 승인",
+      "sha256": "f2435e4a829b162df3dc43d191e968796ded5626695b8a437c5f9365d612a2f0"
     },
     {
       "path": "assets/npcs/farm_couple_walk.png",

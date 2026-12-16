@@ -1,5 +1,8 @@
 extends Node2D
 
+const ObjectLight := preload("res://features/farm/object_light.gd")
+const GroundShadow := preload("res://features/farm/ground_shadow.gd")
+
 signal open_requested(cell: Vector2i)
 signal bundle_unpacked
 signal notice(text: String)
@@ -69,6 +72,8 @@ func _sync_sprites() -> void:
 			bundle.texture = BUNDLE
 			bundle.offset = -inventory.catalog[grid.BUNDLE_ITEM].placement.foot_offset(BUNDLE.get_height())
 			bundle.position = grid.cell_center(cell) - bundle.offset
+			ObjectLight.apply(bundle, bundle.get_rect())
+			GroundShadow.fit(bundle, Vector2(31, 8))
 			add_child(bundle)
 			bundle_sprites[cell] = bundle
 	for cell: Vector2i in grid.blocks:
@@ -77,6 +82,8 @@ func _sync_sprites() -> void:
 			block.texture = BLOCK
 			block.offset = -inventory.catalog[grid.BLOCK_ITEM].placement.foot_offset(BLOCK.get_height())
 			block.position = grid.cell_center(cell) - block.offset
+			ObjectLight.apply(block, block.get_rect())
+			GroundShadow.fit(block, Vector2(27, 8))
 			add_child(block)
 			block_sprites[cell] = block
 	for cell: Vector2i in grid.chests:
@@ -87,6 +94,9 @@ func _sync_sprites() -> void:
 			sprite.sprite_frames = FRAMES
 			sprite.offset = -grid.CRATE.placement.foot_offset(FRAMES.get_frame_texture(animation, 0).get_height())
 			sprite.position = _foot(cell) - sprite.offset
+			var size := FRAMES.get_frame_texture(animation, 0).get_size()
+			ObjectLight.apply(sprite, Rect2(sprite.offset - size / 2.0, size))
+			GroundShadow.fit(sprite, Vector2(34, 8))
 			add_child(sprite)
 			sprites[cell] = sprite
 		if sprite.animation != animation:

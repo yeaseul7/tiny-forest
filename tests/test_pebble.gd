@@ -124,7 +124,6 @@ func run() -> void:
 	var before_respawn: int = grid.forage.values().count(pebble)
 	forage._process(9.0)
 	check(grid.forage.values().count(pebble) == before_respawn + 1 and not forage._pending.any(func(entry): return entry.old_cell == outside), "숲에서 주운 돌멩이가 저장 복원 뒤에도 10초에 빈 풀밭으로 재생성")
-	game.free()
-	await create_timer(0.15).timeout
+	await Fixture.finish_scene(game)
 	print("돌멩이 채집·보관·판매 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(int(failures > 0))

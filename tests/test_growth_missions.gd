@@ -79,7 +79,7 @@ func run() -> void:
 	check(rows.get_child_count() == 3 and not rows.has_node("farming_deliver_lettuce"), "숙련도는 세 기본 미션만 표시")
 	check(rows.get_node("farming_harvest_spinach/Body/Goal").text.ends_with("0/3"), "수확 미션의 진행도")
 	var fertilizer_goal := rows.get_node("farming_make_fertilizer/Body")
-	check(not inv.progression.learned.has("recipe_fertilizer") and fertilizer_goal.get_node("Goal").text == "소똥 비료 1개 만들기" and fertilizer_goal.get_child_count() == 1, "제작법 미습득 상태에서도 제작 목표만 표시")
+	check(not inv.progression.learned.has("recipe_fertilizer") and fertilizer_goal.get_node("Goal").text == "소똥 비료 만들기" and fertilizer_goal.get_node("../Mark/Lock").visible and fertilizer_goal.get_node("Hint").text == "이장님께 시금치 전달", "제작법 습득 전에는 잠금과 시금치 전달 안내 표시")
 	check(ui.get_node("%Skills/%Status/Summary").text == "목표 1 / 3", "기본 미션 게이지")
 	var goal_heading := ui.get_node("%Skills/Body/Right/Heading") as Label
 	ui.get_node("%Skills/%Tabs/foraging").pressed.emit()
@@ -98,6 +98,17 @@ func run() -> void:
 	greeting.feast = greeting.Feast.DELIVERED
 	greeting.lesson = greeting.Lesson.ASSIGNED
 	inv.progression.learn_recipe(greeting.FERTILIZER_RECIPE)
+	check(badge.visible and inv.progression.unread_goal_skill() == "farming", "제작법을 배우면 농사 미션 알림")
+	check(inv.restore_snapshot(inv.snapshot()) and badge.visible, "제작법과 미확인 목표 복원")
+	ui._set_modal(ui.skills_panel)
+	var active_goal := skill_rows.get_node("Level1/Content/Missions/farming_make_fertilizer")
+	check(not badge.visible and not active_goal.get_node("Mark/Lock").visible and not active_goal.has_node("Body/Hint") and active_goal.get_node("Body/Goal").text.ends_with("0/1"), "농사 탭을 열면 알림 해제 및 제작 목표 활성화")
+	ui._set_modal(null)
+	var bench = game.get_node("HUD/Workbench")
+	bench.open()
+	bench._category_chosen("자원 가공품")
+	check(bench.slots.recipe_fertilizer.get_node("Slot/Mission").visible, "첫 제작 전 제작법 알림")
+	bench.close()
 	inv.credit_request_rewards(greeting.earned_request_rewards(inv))
 	var balance: int = inv.money
 	check(inv.purchase("weed") and inv.money == balance - 3, "시금치 다섯 포기에 잡초가 없어도 보상으로 잡초 구매")
@@ -106,6 +117,9 @@ func run() -> void:
 	var job = game.get_node("HUD/Workbench").job
 	check(job.start(greeting.FERTILIZER_RECIPE, 1), "농사 Lv.1에서 비료 제작 시작")
 	job.advance(2)
+	bench.open()
+	check(not bench.slots.recipe_fertilizer.get_node("Slot/Mission").visible, "첫 제작 후 제작법 알림 해제")
+	bench.close()
 	check(inv.progression.level("farming") == 2 and inv.purchase_lock_reason("bone_meal").is_empty(), "비료를 만들면 상점 주문과 무관하게 농사 Lv.2")
 	var order = greeting.shop_order
 	order.season = "spring"

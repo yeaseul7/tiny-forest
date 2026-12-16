@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://bnk18yjhtmila"]
 
-[ext_resource type="Texture2D" path="res://assets/npcs/woody_walk.png" id="walk"]
+[ext_resource type="Texture2D" uid="uid://ccamm77leshvw" path="res://assets/npcs/woody_walk.png" id="walk"]
 
 [sub_resource type="AtlasTexture" id="down0"]
 atlas = ExtResource("walk")
@@ -73,9 +73,72 @@ atlas = ExtResource("walk")
 region = Rect2(192, 324, 64, 108)
 
 [resource]
-animations = [
-{"frames": [{"duration": 1.0, "texture": SubResource("down0")}, {"duration": 1.0, "texture": SubResource("down1")}, {"duration": 1.0, "texture": SubResource("down2")}, {"duration": 1.0, "texture": SubResource("down3")}], "loop": true, "name": &"down", "speed": 10.0},
-{"frames": [{"duration": 1.0, "texture": SubResource("left0")}, {"duration": 1.0, "texture": SubResource("left1")}, {"duration": 1.0, "texture": SubResource("left2")}, {"duration": 1.0, "texture": SubResource("left3")}], "loop": true, "name": &"left", "speed": 10.0},
-{"frames": [{"duration": 1.0, "texture": SubResource("right0")}, {"duration": 1.0, "texture": SubResource("right1")}, {"duration": 1.0, "texture": SubResource("right2")}, {"duration": 1.0, "texture": SubResource("right3")}], "loop": true, "name": &"right", "speed": 10.0},
-{"frames": [{"duration": 1.0, "texture": SubResource("up0")}, {"duration": 1.0, "texture": SubResource("up1")}, {"duration": 1.0, "texture": SubResource("up2")}, {"duration": 1.0, "texture": SubResource("up3")}], "loop": true, "name": &"up", "speed": 10.0}
-]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("down0")
+}, {
+"duration": 1.0,
+"texture": SubResource("down1")
+}, {
+"duration": 1.0,
+"texture": SubResource("down2")
+}, {
+"duration": 1.0,
+"texture": SubResource("down3")
+}],
+"loop": 1,
+"name": &"down",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("left0")
+}, {
+"duration": 1.0,
+"texture": SubResource("left1")
+}, {
+"duration": 1.0,
+"texture": SubResource("left2")
+}, {
+"duration": 1.0,
+"texture": SubResource("left3")
+}],
+"loop": 1,
+"name": &"left",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("right0")
+}, {
+"duration": 1.0,
+"texture": SubResource("right1")
+}, {
+"duration": 1.0,
+"texture": SubResource("right2")
+}, {
+"duration": 1.0,
+"texture": SubResource("right3")
+}],
+"loop": 1,
+"name": &"right",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("up0")
+}, {
+"duration": 1.0,
+"texture": SubResource("up1")
+}, {
+"duration": 1.0,
+"texture": SubResource("up2")
+}, {
+"duration": 1.0,
+"texture": SubResource("up3")
+}],
+"loop": 1,
+"name": &"up",
+"speed": 10.0
+}]

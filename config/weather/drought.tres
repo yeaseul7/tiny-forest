@@ -1,10 +1,10 @@
-[gd_resource type="Resource" load_steps=6 format=3]
+[gd_resource type="Resource" format=3 uid="uid://mvyledtdfv05"]
 
-[ext_resource type="Script" path="res://config/weather/weather_definition.gd" id="definition"]
-[ext_resource type="Script" path="res://config/weather/weather_particles.gd" id="particles"]
-[ext_resource type="Texture2D" path="res://assets/ui/weather/drought.png" id="icon"]
-[ext_resource type="Texture2D" path="res://assets/effects/weather/dust_motes.png" id="dust"]
-[ext_resource type="Texture2D" path="res://assets/effects/weather/drought_cracks.png" id="cracks"]
+[ext_resource type="Texture2D" uid="uid://wgd6vhioc680" path="res://assets/effects/weather/drought_cracks.png" id="cracks"]
+[ext_resource type="Script" uid="uid://b44sqqhkvi0iu" path="res://config/weather/weather_definition.gd" id="definition"]
+[ext_resource type="Texture2D" uid="uid://tr2ru6ps6ao0" path="res://assets/effects/weather/dust_motes.png" id="dust"]
+[ext_resource type="Texture2D" uid="uid://bqr2adcrjc8n1" path="res://assets/ui/weather/drought.png" id="icon"]
+[ext_resource type="Script" uid="uid://psr0xfc1dcqg" path="res://config/weather/weather_particles.gd" id="particles"]
 
 [sub_resource type="Resource" id="dust"]
 script = ExtResource("particles")
@@ -20,6 +20,8 @@ script = ExtResource("definition")
 id = &"drought"
 icon = ExtResource("icon")
 tint = Color(1, 0.92, 0.7, 1)
-season_chances = {"summer": 0.1}
+season_chances = {
+"summer": 0.1
+}
 dry_cracks = ExtResource("cracks")
 particles = Array[Resource]([SubResource("dust")])

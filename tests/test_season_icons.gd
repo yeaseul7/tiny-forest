@@ -67,6 +67,11 @@ func run() -> void:
 	TranslationServer.set_locale("ko")
 	game._process(game.calendar.DAY_SECONDS)
 	check(game.calendar.year == 2 and date.text == "봄 1일차" and icon.texture == Icons.TEXTURES.spring, "새해 첫날 봄 아이콘과 연차 없는 날짜")
-	game.free()
+	# 내보낸 팩에서도 단독 실행하므로 tests 폴더의 공통 도우미를 불러오지 않는다.
+	var jingle: AudioStreamPlayer = game.get_node("NewDayJingle")
+	if jingle.playing:
+		await jingle.finished
+	game.queue_free()
+	await process_frame
 	print("계절 아이콘 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(int(failures > 0))

@@ -72,7 +72,7 @@ func prepare(remarks: Variant) -> void:
 		data.erase("headman_remarks")
 	else:
 		data["headman_remarks"] = remarks
-	check(save.write(data), "비료 제작 의뢰를 받은 농장 준비")
+	check(save.write(data), "비료 제작법을 배운 농장 준비")
 
 func run() -> void:
 	await prepare([])
@@ -83,15 +83,15 @@ func run() -> void:
 	inv.add_item("weed")
 	inv.add_item("vine")
 	check(inv.craft(GREETING.FERTILIZER_RECIPE, 1), "소똥 비료를 만들어 제작 성과를 기록")
+	check(await chat(game) in GREETING.idle_lines(game.grid.season_id), "비료를 만든 뒤 별도 칭찬 대사 없음")
 	inv.progression.history.record("expand")
 	inv.progression.history.record("harvest", "spinach", "red_spinach")
-	check(await chat(game) == GREETING.REMARK_LINES.fertilizer, "만든 뒤 처음 말을 걸면 비료 제작부터 칭찬")
 	check(await chat(game) == GREETING.REMARK_LINES.rare_harvest, "다음에는 희귀 수확을 우선해 이야기")
 	check(game._save_game(), "이야기한 성과 저장")
 	await close_farm()
 	game = await open_farm()
 	greeting = game.get_node("FirstGreeting")
-	check(greeting.headman_remarks == ["fertilizer", "rare_harvest"], "재접속해도 이야기한 성과를 기억")
+	check(greeting.headman_remarks == ["rare_harvest"], "재접속해도 이야기한 성과를 기억")
 	check(await chat(game) == GREETING.REMARK_LINES.farm_expanded, "남은 개간 성과를 이어서 한 번 이야기")
 	for i in 3:
 		check(await chat(game) in GREETING.idle_lines(game.grid.season_id), "성과를 다 이야기하면 평소 이야기 · %d" % (i + 1))
@@ -120,7 +120,7 @@ func run() -> void:
 	data["fertilizer_lesson"] = GREETING.Lesson.COMPLETE
 	check(save.write(data), "성과 기록이 없는 이전 저장 준비")
 	game = await open_farm()
-	check(game.get_node("FirstGreeting").headman_remarks == ["fertilizer"], "이전 저장은 이룬 성과를 이야기한 것으로 복원")
+	check(game.get_node("FirstGreeting").headman_remarks.is_empty(), "이전 저장도 비료 칭찬을 추가하지 않음")
 	check(await chat(game) in GREETING.idle_lines(game.grid.season_id), "이전 저장에서는 지난 성과를 늦게 꺼내지 않음")
 	await close_farm()
 	DirAccess.remove_absolute(path)

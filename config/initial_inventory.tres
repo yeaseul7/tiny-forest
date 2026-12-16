@@ -70,6 +70,6 @@ items = Array[Resource]([ExtResource("2"), ExtResource("3"), ExtResource("4"), E
 chest_slots = 12
 stack_limit = 50
 initial_quantities = {"spinach_seed": 6, "watering_can": 1, "workbench": 1}
-initial_slots = Array[String](["", "workbench", "spinach_seed", "watering_can", "", ""])
+initial_slots = Array[String](["", "workbench", "spinach_seed", "watering_can", "", "", "", "", "", ""])
 initial_selected_slot = 0
 initial_money = 0

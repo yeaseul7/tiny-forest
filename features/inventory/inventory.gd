@@ -15,8 +15,9 @@ const SEASONAL_SEEDS := "seasonal_seeds"
 const SEASONAL_SEEDS_TITLE := "제철 씨앗"
 const LOGGING_POWER_TITLE := "팔힘 증가"
 const MISSING_MATERIALS := "재료 부족"
-const SLOT_COUNT := 6
+const SLOT_COUNT := 10
 const LEGACY_SLOT_COUNT := 4
+const PREVIOUS_SLOT_COUNT := 6
 const BAG_COLUMNS := 6
 const INITIAL_BAG_ROWS := 3
 const LOG_PILE_ID := "log_pile"
@@ -656,7 +657,7 @@ func snapshot() -> Dictionary:
 
 static func saved_quick_slot_count(data: Dictionary) -> int:
 	var count: Variant = data.get("quick_slot_count", LEGACY_SLOT_COUNT)
-	return count if count is int and count in [LEGACY_SLOT_COUNT, SLOT_COUNT] else 0
+	return count if count is int and count in [LEGACY_SLOT_COUNT, PREVIOUS_SLOT_COUNT, SLOT_COUNT] else 0
 
 func validate_snapshot(data: Dictionary) -> bool:
 	var quick_count := saved_quick_slot_count(data)

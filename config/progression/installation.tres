@@ -1,7 +1,7 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" format=3 uid="uid://pep2fbtubih7"]
 
-[ext_resource type="Script" path="res://config/progression/skill_definition.gd" id="skill"]
-[ext_resource type="Texture2D" path="res://assets/structures/wooden_fence.png" id="fence"]
+[ext_resource type="Texture2D" uid="uid://bxtylx6xsmvic" path="res://assets/structures/wooden_fence.png" id="fence"]
+[ext_resource type="Script" uid="uid://cfigo8713bd1b" path="res://config/progression/skill_definition.gd" id="skill"]
 
 [sub_resource type="AtlasTexture" id="post"]
 atlas = ExtResource("fence")
@@ -13,57 +13,62 @@ id = "installation"
 title = "설치"
 icon = SubResource("post")
 level_cap = 5
-missions = {2: [{
-  "id": "installation_expand_fence",
-  "label": "울타리 늘리기",
-  "action": "expand_fence",
-  "goal": 8
-}], 3: [{
-  "id": "installation_expand_fence_20",
-  "label": "울타리를 20칸까지 늘리기",
-  "action": "expand_fence",
-  "goal": 20
+missions = Dictionary[int, Array]({
+2: [{
+"action": "expand_fence",
+"goal": 8,
+"id": "installation_expand_fence",
+"label": "울타리 늘리기"
+}],
+3: [{
+"action": "expand_fence",
+"goal": 20,
+"id": "installation_expand_fence_20",
+"label": "울타리를 20칸까지 늘리기"
 }, {
-  "id": "installation_place_chest",
-  "label": "나무 상자 설치하기",
-  "action": "place",
-  "items": ["wooden_chest"]
+"action": "place",
+"id": "installation_place_chest",
+"items": ["wooden_chest"],
+"label": "나무 상자 설치하기"
 }, {
-  "id": "installation_expand_field_3",
-  "label": "밭 3칸 개간하기",
-  "action": "expand",
-  "goal": 3
-}], 4: [{
-  "id": "installation_place_sprinklers_2",
-  "label": "스프링클러 2개 설치하기",
-  "action": "place",
-  "items": ["sprinkler"],
-  "goal": 2
+"action": "expand",
+"goal": 3,
+"id": "installation_expand_field_3",
+"label": "밭 3칸 개간하기"
+}],
+4: [{
+"action": "place",
+"goal": 2,
+"id": "installation_place_sprinklers_2",
+"items": ["sprinkler"],
+"label": "스프링클러 2개 설치하기"
 }, {
-  "id": "installation_expand_field_8",
-  "label": "밭 8칸 개간하기",
-  "action": "expand",
-  "goal": 8
+"action": "expand",
+"goal": 8,
+"id": "installation_expand_field_8",
+"label": "밭 8칸 개간하기"
 }, {
-  "id": "installation_expand_fence_40",
-  "label": "울타리를 40칸까지 늘리기",
-  "action": "expand_fence",
-  "goal": 40
-}], 5: [{
-  "id": "installation_place_chests_3",
-  "label": "나무 상자 3개 설치하기",
-  "action": "place",
-  "items": ["wooden_chest"],
-  "goal": 3
+"action": "expand_fence",
+"goal": 40,
+"id": "installation_expand_fence_40",
+"label": "울타리를 40칸까지 늘리기"
+}],
+5: [{
+"action": "place",
+"goal": 3,
+"id": "installation_place_chests_3",
+"items": ["wooden_chest"],
+"label": "나무 상자 3개 설치하기"
 }, {
-  "id": "installation_place_sprinklers_4",
-  "label": "스프링클러 4개 설치하기",
-  "action": "place",
-  "items": ["sprinkler"],
-  "goal": 4
+"action": "place",
+"goal": 4,
+"id": "installation_place_sprinklers_4",
+"items": ["sprinkler"],
+"label": "스프링클러 4개 설치하기"
 }, {
-  "id": "installation_expand_fence_60",
-  "label": "울타리를 60칸까지 늘리기",
-  "action": "expand_fence",
-  "goal": 60
-}]}
+"action": "expand_fence",
+"goal": 60,
+"id": "installation_expand_fence_60",
+"label": "울타리를 60칸까지 늘리기"
+}]
+})

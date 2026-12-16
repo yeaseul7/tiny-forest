@@ -386,6 +386,8 @@ func run() -> void:
 	other._physics_process(0.5)
 	release_input()
 	check(other.current_cell == Vector2i(0, 1), "Custom movement speed")
+	var cabin_path := weakref(resized.get_node("Farm/FarmView")._cabin_path) as WeakRef
 	resized.free()
+	check(cabin_path.get_ref() == null, "집터 없는 작은 맵의 길도 씬과 함께 해제")
 	print("Movement checks: %d, failures: %d" % [checks, failures])
 	quit(1 if failures else 0)

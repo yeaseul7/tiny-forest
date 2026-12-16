@@ -185,9 +185,7 @@ func run() -> void:
 	check(summary.get_node("%Rows/Level1/Content/Missions").get_child_count() == visible_goals(extra.missions[2]), "새 분야의 목표 목록 바인딩")
 	tap(KEY_ESCAPE)
 	check(not player.interaction_blocked,"가방 닫고 입력 복구")
-	game.free()
-	# 씬 해제 후 Dummy 오디오 믹서가 진행 중인 효과음 참조를 정리한다.
-	await create_timer(0.15).timeout
+	await Fixture.finish_scene(game)
 	print("숙련도·레시피·제작 검증 %d개, 실패 %d개" % [checks,failed])
 	quit(1 if failed else 0)
 
@@ -521,16 +519,18 @@ func check_bench() -> void:
 	var learned_light: float = known.get_node("Slot/Paper").self_modulate.get_luminance()
 	var available_light: float = offered.get_node("Slot/Paper").self_modulate.get_luminance()
 	var available_chroma: float = offered.get_node("Slot/Tool").material.get_shader_parameter("saturation")
-	check(tool.texture == inv.catalog.hoe.icon and tool.size == Vector2(18, 18) and not known.has_node("Book"), "중앙에 완성 도구 표시")
-	check(known.get_node("Slot/LearnedCheck").visible and learned_light > available_light, "습득 카드의 밝은 바탕과 작은 체크")
+	check(tool.texture == inv.catalog.hoe.icon and tool.size == Vector2(40, 40) and not known.has_node("Book"), "중앙에 완성 도구 표시")
+	check(known.button_pressed and learned_light > available_light, "선택한 카드의 밝은 바탕")
 	offered.pressed.emit()
 	check(available_chroma < tool.material.get_shader_parameter("saturation") and bench.get_node("%Make").is_visible_in_tree() and bench.get_node("%Make").disabled and not bench.get_node("%Status").visible and not bench.job.start("recipe_mattock",1), "미습득 제작법은 상세에서 확인할 수 있고 제작은 잠겨 있다")
 	offered.mouse_entered.emit()
-	check(not bench.get_node("%Hint").visible, "해금된 미습득 제작법의 호버는 버튼 위에 중복 안내를 띄우지 않는다")
+	check(offered.tooltip_text == "괭이" and not bench.get_node("%Status").visible, "해금된 미습득 제작법의 호버는 버튼 위에 중복 안내를 띄우지 않는다")
 	var farming_xp: int = inv.progression.levels.farming
 	inv.progression.levels.farming = 1
 	inv.progression.changed.emit()
 	check(offered.button_pressed and offered.get_node("Slot/Lock").visible and bench.get_node("%Status").text == "농사 Lv.2 필요" and bench.get_node("%Make").disabled, "잠긴 카드 선택 중 자물쇠·필요 레벨과 제작 잠금")
+	var locked_light: float = offered.get_theme_color("locked").get_luminance()
+	check(minf(available_light, known.get_node("Slot/Paper").self_modulate.get_luminance()) > locked_light * 2, "잠금이 풀린 기본 슬롯과 배운 슬롯 모두 잠긴 슬롯보다 밝음")
 	for source: Control in [offered, bench.get_node("%Result")]:
 		var tip: Control = source._make_custom_tooltip(source.tooltip_text)
 		var words := tip.find_children("*", "Label", true, false).map(func(label): return label.text)
@@ -539,17 +539,14 @@ func check_bench() -> void:
 		for omitted in ["수확 시간 단축", "완두콩 수확", "제작법 미습득", inv.progression.recipes.recipe_mattock.description]:
 			check(not words.has(omitted), "제작대 툴팁에서 생략 · " + omitted)
 		tip.free()
-	bench._show_recipe_hint("recipe_mattock")
-	check(bench.get_node("%Hint").text.contains("괭이 제작법") and bench.get_node("%Hint").text.contains("농사 Lv.2 필요"), "이름과 필요 숙련도를 상세 툴팁에 표시")
-	known.mouse_entered.emit()
-	check(not bench.get_node("%Hint").is_visible_in_tree(), "배운 제작법 카드로 옮기면 제작 버튼 위 안내가 사라짐")
-	check(offered.get_node("Slot/Paper").self_modulate.get_luminance() < available_light and offered.get_node("Slot/Tool").material.get_shader_parameter("saturation") < available_chroma, "잠긴 카드는 구매 가능 상태보다 어둡고 낮은 채도")
+	check(offered.accessibility_name.contains("괭이 제작법") and offered.accessibility_name.contains("농사 Lv.2 필요"), "이름과 필요 숙련도를 접근성 안내에 표시")
+	check(offered.get_node("Slot/Tool").material.get_shader_parameter("saturation") < available_chroma, "잠긴 도구는 구매 가능 상태보다 낮은 채도")
 	check(offered.get_node("Slot/Lock").size.y >= 16, "잠긴 카드의 확대된 자물쇠")
 	for card in bench.slots.values():
 		var socket: Control = card.get_node("Slot")
-		check(socket.size == Vector2(28, 28) and bench.get_node("%Result").size == Vector2(42, 42), "제작 행과 완성품 상세에 각 역할의 정사각 슬롯 적용")
-		check(card.custom_minimum_size.y == 32 and card.get_node("Name").visible, "아이콘과 이름이 있는 32px 제작 행")
-		check(card.get_node("Slot/Selection").visible == (card == offered), "선택한 제작법만 금빛 모서리")
+		check(socket.size == Vector2(56, 56) and bench.get_node("%Result").size == Vector2(48, 48), "제작 그리드와 완성품 상세에 각 역할의 정사각 슬롯 적용")
+		check(not card.tooltip_text.is_empty() and not card.has_node("Name"), "제작품 이름은 아이콘의 툴팁에 표시")
+		check((card.get_node("Slot/Paper").theme_type_variation == &"SelectedRecipePaper") == (card == offered), "선택한 제작법만 금빛 테두리")
 	inv.progression.levels.farming = farming_xp
 	inv.progression.changed.emit()
 	known.pressed.emit()
@@ -569,9 +566,9 @@ func check_bench() -> void:
 	await process_frame
 	await process_frame
 	var list_rect: Rect2 = bench.slots.recipe_wooden_chest.get_global_rect().grow(3)
-	var recipe_list: ScrollContainer = bench.catalog.get_node("%ListScroll")
-	var offers: GridContainer = bench.catalog.get_node("%Offers")
-	check(recipe_list.get_global_rect().encloses(list_rect) and offers.columns == 1, "1열 제작 목록과 포커스 여백")
+	var recipe_list: ScrollContainer = bench.get_node("%ListScroll")
+	var offers: GridContainer = bench.get_node("%Offers")
+	check(recipe_list.get_global_rect().encloses(list_rect) and offers.columns == 4, "4열 제작 목록과 포커스 여백")
 	check(recipe_list.horizontal_scroll_mode == ScrollContainer.SCROLL_MODE_DISABLED, "가로 스크롤 없이 제작 목록 확장")
 	check(bench.get_node("%Result").global_position.y < bench.get_node("%Materials").global_position.y, "완성품 아래 재료 목록")
 	check(wood_count.get_parent().tooltip_text.contains("보유 0 / 필요 6"), "재료 수량과 아이콘 툴팁")
@@ -584,15 +581,14 @@ func check_bench() -> void:
 	await process_frame
 	check(bench.get_node("%Status").text.is_empty() and not bench.get_node("%Status").visible and not bench.get_node("%Make").disabled, "재료 충족은 중복 문구 없이 제작 버튼 활성화로 표시")
 	var upper = bench.slots.recipe_felling_axe
-	var frame: NinePatchRect = upper.get_node("Slot/Frame")
-	var background: Color = upper.get_node("Slot/Paper").self_modulate
-	check(not frame.draw_center and frame.self_modulate == upper.READY_TINT and upper.get_node("Slot/LearnedCheck").visible, "습득 체크와 제작 가능 프레임을 함께 표시")
+	var frame: Panel = upper.get_node("Slot/Paper")
 	bench._category_chosen("벌목 도구")
 	await process_frame
+	var axe_icon = upper.get_node("Slot/Tool")
+	check(not frame.get_theme_stylebox("panel").anti_aliasing and axe_icon.material.get_shader_parameter("saturation") == 1.0, "제작 가능한 도구를 원래 채도로 표시")
 	upper.pressed.emit()
-	check(upper.get_node("Slot/Selection").visible and frame.self_modulate == upper.READY_TINT, "제작 가능 프레임과 금빛 모서리 동시 표시")
+	check(frame.theme_type_variation == &"SelectedRecipePaper" and axe_icon.material.get_shader_parameter("saturation") == 1.0, "제작 가능 상태와 금빛 선택 테두리 동시 표시")
 	check(not bench.quantity.visible and inv.max_craft_batches("recipe_felling_axe") == 1, "도구 제작 수량 조절을 숨기고 한 개로 고정")
-	check(frame.self_modulate == upper.READY_TINT and upper.get_node("Slot/Paper").self_modulate == background, "현재 수량의 제작 가능 프레임")
 	inv.assign_slot(2,"wood")
 	await process_frame
 	await process_frame
@@ -623,7 +619,7 @@ func check_bench() -> void:
 	bench.job.advance(4)
 	bench.job.advance(4)
 	check(inv.quantity("wood") == 2 and inv.quantity("twig") == 1 and inv.quantity("vine") == 1 and inv.quantity("felling_axe") == 1, "완료 시 한 번만 교환")
-	check(frame.texture == upper.WOOD_FRAME and upper.get_node("Slot/LearnedCheck").visible and upper.get_node("Slot/Selection").visible, "제작 완료로 재료 소진 시 선택을 유지하며 즉시 갈색으로 변경")
+	check(frame.theme_type_variation == &"SelectedRecipePaper" and axe_icon.material.get_shader_parameter("saturation") < 1.0, "재료 소진 시 금테를 유지하고 아이콘 채도만 낮춤")
 	check(game.get_node("HUD/Inventory").quick_slots[2].get_node("Count").text == "2" and inv.progression.learned.has("recipe_felling_axe"),"퀵슬롯 반영 및 레시피 유지")
 	inv.assign_slot(3,"felling_axe")
 	inv.add_item("wood",10)

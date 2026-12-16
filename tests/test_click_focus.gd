@@ -232,6 +232,6 @@ func run() -> void:
 	check_retarget(grid.bed_rect.get_center())
 	await check_tree()
 	await check_blocked_tree()
-	game.free()
+	await preload("res://tests/work_fixture.gd").finish_scene(game)
 	print("클릭 대상 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(1 if failures else 0)

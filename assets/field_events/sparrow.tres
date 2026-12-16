@@ -1,30 +1,6 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://kjr874h7s6fi"]
 
-[ext_resource type="Texture2D" path="res://assets/field_events/sparrow.png" id="sheet"]
-
-[sub_resource type="AtlasTexture" id="pose0"]
-atlas = ExtResource("sheet")
-region = Rect2(0, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="pose1"]
-atlas = ExtResource("sheet")
-region = Rect2(32, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="pose2"]
-atlas = ExtResource("sheet")
-region = Rect2(64, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="pose3"]
-atlas = ExtResource("sheet")
-region = Rect2(96, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="pose4"]
-atlas = ExtResource("sheet")
-region = Rect2(128, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="pose5"]
-atlas = ExtResource("sheet")
-region = Rect2(160, 0, 32, 32)
+[ext_resource type="Texture2D" uid="uid://4txe7pk0tkqy" path="res://assets/field_events/sparrow.png" id="sheet"]
 
 [sub_resource type="AtlasTexture" id="pose6"]
 atlas = ExtResource("sheet")
@@ -34,25 +10,73 @@ region = Rect2(192, 0, 32, 32)
 atlas = ExtResource("sheet")
 region = Rect2(224, 0, 32, 32)
 
+[sub_resource type="AtlasTexture" id="pose2"]
+atlas = ExtResource("sheet")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="pose3"]
+atlas = ExtResource("sheet")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="pose0"]
+atlas = ExtResource("sheet")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="pose1"]
+atlas = ExtResource("sheet")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="pose4"]
+atlas = ExtResource("sheet")
+region = Rect2(128, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="pose5"]
+atlas = ExtResource("sheet")
+region = Rect2(160, 0, 32, 32)
+
 [resource]
 animations = [{
-"frames": [{"duration": 1.0, "texture": SubResource("pose0")}, {"duration": 1.0, "texture": SubResource("pose1")}],
-"loop": true,
-"name": &"land",
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("pose6")
+}, {
+"duration": 1.0,
+"texture": SubResource("pose7")
+}],
+"loop": 1,
+"name": &"fly",
 "speed": 8.0
 }, {
-"frames": [{"duration": 1.0, "texture": SubResource("pose2")}, {"duration": 1.0, "texture": SubResource("pose3")}],
-"loop": true,
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("pose2")
+}, {
+"duration": 1.0,
+"texture": SubResource("pose3")
+}],
+"loop": 1,
 "name": &"hop",
 "speed": 8.0
 }, {
-"frames": [{"duration": 1.0, "texture": SubResource("pose4")}, {"duration": 1.0, "texture": SubResource("pose5")}],
-"loop": true,
-"name": &"peck",
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("pose0")
+}, {
+"duration": 1.0,
+"texture": SubResource("pose1")
+}],
+"loop": 1,
+"name": &"land",
 "speed": 8.0
 }, {
-"frames": [{"duration": 1.0, "texture": SubResource("pose6")}, {"duration": 1.0, "texture": SubResource("pose7")}],
-"loop": true,
-"name": &"fly",
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("pose4")
+}, {
+"duration": 1.0,
+"texture": SubResource("pose5")
+}],
+"loop": 1,
+"name": &"peck",
 "speed": 8.0
 }]

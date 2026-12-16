@@ -1,8 +1,27 @@
 extends ColorRect
 
 const MaterialList := preload("res://features/ui/material_list.gd")
-var category := ""
-@onready var catalog = %Catalog
+const ALL := "전체"
+const TABS := {
+	ALL: preload("res://assets/ui/workbench_grid.png"),
+	"농기구": preload("res://assets/items/hoe.png"),
+	"벌목 도구": preload("res://assets/items/wood.png"),
+	"설치물": preload("res://assets/items/wooden_chest.png"),
+	"자원 가공품": preload("res://assets/items/fertilizer.png"),
+}
+const SUMMARIES := {
+	"hoe": "흙을 일구는 도구",
+	"mattock": "밭을 넓히는 도구",
+	"axe": "나무를 베는 도구",
+	"felling_axe": "나무를 베는 도구",
+	"wooden_chest": "소지품 12칸 보관",
+	"wooden_fence": "울타리 %d개 제작",
+	"chopping_block": "장작을 패는 받침대",
+	"fertilizer": "작물의 성장을 돕는 비료",
+	"twig_bundle": "나뭇가지 %d개 묶음",
+}
+var category := ALL
+var empty_slots: Array[Panel] = []
 @onready var quantity = %Quantity
 
 const CARD := preload("res://features/crafting/recipe_card.tscn")
@@ -21,21 +40,30 @@ func configure(model: RefCounted, actor: Node2D) -> void:
 	%Header.get_node("%Close").pressed.connect(close)
 	%Header.get_node("%Close").tooltip_text = "제작대 닫기 (Esc)"
 	%Header.get_node("%Title").text = "목조 제작대"
-	catalog.get_node("%NoOffers").text = "제작법이 없습니다."
+	var hammer := TextureRect.new()
+	hammer.texture = preload("res://assets/ui/workbench_hammer.png")
+	hammer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var row := %Header.get_node("%Title").get_parent()
+	row.add_child(hammer)
+	row.move_child(hammer, 0)
 	var categories := {}
-	for recipe: Resource in inventory.progression.recipes.values():
-		if (recipe.available or inventory.progression.learned.has(recipe.id)) and not recipe.category.is_empty():
-			categories[recipe.category] = recipe.category
-	if not categories.is_empty():
-		category = categories.keys()[0]
-	var tabs = catalog.get_node("%Tabs")
-	tabs.add_theme_constant_override("h_separation", 1)
-	tabs.configure(categories, &"RecipeTab")
-	var offers := catalog.get_node("%Offers") as GridContainer
-	offers.add_theme_constant_override("h_separation", 2)
-	offers.add_theme_constant_override("v_separation", 2)
-	tabs.category_chosen.connect(_category_chosen)
-	tabs.select(category)
+	for key in TABS:
+		categories[key] = "가공품" if key == "자원 가공품" else key
+	%Tabs.configure(categories, &"CraftTab")
+	for tab: Button in %Tabs.get_children():
+		tab.icon = TABS[tab.get_meta("kind")]
+		tab.custom_minimum_size = Vector2(88, 26)
+		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	%Tabs.category_chosen.connect(_category_chosen)
+	%Tabs.select(category)
+	for i in %Offers.columns * 3:
+		var empty := Panel.new()
+		empty.theme_type_variation = &"RecipePaper"
+		empty.self_modulate = get_theme_color(&"empty", &"RecipeChoice")
+		empty.custom_minimum_size = Vector2(56, 56)
+		empty.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		%Offers.add_child(empty)
+		empty_slots.append(empty)
 	%Make.pressed.connect(_make)
 	%CancelCraft.pressed.connect(_cancel_craft)
 	quantity.get_node("%Less").pressed.connect(_adjust.bind(-1))
@@ -96,59 +124,74 @@ func _set_max() -> void:
 	batches = maxi(1, inventory.max_craft_batches(selected))
 	_refresh()
 
+func _group(recipe: Resource) -> String:
+	return "설치물" if recipe.category == "가공 시설" else recipe.category
+
+func _matches(recipe: Resource) -> bool:
+	return (category == ALL or _group(recipe) == category) and (recipe.available or inventory.progression.learned.has(recipe.id))
+
 func _category_chosen(value: String) -> void:
 	if not job.recipe_id.is_empty():
 		return
-	catalog.get_node("%Tabs").select(value)
+	%Tabs.select(value)
 	if value == category:
 		return
 	category = value
-	catalog.get_node("%ListScroll").scroll_vertical = 0
-	for id: String in inventory.progression.recipes:
-		var recipe: Resource = inventory.progression.recipes[id]
-		if (recipe.available or inventory.progression.learned.has(id)) and recipe.category == category:
-			_select(id)
-			break
+	%ListScroll.scroll_vertical = 0
+	selected = ""
+	batches = 1
+	%Acquired.hide()
+	_refresh()
 
 func _refresh() -> void:
 	if not visible or inventory == null:
 		return
 	var busy := not job.recipe_id.is_empty()
-	if selected.is_empty() or (not inventory.progression.recipes[selected].available and not inventory.progression.learned.has(selected)):
+	var recipes: Dictionary = inventory.progression.recipes
+	if not recipes.has(selected) or not _matches(recipes[selected]):
 		selected = ""
-		for recipe: Resource in inventory.progression.recipes.values():
-			if recipe.category == category and (recipe.available or inventory.progression.learned.has(recipe.id)) and (selected.is_empty() or inventory.progression.learned.has(recipe.id)):
+		for recipe: Resource in recipes.values():
+			if not _matches(recipe):
+				continue
+			if selected.is_empty() or inventory.progression.learned.has(recipe.id):
 				selected = recipe.id
 				if inventory.progression.learned.has(selected):
 					break
-	%Detail.visible = not selected.is_empty()
-	catalog.get_node("%NoOffers").visible = selected.is_empty()
+	%Paper.visible = not selected.is_empty()
+	%NoOffers.visible = selected.is_empty()
+	%ListScroll.visible = not selected.is_empty()
 	if selected.is_empty():
 		return
 	var limit: int = inventory.max_craft_batches(selected)
 	batches = job.batches if busy else clampi(batches, 1, maxi(1, limit))
 	var reason: String = inventory.craft_error(selected, batches)
-	for id: String in inventory.progression.recipes:
-		var recipe: Resource = inventory.progression.recipes[id]
-		if not recipe.available and not inventory.progression.learned.has(id):
-			continue
+	var count := 0
+	for recipe: Resource in recipes.values():
+		var id: String = recipe.id
 		if not slots.has(id):
 			var slot := CARD.instantiate() as Button
 			slot.pressed.connect(_select.bind(id))
-			slot.mouse_entered.connect(_show_recipe_hint.bind(id))
-			slot.mouse_exited.connect(_clear_hint)
-			catalog.get_node("%Offers").add_child(slot)
+			%Offers.add_child(slot)
+			var index := slots.size()
+			for other: String in slots:
+				if TABS.keys().find(_group(recipes[other])) > TABS.keys().find(_group(recipe)):
+					index = mini(index, slots[other].get_index())
+			%Offers.move_child(slot, index)
 			slots[id] = slot
 		var card := slots[id]
-		card.visible = recipe.category == category
+		card.visible = _matches(recipe)
+		if not card.visible:
+			continue
+		count += 1
 		card.disabled = busy
-		card.refresh(inventory, recipe, reason if id == selected else inventory.craft_error(id, 1))
 		card.set_pressed_no_signal(id == selected)
-		card.get_node("Slot/Selection").visible = card.button_pressed
+		card.refresh(inventory, recipe, reason if id == selected else inventory.craft_error(id, 1))
+	for i in empty_slots.size():
+		empty_slots[i].visible = i + count < empty_slots.size()
 	var recipe: Resource = inventory.progression.recipes[selected]
 	%Result.present(recipe, inventory, slots[selected].requirement)
 	MaterialList.populate(%Materials, inventory, recipe.materials, MaterialList.Mode.STOCK, batches)
-	for tab in catalog.get_node("%Tabs").get_children():
+	for tab in %Tabs.get_children():
 		tab.disabled = busy
 	var progress = inventory.progression
 	%CancelCraft.visible = busy
@@ -158,22 +201,15 @@ func _refresh() -> void:
 	%Meter.visible = busy
 	%Meter.value = job.elapsed / job.duration if busy else 0.0
 	quantity.present(batches, limit, busy, tr("회"))
-	%Status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	%Status.add_theme_color_override("font_color", get_theme_color(&"success" if reason.is_empty() else &"error", &"UiPalette"))
 	%Title.text = tr(recipe.product.display_name)
+	var summary := tr(SUMMARIES.get(recipe.product.id, recipe.description))
+	match recipe.product.id:
+		"wooden_fence": summary = summary % recipe.output_count
+		"twig_bundle": summary = summary % recipe.materials.twig
+	%Description.text = summary
 	%Make.disabled = busy or not reason.is_empty()
 	%Make.visible = not busy
-	%Hint.hide()
-
-func _show_recipe_hint(id: String) -> void:
-	if slots[id].requirement.is_empty():
-		%Hint.hide()
-		return
-	%Hint.text = slots[id].accessibility_name
-	%Hint.show()
-
-func _clear_hint() -> void:
-	%Hint.hide()
 
 func _select(id: String) -> void:
 	selected = id

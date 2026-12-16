@@ -4,9 +4,9 @@
 [ext_resource type="Script" path="res://features/shop/shop_room.gd" id="script"]
 [ext_resource type="Texture2D" path="res://assets/structures/shop_room.png" id="background"]
 [ext_resource type="Texture2D" path="res://assets/npcs/shopkeeper.png" id="keeper"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/shopkeeper_poses.tres" id="keeper_poses"]
 [ext_resource type="PackedScene" path="res://features/greeting/active_request_panel.tscn" id="request"]
-
-[ext_resource type="Texture2D" path="res://assets/structures/shop_bench_repaired.png" id="bench"]
+[ext_resource type="PackedScene" path="res://features/greeting/couple_ambient_bubble.tscn" id="ambient"]
 
 [node name="ShopRoom" instance=ExtResource("room")]
 script = ExtResource("script")
@@ -18,15 +18,15 @@ doorway = Rect2(121, 200, 40, 25)
 texture = ExtResource("background")
 
 [node name="Host" parent="Layout/Actors" index="0"]
-script = null
 texture = ExtResource("keeper")
 position = Vector2(131, 117)
 offset = Vector2(-24, -66)
-scale = Vector2(0.66, 0.66)
+scale = Vector2(0.74, 0.74)
+pose_frames = ExtResource("keeper_poses")
 
 [node name="RequestMarker" parent="Layout/Actors/Host" index="0"]
 position = Vector2(0, -64)
-scale = Vector2(1.24, 1.24)
+scale = Vector2(1.1, 1.1)
 
 [node name="CounterFront" type="Sprite2D" parent="Layout/Actors"]
 position = Vector2(85.5, 140.25)
@@ -37,11 +37,6 @@ texture = ExtResource("background")
 region_enabled = true
 region_rect = Rect2(114, 136, 115, 51)
 
-[node name="Workbench" type="Sprite2D" parent="Layout/Actors"]
-position = Vector2(48, 149)
-texture = ExtResource("bench")
-offset = Vector2(0, -20)
-
 [node name="RequestCorner" type="VBoxContainer" parent="."]
 offset_left = 8.0
 offset_top = 8.0
@@ -49,3 +44,5 @@ offset_right = 230.0
 mouse_filter = 2
 
 [node name="ActiveRequest" parent="RequestCorner" instance=ExtResource("request")]
+
+[node name="AmbientBubble" parent="." instance=ExtResource("ambient")]

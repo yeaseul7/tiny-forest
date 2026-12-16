@@ -70,12 +70,14 @@ func _refresh() -> void:
 	var woody_task := _woody_task()
 	var woody_title := tr("우디 만나기") if _greeting.woody == Greeting.Woody.INTRODUCED else tr("우디의 목공 요령")
 	_present($Content/WoodyTitle, $Content/Woody, woody_title, woody_task)
+	var setup_task := tr("목조 제작대 설치하기") if _greeting.needs_first_workbench(_inventory) else ""
+	_present($Content/SetupTitle, $Content/Setup, tr("첫 농사 준비"), setup_task)
 	var headman_task := ""
 	var title := tr("이장님 · 첫 시금치")
 	if _greeting.feast == Greeting.Feast.ACTIVE:
 		var quantity := _crop_count(Greeting.FEAST_CROP.id, Greeting.feast_quantity)
 		headman_task = tr("이장님께 시금치 전달") + "  %d/%d" % [quantity, Greeting.feast_quantity]
-	elif _greeting.can_offer_feast():
+	elif _greeting.can_offer_feast() and setup_task.is_empty():
 		headman_task = tr("%s 찾아가기") % tr("이장님")
 	elif _greeting.festival_announced() and not _greeting.feast_held:
 		title = tr("마을 잔치")
@@ -84,12 +86,12 @@ func _refresh() -> void:
 		title = tr("마을 잔치")
 		headman_task = tr("%s 찾아가기") % tr("이장님")
 	elif _greeting.kimjang == Greeting.Kimjang.ACTIVE:
-		title = tr("이장님 · 김장 준비")
 		var quantity := _crop_count(Greeting.KIMJANG_CROP.id, Greeting.KIMJANG_QUANTITY)
+		title = tr("이장님 · 김장 준비 완료") if quantity == Greeting.KIMJANG_QUANTITY else tr("이장님 · 김장 준비")
 		headman_task = tr("이장님께 쪽파 전달") + "  %d/%d" % [quantity, Greeting.KIMJANG_QUANTITY]
 	_present($Content/Title, $Content/Action, title, headman_task)
 	var count := 0
-	for heading: Label in [$Content/Title, $Content/OrderTitle, $Content/HoeTitle, $Content/RepairTitle, $Content/WoodyTitle]:
+	for heading: Label in [$Content/SetupTitle, $Content/Title, $Content/OrderTitle, $Content/HoeTitle, $Content/RepairTitle, $Content/WoodyTitle]:
 		if heading.visible:
 			count += 1
 	$Summary.text = tr("의뢰 (%d)") % count

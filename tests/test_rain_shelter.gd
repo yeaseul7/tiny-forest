@@ -58,7 +58,7 @@ func run() -> void:
 	check(not game.get_node("Farm/FarmView").shopkeeper.visible, "상점 주인은 비 오는 날에도 상점에서 주문을 받는다")
 
 	check(game._save_game(), "비 오는 날 저장")
-	game.queue_free()
+	await preload("res://tests/work_fixture.gd").finish_scene(game)
 	game = await open_farm()
 	woody = game.get_node("Farm/FarmView").get_node_or_null("Woody")
 	check(game.weather.id == &"rain" and not woody.visible and game.grid.woody_indoors, "비 오는 날 다시 열어도 우디는 집 안")
@@ -70,7 +70,7 @@ func run() -> void:
 		game._process(900)
 	check(not game.weather.shelters_residents and woody.visible and not game.grid.woody_indoors, "비가 그치면 우디가 집 앞에 다시 선다")
 
-	game.queue_free()
+	await preload("res://tests/work_fixture.gd").finish_scene(game)
 	for file in [path, path + ".bak", path + ".legacy"]:
 		if FileAccess.file_exists(file):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(file))

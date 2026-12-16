@@ -168,6 +168,8 @@ func run() -> void:
 		check(greeting.get_node("Dialogue").is_visible_in_tree(), "잔치 주민과 대화 · %d" % i)
 		if i == 2:
 			check(feast._guests[i]._talk_motion != null, "잔치 우디에게 말을 걸면 기존 대화 모션을 재생")
+			var face := greeting.get_node("Dialogue/Portrait").texture as AtlasTexture
+			check(face != null and face.atlas == GREETING.WOODY_PORTRAITS and face.region == Rect2(128, 0, 128, 133), "잔치에서 우디가 웃는 표정으로 인사한다")
 		await finish_dialogue(greeting)
 		if i == 2:
 			check(feast._guests[i]._talk_motion == null, "잔치 대화를 마치면 우디 정면 자세로 복귀")

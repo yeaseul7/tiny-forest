@@ -64,8 +64,11 @@ func run() -> void:
 			await process_frame
 		for id: String in ["recipe_fertilizer", "recipe_twig_bundle"]:
 			var card: Button = bench.slots[id]
-			var name_label: Label = card.get_node("Name")
-			check(card.get_global_rect().encloses(name_label.get_global_rect()) and name_label.get_visible_line_count() == name_label.get_line_count(), "%s 제작 카드 전체 이름 · %s" % [locale, id])
+			card.pressed.emit()
+			await process_frame
+			var name_label: Label = bench.get_node("%Title")
+			check(card.tooltip_text == name_label.text and name_label.get_visible_line_count() == name_label.get_line_count(), "%s 제작 상세와 툴팁 전체 이름 · %s" % [locale, id])
+		check(bench.get_node("%Tabs").get_line_count() == 1, "%s 제작대 분류 탭 한 줄" % locale)
 		var price: Label = offer.get_node("Price/Value")
 		var ink := price.get_theme_font("font").get_string_size(price.text, HORIZONTAL_ALIGNMENT_LEFT, -1, price.get_theme_font_size("font_size")).x
 		check(ink <= price.size.x and offer.get_global_rect().encloses(price.get_global_rect()), "%s 세 자리 상점 가격" % locale)

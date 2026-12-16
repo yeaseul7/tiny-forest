@@ -128,10 +128,6 @@ func run() -> void:
 		check(not grid.forage.values().has(item) and forage._pending.all(func(r): return r.item != item), label + "계절 경계·청크 왕복 후 지난 품목 없음")
 		cash = inv.money
 		check(inv.sell({id: 1}) and inv.money == cash + PRICES[index], label + "다음 계절에도 같은 가격에 판매")
-	var chime: AudioStreamPlayer = game.get_node("HUD/LevelChime")
-	if chime.playing:
-		await chime.finished
-	game.queue_free()
-	await create_timer(0.15).timeout
+	await Fixture.finish_scene(game)
 	print("사계절 채집·경제 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(int(failures > 0))

@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://features/ui/speech_frame.tscn" id="speech_frame"]
+[ext_resource type="PackedScene" path="res://features/ui/dialogue_frame.tscn" id="dialogue_frame"]
 [ext_resource type="PackedScene" path="res://features/ui/wood_frame.tscn" id="wood_frame"]
 [ext_resource type="Script" path="res://features/shop/seed_shop.gd" id="script"]
 [ext_resource type="AudioStream" path="res://assets/audio/coin.wav" id="sound"]
@@ -27,50 +27,39 @@ mouse_force_pass_scroll_events = false
 texture_filter = 1
 script = ExtResource("script")
 
-[node name="Dialogue" parent="." instance=ExtResource("wood_frame")]
+[node name="Dialogue" parent="." instance=ExtResource("dialogue_frame")]
 unique_name_in_owner = true
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
 mouse_filter = 2
-offset_left = 16
-offset_top = -176
-offset_right = -16
-offset_bottom = -12
+offset_right = 526
+offset_bottom = 154
 
 [node name="Portrait" type="TextureRect" parent="Dialogue"]
 unique_name_in_owner = true
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
-offset_left = 12
-offset_top = 8
-offset_right = 108
-offset_bottom = 130
+anchor_bottom = 1.0
+offset_left = 13
+offset_top = 12
+offset_right = 123
+offset_bottom = -36
 
 [node name="GreetingBubble" type="Control" parent="Dialogue"]
 unique_name_in_owner = true
 mouse_filter = 2
-offset_left = 113
-offset_top = 32
-offset_right = 380
-offset_bottom = 82
-
-[node name="Skin" parent="Dialogue/GreetingBubble" instance=ExtResource("speech_frame")]
-anchor_right = 1.0
-anchor_bottom = 1.0
-pivot_offset_ratio = Vector2(0.5, 0.5)
-scale = Vector2(1, -1)
-mouse_filter = 2
+offset_left = 138
+offset_top = 18
+offset_right = 460
+offset_bottom = 88
 
 [node name="Speech" type="Label" parent="Dialogue/GreetingBubble"]
 unique_name_in_owner = true
-offset_left = 20.0
+offset_left = 8.0
 offset_top = 7.0
-offset_right = -12.0
+offset_right = -8.0
 offset_bottom = -7.0
 mouse_filter = 2
-horizontal_alignment = 1
+theme_type_variation = &"PageTitle"
 vertical_alignment = 1
 autowrap_mode = 3
 anchor_right = 1.0
@@ -85,48 +74,74 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -230.0
 offset_right = -16.0
-offset_top = -94.0
-offset_bottom = -58.0
+offset_top = -40.0
+offset_bottom = -16.0
 grow_horizontal = 0
 grow_vertical = 0
 
-[node name="FirstOrder" type="Button" parent="Dialogue/Requests"]
+[node name="OrderChoices" type="HBoxContainer" parent="Dialogue/Requests"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(0, 24)
-theme_type_variation = &"DialogueChoice"
-mouse_default_cursor_shape = 2
-text = "제철 채소 의뢰 받기"
-
-[node name="DeliverOrder" type="Button" parent="Dialogue/Requests"]
-unique_name_in_owner = true
-visible = false
-custom_minimum_size = Vector2(0, 24)
-theme_type_variation = &"DialogueChoice"
-mouse_default_cursor_shape = 2
-
-[node name="Choices" type="HBoxContainer" parent="Dialogue"]
-unique_name_in_owner = true
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -230.0
-offset_top = -40.0
-offset_right = -16.0
-offset_bottom = -16.0
 alignment = 2
 theme_override_constants/separation = 6
 mouse_filter = 2
 
-[node name="BuyMenu" type="Button" parent="Dialogue/Choices"]
+[node name="DeclineOrder" type="Button" parent="Dialogue/Requests/OrderChoices"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(62, 24)
+theme_type_variation = &"DialogueChoice"
+mouse_default_cursor_shape = 2
+text = "거절"
+
+[node name="FirstOrder" type="Button" parent="Dialogue/Requests/OrderChoices"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(62, 24)
+theme_type_variation = &"DialogueChoice"
+mouse_default_cursor_shape = 2
+text = "수락"
+
+[node name="DeliveryChoices" type="HBoxContainer" parent="Dialogue/Requests"]
+unique_name_in_owner = true
+visible = false
+alignment = 2
+theme_override_constants/separation = 6
+mouse_filter = 2
+
+[node name="DeliverOrder" type="Button" parent="Dialogue/Requests/DeliveryChoices"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(92, 24)
+theme_type_variation = &"DialogueChoice"
+mouse_default_cursor_shape = 2
+
+[node name="TradeMenu" type="Button" parent="Dialogue/Requests/DeliveryChoices"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(92, 24)
+theme_type_variation = &"DialogueChoice"
+text = "상점 거래하기"
+mouse_default_cursor_shape = 2
+
+[node name="Choices" type="HBoxContainer" parent="Dialogue/Requests"]
+unique_name_in_owner = true
+alignment = 2
+theme_override_constants/separation = 6
+mouse_filter = 2
+
+[node name="ReviewOrder" type="Button" parent="Dialogue/Requests/Choices"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(82, 24)
+theme_type_variation = &"DialogueChoice"
+text = "의뢰 받기"
+mouse_default_cursor_shape = 2
+
+[node name="BuyMenu" type="Button" parent="Dialogue/Requests/Choices"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(82, 24)
 theme_type_variation = &"DialogueChoice"
 text = "구매하기"
 mouse_default_cursor_shape = 2
 
-[node name="SellMenu" type="Button" parent="Dialogue/Choices"]
+[node name="SellMenu" type="Button" parent="Dialogue/Requests/Choices"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(82, 24)
 theme_type_variation = &"DialogueChoice"

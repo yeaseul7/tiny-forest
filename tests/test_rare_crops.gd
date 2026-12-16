@@ -78,6 +78,7 @@ func run() -> void:
 	var player = scene.get_node("Farm/Player")
 	var work = player.get_node("Tilling")
 	var view = scene.get_node("Farm/FarmView")
+	var pickup: AudioStreamPlayer = scene.get_node("GatherPickup")
 	player.set_physics_process(false)
 	scene.set_process(false)
 	check_odds(inv)
@@ -117,10 +118,13 @@ func run() -> void:
 		var seconds: float = inv.selected_item().tilling_tool.harvest_seconds(crop.harvest_seconds)
 		work.advance(seconds - 0.01)
 		check(work.is_working() and grid.is_rare(cell), "희귀 작물도 동일한 수확 시간 적용")
+		# 이 테스트에서는 프레임을 기다리지 않으므로 이전 일반 수확음을 끈다.
+		pickup.stop()
 		work.advance(0.011)
 		work.advance(10)
 		check(inv.quantity(id) == 1 and inv.quantity(base) == 0 and (grid.harvest_count(cell) == 1 if crop.harvests_per_plant > 1 else grid.can_plant(cell)), "희귀 수확물 한 개만 가방에 지급")
 		check(pickups.size() == before + 1 and pickups.back() == rare.icon, "완료 때만 획득 연출 한 번")
+		check(not pickup.playing, "희귀 수확에는 공통 획득음을 겹쳐 재생하지 않음")
 		var funds: int = inv.money
 		check(inv.sell({id: 1}) and inv.money == funds + (2 * inv.catalog[base].sell_price), "희귀 수확물 판매 정산")
 		if crop.harvests_per_plant == 1:

@@ -13,15 +13,15 @@ run() {
 }
 
 check_game_log() {
-  # Godot 4.6.2는 GDScript 파싱 실패에도 종료 코드 0을 반환할 수 있다.
-  # macOS의 즉시 종료 테스트에서 확인된 오디오 종료 진단만 허용한다.
-  if awk '/^(SCRIPT ERROR|ERROR):/ && !/^ERROR: [0-9]+ resources still in use at exit \(run with --verbose for details\)\.$/ {bad=1} END {exit !bad}' "$1"; then
+  # Godot은 스크립트 오류나 종료 시 리소스 누수가 있어도 0을 반환할 수 있다.
+  if grep -Eq '^(SCRIPT ERROR:|ERROR:|WARNING: .*ObjectDB instances? .*leaked at exit|WARNING: .*RIDs? .*leaked)' "$1"; then
     echo "Godot 오류를 확인하세요 · $1" >&2
     return 1
   fi
 }
 
 run import "$godot" --headless --import
+check_game_log "$out/logs/import.log"
 run art python3 tests/test_art.py
 for script in tests/test_*.gd; do
   [[ "$script" == tests/test_screenshots.gd ]] && continue

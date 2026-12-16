@@ -5,7 +5,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/result_reward.wav" id="chime"]
 
 [ext_resource type="PackedScene" path="res://features/crafting/tool_slot.tscn" id="slot"]
-[ext_resource type="PackedScene" path="res://features/ui/item_catalog.tscn" id="catalog"]
+[ext_resource type="Script" path="res://features/shop/category_tabs.gd" id="tabs"]
 [ext_resource type="PackedScene" path="res://features/ui/catalog_header.tscn" id="header"]
 [ext_resource type="PackedScene" path="res://features/ui/quantity_control.tscn" id="quantity"]
 
@@ -22,10 +22,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -228
-offset_top = -143
-offset_right = 228
-offset_bottom = 143
+offset_left = -240
+offset_top = -151
+offset_right = 240
+offset_bottom = 151
 
 [node name="Margin" type="MarginContainer" parent="Frame"]
 anchor_right = 1.0
@@ -41,61 +41,108 @@ theme_override_constants/separation = 7
 [node name="Header" parent="Frame/Margin/Layout" instance=ExtResource("header")]
 unique_name_in_owner = true
 
+[node name="Tabs" type="HFlowContainer" parent="Frame/Margin/Layout"]
+unique_name_in_owner = true
+script = ExtResource("tabs")
+theme_override_constants/h_separation = 2
+
 [node name="Body" type="HBoxContainer" parent="Frame/Margin/Layout"]
 unique_name_in_owner = true
 size_flags_vertical = 3
-theme_override_constants/separation = 10
+theme_override_constants/separation = 4
 
-[node name="Catalog" parent="Frame/Margin/Layout/Body" instance=ExtResource("catalog")]
+[node name="ListScroll" type="ScrollContainer" parent="Frame/Margin/Layout/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(254, 0)
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="Gutter" type="MarginContainer" parent="Frame/Margin/Layout/Body/ListScroll"]
+size_flags_vertical = 3
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 3
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 3
+
+[node name="Offers" type="GridContainer" parent="Frame/Margin/Layout/Body/ListScroll/Gutter"]
+unique_name_in_owner = true
+size_flags_vertical = 4
+columns = 4
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
+
+[node name="NoOffers" type="Label" parent="Frame/Margin/Layout/Body"]
+unique_name_in_owner = true
+visible = false
+text = "제작법이 없습니다."
+
+[node name="Paper" type="PanelContainer" parent="Frame/Margin/Layout/Body"]
 unique_name_in_owner = true
 size_flags_horizontal = 3
-size_flags_stretch_ratio = 0.55
+theme_type_variation = &"RecipeDetail"
 
-[node name="Detail" type="VBoxContainer" parent="Frame/Margin/Layout/Body"]
+[node name="Detail" type="VBoxContainer" parent="Frame/Margin/Layout/Body/Paper"]
 unique_name_in_owner = true
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 0.45
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
-[node name="Product" type="HBoxContainer" parent="Frame/Margin/Layout/Body/Detail"]
+[node name="Product" type="HBoxContainer" parent="Frame/Margin/Layout/Body/Paper/Detail"]
 theme_override_constants/separation = 8
 
-[node name="Result" parent="Frame/Margin/Layout/Body/Detail/Product" instance=ExtResource("slot")]
+[node name="Result" parent="Frame/Margin/Layout/Body/Paper/Detail/Product" instance=ExtResource("slot")]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 48)
+size_flags_vertical = 4
 mouse_filter = 0
 
-[node name="Title" type="Label" parent="Frame/Margin/Layout/Body/Detail/Product"]
+[node name="Summary" type="VBoxContainer" parent="Frame/Margin/Layout/Body/Paper/Detail/Product"]
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="Frame/Margin/Layout/Body/Paper/Detail/Product/Summary"]
 unique_name_in_owner = true
 size_flags_horizontal = 3
 autowrap_mode = 3
 theme_type_variation = &"PageTitle"
+max_lines_visible = 2
+text_overrun_behavior = 3
 
-[node name="MaterialScroll" type="ScrollContainer" parent="Frame/Margin/Layout/Body/Detail"]
+[node name="Description" type="Label" parent="Frame/Margin/Layout/Body/Paper/Detail/Product/Summary"]
+unique_name_in_owner = true
+autowrap_mode = 3
+max_lines_visible = 2
+text_overrun_behavior = 3
+
+[node name="Divider" type="HSeparator" parent="Frame/Margin/Layout/Body/Paper/Detail"]
+theme_type_variation = &"RecipeDivider"
+
+[node name="Ingredients" type="Label" parent="Frame/Margin/Layout/Body/Paper/Detail"]
+text = "필요 재료"
+theme_type_variation = &"RecipeHeading"
+
+[node name="MaterialScroll" type="ScrollContainer" parent="Frame/Margin/Layout/Body/Paper/Detail"]
 unique_name_in_owner = true
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="Materials" type="VBoxContainer" parent="Frame/Margin/Layout/Body/Detail/MaterialScroll"]
+[node name="Materials" type="VBoxContainer" parent="Frame/Margin/Layout/Body/Paper/Detail/MaterialScroll"]
 size_flags_horizontal = 3
 unique_name_in_owner = true
 theme_override_constants/separation = 4
 
-[node name="Hint" type="Label" parent="Frame/Margin/Layout/Body/Detail"]
+[node name="Quantity" parent="Frame/Margin/Layout/Body/Paper/Detail" instance=ExtResource("quantity")]
+alignment = 1
+unique_name_in_owner = true
+
+[node name="Feedback" type="VBoxContainer" parent="Frame/Margin/Layout/Body/Paper/Detail"]
+
+[node name="Status" type="Label" parent="Frame/Margin/Layout/Body/Paper/Detail/Feedback"]
 unique_name_in_owner = true
 autowrap_mode = 3
-visible = false
-
-[node name="Quantity" parent="Frame/Margin/Layout/Body/Detail" instance=ExtResource("quantity")]
-unique_name_in_owner = true
-
-[node name="Feedback" type="VBoxContainer" parent="Frame/Margin/Layout/Body/Detail"]
-
-[node name="Status" type="Label" parent="Frame/Margin/Layout/Body/Detail/Feedback"]
-unique_name_in_owner = true
-horizontal_alignment = 1
+horizontal_alignment = 2
 theme_override_colors/font_color = Color(0.53, 0.21, 0.12, 1)
 
-[node name="Meter" type="ProgressBar" parent="Frame/Margin/Layout/Body/Detail/Feedback"]
+[node name="Meter" type="ProgressBar" parent="Frame/Margin/Layout/Body/Paper/Detail/Feedback"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 7)
 theme_type_variation = &"TimeGauge"
@@ -104,37 +151,40 @@ step = 0.0
 show_percentage = false
 visible = false
 
-[node name="Acquired" type="HBoxContainer" parent="Frame/Margin/Layout/Body/Detail/Feedback"]
+[node name="Acquired" type="HBoxContainer" parent="Frame/Margin/Layout/Body/Paper/Detail/Feedback"]
 unique_name_in_owner = true
 visible = false
 alignment = 1
 mouse_filter = 2
 
-[node name="PickupIcon" type="TextureRect" parent="Frame/Margin/Layout/Body/Detail/Feedback/Acquired"]
+[node name="PickupIcon" type="TextureRect" parent="Frame/Margin/Layout/Body/Paper/Detail/Feedback/Acquired"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(20,20)
 expand_mode = 1
 stretch_mode = 5
 
-[node name="PickupText" type="Label" parent="Frame/Margin/Layout/Body/Detail/Feedback/Acquired"]
+[node name="PickupText" type="Label" parent="Frame/Margin/Layout/Body/Paper/Detail/Feedback/Acquired"]
 unique_name_in_owner = true
+size_flags_horizontal = 3
+autowrap_mode = 3
+horizontal_alignment = 1
 theme_override_colors/font_color = Color(0.22,0.38,0.12,1)
 
-[node name="Actions" type="HFlowContainer" parent="Frame/Margin/Layout/Body/Detail"]
+[node name="Actions" type="HBoxContainer" parent="Frame/Margin/Layout/Body/Paper/Detail"]
 unique_name_in_owner = true
-alignment = 2
-theme_override_constants/h_separation = 4
 
-[node name="Make" type="Button" parent="Frame/Margin/Layout/Body/Detail/Actions"]
+[node name="Make" type="Button" parent="Frame/Margin/Layout/Body/Paper/Detail/Actions"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 24)
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 28)
 text = "제작"
-theme_type_variation = &"TradeButton"
+theme_type_variation = &"CraftButton"
 
-[node name="CancelCraft" type="Button" parent="Frame/Margin/Layout/Body/Detail/Actions"]
+[node name="CancelCraft" type="Button" parent="Frame/Margin/Layout/Body/Paper/Detail/Actions"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(0, 20)
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 28)
 text = "제작 취소"
 theme_type_variation = &"QuantityButton"
 

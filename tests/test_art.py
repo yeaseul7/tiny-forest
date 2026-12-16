@@ -27,7 +27,10 @@ class ArtTests(unittest.TestCase):
         resources = list((ROOT / 'assets/player').rglob('*.tres')) + list((ROOT / 'assets/npcs').glob('*_frames.tres')) + list((ROOT / 'assets/items').glob('*_frames.tres')) + list((ROOT / 'assets/field_events').glob('*.tres')) + list((ROOT / 'assets/effects').glob('*.tres'))
         for path in resources:
             text = path.read_text()
-            textures = dict((id, target) for target, id in re.findall(r'\[ext_resource type="Texture2D" path="res://([^"]+)" id="([^"]+)"\]', text))
+            texture_references = re.findall(
+                r'\[ext_resource type="Texture2D"(?: uid="[^"]+")? path="res://([^"]+)" id="([^"]+)"\]', text
+            )
+            textures = {resource_id: target for target, resource_id in texture_references}
             for source, coords in re.findall(r'atlas = ExtResource\("([^"]+)"\)\s+region = Rect2\(([^)]+)\)', text):
                 x, y, w, h = map(float, coords.split(','))
                 with self.subTest(resource=str(path), region=coords), Image.open(ROOT / textures[source]) as image:
