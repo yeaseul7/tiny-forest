@@ -416,6 +416,9 @@ func run() -> void:
 	check(keeper.visible and not grid.installation_at(keeper.position) and not grid.installation_at(grid.cell_center(vertex)), "스프링클러 본체에 겹친 주민만 이동하고 물을 뿌리는 밭은 빈자리로 인정")
 	residents.register(keeper, shop_foot)
 	await check_field_inputs(standing, right)
+	var bell: AudioStreamPlayer = game.get_node("ShopDoorBell")
+	if bell.playing:
+		await bell.finished
 	await process_frame
 	game.free()
 	print("마우스 구조물 설치 검증 %d개, 실패 %d개" % [checks, failures])
