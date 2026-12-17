@@ -260,6 +260,9 @@ func run() -> void:
 		await process_frame
 		await RenderingServer.frame_post_draw
 		check(root.get_texture().get_image().save_png("res://assets/previews/spring_crops_game.png") == OK, "실행 화면 저장")
+	var planting_sound: AudioStreamPlayer = scene.get_node("PlantingSound")
+	if planting_sound.playing:
+		await planting_sound.finished
 	print("봄 작물 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(1 if failures else 0)
 
