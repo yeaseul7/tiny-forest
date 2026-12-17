@@ -17,7 +17,7 @@ func present(inventory: RefCounted, skill: Resource, level: int, id: String, cur
 	var title: String
 	var description: String
 	if id in ["basic_gather", "seasonal_gather"]:
-		var items: Array[Resource] = inventory.forage_unlocks(level)
+		var items: Array[Resource] = inventory.forage_unlocks(level, id == "seasonal_gather")
 		title = tr("기본 채집 %d종") % items.size() if id == "basic_gather" else tr("제철 채집")
 		icon.texture = items[0].icon
 		var entries := PackedStringArray()

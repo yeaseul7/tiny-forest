@@ -283,6 +283,14 @@ func deliver_harvest(id: String, amount: int, recipient: String, rooted_only := 
 	_finish_change()
 	return true
 
+func deliver_rare_harvest(id: String) -> bool:
+	if not catalog.has(id) or not catalog[id].is_rare_produce or harvested_quantity(id) == 0:
+		return false
+	store.take(id, 1)
+	progression.record_delivery({id: 1} as Dictionary[String, int], "headman")
+	_finish_change()
+	return true
+
 func grant_reward(id: String, amount: int) -> int:
 	assert(catalog.has(id) and amount > 0)
 	var now := mini(amount, available(id))
@@ -340,10 +348,10 @@ func mastery_reward_ids(skill: String, at_level: int) -> Array[String]:
 			rewards.append(id)
 	return rewards
 
-func forage_unlocks(at_level: int) -> Array[Resource]:
+func forage_unlocks(at_level: int, seasonal: bool) -> Array[Resource]:
 	var items: Array[Resource] = []
 	for item: Resource in catalog.values():
-		if item is ForageItem and item.required_gather_level == at_level:
+		if item is ForageItem and item.required_gather_level == at_level and seasonal == (not item.season.is_empty()):
 			items.append(item)
 	return items
 
@@ -428,18 +436,45 @@ func sale_quote(order: Dictionary) -> int:
 		total += count * item.sell_price
 	return total
 
-func sell(order: Dictionary) -> bool:
+## 같은 품종의 직접 수확분만 흥정한다. 일반·희귀 품질은 같은 날의 값을 공유한다.
+func bargain_crop(order: Dictionary) -> String:
+	if sale_quote(order) == 0:
+		return ""
+	var variety := ""
+	for id: String in order:
+		var crop: Resource = _crops_by_produce.get(id)
+		if crop == null or harvested_quantity(id) < order[id]:
+			return ""
+		if not variety.is_empty() and variety != crop.id:
+			return ""
+		variety = crop.id
+	return variety
+
+func bargain_price(order: Dictionary, base: int, day: int, world_seed: int, delivery := false) -> int:
+	var variety := bargain_crop(order)
+	if variety.is_empty() or base <= 0 or day < 0:
+		return 0
+	if hash([world_seed, day, variety]) % 2 == 0:
+		return base
+	var raised := ceili(base * 11.0 / 10.0)
+	return RequestRewards.round_up(raised) if delivery else raised
+
+func sell(order: Dictionary, bargain_day := -1, world_seed := 0) -> bool:
 	var total := sale_quote(order)
+	if bargain_day >= 0:
+		total = bargain_price(order, total, bargain_day, world_seed)
 	if total == 0:
 		return false
 	_settle_sale(order, total)
 	return true
 
-func fulfill_shop_order(request: ShopOrder) -> int:
+func fulfill_shop_order(request: ShopOrder, bargain_day := -1, world_seed := 0) -> int:
 	if not request.active(self):
 		return 0
 	var items := request.basket(self)
 	var total := request.price(self, items)
+	if bargain_day >= 0:
+		total = bargain_price(items, total, bargain_day, world_seed, true)
 	if total == 0:
 		return 0
 	_paid_request_rewards[request.RECEIPT] = total

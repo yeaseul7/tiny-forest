@@ -311,7 +311,7 @@ func run() -> void:
 	check_item_tip(seed_slot._make_custom_tooltip(seed_slot.tooltip_text), ["시금치 씨앗", "수확 도구 및 계절", "성장", "60초", "구매", "%d원" % inventory.catalog.spinach_seed.buy_price, "1–9, 0 또는 드래그 · 퀵슬롯 등록\n우클릭 · 폐기 메뉴"])
 	var tooltip = preload("res://features/inventory/item_tooltip.gd")
 	check_item_tip(tooltip.new("호미", inventory.catalog.hoe), ["호미", "용도", "경작 · 작물 수확", "경작 시간", "2초", "수확 가능 등급", "1등급까지", "수확 시간 단축", "50%", "작업 범위", "1칸 거리", "구매", "%d원" % inventory.catalog.hoe.buy_price])
-	for sample in [["fertilizer", "소똥 비료", "하급", "10%", "3원"], ["bone_meal", "뼛가루 비료", "중급", "15%", "6원"], ["bat_guano", "박쥐똥 비료", "상급", "20%", "16원"]]:
+	for sample in [["fertilizer", "소똥 비료", "하급", "10%", "7원"], ["bone_meal", "뼛가루 비료", "중급", "15%", "10원"], ["bat_guano", "박쥐똥 비료", "상급", "20%", "16원"]]:
 		var feed = inventory.catalog[sample[0]]
 		var words := [sample[1], "등급", sample[2], "성장 시간 단축", sample[3], "희귀 작물", "%d%%" % feed.rare_percent]
 		words.append_array(["구매", sample[4]])
@@ -369,6 +369,16 @@ func run() -> void:
 	unassign.pressed = false
 	root.push_input(unassign, true)
 	check(inventory.slot_item(9).is_empty() and inventory.bag_index("spinach_seed") >= 0 and inventory.quantity("spinach_seed") == 6, "0번을 우클릭해 해제하면 씨앗 여섯 개가 가방으로 돌아간다")
+	click_button(ui.bag_slots[inventory.bag_index("spinach_seed")])
+	await process_frame
+	var assign: Button = ui.get_node("%Assign")
+	check(ui.get_node("%ItemTitle").text == "시금치 씨앗" and ui.get_node("%ItemIcon").texture == inventory.catalog.spinach_seed.icon, "선택 씨앗의 이름과 아이콘 표시")
+	click_button(assign)
+	check(assign.text == "등록할 칸 선택" and inventory.slot_item(9).is_empty(), "등록 대상 선택 전에는 이동하지 않음")
+	click_button(ui.quick_slots[9])
+	check(inventory.slot_item(9) == "spinach_seed" and assign.text == "퀵슬롯 해제", "버튼과 슬롯 클릭으로 등록")
+	click_button(assign)
+	check(inventory.slot_item(9).is_empty() and inventory.quantity("spinach_seed") == 6, "상세 패널에서 해제해도 수량 유지")
 	send_key(KEY_ESCAPE)
 	await process_frame
 	send_key(KEY_ESCAPE, false)
@@ -415,6 +425,6 @@ func run() -> void:
 	check(inventory.consume("spinach_seed", 4), "Consume final seed")
 	check(inventory.slot_item(2) == "" and not held.visible and work.tool.tool_name == "맨손", "Exhaustion clears slot and held item and equips hands")
 	check(ui.quick_slots[2].get_node("Count").text == "" and ui.quick_slots[2].get_node("Icon").texture == null, "Empty slot UI matches inventory")
-	scene.free()
+	await Fixture.finish_scene(scene)
 	print("Inventory and tool checks: %d, failures: %d" % [checks, failures])
 	quit(1 if failures else 0)

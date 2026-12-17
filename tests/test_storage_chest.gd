@@ -16,17 +16,14 @@ func _initialize() -> void:
 	var inv := Inventory.new(Setup)
 	var grid := Grid.new(Vector2i(64, 64), 32)
 	var recipe: Resource = inv.progression.recipes.recipe_wooden_chest
-	inv.money = 150
-	check(not inv.purchase("wooden_chest") and not inv.progression.learned.has(recipe.id), "Lv.1 상자 잠김")
-	preload("res://tests/mission_fixture.gd").foraging(inv.progression)
-	check(not inv.can_purchase("wooden_chest") and not inv.can_purchase(recipe.id), "채집 Lv.2만 달성한 경우 상자와 제작법은 잠김")
-	inv.progression.record_action("expand_fence", "wooden_fence", "", 8)
-	check(not inv.progression.learned.has(recipe.id) and inv.purchase(recipe.id) and inv.money == 150, "설치 Lv.2가 된 뒤 상자 제작법을 0원에 직접 습득")
+	inv.money = 119
+	check(inv.progression.learned.has(recipe.id) and not inv.can_purchase(recipe.id), "첫 제작대의 기본 상자 제작법")
+	check(not inv.purchase("wooden_chest") and inv.money == 119, "상자값 1원 부족 시 결제 거절")
 	inv.add_item("wood", 12)
 	inv.add_item("vine", 4)
 	check(inv.craft(recipe.id, 2) and inv.quantity("wooden_chest") == 2 and inv.quantity("wood") == 0, "같은 상자 2개 제작")
-	inv.money = 150
-	check(inv.purchase("wooden_chest") and inv.money == 0, "완성품 150원 구매")
+	inv.money = 120
+	check(inv.purchase("wooden_chest") and inv.money == 0, "울타리 설치 전 완성품 120원 구매")
 	inv.assign_slot(0, "wooden_chest")
 	var standing := grid.home.position + Vector2i(2, 2)
 	var a := standing + Vector2i.RIGHT
@@ -48,7 +45,7 @@ func _initialize() -> void:
 		inv.add_item("wooden_chest", inv.available("wooden_chest"))
 		first.store.take("wood", 600)
 		check(not grid.remove_chest(a, inv) and grid.chests.has(a), "인벤토리 포화 시 철거 보류")
-	check(inv.progression.level("foraging") == 2, "상자 조작 행동 기록 없음")
+	check(inv.progression.level("foraging") == 1, "상자 조작 행동 기록 없음")
 	var isolated := Grid.new(Vector2i(64, 64), 32)
 	var installer := Inventory.new(Setup)
 	installer.assign_slot(0, isolated.BENCH_ITEM)

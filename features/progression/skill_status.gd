@@ -20,7 +20,7 @@ func present(skill: Resource, level: int, done: int, total: int) -> void:
 	$Gauge.max_value = maxi(1, total)
 	$Gauge.value = done
 	if total:
-		$Summary.text = tr("목표 %d / %d") % [done, total]
+		$Summary.text = (tr("경험치 %d / %d") if skill.id == "farming" else tr("목표 %d / %d")) % [done, total]
 	else:
 		$Summary.text = "MAX" if at_cap else ""
 

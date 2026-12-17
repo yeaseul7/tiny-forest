@@ -52,7 +52,7 @@ func run() -> void:
 	var offer: Button = preload("res://features/shop/offer_row.tscn").instantiate()
 	root.add_child(offer)
 	offer.size.x = 204
-	var title: Label = game.get_node("HUD/Inventory/InventoryPanel/BagPage/EquipmentTitle")
+	var title: Label = game.get_node("HUD/Inventory/%ItemTitle")
 	var button := game.get_node("HUD/SeedShop").trade_tabs.get_node("%BuyTab") as Button
 	var keys: Label = game.get_node("HUD/Controls/Popup/Frame/Keys")
 	for locale: String in ["ja", "zh_CN", "en", "ko"]:

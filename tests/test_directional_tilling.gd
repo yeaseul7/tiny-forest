@@ -40,7 +40,7 @@ func open_field(length: int) -> void:
 	player.set_physics_process(false)
 	var id: String = ["iron_hoe", "pitchfork", "wheel_hoe"][length - 1]
 	var inv = game.inventory
-	inv.progression.levels.farming = inv.required_level(id)
+	inv.progression.restore({"levels": {"farming": inv.required_level(id)}})
 	inv.money = inv.catalog[id].buy_price
 	check(inv.purchase(id) and inv.assign_slot(0, id), "상점에서 산 실제 도구를 퀵슬롯에 장착 · " + id)
 
@@ -142,6 +142,7 @@ func check_bed(length: int, mix_directions: bool, expected_uses: int, expected_s
 	if mix_directions:
 		starts.append_array([Vector2i(2, 0), Vector2i(2, 2)])
 		directions.append_array([Vector2i.DOWN, Vector2i.DOWN])
+	var initial_xp: int = game.inventory.progression.farming_xp
 	var committed: Array[Vector2i] = []
 	var expected_row: Array[Vector2i] = []
 	grid.tile_updated.connect(func(cell: Vector2i):
@@ -167,6 +168,9 @@ func check_bed(length: int, mix_directions: bool, expected_uses: int, expected_s
 		check(committed.slice(previous_count) == expected_row, "미리 본 각 칸에 한 번씩 갱신")
 	check(committed.size() == 9 and uses == expected_uses and total_ticks == roundi(expected_seconds * Engine.physics_ticks_per_second), "3×3 밭 경작 횟수·시간")
 	print("길이 %d · 방향 혼합 %s · 완료 %d회 · %d틱 · %.1f초" % [length, mix_directions, uses, total_ticks, float(total_ticks) / Engine.physics_ticks_per_second])
+	# 쇠스랑으로 두 칸씩 갈아도 실제 경작한 아홉 칸만큼 지급한다.
+	if length == 2:
+		check(game.inventory.progression.farming_xp == initial_xp + 9, "줄 경작 경험치는 작업 횟수와 무관하게 칸 수로 집계")
 
 func capture(length: int, folder: String) -> void:
 	open_field(length)

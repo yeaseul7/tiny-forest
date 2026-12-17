@@ -170,7 +170,7 @@ func check_world_notices(game: Node) -> void:
 	click(unread)
 	check(ui.skills_panel.visible, "K 키캡에 겹친 느낌표를 클릭해도 숙련도 창 열림")
 	tap(KEY_K)
-	check(not ui.skills_panel.visible and progress.unread_levels.is_empty() and progress.unread_missions.has("farming_place_workbench") and not unread.visible, "다른 분야에 미확인 목표가 남아도 마지막 승급 확인 후 느낌표 해제")
+	check(not ui.skills_panel.visible and progress.unread_levels.is_empty() and not progress.unread_missions.has("farming_place_workbench") and not unread.visible, "제작대 설치가 농사 목표 알림을 만들지 않고 마지막 승급 확인 후 느낌표 해제")
 	check(game.inventory.restore_snapshot(game.inventory.snapshot()) and not unread.visible, "확인한 승급은 저장을 복원해도 느낌표가 다시 뜨지 않음")
 	check(game.inventory.restore_snapshot(saved) and not tip.visible and unread.visible, "복원 시 미확인 승급 표시 유지")
 	for modal: Control in [hud.get_node("Workbench"), hud.get_node("SeedShop"), hud.get_node("Storage"), ui.panel, hud.get_node("Controls/Popup")]:
@@ -216,7 +216,11 @@ func check_ui_scale(game: Node) -> void:
 				var well: Rect2 = dialog.get_node("PortraitWell").get_rect()
 				check(well.encloses(dialog.get_node("Nameplate").get_rect()) and not well.intersects(dialog.get_node("Page").get_rect()), "초상화 아래 명패와 대사 영역 분리")
 			var trade: Control = game.get_node("HUD/SeedShop/%Trade")
-			check(is_equal_approx(trade.scale.x, panel.scale.x) and camera.zoom == original_zoom, "모달에 공통 배율 사용, 월드 카메라 배율 보존")
+			var area: Rect2 = help.UiScale.safe_area(root, root)
+			var expected := minf(trade.scale.x, (area.size.x - 12) / panel.size.x)
+			check(is_equal_approx(expected, panel.scale.x) and camera.zoom == original_zoom, "가방은 공통 배율에서 창 폭에 맞게만 축소하고 월드 배율 보존")
+			var bench: Control = game.get_node("HUD/Workbench/Frame")
+			check(screen.encloses(root.get_final_transform() * bench.get_global_rect()), "제작대 카드가 화면 안에 들어옴")
 			bag.set_inventory_open(false)
 	help._scale_index = original_index
 	root.size = Vector2i(704, 448)
@@ -286,7 +290,7 @@ func run() -> void:
 	for tab: Button in shop.catalog_view.get_node("%Tabs").get_children():
 		check(tab.theme_type_variation == &"RecipeTab", "상점도 제작대와 같은 책갈피 카테고리")
 	var close_style := left.get_theme_stylebox("normal", &"ShopClose")
-	for control in [shop.header.get_node("%Close"), shop.get_node("%Leave"), bag.get_node("%Close")]:
+	for control in [shop.header.get_node("%Close"), shop.get_node("%Leave"), bag.get_node("%BagHeader").get_node("%Close")]:
 		check(control.get_theme_stylebox("normal") == close_style, "공통 닫기 명패")
 	check(bag.get_node("InventoryPanel").texture == shop.get_node("%Dialogue").texture, "목조 모달 프레임")
 	check(left.get_theme_font("font") == THEME.get_default_font() and left.get_theme_font_size("font_size") == 12, "런타임 픽셀 글꼴과 크기")

@@ -1,6 +1,6 @@
 extends RefCounted
 
-signal hoe_lesson_changed
+signal rare_request_changed
 signal wood_request_changed
 
 # ACCEPTED는 예전 카운터 납품, EXPECTED는 우디에게 안내받은 상태다.
@@ -25,10 +25,11 @@ const BY_SEASON := {
 var season := ""
 var accepted := false
 var declined := false
-# 호미 의뢰를 수락한 뒤부터 납품할 수확물을 기록한다. -1은 수락 전이다.
+# 이전 저장과 호환되는 수락 표시다. -1은 수락 전, 0 이상은 수락 후다.
 var hoe_harvests := -1
-# 이장님께 호미로 거둔 작물을 전달했는지. 이전 저장의 '상점 주인에게 사용감 전하기' 완료도 같은 뜻으로 읽는다.
-var hoe_delivered := false
+# 희귀 채소를 건넨 순간에 품질별 사례를 계산한다.
+var rare_payment := 0
+var rare_delivered := false
 var wood := Wood.NONE
 var terms: Dictionary:
 	get: return BY_SEASON[season]
@@ -39,54 +40,42 @@ func seed_id() -> String:
 func active(inventory: RefCounted) -> bool:
 	return accepted and BY_SEASON.has(season) and inventory.paid_request_amount(RECEIPT) == 0
 
-func can_offer_hoe_lesson(inventory: RefCounted) -> bool:
+func can_offer_rare_request(inventory: RefCounted) -> bool:
 	return hoe_harvests < 0 and inventory.paid_request_amount(RECEIPT) > 0
 
-func start_hoe_lesson(inventory: RefCounted) -> bool:
-	if not can_offer_hoe_lesson(inventory):
+func accept_rare_request(inventory: RefCounted) -> bool:
+	if not can_offer_rare_request(inventory):
 		return false
 	hoe_harvests = 0
-	hoe_lesson_changed.emit()
+	rare_request_changed.emit()
 	return true
 
-## 호미 의뢰를 수락한 뒤 이장님께 전달하기 전까지.
-func hoe_lesson_open() -> bool:
-	return hoe_harvests >= 0 and not hoe_delivered
+## 희귀 채소를 부탁받은 뒤 이장님께 전달하기 전까지.
+func rare_request_active() -> bool:
+	return hoe_harvests >= 0 and not rare_delivered
 
-func record_harvest(tool_id: String, produce_id: String, history: RefCounted) -> void:
-	if tool_id != "hoe" or not hoe_lesson_open() or produce_id.is_empty():
-		return
-	history.record("rooted", produce_id)
-	hoe_harvests = mini(HOE_GOAL, hoe_harvests + 1)
-	hoe_lesson_changed.emit()
+func rare_crop_for_delivery(inventory: RefCounted) -> String:
+	if rare_request_active():
+		for id: String in inventory.catalog:
+			if inventory.catalog[id].is_rare_produce and inventory.harvested_quantity(id) > 0:
+				return id
+	return ""
 
-## 수락 후 호미로 거둔 작물만 고른다. 여러 작물이 있으면 일반 품질을 먼저 전달한다.
-func hoe_crop_for_delivery(inventory: RefCounted) -> String:
-	if not hoe_lesson_open():
-		return ""
-	var rare := ""
-	for id: String in inventory.catalog:
-		if inventory.progression.history.rooted(id) <= 0 or inventory.harvested_quantity(id) == 0:
-			continue
-		if not inventory.catalog[id].is_rare_produce:
-			return id
-		rare = id
-	return rare
+func can_deliver_rare_crop(inventory: RefCounted) -> bool:
+	return not rare_crop_for_delivery(inventory).is_empty()
 
-func can_deliver_hoe_crop(inventory: RefCounted) -> bool:
-	return not hoe_crop_for_delivery(inventory).is_empty()
-
-func deliver_hoe_crop(inventory: RefCounted) -> bool:
-	var id := hoe_crop_for_delivery(inventory)
-	if id.is_empty() or not inventory.deliver_harvest(id, 1, "headman", true):
+func deliver_rare_crop(inventory: RefCounted) -> bool:
+	var id := rare_crop_for_delivery(inventory)
+	if id.is_empty() or not inventory.deliver_rare_harvest(id):
 		return false
-	hoe_delivered = true
-	hoe_lesson_changed.emit()
+	rare_payment = inventory.catalog[id].sell_price * 2
+	rare_delivered = true
+	rare_request_changed.emit()
 	return true
 
 func can_offer_wood_request(inventory: RefCounted) -> bool:
 	return not wood_delivered(inventory) and (wood == Wood.EXPECTED or (wood == Wood.NONE and (
-		inventory.paid_request_amount(RECEIPT) > 0 or hoe_delivered or inventory.progression.history.count("chop", "young_tree") > 0)))
+		inventory.paid_request_amount(RECEIPT) > 0 or rare_delivered or inventory.progression.history.count("chop", "young_tree") > 0)))
 
 func woody_active() -> bool:
 	return wood == Wood.WOODY
@@ -127,7 +116,7 @@ func basket(inventory: RefCounted) -> Dictionary[String, int]:
 	var crop: Resource = inventory.catalog[seed_id()].crop
 	var remaining := QUANTITY
 	for id: String in [crop.id, crop.rare_id]:
-		var take := mini(remaining, inventory.quantity(id))
+		var take := mini(remaining, inventory.harvested_quantity(id))
 		if take > 0:
 			items[id] = take
 			remaining -= take

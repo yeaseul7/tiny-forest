@@ -41,7 +41,6 @@ func run() -> void:
 	var grid = game.grid
 	var forage = game.get_node("Farm/Forage")
 	var inv = game.inventory
-	inv.progression.restore({"levels": {"foraging": 3}})
 	var player = game.get_node("Farm/Player")
 	var stream = game.get_node("Farm/WorldStream")
 	var work = player.get_node("Tilling")

@@ -59,13 +59,11 @@ func run() -> void:
 	greeting.shop_intro = GREETING.ShopIntro.DONE
 	greeting.shop_order.accepted = true
 	greeting.shop_order.season = "spring"
-	greeting.shop_order.hoe_delivered = true
-	greeting.shop_order.hoe_harvests = 1
 	inv.progression.learn_recipe(GREETING.FERTILIZER_RECIPE)
 	inv.credit_request_rewards({GREETING.ShopOrder.RECEIPT: 145} as Dictionary[String, int])
 	check(not greeting.festival_ready(inv), "상점 수리 사례까지 받아야 잔치 예고를 들을 수 있다")
 	inv.credit_request_rewards({GREETING.ShopOrder.WOOD_MISSION: 75} as Dictionary[String, int])
-	check(greeting.festival_ready(inv) and not greeting.festival_announced(), "의뢰 네 건 이후 예고 가능")
+	check(greeting.festival_ready(inv) and not greeting.festival_announced(), "희귀 채소 전달 전에도 잔치 예고 가능")
 	var order_crop: Resource = inv.catalog.young_radish_seed.crop
 	inv.progression.history.record("feast_order", order_crop.rare_id, "", 2)
 	greeting.get_node("../Farm/Headman/Visit").wait_at_home()

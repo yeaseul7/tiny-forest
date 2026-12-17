@@ -12,10 +12,32 @@ func check(ok: bool, message: String) -> void:
 
 # 모든 분야가 Lv.5까지 이어지고, 각 미션을 기록된 행동만으로 달성해 순서대로 승급하는지 확인한다.
 func _initialize() -> void:
+	var old := Progress.new()
+	old.restore({"levels": {"farming": 1}, "history": {"harvest/spinach/red_spinach": 7, "harvest_tool/spinach/hoe": 7, "deliver/red_spinach/headman": 7}})
+	check(old.level("farming") == 2 and old.farming_xp == 28 and old.unread_levels.is_empty(), "이전 수확 기록을 한 번만 환산하고 조용히 복원")
+	old.restore(old.snapshot())
+	check(old.farming_xp == 28 and old.unread_levels.is_empty(), "새 저장을 다시 읽어도 경험치 중복 없음")
+	old.restore({"levels": {"farming": 3}, "history": {"plant/spinach/": 1}})
+	check(old.farming_xp == 96, "기록이 적은 기존 농장도 달성 레벨 보존")
+	old.restore({"levels": {"farming": 1}, "history": {"water//": 50, "water/spinach/planted": 2}})
+	check(old.farming_xp == 2, "경험치 없는 저장은 작물이 확인되는 급수만 환산")
+	old.restore({"levels": {"farming": 2}, "farming_xp": 50, "history": {"water//": 50}})
+	check(old.farming_xp == 50, "이미 지급해 저장한 경험치 보존")
 	var progress := Progress.new()
 	for id: String in progress.skills:
 		var skill: Resource = progress.skills[id]
 		check(skill.level_cap == 5, "%s 상한 Lv.5" % id)
+		if id == "farming":
+			check(skill.missions.is_empty(), "농사 기본 미션 없음")
+			for rank in range(2, 6):
+				var remaining: int = skill.xp_thresholds[rank - 1] - progress.farming_xp
+				progress.record_action("water", "spinach", "planted", remaining - 1)
+				check(progress.level(id) == rank - 1, "다음 농사 레벨 직전")
+				progress.record_action("till")
+				check(progress.level(id) == rank, "농사 경험치로 Lv.%d 도달" % rank)
+			progress.record_action("harvest")
+			check(progress.farming_xp == skill.xp_thresholds[-1], "최고 레벨에서 경험치 상한 유지")
+			continue
 		for level in range(2, 6):
 			var list: Array = skill.missions.get(level, [])
 			check(not list.is_empty() and list.size() <= 3, "%s Lv.%d 미션 1~3개" % [id, level])

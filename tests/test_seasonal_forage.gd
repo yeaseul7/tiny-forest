@@ -67,28 +67,17 @@ func run() -> void:
 		game._process(0)
 		work.select_cell(cell)
 		await capture(game, grid.season_id + "_forage")
-		# 같은 위치에서 시선 선택과 마우스 선택을 각각 거친다.
-		for locked_level in [1, 2]:
-			inv.progression.restore({"levels": {"foraging": locked_level}})
-			player.facing = Vector2i.DOWN
-			work.clear_mouse_target()
-			work.update_target()
-			check(work.selected_cell == cell and work.action_hint() == "%s · 채집 Lv.3 필요" % item.display_name, label + "시선으로 잠금 확인")
-			player.facing = Vector2i.UP
-			work.update_target()
-			var event := InputEventMouseButton.new()
-			event.position = game.get_node("Farm").get_global_transform_with_canvas() * grid.cell_center(cell)
-			event.button_index = MOUSE_BUTTON_LEFT
-			event.pressed = true
-			root.push_input(event, true)
-			check(work.selected_cell == cell and player.placement.using_mouse() and not work.is_working(), label + "마우스 입력으로 잠긴 대상 선택")
-			var key := InputEventAction.new()
-			key.action = "use_tool"
-			key.pressed = true
-			root.push_input(key, true)
-			check(work.selected_cell == cell and not work.is_working() and not grid.gather(cell, inv) and grid.forage[cell] == item and inv.quantity(id) == 0 and inv.progression.history.count("gather") == 0, label + "클릭·Space·직접 획득 모두 잠김")
-		inv.progression.restore({"levels": {"foraging": 3}, "unread_levels": {"foraging": 3}})
-		check(inv.progression.level("foraging") == 3 and inv.forage_unlocks(3).has(item) and work.action_hint() == "클릭 / Space · %s 줍기" % item.display_name, label + "같은 대상이 레벨 도달 직후 해금")
+		player.facing = Vector2i.DOWN
+		work.clear_mouse_target()
+		work.update_target()
+		check(inv.progression.level("foraging") == 1 and work.selected_cell == cell and work.action_hint() == "클릭 / Space · %s 줍기" % item.display_name, label + "채집 Lv.1에서 시선으로 줍기 안내")
+		var click := InputEventMouseButton.new()
+		click.position = game.get_node("Farm").get_global_transform_with_canvas() * grid.cell_center(cell)
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = true
+		root.push_input(click, true)
+		check(work.is_working() and work.selected_cell == cell, label + "첫 레벨에서 클릭 채집")
+		work.cancel()
 		var prior_count: int = inv.progression.history.count("gather")
 		var start := InputEventAction.new()
 		start.action = "use_tool"

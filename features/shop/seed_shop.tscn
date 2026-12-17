@@ -120,6 +120,34 @@ theme_type_variation = &"DialogueChoice"
 text = "상점 거래하기"
 mouse_default_cursor_shape = 2
 
+[node name="BargainChoices" type="HBoxContainer" parent="Dialogue/Requests"]
+unique_name_in_owner = true
+visible = false
+alignment = 2
+theme_override_constants/separation = 6
+mouse_filter = 2
+
+[node name="KeepGoods" type="Button" parent="Dialogue/Requests/BargainChoices"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(62, 24)
+theme_type_variation = &"DialogueChoice"
+mouse_default_cursor_shape = 2
+text = "보관하기"
+
+[node name="AskMore" type="Button" parent="Dialogue/Requests/BargainChoices"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(62, 24)
+theme_type_variation = &"DialogueChoice"
+mouse_default_cursor_shape = 2
+text = "흥정하기"
+
+[node name="AcceptPrice" type="Button" parent="Dialogue/Requests/BargainChoices"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(62, 24)
+theme_type_variation = &"DialogueChoice"
+mouse_default_cursor_shape = 2
+text = "판매하기"
+
 [node name="Choices" type="HBoxContainer" parent="Dialogue/Requests"]
 unique_name_in_owner = true
 alignment = 2

@@ -815,7 +815,13 @@ border_width_bottom = 1
 border_color = Color(0.26, 0.16, 0.08, 1)
 anti_aliasing = false
 
+[sub_resource type="StyleBoxFlat" id="walnut"]
+bg_color = Color(0.286, 0.188, 0.145, 1)
+anti_aliasing = false
+
 [resource]
+WalnutBacking/base_type = &"Panel"
+WalnutBacking/styles/panel = SubResource("walnut")
 default_font = ExtResource("regular")
 default_font_size = 12
 BagQuickSlotNumber/base_type = &"QuickSlotNumber"

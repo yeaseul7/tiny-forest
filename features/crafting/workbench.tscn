@@ -22,23 +22,34 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -240
-offset_top = -151
-offset_right = 240
-offset_bottom = 151
+offset_left = -256
+offset_top = -164
+offset_right = 256
+offset_bottom = 164
+
+[node name="Backing" type="Panel" parent="Frame"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 7
+offset_right = -7
+offset_top = 7
+offset_bottom = -7
+theme_type_variation = &"WalnutBacking"
+mouse_filter = 2
 
 [node name="Margin" type="MarginContainer" parent="Frame"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_right = 10
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_bottom = 10
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_bottom = 18
 
 [node name="Layout" type="VBoxContainer" parent="Frame/Margin"]
-theme_override_constants/separation = 7
+theme_override_constants/separation = 9
 
 [node name="Header" parent="Frame/Margin/Layout" instance=ExtResource("header")]
+texture = null
 unique_name_in_owner = true
 
 [node name="Tabs" type="HFlowContainer" parent="Frame/Margin/Layout"]
@@ -49,22 +60,25 @@ theme_override_constants/h_separation = 2
 [node name="Body" type="HBoxContainer" parent="Frame/Margin/Layout"]
 unique_name_in_owner = true
 size_flags_vertical = 3
-theme_override_constants/separation = 4
+theme_override_constants/separation = 10
 
-[node name="ListScroll" type="ScrollContainer" parent="Frame/Margin/Layout/Body"]
+[node name="ListCard" type="PanelContainer" parent="Frame/Margin/Layout/Body"]
+theme_type_variation = &"RecipeDetail"
+
+[node name="ListScroll" type="ScrollContainer" parent="Frame/Margin/Layout/Body/ListCard"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(254, 0)
+custom_minimum_size = Vector2(252, 0)
 horizontal_scroll_mode = 0
 follow_focus = true
 
-[node name="Gutter" type="MarginContainer" parent="Frame/Margin/Layout/Body/ListScroll"]
+[node name="Gutter" type="MarginContainer" parent="Frame/Margin/Layout/Body/ListCard/ListScroll"]
 size_flags_vertical = 3
-theme_override_constants/margin_left = 6
+theme_override_constants/margin_left = 4
 theme_override_constants/margin_top = 3
 theme_override_constants/margin_right = 0
 theme_override_constants/margin_bottom = 3
 
-[node name="Offers" type="GridContainer" parent="Frame/Margin/Layout/Body/ListScroll/Gutter"]
+[node name="Offers" type="GridContainer" parent="Frame/Margin/Layout/Body/ListCard/ListScroll/Gutter"]
 unique_name_in_owner = true
 size_flags_vertical = 4
 columns = 4
@@ -72,6 +86,7 @@ theme_override_constants/h_separation = 4
 theme_override_constants/v_separation = 4
 
 [node name="NoOffers" type="Label" parent="Frame/Margin/Layout/Body"]
+theme_type_variation = &"WoodTitle"
 unique_name_in_owner = true
 visible = false
 text = "제작법이 없습니다."

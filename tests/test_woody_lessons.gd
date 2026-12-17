@@ -93,16 +93,16 @@ func run() -> void:
 	game._open_headman_conversation(false)
 	await process_frame
 	var heard := await listen(game)
-	check(heard == ["시금치는 다 거뒀나? 농사가 생각처럼 쉽지는 않다네.", "마을 위쪽에 우디라는 목수가 살고 있다네.", "가면 도움이 될걸세 한번 들러 보게."], "시금치 안내 뒤 우디 소개 두 문장")
+	check(heard == ["시금치를 거두는 건 어렵지 않다네. 다 자라면 맨손으로 따 보게나.", "마을 위쪽에 우디라는 목수가 살고 있다네.", "가면 도움이 될걸세 한번 들러 보게."], "시금치 안내 뒤 우디 소개 두 문장")
 	check(greeting.woody == GREETING.Woody.INTRODUCED and greeting.feast == GREETING.Feast.ACTIVE, "소개를 들어도 시금치 의뢰는 유지")
 	var place: String = GREETING.woody_place(grid)
 	check(place == "밭 북동쪽", "새 농장의 목공소는 시작 밭 북동쪽")
-	check(tasks(game).has("목수 우디 찾아가기\n%s 목공소" % place) and tasks(game).any(func(task): return task.begins_with("이장님께 시금치 전달")), "의뢰 패널에 시금치와 우디 찾아가기를 함께 표시")
+	check(tasks(game).has("목수 우디 찾아가기\n%s 목공소" % place) and tasks(game).any(func(task): return task.begins_with("시금치 수확하기")), "의뢰 패널에 시금치와 우디 찾아가기를 함께 표시")
 	check(woody_marker(game), "우디 머리 위에 느낌표")
 	game._open_headman_conversation(false)
 	await process_frame
 	heard = await listen(game)
-	check(heard == ["시금치는 다 거뒀나? 농사가 생각처럼 쉽지는 않다네."], "우디 소개는 한 번만")
+	check(heard == ["시금치를 거두는 건 어렵지 않다네. 다 자라면 맨손으로 따 보게나."], "우디 소개는 한 번만")
 
 	# 우디 근처에서 Space로 말을 걸 수 있고, 멀리서는 걸 수 없다.
 	player.position = grid.woody_foot + Vector2.DOWN * grid.tile_size
@@ -211,7 +211,7 @@ func run() -> void:
 	order.season = "spring"
 	order.accepted = true
 	await shop._enter("나리")
-	check(shop.get_node("%Speech").text.contains("주문은 천천히") and not shop.get_node("%DeliverOrder").is_visible_in_tree(), "수리 보상을 받아도 준비 중인 제철 주문의 대사만 표시")
+	check(shop.get_node("%Speech").text.contains("때를 잘 맞추면") and not shop.get_node("%DeliverOrder").is_visible_in_tree(), "수리 보상을 받아도 준비 중인 제철 주문의 대사만 표시")
 	check(order.wood_delivered(inv) and inv.money == wallet + 75, "상점 카운터에서 수리 사례 75원")
 	await shop._close(0.0)
 	await shop._enter("나리")

@@ -265,11 +265,11 @@ func check_starter_field_economy() -> void:
 			work.advance(3.0)
 		check(inv.sell({"spinach": plot_count}), "한 작기의 일반 시금치 전량 판매")
 		if plot_count == 5:
-			check(inv.money == 100 and inv.progression.history.count("harvest") == 5 and not inv.can_purchase("strawberry_seed"), "다섯 포기 판매 후 100원과 딸기 잠금")
+			check(inv.money == 100 and inv.progression.history.count("harvest") == 5 and inv.can_purchase("strawberry_seed"), "다섯 포기 재배 후 100원과 딸기 구매 자격")
 			check(inv.purchase("spinach_seed", 9) and inv.assign_slot(2, "spinach_seed") and inv.money == 10, "시금치 아홉 칸에 재투자")
 		else:
-			check(inv.money == 190 and inv.progression.history.count("harvest") == 14 and inv.progression.level("farming") == 1, "한 품종만 반복 수확하면 190원과 농사 Lv.1")
-			check(not inv.purchase("strawberry_seed") and inv.purchase("spinach_seed", 2) and inv.money == 170, "딸기 구매는 계속 잠기고 시금치 두 봉지만 결제")
+			check(inv.money == 190 and inv.progression.history.count("harvest") == 14 and inv.progression.level("farming") == 3, "한 품종만 반복 재배해도 190원과 농사 Lv.3")
+			check(inv.purchase("strawberry_seed") and inv.purchase("spinach_seed", 2) and inv.money == 146, "해금된 딸기와 시금치 두 봉지 결제")
 	game.free()
 
 func check_pea_unlock() -> void:
@@ -810,6 +810,7 @@ func run() -> void:
 		await process_frame
 	shop.controls.get_node("%Submit").pressed.emit()
 	check(inv.quantity("spinach") == 0 and inv.quantity("pea") == 1 and inv.money == funds + quote, "선택한 시금치 두 개만 견적 그대로 정산")
+	await check_crop_bargaining(scene, shop)
 	# 빈칸이 없는 가방 fixture. 현재 보유 스택은 물건을 더 담을 수 있다.
 	if inv.quantity("pea_seed") > 0:
 		inv.consume("pea_seed", inv.quantity("pea_seed"))
@@ -825,3 +826,50 @@ func run() -> void:
 	await process_frame
 	print("농장 상점 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(1 if failures else 0)
+
+func check_crop_bargaining(scene: Node, shop: Control) -> void:
+	var inv = scene.inventory
+	var seed_value: int = scene.grid.world_seed
+	var order := preload("res://features/greeting/shop_order.gd").new()
+	order.accepted = true
+	order.season = "spring"
+	inv.add_item("young_radish", 3)
+	check(not order.ready_to_deliver(inv) and inv.bargain_crop({"young_radish": 1}).is_empty(), "선물은 첫 주문과 흥정에 쓰지 못함")
+	inv.add_item("young_radish", 3, "young_radish")
+	check(inv.bargain_crop({"young_radish": 4}).is_empty() and inv.bargain_crop({"wood": 1}).is_empty(), "선물 혼합 수량과 자원은 흥정 불가")
+	var basket := order.basket(inv)
+	var base := order.price(inv, basket)
+	var paid_days := {}
+	for day in 100:
+		paid_days[inv.bargain_price(basket, base, day, seed_value, true)] = day
+		if paid_days.size() == 2:
+			break
+	check(base == 145 and paid_days.has(145) and paid_days.has(160), "첫 납품 흥정 전·거절 145원, 성공 160원")
+	if paid_days.size() != 2:
+		return
+	var initial_time: float = scene.calendar.played_seconds
+	var starting: int = inv.money
+	inv.add_item("red_spinach", 1, "spinach")
+	check(inv.bargain_crop({"red_spinach": 1}) == "spinach", "직접 기른 희귀 품질도 같은 품종 흥정")
+	for first_price: int in [145, 160]:
+		var day: int = paid_days[first_price]
+		scene.calendar.played_seconds = day * scene.calendar.DAY_SECONDS
+		for attempt in 2:
+			shop.next_trade_ms = 0
+			shop._select("young_radish")
+			shop.controls.get_node("%Submit").pressed.emit()
+			check(shop.page == shop.Page.BARGAIN and shop.get_node("%AskMore").is_visible_in_tree(), "직접 재배한 한 포기 판매에서 흥정 선택")
+			shop.get_node("%AskMore").pressed.emit()
+			var expected: int = inv.catalog.young_radish.sell_price
+			if first_price == 160:
+				expected = ceili(expected * 1.1)
+			check(shop._offer_price == expected and not shop.get_node("%AskMore").visible, "같은 날·품종의 흥정 결과 유지")
+			check(inv.money == starting and inv.harvested_quantity("young_radish") == 3, "흥정만으로 재고와 지갑을 바꾸지 않음")
+			if attempt == 1 and first_price == 160:
+				await capture("shop_crop_bargain")
+				shop.get_node("%AcceptPrice").pressed.emit()
+				check(inv.money == starting + expected and inv.harvested_quantity("young_radish") == 2, "성공 가격으로 직접 기른 한 포기만 정산")
+			else:
+				shop.get_node("%KeepGoods").pressed.emit()
+				check(inv.restore_snapshot(inv.snapshot()), "흥정 보류 후 저장 복원")
+	scene.calendar.played_seconds = initial_time

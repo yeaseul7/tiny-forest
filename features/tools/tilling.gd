@@ -453,7 +453,7 @@ func advance(delta: float) -> void:
 	var applied := false
 	var subject := ""
 	var detail := ""
-	if active_action == "fertilize" and _grid.planted_crop(work_cell) != null:
+	if active_action in ["water", "fertilize"] and _grid.planted_crop(work_cell) != null:
 		subject = _grid.planted_crop(work_cell).id
 		detail = "planted"
 	match active_action:
@@ -506,12 +506,16 @@ func advance(delta: float) -> void:
 				if _grid.is_fertilized(work_cell):
 					detail = "planted"
 	if applied:
+		if active_action == "fertilize" and _active_item_id == "fertilizer" and detail == "planted" and not _grid.can_harvest(work_cell):
+			var history = _player.inventory.progression.history
+			if history.count("craft", "fertilizer") > 0 and history.count("first_manure_applied") == 0:
+				history.record("first_manure_applied")
 		if active_action in CONSUMABLE_KINDS:
 			_player.inventory.consume(_active_item_id)
 		if active_action == "plant":
 			seed_planted.emit()
 		if _player.inventory != null and active_action not in ["gather", "harvest", "weed_pull"]:
-			_player.inventory.progression.record_action(active_action, subject, detail)
+			_player.inventory.progression.record_action(active_action, subject, detail, _work_till_cells.size() if active_action == "till" else 1)
 		message = {"weed_pull": tr("잡초 뽑기 완료"), "lift_post": tr("울타리 회수 완료"), "expand": tr("한 칸 개간 완료"), "place_fence": tr("울타리 설치 완료"), "collect_fence": tr("울타리 회수 완료"), "shake": tr("나무 흔들기 완료"), "gather": tr("채집 완료"), "chop": tr("벌목 완료 · 목재 획득"), "split": tr("장작 쪼개기 완료 · 쪼갠 장작 획득"), "uproot": tr("그루터기 제거 완료"), "till": tr("경작 완료"), "water": tr("물 주기 완료"), "fertilize": tr("비료 주기 완료"), "plant": tr("씨앗 심기 완료"), "harvest": tr("수확 완료")}[active_action]
 		_player.refresh_visual()
 	else:

@@ -41,7 +41,18 @@ func refresh(inventory: RefCounted) -> void:
 	var current: Array = groups.get(level, [])
 	var done := current.filter(func(entry: Dictionary): return entry.complete).size()
 	%Tabs.present(progress, selected_id)
-	%Status.present(skill, level, done, current.size())
+	var total := current.size()
+	if selected_id == "farming":
+		var thresholds: PackedInt32Array = skill.xp_thresholds
+		var floor_xp := thresholds[level - 1]
+		done = progress.farming_xp - floor_xp
+		total = thresholds[level] - floor_xp if level < skill.level_cap else 0
+		$Body/Right/Heading.text = tr("경험치 획득")
+		%Empty.text = tr("경작 +%d\n작물에 물 주기 +%d\n파종·비료 주기 +%d\n개간 +%d\n수확 +%d") % [skill.action_xp.till, skill.action_xp.water, skill.action_xp.plant, skill.action_xp.expand, skill.action_xp.harvest]
+	else:
+		$Body/Right/Heading.text = tr("성장 목표")
+		%Empty.text = tr("아직 받은 목표가 없어요.")
+	%Status.present(skill, level, done, total)
 	%Goals.present(groups)
 	var locale := TranslationServer.get_locale()
 	if skill != _tree_skill or level != _tree_level or locale != _tree_locale:

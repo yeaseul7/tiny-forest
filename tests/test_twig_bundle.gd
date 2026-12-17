@@ -66,26 +66,23 @@ func check_chest_shop() -> void:
 	root.add_child(farm)
 	var inv = farm.inventory
 	var shop = farm.get_node("HUD/SeedShop")
-	inv.money = 150
+	inv.money = 120
 	await shop._enter()
 	shop._open_trade(shop.Page.BUY)
 	shop._choose_category(inv.catalog.wooden_chest.Kind.STORAGE)
 	await process_frame
 	var buy: Button = shop.find_child("Submit", true, false)
-	check(shop.selected == "wooden_chest" and buy.disabled and inv.purchase_error(shop.selected).contains("설치 Lv.2"), "보관 탭 · 설치 Lv.1 상자 잠금")
-	preload("res://tests/mission_fixture.gd").foraging(inv.progression)
-	check(buy.disabled, "채집 Lv.2로는 상자가 해금되지 않음")
-	inv.progression.record_action("expand_fence", "wooden_fence", "", 8)
-	check(not buy.disabled and inv.money == 150, "설치 Lv.2 달성 즉시 상자 구매 가능")
+	check(shop.selected == "wooden_chest" and not buy.disabled, "첫 방문부터 보관 탭에서 상자 구매")
 	click(buy)
-	check(inv.quantity("wooden_chest") == 1 and inv.money == 0, "상점 버튼으로 상자 1개에 150원 결제")
+	check(inv.quantity("wooden_chest") == 1 and inv.money == 0, "상점 버튼으로 상자 1개에 120원 결제")
+	preload("res://tests/mission_fixture.gd").foraging(inv.progression)
 	shop._choose_category(shop.CATALOG.RECIPES)
 	await process_frame
 	click(shop.slots[RECIPE])
 	check(not inv.progression.learned.has(RECIPE) and not buy.disabled and shop.detail_view.get_node("%SeedPrice").text == "0원", "잔액 0원에서도 더미 제작법을 직접 선택해 습득 가능")
 	await create_timer(0.35).timeout
 	click(buy)
-	check(inv.progression.learned.has(RECIPE) and not inv.progression.learned.has(CHEST) and inv.money == 0, "상점에서 선택한 더미 제작법만 습득")
+	check(inv.progression.learned.has(RECIPE) and inv.progression.learned.has(CHEST) and inv.money == 0, "상점에서 선택한 더미 제작법만 습득")
 	farm.free()
 
 func capture(label: String) -> void:
@@ -120,13 +117,12 @@ func unlock_and_craft() -> void:
 	click(bench.slots[RECIPE])
 	check(bench.get_node("%Status").text.contains("채집 Lv.2") and bench.get_node("%Make").disabled, "Lv.1 제작대에서 무료 해금 조건 확인")
 	inv.money = 150
-	check(not inv.can_purchase("wooden_chest") and not inv.progression.learned.has(CHEST), "Lv.1 상자 구매·제작 잠금")
+	check(inv.can_purchase("wooden_chest") and inv.progression.learned.has(CHEST), "Lv.1 상자 구매·제작 가능")
 	inv.progression.record_action("gather", "twig")
 	check(inv.bag_size() == 18 and not inv.progression.learned.has(RECIPE), "Lv.2 직전")
 	preload("res://tests/mission_fixture.gd").foraging(inv.progression)
-	check(not inv.progression.learned.has(CHEST) and not inv.progression.learned.has(RECIPE) and inv.bag_size() == 24, "Lv.2 승급 직후 가방은 늘고 두 제작법은 미습득")
-	inv.progression.record_action("expand_fence", "wooden_fence", "", 8)
-	check(inv.purchase(CHEST) and inv.purchase(RECIPE) and inv.money == 150, "각 제작법을 직접 선택하면 무료로 습득")
+	check(inv.progression.learned.has(CHEST) and not inv.progression.learned.has(RECIPE) and inv.bag_size() == 24, "Lv.2 승급 직후 가방은 늘고 더미 제작법은 미습득")
+	check(not inv.purchase(CHEST) and inv.purchase(RECIPE) and inv.money == 150, "기본 상자 도안은 재구매 불가, 더미 도안은 무료 습득")
 	check(inv.add_item("twig", 99) and inv.assign_slot(0, "twig"), "퀵슬롯 50개와 가방 49개")
 	check(not bench.job.start(RECIPE, 1) and inv.quantity("twig") == 99, "가지 99개일 때 제작 거절")
 	inv.add_item("twig")
@@ -147,7 +143,7 @@ func unlock_and_craft() -> void:
 	check(copy.restore_snapshot(bagged) and copy.progression.learned.has_all([CHEST, RECIPE]) and copy.quantity(BUNDLE) == 1, "배운 제작법과 가방 속 더미 저장 복원")
 	bagged.progression.recipes.erase(CHEST)
 	bagged.progression.recipes.erase(RECIPE)
-	check(copy.restore_snapshot(bagged) and not copy.progression.learned.has(CHEST) and not copy.progression.learned.has(RECIPE), "가방에 완성품이 있는 이전 Lv.2 저장도 미습득 제작법을 지급하지 않는다")
+	check(copy.restore_snapshot(bagged) and copy.progression.learned.has(CHEST) and not copy.progression.learned.has(RECIPE), "이전 저장에 기본 상자 도안만 복원하고 미습득 더미 도안은 보존")
 	bagged.progression.levels.foraging = 1
 	bagged.progression.levels.installation = 1
 	bagged.progression.history.clear()
@@ -161,6 +157,11 @@ func unlock_and_craft() -> void:
 	copy.add_item("wood", 6)
 	copy.add_item("vine", 2)
 	check(copy.craft(CHEST, 1), "이전 저장에서 배운 제작법은 설치 Lv.1에서도 사용 가능")
+	var gathering = inv.get_script().new(game.settings.inventory_settings)
+	preload("res://tests/mission_fixture.gd").foraging(gathering.progression)
+	gathering.progression.record_action("gather", "vine", "", 15)
+	gathering.progression.record_action("gather", "pebble", "", 10)
+	check(gathering.progression.level("foraging") == 3 and gathering.quantity(BUNDLE) == 0 and not gathering.progression.learned.has(RECIPE), "더미 제작법 습득·제작 없이 채집 Lv.3 도달")
 
 func place() -> void:
 	var grid = game.grid

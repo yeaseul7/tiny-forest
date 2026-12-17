@@ -159,7 +159,7 @@ func _refresh() -> void:
 					break
 	%Paper.visible = not selected.is_empty()
 	%NoOffers.visible = selected.is_empty()
-	%ListScroll.visible = not selected.is_empty()
+	%ListScroll.get_parent().visible = not selected.is_empty()
 	if selected.is_empty():
 		return
 	var limit: int = inventory.max_craft_batches(selected)

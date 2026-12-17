@@ -1,5 +1,7 @@
 extends Control
 
+const UiScale = preload("res://features/ui/ui_scale.gd")
+const ItemTooltip = preload("res://features/inventory/item_tooltip.gd")
 const Inventory = preload("res://features/inventory/inventory.gd")
 const Slot = preload("res://features/inventory/inventory_slot.gd")
 const SLOT_SCENE := preload("res://features/inventory/inventory_slot.tscn")
@@ -18,6 +20,7 @@ var player: Node2D
 @onready var quick_bar: GridContainer = %QuickSlots
 var quick_slots: Array[Slot] = []
 var bag_slots: Array[Slot] = []
+var _assigning := false
 var _bag_cursor := -1
 var _last_equipped := -1
 var _window_size := Vector2i.ZERO
@@ -39,7 +42,12 @@ func _ready() -> void:
 	%SkillsButton.pressed.connect(_set_modal.bind(skills_panel))
 	%SkillTip.pressed.connect(_set_modal.bind(skills_panel))
 	%SkillsClose.pressed.connect(_set_modal.bind(null))
-	%Close.pressed.connect(set_inventory_open.bind(false))
+	%BagHeader.get_node("%Title").text = "인벤토리"
+	var close: Button = %BagHeader.get_node("%Close")
+	close.accessibility_name = "인벤토리 닫기 (Esc)"
+	close.tooltip_text = close.accessibility_name
+	%Assign.pressed.connect(_toggle_assignment)
+	close.pressed.connect(set_inventory_open.bind(false))
 	%ConvertItem.pressed.connect(_convert_selected)
 	_apply_skin()
 
@@ -103,6 +111,7 @@ func _set_modal(target: Control) -> void:
 	%QuickSlotFrame.visible = target == null
 	player.get_node("Tilling").update_target()
 	_bag_cursor = -1
+	_assigning = false
 	if target != null:
 		player.get_node("Tilling").cancel()
 	var mount: Control = %EquipMount if panel.visible else %FieldMount
@@ -130,14 +139,12 @@ func _refresh() -> void:
 	if $DiscardMenu.visible and not $DiscardMenu.matches_stack():
 		$DiscardMenu.hide()
 	%BagFullNotice.hide()
-	var used := 0
 	for slot in bag_slots:
 		slot.visible = slot.index < inventory.bag_size()
 		var id: String = inventory.bag_item(slot.index)
-		if slot.visible and not id.is_empty():
-			used += 1
 		slot.refresh(id, inventory.catalog.get(id), inventory.store.count_at(inventory.SLOT_COUNT + slot.index), slot.index == _bag_cursor)
-	%BagTitle.text = tr("%s   %d / %d칸") % [tr("소지품"), used, inventory.bag_size()]
+	if panel.visible:
+		_refresh_detail()
 	_refresh_conversion()
 	for slot in quick_slots:
 		var id: String = inventory.slot_item(slot.index)
@@ -145,6 +152,32 @@ func _refresh() -> void:
 	if _last_equipped >= 0 and _last_equipped != inventory.selected_slot:
 		quick_slots[inventory.selected_slot].flash()
 	_last_equipped = inventory.selected_slot
+
+func _refresh_detail() -> void:
+	_assigning = false
+	var quick := _bag_cursor < 0
+	var id: String = inventory.selected_id() if quick else inventory.bag_item(_bag_cursor)
+	var item: Resource = inventory.catalog.get(id)
+	var hands := quick and item == null
+	%ItemTitle.text = tr(item.display_name) if item else (tr("맨손") if hands else tr("빈 소지품 칸"))
+	%ItemTitle.tooltip_text = %ItemTitle.text
+	%ItemIcon.texture = item.icon if item else (preload("res://assets/ui/harvest_hand.png") if hands else null)
+	%ItemIcon.get_parent().visible = item != null or hands
+	%Owned.text = tr("보유 %d개") % inventory.quantity(id) if item else ""
+	%Owned.visible = item != null
+	%Assign.visible = item != null
+	%Assign.text = tr("퀵슬롯 해제") if quick else tr("퀵슬롯 등록")
+	for child in %Stats.get_children():
+		child.free()
+	%Stats.scroll_vertical = 0
+	%Stats.add_child(ItemTooltip.new("", item, player.bare_hands_tool if hands else null, ItemTooltip.Context.BAG))
+
+func _toggle_assignment() -> void:
+	if _bag_cursor < 0:
+		unregister(quick_slots[inventory.selected_slot])
+		return
+	_assigning = not _assigning
+	%Assign.text = tr("등록할 칸 선택") if _assigning else tr("퀵슬롯 등록")
 
 func _refresh_conversion() -> void:
 	var conversion: Dictionary = inventory.bag_conversion(_bag_cursor)
@@ -169,6 +202,9 @@ func _convert_selected() -> void:
 	inventory.apply_bag_conversion(_bag_cursor, conversion.action)
 
 func choose(slot: Slot) -> void:
+	if _assigning and slot.quick and panel.visible:
+		_shortcut(slot.index)
+		return
 	if panel.visible and not slot.item_id.is_empty():
 		$SelectionSound.play()
 	if slot.quick:
@@ -218,9 +254,15 @@ func _shortcut(slot_index: int) -> void:
 			$SelectionSound.play()
 	else:
 		var source := _bag_cursor if _bag_cursor >= 0 else hovered.index
-		_bag_cursor = -1
-		inventory.assign_slot(slot_index, id, source)
-		quick_slots[slot_index].flash()
+		var select_target := _assigning
+		if inventory.assign_slot(slot_index, id, source):
+			_bag_cursor = -1
+			if select_target:
+				inventory.select_slot(slot_index)
+			_refresh()
+			quick_slots[slot_index].flash()
+		else:
+			%BagFullNotice.show()
 
 func _input(event: InputEvent) -> void:
 	if inventory == null or not is_visible_in_tree() or player.placement.editing or player.storage_open or player.shop_open or player.crafting_open or event.is_echo():
@@ -301,13 +343,10 @@ func _fit_layout() -> void:
 		skills_panel.global_position = (center - skills_panel.size * _ui_scale * 0.5).floor()
 	else:
 		var expanded: bool = inventory.bag_size() > inventory.BAG_COLUMNS * inventory.INITIAL_BAG_ROWS
-		var base_height := 196 if expanded else 169
-		var footer := 36 if inventory.progression.level("logging") >= 2 else 0
-		%BagGrid.get_parent().offset_bottom = -16 - footer
-		var half_height := minf(base_height + footer * 0.5, floorf(visible_area.size.y / _ui_scale * 0.5) - 6)
-		panel.size.y = half_height * 2
-		panel.scale = Vector2.ONE * _ui_scale
-		panel.global_position = (center - panel.size * _ui_scale * 0.5).floor()
+		var zoom := UiScale.fit_panel(visible_area, Vector2(panel.size.x, 306), _ui_scale)
+		panel.size.y = 366 if expanded and 366 * zoom <= visible_area.size.y - 12 else 306
+		panel.scale = Vector2.ONE * zoom
+		panel.global_position = (center - panel.size * zoom * 0.5).floor()
 
 func _fit_field_shortcuts() -> void:
 	if not is_node_ready():

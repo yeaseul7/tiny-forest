@@ -38,12 +38,6 @@ missions = {2: [
   }
 ], 3: [
   {
-    "id": "foraging_bundle_twigs",
-    "label": "나뭇가지 더미 만들기",
-    "action": "craft",
-    "items": ["twig_bundle"]
-  },
-  {
     "id": "foraging_gather_vines",
     "label": "덩굴 15개 줍기",
     "action": "gather",

@@ -9,58 +9,6 @@ id = "farming"
 title = "농사"
 icon = ExtResource("icon")
 level_cap = 5
-missions = {2: [{
-  "id": "farming_place_workbench",
-  "label": "목조 제작대 설치하기",
-  "action": "place",
-  "items": ["workbench"]
-}, {
-  "id": "farming_harvest_spinach",
-  "label": "시금치 3포기 수확하기",
-  "action": "harvest",
-  "items": ["spinach"],
-  "goal": 3
-}, {
-  "id": "farming_make_fertilizer",
-  "label": "소똥 비료 만들기",
-  "lock_hint": "이장님께 시금치 전달",
-  "action": "craft",
-  "required_recipe": "recipe_fertilizer",
-  "items": ["fertilizer"]
-}], 3: [{
-  "id": "farming_harvest_lettuce",
-  "label": "상추 두 번 수확하기",
-  "action": "harvest",
-  "items": ["lettuce"],
-  "goal": 2
-}, {
-  "id": "farming_harvest_with_hoe",
-  "label": "호미로 3회 수확하기",
-  "action": "harvest_tool",
-  "goal": 3,
-  "detail": "hoe"
-}], 4: [{
-  "id": "farming_harvest_scallion",
-  "label": "쪽파 6단 수확하기",
-  "action": "harvest",
-  "items": ["scallion"],
-  "goal": 6
-}], 5: [{
-  "id": "farming_harvest_with_mattock",
-  "label": "괭이로 6회 수확하기",
-  "action": "harvest_tool",
-  "goal": 6,
-  "detail": "mattock"
-}, {
-  "id": "farming_plant_fertilized",
-  "label": "비료 준 칸에 씨앗 5번 심기",
-  "action": "plant",
-  "goal": 5,
-  "detail": "planted"
-}, {
-  "id": "farming_harvest_variety",
-  "label": "서로 다른 작물 4종 수확하기",
-  "action": "harvest",
-  "goal": 4,
-  "distinct": true
-}]}
+xp_thresholds = PackedInt32Array(0, 24, 96, 240, 480)
+action_xp = {"till": 1, "water": 1, "plant": 2, "fertilize": 2, "expand": 3, "harvest": 4}
+required_xp_detail = {"water": "planted"}

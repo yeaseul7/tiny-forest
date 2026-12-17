@@ -298,6 +298,7 @@ func check_common_crop_file() -> void:
 				plot.growth_seconds = crop.growth_seconds
 				plot.erase("harvest_count")
 		data.inventory.progression.levels.farming = 4 if id == "minari" else 1
+		data.inventory.progression.farming_xp = 240 if id == "minari" else 0
 		data.inventory.slots[5] = {"id": seed, "count": 2}
 		data.farm.chests[0].slots[7] = {"id": seed, "count": 3}
 		path = original + "." + id
@@ -485,8 +486,7 @@ func check_quest_layer_migration() -> void:
 	progress.restore(bag.progression)
 	check(bag.money == original.inventory.money and bag.paid_request_rewards == original.inventory.paid_request_rewards, "이미 지급한 제작대 10원과 지갑을 보존")
 	check(progress.level("farming") == 4 and progress.level("logging") == 2 and progress.learned.has("recipe_fertilizer"), "기존 레벨을 유지하고 다시 찾아가기 대신 제작법 지급")
-	for id in ["farming_harvest_spinach", "farming_harvest_with_hoe", "logging_collect_wood", "farming_harvest_scallion"]:
-		check(progress.completed.has(id), "이전 의뢰를 기본 미션 이력으로 이관 · " + id)
+	check(progress.completed.keys() == ["logging_collect_wood"], "구버전에서 벌목 미션만 이관")
 	check(migrated.shop_intro == 7 and migrated.shop_wood_request == 2, "받은 제철 씨앗을 중복 지급하지 않고 옛 목재 의뢰는 상점에서 이어서 진행")
 	var waiting := original.duplicate(true)
 	waiting.erase("feast_request")
@@ -562,7 +562,7 @@ func check_old_house_site() -> void:
 	var inv = game.inventory
 	var chest_store = game.grid.chests[site].store
 	check(chest_store.total("mattock") == 1 and inv.progression.learned.has("recipe_fertilizer"), "집터 재배치와 같은 저장에서 예전 괭이와 비료 제작법 복원")
-	check(inv.progression.completed.has("farming_place_workbench") and inv.progression.completed.has("farming_harvest_spinach"), "재접속해도 옛 설치 및 시금치 의뢰를 새 기본 미션으로 보존")
+	check(inv.progression.goal_timeline("farming").is_empty() and inv.progression.history.count("harvest", "spinach") == 4, "재접속 시 옛 농사 미션을 정리하고 수확 기록 보존")
 	check(inv.harvested_quantity("spinach") == 1 and inv.add_item("spinach", 3) and inv.harvested_quantity("spinach") == 1, "이전 상자에 보관한 세 포기는 지급받은 시금치로 대체할 수 없음")
 	check(inv.transfer(chest_store, false, chest_store.find("spinach"), 3) and inv.harvested_quantity("spinach") == 4, "이전 상자에서 꺼낸 수확물 출처 복원")
 	check(game.grid.headman_door == new_door and game.grid.chests.has(site), "다시 불러와도 집과 상자의 위치 보존")

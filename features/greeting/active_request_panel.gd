@@ -30,7 +30,7 @@ func configure(greeting: Greeting, inventory: RefCounted, grid: FarmGrid) -> voi
 	_has_shop = grid.shop_bounds.has_area()
 	_grid = grid
 	greeting.shop_page_changed.connect(_refresh)
-	greeting.shop_order.hoe_lesson_changed.connect(_refresh)
+	greeting.shop_order.rare_request_changed.connect(_refresh)
 	greeting.shop_order.wood_request_changed.connect(_refresh)
 	greeting.finished.connect(_refresh)
 	greeting.feast_changed.connect(_refresh)
@@ -52,13 +52,13 @@ func _refresh() -> void:
 		order_task = tr("상점에 %s 배달") % tr(crop.display_name) + "  %d/%d" % [request.count_items(request.basket(_inventory)), request.QUANTITY]
 	elif offer_order:
 		order_task = tr("상점에서 주문 받기")
-	_present($Content/OrderTitle, $Content/Order, tr("마을 잔치에 내놓을 제철 채소"), order_task)
-	var hoe_task := ""
-	if request.can_offer_hoe_lesson(_inventory):
-		hoe_task = tr("이장님 댁 앞에서 의뢰 받기") if _greeting.has_house else tr("%s 찾아가기") % tr("이장님")
-	elif request.hoe_lesson_open():
-		hoe_task = tr("호미로 거둔 나물 1개 전달") + "  %d/1" % int(request.can_deliver_hoe_crop(_inventory))
-	_present($Content/HoeTitle, $Content/Hoe, tr("이장님 · 잔칫날까지 싱싱한 나물"), hoe_task)
+	_present($Content/OrderTitle, $Content/Order, tr("상점 주인 · 첫 납품"), order_task)
+	var rare_task := ""
+	if request.can_offer_rare_request(_inventory):
+		rare_task = tr("이장님 댁 앞에서 의뢰 받기") if _greeting.has_house else tr("%s 찾아가기") % tr("이장님")
+	elif request.rare_request_active():
+		rare_task = tr("직접 기른 희귀 채소 한 포기 전달") + "  %d/1" % int(request.can_deliver_rare_crop(_inventory))
+	_present($Content/HoeTitle, $Content/Hoe, tr("이장님 · 몸보신할 채소 한 포기"), rare_task)
 	var wood_task := ""
 	if request.repair_payment_pending(_inventory):
 		wood_task = tr("상점에서 평상 수리 사례 받기")
@@ -73,10 +73,12 @@ func _refresh() -> void:
 	var setup_task := tr("목조 제작대 설치하기") if _greeting.needs_first_workbench(_inventory) else ""
 	_present($Content/SetupTitle, $Content/Setup, tr("첫 농사 준비"), setup_task)
 	var headman_task := ""
-	var title := tr("이장님 · 첫 시금치")
+	var title := tr("이장님 · 입주를 환영하네")
 	if _greeting.feast == Greeting.Feast.ACTIVE:
-		var quantity := _crop_count(Greeting.FEAST_CROP.id, Greeting.feast_quantity)
-		headman_task = tr("이장님께 시금치 전달") + "  %d/%d" % [quantity, Greeting.feast_quantity]
+		var quantity := mini(Greeting.feast_quantity, _inventory.progression.history.count("harvest", Greeting.FEAST_CROP.id))
+		headman_task = tr("시금치 수확하기") + "  %d/%d" % [quantity, Greeting.feast_quantity]
+		if quantity == Greeting.feast_quantity:
+			headman_task = tr("이장님께 첫 수확 알리기")
 	elif _greeting.can_offer_feast() and setup_task.is_empty():
 		headman_task = tr("%s 찾아가기") % tr("이장님")
 	elif _greeting.festival_announced() and not _greeting.feast_held:
@@ -90,8 +92,17 @@ func _refresh() -> void:
 		title = tr("이장님 · 김장 준비 완료") if quantity == Greeting.KIMJANG_QUANTITY else tr("이장님 · 김장 준비")
 		headman_task = tr("이장님께 쪽파 전달") + "  %d/%d" % [quantity, Greeting.KIMJANG_QUANTITY]
 	_present($Content/Title, $Content/Action, title, headman_task)
+	var lesson_task := ""
+	if _greeting.lesson == Greeting.Lesson.READY:
+		lesson_task = tr("이장님 찾아가기")
+	elif _greeting.lesson == Greeting.Lesson.ASSIGNED:
+		if _inventory.progression.history.count("first_manure_applied") > 0:
+			lesson_task = tr("이장님 찾아가기")
+		else:
+			lesson_task = tr("소똥 비료를 만들어 작물에 주기")
+	_present($Content/LessonTitle, $Content/Lesson, tr("이장님 · 밭에 주는 첫 거름"), lesson_task)
 	var count := 0
-	for heading: Label in [$Content/SetupTitle, $Content/Title, $Content/OrderTitle, $Content/HoeTitle, $Content/RepairTitle, $Content/WoodyTitle]:
+	for heading: Label in [$Content/SetupTitle, $Content/Title, $Content/LessonTitle, $Content/OrderTitle, $Content/HoeTitle, $Content/RepairTitle, $Content/WoodyTitle]:
 		if heading.visible:
 			count += 1
 	$Summary.text = tr("의뢰 (%d)") % count

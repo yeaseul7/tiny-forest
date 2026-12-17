@@ -11,7 +11,6 @@ script = ExtResource("item")
 picked_texture = ExtResource("bush")
 id = "wild_raspberry"
 display_name = "산딸기"
-required_gather_level = 3
 season = "summer"
 habitat = &"woodland_edge"
 kind = 5

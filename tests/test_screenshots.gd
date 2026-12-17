@@ -51,7 +51,7 @@ func run() -> void:
 		return
 	await capture("inventory")
 	tap(KEY_ESCAPE)
-	scene.inventory.progression.record_action("place", "workbench")
+	scene.inventory.progression.record_action("plant", "spinach")
 	var greeting = scene.get_node("FirstGreeting")
 	greeting.feast = greeting.Feast.ACTIVE
 	tap(KEY_K)

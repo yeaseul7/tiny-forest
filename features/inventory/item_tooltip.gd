@@ -1,6 +1,6 @@
 extends VBoxContainer
 
-enum Context { ITEM, SHOP_RECIPE, WORKBENCH }
+enum Context { ITEM, SHOP_RECIPE, WORKBENCH, BAG }
 
 const Item := preload("res://config/item_definition.gd")
 const Fertilizer := preload("res://config/fertilizer_definition.gd")
@@ -11,12 +11,19 @@ const SPROUT := preload("res://assets/ui/tooltip_sprout.tres")
 const SeasonIcons := preload("res://features/ui/season_icons.gd")
 const HarvestTools := preload("res://features/ui/harvest_tool_icons.gd")
 
+var _detail := false
+
 func _init(title: String, item: Item, hands: Resource = null, context: Context = Context.ITEM) -> void:
-	var heading := Label.new()
-	heading.theme_type_variation = &"TooltipTitle"
-	heading.text = title
-	add_child(heading)
-	add_theme_constant_override("separation", 5)
+	_detail = context == Context.BAG
+	if _detail:
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		add_theme_constant_override("separation", 3)
+	else:
+		var heading := Label.new()
+		heading.theme_type_variation = &"TooltipTitle"
+		heading.text = title
+		add_child(heading)
+		add_theme_constant_override("separation", 5)
 	if item == null:
 		if hands != null:
 			_add_tool(hands, context)
@@ -40,7 +47,10 @@ func _init(title: String, item: Item, hands: Resource = null, context: Context =
 					add_stat(FERTILIZER, tr("비료"), tr("필수"))
 		Item.Kind.WORKBENCH:
 			var hint := Label.new()
-			hint.theme_type_variation = &"TooltipLabel"
+			if _detail:
+				hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			else:
+				hint.theme_type_variation = &"TooltipLabel"
 			hint.text = tr(item.description)
 			add_child(hint)
 		Item.Kind.CROP:
@@ -54,18 +64,19 @@ func _init(title: String, item: Item, hands: Resource = null, context: Context =
 				add_stat(item.icon, tr("등급"), tr(item.grade))
 				add_stat(CLOCK, tr("성장 시간 단축"), item.reduction_text())
 				add_stat(SPROUT, tr("희귀 작물"), "%d%%" % item.rare_percent)
-	if context == Context.ITEM and item.buy_price > 0:
+	if context in [Context.ITEM, Context.BAG] and item.buy_price > 0:
 		add_stat(COIN, tr("구매"), tr("%d원") % item.buy_price)
-	if context == Context.ITEM and item.sell_price > 0:
+	if context in [Context.ITEM, Context.BAG] and item.sell_price > 0:
 		add_stat(COIN, tr("판매"), tr("%d원") % item.sell_price)
 
 func _add_tool(tool: Resource, context: Context) -> void:
-	if not tool.purpose.is_empty():
+	if not _detail and not tool.purpose.is_empty():
 		add_stat(SPROUT, tr("용도"), tr(tool.purpose))
 	add_stat(CLOCK, tr("경작 시간") if tool.supported_actions.has("till") else tr("작업 시간"), tool.duration_text())
 	if tool.supported_actions.has("harvest"):
-		add_stat(SPROUT, tr("수확 가능 등급"), tr("%d등급까지") % tool.harvest_grade)
-		if context != Context.WORKBENCH:
+		if not _detail:
+			add_stat(SPROUT, tr("수확 가능 등급"), tr("%d등급까지") % tool.harvest_grade)
+		if context != Context.WORKBENCH and (not _detail or tool.harvest_time_multiplier < 1.0):
 			add_stat(CLOCK, tr("수확 시간 단축"), tool.harvest_reduction_text())
 	add_stat(preload("res://assets/ui/slot.png"), tr("작업 범위"), tool.range_text())
 
@@ -73,20 +84,26 @@ func add_stat(texture: Texture2D, caption: String, value: String) -> HBoxContain
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	add_child(row)
-	var icon := TextureRect.new()
-	icon.texture = texture
-	icon.custom_minimum_size = Vector2(16, 16)
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	row.add_child(icon)
+	if not _detail:
+		var icon := TextureRect.new()
+		icon.texture = texture
+		icon.custom_minimum_size = Vector2(16, 16)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		row.add_child(icon)
+	if _detail and value.is_empty():
+		return row
 	var key := Label.new()
 	key.text = caption
-	key.theme_type_variation = &"TooltipLabel"
+	if _detail:
+		key.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	else:
+		key.theme_type_variation = &"TooltipLabel"
 	key.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(key)
 	if not value.is_empty():
 		var amount := Label.new()
 		amount.text = value
-		amount.theme_type_variation = &"TooltipLabel"
+		amount.theme_type_variation = &"RecipeHeading" if _detail else &"TooltipLabel"
 		row.add_child(amount)
 	return row
