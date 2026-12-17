@@ -50,10 +50,12 @@ func check_level_boundaries() -> void:
 			var level := 1 if count < 12 else 2
 			Fixture.stand_by(player, seasonal)
 			check(inv.progression.history.count("gather") == count and inv.progression.level("foraging") == level and inv.bag_size() == 18 + (level - 1) * 6, "%d회 채집 기록·레벨·가방" % count)
-			check(grid.forage.has(seasonal) and work.try_start() == (level == 3), "%d회 최초 배치된 냉이 채집 가능 여부" % count)
+			check(grid.forage.has(seasonal) and work.try_start() and work.active_action == "gather", "%d회 채집 레벨과 무관하게 냉이 채집 시작" % count)
+			if count < 36:
+				work.cancel()
 	work.advance(1)
 	work.advance(1)
-	check(inv.quantity("shepherds_purse") == 0 and inv.progression.history.count("gather") == 36 and notices == [2], "반복 채집만으로 상위 단계 해금 방지")
+	check(inv.quantity("shepherds_purse") == 1 and inv.progression.history.count("gather") == 37 and notices == [2], "냉이 한 번 수확하고 채집 승급은 미션 달성 때만 발생")
 	farm.free()
 
 func check_vine_respawn_sites() -> void:
