@@ -1,6 +1,6 @@
 extends Resource
 
-enum Kind { TOOL, SEED, SEEDLING, FERTILIZER, CROP, MATERIAL, STORAGE, WORKBENCH }
+enum Kind { TOOL, SEED, SEEDLING, FERTILIZER, CROP, MATERIAL, STORAGE, WORKBENCH, FOOD }
 
 @export var id: String
 @export var display_name: String
@@ -27,6 +27,7 @@ const PlacementShape := preload("res://config/placement_shape.gd")
 @export_range(0, 99999) var buy_price: int = 0
 @export_range(0, 99999) var sell_price: int = 0
 @export var consumable: bool = false
+@export_range(0, 100) var stamina_gain := 0
 # 기존 리소스 필드명으로 경작·파종·물·비료 공통 작업 설정을 참조한다.
 @export var tilling_tool: Resource
 

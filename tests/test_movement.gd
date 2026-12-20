@@ -48,6 +48,9 @@ func check_yard_bench() -> void:
 	player.position = approach
 	tap_key(KEY_SPACE)
 	check(player.is_seated and visual.animation == &"sit_down" and player.occupied_cell() == bench and not player.get_node("HeldItem").visible, "물뿌리개를 든 농부가 도구를 내려놓고 벤치에 착석")
+	player.stamina.spend(10)
+	game._process(1.0)
+	check(player.stamina.current == 91, "벤치에 앉으면 초당 기력 1 회복")
 	check(player.standing_position == approach and player.residents.blocking_feet(game.get_node("Farm/Headman")).has(approach), "앉은 동안 저장·하차 위치에 주민이 서지 않음")
 	tap_key(KEY_SPACE, true)
 	tap_key(KEY_I)

@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1")
+till_stamina = 5
 tool_name = "맨손"
 harvest_grade = 0
 harvest_time_multiplier = 1.0

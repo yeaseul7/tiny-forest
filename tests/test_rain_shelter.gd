@@ -45,6 +45,8 @@ func run() -> void:
 	var gate: Vector2 = grid.woody_foot + Vector2.DOWN * grid.tile_size
 	check(not grid.walk_to(gate, grid.woody_foot).is_equal_approx(grid.woody_foot), "집 앞에 선 우디 자리는 지나갈 수 없다")
 
+	# 첫인사 후 귀가와 별개로 밭에서 의뢰를 기다리는 상황을 설정한다.
+	visitor.wait_at_field(headman.position)
 	# 둘째 날은 비가 온다. 실제 날짜 변경으로 날씨를 바꾼다.
 	game._process(900)
 	check(game.weather.id == &"rain", "둘째 날 비")
@@ -53,8 +55,7 @@ func run() -> void:
 	check(visitor.place == Visit.Place.FARM and headman.visible, "의뢰를 기다리는 이장님은 비가 와도 밭에 남는다")
 
 	var greeting = game.get_node("FirstGreeting")
-	greeting.feast = Greeting.Feast.DELIVERED
-	greeting.lesson = Greeting.Lesson.COMPLETE
+	greeting.woody = Greeting.Woody.INTRODUCED
 	check(not game.get_node("Farm/FarmView").shopkeeper.visible, "상점 주인은 비 오는 날에도 상점에서 주문을 받는다")
 
 	check(game._save_game(), "비 오는 날 저장")

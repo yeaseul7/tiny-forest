@@ -1,5 +1,7 @@
 [gd_scene format=3]
+[ext_resource type="PackedScene" path="res://features/ui/tutorial_key.tscn" id="tutorial_key"]
 
+[ext_resource type="Script" path="res://features/greeting/first_farm_hint.gd" id="farm_hint"]
 [ext_resource type="PackedScene" path="res://features/ui/catalog_header.tscn" id="header"]
 [ext_resource type="PackedScene" path="res://features/ui/wood_frame.tscn" id="wood_frame"]
 [ext_resource type="Script" path="res://features/inventory/inventory_ui.gd" id="ui"]
@@ -17,6 +19,8 @@
 
 [ext_resource type="PackedScene" path="res://features/ui/structure_editor.tscn" id="editor"]
 
+[ext_resource type="PackedScene" path="res://features/progression/farming_xp_popup.tscn" id="xp"]
+
 [node name="Inventory" type="Control"]
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -29,9 +33,9 @@ stream = ExtResource("selection_sound")
 volume_db = -13.0
 
 [node name="FieldHUD" type="Control" parent="."]
-anchor_right = 1.0
-anchor_bottom = 1.0
 mouse_filter = 2
+
+[node name="FarmingXP" parent="FieldHUD" instance=ExtResource("xp")]
 
 [node name="RequestCorner" type="VBoxContainer" parent="FieldHUD"]
 offset_left = 8.0
@@ -54,6 +58,22 @@ offset_right = 206.0
 offset_top = -66.0
 offset_bottom = -6.0
 mouse_filter = 2
+
+[node name="FirstFarmHint" type="Label" parent="FieldHUD/QuickSlotFrame"]
+visible = false
+mouse_filter = 2
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -146.0
+offset_right = 146.0
+offset_bottom = 1.0
+grow_vertical = 0
+theme_type_variation = &"FieldShortcutHint"
+horizontal_alignment = 1
+autowrap_mode = 3
+script = ExtResource("farm_hint")
+
+[node name="FarmActionKey" parent="FieldHUD/QuickSlotFrame" instance=ExtResource("tutorial_key")]
 
 [node name="PlacementPanel" parent="FieldHUD/QuickSlotFrame" instance=ExtResource("placement_panel")]
 unique_name_in_owner = true

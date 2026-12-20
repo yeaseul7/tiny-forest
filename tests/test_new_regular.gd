@@ -1,0 +1,131 @@
+extends "res://tests/test_first_greeting.gd"
+
+func run() -> void:
+	root.size = Vector2i(704, 448)
+	for option in ["Regular", "Goods", "CraftOwn"]:
+		var capture: bool = "--capture" in OS.get_cmdline_user_args() and option == "Regular"
+		path = OS.get_temp_dir().path_join("regular-%s-%d.save" % [option, OS.get_process_id()])
+		var game = await open_farm()
+		game.set_process(false)
+		var event = game.get_node("Farm/NewRegular")
+		var intro = game.get_node("FirstGreeting")
+		intro.phase = GREETING.Phase.GOODBYE
+		intro.player_name = "나리"
+		game.get_node("Farm/Player").position = GREETING.meeting_foot(game.grid)
+		intro._advance()
+		Fixture.finish_small_home(game)
+		event.tick(30.0, true)
+		check(event.step == event.Step.WAIT and event.elapsed == 0.0, "텐트 설치만으로는 방문 시간 누적 안 함")
+		game.inventory.add_item("spinach", 1, "spinach")
+		game._process(12.0)
+		check(event.step == event.Step.WAIT and event.elapsed == 0.0, "안내 완료 전에는 수확 이력만으로 방문하지 않음")
+		game.farm_hint.completed("harvest", true)
+		check(game.farm_hint.seen == game.farm_hint.ALL, "첫 수확으로 남은 농사 안내 종료")
+		var tasks := visible_request_tasks(game)
+		var before: Dictionary = game.inventory.snapshot()
+		check(event.step == event.Step.WAIT, "우디 퇴장 후 대기")
+		event.tick(9.95, true)
+		key(KEY_TAB)
+		game._process(2.0)
+		key(KEY_TAB)
+		check(event.step == event.Step.WAIT, "조작 중 대기 유지")
+		game._process(0.1)
+		check(event.step == event.Step.WAVE and game.get_node("Farm/Player").interaction_blocked, "손 인사 시작")
+		event.tick(0.4, true)
+		if capture: await shot(game, "wave")
+		for i in 160:
+			if event.step == event.Step.ASK: break
+			if intro.visible: key(KEY_SPACE)
+			elif event.step == event.Step.APPROACH: event.advance(0.05)
+			else: event.tick(0.1, true)
+		for frame in 3: await process_frame
+		check(intro.get_node("%ShopReplies").is_visible_in_tree(), "상점 답변 표시")
+		if capture: await shot(game, "ask")
+		if option == "Goods":
+			check(game._save_game(), "선택 직전 저장")
+			game = await open_farm()
+			game.set_process(false)
+			event = game.get_node("Farm/NewRegular")
+			intro = game.get_node("FirstGreeting")
+			for frame in 3: await process_frame
+			check(event.step == event.Step.ASK and not game.affinity.answered("new_regular"), "선택지 복원")
+		if option == "Regular": key(KEY_SPACE)
+		else: click(intro.get_node("%" + option).get_global_rect().get_center())
+		var expected: int = {"Regular": 2, "Goods": 0, "CraftOwn": -1}[option]
+		check(event.step == event.Step.REPLY and game.affinity.score("shopkeeper") == expected, "호감도 " + option)
+		check(game._save_game(), "답변 저장")
+		game = await open_farm()
+		game.set_process(false)
+		event = game.get_node("Farm/NewRegular")
+		intro = game.get_node("FirstGreeting")
+		check(event.step == event.Step.REPLY and game.affinity.score("shopkeeper") == expected, "저장한 답변 유지")
+		check(not intro.can_offer_shop_order(game.inventory), "방문 답변 후 재접속해도 주문 대기")
+		for i in 10:
+			if event.step == event.Step.BYE: break
+			if capture and event.step == event.Step.SELL and event.page == 2: await shot(game, "sell")
+			if event.step == event.Step.SELL and event.page == 5:
+				check("나리" in intro.get_node("Dialogue/Speech").get_parsed_text(), "이름으로 작별")
+			key(KEY_SPACE)
+		check(event.step == event.Step.BYE, "작별 인사")
+		event.tick(1.0, true)
+		check(not game.get_node("Farm/Player").interaction_blocked and game.get_node("HUD").visible, "자유 플레이 복귀")
+		check(game.inventory.snapshot() == before and visible_request_tasks(game) == tasks and not intro.shop_order.accepted, "보상과 의뢰 없음")
+		if option == "CraftOwn":
+			event.advance(0.3)
+			check(game._save_game(), "귀가 중 저장")
+			game = await open_farm()
+			event = game.get_node("Farm/NewRegular")
+			check(event.step == event.Step.RETURN and not event.active() and not game.get_node("FirstGreeting").can_offer_shop_order(game.inventory), "귀가 중 자유 플레이 복원")
+		for i in 600:
+			if event.step == event.Step.OFF: break
+			event.advance(0.05)
+		check(event.step == event.Step.OFF and not game.get_node("StructurePlacement").shopkeeper_away, "가게 복귀")
+		check(game.get_node("FirstGreeting").can_offer_shop_order(game.inventory) and visible_request_tasks(game).has(["상점에서 주문 받기", false]), "가게 도착 후 첫 주문 해금")
+		game = await open_farm()
+		check(game.get_node("FirstGreeting").can_offer_shop_order(game.inventory), "방문 완료 후 재접속해도 첫 주문 해금 유지")
+		check(game.get_node("Farm/NewRegular").step == preload("res://features/greeting/new_regular.gd").Step.OFF and game.affinity.score("shopkeeper") == expected, "방문과 호감 중복 방지")
+		if option == "Regular":
+			var shop = game.get_node("HUD/SeedShop")
+			var room = game.get_node("HUD/ShopRoom")
+			room.enter()
+			check(room.request_marker.visible, "귀가 후 카운터에 첫 주문 표시")
+			game._talk_at_shop_counter()
+			await create_timer(0.7).timeout
+			check(shop.get_node("%OfferNext").is_visible_in_tree(), "이장님과 다시 대화하지 않아도 첫 주문 시작")
+			if capture: await shot(game, "first-order")
+			for i in 2: shop.get_node("%OfferNext").pressed.emit()
+			shop.get_node("%FirstOrder").pressed.emit()
+			await shop.conversation_closed
+			check(game.affinity.score("shopkeeper") == expected + 1, "적극적인 첫 주문 수락 +1")
+			check(game.inventory.quantity("young_radish_seed") == 5, "첫 주문 수락 시 열무 씨앗 다섯 개 지급")
+			game = await open_farm()
+			var restored = game.get_node("FirstGreeting")
+			check(restored.shop_order.active(game.inventory) and not restored.can_offer_shop_order(game.inventory) and game.inventory.quantity("young_radish_seed") == 5, "저장 복원 후 재수락과 중복 지급 없음")
+			check(game.affinity.score("shopkeeper") == expected + 1, "수락 점수 복원")
+			game.inventory.add_item("young_radish", 3, "young_radish")
+			shop = game.get_node("HUD/SeedShop")
+			room = game.get_node("HUD/ShopRoom")
+			room.enter()
+			room.face_host()
+			await shop._enter("나리", "spring")
+			shop.get_node("%DeliverOrder").pressed.emit()
+			shop.get_node("%AcceptPrice").pressed.emit()
+			check(game.affinity.score("shopkeeper") == expected + 3, "첫 주문 수락과 실제 납품으로 총 +3")
+			await shop.conversation_closed
+			game = await open_farm()
+			check(game.affinity.score("shopkeeper") == expected + 3 and game.affinity.complete_delivery("first_order").is_empty(), "납품 정산 직후 재접속해도 점수 유지")
+		unload_current_scene()
+		for frame in 3: await process_frame
+		for suffix in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(path + suffix)
+	print("새로운 단골손님 검증 %d개, 실패 %d개" % [checks, failures])
+	quit(int(failures > 0))
+
+func shot(game: Node, tag: String) -> void:
+	for frame in 6:
+		await process_frame
+	game._follow_player()
+	game.get_node("Farm/Camera2D").force_update_scroll()
+	RenderingServer.force_draw(false)
+	var im := root.get_texture().get_image()
+	im.resize(704, 448, Image.INTERPOLATE_NEAREST)
+	im.save_png("res://.godot/regular-" + tag + ".png")

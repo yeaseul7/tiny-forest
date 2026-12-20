@@ -213,7 +213,23 @@ func walk_in_room(room: Control, action: StringName, frames: int) -> void:
 	Input.action_release(action)
 	room._physics_process(1.0 / 60)
 
+func check_empty_floor(room: Control) -> void:
+	var start: Vector2 = room.guest.position
+	check(room.furniture.is_empty() and not room.sleeping_bag.has_area(), "기본 가구와 침낭이 없는 텐트")
+	player.stamina.restore(50)
+	room.guest.position = Vector2(235, 110)
+	walk_in_room(room, &"move_up", 24)
+	check(room.guest.position.y < 90 and room.guest.visible and not room.is_resting(), "기존 침낭 자리를 서서 통과")
+	game._process(1.0)
+	check(player.stamina.current == 50 and not room.rest_hint.visible and not room.sleep_text.visible, "빈 바닥에서 취침 안내와 기력 회복 없음")
+	walk_in_room(room, &"move_left", 148)
+	check(room.guest.position.x < 45 and room.guest.position.y < 82, "기존 등불과 상자 자리까지 통행")
+	room.guest.position = start
+
+# 기본 텐트에는 침낭이 없다. 별도 침낭 설정의 기존 휴식 동작은 테스트 안에서만 검증한다.
 func check_rest(room: Control) -> void:
+	room.sleeping_bag = Rect2(210, 59, 52, 39)
+	room.pillow_position = Vector2(232, 55)
 	var start: Vector2 = room.guest.position
 	room.guest.position = Vector2(189, 109)
 	walk_in_room(room, &"move_right", 32)
@@ -229,6 +245,9 @@ func check_rest(room: Control) -> void:
 			check(not room.guest.visible and not room.rest_hint.visible and not room.sleep_text.visible, "전환 중에는 침낭 동작만 표시")
 	var bedside: Vector2 = room._bedside
 	check(room.is_resting() and not room.guest.visible and room.rest_hint.is_visible_in_tree(), "침낭에 다가가면 눕고 이동 키를 계속 눌러도 유지")
+	player.stamina.restore(50)
+	game._process(1.0)
+	check(player.stamina.current == 52 and game.get_node("HUD/Stamina").is_visible_in_tree(), "침낭에서 초당 기력 2 회복과 표시")
 	var lying: Vector2 = room.resting_guest.position
 	check(poses == [0, 1, 2, 3, 4, 5], "앉아 다리를 펴고 침낭 위에 눕는 전신 동작을 순서대로 표시")
 	var contact: Vector2 = room.resting_guest.to_global(room.resting_guest.offset + room.PILLOW_CONTACT)
@@ -241,7 +260,6 @@ func check_rest(room: Control) -> void:
 	room._physics_process(1.25)
 	check(room.resting_guest.frame != first_frame and room.resting_guest.position == lying, "호흡 중 베개 접점을 고정하고 전신 프레임을 전환")
 	check(room.sleep_text.position.y < first_y and room.sleep_text.visible_characters == 3 and room.sleep_text.modulate.a > 0.9, "머리 위로 Zzz 세 글자가 떠오름")
-	await capture("cabin_resting")
 	room._physics_process(1.4)
 	check(room.resting_guest.frame == first_frame and room.sleep_text.position.y > first_y - 1, "다음 호흡에 맞춰 수면 표시 반복")
 	key(KEY_SPACE)
@@ -271,6 +289,8 @@ func check_rest(room: Control) -> void:
 		room._physics_process(1.0 / 60)
 	check(room.guest.visible and room.guest.position == side and not room.rest_hint.visible, "눕는 도중 일어나도 같은 경로로 침낭 옆에 돌아옴")
 	room.guest.position = start
+	room.sleeping_bag = Rect2()
+	room.pillow_position = Vector2.ZERO
 
 func check_room(mouse_entry: bool) -> void:
 	var room = game.get_node("HUD/CabinRoom")
@@ -304,11 +324,12 @@ func check_room(mouse_entry: bool) -> void:
 	check(room.guest.position.y < start.y - 32 and player.position == porch, "실내 중앙을 걸어도 바깥 캐릭터는 현관에 대기")
 	key(KEY_SPACE)
 	check(not iris.mask.visible and room.is_physics_processing(), "방 중앙에서 Space를 눌러도 퇴장하지 않음")
-	check(not room._can_stand(Vector2(47,75)) and not room._can_stand(Vector2(240,90)) and not room._can_stand(Vector2(145,60)), "등불·침낭·북쪽 벽에 진입할 수 없음")
+	check(room._can_stand(Vector2(47,75)) and room._can_stand(Vector2(240,90)) and not room._can_stand(Vector2(145,60)), "양쪽 바닥은 걸을 수 있고 북쪽 벽은 통과 불가")
 	room._physics_process(0.0)
 	if not mouse_entry:
 		await capture("cabin_interior")
-		await check_rest(room)
+		check_empty_floor(room)
+		check_rest(room)
 	Input.action_press("move_down")
 	for i in 65:
 		room._physics_process(1.0 / 60)

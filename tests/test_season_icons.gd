@@ -20,6 +20,7 @@ func run() -> void:
 	game.set_process(false)
 	var calendar = game.get_node("HUD/Calendar")
 	var date: Label = calendar.get_node("%Date")
+	var time: Label = calendar.get_node("%Time")
 	var icon: TextureRect = calendar.get_node("%SeasonIcon")
 	var season_seconds: int = game.calendar.DAY_SECONDS * game.calendar.DAYS_PER_SEASON
 	for index in Seasons.SEASONS.size():
@@ -63,7 +64,13 @@ func run() -> void:
 		for frame in 3:
 			await process_frame
 		check(date.text == expected[locale] and icon.texture == Icons.TEXTURES.winter, locale + "의 겨울 마지막 날")
-		check(paper.get_global_rect().encloses(date.get_global_rect()) and date.size.x >= date.get_minimum_size().x and paper.get_global_rect().end.x <= help.position.x - 6, locale + " 긴 날짜의 여백과 도움말 간격")
+		check(time.text == "06:00" and calendar.accessibility_description == time.text and paper.get_global_rect().encloses(time.get_global_rect()) and not time.get_global_rect().intersects(date.get_global_rect()), locale + " 시계와 날짜의 배치 및 접근성")
+		check(paper.get_global_rect().encloses(date.get_global_rect()) and date.size.x >= date.get_minimum_size().x and paper.get_global_rect().end.x <= help.get_global_rect().position.x - 6, locale + " 긴 날짜의 여백과 도움말 간격")
+	var controls = game.get_node("HUD/Controls")
+	for index in controls.UiScale.OPTIONS.size():
+		controls._scale_index = index
+		controls._apply_scale()
+		check(paper.get_global_rect().end.x <= help.get_global_rect().position.x - 6, "화면 배율 %d에서 시계와 도움말 간격" % index)
 	TranslationServer.set_locale("ko")
 	game._process(game.calendar.DAY_SECONDS)
 	check(game.calendar.year == 2 and date.text == "봄 1일차" and icon.texture == Icons.TEXTURES.spring, "새해 첫날 봄 아이콘과 연차 없는 날짜")

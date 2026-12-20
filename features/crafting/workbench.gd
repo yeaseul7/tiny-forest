@@ -37,6 +37,7 @@ func configure(model: RefCounted, actor: Node2D) -> void:
 	inventory = model
 	player = actor
 	job.inventory = model
+	job.stamina = actor.stamina
 	%Header.get_node("%Close").pressed.connect(close)
 	%Header.get_node("%Close").tooltip_text = "제작대 닫기 (Esc)"
 	%Header.get_node("%Title").text = "목조 제작대"

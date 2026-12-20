@@ -4,6 +4,303 @@
   "ui_design_reference": "assets/concepts/ui-design-system/reference.jpeg",
   "concepts": [
     {
+      "path": "assets/concepts/fire-cooking/roast.png",
+      "category": "concepts",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "alpha": "opaque",
+      "source": "ImageGen 모닥불 요리 시안",
+      "license": "Tiny Forest용 ImageGen 원화",
+      "approval": "사용자가 기본 요리 6종, 요리창 및 조리 모습 승인",
+      "status": "모닥불 요리",
+      "sha256": "f5fd2d0b9644e51f3c4c52ba3cd88c80c16689cbf7ec1da7d6d948375f381043"
+    },
+    {
+      "path": "assets/concepts/fire-cooking/meals.png",
+      "category": "concepts",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "alpha": "opaque",
+      "source": "ImageGen 모닥불 요리 시안",
+      "license": "Tiny Forest용 ImageGen 원화",
+      "approval": "사용자가 기본 요리 6종, 요리창 및 조리 모습 승인",
+      "status": "모닥불 요리",
+      "sha256": "7136fdf55dc0196b2593a236a3a0a7da3bba9410b668e49388e1347b221dc591"
+    },
+    {
+      "path": "assets/concepts/fire-cooking/menu.png",
+      "category": "concepts",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "alpha": "opaque",
+      "source": "ImageGen 모닥불 요리 시안",
+      "license": "Tiny Forest용 ImageGen 원화",
+      "approval": "사용자가 기본 요리 6종, 요리창 및 조리 모습 승인",
+      "status": "모닥불 요리",
+      "sha256": "3cce15c0139ac42b77256f02bd4f23f28b829295bf992d424833b8887a291438"
+    },
+    {
+      "path": "assets/concepts/starter-tent/camp-bed-side-source.png",
+      "category": "concepts",
+      "size": [1254, 1254],
+      "mode": "RGBA",
+      "source": "내장 ImageGen · furniture-source.png의 간이 침대 영역 (394, 383, 162, 206)을 참조해 시점 변경",
+      "prompt": "첨부한 간이 침대만 편집해 Tiny Forest 농장 게임의 투명 배경 인벤토리 아이콘 한 개를 제작한다. 원본의 나무 판자와 짧은 각목 다리, 크림 베개 한 개, 접힌 올리브 카키색 담요, 담요 아래쪽의 작은 베이지색 사각 기움 천을 유지한다. 지금의 정면에서 카메라를 수평으로 약 30도만 돌려 머리 쪽이 화면 왼쪽 위, 발치가 오른쪽 아래를 향하게 하고 긴 옆면의 나무 프레임과 다리가 살짝 보이는 입체적인 3/4 시점으로 다시 그린다. 위에서 내려다보는 각도는 유지한다. 가로세로가 비슷한 실루엣. 32×32 논리 픽셀의 매우 작은 게임 스프라이트로 쓸 진짜 저해상도 픽셀아트. 원본에 맞는 짙은 갈색 1픽셀 외곽선, 차분한 올리브와 꿀빛 목재의 큰 명암 덩어리, 좌상단 채광, 굵고 고른 정사각형 픽셀, 단순하고 깔끔한 계단식 윤곽. 전체가 잘림 없이 화면 가운데 크게 들어가게 한다. 바닥과 그림자, 배경, 글자, 테두리 프레임, 다른 사물, 인물은 모두 없앤다. 그라데이션, 안티앨리어싱, 과한 디테일, 3D 렌더링 금지.",
+      "license": "Tiny Forest용 ImageGen 원화",
+      "approval": "사용자가 상점과 인벤토리에서 좌우 반전한 아이콘 적용을 승인",
+      "status": "간이 침대 상품 아이콘 원화",
+      "sha256": "51fafb185f049ec67ffe0dd4d482003225dc33f72bd84bd0f0df219fada2f4f2"
+    },
+    {
+      "path": "assets/concepts/starter-tent/furniture-source.png",
+      "category": "concepts",
+      "size": [
+        1573,
+        1000
+      ],
+      "mode": "RGB",
+      "alpha": "hard",
+      "source": "ImageGen 승인 시안 f8970933",
+      "license": "Tiny Forest용 ImageGen 원화",
+      "approval": "사용자가 기운 담요와 잠금장치 없는 판자 상자 시안 승인",
+      "status": "텐트 내부 가구 배치 시안",
+      "sha256": "2d1fb4fd9fdc0f41bb331a81cb0b8ebe6aeb5c7a8301e92aa67a804acf765720"
+    },
+    {
+      "path": "assets/concepts/stamina/hud_reference.png",
+      "size": [720, 224],
+      "source": "사용자가 첨부한 1570×1002px 시안에서 (40, 80) 기준으로 자른 좌측 상단 HUD",
+      "license": "사용자 제공 자료로 Tiny Forest HUD 작업에 사용, 별도 라이선스 미고지",
+      "approval": "사용자가 구현 기준으로 지정한 시안",
+      "status": "프로필과 기력 막대의 비율 및 색상 참조, 새싹과 막대 채움의 원본",
+      "sha256": "1ec8ea425fa37e16f5b5775a72290053c303d1e4c6f56ab548649c720a697a91"
+    },
+    {
+      "path": "assets/concepts/farm-couple/dialogue-portraits/accept_source.png",
+      "size": [
+        1402,
+        1122
+      ],
+      "source": "내장 ImageGen · 승인된 부부 초상화 A안 표정 편집",
+      "license": "Tiny Forest용 ImageGen 원화 및 투명 배경 후처리",
+      "approval": "사용자 승인 A안을 바탕으로 요청받은 식사 초대 수락 표정 추가",
+      "status": "저녁 초대 수락에 기뻐하는 성호와 은주 원화",
+      "sha256": "73d77116ec1b4abb8bf93869a6443cd3ec9a824957982c2f696ccd7f13bcd017"
+    },
+    {
+      "path": "assets/concepts/farm-couple/dialogue-portraits/decline_source.png",
+      "size": [
+        1402,
+        1122
+      ],
+      "source": "내장 ImageGen · 승인된 부부 초상화 A안 표정 편집",
+      "license": "Tiny Forest용 ImageGen 원화 및 투명 배경 후처리",
+      "approval": "사용자 승인 A안을 바탕으로 요청받은 식사 초대 거절 표정 추가",
+      "status": "저녁 초대 거절에 살짝 아쉬워하는 성호와 은주 원화",
+      "sha256": "8ec3e5769bad34a97fd43729fa215406d683352e76e3869195622741f5734311"
+    },
+    {
+      "path": "assets/concepts/farm-couple/dialogue-portraits/review/a-source.png",
+      "size": [
+        1402,
+        1122
+      ],
+      "source": "내장 ImageGen · 성호와 은주 공동 대화 초상화 A안",
+      "license": "Tiny Forest용 생성 원화 및 투명 배경 후처리",
+      "approval": "사용자가 A안을 기본 대화에, B안을 장난치는 대사에 적용하도록 승인",
+      "status": "성호와 은주의 기본 표정 원화",
+      "sha256": "10da71ba9ba071e0da9b374a3336833119755d30bb88f476cc42b9f719606cf5"
+    },
+    {
+      "path": "assets/concepts/farm-couple/dialogue-portraits/review/a.png",
+      "size": [
+        168,
+        133
+      ],
+      "source": "assets/concepts/farm-couple/dialogue-portraits/review/a-source.png",
+      "license": "Tiny Forest용 생성 원화 및 투명 배경 후처리",
+      "approval": "사용자가 A안을 기본 대화에, B안을 장난치는 대사에 적용하도록 승인",
+      "status": "성호와 은주의 기본 표정 · 게임 적용",
+      "sha256": "ee36d0218d024ec8dff5c50d973101ba70223e59953a43ac6bf1ae6152e0cfed"
+    },
+    {
+      "path": "assets/concepts/farm-couple/dialogue-portraits/review/b-source.png",
+      "size": [
+        1402,
+        1122
+      ],
+      "source": "내장 ImageGen · 성호와 은주 공동 대화 초상화 B안",
+      "license": "Tiny Forest용 생성 원화 및 투명 배경 후처리",
+      "approval": "사용자가 A안을 기본 대화에, B안을 장난치는 대사에 적용하도록 승인",
+      "status": "성호와 은주가 장난치는 표정 원화",
+      "sha256": "22787848815d74196591e3177f3a68ac1b9088a607c3f3bcb7a55635949d16c1"
+    },
+    {
+      "path": "assets/concepts/farm-couple/dialogue-portraits/review/b.png",
+      "size": [
+        168,
+        133
+      ],
+      "source": "assets/concepts/farm-couple/dialogue-portraits/review/b-source.png",
+      "license": "Tiny Forest용 생성 원화 및 투명 배경 후처리",
+      "approval": "사용자가 A안을 기본 대화에, B안을 장난치는 대사에 적용하도록 승인",
+      "status": "성호와 은주가 장난치는 표정 · 게임 적용",
+      "sha256": "2109ed00bdc87ef4c187789c57f3f01486b7125ae3984e925e1bf7c1eeee711b"
+    },
+    {
+      "path": "assets/concepts/starter-tent/pitch-source.png",
+      "size": [
+        1219,
+        1290
+      ],
+      "source": "ImageGen · 기존 스타터 텐트를 기준으로 만든 운반 및 설치 단계 원화",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "사용자 승인 · 꾸러미와 단계별 텐트 설치",
+      "status": "원화",
+      "sha256": "3fe570cafa8a7fb74d70309337f65ad7b029341aa6c4dd0cd53278085a431f6c"
+    },
+    {
+      "path": "assets/concepts/campfire/source.png",
+      "size": [
+        1774,
+        887
+      ],
+      "source": "ImageGen · 텐트 앞 모닥불 두 상태",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "텐트 앞 소화·점화 비교 시안 사용자 승인",
+      "status": "원화",
+      "sha256": "810e50e9cb5791fa36f298a9e2601408cac8536245178deb6ef9fdf09a668eb9"
+    },
+    {
+      "path": "assets/concepts/dinner-items/wildflower-field.png",
+      "size": [
+        1312,
+        1199
+      ],
+      "source": "내장 ImageGen · 채집용 야생화 원화",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "2026-12-13 승인 대표 화풍과 사용자 지정 야생화 아이콘에 따른 후속 적용",
+      "status": "채집용 야생화 원화",
+      "sha256": "7f653fef94e72018af7930f3036d1c1b429e02caa9f148b1b13849bda4363361"
+    },
+    {
+      "path": "assets/concepts/dinner-items/wildflower-vase.png",
+      "size": [
+        1122,
+        1402
+      ],
+      "source": "내장 ImageGen · 이웃 부부의 식탁 꽃병 원화",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "2026-12-13 승인 대표 화풍과 사용자 지정 야생화 아이콘에 따른 후속 적용",
+      "status": "이웃 부부의 식탁 꽃병 원화",
+      "sha256": "675278caf7897c84b7455e4be0620e7959f2e591b8287c9cc836002911042617"
+    },
+    {
+      "path": "assets/concepts/dinner-items/wildflower.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "source": "내장 ImageGen · 저녁 초대 야생화 아이콘 원화",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "2026-12-13 승인 대표 화풍에 따른 후속 적용",
+      "status": "아이템 아이콘 원화",
+      "sha256": "11ae43c15d625f04c97df880411ba02db0e1e3d3e84306d91634c5a2fb1a6d0c"
+    },
+    {
+      "path": "assets/concepts/dinner-items/snack.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "source": "내장 ImageGen · 저녁 초대 간단한 간식 아이콘 원화",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "2026-12-13 승인 대표 화풍에 따른 후속 적용",
+      "status": "아이템 아이콘 원화",
+      "sha256": "1585fba901696823e8e109f8c4b6a340e4bc20536075adbaef84c6707f571c50"
+    },
+    {
+      "path": "assets/concepts/dinner-items/lunchbox.png",
+      "size": [
+        1312,
+        1199
+      ],
+      "source": "내장 ImageGen · 저녁 초대 집밥 도시락 아이콘 원화",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "2026-12-13 승인 대표 화풍에 따른 후속 적용",
+      "status": "아이템 아이콘 원화",
+      "sha256": "1b9ec28fcaae2e31ab750adbba4618c570285bcead4cc0b057fa42e02a8a4d96"
+    },
+    {
+      "path": "assets/concepts/sundeok/motion.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "source": "ImageGen 순덕 할머니 산책과 평상 나물 손질 시안",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "사용자가 회관 산책과 평상 나물 손질 시안 확인 후 적용을 승인",
+      "status": "순덕 할머니 일상 동작",
+      "sha256": "86f3af36009314fe3bc0635315105d75e87d9806eb03c684b0f2e8c0645221c6"
+    },
+    {
+      "path": "assets/concepts/sundeok/approved.png",
+      "size": [
+        1774,
+        887
+      ],
+      "source": "ImageGen으로 제작한 순덕 할머니 정면·측면·초상화 시안",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "사용자가 순덕 할머니 시안 확인 후 전신과 초상화 적용을 승인",
+      "status": "순덕 할머니 승인 원화",
+      "sha256": "d21963bb0a2f9d3193b5a6b21f8d9248c622ff44685c1e6c5669768c03367f3a"
+    },
+    {
+      "path": "assets/concepts/starter-tent/empty-interior-source.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "source": "기존 시작 텐트 실내를 ImageGen으로 편집해 침낭, 상자, 등불을 제거했다.",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "사용자가 시작 텐트의 기본 침구와 모든 물건을 제거하도록 요청",
+      "status": "빈 시작 텐트 실내 원본",
+      "sha256": "fd6c092e5ba24160ead8987657e911fd62644dd0ed8885dd39db7d758b128ef1"
+    },
+    {
+      "path": "assets/concepts/farm-couple/poses-approved.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "source": "ImageGen. 승인된 정면 대기와 마을 대표 시안을 참조한 9자세 비교판.",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "정면 대기 기준 통일 시안 사용자 승인 및 전 동작 적용 요청",
+      "status": "귀농 부부 동작 기준",
+      "sha256": "33080c342d691a3d4ed39ed42c715f18ef00d71dfeb9b61a9794dec31dc7e709"
+    },
+    {
+      "path": "assets/concepts/farm-couple/poses-motion.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "source": "ImageGen. poses-approved.png에서 파생한 보행 중간 자세·눈맞춤·기립·찻잔 동작.",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "승인된 비교판의 전 동작 적용 요청에 따른 보조 원화",
+      "status": "귀농 부부 동작 기준",
+      "sha256": "aa30a0eab102c85efa48c42860726720fd80a1463372e223ebc8fa74c94aff8e"
+    },
+    {
       "path": "assets/concepts/woody/woody-talk-black-hair-source.png",
       "size": [
         1024,
@@ -1452,6 +1749,396 @@
   ],
   "assets": [
     {
+      "path": "assets/effects/cooking_steam.png",
+      "category": "effects",
+      "size": [
+        11,
+        10
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/fire-cooking/roast.png 배경 분리 및 최근접 축소",
+      "license": "Tiny Forest용 ImageGen 원화",
+      "approval": "사용자가 기본 요리 6종, 요리창 및 조리 모습 승인",
+      "status": "모닥불 요리",
+      "sha256": "1e0aefbd11d6998f4461bec8b1cce302d69c5dd58b9a4b8110b9c9611b6daf65"
+    },
+    {
+      "path": "assets/structures/cooking_skewer.png",
+      "category": "structures",
+      "size": [
+        21,
+        3
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/fire-cooking/roast.png 배경 분리 및 최근접 축소",
+      "license": "Tiny Forest용 ImageGen 원화",
+      "approval": "사용자가 기본 요리 6종, 요리창 및 조리 모습 승인",
+      "status": "모닥불 요리",
+      "sha256": "8c9c925f2971e70a330d046881bddbab37595dcf60b25e2b4da4957336be7e50"
+    },
+    {
+      "path": "assets/player/c_farmer/fire_cook.png",
+      "category": "player",
+      "size": [
+        37,
+        54
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/fire-cooking/roast.png 배경 분리 및 최근접 축소",
+      "license": "Tiny Forest용 ImageGen 원화",
+      "approval": "사용자가 기본 요리 6종, 요리창 및 조리 모습 승인",
+      "status": "모닥불 요리",
+      "sha256": "de281288be7e2e67f586615f8cdef43745edba7cdd5e01b34d760c9cc1cd5f02"
+    },
+    {
+      "path": "assets/items/cooking/roast_winter_carrot.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/fire-cooking/meals.png 배경 분리 및 최근접 축소",
+      "license": "Tiny Forest용 ImageGen 원화",
+      "approval": "사용자가 기본 요리 6종, 요리창 및 조리 모습 승인",
+      "status": "모닥불 요리",
+      "sha256": "af4a1cf95eff4ab1d59d3ea33515554936e51fae56b9e7b0873dab1190a660e9"
+    },
+    {
+      "path": "assets/items/cooking/roast_sweet_potato.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/fire-cooking/meals.png 배경 분리 및 최근접 축소",
+      "license": "Tiny Forest용 ImageGen 원화",
+      "approval": "사용자가 기본 요리 6종, 요리창 및 조리 모습 승인",
+      "status": "모닥불 요리",
+      "sha256": "820d8d3bfac88c17242a44f355d4ca655ee17828b0cb46415e51d231d6785bb8"
+    },
+    {
+      "path": "assets/items/cooking/roast_autumn_radish.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/fire-cooking/meals.png 배경 분리 및 최근접 축소",
+      "license": "Tiny Forest용 ImageGen 원화",
+      "approval": "사용자가 기본 요리 6종, 요리창 및 조리 모습 승인",
+      "status": "모닥불 요리",
+      "sha256": "a646d676669d143c6f98080dfbd96955514ab374835336361258e788742bec32"
+    },
+    {
+      "path": "assets/items/cooking/roast_zucchini.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/fire-cooking/meals.png 배경 분리 및 최근접 축소",
+      "license": "Tiny Forest용 ImageGen 원화",
+      "approval": "사용자가 기본 요리 6종, 요리창 및 조리 모습 승인",
+      "status": "모닥불 요리",
+      "sha256": "acce87c00fbfc3cf59d5b858cbe9732489a6682545ea56554e73a2070468ab67"
+    },
+    {
+      "path": "assets/items/cooking/roast_young_radish.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/fire-cooking/meals.png 배경 분리 및 최근접 축소",
+      "license": "Tiny Forest용 ImageGen 원화",
+      "approval": "사용자가 기본 요리 6종, 요리창 및 조리 모습 승인",
+      "status": "모닥불 요리",
+      "sha256": "c6cd6b8235ed4027c1acbec4ec477fb89a355a59c84861434f49edd27a898d72"
+    },
+    {
+      "path": "assets/items/cooking/roast_spinach.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/fire-cooking/meals.png 배경 분리 및 최근접 축소",
+      "license": "Tiny Forest용 ImageGen 원화",
+      "approval": "사용자가 기본 요리 6종, 요리창 및 조리 모습 승인",
+      "status": "모닥불 요리",
+      "sha256": "b784601ba34cc13dfafc0bd23ca6d6d215bbb466b3ce238bdff1c3432d6868f2"
+    },
+    {
+      "path": "assets/structures/starter_tent/canopy.png",
+      "size": [
+        70,
+        64
+      ],
+      "source": "assets/concepts/starter-tent/pitch-source.png · 프레임 분리, 알파 정리, 최근접 축소, 바닥 정렬",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "사용자 승인 · 꾸러미와 단계별 텐트 설치",
+      "status": "작은 보금자리 이벤트 전용",
+      "sha256": "2d2ea3057fdbd0456f8dee7128f8cae1df1c87c4402d05d4aae77d6ed71d62d4",
+      "category": "structures",
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/starter_tent/pole.png",
+      "size": [
+        70,
+        64
+      ],
+      "source": "assets/concepts/starter-tent/pitch-source.png · 프레임 분리, 알파 정리, 최근접 축소, 바닥 정렬",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "사용자 승인 · 꾸러미와 단계별 텐트 설치",
+      "status": "작은 보금자리 이벤트 전용",
+      "sha256": "6a22c5ad77005b945e2f60b54d19a0b5b6d1133a29b92074f816b62f3fc6d353",
+      "category": "structures",
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/starter_tent/spread.png",
+      "size": [
+        70,
+        64
+      ],
+      "source": "assets/concepts/starter-tent/pitch-source.png · 프레임 분리, 알파 정리, 최근접 축소, 바닥 정렬",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "사용자 승인 · 꾸러미와 단계별 텐트 설치",
+      "status": "작은 보금자리 이벤트 전용",
+      "sha256": "28e7727d77403f99b487809172ecd1af6492a61802a47170026634f2b8221bd0",
+      "category": "structures",
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/starter_tent/roll.png",
+      "size": [
+        38,
+        16
+      ],
+      "source": "assets/concepts/starter-tent/pitch-source.png · 프레임 분리, 알파 정리, 최근접 축소, 바닥 정렬",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "사용자 승인 · 꾸러미와 단계별 텐트 설치",
+      "status": "작은 보금자리 이벤트 전용",
+      "sha256": "042c56d8278583b9a714aa4890b8fc5fea3431745133ba6ad5c71c99c2365c8c",
+      "category": "structures",
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/campfire.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/campfire/source.png",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "텐트 앞 소화·점화 비교 시안 사용자 승인",
+      "status": "승인 PNG 적용",
+      "sha256": "4644fadca3ecf2f50a0a15a6a45b1f0dd2b9ae782ba6622b066a94bde2d21466",
+      "category": "items",
+      "alpha": "hard",
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/structures/campfire.png",
+      "size": [
+        224,
+        32
+      ],
+      "source": "assets/concepts/campfire/source.png",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "텐트 앞 소화·점화 비교 시안 사용자 승인",
+      "status": "승인 PNG 적용",
+      "sha256": "88d3b5dc8d2cc3d9db51fab295007c55a336b3016349a4f57c666da1aae842ba",
+      "category": "structures",
+      "alpha": "hard",
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/terrain/forage/wildflower.png",
+      "category": "terrain",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/dinner-items/wildflower-field.png",
+      "license": "프로젝트용 ImageGen 원화 및 크롭·알파·최근접 축소 후처리",
+      "status": "채집용 야생화 적용",
+      "sha256": "54c8fb322b2ca6672eaa3c1210a62c87b5aba3e2c6982fcda1d0df9c40c9bf70",
+      "approval": "2026-12-13 승인 대표 화풍과 사용자 지정 야생화 아이콘에 따른 후속 적용"
+    },
+    {
+      "path": "assets/structures/wildflower_vase.png",
+      "category": "structures",
+      "size": [
+        18,
+        27
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/dinner-items/wildflower-vase.png",
+      "license": "프로젝트용 ImageGen 원화 및 크롭·알파·최근접 축소 후처리",
+      "status": "이웃 부부의 식탁 꽃병 적용",
+      "sha256": "6fb9f739c20664d6987f087b88ce9ea7ca90fb3b0b38c767d767a83cfb3208f1",
+      "approval": "2026-12-13 승인 대표 화풍과 사용자 지정 야생화 아이콘에 따른 후속 적용"
+    },
+    {
+      "path": "assets/items/forage/wildflower.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/dinner-items/wildflower.png",
+      "license": "프로젝트용 ImageGen 원화 및 크롭·알파·최근접 축소 후처리",
+      "status": "저녁 초대 야생화 아이콘 적용",
+      "sha256": "ead468c16eec5aa9f539e9eec203d08027d52f026dd11105c0924fdd3b00d09d",
+      "approval": "2026-12-13 승인 대표 화풍에 따른 후속 적용"
+    },
+    {
+      "path": "assets/items/snack.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/dinner-items/snack.png",
+      "license": "프로젝트용 ImageGen 원화 및 크롭·알파·최근접 축소 후처리",
+      "status": "저녁 초대 간단한 간식 아이콘 적용",
+      "sha256": "f9031dfab02b3c244373a56cfa760dcbc2def3fd6db54a5b895101d549a923e3",
+      "approval": "2026-12-13 승인 대표 화풍에 따른 후속 적용"
+    },
+    {
+      "path": "assets/items/lunchbox.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/dinner-items/lunchbox.png",
+      "license": "프로젝트용 ImageGen 원화 및 크롭·알파·최근접 축소 후처리",
+      "status": "저녁 초대 집밥 도시락 아이콘 적용",
+      "sha256": "7d1d5433c18d09a04e7f6406e825a9e1b64b08805a94f03c5f0b90396daeafc6",
+      "approval": "2026-12-13 승인 대표 화풍에 따른 후속 적용"
+    },
+    {
+      "path": "assets/npcs/sundeok_walk.png",
+      "size": [
+        120,
+        72
+      ],
+      "source": "assets/concepts/sundeok/motion.png",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "사용자가 회관 산책과 평상 나물 손질 시안 확인 후 적용을 승인",
+      "status": "순덕 할머니 일상 동작",
+      "sha256": "f0c78da8d8d00ac32eb6892c395180d2036c6175f971a07bd41131a43af5f9e0",
+      "category": "npcs",
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/npcs/sundeok_greens.png",
+      "size": [
+        288,
+        64
+      ],
+      "source": "assets/concepts/sundeok/motion.png",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "사용자가 회관 산책과 평상 나물 손질 시안 확인 후 적용을 승인",
+      "status": "순덕 할머니 일상 동작",
+      "sha256": "c2ec0bc7320089ac40e07a4b2b7a89e28bdfdd7ab81d4a0dcc81cdb7988c9291",
+      "category": "npcs",
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/npcs/sundeok_shoes.png",
+      "size": [
+        16,
+        10
+      ],
+      "source": "assets/concepts/sundeok/motion.png",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "사용자가 회관 산책과 평상 나물 손질 시안 확인 후 적용을 승인",
+      "status": "순덕 할머니 일상 동작",
+      "sha256": "0e7d6b6436dfb1ba7b97241dfb9467a2c546003e1b15313b467724e522a445f7",
+      "category": "npcs",
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/npcs/sundeok_front.png",
+      "size": [
+        31,
+        72
+      ],
+      "source": "assets/concepts/sundeok/approved.png",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "사용자가 순덕 할머니 시안 확인 후 전신과 초상화 적용을 승인",
+      "status": "마을회관 순덕 할머니",
+      "sha256": "f69f0fe0af80654c0ea14b66c2e68470bad2d2e5bf0b46d329a9ff3a9364bcf3",
+      "category": "npcs",
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/npcs/sundeok_portrait.png",
+      "size": [
+        72,
+        100
+      ],
+      "source": "assets/concepts/sundeok/approved.png",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "사용자가 순덕 할머니 시안 확인 후 전신과 초상화 적용을 승인",
+      "status": "마을회관 순덕 할머니",
+      "sha256": "60abab052c0bcb0ec11848d84a378e9aa58652507edec9de8ef6760c155c8ea2",
+      "category": "npcs",
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/npcs/sundeok_side.png",
+      "size": [
+        30,
+        72
+      ],
+      "source": "assets/concepts/sundeok/approved.png",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "사용자가 순덕 할머니 시안 확인 후 전신과 초상화 적용을 승인",
+      "status": "마을회관 순덕 할머니",
+      "sha256": "f5a74f4e5917bb0908531276f40111566fc810c0f464bd505c8ceb4ea7cb29bc",
+      "category": "npcs",
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
       "path": "assets/structures/starter_tent/exterior.png",
       "category": "structures",
       "size": [
@@ -1467,6 +2154,51 @@
       "sha256": "6944b6e1d72e55a28106eb2f629d5e3a6ff70b2ce3cc46848b09b25369b9b59e"
     },
     {
+      "path": "assets/structures/starter_tent/camp_bed.png",
+      "category": "structures",
+      "size": [
+        36,
+        50
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/starter-tent/furniture-source.png에서 배경 분리와 최근접 축소",
+      "license": "Tiny Forest용 ImageGen 원화",
+      "approval": "사용자가 기운 담요와 잠금장치 없는 판자 상자 시안 승인",
+      "status": "텐트용 간이 침대",
+      "sha256": "75313361a5a3f6360ac68aa13eec2722c128a7930ecbbd6b57a49b1b04644585"
+    },
+    {
+      "path": "assets/items/camp_bed.png",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/starter-tent/camp-bed-side-source.png에서 알파 128 기준으로 배경 정리 후 불투명 영역을 28×30px로 최근접 축소해 중앙 배치하고 좌우 반전",
+      "license": "Tiny Forest용 ImageGen 원화",
+      "approval": "사용자가 베개가 오른쪽 위에 있는 상점과 인벤토리 미리보기를 승인",
+      "status": "상점과 가방에 표시하는 간이 침대 아이콘",
+      "sha256": "0c01c258409c26d6849ef9aeff69255ae12bbcdbabab0cdfb92fa3fc0e46a58a"
+    },
+    {
+      "path": "assets/structures/starter_tent/plank_chest.png",
+      "category": "structures",
+      "size": [
+        36,
+        27
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/starter-tent/furniture-source.png에서 배경 분리와 최근접 축소",
+      "license": "Tiny Forest용 ImageGen 원화",
+      "approval": "사용자가 기운 담요와 잠금장치 없는 판자 상자 시안 승인",
+      "status": "텐트용 나무 상자",
+      "sha256": "d62bb66b8e7ca1b08976342460bd3898e398f0f4ed78f975ae54a7f51cb7b032"
+    },
+    {
       "path": "assets/structures/starter_tent/interior.png",
       "category": "structures",
       "size": [
@@ -1475,11 +2207,11 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "assets/concepts/starter-tent/interior.png 승인 원화와 동일.",
+      "source": "assets/concepts/starter-tent/empty-interior-source.png 최근접 축소.",
       "license": "Tiny Forest용 ImageGen 생성 원화 및 기존 후처리",
-      "approval": "2026-12-14 사용자가 시작 텐트 적용을 승인",
-      "status": "시작 텐트 실내. 등불과 상자, 침낭, 남쪽 출입구가 있다.",
-      "sha256": "87a8516cd420eb8430fd49cd65f14d57dfd954efd19c9c2a0a0c8b9c77d2d428"
+      "approval": "사용자가 시작 텐트의 기본 침구와 모든 물건을 제거하도록 요청",
+      "status": "시작 텐트 실내. 비어 있는 바닥과 남쪽 출입구.",
+      "sha256": "96f73cc7f31c17d51f15e7217632ac9a0af4584864adfb986158112c6bb9b559"
     },
     {
       "path": "assets/ui/placement_move.png",
@@ -1553,6 +2285,21 @@
       },
       "sha256": "ed25e37f39ccd4fdb2505e7e75a21cff397238bf7bc6bd5a3f2dd43040cc76b8",
       "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json"
+    },
+    {
+      "path": "assets/npcs/woody_hammer_grip.png",
+      "category": "npcs",
+      "size": [
+        768,
+        116
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/npcs/woody_split.png · 기존 양손 동작에서 도끼 부분만 투명 처리. 망치는 별도 스프라이트.",
+      "license": "Tiny Forest용 생성 원화와 승인된 도구 원화",
+      "approval": "승인된 우디와 기존 망치 원화 재사용 · 사용자 요청으로 텐트 말뚝 타격 동작 분리",
+      "status": "작은 보금자리 설치 전용, 128×116 6프레임",
+      "sha256": "adbee6f20899f6305848c3ca6bb4083afe05337fe7e82cb6f5bd2dc140e394f8"
     },
     {
       "path": "assets/npcs/woody_split.png",
@@ -2144,11 +2891,61 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "assets/concepts/farm-couple/dialogue-portraits/couple_shared_source.png",
+      "source": "assets/concepts/farm-couple/dialogue-portraits/review/a.png",
       "license": "Tiny Forest용 ImageGen 원화 및 투명 배경 후처리",
-      "approval": "2026-12-13 사용자가 공동 초상화 시안을 그대로 적용하도록 승인",
-      "status": "성호와 은주가 함께 보이는 대화 전용 초상화",
-      "sha256": "63fc193cf662a36ea70a958ff1b0eaf4aebc8da263cde8b2f35b917397979769"
+      "approval": "사용자가 A안을 기본 대화에, B안을 장난치는 대사에 적용하도록 승인",
+      "status": "성호와 은주의 기본 표정",
+      "sha256": "ee36d0218d024ec8dff5c50d973101ba70223e59953a43ac6bf1ae6152e0cfed",
+      "previous_art": {
+        "source": "assets/concepts/farm-couple/dialogue-portraits/couple_shared_source.png",
+        "approval": "2026-12-13 사용자가 공동 초상화 시안을 그대로 적용하도록 승인",
+        "sha256": "63fc193cf662a36ea70a958ff1b0eaf4aebc8da263cde8b2f35b917397979769"
+      }
+    },
+    {
+      "path": "assets/portraits/farm_couple_happy.png",
+      "category": "portraits",
+      "size": [
+        168,
+        133
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/farm-couple/dialogue-portraits/accept_source.png",
+      "license": "Tiny Forest용 ImageGen 원화 및 투명 배경 후처리",
+      "approval": "사용자 승인 A안을 바탕으로 요청받은 식사 초대 수락 표정 추가",
+      "status": "저녁 초대 수락에 기뻐하는 성호와 은주 대화 초상화",
+      "sha256": "98bc2a5889d13cf970c2ef15d580be07cec3f9654495f61967900c582a11338c"
+    },
+    {
+      "path": "assets/portraits/farm_couple_disappointed.png",
+      "category": "portraits",
+      "size": [
+        168,
+        133
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/farm-couple/dialogue-portraits/decline_source.png",
+      "license": "Tiny Forest용 ImageGen 원화 및 투명 배경 후처리",
+      "approval": "사용자 승인 A안을 바탕으로 요청받은 식사 초대 거절 표정 추가",
+      "status": "저녁 초대 거절에 살짝 아쉬워하는 성호와 은주 대화 초상화",
+      "sha256": "27f9f1cfd7fb6abdd34c922ccb6711475a236252f985a9964ff4784a0a26b25a"
+    },
+    {
+      "path": "assets/portraits/farm_couple_playful.png",
+      "category": "portraits",
+      "size": [
+        168,
+        133
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/farm-couple/dialogue-portraits/review/b.png",
+      "license": "Tiny Forest용 ImageGen 원화 및 투명 배경 후처리",
+      "approval": "사용자가 A안을 기본 대화에, B안을 장난치는 대사에 적용하도록 승인",
+      "status": "성호와 은주가 장난치는 표정",
+      "sha256": "2109ed00bdc87ef4c187789c57f3f01486b7125ae3984e925e1bf7c1eeee711b"
     },
     {
       "path": "assets/portraits/woody.png",
@@ -2588,7 +3385,10 @@
     {
       "path": "assets/player/c_farmer/rest.png",
       "category": "player",
-      "size": [384, 72],
+      "size": [
+        384,
+        72
+      ],
       "mode": "RGBA",
       "alpha": "hard",
       "status": "침낭에 눕는 전신 6프레임과 호흡용 전신 2프레임",
@@ -7277,16 +8077,11 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "status": "아트 디렉션 v2 인물·도구 동작",
-      "source": "assets/concepts/art-direction-v2/character-motion/sources/couple.png",
-      "license": "Tiny Forest용 생성 원화와 승인된 도구 원화",
-      "approval": "2026-12-13 사용자가 승인한 아트 디렉션에 맞춘 인물 동작 적용 요청",
-      "motion_art": {
-        "previous_source": "assets/concepts/farm-couple/couple_front.png",
-        "previous_sha256": "8cb3f905087e9a1f07248be7b10b532060532153b48b58b90bb7aa52522d2a44"
-      },
-      "sha256": "de57b1293361f5d9d5f36bb7eb4b14278878726d3f7f584ce40353ce6737b9ec",
-      "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json"
+      "status": "마을 잔치 정면",
+      "source": "assets/concepts/farm-couple/poses-approved.png",
+      "license": "Tiny Forest용 생성 원화 후처리",
+      "approval": "정면 대기 기준 통일 시안 사용자 승인 및 전 동작 적용 요청",
+      "sha256": "39e1c51621054c262edc5154d6c21aba7bc8e2b513afd4a71de310534caff911"
     },
     {
       "path": "assets/npcs/farm_couple_idle.png",
@@ -7297,11 +8092,11 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "status": "부부 서 있는 대기 동작",
-      "source": "assets/concepts/farm-couple/standing-idle-v2.png",
-      "license": "Tiny Forest용 생성 원화와 기존 부부 정면 원화 후처리",
-      "approval": "2026-12-16 양쪽 눈을 맞추고 번갈아 깜빡이는 수정 시안 사용자 승인",
-      "sha256": "f2435e4a829b162df3dc43d191e968796ded5626695b8a437c5f9365d612a2f0"
+      "status": "정면 대기와 번갈아 눈 깜빡임",
+      "source": "assets/concepts/farm-couple/poses-approved.png",
+      "license": "Tiny Forest용 생성 원화 후처리",
+      "approval": "정면 대기 기준 통일 시안 사용자 승인 및 전 동작 적용 요청",
+      "sha256": "54f4c5206a574733ee865574951581e1100344f3c5f30a5474952869cd774775"
     },
     {
       "path": "assets/npcs/farm_couple_walk.png",
@@ -7312,16 +8107,11 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "status": "아트 디렉션 v2 인물·도구 동작",
-      "source": "assets/concepts/art-direction-v2/character-motion/sources/couple.png",
-      "license": "Tiny Forest용 생성 원화와 승인된 도구 원화",
-      "approval": "2026-12-13 사용자가 승인한 아트 디렉션에 맞춘 인물 동작 적용 요청",
-      "motion_art": {
-        "previous_source": "assets/concepts/farm-couple/walk_source.png. 발선 정렬·최근접 축소. 왼쪽 보행은 각 사람을 개별 반전해 좌우 자리를 유지.",
-        "previous_sha256": "f912a8f965058ef5533838a78b0dd9ba9151db527b2c17ac407e0448c81e4428"
-      },
-      "sha256": "bcff84571ecd3388f7f39047ba5a6a1d3c4b78dd6e274edd3c212d559bb9b9c8",
-      "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json"
+      "status": "하·상·우·좌 각 3자세, 4박 보행",
+      "source": "assets/concepts/farm-couple/poses-approved.png · assets/concepts/farm-couple/poses-motion.png",
+      "license": "Tiny Forest용 생성 원화 후처리",
+      "approval": "정면 대기 기준 통일 시안 사용자 승인 및 전 동작 적용 요청",
+      "sha256": "bb322b9a782625f67881f6337a277ab01f7cad23c8a1d6e6dc8692126b42397c"
     },
     {
       "path": "assets/structures/farm_couple_house.png",
@@ -7368,20 +8158,15 @@
       "category": "npcs",
       "size": [
         192,
-        59
+        38
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "status": "아트 디렉션 v2 인물·도구 동작",
-      "source": "assets/concepts/art-direction-v2/character-motion/sources/couple_porchtime.png",
-      "license": "Tiny Forest용 생성 원화와 승인된 도구 원화",
-      "approval": "2026-12-13 사용자가 승인한 아트 디렉션에 맞춘 인물 동작 적용 요청",
-      "motion_art": {
-        "previous_source": "assets/concepts/farm-couple/daily_life_source.png 상단 4자세의 투명 영역 정리 및 최근접 축소",
-        "previous_sha256": "f2b614609b80a699cfaa68023e3494cd31076804e17999acf9128e9d0086212f"
-      },
-      "sha256": "0e1b282fa33806e98fa67030d9e88939413fa94831b4ece4980f5bde730d44b3",
-      "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json"
+      "status": "평상 정면과 눈맞춤 4자세",
+      "source": "assets/concepts/farm-couple/poses-approved.png · assets/concepts/farm-couple/poses-motion.png",
+      "license": "Tiny Forest용 생성 원화 후처리",
+      "approval": "정면 대기 기준 통일 시안 사용자 승인 및 전 동작 적용 요청",
+      "sha256": "eed5c5682ccfdcda7f07495fddb564c5371bfef333c8e9bcac73db0d6b6418bb"
     },
     {
       "path": "assets/npcs/farm_couple_tea.png",
@@ -7392,16 +8177,11 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "status": "아트 디렉션 v2 인물·도구 동작",
-      "source": "assets/concepts/art-direction-v2/character-motion/sources/couple_porchtime.png",
-      "license": "Tiny Forest용 생성 원화와 승인된 도구 원화",
-      "approval": "2026-12-13 사용자가 승인한 아트 디렉션에 맞춘 인물 동작 적용 요청",
-      "motion_art": {
-        "previous_source": "assets/concepts/farm-couple/daily_life_source.png 하단 4자세의 투명 영역 정리 및 최근접 축소",
-        "previous_sha256": "42ea97cafbdc75ce7dba67faec85caa9cf614472d66dc2fcda0ff55b8e887ac6"
-      },
-      "sha256": "3457a9cc22b73ae16f7f1d556478b6a6afef701bd6379ea6fb7d79cee45aa5aa",
-      "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json"
+      "status": "실내 찻잔 동작 4자세",
+      "source": "assets/concepts/farm-couple/poses-approved.png · assets/concepts/farm-couple/poses-motion.png",
+      "license": "Tiny Forest용 생성 원화 후처리",
+      "approval": "정면 대기 기준 통일 시안 사용자 승인 및 전 동작 적용 요청",
+      "sha256": "294b2216bfd694126b83a8d723217419adc3c807b01b3b1dd66f07cd7be727d7"
     },
     {
       "path": "assets/npcs/farm_couple_rise.png",
@@ -7412,10 +8192,11 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "status": "52×44px 6셀. 첫·마지막은 착석과 정면 보행에서 가져오고 중간 자세의 발선은 y=43에 맞춤.",
-      "source": "assets/concepts/farm-couple/stand_sit_source.png 및 기존 착석·정면 보행 원화의 분리, 최근접 축소, 정렬",
-      "license": "프로젝트용 생성 원화",
-      "approval": "날씨에 따른 부부의 착석·기립 애니메이션 요청"
+      "status": "평상 착석부터 정면 대기까지 6자세, 발선 y=43",
+      "source": "assets/concepts/farm-couple/poses-approved.png · assets/concepts/farm-couple/poses-motion.png",
+      "license": "Tiny Forest용 생성 원화 후처리",
+      "approval": "정면 대기 기준 통일 시안 사용자 승인 및 전 동작 적용 요청",
+      "sha256": "4056d43b6fa996adf240b65b6dafdba798e0b51ed66521f2e7c9829f589bd249"
     },
     {
       "path": "assets/structures/village_hall/house.png",
@@ -7491,6 +8272,75 @@
       "alpha": "hard",
       "source": "assets/concepts/hanok-village-hall/hall-parts-source.png",
       "status": "마을회관 독립 배치용 정면 원화"
+    },
+    {
+      "path": "assets/ui/affinity_heart.png",
+      "category": "ui",
+      "size": [
+        13,
+        12
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "주민 호감도 반응",
+      "source": "assets/concepts/affinity/reactions.png",
+      "approval": "하트와 물방울 표시 요청, 개별 원화 검토 전",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "sha256": "87de0a790e5223a6f06f78d47061ed7f4c0c002fbf2ef630c2ba2841d9e5b341"
+    },
+    {
+      "path": "assets/ui/affinity_drop.png",
+      "category": "ui",
+      "size": [
+        11,
+        14
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "주민 호감도 반응",
+      "source": "assets/concepts/affinity/reactions.png",
+      "approval": "하트와 물방울 표시 요청, 개별 원화 검토 전",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "sha256": "7b938e1628a741aa882e18fc65ecf83c19d0c4017a1643b729b4624c875a3ce2"
+    },
+    {
+      "path": "assets/ui/stamina_bolt.png",
+      "category": "ui",
+      "size": [
+        10,
+        15
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "기력 게이지 번개",
+      "source": "assets/concepts/stamina/bolt.png",
+      "approval": "기력 게이지 적용 요청, 개별 원화 검토 전",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "sha256": "1393d7ccc50e17e9e11851087d3d613fc1a8dd8e256909a0a79a7845a7ce6107"
+    },
+    {
+      "path": "assets/ui/stamina_sprout.png",
+      "category": "ui",
+      "size": [12, 10],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "프로필 옆 두 잎 새싹",
+      "source": "assets/concepts/stamina/hud_reference.png",
+      "approval": "사용자가 지정한 시안에서 추출, 적용 화면 개별 검토 전",
+      "license": "사용자 제공 자료로 Tiny Forest HUD 작업에 사용, 별도 라이선스 미고지",
+      "sha256": "a1d7be45cc9ae1aad146da50cd258c13de75edc7ba2b36695f90a2e483379507"
+    },
+    {
+      "path": "assets/ui/stamina_fill.png",
+      "category": "ui",
+      "size": [49, 8],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "기력 막대의 올리브색 채움",
+      "source": "assets/concepts/stamina/hud_reference.png",
+      "approval": "사용자가 지정한 시안에서 추출, 적용 화면 개별 검토 전",
+      "license": "사용자 제공 자료로 Tiny Forest HUD 작업에 사용, 별도 라이선스 미고지",
+      "sha256": "91182d3ab35fedd9d1575c9f6aa25a2da8b351026a672b55906a6b5201dbecbf"
     }
   ]
 }

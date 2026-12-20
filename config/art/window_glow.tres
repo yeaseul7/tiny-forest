@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="warm_light"]
+code = "shader_type canvas_item;
+render_mode unshaded, blend_mix;
+
+varying vec4 tint;
+
+void vertex() {
+	tint = COLOR;
+}
+
+void fragment() {
+	float falloff = texture(TEXTURE, UV).a;
+	COLOR = vec4(tint.rgb, tint.a * smoothstep(0.01, 0.94, falloff));
+}
+"
+
+[resource]
+shader = SubResource("warm_light")

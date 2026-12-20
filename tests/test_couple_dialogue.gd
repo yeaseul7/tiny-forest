@@ -7,6 +7,8 @@ var speaker: Label
 var speech: RichTextLabel
 
 func run() -> void:
+	check_affinity()
+	check_installation_gifts()
 	check_waiting_stories()
 	root.size = Vector2i(704, 448)
 	start_game()
@@ -26,18 +28,51 @@ func run() -> void:
 	click(farm.get_global_transform_with_canvas() * (home.foot + Vector2.UP * 20))
 	key(KEY_SPACE)
 	check(not panel.visible, "멀리서는 클릭과 Space로 말을 걸 수 없음")
-	player.position = porch
-	player.facing = Vector2i.UP
-	game._follow_player()
-	click(farm.get_global_transform_with_canvas() * (home.foot + Vector2(-9, -20) * home.pixel))
-	check_line(Dialogue.Topic.INTRO, 0, "평상 첫 만남은 성호가 시작")
-	check(player.interaction_blocked and not game.get_node("HUD").visible, "첫 만남 동안 필드 조작 잠금")
-	check(not game._couple_dialogue.met, "첫 만남을 끝까지 듣기 전에는 완료로 기록하지 않음")
-	key(KEY_SPACE)
-	check_line(Dialogue.Topic.INTRO, 1, "Space로 넘기면 은주가 인사")
+	stand(game.grid.bed_rect.position + Vector2i.LEFT * 2)
+	game.calendar.played_seconds = game.calendar.EVENING_START - 2.0
+	game._process(1.0)
+	check(home.foot == porch - Vector2.DOWN * 14 * home.pixel and not panel.visible, "저녁 전에는 평상에서 대기")
+	game._process(4.0)
+	check(is_equal_approx(home.visit_progress(), 3.0) and not player.interaction_blocked, "첫날 저녁부터 부부가 걸어오고 필드 조작은 유지")
+	game._process(20.0)
+	check(home.at_farm_gate() and not home.at_village_bench() and not panel.visible, "멀리 있는 플레이어를 농장 입구에서 기다림")
+	stand(game.grid.boundary.gate_cell() + Vector2i.LEFT)
+	var before_meal := player.position
+	player.greeting_open = true
+	game._process(0.1)
+	check(not panel.visible, "다른 대화를 방해하지 않음")
+	player.finish_dialogue()
+	game._process(0.1)
 	var close_button: Button = panel.get_node("Next")
-	check(close_button.text == tr("닫기"), "마지막 줄에는 닫기 버튼 표시")
-	await process_frame
+	var speakers := [Dialogue.EUNJU, Dialogue.SEONGHO, Dialogue.EUNJU, Dialogue.SEONGHO, Dialogue.EUNJU]
+	for index in speakers.size():
+		if index > 0:
+			key(KEY_SPACE)
+		var expression := Dialogue.PLAYFUL_PORTRAIT if index in [3, 4] else Dialogue.PORTRAIT
+		check_story(Dialogue.STORIES[Dialogue.Topic.INTRO], index, "첫 만남 · %d번째 대사" % (index + 1), expression)
+		check(speaker.text == tr(speakers[index]), "첫 만남의 화자 · " + speakers[index])
+		check(player.interaction_blocked and not game.get_node("HUD").visible, "첫 만남 동안 필드 조작 잠금")
+		check(not game._couple_dialogue.met, "마지막 인사를 닫기 전에는 첫 만남 완료를 기록하지 않음")
+		if index < speakers.size() - 1:
+			check(close_button.visible and close_button.text == tr("다음"), "초대 전에는 다음으로 대사 진행")
+		await process_frame
+		check(speech.get_content_height() <= speech.size.y, "첫 만남 본문이 대화창에 맞음")
+	var accept: Button = panel.get_node("%JoinDinner")
+	var decline: Button = panel.get_node("%RestAlone")
+	check(not close_button.visible and accept.has_focus() and decline.is_visible_in_tree() and panel.get_node("%HesitateDinner").is_visible_in_tree(), "마지막 대사에서 세 답변만 표시")
+	click(Vector2(20, 20))
+	check(not game.affinity.answered("couple_dinner") and not game._couple_dialogue.met, "빈 곳 클릭으로 초대를 넘기지 않음")
+	click(accept.get_global_rect().get_center())
+	check_story([Dialogue.EUNJU, Dialogue.DINNER_REPLIES.accept], 0, "흔쾌히 수락하면 은주가 다음 식사도 제안함", Dialogue.HAPPY_PORTRAIT)
+	check(not accept.is_visible_in_tree() and not decline.is_visible_in_tree() and close_button.text == tr("다음"), "답변 후 선택지 숨김")
+	check(game.affinity.score("eunju") == 2 and game.affinity.score("seongho") == 2, "식사 초대 수락으로 은주 +2, 성호 +2")
+	check(game.get_node("AffinityFeedback").get_child_count() == 2, "수락하면 부부 모두 호감 표시")
+	var pending := Save.new().read(game._save.path)
+	check(pending.get("affinity", {}).get("answers", {}).get("couple_dinner") == "accept" and not pending.get("couple_met", false), "수락은 즉시 저장하고 대화 완료는 보류")
+	key(KEY_SPACE)
+	check_story([Dialogue.EUNJU, Dialogue.DINNER_REPLIES.accept], 1, "성호가 식사 준비 이야기를 이어감", Dialogue.HAPPY_PORTRAIT)
+	check(close_button.visible and close_button.text == tr("다음"), "성호의 답변 뒤에 은주의 인사로 이어짐")
+	await create_timer(0.9).timeout
 	var button_center := close_button.get_global_rect().get_center()
 	hover(button_center)
 	for pressed in [true, false]:
@@ -48,7 +83,12 @@ func run() -> void:
 		mouse.pressed = pressed
 		root.push_input(mouse, true)
 	await process_frame
-	check(not panel.visible and not player.interaction_blocked, "닫기 버튼을 누르면 평상 앞 조작 복귀")
+	await check_meal(before_meal, false)
+	game._process(5.0)
+	check(home.facing == &"seated" and not home.at_farm_gate(), "식사 후 두 사람은 집에 복귀")
+	player.position = porch
+	player.facing = Vector2i.UP
+	game._follow_player()
 	check(Save.new().read(game._save.path).get("couple_met") == true, "첫 만남 완료를 디스크에 기록")
 	var bubble: Control = game.get_node("HUD/CoupleAmbient")
 	var ambient_label: Label = bubble.get_node("Line")
@@ -68,6 +108,8 @@ func run() -> void:
 		await capture("평상_성호")
 	player.get_node("Tilling").clear_mouse_target()
 	key(KEY_SPACE)
+	check(not panel.has_node("GardenReplies") and not game.affinity.answered("couple_garden"), "첫 재방문은 평상 인사로 이어짐")
+	check(game.affinity.score("seongho") == 2 and game.affinity.score("eunju") == 2, "평소 인사로 부부 호감도는 바뀌지 않음")
 	check_story(Dialogue.OUTDOOR_GREETING[0], 0, "재방문 Space에서 성호가 플레이어에게 말을 건다")
 	check(not bubble.visible, "말을 걸면 머리 위 말풍선을 즉시 숨긴다")
 	game._process(900.0)
@@ -124,6 +166,7 @@ func run() -> void:
 	change_scene_to_node(resumed)
 	await scene_changed
 	check(resumed._couple_dialogue.met, "농장을 다시 열어도 첫 만남을 반복하지 않음")
+	check(resumed.affinity.score("seongho") == 2 and resumed.affinity.score("eunju") == 2 and not resumed.affinity.answered("couple_garden") and resumed.affinity.answer_for("couple_dinner") == "accept", "재접속 뒤 부부 호감도와 선택 기록 복원")
 	resumed.set_process(false)
 	var village_grid = resumed.grid
 	var village_home = village_grid.couple_home
@@ -141,11 +184,251 @@ func run() -> void:
 	resumed._save_enabled = false
 	unload_current_scene()
 	await process_frame
+	await check_hesitant()
+	await check_dinner_decline(save_path)
+	await check_saved_gift(save_path)
 	for suffix in ["", ".bak", ".tmp"]:
 		if FileAccess.file_exists(save_path + suffix):
 			DirAccess.remove_absolute(save_path + suffix)
 	print("부부 대화 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(int(failures > 0))
+
+func check_meal(before_meal: Vector2, bring_chest: bool) -> void:
+	var room = game.get_node("HUD/CoupleRoom")
+	var iris = game.get_node("HouseEntry")
+	var bag = game.get_node("HUD/Inventory")
+	var home = game.grid.couple_home
+	var inv = game.inventory
+	check(speech.get_parsed_text() == tr(Dialogue.SEE_YOU), "초대 후 편하게 오라는 은주의 인사")
+	check(panel.get_node("Portrait").texture == Dialogue.HAPPY_PORTRAIT, "두 수락 답변 모두 기쁜 표정으로 초대 인사 마무리")
+	key(KEY_SPACE)
+	check(speech.get_parsed_text() == tr(Dialogue.THOUGHT), "선물을 준비할지 고민하는 독백")
+	key(KEY_SPACE)
+	check(not panel.visible and not player.interaction_blocked and player.position == before_meal and not iris.mask.visible, "수락 후 방문 전 자유 플레이")
+	check(home.expecting_guest and not game._dinner_in_progress, "부부의 집에 가기 전까지 식사는 시작하지 않음")
+	check(not game.grid.forage.values().has(inv.catalog.wildflower), "초대 수락으로 별도 야생화가 생기지 않음")
+	if game._save_enabled:
+		check(Save.new().read(game._save.path).get("dinner_pending") == true, "자유 플레이 중 식사 약속 저장")
+	if bring_chest:
+		inv.add_item("wooden_chest", 2)
+	stand(game.grid.bed_rect.position)
+	game._process(21.0)
+	game._process(5.0)
+	check(home.indoors and not panel.visible, "부부가 집에 돌아가 기다림")
+	player.position = home.door_foot() + Vector2.DOWN * 27
+	player.facing = Vector2i.UP
+	player.get_node("Tilling").clear_mouse_target()
+	game._follow_player()
+	var doorstep := player.position
+	player.stamina.restore(45)
+	key(KEY_SPACE)
+	check(iris.mask.visible, "현관을 통해 식사에 참석")
+	if not iris.mask.visible:
+		return
+	await iris.finished
+	check(room.dining and room.is_visible_in_tree() and room.host.visible and not room.is_physics_processing(), "식탁에서 세 사람이 식사하며 이동 잠금")
+	await process_frame
+	check(panel.get_node("%ThankHosts").has_focus() and panel.get_node("%PickGift").is_visible_in_tree(), "감사 인사가 기본 선택")
+	key(KEY_DOWN)
+	key(KEY_ENTER)
+	await process_frame
+	check(bag.choosing_gift() and bag.panel.is_visible_in_tree(), "선물 고르기는 실제 가방을 열어 줌")
+	key(KEY_ESCAPE)
+	check(not bag.visible and panel.visible and not game.affinity.answered("couple_gift"), "가방을 닫으면 전달 없이 인사로 복귀")
+	if bring_chest:
+		await process_frame
+		click(panel.get_node("%PickGift").get_global_rect().get_center())
+		await process_frame
+		check(bag._detail_id() == "wooden_chest" and inv.quantity("wooden_chest") == 2, "선물 선택 단계에서는 나무 상자 수량 유지")
+		click(bag.get_node("%Assign").get_global_rect().get_center())
+		check(inv.quantity("wooden_chest") == 1 and game.affinity.score("eunju") == 2 and game.affinity.score("seongho") == 2, "나무 상자 한 개 전달로 두 사람 각각 +2")
+	else:
+		key(KEY_ENTER)
+		check(game.affinity.score("eunju") == 2 and game.affinity.score("seongho") == 2, "빈손으로 방문해도 두 사람의 호감도 유지")
+	check(not room.get_node("Layout/TableVase").visible, "새 식사에서는 기존 꽃병 없음")
+	var answer := "installation" if bring_chest else "none"
+	for i in Dialogue.GIFT_REPLIES[answer].size():
+		check_story([Dialogue.EUNJU, Dialogue.GIFT_REPLIES[answer]], i, "선물에 맞는 인사")
+		key(KEY_SPACE)
+	check_story([Dialogue.EUNJU, Dialogue.DINNER], 0, "은주가 쪽파전을 권함")
+	key(KEY_SPACE)
+	check_story([Dialogue.EUNJU, Dialogue.DINNER], 1, "성호가 한 장 더 부치자고 제안")
+	key(KEY_SPACE)
+	check(speech.get_parsed_text() == tr(Dialogue.PACK_LUNCH) and inv.quantity("lunchbox") == 0, "은주가 도시락을 준비함")
+	key(KEY_SPACE)
+	check(speech.get_parsed_text() == tr(Dialogue.TAKE_HOME) and inv.quantity("lunchbox") == 1 and player.stamina.current == 65, "성호의 인사와 함께 도시락 1개, 식사 체력 회복")
+	game._give_lunch()
+	check(inv.quantity("lunchbox") == 1 and player.stamina.current == 65, "식사와 답례 중복 방지")
+	key(KEY_SPACE)
+	if iris.mask.visible:
+		await iris.finished
+	check(not room.visible and not panel.visible and not player.interaction_blocked and player.position == doorstep, "식사 후 현관 앞에서 조작 복귀")
+	key(KEY_TAB)
+	bag.choose(bag.bag_slots[inv.bag_index("lunchbox")])
+	await process_frame
+	click(bag.get_node("%ConvertItem").get_global_rect().get_center())
+	check(player.stamina.current == 95 and inv.quantity("lunchbox") == 0, "가방에서 도시락 먹기로 1개 소비 및 체력 30 회복")
+	key(KEY_ESCAPE)
+
+func check_hesitant() -> void:
+	start_game()
+	game.set_process(false)
+	player.set_physics_process(false)
+	panel = game.get_node("FirstGreeting/Dialogue")
+	speaker = panel.get_node("Nameplate/Speaker")
+	speech = panel.get_node("Speech")
+	game.calendar.played_seconds = game.calendar.EVENING_START
+	stand(game.grid.boundary.gate_cell() + Vector2i.RIGHT)
+	var before_meal := player.position
+	game._process(20.0)
+	check(game.grid.couple_home.waiting_for_player and panel.visible, "플레이어가 도착 지점에 서 있어도 한 걸음 앞에서 초대 시작")
+	for i in Dialogue.STORIES[Dialogue.Topic.INTRO][1].size() - 1:
+		key(KEY_SPACE)
+	await process_frame
+	key(KEY_DOWN)
+	check(panel.get_node("%HesitateDinner").has_focus(), "두 번째 답변에 포커스")
+	key(KEY_ENTER)
+	check(game.affinity.answer_for("couple_dinner") == "hesitant" and game.affinity.score("eunju") == 0 and game.affinity.score("seongho") == 0, "조심스럽게 수락하면 둘 다 중립")
+	check(game.get_node("AffinityFeedback").get_child_count() == 0, "중립은 호감 효과 없음")
+	for i in 2:
+		var expression := Dialogue.PLAYFUL_PORTRAIT if i == 1 else Dialogue.HAPPY_PORTRAIT
+		check_story([Dialogue.EUNJU, Dialogue.DINNER_REPLIES.hesitant], i, "조심스러운 수락에 부담을 덜어 주는 반응", expression)
+		key(KEY_SPACE)
+	await check_meal(before_meal, true)
+	game._process(20.0)
+	check(game._couple_dialogue.met and not panel.visible, "식사 후 초대은 반복하지 않음")
+	game.queue_free()
+	await process_frame
+
+func check_dinner_decline(save_path: String) -> void:
+	start_game()
+	game.set_process(false)
+	game._save.path = save_path
+	game._save_enabled = true
+	var home = game.grid.couple_home
+	player.position = home.foot + Vector2.DOWN * 14 * home.pixel
+	player.facing = Vector2i.UP
+	player.get_node("Tilling").clear_mouse_target()
+	key(KEY_SPACE)
+	check(game.get_node("FirstGreeting/Dialogue").visible, "낮에 먼저 말을 걸 수 있음")
+	key(KEY_SPACE)
+	check(not game._couple_dialogue.met and not game.affinity.answered("couple_dinner"), "낮에 인사해도 식사 초대가 남음")
+	stand(game.grid.boundary.gate_cell() + Vector2i.LEFT)
+	game.calendar.played_seconds = game.calendar.EVENING_START
+	game._process(20.0)
+	for i in Dialogue.STORIES[Dialogue.Topic.INTRO][1].size() - 1:
+		key(KEY_SPACE)
+	await process_frame
+	key(KEY_DOWN)
+	key(KEY_DOWN)
+	check(game.get_node("FirstGreeting").get_node("%RestAlone").has_focus(), "방향키로 식사 초대 거절 선택")
+	key(KEY_ENTER)
+	check(game.affinity.answer_for("couple_dinner") == "decline" and game.affinity.score("eunju") == -1 and game.affinity.score("seongho") == -1, "초대 거절로 은주 -1, 성호 -1")
+	check(game.get_node("AffinityFeedback").get_child_count() == 2, "거절하면 부부 모두 아쉬움 표시")
+	check(game.get_node("FirstGreeting/Dialogue/Portrait").texture == Dialogue.DISAPPOINTED_PORTRAIT, "거절 직후 장난스러운 표정에서 아쉬운 표정으로 전환")
+	game._save_enabled = false
+	game.queue_free()
+	await process_frame
+	# 답변을 고른 직후 게임을 껐다 켜도 재선택이나 호감도 중복 반영 없이 반응을 들려준다.
+	game = preload("res://game/main.tscn").instantiate()
+	game.save_path = save_path
+	game.legacy_calendar_path = save_path + ".legacy"
+	change_scene_to_node(game)
+	await scene_changed
+	panel = game.get_node("FirstGreeting/Dialogue")
+	speaker = panel.get_node("Nameplate/Speaker")
+	speech = panel.get_node("Speech")
+	game._process(0.1)
+	check(game.grid.couple_home.at_farm_gate(), "이어하기에서 부부가 농장 입구에 있음")
+	check_story([Dialogue.EUNJU, Dialogue.DINNER_REPLIES.decline], 0, "이어하기에서 은주의 아쉬운 반응을 표시", Dialogue.DISAPPOINTED_PORTRAIT)
+	check(not panel.get_node("%DinnerReplies").visible and game.get_node("AffinityFeedback").get_child_count() == 0, "거절 뒤 재접속하면 초대와 호감도 효과 생략")
+	key(KEY_SPACE)
+	check_story([Dialogue.EUNJU, Dialogue.DINNER_REPLIES.decline], 1, "거절하면 성호가 쉬라며 배려함", Dialogue.DISAPPOINTED_PORTRAIT)
+	key(KEY_SPACE)
+	check(game._couple_dialogue.met and game.affinity.score("eunju") == -1, "거절 분기도 호감도 중복 없이 첫 만남 완료")
+	check(not game.get_node("HouseEntry").mask.visible and not game.get_node("Farm/Player").interaction_blocked and not panel.visible, "거절 시 식사 없이 즉시 조작 복귀")
+	game._process(20.0)
+	check(game.grid.couple_home.facing == &"seated", "거절 후 부부가 평상으로 귀가")
+	game._save_enabled = false
+	unload_current_scene()
+	await process_frame
+
+func check_saved_gift(save_path: String) -> void:
+	start_game()
+	game.set_process(false)
+	player.set_physics_process(false)
+	game._save.path = save_path
+	game._save_enabled = true
+	var inv = game.inventory
+	var dialogue = game._couple_dialogue
+	inv.money = 5
+	check(inv.purchase("snack") and inv.money == 0, "첫날 음식 탭의 간식은 5원에 구매 가능")
+	check(not inv.eat("snack", player.stamina) and inv.quantity("snack") == 1, "체력이 가득 차면 음식 보존")
+	for id in ["snack", "twig", "wildflower", "spinach_seed", "watering_can"]:
+		if inv.quantity(id) == 0:
+			inv.add_item(id)
+		var before: int = inv.quantity(id)
+		check(id not in dialogue.gift_items(inv) and dialogue.give(inv, id).is_empty() and inv.quantity(id) == before, "선물할 수 없는 품목은 보존 · " + id)
+	inv.add_item("spinach")
+	check(dialogue.give(inv, "spinach").is_empty() and inv.quantity("spinach") == 1, "직접 수확하지 않은 시금치는 전달 불가")
+	inv.remove_item("spinach", 1)
+	inv.add_item("cucumber", 1, "cucumber")
+	check(dialogue.give(inv, "cucumber") == "crop" and inv.quantity("cucumber") == 0, "시금치 이외 일반 작물도 전달")
+	check(inv.progression.history.count("deliver", "cucumber", "couple") == 1, "전달된 일반 작물 기록")
+	inv.add_item("spinach", 1, "spinach")
+	inv.add_item("red_spinach", 1, "spinach")
+	var choices: PackedStringArray = dialogue.gift_items(inv)
+	check("spinach" in choices and "red_spinach" in choices, "일반과 희귀 품질을 따로 선택 가능")
+	game.calendar.played_seconds = game.calendar.EVENING_START + 60.0
+	game.affinity.choose("couple_dinner", "accept")
+	dialogue.met = true
+	game.grid.couple_home.expecting_guest = true
+	player.position = game.grid.couple_home.door_foot() + Vector2.DOWN * 27
+	player.facing = Vector2i.UP
+	player.get_node("Tilling").clear_mouse_target()
+	key(KEY_SPACE)
+	var iris = game.get_node("HouseEntry")
+	if iris.mask.visible:
+		await iris.finished
+	await process_frame
+	key(KEY_DOWN)
+	key(KEY_ENTER)
+	await process_frame
+	var bag = game.get_node("HUD/Inventory")
+	var slot = bag.bag_slots[inv.bag_index("red_spinach")]
+	click(slot.get_global_rect().get_center())
+	key(KEY_ENTER)
+	check(game.affinity.score("eunju") == 5 and game.affinity.score("seongho") == 5 and inv.quantity("red_spinach") == 0 and inv.quantity("spinach") == 1, "희귀 품질만 전달하고 두 사람 각각 +3")
+	check(inv.progression.history.count("deliver", "red_spinach", "couple") == 1, "실제 전달한 희귀 품질 기록")
+	game._save_enabled = false
+	game.queue_free()
+	await process_frame
+	game = preload("res://game/main.tscn").instantiate()
+	game.save_path = save_path
+	game.legacy_calendar_path = save_path + ".legacy"
+	change_scene_to_node(game)
+	await scene_changed
+	game.set_process(false)
+	inv = game.inventory
+	check(game.grid.couple_home.expecting_guest and game.affinity.score("seongho") == 5 and inv.quantity("red_spinach") == 0, "선물 직후 다시 불러오면 호감도와 약속 및 수량이 함께 복원됨")
+	player = game.get_node("Farm/Player")
+	player.get_node("Tilling").clear_mouse_target()
+	key(KEY_SPACE)
+	iris = game.get_node("HouseEntry")
+	if iris.mask.visible:
+		await iris.finished
+	await process_frame
+	check(game.get_node("FirstGreeting/Dialogue/Speech").get_parsed_text() == tr(Dialogue.GIFT_REPLIES.rare_crop[0]), "재방문 시 선물을 또 요구하지 않고 반응부터 재개")
+	check(game.affinity.score("seongho") == 5 and game.get_node("AffinityFeedback").get_child_count() == 0, "선물 효과는 다시 적용하지 않음")
+	inv.add_item("hoe", inv.available("hoe"))
+	for i in 5:
+		key(KEY_SPACE)
+	check(inv.snapshot().waiting_rewards.get("lunchbox") == 1 and inv.quantity("lunchbox") == 0, "가방이 가득 차면 답례 도시락 수령 대기")
+	inv.remove_item("hoe", 1)
+	check(inv.quantity("lunchbox") == 1 and not game.grid.couple_home.expecting_guest, "칸이 생기면 도시락을 한 번만 받음")
+	game._save_enabled = false
+	unload_current_scene()
+	await process_frame
 
 func walk(room: Node, action: StringName, frames: int) -> void:
 	Input.action_press(action)
@@ -183,13 +466,69 @@ func check_waiting_stories() -> void:
 	check(all_different, "길에서 계절에 맞는 이야기를 골라 연속 반복을 피함")
 	check(dialogue.next_ambient_story(false, "spring") == Dialogue.STORIES[Dialogue.Topic.AFTER_RAIN], "길에서 나눈 대화 뒤에도 평상에서 비 갠 이야기를 들을 수 있음")
 
-func check_line(topic: int, index: int, detail: String) -> void:
-	check_story(Dialogue.STORIES[topic], index, detail)
-
-func check_story(story: Array, index: int, detail: String) -> void:
+func check_story(story: Array, index: int, detail: String, expected: Texture2D = Dialogue.PORTRAIT) -> void:
 	var first: String = story[0]
 	var other := Dialogue.EUNJU if first == Dialogue.SEONGHO else Dialogue.SEONGHO
 	check(panel.visible and speaker.text == tr(first if index % 2 == 0 else other) and speech.get_parsed_text() == tr(story[1][index]), detail)
 	var portrait: TextureRect = panel.get_node("Portrait")
-	check(portrait.texture.resource_path == "res://assets/portraits/farm_couple.png", detail + " · 부부 초상화 유지")
+	check(portrait.texture == expected, detail + " · 대사에 맞는 부부 초상화")
 	check(portrait.get_global_rect().end.x <= speech.get_global_rect().position.x, detail + " · 초상화와 본문 분리")
+
+func check_installation_gifts() -> void:
+	var inv := preload("res://features/inventory/inventory.gd").new(preload("res://config/initial_inventory.tres"))
+	var dialogue := Dialogue.new()
+	for id: String in inv.catalog:
+		if inv.catalog[id].placement == null:
+			continue
+		if inv.quantity(id) == 0:
+			inv.add_item(id)
+		if id == "workbench":
+			check(id not in dialogue.gift_items(inv) and dialogue.give(inv, id).is_empty(), "마지막 제작대는 선물에서 제외")
+			inv.add_item(id)
+		var before := inv.quantity(id)
+		check(id in dialogue.gift_items(inv) and dialogue.give(inv, id) == "installation", "설치물 선물 · " + id)
+		check(inv.quantity(id) == before - 1, "설치물 한 개만 차감 · " + id)
+
+func check_affinity() -> void:
+	var model := preload("res://features/greeting/affinity.gd").new()
+	check(model.restore({}) and model.score("woody") == 0, "이전 저장은 중립으로 시작")
+	for old_gift in ["wildflower", "spinach", "snack", "twig"]:
+		var previous := {"scores": {"seongho": 4, "eunju": 2}, "answers": {"couple_garden": "challenge", "couple_gift": old_gift}}
+		check(model.restore(previous) and model.snapshot() == previous, "옛 선물과 기존 점수 유지 · " + old_gift)
+	model.restore({})
+	check(model.choose("couple_garden", "gradual").is_empty() and not model.answered("couple_garden"), "삭제한 상담은 새로 기록하지 않음")
+	for retired in ["rare_crop", "feast", "bench_repair", "firewood_story", "campfire_story", "first_firewood", "warm_night"]:
+		for answer in ["accept", "learn", "report"]:
+			check(model.choose(retired, answer).is_empty() and not model.answered(retired), "종료된 이벤트는 호감도를 바꾸지 않음 · " + retired)
+	var legacy := {"scores": {"woody": 7}, "answers": {"bench_repair": "accept", "firewood_story": "learn", "campfire_story": "learn", "warm_night": "report"}}
+	var old_model := preload("res://features/greeting/affinity.gd").new()
+	check(old_model.restore(legacy) and old_model.snapshot() == legacy, "종료된 이벤트의 기존 점수와 답변은 보존")
+	model.choose("small_home", "kind")
+	model.choose("first_order", "accept")
+	check(model.score("woody") == 2 and model.score("shopkeeper") == 1, "텐트 선물에 대한 답변과 첫 납품 수락 반응")
+	model.choose("kimjang", "decline")
+	var data := model.snapshot()
+	check(model.restore(data) and model.choose("kimjang", "accept").is_empty() and model.score("headman") == 0, "중립 답변도 한 번만 집계")
+	model.choose("small_home", "small")
+	check(model.snapshot() == data, "다른 답변으로 다시 선택해도 중복 반영 없음")
+	check(not model.restore({"scores": {"woody": "오류"}}) and model.snapshot() == data, "잘못된 저장은 기존 상태 보존")
+	for event in ["first_order", "kimjang"]:
+		var resident := "shopkeeper" if event == "first_order" else "headman"
+		for answer in ["accept", "hesitant", "decline"]:
+			model.restore({})
+			model.choose(event, answer)
+			var expected := 1 if answer == "accept" else 0
+			check(model.score(resident) == expected and model.choose(event, "accept").is_empty(), "최초 선택만 기록 · " + event + answer)
+			check(model.complete_delivery(event) == {resident: 2} and model.score(resident) == expected + 2, "답변과 전달 점수 합산 · " + event + answer)
+			check(old_model.restore(model.snapshot()) and old_model.complete_delivery(event).is_empty() and old_model.score(resident) == expected + 2, "저장 복원 후 중복 방지 · " + event)
+	check(not model.restore({"deliveries": {"kimjang": 42}}) and not model.restore({"deliveries": {"unknown": true}}), "잘못된 전달 기록 거절")
+	model.restore({})
+	model.choose("block_reply", "praise")
+	model.choose("fire_reply", "together")
+	check(old_model.restore(model.snapshot()) and old_model.score("woody") == 4, "우디의 두 제작법 대화 점수 복원")
+	for gift in ["crop", "rare_crop", "installation", "none"]:
+		model.restore({})
+		model.choose("couple_gift", gift)
+		var points: int = {"crop": 2, "rare_crop": 3, "installation": 2, "none": 0}[gift]
+		check(model.score("seongho") == points and model.score("eunju") == points, "선물별 호감도 · " + gift)
+		check(model.restore(model.snapshot()) and model.choose("couple_gift", "rare_crop").is_empty(), "저장 후 선물 점수 중복 방지 · " + gift)

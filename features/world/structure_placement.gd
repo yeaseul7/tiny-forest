@@ -134,11 +134,16 @@ func can_talk_to_headman() -> bool:
 func resident_in_talk_range() -> StringName:
 	if can_talk_to_headman():
 		return &"headman"
+	if can_talk_to_sundeok():
+		return &"sundeok"
 	if can_talk_to_woody() and not _points_at_woody_house():
 		return &"woody"
 	if can_talk_to_couple() and not _points_at_door(player.grid.couple_home.door_foot(), 1.0, player.grid.couple_home.HOUSE_HEIGHT_SCALE):
 		return &"couple"
 	return &""
+
+func can_talk_to_sundeok() -> bool:
+	return _in_field and not editing and not player.interaction_blocked and not work.is_working() and not active() and _resident_in_reach(farm.get_node_or_null("Sundeok"))
 
 func can_talk_to_couple() -> bool:
 	if not _in_field or editing or player.interaction_blocked or work.is_working() or active():
@@ -230,6 +235,8 @@ func field_action(aim: Vector2i, work_cell: Vector2i) -> StringName:
 			return &"headman_home"
 		if _headman_at_farm() and _targets_resident(farm.get_node("Headman"), aim):
 			return &"headman"
+		if _targets_resident(farm.get_node_or_null("Sundeok"), aim):
+			return &"sundeok"
 		if _targets_woody(aim):
 			return &"woody"
 		if using_mouse() and can_talk_to_couple():
@@ -290,16 +297,23 @@ func confirm() -> void:
 	var inventory: RefCounted = player.inventory
 	var standing: Vector2i = player.occupied_cell()
 	var target := target_cell()
+	if inventory.selected_id() == Grid.FENCE_ITEM:
+		# 울타리는 설치 작업이 완료될 때 Tilling에서 차감한다.
+		work.try_start(true)
+		return
+	if not player.stamina.can_afford(player.stamina.PLACE):
+		return
+	var placed := false
 	match inventory.selected_id():
 		Grid.BENCH_ITEM:
-			grid.place_workbench(target, standing, inventory, rotation_index)
+			placed = grid.place_workbench(target, standing, inventory, rotation_index)
 		Grid.Chest.ITEM:
-			grid.place_chest(target, standing, inventory, rotation_index)
+			placed = grid.place_chest(target, standing, inventory, rotation_index)
 		Grid.BUNDLE_ITEM:
-			grid.place_bundle(target, standing, inventory)
-		Grid.BLOCK_ITEM:
-			grid.place_block(target, standing, inventory)
+			placed = grid.place_bundle(target, standing, inventory)
+		Grid.BLOCK_ITEM, Grid.CAMPFIRE:
+			placed = grid.place_block(target, standing, inventory)
 		Grid.SPRINKLER_ITEM:
-			grid.place_sprinkler(sprinklers.target_vertex(), standing, inventory)
-		Grid.FENCE_ITEM:
-			work.try_start(true)
+			placed = grid.place_sprinkler(sprinklers.target_vertex(), standing, inventory)
+	if placed:
+		player.stamina.spend(player.stamina.PLACE)

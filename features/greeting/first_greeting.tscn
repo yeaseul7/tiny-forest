@@ -1,12 +1,13 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://features/ui/tutorial_key.tscn" id="tutorial_key"]
 [ext_resource type="Script" path="res://features/greeting/first_greeting.gd" id="script"]
 [ext_resource type="PackedScene" path="res://features/ui/dialogue_frame.tscn" id="frame"]
+[ext_resource type="PackedScene" path="res://features/ui/dialogue_reply.tscn" id="reply"]
 [ext_resource type="Texture2D" path="res://assets/portraits/village_headman.png" id="portrait"]
 
 [ext_resource type="PackedScene" path="res://features/greeting/headman_room.tscn" id="room"]
 [ext_resource type="PackedScene" path="res://features/greeting/active_request_panel.tscn" id="request"]
-[ext_resource type="Texture2D" path="res://assets/ui/recipe_scroll.png" id="scroll"]
 
 [ext_resource type="PackedScene" path="res://features/greeting/couple_ambient_bubble.tscn" id="ambient"]
 
@@ -29,6 +30,20 @@ mouse_filter = 2
 
 [node name="ActiveRequest" parent="RoomRequestCorner" instance=ExtResource("request")]
 
+[node name="GuideGoal" type="Label" parent="."]
+visible = false
+mouse_filter = 2
+theme_type_variation = &"FieldShortcutHint"
+horizontal_alignment = 1
+autowrap_mode = 3
+offset_right = 292
+text = "이장님을 따라 농장으로 가 볼까요?"
+
+[node name="MoveKey" parent="GuideGoal" instance=ExtResource("tutorial_key")]
+visible = true
+offset_right = 62.0
+text = "W A S D"
+
 [node name="Dialogue" parent="." instance=ExtResource("frame")]
 visible = false
 offset_right = 526.0
@@ -45,39 +60,31 @@ expand_mode = 1
 stretch_mode = 5
 mouse_filter = 2
 
-[node name="RecipeNotice" type="CenterContainer" parent="Dialogue"]
-unique_name_in_owner = true
+[node name="Gift" type="CenterContainer" parent="Dialogue"]
 visible = false
 anchor_right = 1.0
-offset_top = -55.0
-offset_bottom = -5.0
+offset_top = -46.0
+offset_bottom = -4.0
 mouse_filter = 2
 
-[node name="Plaque" type="PanelContainer" parent="Dialogue/RecipeNotice"]
+[node name="Plaque" type="PanelContainer" parent="Dialogue/Gift"]
 mouse_filter = 2
 theme_type_variation = &"PlacementPlaque"
 
-[node name="Content" type="HBoxContainer" parent="Dialogue/RecipeNotice/Plaque"]
-theme_override_constants/separation = 5
+[node name="Row" type="HBoxContainer" parent="Dialogue/Gift/Plaque"]
 mouse_filter = 2
+theme_override_constants/separation = 6
 
-[node name="Scroll" type="TextureRect" parent="Dialogue/RecipeNotice/Plaque/Content"]
-texture = ExtResource("scroll")
-mouse_filter = 2
-
-[node name="LearnedIcon" type="TextureRect" parent="Dialogue/RecipeNotice/Plaque/Content/Scroll"]
+[node name="GiftIcon" type="TextureRect" parent="Dialogue/Gift/Plaque/Row"]
 unique_name_in_owner = true
-offset_left = 5.0
-offset_right = 27.0
-offset_bottom = 22.0
+custom_minimum_size = Vector2(28, 22)
 expand_mode = 1
 stretch_mode = 5
 mouse_filter = 2
 
-[node name="NoticeCaption" type="Label" parent="Dialogue/RecipeNotice/Plaque/Content"]
+[node name="GiftCaption" type="Label" parent="Dialogue/Gift/Plaque/Row"]
 unique_name_in_owner = true
 theme_type_variation = &"WoodTitle"
-text = "제작법 습득 · 소똥 비료"
 mouse_filter = 2
 
 [node name="Speech" type="RichTextLabel" parent="Dialogue"]
@@ -125,21 +132,175 @@ mouse_default_cursor_shape = 2
 theme_type_variation = &"DialogueChoice"
 text = "건너뛰기"
 
-[node name="DeclineOffer" type="Button" parent="Dialogue"]
+[node name="OfferReplies" type="VBoxContainer" parent="Dialogue"]
 unique_name_in_owner = true
 visible = false
-anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -220.0
-offset_top = -42.0
-offset_right = -120.0
+offset_left = 146.0
+offset_top = -98.0
+offset_right = -22.0
 offset_bottom = -18.0
-mouse_default_cursor_shape = 2
-theme_type_variation = &"DialogueChoice"
-text = "거절"
+alignment = 2
+theme_override_constants/separation = 4
+mouse_filter = 2
 
+[node name="AcceptOffer" parent="Dialogue/OfferReplies" instance=ExtResource("reply")]
+unique_name_in_owner = true
+
+[node name="CautiousOffer" parent="Dialogue/OfferReplies" instance=ExtResource("reply")]
+unique_name_in_owner = true
+
+[node name="DeclineOffer" parent="Dialogue/OfferReplies" instance=ExtResource("reply")]
+unique_name_in_owner = true
+
+[node name="GiftReplies" type="VBoxContainer" parent="Dialogue"]
+unique_name_in_owner = true
+visible = false
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 146.0
+offset_top = -70.0
+offset_right = -22.0
+offset_bottom = -18.0
+alignment = 2
+theme_override_constants/separation = 4
+mouse_filter = 2
+
+[node name="ThankHosts" parent="Dialogue/GiftReplies" instance=ExtResource("reply")]
+unique_name_in_owner = true
+text = "초대해 주셔서 감사해요."
+
+[node name="PickGift" parent="Dialogue/GiftReplies" instance=ExtResource("reply")]
+unique_name_in_owner = true
+text = "작은 선물을 준비했어요."
+
+[node name="DinnerReplies" type="VBoxContainer" parent="Dialogue"]
+unique_name_in_owner = true
+visible = false
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 146.0
+offset_top = -98.0
+offset_right = -22.0
+offset_bottom = -18.0
+theme_override_constants/separation = 4
+mouse_filter = 2
+
+[node name="JoinDinner" parent="Dialogue/DinnerReplies" instance=ExtResource("reply")]
+unique_name_in_owner = true
+text = "좋아요! 혼자 먹기 조금 쓸쓸했거든요."
+
+[node name="HesitateDinner" parent="Dialogue/DinnerReplies" instance=ExtResource("reply")]
+unique_name_in_owner = true
+text = "괜찮을까요? 폐를 끼치는 건 아닌지…"
+
+[node name="RestAlone" parent="Dialogue/DinnerReplies" instance=ExtResource("reply")]
+unique_name_in_owner = true
+text = "오늘은 그냥 혼자 쉬고 싶어요."
+
+[node name="TentReplies" type="VBoxContainer" parent="Dialogue"]
+unique_name_in_owner = true
+visible = false
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 146.0
+offset_top = -98.0
+offset_right = -22.0
+offset_bottom = -18.0
+theme_override_constants/separation = 4
+mouse_filter = 2
+
+[node name="Kind" parent="Dialogue/TentReplies" instance=ExtResource("reply")]
+unique_name_in_owner = true
+text = "정말 다정하시네요! 고마워요."
+
+[node name="Sleep" parent="Dialogue/TentReplies" instance=ExtResource("reply")]
+unique_name_in_owner = true
+text = "덕분에 오늘은 잘 수 있겠네요."
+
+[node name="Small" parent="Dialogue/TentReplies" instance=ExtResource("reply")]
+unique_name_in_owner = true
+text = "텐트가 좀 작은 것 같은데요."
+
+[node name="ShopReplies" type="VBoxContainer" parent="Dialogue"]
+unique_name_in_owner = true
+visible = false
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 146.0
+offset_top = -98.0
+offset_right = -22.0
+offset_bottom = -18.0
+theme_override_constants/separation = 4
+mouse_filter = 2
+
+[node name="Regular" parent="Dialogue/ShopReplies" instance=ExtResource("reply")]
+unique_name_in_owner = true
+text = "앞으로 가게에 자주 들를게요!"
+
+[node name="Goods" parent="Dialogue/ShopReplies" instance=ExtResource("reply")]
+unique_name_in_owner = true
+text = "가게에서는 어떤 물건을 파나요?"
+
+[node name="CraftOwn" parent="Dialogue/ShopReplies" instance=ExtResource("reply")]
+unique_name_in_owner = true
+text = "필요한 물건은 직접 만들어 쓰려고요."
+
+[node name="Reasons" type="VBoxContainer" parent="Dialogue"]
+unique_name_in_owner = true
+visible = false
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 146.0
+offset_top = -98.0
+offset_right = -22.0
+offset_bottom = -18.0
+theme_override_constants/separation = 4
+mouse_filter = 2
+
+[node name="OwnFarm" parent="Dialogue/Reasons" instance=ExtResource("reply")]
+unique_name_in_owner = true
+text = "제 손으로 농장을 가꿔 보고 싶었어요."
+
+[node name="CityLife" parent="Dialogue/Reasons" instance=ExtResource("reply")]
+unique_name_in_owner = true
+text = "도시 생활에 조금 지쳤어요."
+
+[node name="EasyLife" parent="Dialogue/Reasons" instance=ExtResource("reply")]
+unique_name_in_owner = true
+text = "시골에서는 좀 편하게 살 수 있을 것 같아서요."
+
+[node name="Impressions" type="VBoxContainer" parent="Dialogue"]
+unique_name_in_owner = true
+visible = false
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 146.0
+offset_top = -98.0
+offset_right = -22.0
+offset_bottom = -18.0
+theme_override_constants/separation = 4
+mouse_filter = 2
+
+[node name="Eager" parent="Dialogue/Impressions" instance=ExtResource("reply")]
+unique_name_in_owner = true
+text = "벌써 기대돼요! 열심히 가꿔 볼게요."
+
+[node name="Unsure" parent="Dialogue/Impressions" instance=ExtResource("reply")]
+unique_name_in_owner = true
+text = "제가 잘할 수 있을까요?"
+
+[node name="Untidy" parent="Dialogue/Impressions" instance=ExtResource("reply")]
+unique_name_in_owner = true
+text = "밭은 조금 더 정리되어 있을 줄 알았어요."
 
 [node name="NameRow" type="HBoxContainer" parent="Dialogue"]
 unique_name_in_owner = true

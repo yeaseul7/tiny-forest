@@ -1,7 +1,7 @@
 extends ColorRect
 
 signal conversation_closed
-signal first_order_accepted
+signal first_order_accepted(answer: String)
 signal first_order_declined
 signal order_filled(amount_paid: int)
 
@@ -37,13 +37,11 @@ const DAILY_LINES := [
 	"새로 들어온 씨앗 봉투는 그림부터 예쁘지 않아요? 저도 모르게 자꾸 보게 돼요.",
 	"잎채소는 금세 시드니까 손님 눈에 먼저 띄는 자리에 둬요.",
 ]
-const FEAST_CUSTOMERS := "잔치 날엔 손님이 몰려요! 벌써 신나네요!"
 
 var inventory: RefCounted
 var player: Node2D
 var page := Page.CLOSED
 var visited := false
-var feast_held := false
 var _customer_name := ""
 var _counter_season := ""
 var calendar: RefCounted
@@ -79,7 +77,9 @@ func configure(model: RefCounted, actor: Node2D, request: ShopOrder, game_calend
 	%Dialogue.get_node("Nameplate/Speaker").text = "상점 주인"
 	resized.connect(_fit_dialogue)
 	_fit_dialogue()
-	%FirstOrder.pressed.connect(_advance_offer)
+	%OfferNext.pressed.connect(_advance_offer)
+	%FirstOrder.pressed.connect(_accept_first_order.bind("accept"))
+	%CautiousOrder.pressed.connect(_accept_first_order.bind("hesitant"))
 	%AskMore.pressed.connect(_haggle)
 	%KeepGoods.pressed.connect(_cancel_sale)
 	%AcceptPrice.pressed.connect(_confirm_sale)
@@ -107,7 +107,6 @@ func configure(model: RefCounted, actor: Node2D, request: ShopOrder, game_calend
 	inventory.changed.connect(_inventory_changed)
 	inventory.progression.changed.connect(_inventory_changed)
 	var categories = catalog_view.get_node("%Tabs")
-	categories.add_theme_constant_override("h_separation", 1)
 	categories.configure(CATALOG.buy_categories, &"RecipeTab")
 	categories.category_chosen.connect(_choose_category)
 
@@ -139,7 +138,7 @@ func _fit_dialogue() -> void:
 	var dialogue: Control = %Dialogue
 	var screen := UiScale.safe_area(get_viewport(), get_window())
 	var width := minf(526, (screen.size.x - 24) / ui_scale)
-	var height := 196 if width < 450 else 154
+	var height := 196 if width < 450 else 176
 	dialogue.scale = Vector2.ONE * ui_scale
 	dialogue.size = Vector2(width, height)
 	dialogue.global_position = Vector2(screen.get_center().x - width * ui_scale * 0.5, screen.end.y - 12 - height * ui_scale).round()
@@ -167,7 +166,15 @@ func _say(line: String, face: Mood, closing := false) -> void:
 	bubble.size.y = ceilf(lines * (font.get_height(font_size) + spacing) - spacing) + speech_padding.y
 	# 언어나 창 크기가 연달아 바뀌어도 씬에 지정된 안쪽 여백으로 되돌린다.
 	label.set_deferred("size", bubble.size - speech_padding)
-	var footer := 10 if closing else 48
+	# 한 줄 24px, 줄 사이 4px에 구분선 위아래와 하단 여백을 더한다.
+	var rows := 2
+	if page == Page.BARGAIN:
+		rows = 2 if _asked else 3
+	elif _conversation == Conversation.DEFERRED:
+		rows = 3
+	elif _conversation == Conversation.OFFER:
+		rows = 1 if _offer_step < 2 else 3
+	var footer := 10 if closing else 50 + (rows - 1) * 28
 	%Dialogue.get_node("Page/Rule").visible = not closing
 	%Dialogue.get_node("Page/Rule").offset_top = 10 - footer
 	%Dialogue.get_node("Page/Rule").offset_bottom = 12 - footer
@@ -188,13 +195,16 @@ func _choices(enabled: bool) -> void:
 	%Leave.visible = enabled
 	%BargainChoices.visible = page == Page.BARGAIN
 	%OrderChoices.visible = deciding
+	%OfferNext.visible = _offer_step < 2
+	%FirstOrder.visible = _offer_step == 2
+	%CautiousOrder.visible = _offer_step == 2
 	%DeclineOrder.visible = _offer_step == 2
-	%FirstOrder.text = tr("수락") if _offer_step == 2 else tr("다음")
 	%DeliveryChoices.visible = ready
 	%Choices.visible = enabled and not deciding and not ready
 	%ReviewOrder.visible = enabled and _conversation == Conversation.DEFERRED
 	if deciding:
-		%FirstOrder.grab_focus()
+		var action: Button = %OfferNext if _offer_step < 2 else %FirstOrder
+		action.grab_focus()
 	elif ready:
 		%DeliverOrder.grab_focus()
 	elif enabled:
@@ -205,7 +215,7 @@ func _present_order() -> void:
 	if count == ShopOrder.QUANTITY:
 		var crop: Resource = inventory.catalog[first_order.seed_id()].crop
 		%DeliverOrder.text = tr("%s 건네기") % tr(crop.display_name).to_lower()
-		_say(tr("제철 채소가 참 싱싱하네요! 잘 팔리겠어요. 얼마에 팔릴지 볼까요?"), Mood.HAPPY)
+		_say(tr("어머, 이 싱싱한 것 좀 봐요! 이 정도면 내놓자마자 동나겠어요."), Mood.HAPPY)
 	else:
 		var line := tr("한 포기만 더 있으면 돼요. 이만큼 싱싱하면 제값 받겠어요!") if count == ShopOrder.QUANTITY - 1 else tr("제철 채소도 내다 파는 때가 있어요. 때를 잘 맞추면 꽤 짭짤하답니다!")
 		_say(line, Mood.NEUTRAL)
@@ -220,7 +230,7 @@ func _decline_first_order() -> void:
 	_conversation = Conversation.DEFERRED
 	first_order.declined = true
 	first_order_declined.emit()
-	_greeting()
+	_say(tr("네! 마음이 바뀌시면 언제든 말씀해 주세요."), Mood.HAPPY)
 	_choices(true)
 
 func _review_first_order() -> void:
@@ -237,20 +247,21 @@ func _advance_offer() -> void:
 		_offer_step += 1
 		_greeting()
 		_choices(true)
-	else:
-		_accept_first_order()
 
-func _accept_first_order() -> void:
-	if page != Page.TALK or _conversation != Conversation.OFFER:
+func _accept_first_order(answer: String) -> void:
+	if page != Page.TALK or _conversation != Conversation.OFFER or _offer_step != 2:
 		return
 	if not ShopOrder.BY_SEASON.has(first_order.season):
 		first_order.season = _counter_season
 	first_order.accepted = true
 	first_order.declined = false
-	_say(tr("여기 씨앗 다섯 알이에요. 세 포기만 길러 오세요. 첫 거래는 제가 잘 쳐 드릴게요!"), Mood.HAPPY, true)
+	if answer == "hesitant":
+		_say(tr("걱정 마세요. 씨앗 다섯 알 중 세 포기만 길러 오시면 돼요!"), Mood.HAPPY, true)
+	else:
+		_say(tr("역시 제 눈이 틀리지 않았네요! 씨앗 다섯 알 중 세 포기만 길러 오세요."), Mood.HAPPY, true)
 	_close(THANKS_HOLD)
 	inventory.grant_reward(first_order.seed_id(), ShopOrder.GIFT_SEEDS)
-	first_order_accepted.emit()
+	first_order_accepted.emit(answer)
 
 func _deliver_order() -> void:
 	if page != Page.TALK or not %DeliveryChoices.visible:
@@ -279,9 +290,9 @@ func _show_price() -> void:
 	if not _asked:
 		_say(tr("직접 기르셨어요? 이 정도면 %d원 드릴게요. 어떠세요?") % _base_price, Mood.HAPPY)
 	elif _offer_price > _base_price:
-		_say(tr("좋아요! 제가 아주 잘 팔아 볼게요!"), Mood.HAPPY)
+		_say(tr("하하, 흥정도 잘하시네요! 좋아요, 그 값에 살게요!"), Mood.HAPPY)
 	else:
-		_say(tr("아이고, 그 값에 사면 저희는 저녁 굶어요! 처음 부른 값에 주시면 안 될까요?"), Mood.WORRIED)
+		_say(tr("아이고, 저도 조금은 남겨야죠! 처음 부른 값에 주시면 안 될까요?"), Mood.WORRIED)
 
 func _haggle() -> void:
 	if page != Page.BARGAIN or _asked:
@@ -336,7 +347,7 @@ func _greeting() -> void:
 		var crop_name := tr(crop.display_name).to_lower()
 		match _offer_step:
 			0: _say(tr("반가워요, %s님! 마을 채소는 전부 제 가게를 거쳐요.") % _customer(), Mood.HAPPY)
-			1: _say(tr("장사 비결이 뭐냐고 TV에서 저를 다 부르더라니까요!"), Mood.HAPPY)
+			1: _say(tr("장사 비결이 뭐냐고 방송국에서 절 다 불렀다니까요!"), Mood.HAPPY)
 			_: _say(tr("귀한 씨앗 좀 드릴게요. 이번 철엔 %s 길러 보실래요?") % crop_name, Mood.HAPPY)
 	elif first_order.active(inventory):
 		_present_order()
@@ -345,10 +356,8 @@ func _greeting() -> void:
 	else:
 		_say(tr("처음 뵙네요! 여기서 농사를 시작하셨나요?"), Mood.SURPRISED)
 
-static func revisit_lines(before_order: bool) -> Array:
+static func revisit_lines() -> Array:
 	var lines := [WELCOME_LINE] + DAILY_LINES
-	if before_order:
-		lines.append(FEAST_CUSTOMERS)
 	return lines
 
 func _enter(customer_name := "", season := "", can_offer_order := false) -> void:
@@ -369,15 +378,8 @@ func _enter(customer_name := "", season := "", can_offer_order := false) -> void
 	var dim := create_tween()
 	dim.tween_property(self, "color:a", 0.18, 0.25)
 	await dim.finished
-	if first_order.repair_payment_pending(inventory):
-		var paid: int = inventory.credit_request_rewards({ShopOrder.WOOD_MISSION: first_order.wood_price(inventory)} as Dictionary[String, int])
-		if paid > 0:
-			order_filled.emit(paid)
-			%Chime.play()
 	# 크기·언어가 바뀌어 인사를 다시 그려도 같은 이야기가 남도록 들어올 때 정한다.
-	var lines := revisit_lines(not first_order.accepted and not feast_held)
-	if feast_held:
-		lines.append("마을 잔치에 낸 채소가 인기였어요! 그때 사 가신 채소를 또 찾는 손님도 계세요!")
+	var lines := revisit_lines()
 	lines.erase(_daily_line)
 	_daily_line = lines.pick_random()
 	_greeting()
@@ -467,14 +469,15 @@ func _refresh() -> void:
 	var available: Array[String] = []
 	for id: String in inventory.catalog:
 		var item: Resource = inventory.catalog[id]
-		if page == Page.BUY and CATALOG.category_for(item) == category and CATALOG.offers(item):
-			available.append(id)
+		if page == Page.BUY and CATALOG.category_for(item) == category:
+			if CATALOG.offers(item):
+				available.append(id)
+			# 완성품을 팔지 않아도 제작법은 같은 분류에 진열한다.
+			var recipe: Resource = inventory.progression.product_recipes.get(id)
+			if recipe and recipe.listed_in_shop and (recipe.available or inventory.progression.learned.has(recipe.id)):
+				available.append(recipe.id)
 		elif page == Page.SELL and inventory.quantity(id) > 0 and CATALOG.accepts_sale(item):
 			available.append(id)
-	if page == Page.BUY and category == CATALOG.RECIPES:
-		for recipe in inventory.progression.recipes.values():
-			if recipe.listed_in_shop and (recipe.available or inventory.progression.learned.has(recipe.id)):
-				available.append(recipe.id)
 	if page == Page.BUY and category == CATALOG.Item.Kind.SEED:
 		var preferred: PackedStringArray = CATALOG.seasonal_seed_order.get(player.grid.season_id, PackedStringArray())
 		for i in range(preferred.size() - 1, -1, -1):

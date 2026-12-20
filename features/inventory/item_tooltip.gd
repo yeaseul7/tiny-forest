@@ -45,6 +45,8 @@ func _init(title: String, item: Item, hands: Resource = null, context: Context =
 					add_stat(CLOCK, tr("재성장"), tr("%d초") % item.crop.regrowth_seconds)
 				if item.crop.requires_fertilizer:
 					add_stat(FERTILIZER, tr("비료"), tr("필수"))
+		Item.Kind.FOOD:
+			add_stat(preload("res://assets/ui/stamina_bolt.png"), tr("체력 회복"), "+%d" % item.stamina_gain)
 		Item.Kind.WORKBENCH:
 			var hint := Label.new()
 			if _detail:

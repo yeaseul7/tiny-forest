@@ -16,14 +16,15 @@ func _initialize() -> void:
 	var inv := Inventory.new(Setup)
 	var grid := Grid.new(Vector2i(64, 64), 32)
 	var recipe: Resource = inv.progression.recipes.recipe_wooden_chest
-	inv.money = 119
+	inv.money = 1000
 	check(inv.progression.learned.has(recipe.id) and not inv.can_purchase(recipe.id), "첫 제작대의 기본 상자 제작법")
-	check(not inv.purchase("wooden_chest") and inv.money == 119, "상자값 1원 부족 시 결제 거절")
+	check(not inv.purchase("wooden_chest") and inv.money == 1000 and inv.quantity("wooden_chest") == 0, "소지금이 충분해도 상자 구매 및 결제 차단")
 	inv.add_item("wood", 12)
 	inv.add_item("vine", 4)
 	check(inv.craft(recipe.id, 2) and inv.quantity("wooden_chest") == 2 and inv.quantity("wood") == 0, "같은 상자 2개 제작")
-	inv.money = 120
-	check(inv.purchase("wooden_chest") and inv.money == 0, "울타리 설치 전 완성품 120원 구매")
+	inv.add_item("wood", 6)
+	inv.add_item("vine", 2)
+	check(inv.craft(recipe.id, 1) and inv.quantity("wooden_chest") == 3 and inv.quantity("vine") == 0, "목재 6개와 덩굴 2개로 상자 한 개 추가 제작")
 	inv.assign_slot(0, "wooden_chest")
 	var standing := grid.home.position + Vector2i(2, 2)
 	var a := standing + Vector2i.RIGHT
@@ -78,5 +79,5 @@ func _initialize() -> void:
 	check(grid.can_place_chest(target, edge), "잔디에서 접근할 수 있으면 농지 옆에 상자 설치 가능")
 	for blocked: Vector2i in [isolated.cell_at(isolated.shop_door), isolated.bed_rect.get_center(), corner - Vector2i.ONE]:
 		check(not isolated.can_place_chest(blocked, blocked + Vector2i.LEFT), "시설·농지·농장 밖 배치 제한")
-	print("나무 상자 제작·구매·설치·철거 검증 %d개, 실패 %d개" % [checks, failures])
+	print("나무 상자 제작·구매 차단·설치·철거 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(int(failures > 0))

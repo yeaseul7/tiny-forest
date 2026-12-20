@@ -141,7 +141,8 @@ func check_world_notices(game: Node) -> void:
 	check(tip.find_children("*", "TextureRect", true, false).is_empty() and tip.icon == null, "레벨업 문구와 명패에 아이콘 없음")
 	progress.record_action("acquire", "wood", "", 5) # 벌목 Lv.2에 필요한 누적 목재 획득
 	progress.record_action("craft", "axe")
-	progress.record_action("chop", "", "axe")
+	progress.record_action("chop", "young_tree", "axe")
+	preload("res://tests/mission_fixture.gd").first_split(progress)
 	check(tip.text == "벌목 Lv.2 레벨 업!" and progress.unread_levels.has_all(["foraging", "logging"]), "확인 전 두 분야의 승급 기록을 보존")
 	check(skill_hint.text == "숙련도" and tip.get_tooltip().is_empty(), "여러 분야가 승급해도 K 키의 툴팁은 기능 이름으로 유지")
 	check(tip.is_visible_in_tree(), "다음 숙련도 달성 때 다시 축하 표시")
@@ -202,6 +203,9 @@ func check_ui_scale(game: Node) -> void:
 		for index in help.UiScale.OPTIONS.size():
 			help._scale_index = index
 			help._apply_scale()
+			var profile := game.get_node("HUD/Stamina") as Control
+			var field := bag.get_node("FieldHUD") as Control
+			check(profile.scale == field.scale and profile.get_global_rect().end.y < game.active_request.get_parent().global_position.y, "UI 배율 %d · %s 프로필과 의뢰 간격" % [index, resolution])
 			bag.set_inventory_open(true)
 			await process_frame
 			var screen := Rect2(Vector2.ZERO, resolution)
@@ -261,7 +265,9 @@ func run() -> void:
 				continue
 			for state in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]:
 				var style := button.get_theme_stylebox(state)
-				if button.theme_type_variation == &"SkillTip":
+				if button.theme_type_variation in [&"DialogueReply", &"FocusedReply"]:
+					check(style is StyleBoxEmpty, "주민 대화 답변은 배경 없이 표시")
+				elif button.theme_type_variation == &"SkillTip":
 					check(style is StyleBoxEmpty, "레벨업 문구는 배경 없이 표시")
 				elif button.theme_type_variation == &"FieldShortcut":
 					if state in [&"normal", &"disabled"]:
@@ -287,8 +293,13 @@ func run() -> void:
 	check(left.get_rect().end.x == right.position.x, "구매와 판매 탭 사이 이음새")
 	check(left.button_pressed and not right.button_pressed, "구매 선택")
 	check(left.get_theme_stylebox("pressed").texture != left.get_theme_stylebox("normal").texture, "선택 상태의 별도 금빛 원화")
-	for tab: Button in shop.catalog_view.get_node("%Tabs").get_children():
+	var categories := shop.catalog_view.get_node("%Tabs") as GridContainer
+	check(categories.columns == 3 and categories.get_child_count() == 6, "구매 분류는 세 열 두 줄")
+	for tab: Button in categories.get_children():
 		check(tab.theme_type_variation == &"RecipeTab", "상점도 제작대와 같은 책갈피 카테고리")
+		var index := tab.get_index()
+		var cell := Vector2(index % 3, floori(index / 3.0))
+		check(tab.get_rect() == Rect2(cell * Vector2(69, 23), Vector2(66, 20)), "구매 분류의 같은 너비와 간격 · " + tab.text)
 	var close_style := left.get_theme_stylebox("normal", &"ShopClose")
 	for control in [shop.header.get_node("%Close"), shop.get_node("%Leave"), bag.get_node("%BagHeader").get_node("%Close")]:
 		check(control.get_theme_stylebox("normal") == close_style, "공통 닫기 명패")

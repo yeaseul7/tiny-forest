@@ -92,6 +92,7 @@ func run() -> void:
 	grid.till(cell)
 	check_seed_unlocks(game, cell)
 	for season in SEASONS.size():
+		player.stamina.restore()
 		# 매 계절 동일한 Lv.1 조건에서 시작한다.
 		inv.progression.levels.farming = 1
 		if season > 0:

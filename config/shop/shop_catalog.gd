@@ -1,7 +1,6 @@
 extends Resource
 
 const Item = preload("res://config/item_definition.gd")
-const RECIPES := -2
 @export var buy_categories: Dictionary[int, String] = {}
 @export var seasonal_seed_order: Dictionary[String, PackedStringArray]
 @export var excluded: PackedStringArray

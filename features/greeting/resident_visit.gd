@@ -25,6 +25,8 @@ var _walking_area: Rect2i
 var _distance := 0.0
 var _retry := 0.0
 var _door_time := 0.0
+var _guiding := false
+var _waiting := false
 const DOOR_SECONDS := 0.55
 
 func configure(actor: Node2D, residents: Node, threshold: Vector2, field: Vector2, road: PackedVector2Array) -> void:
@@ -39,6 +41,7 @@ func configure(actor: Node2D, residents: Node, threshold: Vector2, field: Vector
 	set_physics_process(false)
 
 func wait_at_field(foot: Variant) -> void:
+	_guiding = false
 	place = Place.FARM
 	set_physics_process(false)
 	_stops.clear()
@@ -55,6 +58,30 @@ func wait_at_home() -> void:
 	_actor.position = door
 	_actor.stand()
 	door_changed.emit(0.0)
+
+func approach_from(foot: Vector2) -> void:
+	wait_at_field(foot)
+	_start(Place.TO_FARM, PackedVector2Array([meeting]))
+
+## 회관 진입로를 거꾸로 걸어 큰길을 따라 밭 입구까지 안내한다.
+func guide_to_farm(destination: Vector2, journey: Dictionary) -> void:
+	meeting = destination
+	_walking_area = _walking_area.merge(_grid.village_hall.lot).grow(1).intersection(Rect2i(Vector2i.ZERO, _grid.size))
+	if journey.get("place") == Place.FARM:
+		wait_at_field(journey.foot)
+		return
+	var road: PackedVector2Array = _grid.village_paths.hall.duplicate()
+	road.reverse()
+	if not road.is_empty():
+		road.remove_at(0)
+	var gate: PackedVector2Array = _grid.village_paths.gate
+	if not gate.is_empty():
+		road.append(gate[-1])
+	road.append(destination)
+	_start(Place.TO_FARM, road)
+	_guiding = true
+	_waiting = false
+	restore_journey(journey)
 
 func come_to_farm() -> void:
 	_residents.register(_actor, door)
@@ -90,6 +117,7 @@ func approach_farmer(foot: Vector2) -> void:
 			return
 
 func _start(direction: Place, road: PackedVector2Array) -> void:
+	_guiding = false
 	place = direction
 	_stops = road.duplicate()
 	_detour.clear()
@@ -154,6 +182,14 @@ func advance(delta: float) -> void:
 	# 청크가 화면 밖으로 사라져도 걷는다. 설치 모드로 주민 자체를 숨긴 동안만 멈춘다.
 	if place not in [Place.TO_HOME, Place.TO_FARM] or not _actor.visible or _residents.displacing(_actor):
 		return
+	if _guiding:
+		var gap: float = _actor.position.distance_to(_residents.player.position) / _grid.tile_size
+		if gap >= 3.0 and not _waiting:
+			_waiting = true
+			_actor.stand()
+		if _waiting and gap > 2.0:
+			return
+		_waiting = false
 	if _door_time > 0.0:
 		var elapsed := minf(_door_time, delta)
 		_door_time -= elapsed

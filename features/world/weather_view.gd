@@ -5,6 +5,13 @@ var grid: RefCounted
 var weather: Resource
 @onready var _tint: CanvasModulate = $Tint
 @onready var _sky: Node2D = $Sky
+@onready var _field: ColorRect = $Daylight/Field
+
+func set_hour(hour: float) -> void:
+	# 한낮에는 날씨 원색을 유지하고 화면 복사도 생략한다.
+	_field.visible = hour < 10.0 or hour > 16.0
+	if _field.visible:
+		_field.material.set_shader_parameter("hour", hour)
 
 func _ready() -> void:
 	# 주민이 오늘 날씨에 맞춰 가끔 하는 행동을 쉴지 찾는다.
@@ -24,6 +31,7 @@ func present(next: Resource) -> void:
 		return
 	weather = next
 	_tint.color = weather.tint if weather != null else Color.WHITE
+	_field.material.set_shader_parameter("overcast", 1.0 - smoothstep(0.55, 1.0, _tint.color.r))
 	for emitter in _sky.get_children():
 		_sky.remove_child(emitter)
 		emitter.queue_free()

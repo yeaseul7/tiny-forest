@@ -30,4 +30,4 @@ func _show_slot(id: String, inventory: RefCounted, buying: bool, icons: Dictiona
 	var learned: bool = recipe != null and inventory.progression.learned.has(id)
 	var price: int = recipe.price if recipe else (item.buy_price if buying else item.sell_price)
 	offer.bind_tooltip(item, recipe, inventory, skill)
-	offer.show_offer(icons.get(id, item.icon), price, learned, requirement)
+	offer.show_offer(recipe.icon if recipe else icons.get(id, item.icon), price, learned, requirement)

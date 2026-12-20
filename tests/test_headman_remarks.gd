@@ -79,10 +79,10 @@ func run() -> void:
 	var game = await open_farm()
 	var greeting = game.get_node("FirstGreeting")
 	var inv = game.inventory
-	check((await chat(game)).contains("만든 비료"), "첫 거름을 작물에 주도록 안내")
+	check(await chat(game) in GREETING.idle_lines(game.grid.season_id), "구버전 첫 거름 의뢰가 남아 있어도 평소 대화")
 	inv.add_item("weed")
 	inv.add_item("vine")
-	check(inv.craft(GREETING.FERTILIZER_RECIPE, 1), "소똥 비료를 만들어 제작 성과를 기록")
+	check(inv.craft("recipe_fertilizer", 1), "소똥 비료를 만들어 제작 성과를 기록")
 	check(await chat(game) in GREETING.idle_lines(game.grid.season_id), "비료를 만든 뒤 별도 칭찬 대사 없음")
 	inv.progression.history.record("expand")
 	inv.progression.history.record("harvest", "spinach", "red_spinach")
@@ -91,7 +91,7 @@ func run() -> void:
 	await close_farm()
 	game = await open_farm()
 	greeting = game.get_node("FirstGreeting")
-	check(greeting.headman_remarks == ["manure_tip", "rare_harvest"], "재접속해도 이야기한 성과를 기억")
+	check(greeting.headman_remarks == ["rare_harvest"], "재접속해도 이야기한 성과를 기억")
 	check(await chat(game) == GREETING.REMARK_LINES.farm_expanded, "남은 개간 성과를 이어서 한 번 이야기")
 	for i in 3:
 		check(await chat(game) in GREETING.idle_lines(game.grid.season_id), "성과를 다 이야기하면 평소 이야기 · %d" % (i + 1))

@@ -34,6 +34,7 @@ func setup(ui: Control, is_quick: bool, slot_index: int, thin_bag := false) -> v
 func refresh(id: String, item: Resource, quantity: int, selected: bool) -> void:
 	item_id = id
 	$Icon.texture = item.icon if item != null else null
+	$Icon.modulate.a = 0.4 if _choosing_gift() and not controller.can_offer(id) else 1.0
 	$Count.text = str(quantity) if item != null and (not quick or quantity > 1 or item.consumable or item.kind in [item.Kind.CROP, item.Kind.MATERIAL]) else ""
 	var role := &"slot_selected" if selected else &"slot_normal"
 	var texture: Texture2D = controller.skin_texture(role, null)
@@ -71,8 +72,11 @@ func _tint_socket(color: Color) -> void:
 	$Socket.modulate = color
 	$ThinSocket.modulate = color
 
+func _choosing_gift() -> bool:
+	return controller.has_method("choosing_gift") and controller.choosing_gift()
+
 func _on_slot_input(event: InputEvent) -> void:
-	if not controller.panel.visible or not event is InputEventMouseButton:
+	if _choosing_gift() or not controller.panel.visible or not event is InputEventMouseButton:
 		return
 	if event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		if quick:
@@ -82,7 +86,7 @@ func _on_slot_input(event: InputEvent) -> void:
 		accept_event()
 
 func _get_drag_data(_position: Vector2) -> Variant:
-	if not controller.panel.visible or item_id.is_empty():
+	if _choosing_gift() or not controller.panel.visible or item_id.is_empty():
 		return null
 	var holder := Control.new()
 	var preview := TextureRect.new()

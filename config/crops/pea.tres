@@ -16,7 +16,6 @@ regrowth_seconds = 35
 harvests_per_plant = 2
 seasons = PackedStringArray("spring")
 harvest_seconds = 5.0
-hand_harvest_animation = &"plant"
 min_harvest_grade = 2
 stages = ExtResource("2")
 produce_icon = ExtResource("3")

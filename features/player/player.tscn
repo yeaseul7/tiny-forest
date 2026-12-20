@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://features/player/player.gd" id="1"]
 [ext_resource type="Script" path="res://features/player/player_visual.gd" id="2"]
@@ -7,7 +7,12 @@
 [ext_resource type="Script" path="res://features/tools/hoe_dust.gd" id="6"]
 [ext_resource type="SpriteFrames" path="res://assets/effects/hoe_dust_frames.tres" id="7"]
 [ext_resource type="Script" path="res://features/player/held_item.gd" id="8"]
+[ext_resource type="Script" path="res://features/player/harvest_visual.gd" id="harvest"]
 [ext_resource type="Texture2D" path="res://assets/items/weed.png" id="weed"]
+
+[ext_resource type="Texture2D" path="res://assets/structures/tree_stump.png" id="stump"]
+
+[ext_resource type="Texture2D" path="res://assets/player/c_farmer/fire_cook.png" id="cook_pose"]
 
 [node name="Player" type="Node2D"]
 script = ExtResource("1")
@@ -16,10 +21,27 @@ script = ExtResource("1")
 texture_filter = 1
 offset = Vector2(0, -20)
 
+[node name="FireSeat" type="Sprite2D" parent="."]
+visible = false
+texture_filter = 1
+texture = ExtResource("stump")
+offset = Vector2(0, -3)
+
+[node name="CookingPose" type="Sprite2D" parent="."]
+visible = false
+texture_filter = 1
+texture = ExtResource("cook_pose")
+offset = Vector2(0, -26)
+
 [node name="Visual" type="AnimatedSprite2D" parent="."]
 texture_filter = 1
 offset = Vector2(0, -20)
 script = ExtResource("2")
+
+[node name="CropInHand" type="Sprite2D" parent="."]
+visible = false
+texture_filter = 1
+script = ExtResource("harvest")
 
 [node name="WeedInHand" type="Sprite2D" parent="."]
 visible = false

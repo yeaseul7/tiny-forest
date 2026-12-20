@@ -3,8 +3,8 @@ extends RefCounted
 # 집 그림의 왼쪽 위를 기준으로 문턱, 열린 대문, 앞길을 왕복한다.
 const LOT_SIZE := Vector2i(5, 4)
 const HOUSE_HEIGHT_SCALE := 1.35
-const ACTOR_SCALE := 1.05
-const SEATED_SIZE := Vector2(44, 42)
+const ACTOR_SCALE := 1.0
+const SEATED_SIZE := Vector2(48, 38)
 # 평상의 발선에서 마루 앞으로 내려와 현관 쪽으로 함께 걷는다.
 const SEAT := Vector2(56, 58)
 const DOOR := Vector2(96, 53)
@@ -28,14 +28,16 @@ var indoors: bool:
 	get:
 		return time >= TRIP_END
 var sheltered := false
+var expecting_guest := false
 var waiting_for_player := false
 var outlines: Array[PackedVector2Array] = []
-var _bench_walk := Curve2D.new()
+var _walk := Curve2D.new()
 var _bench_seat := Vector2.ZERO
-var _bench_walk_end := 0.0
+var _walk_end := 0.0
 var _outing_time := 0.0
 var _outing_attempted := false
 var _outing_returning := false
+var _farm_visit := false
 
 # 동쪽 끝의 주민 집터만 마을 경계 밖까지 허용한다. 대문과 앞길은 마을에 남는다.
 func _site_bounds(grid: RefCounted) -> Rect2i:
@@ -47,7 +49,8 @@ func configure(grid: RefCounted, occupied: Dictionary, preferred: Vector2i, save
 	lot = Rect2i()
 	waiting_for_player = false
 	outlines.clear()
-	_bench_walk.clear_points()
+	_walk.clear_points()
+	_farm_visit = false
 	_outing_time = 0.0
 	_outing_attempted = false
 	if grid.home.size.x < 20 or grid.home.size.y < 12:
@@ -108,12 +111,28 @@ func at_door() -> bool:
 	return outside() and time >= TRIP_END - 0.62
 
 func at_village_bench() -> bool:
-	return _bench_walk.point_count > 0 and _outing_time >= _bench_walk_end
+	return not _farm_visit and _walk.point_count > 0 and _outing_time >= _walk_end
+
+func at_farm_gate() -> bool:
+	# 플레이어가 마지막 한 칸에 서 있으면 부딪히기 전에 멈춘 자리에서 인사한다.
+	var remaining := (_walk_end - _outing_time) * OUTING_SPEED
+	return _farm_visit and not _outing_returning and (remaining <= 0.0 or (waiting_for_player and remaining <= 32.0))
+
+func visit_progress() -> float:
+	return _outing_time if _farm_visit and not _outing_returning else 0.0
+
+func prepare_dinner() -> void:
+	# 손님이 먼저 문에 도착해도 화면이 닫힌 사이에 주인이 식탁으로 이동한다.
+	_walk.clear_points()
+	_farm_visit = false
+	_outing_time = 0.0
+	waiting_for_player = false
+	_place(TRIP_END)
 
 func rise_progress() -> float:
 	if at_village_bench():
-		return 1.0 - clampf((_outing_time - _bench_walk_end - BENCH_STEP_SECONDS) / RISE_SECONDS, 0.0, 1.0)
-	return (_outing_time if _bench_walk.point_count > 0 else time) / RISE_SECONDS
+		return 1.0 - clampf((_outing_time - _walk_end - BENCH_STEP_SECONDS) / RISE_SECONDS, 0.0, 1.0)
+	return (_outing_time if _walk.point_count > 0 else time) / RISE_SECONDS
 
 func wants_village_bench(elapsed_days: int, seconds_today: float, clear: bool) -> bool:
 	return clear and elapsed_days % 3 == 0 and seconds_today >= OUTING_START and seconds_today < OUTING_END
@@ -133,7 +152,7 @@ func _place(at: float) -> void:
 	elif indoors:
 		facing = &"idle"
 	else:
-		var motion := to - from if sheltered else from - to
+		var motion := to - from if sheltered or expecting_guest else from - to
 		if absf(motion.x) > absf(motion.y):
 			facing = &"right" if motion.x > 0 else &"left"
 		else:
@@ -141,22 +160,32 @@ func _place(at: float) -> void:
 
 func set_weather(stay_inside: bool, settle := false) -> void:
 	sheltered = stay_inside
-	if settle and lot.has_area() and _bench_walk.point_count == 0:
-		_place(TRIP_END if sheltered else 0.0)
+	if settle and lot.has_area() and _walk.point_count == 0:
+		_place(TRIP_END if sheltered or expecting_guest else 0.0)
 
-func advance(delta: float, player_foot: Vector2, grid: RefCounted = null, visit_square := false) -> void:
+func advance(delta: float, player_foot: Vector2, grid: RefCounted = null, visit_square := false, visit_farm := false) -> void:
 	waiting_for_player = false
 	if not lot.has_area():
 		return
-	if not visit_square:
+	if not visit_square and not visit_farm:
 		_outing_attempted = false
-	if visit_square and not sheltered and time == 0.0 and not _outing_attempted and _bench_walk.point_count == 0:
+	if (visit_square or visit_farm) and not sheltered and not expecting_guest and time == 0.0 and not _outing_attempted and _walk.point_count == 0:
 		_outing_attempted = true
-		_plan_outing(grid)
-	if _bench_walk.point_count > 0:
-		_advance_outing(delta, player_foot, grid, visit_square and not sheltered)
+		if visit_farm:
+			var outside_gate := Vector2i.RIGHT if grid.boundary.east_gate else Vector2i.DOWN
+			var gate: Vector2i = grid.boundary.gate_cell()
+			for goal in [gate + outside_gate, gate + outside_gate * 2, gate]:
+				_plan_walk(grid, goal)
+				if _walk.point_count > 0:
+					_farm_visit = true
+					break
+		elif grid.home.has_point(grid.village_bench_cell):
+			_plan_walk(grid, grid.village_bench_cell + Vector2i.DOWN)
+			_bench_seat = grid.yard_prop_foot(grid.village_bench_cell) + Vector2.DOWN * pixel
+	if _walk.point_count > 0:
+		_advance_outing(delta, player_foot, grid, (visit_farm if _farm_visit else visit_square) and not sheltered and not expecting_guest)
 		return
-	var target := TRIP_END if sheltered else 0.0
+	var target := TRIP_END if sheltered or expecting_guest else 0.0
 	while delta > 0.0 and time != target:
 		var previous_time := time
 		var previous := foot
@@ -173,13 +202,9 @@ func advance(delta: float, player_foot: Vector2, grid: RefCounted = null, visit_
 					facing = &"idle"
 				return
 
-func _plan_outing(grid: RefCounted) -> void:
-	var bench: Vector2i = grid.village_bench_cell
-	if not grid.home.has_point(bench):
-		return
+func _plan_walk(grid: RefCounted, goal: Vector2i) -> void:
 	var start: Vector2i = grid.cell_at(gate_foot()) + Vector2i.DOWN
 	var entry: Vector2 = grid.cell_center(start)
-	var goal := bench + Vector2i.DOWN
 	if not _can_walk_together(grid, gate_foot(), entry):
 		return
 	var pending: Array[Vector2i] = [start]
@@ -201,14 +226,13 @@ func _plan_outing(grid: RefCounted) -> void:
 	while cells[-1] != start:
 		cells.append(previous[cells[-1]])
 	cells.reverse()
-	_bench_walk.bake_interval = pixel
+	_walk.bake_interval = pixel
 	for point: Vector2 in [SEAT, Vector2(56, 67), Vector2(72, 67)]:
-		_bench_walk.add_point(origin + point * pixel)
-	_bench_walk.add_point(gate_foot())
+		_walk.add_point(origin + point * pixel)
+	_walk.add_point(gate_foot())
 	for cell in cells:
-		_bench_walk.add_point(grid.cell_center(cell))
-	_bench_seat = grid.yard_prop_foot(bench) + Vector2.DOWN * pixel
-	_bench_walk_end = RISE_SECONDS + _bench_walk.get_baked_length() / (OUTING_SPEED * pixel)
+		_walk.add_point(grid.cell_center(cell))
+	_walk_end = RISE_SECONDS + _walk.get_baked_length() / (OUTING_SPEED * pixel)
 	_outing_returning = false
 
 func _can_walk_together(grid: RefCounted, from: Vector2, to: Vector2) -> bool:
@@ -219,15 +243,17 @@ func _can_walk_together(grid: RefCounted, from: Vector2, to: Vector2) -> bool:
 	return true
 
 func _outing_foot(at: float) -> Vector2:
-	if at >= _bench_walk_end:
-		return _bench_walk.get_point_position(_bench_walk.point_count - 1).lerp(
-			_bench_seat, clampf((at - _bench_walk_end) / BENCH_STEP_SECONDS, 0.0, 1.0))
-	return _bench_walk.sample_baked(maxf(at - RISE_SECONDS, 0.0) * OUTING_SPEED * pixel)
+	if at >= _walk_end and not _farm_visit:
+		return _walk.get_point_position(_walk.point_count - 1).lerp(
+			_bench_seat, clampf((at - _walk_end) / BENCH_STEP_SECONDS, 0.0, 1.0))
+	return _walk.sample_baked(maxf(at - RISE_SECONDS, 0.0) * OUTING_SPEED * pixel)
 
 func _advance_outing(delta: float, player_foot: Vector2, grid: RefCounted, stay_out := true) -> void:
 	_outing_returning = _outing_returning or not stay_out
-	var sit_start := _bench_walk_end + BENCH_STEP_SECONDS
-	var target := 0.0 if _outing_returning else sit_start + RISE_SECONDS
+	var sit_start := _walk_end + BENCH_STEP_SECONDS
+	var target := _walk_end if _farm_visit else sit_start + RISE_SECONDS
+	if _outing_returning:
+		target = 0.0
 	while delta > 0.0 and _outing_time != target:
 		var step := minf(delta, 0.1)
 		delta -= step
@@ -242,7 +268,7 @@ func _advance_outing(delta: float, player_foot: Vector2, grid: RefCounted, stay_
 				if facing not in [&"rise", &"seated"]:
 					facing = &"idle"
 				return
-		if _outing_time < _bench_walk_end and next < _bench_walk_end and not movement.is_zero_approx() \
+		if _outing_time < _walk_end and next < _walk_end and not movement.is_zero_approx() \
 				and not _can_walk_together(grid, foot, next_foot):
 			_outing_returning = true
 			facing = &"idle"
@@ -250,10 +276,13 @@ func _advance_outing(delta: float, player_foot: Vector2, grid: RefCounted, stay_
 		_outing_time = next
 		foot = next_foot
 		if _outing_time == 0.0:
-			_bench_walk.clear_points()
+			_walk.clear_points()
+			_farm_visit = false
 			_place(0.0)
 			return
-		if _outing_time >= sit_start + RISE_SECONDS:
+		if at_farm_gate():
+			facing = &"idle"
+		elif _outing_time >= sit_start + RISE_SECONDS:
 			facing = &"seated"
 		elif _outing_time <= RISE_SECONDS or _outing_time >= sit_start:
 			facing = &"rise"

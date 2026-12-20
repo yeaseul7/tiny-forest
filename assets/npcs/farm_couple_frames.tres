@@ -84,19 +84,19 @@ region = Rect2(260, 0, 52, 44)
 
 [sub_resource type="AtlasTexture" id="porch0"]
 atlas = ExtResource("porch")
-region = Rect2(0, 0, 48, 59)
+region = Rect2(0, 0, 48, 38)
 
 [sub_resource type="AtlasTexture" id="porch1"]
 atlas = ExtResource("porch")
-region = Rect2(48, 0, 48, 59)
+region = Rect2(48, 0, 48, 38)
 
 [sub_resource type="AtlasTexture" id="porch2"]
 atlas = ExtResource("porch")
-region = Rect2(96, 0, 48, 59)
+region = Rect2(96, 0, 48, 38)
 
 [sub_resource type="AtlasTexture" id="porch3"]
 atlas = ExtResource("porch")
-region = Rect2(144, 0, 48, 59)
+region = Rect2(144, 0, 48, 38)
 
 [sub_resource type="AtlasTexture" id="up0"]
 atlas = ExtResource("walk")

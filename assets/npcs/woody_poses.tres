@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://bhdsocqv4ltqt" path="res://assets/npcs/woody_idle.png" id="idle"]
 [ext_resource type="Texture2D" uid="uid://cnn46l818cnml" path="res://assets/npcs/woody_plane.png" id="plane"]
 [ext_resource type="Texture2D" uid="uid://b4ln6fqs77rde" path="res://assets/npcs/woody_split.png" id="split"]
+[ext_resource type="Texture2D" path="res://assets/npcs/woody_hammer_grip.png" id="hammer"]
 [ext_resource type="Texture2D" uid="uid://ccamm77leshvw" path="res://assets/npcs/woody_walk.png" id="walk"]
 
 [sub_resource type="AtlasTexture" id="boots"]
@@ -52,6 +53,30 @@ region = Rect2(256, 0, 128, 116)
 [sub_resource type="AtlasTexture" id="plane3"]
 atlas = ExtResource("plane")
 region = Rect2(384, 0, 128, 116)
+
+[sub_resource type="AtlasTexture" id="hammer0"]
+atlas = ExtResource("hammer")
+region = Rect2(0, 0, 128, 116)
+
+[sub_resource type="AtlasTexture" id="hammer1"]
+atlas = ExtResource("hammer")
+region = Rect2(128, 0, 128, 116)
+
+[sub_resource type="AtlasTexture" id="hammer2"]
+atlas = ExtResource("hammer")
+region = Rect2(256, 0, 128, 116)
+
+[sub_resource type="AtlasTexture" id="hammer3"]
+atlas = ExtResource("hammer")
+region = Rect2(384, 0, 128, 116)
+
+[sub_resource type="AtlasTexture" id="hammer4"]
+atlas = ExtResource("hammer")
+region = Rect2(512, 0, 128, 116)
+
+[sub_resource type="AtlasTexture" id="hammer5"]
+atlas = ExtResource("hammer")
+region = Rect2(640, 0, 128, 116)
 
 [sub_resource type="AtlasTexture" id="split0"]
 atlas = ExtResource("split")
@@ -144,6 +169,29 @@ animations = [{
 "loop": 0,
 "name": &"plane",
 "speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("hammer0")
+}, {
+"duration": 1.0,
+"texture": SubResource("hammer1")
+}, {
+"duration": 1.0,
+"texture": SubResource("hammer2")
+}, {
+"duration": 1.0,
+"texture": SubResource("hammer3")
+}, {
+"duration": 1.0,
+"texture": SubResource("hammer4")
+}, {
+"duration": 1.0,
+"texture": SubResource("hammer5")
+}],
+"loop": 0,
+"name": &"hammer",
+"speed": 7.0
 }, {
 "frames": [{
 "duration": 1.0,

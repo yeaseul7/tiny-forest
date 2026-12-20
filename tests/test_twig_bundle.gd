@@ -66,21 +66,23 @@ func check_chest_shop() -> void:
 	root.add_child(farm)
 	var inv = farm.inventory
 	var shop = farm.get_node("HUD/SeedShop")
-	inv.money = 120
+	inv.money = 150
 	await shop._enter()
 	shop._open_trade(shop.Page.BUY)
 	shop._choose_category(inv.catalog.wooden_chest.Kind.STORAGE)
 	await process_frame
 	var buy: Button = shop.find_child("Submit", true, false)
-	check(shop.selected == "wooden_chest" and not buy.disabled, "첫 방문부터 보관 탭에서 상자 구매")
+	check(not shop.slots.has("wooden_chest") and not shop.slots.has(RECIPE), "가구 탭에서 나무 상자와 더미 제작법 제외")
+	check(shop.selected == "camp_bed" and not buy.disabled, "간이 침대 구매 가능")
 	click(buy)
-	check(inv.quantity("wooden_chest") == 1 and inv.money == 0, "상점 버튼으로 상자 1개에 120원 결제")
+	check(inv.quantity("camp_bed") == 1 and inv.money == 0, "간이 침대 150원 결제")
 	preload("res://tests/mission_fixture.gd").foraging(inv.progression)
-	shop._choose_category(shop.CATALOG.RECIPES)
+	shop._choose_category(shop.CATALOG.category_for(inv.catalog.weed))
 	await process_frame
 	click(shop.slots[RECIPE])
 	check(not inv.progression.learned.has(RECIPE) and not buy.disabled and shop.detail_view.get_node("%SeedPrice").text == "0원", "잔액 0원에서도 더미 제작법을 직접 선택해 습득 가능")
-	await create_timer(0.35).timeout
+	while Time.get_ticks_msec() < shop.next_trade_ms:
+		await process_frame
 	click(buy)
 	check(inv.progression.learned.has(RECIPE) and inv.progression.learned.has(CHEST) and inv.money == 0, "상점에서 선택한 더미 제작법만 습득")
 	farm.free()
@@ -117,7 +119,7 @@ func unlock_and_craft() -> void:
 	click(bench.slots[RECIPE])
 	check(bench.get_node("%Status").text.contains("채집 Lv.2") and bench.get_node("%Make").disabled, "Lv.1 제작대에서 무료 해금 조건 확인")
 	inv.money = 150
-	check(inv.can_purchase("wooden_chest") and inv.progression.learned.has(CHEST), "Lv.1 상자 구매·제작 가능")
+	check(not inv.can_purchase("wooden_chest") and inv.progression.learned.has(CHEST), "Lv.1부터 나무 상자는 제작 전용")
 	inv.progression.record_action("gather", "twig")
 	check(inv.bag_size() == 18 and not inv.progression.learned.has(RECIPE), "Lv.2 직전")
 	preload("res://tests/mission_fixture.gd").foraging(inv.progression)

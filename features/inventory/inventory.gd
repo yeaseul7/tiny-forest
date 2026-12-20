@@ -274,20 +274,21 @@ func harvest_for_delivery(id: String, amount: int, require_full := true, rooted_
 	return items
 
 func deliver_harvest(id: String, amount: int, recipient: String, rooted_only := false) -> bool:
-	var items := harvest_for_delivery(id, amount, true, rooted_only)
+	return _deliver_items(harvest_for_delivery(id, amount, true, rooted_only), recipient)
+
+# 선물은 가방에서 고른 품질 그대로 한 개를 건넨다.
+func deliver_selected_harvest(id: String, recipient: String) -> bool:
+	if not _crops_by_produce.has(id) or harvested_quantity(id) < 1:
+		return false
+	var items: Dictionary[String, int] = {id: 1}
+	return _deliver_items(items, recipient)
+
+func _deliver_items(items: Dictionary[String, int], recipient: String) -> bool:
 	if items.is_empty():
 		return false
 	for item: String in items:
 		store.take(item, items[item])
 	progression.record_delivery(items, recipient)
-	_finish_change()
-	return true
-
-func deliver_rare_harvest(id: String) -> bool:
-	if not catalog.has(id) or not catalog[id].is_rare_produce or harvested_quantity(id) == 0:
-		return false
-	store.take(id, 1)
-	progression.record_delivery({id: 1} as Dictionary[String, int], "headman")
 	_finish_change()
 	return true
 
@@ -351,7 +352,7 @@ func mastery_reward_ids(skill: String, at_level: int) -> Array[String]:
 func forage_unlocks(at_level: int, seasonal: bool) -> Array[Resource]:
 	var items: Array[Resource] = []
 	for item: Resource in catalog.values():
-		if item is ForageItem and item.required_gather_level == at_level and seasonal == (not item.season.is_empty()):
+		if item is ForageItem and item.habitat != &"dinner" and item.required_gather_level == at_level and seasonal == (not item.season.is_empty()):
 			items.append(item)
 	return items
 
@@ -362,8 +363,13 @@ func unlock_names(skill: String, at_level: int) -> PackedStringArray:
 			names.append(tr(SEASONAL_SEEDS_TITLE))
 			continue
 		var recipe: Resource = progression.recipes.get(id)
-		if (recipe and recipe.initial) or (not recipe and not SHOP.offers(catalog[id])):
+		if recipe and recipe.initial:
 			continue
+		if not recipe and not SHOP.offers(catalog[id]):
+			# 기본 제작법으로만 얻는 품목은 제작법 대신 완성품 이름을 표시한다.
+			var product_recipe: Resource = progression.product_recipes.get(id)
+			if not product_recipe or not product_recipe.initial:
+				continue
 		names.append(tr(recipe.product.display_name) + tr(" 제작법") if recipe else tr(catalog[id].display_name))
 	if skill == "logging" and at_level == 2:
 		names.append(tr(LOGGING_POWER_TITLE))
@@ -478,8 +484,6 @@ func fulfill_shop_order(request: ShopOrder, bargain_day := -1, world_seed := 0) 
 	if total == 0:
 		return 0
 	_paid_request_rewards[request.RECEIPT] = total
-	for id: String in items:
-		progression.history.record("feast_order", id, "", items[id])
 	_settle_sale(items, total)
 	request_rewards_changed.emit()
 	return total
@@ -498,6 +502,15 @@ func discard_from_bag(index: int, id: String, amount: int) -> bool:
 	store.take_at(SLOT_COUNT + index, amount)
 	progression.record_action("discard", id, "", amount)
 	_finish_change()
+	return true
+
+func eat(id: String, stamina: RefCounted) -> bool:
+	var food: Resource = catalog.get(id)
+	if food == null or food.stamina_gain <= 0 or stamina.current >= stamina.MAXIMUM:
+		return false
+	if not consume(id):
+		return false
+	stamina.restore(stamina.current + food.stamina_gain)
 	return true
 
 func consume(id: String, amount: int = 1) -> bool:

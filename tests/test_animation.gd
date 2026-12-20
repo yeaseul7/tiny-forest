@@ -138,10 +138,12 @@ func run() -> void:
 
 func check_ground_frames(visual: AnimatedSprite2D) -> void:
 	for direction in ["down", "left", "right", "up"]:
-		for state in ["idle", "walk", "hands", "hoe", "water", "plant"]:
+		for state in ["idle", "walk", "hands", "hoe", "water", "plant", "harvest", "hoe_harvest"]:
 			var name := StringName(state + "_" + direction)
 			var foot: Vector2 = visual.art.idle_foot if state in ["idle", "walk"] else visual.art.work_foot
 			var frames := visual.sprite_frames
+			if state in ["harvest", "hoe_harvest"]:
+				check(frames.get_frame_count(name) == 7 and not frames.get_animation_loop(name), "%s 수확 동작 7프레임 한 번 재생" % name)
 			for index in frames.get_frame_count(name):
 				var drawn := frames.get_frame_texture(name, index).get_image().get_used_rect()
 				check(drawn.end.y == int(foot.y), "%s %d번 발선" % [name, index])

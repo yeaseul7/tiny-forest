@@ -3,6 +3,8 @@ extends Resource
 
 @export var id: StringName
 @export var icon: Texture2D
+## 야외 작업의 기본 기력 비용에 적용할 백분율.
+@export_range(100, 200) var work_stamina_percent := 100
 ## 월드에 곱하는 색조. HUD에는 적용하지 않는다.
 @export var tint := Color.WHITE
 ## 계절 ID → 그날 이 날씨가 될 확률(0~1). 없는 계절에는 오지 않는다.

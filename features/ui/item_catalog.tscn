@@ -8,10 +8,11 @@ unique_name_in_owner = true
 
 theme_override_constants/separation = 6
 
-[node name="Tabs" type="HFlowContainer" parent="."]
+[node name="Tabs" type="GridContainer" parent="."]
 unique_name_in_owner = true
 script = ExtResource("tabs")
-theme_override_constants/h_separation = 5
+columns = 3
+theme_override_constants/h_separation = 3
 theme_override_constants/v_separation = 3
 
 [node name="ListScroll" type="ScrollContainer" parent="."]

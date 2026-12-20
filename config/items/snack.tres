@@ -1,0 +1,15 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/item_definition.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/items/snack.png" id="icon"]
+
+[resource]
+script = ExtResource("item")
+id = "snack"
+display_name = "간단한 간식"
+description = "산딸기 잼을 얹은 쿠키예요. 이웃과 나눠 먹기 좋아요."
+kind = 8
+icon = ExtResource("icon")
+buy_price = 5
+consumable = true
+stamina_gain = 10

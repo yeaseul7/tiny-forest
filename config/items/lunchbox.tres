@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/item_definition.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/items/lunchbox.png" id="icon"]
+
+[resource]
+script = ExtResource("item")
+id = "lunchbox"
+display_name = "집밥 도시락"
+kind = 8
+icon = ExtResource("icon")
+consumable = true
+stamina_gain = 30

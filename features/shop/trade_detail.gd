@@ -80,12 +80,13 @@ func show_item(item: Resource, inventory: RefCounted, texture: Texture2D, purcha
 func show_recipe(recipe: Resource, inventory: RefCounted, learned: bool) -> void:
 	%RecipeMaterials.visible = recipe != null
 	if recipe:
+		%DetailName.text = tr(recipe.product.display_name) + tr(" 제작법")
 		%HarvestSeasonFact.hide()
 		%DetailSubtitle.show()
 		var skill: String = tr(inventory.progression.skills[recipe.skill].title)
 		%DetailSubtitle.text = tr("%s 제작법") % skill
 		%SeedPriceFact.visible = not learned
-		%SeedPriceKey.text = tr("레시피 가격")
+		%SeedPriceKey.text = tr("제작법 가격")
 		%SeedPrice.text = tr("%d원") % recipe.price
 		%Info.hide()
 		%GrowthFact.hide()

@@ -1,0 +1,201 @@
+extends "res://tests/test_firewood_lesson.gd"
+
+func press(button: Button) -> void:
+	await process_frame
+	click(button.get_global_rect().get_center())
+	await process_frame
+
+func run() -> void:
+	root.size = Vector2i(704, 448)
+	capture = "--capture" in OS.get_cmdline_user_args()
+	var game = await open_farm()
+	game.set_process(false)
+	Fixture.finish_first_greeting(game)
+	var inv = game.inventory
+	var player = game.get_node("Farm/Player")
+	var grid = game.grid
+	var ui = game.get_node("HUD/Cooking")
+	var target: Vector2i = grid.cabin_lot.position + Vector2i(2, 3)
+	var standing: Vector2i = target + Vector2i.LEFT
+	grid.forage.erase(target)
+	player.position = grid.cell_center(standing)
+	player.facing = Vector2i.RIGHT
+	player.get_node("Tilling").clear_mouse_target()
+	inv.select_slot(9)
+	inv.add_item("campfire")
+	inv.add_item("split_firewood", 4)
+	check(grid.place_block(target, standing, inv) == false, "맨손 설치 거절")
+	inv.assign_slot(1, "campfire")
+	inv.select_slot(1)
+	check(grid.place_block(target, standing, inv), "텐트 앞 모닥불 배치")
+	inv.select_slot(9)
+	for id in ui.slots:
+		var dish = inv.catalog[id]
+		inv.add_item(dish.ingredient, 3, dish.ingredient)
+	check(ui.slots.size() == 6, "기본 구이 6종")
+	game.calendar.played_seconds = 680
+	game._process(0.0)
+	player.refresh_visual()
+	key(KEY_SPACE)
+	check(grid.campfires.get(target) == 300.0, "최초 Space 점화")
+	grid.advance_campfires(78)
+	key(KEY_SPACE)
+	check(ui.visible and ui.get_node("Menu").visible and player.crafting_open, "불 옆 Space 메뉴 열기")
+	if not ui.visible:
+		quit(1)
+		return
+	await shot(game, "cook-menu")
+	key(KEY_ENTER)
+	await process_frame
+	check(ui.get_node("Frame").visible, "키보드로 요리 선택")
+	key(KEY_ESCAPE)
+	check(ui.visible and ui.get_node("Menu").visible, "Esc로 모닥불 메뉴 복귀")
+	await press(ui.get_node("%Recipes"))
+	check(ui.get_node("Frame").visible, "요리창 열기")
+	await press(ui.slots.roast_sweet_potato)
+	check(ui.selected.id == "roast_sweet_potato" and ui.get_node("%Gain").text == "+30", "군고구마 선택과 회복량")
+	check(not ui.slots.roast_spinach.get_node("Slot/Lock").visible, "기본 조리법 잠금 표시 없음")
+	await shot(game, "cook-ui")
+	if "--languages" in OS.get_cmdline_user_args():
+		await check_layout(game, ui)
+	await press(ui.get_node("%Start"))
+	check(not ui.visible and not player.crafting_open and inv.quantity("sweet_potato") == 2 and grid.meals.has(target), "시작과 동시에 조작 복귀 및 재료 1개 사용")
+	if not grid.meals.has(target):
+		quit(1)
+		return
+	check(not grid.start_cooking(target, "roast_spinach", inv), "동시 조리 차단")
+	player.stamina.restore(40)
+	player.get_node("Tilling").clear_mouse_target()
+	player.refresh_visual()
+	key(KEY_SPACE)
+	check(ui.visible and ui.get_node("%Cancel").visible, "조리 중 관리 메뉴")
+	await press(ui.get_node("%Rest"))
+	game._process(6.0)
+	check(player.by_fire and player.stamina.current == 46 and grid.meals[target].elapsed == 6.0, "조리와 휴식 병행")
+	await shot(game, "cook-rest")
+	key(KEY_SPACE)
+	var work = player.get_node("Tilling")
+	var plot = grid.bed_rect.get_center()
+	Fixture.stand_by(player, plot)
+	check(work.try_start(), "조리 중 밭 경작 시작")
+	work.advance(3.1)
+	game._process(3.1)
+	check(not grid.can_till(plot) and is_equal_approx(grid.meals[target].elapsed, 9.1), "경작과 조리 동시 진행")
+	await shot(game, "cook-away")
+	grid.set_raining(true)
+	grid.advance_campfires(15)
+	check(is_equal_approx(grid.meals[target].elapsed, 9.1) and grid.campfires[target] == 0, "비로 중단")
+	check(not grid.remove_structure("campfire", target, inv, true), "조리 중 회수 금지")
+	grid.set_raining(false)
+	player.position = grid.cell_center(standing)
+	player.facing = Vector2i.RIGHT
+	work.clear_mouse_target()
+	player.refresh_visual()
+	key(KEY_SPACE)
+	check(ui.visible, "꺼진 화로의 요리 관리")
+	await press(ui.get_node("%Toggle"))
+	check(grid.campfires[target] > 0 and not ui.visible, "메뉴에서 재점화")
+	check(game._save_game(), "요리 저장")
+	game = await open_farm()
+	game.set_process(false)
+	inv = game.inventory
+	grid = game.grid
+	player = game.get_node("Farm/Player")
+	ui = game.get_node("HUD/Cooking")
+	check(grid.meals.has(target) and is_equal_approx(grid.meals[target].elapsed, 9.1), "진행률 및 재료 복원")
+	if not grid.meals.has(target):
+		quit(1)
+		return
+	grid.advance_campfires(5.8)
+	check(not grid.take_meal(target, inv, false), "완료 전 수령 불가")
+	grid.advance_campfires(0.11)
+	check(grid.meals[target].ready and not grid.take_meal(target, inv, true), "완료 순간 취소 거절")
+	game._process(0.0)
+	await shot(game, "cook-ready")
+	check(player.get_node("Visual").visible and not player.get_node("CookingPose").visible, "조리 자세 종료")
+	player.get_node("Tilling").clear_mouse_target()
+	player.refresh_visual()
+	key(KEY_SPACE)
+	check(ui.visible and ui.get_node("%Recipes").text == tr("가져가기"), "완료 메뉴")
+	await press(ui.get_node("%Recipes"))
+	check(inv.quantity("roast_sweet_potato") == 1 and not grid.take_meal(target, inv, false), "메뉴 수령 및 중복 방지")
+	player.stamina.restore(90)
+	check(inv.eat("roast_sweet_potato", player.stamina) and player.stamina.current == 100, "섭취 시 상한 100")
+	check_recipes(grid, inv, player, target)
+	check_parallel(grid, inv, target)
+	game.get_node("Farm/Chests").set_loaded(false)
+	game.get_node("GatherPickup").stop()
+	unload_current_scene()
+	await create_timer(0.25).timeout
+	clean_files()
+	print("모닥불 요리 검증 %d개, 실패 %d개" % [checks, failures])
+	quit(int(failures > 0))
+
+func check_recipes(grid, inv, player, target: Vector2i) -> void:
+	var recipes := {"spinach": [5,12], "young_radish": [7,16], "zucchini": [10,23], "autumn_radish": [8,18], "sweet_potato": [15,30], "winter_carrot": [10,24]}
+	for id in recipes:
+		var dish: String = "roast_" + id
+		var before: int = inv.quantity(id)
+		check(grid.start_cooking(target, dish, inv) and inv.quantity(id) == before - 1, id + " 재료")
+		grid.advance_campfires(recipes[id][0] - 0.1)
+		check(not grid.meals[target].ready, id + " 완료 전")
+		grid.advance_campfires(0.11)
+		check(grid.take_meal(target, inv, false) and inv.quantity(dish) == 1, id + " 완료 후 수령")
+		player.stamina.restore()
+		check(not inv.eat(dish, player.stamina), id + " 최대 체력 소비 방지")
+		player.stamina.restore(0)
+		check(inv.eat(dish, player.stamina) and player.stamina.current == recipes[id][1], id + " 섭취")
+	check(grid.start_cooking(target, "roast_spinach", inv), "취소 준비")
+	check(grid.take_meal(target, inv, true) and not grid.take_meal(target, inv, true) and inv.quantity("spinach") == 2, "취소 한 번만 반환")
+	inv.add_item("red_spinach")
+	inv.remove_item("spinach", 2)
+	check(not grid.start_cooking(target, "roast_spinach", inv) and inv.quantity("red_spinach") == 1, "희귀 재료 보호")
+	grid.campfires[target] = 0.25
+	check(grid.start_cooking(target, "roast_zucchini", inv), "연료 부족 상황")
+	grid.advance_campfires(10)
+	check(grid.meals[target].elapsed == 0.25, "남은 연료만 사용")
+	grid.tend_fire(target, inv)
+	grid.advance_campfires(11)
+	inv.add_item("wood", inv.available("wood"))
+	check(not grid.take_meal(target, inv, false) and grid.meals.has(target), "가방이 가득 차도 완성품 유지")
+	inv.remove_item("wood", 50)
+	check(grid.take_meal(target, inv, false), "공간 확보 후 수령")
+
+
+func check_layout(game, ui) -> void:
+	var controls = game.get_node("HUD/Controls")
+	var original := TranslationServer.get_locale()
+	var scale_index: int = controls._scale_index
+	for lang in ["en", "ja", "zh_CN", "ko"]:
+		TranslationServer.set_locale(lang)
+		root.size = Vector2i(512, 336)
+		controls._scale_index = 4
+		controls._apply_scale()
+		ui._select(ui.selected)
+		await process_frame
+		await process_frame
+		var frame: Rect2 = ui.get_node("Frame").get_global_rect()
+		check(root.get_visible_rect().encloses(frame) and frame.encloses(ui.get_node("%Start").get_global_rect()), lang + " 좁은 창과 최대 배율에서 요리 버튼 표시")
+		await shot(game, "cook-" + lang)
+	TranslationServer.set_locale(original)
+	root.size = Vector2i(704, 448)
+	controls._scale_index = scale_index
+	controls._apply_scale()
+	await process_frame
+
+
+func check_parallel(grid, inv, target: Vector2i) -> void:
+	inv.remove_item("wood", inv.quantity("wood"))
+	var other := target + Vector2i.DOWN
+	grid.campfires[other] = 60.0
+	var credit: int = inv.progression.history.harvested_available("young_radish")
+	check(grid.start_cooking(target, "roast_young_radish", inv) and grid.start_cooking(other, "roast_winter_carrot", inv), "다른 모닥불 동시 조리")
+	check(inv.progression.history.harvested_available("young_radish") == credit - 1, "조리 중 납품 수량 제외")
+	grid.advance_campfires(3)
+	grid.tend_fire(target, inv)
+	grid.advance_campfires(8)
+	check(grid.meals[target].elapsed == 3 and grid.meals[other].ready, "소화 및 완성 독립")
+	check(grid.take_meal(target, inv, true) and inv.progression.history.harvested_available("young_radish") == credit, "취소 시 직접 수확 기록 반환")
+	check(grid.take_meal(other, inv, false), "두 번째 화로에서 수령")
+	check(not inv.sell({"roast_winter_carrot": 1}) and inv.quantity("roast_winter_carrot") == 1, "요리 판매 차단")
+	check(not grid.Meal.valid(["snack", 0.0], inv.catalog) and not grid.Meal.valid(["roast_spinach", 9.0], inv.catalog), "잘못된 요리 저장 거절")

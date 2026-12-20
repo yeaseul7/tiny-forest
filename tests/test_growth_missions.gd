@@ -67,13 +67,12 @@ func run() -> void:
 	var site: Vector2i = grid.bed_rect.end + Vector2i.LEFT
 	inv.select_slot(inv.quick_index("workbench"))
 	check(grid.place_workbench(site, site + Vector2i.DOWN, inv), "지급받은 제작대 설치")
-	check(inv.quantity("spinach_seed") == 6 and inv.progression.farming_xp == 0, "시작 씨앗 여섯 개로 잔치 작물 재배 준비")
+	check(inv.quantity("spinach_seed") == 6 and inv.progression.farming_xp == 0, "시작 씨앗 여섯 개로 첫 작물 재배 준비")
 	var ui = game.get_node("HUD/Inventory")
 	var badge: Control = ui.get_node("%SkillsButton/Unread")
 	check(not badge.visible and not ui.get_node("%SkillTip").visible, "제작대 설치 후 K 버튼에 농사 승급 알림 없음")
 	var saved_progress: Dictionary = inv.snapshot()
 	check(inv.restore_snapshot(saved_progress) and not badge.visible, "제작대 설치 직후 저장을 복원해도 승급 알림 없음")
-	game.get_node("FirstGreeting").feast = game.get_node("FirstGreeting").Feast.ACTIVE
 	ui._set_modal(ui.skills_panel)
 	var skill_rows := ui.get_node("%Skills/%Rows") as VBoxContainer
 	check(skill_rows.get_child_count() == 0 and ui.get_node("%Skills/%Status/Summary").text == "경험치 0 / 24", "농사 탭에는 첫 레벨 경험치 표시")
@@ -88,13 +87,11 @@ func run() -> void:
 		check(grow(cell, "spinach") == "spinach" and inv.harvested_quantity("spinach") == i + 1, "실제 파종·급수·수확 후 전달 가능 수량 증가")
 	check(grow(cell, "spinach", true) == "red_spinach" and inv.harvested_quantity("red_spinach") == 1, "다섯 번째 씨앗에서 붉은 시금치 수확")
 	check(inv.progression.farming_xp == 36 and inv.progression.level("farming") == 2, "한 칸을 갈고 다섯 번 재배해 36 경험치")
-	check(inv.deliver_harvest("spinach", 3, "headman") and inv.progression.farming_xp == 36, "시금치 전달 시 경험치 보존")
-	check(inv.harvested_quantity("spinach") == 1 and inv.harvested_quantity("red_spinach") == 1, "다섯 포기를 길러도 세 포기만 건네고 남은 두 포기는 보존")
+	check(inv.harvested_quantity("spinach") == 4 and inv.harvested_quantity("red_spinach") == 1, "수확물 전량 보존")
+	check(inv.sell({"spinach": 1}), "수확물 판매로 잡초 구매 자금 마련")
 	var greeting = game.get_node("FirstGreeting")
-	greeting.feast = greeting.Feast.DELIVERED
-	greeting.lesson = greeting.Lesson.ASSIGNED
-	inv.progression.learn_recipe(greeting.FERTILIZER_RECIPE)
-	check(inv.progression.unread_goal_skill().is_empty(), "제작법 전수와 농사 경험치 분리")
+	greeting.woody = greeting.Woody.INTRODUCED
+	check(inv.progression.unread_goal_skill().is_empty(), "기본 제작법과 농사 경험치 분리")
 	check(inv.restore_snapshot(inv.snapshot()) and inv.progression.farming_xp == 36, "제작법과 농사 경험치 복원")
 	ui._set_modal(ui.skills_panel)
 	check(not badge.visible and skill_rows.get_child_count() == 0, "승급 확인 후 농사 목표 없음")
@@ -106,11 +103,11 @@ func run() -> void:
 	bench.close()
 	inv.credit_request_rewards(greeting.earned_request_rewards(inv))
 	var balance: int = inv.money
-	check(inv.purchase("weed") and inv.money == balance - 3, "시금치 다섯 포기에 잡초가 없어도 보상으로 잡초 구매")
+	check(inv.purchase("weed") and inv.money == balance - 3, "시금치 다섯 포기에 잡초가 없어도 판매 대금으로 잡초 구매")
 	var vine: Variant = grid.forage.find_key(inv.catalog.vine)
 	check(vine != null and grid.gather(vine, inv), "덩굴 채집")
 	var job = game.get_node("HUD/Workbench").job
-	check(job.start(greeting.FERTILIZER_RECIPE, 1), "전수받은 비료 제작 시작")
+	check(job.start("recipe_fertilizer", 1), "기본 비료 제작 시작")
 	job.advance(2)
 	bench.open()
 	check(not bench.slots.recipe_fertilizer.get_node("Slot/Mission").visible, "첫 제작 후에도 농사 목표 표시 없음")
@@ -121,10 +118,8 @@ func run() -> void:
 	order.accepted = true
 	inv.add_item("young_radish", 3, "young_radish")
 	check(inv.fulfill_shop_order(order) == 145 and inv.progression.level("farming") == 2, "주문은 보상을 지급하고 승급하지 않음")
-	check(order.accept_rare_request(inv) and order.can_deliver_rare_crop(inv), "이미 거둔 희귀 채소도 전달 가능")
 	inv.add_item("hoe")
 	check(grow(cell, "spinach", true, "hoe") == "red_spinach", "실제 호미 수확에서 희귀 시금치를 기록")
-	check(order.deliver_rare_crop(inv) and inv.progression.level("farming") == 2, "첫 호미 수확에서 희귀 작물 전달 가능")
 	inv.add_item("lettuce", 1, "lettuce", "hoe")
 	inv.add_item("lettuce", 1, "lettuce", "hoe")
 	check(inv.progression.farming_xp == 63, "수확 도구와 작물 종류에 관계없이 포기당 4 경험치")
@@ -144,7 +139,9 @@ func run() -> void:
 	check(inv.progression.level("logging") == 1 and inv.quantity("wood") == 3, "벌목으로 목재 세 개 획득")
 	check(inv.sell({"wood": 3}) and inv.quantity("wood") == 0, "첫 목재를 판매")
 	inv.add_item("wood", 2)
-	check(inv.progression.level("logging") == 2 and inv.quantity("wood") == 2, "목재 누적 획득 5개로 벌목 Lv.2")
+	check(inv.progression.level("logging") == 1 and inv.quantity("wood") == 2, "목재 5개를 모아도 장작 패기 전에는 Lv.1")
+	preload("res://tests/mission_fixture.gd").first_split(inv.progression)
+	check(inv.progression.level("logging") == 2 and inv.progression.learned.has("recipe_felling_axe"), "첫 장작 가공 후 벌목 Lv.2와 도끼 제작법")
 	check(notices == ["farming", "foraging", "logging"], "분야별 승급 알림 횟수")
 	var save: Dictionary = inv.snapshot()
 	var money: int = inv.money
@@ -248,26 +245,7 @@ func check_crop_deliveries() -> void:
 	var distinct := {"id": "test_deliver_kinds", "action": "deliver", "detail": "headman", "distinct": true, "goal": 100}
 	check(not goals.is_empty() and restored.progression.progress_for(distinct) == goals.size(), "품질이 두 가지여도 전달한 작물 종류는 한 종")
 
-func check_rare_delivery() -> void:
-	var bag := preload("res://features/inventory/inventory.gd").new(preload("res://config/initial_inventory.tres"))
-	var order := preload("res://features/greeting/shop_order.gd").new()
-	var chest := preload("res://features/inventory/stack_store.gd").new(6, 50)
-	bag.credit_request_rewards({order.RECEIPT: 145} as Dictionary[String, int])
-	check(order.accept_rare_request(bag), "몸보신 채소 부탁 수락")
-	bag.add_item("spinach", 1, "spinach", "hoe")
-	check(bag.sell({"spinach": 1}), "호미 수확물 판매")
-	bag.add_item("spinach", 1, "spinach")
-	check(not order.can_deliver_rare_crop(bag), "직접 기른 작물도 일반 품질이면 전달 불가")
-	bag.add_item("red_spinach", 1, "spinach", "hoe")
-	check(bag.transfer(chest, true, bag.store.find("red_spinach"), 1), "호미 수확물을 상자에 보관")
-	bag.add_item("red_spinach", 1)
-	check(not order.can_deliver_rare_crop(bag), "상자에 둔 희귀 수확물을 선물로 대체할 수 없음")
-	check(bag.restore_snapshot(bag.snapshot()) and bag.transfer(chest, false, chest.find("red_spinach"), 1), "재접속 후 상자에서 호미 수확물 꺼내기")
-	check(order.deliver_rare_crop(bag) and bag.quantity("spinach") == 1 and bag.quantity("red_spinach") == 1, "일반이 맨손 수확이면 호미로 거둔 희귀만 전달")
-	check(not order.deliver_rare_crop(bag) and bag.progression.history.count("harvest_tool", "", "hoe") == 2, "호미 기록은 유지하고 의뢰 중복 납품 차단")
-
 func check_mission_separation() -> void:
-	check_rare_delivery()
 	var progress := Progress.new()
 	for skill in progress.skills.values():
 		for group: Array in skill.missions.values():
@@ -277,8 +255,5 @@ func check_mission_separation() -> void:
 	check(progress.completed.keys() == ["logging_collect_wood"], "구버전에서 벌목 미션만 이관")
 
 	var bag := preload("res://features/inventory/inventory.gd").new(preload("res://config/initial_inventory.tres"))
-	var order := preload("res://features/greeting/shop_order.gd").new()
-	order.wood = order.Wood.WOODY
 	bag.add_item("wood", 5)
-	check(order.hand_wood_to_woody(bag) and bag.quantity("wood") == 0 and order.repair_payment_pending(bag), "우디에게 목재를 전달하고 수리 사례 수령 대기")
-	check(not order.hand_wood_to_woody(bag) and bag.progression.level("logging") == 1, "우디에게 중복 납품할 수 없고 승급은 기본 미션으로만 가능")
+	check(bag.quantity("wood") == 5 and bag.progression.level("logging") == 1, "목재 보유만으로 승급하지 않음")

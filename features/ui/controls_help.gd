@@ -73,11 +73,13 @@ func _apply_scale() -> void:
 		greeting.ui_scale = zoom
 		if greeting.visible:
 			greeting._fit_dialogue()
-	for panel: Control in [$Popup/Frame, hud.get_node("Workbench/Frame"), hud.get_node("Storage/Frame"), shop.get_node("%Trade")]:
+	for panel: Control in [$Popup/Frame, hud.get_node("Workbench/Frame"), hud.get_node("Cooking/Menu"), hud.get_node("Cooking/Frame"), hud.get_node("Storage/Frame"), shop.get_node("%Trade")]:
 		UiScale.center(panel, screen, zoom)
-	for control: Control in [$HelpButton, hud.get_node("Calendar")]:
+	var calendar: Control = hud.get_node("Calendar")
+	for control: Control in [$HelpButton, calendar]:
 		control.pivot_offset = Vector2(control.size.x, 0)
 		control.scale = Vector2.ONE * zoom
+	calendar.position.x = floorf($HelpButton.get_global_rect().position.x) - 6.0 - calendar.size.x
 
 func open_help() -> void:
 	if get_tree().paused or not is_visible_in_tree():

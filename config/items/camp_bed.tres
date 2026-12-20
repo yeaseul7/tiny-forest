@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/item_definition.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/items/camp_bed.png" id="icon"]
+
+[resource]
+script = ExtResource("item")
+id = "camp_bed"
+display_name = "간이 침대"
+description = "텐트 안에서 E로 배치합니다. 누우면 초당 체력을 2 회복합니다."
+kind = 6
+icon = ExtResource("icon")
+buy_price = 150

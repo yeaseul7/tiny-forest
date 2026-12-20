@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/progression/farming_xp_popup.gd" id="popup"]
+
+[node name="FarmingXP" type="VBoxContainer"]
+visible = false
+mouse_filter = 2
+theme_override_constants/separation = 1
+script = ExtResource("popup")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Icon" type="TextureRect" parent="Row"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Amount" type="Label" parent="Row"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"ExperienceGain"
+
+[node name="Progress" type="ProgressBar" parent="."]
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"ExperienceProgress"
+max_value = 1.0
+step = 0.0
+show_percentage = false

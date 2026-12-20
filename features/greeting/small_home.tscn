@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/greeting/small_home.gd" id="event"]
+[ext_resource type="Script" path="res://features/greeting/resident_body.gd" id="body"]
+[ext_resource type="Texture2D" path="res://assets/npcs/woody.png" id="woody"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/woody_frames.tres" id="walk"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/woody_poses.tres" id="poses"]
+[ext_resource type="Texture2D" path="res://assets/structures/starter_tent/roll.png" id="kit"]
+
+[ext_resource type="SpriteFrames" path="res://assets/effects/hoe_dust_frames.tres" id="dust"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/workbench_hammer.png" id="hammer"]
+[ext_resource type="Texture2D" path="res://assets/structures/wooden_fence.png" id="peg"]
+
+[node name="SmallHome" type="Node2D"]
+visible = false
+z_index = 3
+script = ExtResource("event")
+
+[node name="Woody" type="Sprite2D" parent="."]
+texture = ExtResource("woody")
+centered = false
+offset = Vector2(-24, -84)
+scale = Vector2(0.5, 0.5)
+script = ExtResource("body")
+stride_frames = ExtResource("walk")
+stride_height = 103.0
+pose_frames = ExtResource("poses")
+
+[node name="Kit" type="Sprite2D" parent="."]
+texture = ExtResource("kit")
+texture_filter = 1
+
+[node name="Build" type="AnimatedSprite2D" parent="."]
+visible = false
+sprite_frames = ExtResource("poses")
+animation = &"hammer"
+offset = Vector2(0, -54)
+texture_filter = 1
+
+[node name="Peg" type="Sprite2D" parent="Build"]
+texture = ExtResource("peg")
+centered = false
+region_enabled = true
+region_rect = Rect2(17, 20, 14, 22)
+texture_filter = 1
+
+[node name="Hammer" type="Sprite2D" parent="Build"]
+texture = ExtResource("hammer")
+centered = false
+offset = Vector2(-4, -14)
+region_enabled = true
+region_rect = Rect2(0, 2, 20, 18)
+texture_filter = 1
+show_behind_parent = true
+
+[node name="Dust" type="AnimatedSprite2D" parent="."]
+visible = false
+modulate = Color(1, 1, 1, 0.82)
+sprite_frames = ExtResource("dust")
+animation = &"puff"
+offset = Vector2(0, -9)
+texture_filter = 1

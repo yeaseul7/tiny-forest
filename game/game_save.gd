@@ -194,9 +194,8 @@ static func migrate_quest_layers(data: Dictionary) -> void:
 	# 선물을 받았다면 카운터에서 바로 납품할 수 있다. 수령 전에는 카운터에서 이어 받는다.
 	if data.get("shop_intro") in [5, 6]:
 		data["shop_intro"] = 7
-	# 망가진 작업대 납품을 이미 기다리던 농장은 기존 카운터 납품을 유지한다.
-	if data.get("shop_wood_request") == 1:
-		data["shop_wood_request"] = 2
+	if data.get("shop_wood_request") != 4:
+		data.erase("shop_wood_request")
 
 func write(data: Dictionary) -> bool:
 	var bytes := var_to_bytes(data)

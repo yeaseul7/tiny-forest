@@ -1,5 +1,5 @@
 extends SceneTree
-# 시금치를 기다리는 동안 이장님이 우디를 소개하고, 우디가 손도끼 → 작은 나무 → 목재 쓰임새 순으로 요령을 알려 주는지 검증한다.
+# 구버전 농장의 목공 요령과 상점 첫 주문이 독립적으로 진행되는지 검증한다.
 
 const MAIN := preload("res://game/main.tscn")
 const GREETING := preload("res://features/greeting/first_greeting.gd")
@@ -89,20 +89,12 @@ func run() -> void:
 	var placement = game.get_node("StructurePlacement")
 	check(greeting.has_woody and greeting.woody == GREETING.Woody.NONE and not tasks(game).any(func(task): return task.contains("우디")), "소개 전에는 우디 할 일이 없음")
 
-	# 시금치를 기다리는 중 이장님께 말을 걸면 우디를 소개한다.
 	game._open_headman_conversation(false)
 	await process_frame
 	var heard := await listen(game)
-	check(heard == ["시금치를 거두는 건 어렵지 않다네. 다 자라면 맨손으로 따 보게나.", "마을 위쪽에 우디라는 목수가 살고 있다네.", "가면 도움이 될걸세 한번 들러 보게."], "시금치 안내 뒤 우디 소개 두 문장")
-	check(greeting.woody == GREETING.Woody.INTRODUCED and greeting.feast == GREETING.Feast.ACTIVE, "소개를 들어도 시금치 의뢰는 유지")
-	var place: String = GREETING.woody_place(grid)
-	check(place == "밭 북동쪽", "새 농장의 목공소는 시작 밭 북동쪽")
-	check(tasks(game).has("목수 우디 찾아가기\n%s 목공소" % place) and tasks(game).any(func(task): return task.begins_with("시금치 수확하기")), "의뢰 패널에 시금치와 우디 찾아가기를 함께 표시")
-	check(woody_marker(game), "우디 머리 위에 느낌표")
-	game._open_headman_conversation(false)
-	await process_frame
-	heard = await listen(game)
-	check(heard == ["시금치를 거두는 건 어렵지 않다네. 다 자라면 맨손으로 따 보게나."], "우디 소개는 한 번만")
+	check(heard.size() == 1 and not heard[0].contains("우디"), "옛 농장도 이장님 재소개 없음")
+	check(not greeting.can_offer_shop_order(inv) and not woody_marker(game), "이장님 대화 후 주문과 우디 느낌표 없음")
+	check(not str(tasks(game)).contains("우디"), "우디 소개 패널 없음")
 
 	# 우디 근처에서 Space로 말을 걸 수 있고, 멀리서는 걸 수 없다.
 	player.position = grid.woody_foot + Vector2.DOWN * grid.tile_size
@@ -158,65 +150,32 @@ func run() -> void:
 	game._open_woody_conversation()
 	await process_frame
 	check_portrait(game, GREETING.WoodyMood.HAPPY)
-	key(KEY_SPACE)
-	await process_frame
-	check_portrait(game, GREETING.WoodyMood.WORRIED)
-	greeting.get_node("%SkipOffer").pressed.emit()
-	check_portrait(game, GREETING.WoodyMood.NEUTRAL)
-	check(greeting.get_node("%DeclineOffer").is_visible_in_tree() and greeting.shop_order.wood == GREETING.ShopOrder.Wood.NONE, "우디의 수리 의뢰 대사만 건너뜀")
-	greeting.get_node("%DeclineOffer").pressed.emit()
-	check(not greeting.talking_to_woody and greeting.shop_order.wood == GREETING.ShopOrder.Wood.NONE, "평상 수리 의뢰 거절은 수락 상태를 바꾸지 않음")
-	game._open_woody_conversation()
-	await process_frame
 	heard = await listen(game)
-	check(heard[0].begins_with("제법인데?") and heard[1] == "마을회관 평상이 부러졌더라. 잔치 전에 고쳐야겠어.", "목재 쓰임새와 마을회관 평상 수리 이야기")
-	check(heard[-1] == "목재를 구해다줄래? 5개가 모이면 나한테 가져다줘." and tasks(game).has("우디에게 목재 가져가기 0/5"), "수락 대사와 의뢰 패널에서 목재 5개 안내")
-	check(greeting.woody == GREETING.Woody.WOOD and not tasks(game).has("우디와 벌목 이야기하기") and not woody_marker(game), "요령을 다 들으면 우디 할 일 정리")
-	check(inv.progression.level("logging") == 1, "우디 대화만으로 숙련도가 오르지 않음")
-
-	game._open_woody_conversation()
-	await process_frame
-	heard = await listen(game)
-	check(heard == ["목재가 5개 모이면 나한테 가져다줘."], "목재가 부족하면 필요한 수량과 납품 대상 안내")
-
+	check(heard == [GREETING.WOODY_PRAISE] and not woody_marker(game), "벌목 칭찬으로 대화 종료")
+	inv.add_item("wood", 5)
+	var wallet: int = inv.money
+	var wood: int = inv.quantity("wood")
 	check(game._save_game(), "우디 진행 저장")
 	await close_farm()
 	var save := preload("res://game/game_save.gd").new()
 	save.path = path
-	var legacy: Dictionary = save.read(path)
-	legacy["shop_wood_request"] = GREETING.ShopOrder.Wood.ACCEPTED
-	check(save.write(legacy), "예전 상점 목재 납품 의뢰가 진행 중인 저장 준비")
+	for stage in [3, 4, 4]:
+		var legacy: Dictionary = save.read(path)
+		legacy["shop_wood_request"] = stage
+		check(save.write(legacy), "이전 수리 의뢰 저장 준비")
+		game = await open_farm()
+		greeting = game.get_node("FirstGreeting")
+		inv = game.inventory
+		check(greeting.woody == GREETING.Woody.WOOD and inv.progression.learned.has("recipe_fertilizer"), "우디 진행 및 제작법 복원")
+		game._open_woody_conversation()
+		await process_frame
+		heard = await listen(game)
+		check(heard.size() == 1 and heard[0] in GREETING.WOODY_DAILY_LINES, "이전 수리 의뢰가 있어도 일상 대화")
+		check(inv.quantity("wood") == wood and inv.money == wallet + (75 if stage == 4 else 0), "목재 보존, 납품 완료 사례는 한 번만 정산")
+		check(game._save_game() and not save.read(path).has("shop_wood_request"), "수리 의뢰 상태 제거")
+		await close_farm()
 	game = await open_farm()
 	greeting = game.get_node("FirstGreeting")
-	inv = game.inventory
-	check(greeting.woody == GREETING.Woody.WOOD and greeting.feast == GREETING.Feast.ACTIVE, "재접속해도 우디 진행 복원")
-
-	# 우디에게 납품하고, 다른 게임 세션에서 상점을 찾아가 사례를 받는다.
-	var order = greeting.shop_order
-	check(order.woody_active(), "예전 상점 목재 납품을 우디에게 이어서 진행")
-	inv.add_item("wood", 5)
-	var wallet: int = inv.money
-	game._open_woody_conversation()
-	await process_frame
-	heard = await listen(game)
-	check(heard == ["고마워! 이제 수리할 수 있겠어!"], "납품하면 평상을 수리할 수 있다는 감사 인사")
-	check(order.repair_payment_pending(inv) and inv.quantity("wood") == 0 and inv.money == wallet, "우디 납품으로 수리 완료, 사례는 상점에서 지급")
-	check(game._save_game(), "우디에게 납품하고 사례 받기 전 저장")
-	await close_farm()
-	game = await open_farm()
-	greeting = game.get_node("FirstGreeting")
-	inv = game.inventory
-	order = greeting.shop_order
-	var shop = game.get_node("HUD/SeedShop")
-	order.season = "spring"
-	order.accepted = true
-	await shop._enter("나리")
-	check(shop.get_node("%Speech").text.contains("때를 잘 맞추면") and not shop.get_node("%DeliverOrder").is_visible_in_tree(), "수리 보상을 받아도 준비 중인 제철 주문의 대사만 표시")
-	check(order.wood_delivered(inv) and inv.money == wallet + 75, "상점 카운터에서 수리 사례 75원")
-	await shop._close(0.0)
-	await shop._enter("나리")
-	check(inv.money == wallet + 75, "재방문해도 수리 사례 중복 지급 없음")
-	await shop._close(0.0)
 
 	# 이미 나무를 벤 농부는 첫 만남에서 바로 목재 이야기로 넘어간다.
 	greeting.woody = GREETING.Woody.INTRODUCED

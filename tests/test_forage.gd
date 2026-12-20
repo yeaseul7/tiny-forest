@@ -37,6 +37,8 @@ func check_level_boundaries() -> void:
 	var notices: Array[int] = []
 	inv.progression.level_up.connect(func(_skill, level): notices.append(level))
 	for count in range(1, 37):
+		if count == 31:
+			player.stamina.rest(90, true, false)
 		var common: Resource = inv.catalog[["vine", "twig", "pebble"][(count - 1) % 3]]
 		var cell: Vector2i = grid.forage.find_key(common)
 		Fixture.stand_by(player, cell)

@@ -183,8 +183,6 @@ func check_grades(scene: Node, cell: Vector2i) -> void:
 		grid.plant(cell, "spinach_seed")
 		inv.assign_slot(1, id)
 		inv.select_slot(1)
-		if id == "fertilizer":
-			inv.progression.history.record("craft", id)
 		var stock: int = inv.quantity(id)
 		check(work.try_start(), "%s 비료 작업 시작" % id)
 		work.advance(0.5)
@@ -195,7 +193,7 @@ func check_grades(scene: Node, cell: Vector2i) -> void:
 		check(work.try_start(), "%s 비료 작업 재시작" % id)
 		work.advance(1.0)
 		check(grid.is_fertilized(cell) and inv.quantity(id) == stock - 1, "완료 시 선택한 비료만 한 개 소비")
-		check(inv.progression.history.count("first_manure_applied") == 1, "작물에 소똥 비료를 준 첫 기록은 한 번만 남김")
+		check(inv.progression.history.count("first_manure_applied") == 0, "폐지한 첫 거름 의뢰 기록 없음")
 		inv.assign_slot(1, other)
 		var other_stock: int = inv.quantity(other)
 		check(not work.try_start() and inv.quantity(other) == other_stock, "다른 등급도 중복 시비 불가")

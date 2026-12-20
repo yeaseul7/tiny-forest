@@ -31,7 +31,7 @@ func evaluate(condition: Dictionary, delivery_crops: Dictionary[String, Resource
 	return distinct.size() if condition.get("distinct", false) else total
 
 func harvested_available(item: String) -> int:
-	return maxi(0, count("harvest", "", item) - count("sell", item, "harvested") - count("discard", item, "harvested") - count("deliver", item) - count("stored_harvest", item))
+	return maxi(0, count("harvest", "", item) - count("sell", item, "harvested") - count("discard", item, "harvested") - count("deliver", item) - count("cook", item, "harvested") - count("stored_harvest", item))
 
 # 호미 의뢰에 쓸 수 있는 수확물은 누적 수확 기록과 달리 가방·상자 사이를 이동한다.
 func rooted(item: String, storage_key := "") -> int:

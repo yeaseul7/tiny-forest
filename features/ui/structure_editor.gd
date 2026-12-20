@@ -296,6 +296,9 @@ func _refresh_preview() -> void:
 		grid.BUNDLE_ITEM:
 			ghost.texture = ChestView.BUNDLE
 			ghost.position += Guide.furniture_lift(grid.tile_size)
+		grid.CAMPFIRE:
+			ghost.texture = inventory.catalog[item_id].icon
+			ghost.position += Guide.furniture_lift(grid.tile_size)
 		grid.BLOCK_ITEM:
 			ghost.texture = ChestView.BLOCK
 			ghost.position += Guide.furniture_lift(grid.tile_size)

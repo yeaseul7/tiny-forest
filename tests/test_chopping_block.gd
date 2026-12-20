@@ -49,12 +49,16 @@ func check_recipe() -> void:
 	var inv = game.inventory
 	var recipe: Resource = inv.progression.recipes[RECIPE]
 	check(not inv.progression.recipes.has("recipe_twig") and not inv.progression.learned.has("recipe_twig"), "목조 제작대의 나뭇가지 가공 제작법 폐지")
-	check(recipe.skill == "logging" and recipe.required_level == 2 and recipe.price == 30 and recipe.materials == {"wood": 3}, "벌목 Lv.2 · 30원 · 목재 3개")
-	check(inv.mastery_reward_ids("logging", 2).has(BLOCK) and not inv.mastery_reward_ids("logging", 1).has("twig"), "Lv.2 해금에 장작 받침대, Lv.1 해금에서 나뭇가지 가공 제외")
-	inv.money = 30
-	check(not inv.purchase(RECIPE) and inv.money == 30, "벌목 Lv.1은 제작법 구매 거절")
-	inv.progression.levels["logging"] = 2
-	check(inv.purchase(RECIPE) and inv.money == 0 and inv.progression.learned.has(RECIPE), "벌목 Lv.2에 30원으로 제작법 습득")
+	check(recipe.skill == "logging" and recipe.required_level == 1 and recipe.price == 0 and recipe.materials == {"wood": 3}, "벌목 Lv.1 · 무료 · 목재 3개")
+	check(inv.mastery_reward_ids("logging", 1).has(BLOCK) and not inv.mastery_reward_ids("logging", 2).has(BLOCK), "Lv.1 장작 받침대")
+	check(not inv.purchase(RECIPE) and not inv.progression.learned.has(RECIPE), "상점에서 구매 불가")
+	var greeting = game.get_node("FirstGreeting")
+	inv.progression.record_action("chop", "young_tree", "axe")
+	game._open_woody_conversation()
+	for i in 18:
+		if not greeting.talking_to_woody: break
+		tap(KEY_SPACE)
+	check(not greeting.talking_to_woody and inv.money == 0 and inv.progression.learned.has(RECIPE), "우디에게 무료 습득")
 	inv.add_item("wood", 3)
 	check(inv.craft(RECIPE, 1) and inv.quantity(BLOCK) == 1 and inv.quantity("wood") == 0, "목재 3개로 장작 받침대 1개 제작")
 

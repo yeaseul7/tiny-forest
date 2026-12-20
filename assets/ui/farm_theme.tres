@@ -1,8 +1,11 @@
 [gd_resource type="Theme" format=3 uid="uid://cyse3451rggsg"]
 
+[ext_resource type="Texture2D" path="res://assets/ui/stamina_fill.png" id="stamina_fill"]
 [ext_resource type="Texture2D" uid="uid://ob6ypdfdynjg" path="res://assets/ui/bag_frame.png" id="bag"]
 [ext_resource type="Texture2D" uid="uid://vv3x8lv56rc" path="res://assets/ui/button_birch.png" id="birch"]
 [ext_resource type="FontVariation" path="res://assets/fonts/locale_emphasis.tres" id="bold"]
+[ext_resource type="FontFile" path="res://assets/fonts/Galmuri11-Bold.ttf" id="clock_digits"]
+[ext_resource type="FontFile" path="res://assets/fonts/FusionPixel12-Latin.otf" id="clock_symbols"]
 [ext_resource type="Texture2D" uid="uid://c774w4xyipq" path="res://assets/ui/shop_bubble.png" id="bubble"]
 [ext_resource type="Texture2D" uid="uid://6qvjw4vai7f3" path="res://assets/ui/season_calendar_paper.png" id="calendar_paper"]
 [ext_resource type="FontFile" uid="uid://dh5io1n6de4tv" path="res://assets/fonts/Silkscreen-Regular.ttf" id="digits"]
@@ -239,6 +242,9 @@ anti_aliasing = false
 content_margin_right = 18.0
 
 [sub_resource type="StyleBoxEmpty" id="empty"]
+
+[sub_resource type="StyleBoxEmpty" id="dialogue_reply"]
+content_margin_left = 18.0
 
 [sub_resource type="StyleBoxEmpty" id="shortcut_rest"]
 content_margin_left = 4.0
@@ -508,9 +514,9 @@ corner_detail = 1
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="recipe_tab_rest"]
-content_margin_left = 7.0
+content_margin_left = 4.0
 content_margin_top = 2.0
-content_margin_right = 7.0
+content_margin_right = 4.0
 content_margin_bottom = 2.0
 bg_color = Color(0.77, 0.6, 0.39, 1)
 border_width_left = 1
@@ -524,9 +530,9 @@ corner_detail = 1
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="recipe_tab_hover"]
-content_margin_left = 7.0
+content_margin_left = 4.0
 content_margin_top = 2.0
-content_margin_right = 7.0
+content_margin_right = 4.0
 content_margin_bottom = 2.0
 bg_color = Color(0.89, 0.74, 0.51, 1)
 border_width_left = 1
@@ -540,9 +546,9 @@ corner_detail = 1
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="recipe_tab_active"]
-content_margin_left = 7.0
+content_margin_left = 4.0
 content_margin_top = 2.0
-content_margin_right = 7.0
+content_margin_right = 4.0
 content_margin_bottom = 2.0
 bg_color = Color(0.98, 0.84, 0.6, 1)
 border_width_left = 1
@@ -558,12 +564,29 @@ anti_aliasing = false
 content_margin_left = 4.0
 content_margin_top = 8.0
 content_margin_right = 7.0
-content_margin_bottom = 2.0
+content_margin_bottom = 4.0
 texture = ExtResource("calendar_paper")
 texture_margin_left = 36.0
 texture_margin_top = 9.0
 texture_margin_right = 11.0
 texture_margin_bottom = 7.0
+
+[sub_resource type="StyleBoxFlat" id="clock_inset"]
+content_margin_left = 5.0
+content_margin_right = 6.0
+content_margin_top = 1.0
+content_margin_bottom = 1.0
+bg_color = Color(0.32, 0.21, 0.16, 1)
+border_color = Color(0.24, 0.14, 0.10, 1)
+border_width_top = 1
+border_width_left = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="bag_slot_selected"]
 bg_color = Color(0.88, 0.73, 0.53, 1)
@@ -819,7 +842,91 @@ anti_aliasing = false
 bg_color = Color(0.286, 0.188, 0.145, 1)
 anti_aliasing = false
 
+[sub_resource type="StyleBoxFlat" id="stamina_panel"]
+bg_color = Color(0.878431, 0.65098, 0.380392, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.254902, 0.141176, 0.090196, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="stamina_inset"]
+bg_color = Color(0.960784, 0.8, 0.552941, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="stamina_portrait"]
+bg_color = Color(0.984314, 0.831373, 0.607843, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.254902, 0.141176, 0.090196, 1)
+corner_radius_top_left = 17
+corner_radius_top_right = 17
+corner_radius_bottom_right = 17
+corner_radius_bottom_left = 17
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="stamina_mask"]
+bg_color = Color(0.388235, 0.227451, 0.160784, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="stamina_track"]
+bg_color = Color(0.282353, 0.176471, 0.113725, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="stamina_empty"]
+bg_color = Color(0.913725, 0.717647, 0.447059, 1)
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.552941, 0.333333, 0.180392, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+anti_aliasing = false
+
+[sub_resource type="StyleBoxTexture" id="stamina_fill"]
+content_margin_left = 0.0
+content_margin_right = 0.0
+texture = ExtResource("stamina_fill")
+texture_margin_left = 2.0
+texture_margin_right = 2.0
+
 [resource]
+StaminaPanel/base_type = &"Panel"
+StaminaPanel/styles/panel = SubResource("stamina_panel")
+StaminaInset/base_type = &"Panel"
+StaminaInset/styles/panel = SubResource("stamina_inset")
+StaminaPortrait/base_type = &"Panel"
+StaminaPortrait/styles/panel = SubResource("stamina_portrait")
+StaminaMask/base_type = &"Panel"
+StaminaMask/styles/panel = SubResource("stamina_mask")
+StaminaTrack/base_type = &"Panel"
+StaminaTrack/styles/panel = SubResource("stamina_track")
+StaminaWell/base_type = &"Panel"
+StaminaWell/styles/panel = SubResource("stamina_empty")
+StaminaGauge/base_type = &"ProgressBar"
+StaminaGauge/styles/background = SubResource("empty")
+StaminaGauge/styles/fill = SubResource("stamina_fill")
 WalnutBacking/base_type = &"Panel"
 WalnutBacking/styles/panel = SubResource("walnut")
 default_font = ExtResource("regular")
@@ -843,8 +950,20 @@ Button/styles/hover = SubResource("Button_hover")
 Button/styles/hover_pressed = SubResource("Button_pressed")
 Button/styles/normal = SubResource("Button_normal")
 Button/styles/pressed = SubResource("Button_pressed")
+CalendarClock/base_type = &"PanelContainer"
+CalendarClock/styles/panel = SubResource("clock_inset")
+CalendarClock/colors/morning = Color(0.43, 0.25, 0.16, 1)
+CalendarClock/colors/day = Color(0.19, 0.31, 0.28, 1)
+CalendarClock/colors/sunset = Color(0.45, 0.19, 0.20, 1)
+CalendarClock/colors/night = Color(0.15, 0.17, 0.33, 1)
 CalendarDate/base_type = &"Label"
 CalendarDate/fonts/font = ExtResource("bold")
+CalendarMoon/base_type = &"Label"
+CalendarMoon/fonts/font = ExtResource("clock_symbols")
+CalendarMoon/colors/font_color = Color(1, 0.85, 0.44, 1)
+CalendarTime/base_type = &"Label"
+CalendarTime/colors/font_color = Color(1, 0.92, 0.74, 1)
+CalendarTime/fonts/font = ExtResource("clock_digits")
 CategoryTab/base_type = &"Button"
 CategoryTab/colors/font_hover_pressed_color = Color(0.22, 0.145, 0.114, 1)
 CategoryTab/colors/font_pressed_color = Color(0.22, 0.145, 0.114, 1)
@@ -867,6 +986,23 @@ DialogueChoice/styles/hover = SubResource("choice_hover")
 DialogueChoice/styles/hover_pressed = SubResource("choice_pressed")
 DialogueChoice/styles/normal = SubResource("choice_wood")
 DialogueChoice/styles/pressed = SubResource("choice_pressed")
+DialogueReply/base_type = &"Button"
+DialogueReply/colors/font_color = Color(0.263, 0.157, 0.082, 1)
+DialogueReply/colors/font_focus_color = Color(0.224, 0.333, 0.161, 1)
+DialogueReply/colors/font_hover_color = Color(0.263, 0.157, 0.082, 1)
+DialogueReply/colors/font_hover_pressed_color = Color(0.16, 0.235, 0.11, 1)
+DialogueReply/colors/font_pressed_color = Color(0.16, 0.235, 0.11, 1)
+DialogueReply/styles/disabled = SubResource("dialogue_reply")
+DialogueReply/styles/focus = SubResource("empty")
+DialogueReply/styles/hover = SubResource("dialogue_reply")
+DialogueReply/styles/hover_pressed = SubResource("dialogue_reply")
+DialogueReply/styles/normal = SubResource("dialogue_reply")
+DialogueReply/styles/pressed = SubResource("dialogue_reply")
+FocusedReply/base_type = &"DialogueReply"
+FocusedReply/colors/font_hover_color = Color(0.224, 0.333, 0.161, 1)
+ReplyCursor/base_type = &"Label"
+ReplyCursor/colors/font_color = Color(0.224, 0.333, 0.161, 1)
+ReplyCursor/fonts/font = ExtResource("bold")
 DiscardChoice/base_type = &"QuantityButton"
 DiscardChoice/styles/disabled = SubResource("menu_row_plain")
 DiscardChoice/styles/hover = SubResource("menu_row_highlight")
@@ -903,6 +1039,11 @@ FieldShortcutHint/colors/font_color = Color(0.98, 0.91, 0.773, 1)
 FieldShortcutHint/styles/normal = SubResource("tooltip")
 HScrollBar/styles/scroll = SubResource("horizontal_scroll_track")
 HScrollBar/styles/scroll_focus = SubResource("horizontal_scroll_track")
+ExperienceProgress/base_type = &"WorkGaugeComplete"
+ExperienceProgress/styles/background = SubResource("walnut")
+ExperienceGain/base_type = &"HudText"
+ExperienceGain/colors/font_color = Color(1, 0.85, 0.43, 1)
+ExperienceGain/fonts/font = ExtResource("bold")
 HudText/base_type = &"Label"
 HudText/colors/font_color = Color(0.957, 0.867, 0.714, 1)
 HudText/colors/font_outline_color = Color(0.22, 0.157, 0.098, 1)
@@ -928,6 +1069,8 @@ OfferSlot/styles/pressed = SubResource("offer_gold")
 PageTitle/base_type = &"Label"
 PlacementFace/base_type = &"PanelContainer"
 PlacementFace/styles/panel = SubResource("placement_face")
+PortraitFrame/base_type = &"Panel"
+PortraitFrame/styles/panel = SubResource("placement_plaque")
 PlacementPlaque/base_type = &"PanelContainer"
 PlacementPlaque/styles/panel = SubResource("placement_plaque")
 ProgressBar/styles/background = SubResource("track")

@@ -21,17 +21,24 @@ var crafting_open := false
 var storage_open := false
 var shop_open := false
 var greeting_open := false
+# 농장 안내 중에는 대화 잠금을 유지하고 걷기만 허용한다.
+var following_headman := false
 var menu_or_dialogue_open: bool:
 	get: return storage_open or inventory_open or shop_open or crafting_open or greeting_open
 var _bench_approach := Vector2.INF
+const NO_FIRE := Vector2i(-1, -1)
+var _rest_fire := NO_FIRE
+var by_fire: bool:
+	get: return _rest_fire != NO_FIRE
 var is_seated: bool:
-	get: return _bench_approach.is_finite()
+	get: return by_fire or _bench_approach.is_finite()
 var standing_position: Vector2:
-	get: return _bench_approach if is_seated else position
+	get: return _bench_approach if _bench_approach.is_finite() else position
 var standing_facing: Vector2i:
-	get: return occupied_cell() - grid.cell_at(_bench_approach) if is_seated else facing
+	get: return occupied_cell() - grid.cell_at(_bench_approach) if _bench_approach.is_finite() else facing
 var interaction_blocked: bool:
 	get: return menu_or_dialogue_open or is_seated
+var stamina := preload("res://features/player/stamina.gd").new()
 var inventory: RefCounted
 var placement: Node
 var residents: Node
@@ -55,6 +62,7 @@ func configure(farm_grid: RefCounted, speed: float, start_cell: Vector2i, equipm
 	grid = farm_grid
 	tiles_per_second = speed
 	_bench_approach = Vector2.INF
+	_rest_fire = NO_FIRE
 	is_moving = false
 	_pending_direction = Vector2i.ZERO
 	position = grid.cell_center(start_cell)
@@ -62,6 +70,7 @@ func configure(farm_grid: RefCounted, speed: float, start_cell: Vector2i, equipm
 	facing = Vector2i.DOWN
 	$Tilling.configure(self, grid, equipment if equipment != null else selected_equipment())
 	$Visual.configure_display(grid.tile_size)
+	$FireSeat.scale = Vector2.ONE * grid.tile_size / 40.0
 	$WorkIndicator.scale = Vector2.ONE * grid.tile_size / 32.0
 	refresh_visual()
 	tile_changed.emit(current_cell)
@@ -86,12 +95,77 @@ func _sync_equipment() -> void:
 		_equipped_id = id
 	refresh_visual()
 
+func face_guide(foot: Vector2) -> void:
+	_clear_movement_input()
+	is_moving = false
+	var offset := foot - position
+	facing = Vector2i(signf(offset.x), 0) if absf(offset.x) >= absf(offset.y) else Vector2i(0, signf(offset.y))
+	diagonal_aim = Vector2i.ZERO
+	refresh_visual()
+
+# 대화 연출이 발 위치를 정하는 동안에도 평소와 같은 이동 프레임과 타일 신호를 사용한다.
+func walk_with_guide(foot: Vector2) -> void:
+	var previous := occupied_cell()
+	var direction := foot - position
+	if direction.is_zero_approx():
+		return
+	position = foot
+	is_moving = true
+	_face_movement(Vector2i(signf(direction.x), 0) if absf(direction.x) > absf(direction.y) else Vector2i(0, signf(direction.y)))
+	if occupied_cell() != previous:
+		tile_changed.emit(occupied_cell())
+	refresh_visual()
+
 func finish_dialogue() -> void:
 	_clear_movement_input()
 	greeting_open = false
 
-func can_sit_on_bench() -> bool:
+func _can_sit() -> bool:
 	if interaction_blocked or is_moving or $Tilling.is_working() or placement == null or placement.editing or placement.active():
+		return false
+	return true
+
+func can_rest_at(cell: Vector2i) -> bool:
+	return grid.campfires.get(cell, 0.0) > 0.0 and not grid.raining and occupied_cell().distance_squared_to(cell) == 1 and not grid.crosses_fence(position, grid.cell_center(cell))
+
+func nearby_fire() -> Vector2i:
+	if not _can_sit() or grid.campfires.is_empty():
+		return NO_FIRE
+	for direction: Vector2i in [facing, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		var cell := occupied_cell() + direction
+		if can_rest_at(cell):
+			return cell
+	return NO_FIRE
+
+func sit_by_fire(cell := NO_FIRE) -> bool:
+	if cell == NO_FIRE:
+		cell = nearby_fire()
+	if not _can_sit() or cell == NO_FIRE or not can_rest_at(cell):
+		return false
+	_rest_fire = cell
+	_clear_movement_input()
+	$Tilling.clear_mouse_target()
+	refresh_visual()
+	return true
+
+func advance_rest(delta: float, sleeping: bool) -> void:
+	if by_fire:
+		if not can_rest_at(_rest_fire):
+			stand_up()
+			return
+		# 마지막 프레임에는 남은 연료 시간만 회복에 반영한다.
+		delta = minf(delta, grid.campfires[_rest_fire])
+	stamina.rest(delta, is_seated, sleeping, by_fire)
+
+func holds_skewer(cell: Vector2i) -> bool:
+	return by_fire and _rest_fire == cell and cell.y == occupied_cell().y and grid.meals.has(cell) and not grid.meals[cell].ready
+
+func check_fire() -> void:
+	if by_fire and not can_rest_at(_rest_fire):
+		stand_up()
+
+func can_sit_on_bench() -> bool:
+	if not _can_sit():
 		return false
 	var cell := occupied_cell() + facing
 	if grid.yard_props.get(cell, "") != "bench":
@@ -116,7 +190,12 @@ func sit_on_bench() -> void:
 	refresh_visual()
 	tile_changed.emit(occupied_cell())
 
-func stand_from_bench() -> void:
+func stand_up() -> void:
+	stamina.rest(0.0, false, false)
+	if by_fire:
+		_rest_fire = NO_FIRE
+		refresh_visual()
+		return
 	facing = standing_facing
 	position = _bench_approach
 	_bench_approach = Vector2.INF
@@ -138,9 +217,9 @@ func _input(event: InputEvent) -> void:
 		return
 	for action in MOVE_ACTIONS:
 		if event.is_action(action):
-			if not event.echo and not menu_or_dialogue_open:
+			if not event.echo and (following_headman or not menu_or_dialogue_open):
 				if is_seated:
-					stand_from_bench()
+					stand_up()
 				_held_move_keys[key] = action
 				var direction := input_direction()
 				if placement != null and placement.active():
@@ -167,7 +246,7 @@ func _move_pressed(action: StringName) -> bool:
 	return false
 
 func input_direction() -> Vector2i:
-	if menu_or_dialogue_open:
+	if menu_or_dialogue_open and not following_headman:
 		return Vector2i.ZERO
 	var horizontal := int(_move_pressed(&"move_right")) - int(_move_pressed(&"move_left"))
 	var vertical := int(_move_pressed(&"move_down")) - int(_move_pressed(&"move_up"))
@@ -185,7 +264,7 @@ func _physics_process(delta: float) -> void:
 	if grid == null:
 		return
 	var direction := Vector2i.ZERO
-	if not menu_or_dialogue_open and not ($Tilling.is_working() and $Tilling.active_action == "weed_pull"):
+	if (following_headman or not menu_or_dialogue_open) and not ($Tilling.is_working() and $Tilling.active_action == "weed_pull"):
 		direction = input_direction()
 		if direction == Vector2i.ZERO and _pending_direction != Vector2i.ZERO and not MOVE_ACTIONS.any(_move_pressed):
 			# 눌렀다 떼는 입력이 물리 프레임 사이에 끝나도 한 번 움직인다.
@@ -193,7 +272,7 @@ func _physics_process(delta: float) -> void:
 	_pending_direction = Vector2i.ZERO
 	if direction != Vector2i.ZERO:
 		if is_seated:
-			stand_from_bench()
+			stand_up()
 		if $Tilling.is_working():
 			$Tilling.cancel()
 		_face_movement(direction)
@@ -213,16 +292,27 @@ func refresh_visual() -> void:
 	if grid == null:
 		return
 	$Tilling.update_target()
-	$Shadow.visible = not is_seated
+	var roasting := holds_skewer(_rest_fire)
+	$CookingPose.visible = roasting
+	$Visual.visible = not roasting
+	if roasting:
+		$CookingPose.scale = $Visual.scale
+		$CookingPose.flip_h = _rest_fire.x < occupied_cell().x
+	$FireSeat.visible = by_fire and not roasting
+	$Shadow.visible = not is_seated or by_fire
 	if is_seated:
 		$Visual.pause()
-		$Visual.animation = &"sit_down"
+		$Visual.animation = &"sit_fire" if by_fire else &"sit_down"
 		$HeldItem.hide()
 		$WorkIndicator.hide()
 		return
 	var work = $Tilling
 	var prefix: StringName = work.work_animation if work.is_working() else &"hands"
 	$Visual.update_state(facing, is_moving, tiles_per_second, work.is_working(), prefix)
+	if work.is_working() and work.active_action == "harvest":
+		$CropInHand.present(work.work_cell, work.progress)
+	else:
+		$CropInHand.clear()
 	if prefix == &"weed_pull":
 		$Visual.frame = mini(5, floori(work.progress * 6))
 		var unit: float = grid.tile_size / 32.0
@@ -266,7 +356,7 @@ func _sync_held_item() -> void:
 	if grid == null:
 		return
 	var item: Resource = inventory.selected_item() if inventory != null else null
-	if $Tilling.is_working() and $Tilling.active_tool == bare_hands_tool:
+	if $Tilling.is_working() and ($Tilling.active_tool == bare_hands_tool or $CropInHand.visible):
 		item = null
 	$HeldItem.sync_visual(item, facing, is_moving, $Tilling.is_working(), $Visual)
 

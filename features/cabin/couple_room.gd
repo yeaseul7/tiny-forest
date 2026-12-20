@@ -4,6 +4,8 @@ const WINDOW_SPOT := Vector2(141, 83)
 const WINDOW_LEFT := Vector2(110, 86)
 const WINDOW_FRONT := Vector2(144, 107)
 @onready var couple: AnimatedSprite2D = $Layout/Actors/Host/Couple
+var dining := false
+var _dialogue_scale := 1.0
 var _quiet := false
 var _talking := false
 
@@ -11,6 +13,41 @@ func _ready() -> void:
 	super()
 	visibility_changed.connect(_refresh_window_pose)
 	_refresh_window_pose()
+
+func begin_dinner(dialogue_scale := 1.0) -> void:
+	dining = true
+	_dialogue_scale = dialogue_scale
+	_talking = false
+	_quiet = false
+	host.position = Vector2(61, 122)
+	host.show()
+	guest.position = Vector2(110, 140)
+	facing = Vector2i.LEFT
+	stop_walking()
+	show()
+	_fit_room()
+	_refresh_window_pose()
+
+func _fit_room() -> void:
+	if not dining:
+		super()
+		return
+	# 대화창 위에 식탁과 세 사람을 함께 담는다.
+	var screen := preload("res://features/ui/ui_scale.gd").safe_area(get_viewport(), get_window())
+	var available := minf(screen.size.y * 0.64, screen.size.y - 155.0 * _dialogue_scale - 15.0)
+	var factor := minf(screen.size.x / 150.0, maxf(available, 80.0) / 98.0)
+	layout.scale = Vector2.ONE * factor
+	var left := maxf(0, (screen.size.x - 288 * factor) * 0.5)
+	layout.position = (screen.position + Vector2(left, available * 0.47 - 121 * factor)).round()
+
+func sit_for_dinner() -> void:
+	guest.position = Vector2(89, 154)
+	guest.play(&"sit_down")
+
+func end_dinner() -> void:
+	hide()
+	dining = false
+	host.position = WINDOW_SPOT
 
 func set_couple_present(present: bool, quiet: bool) -> void:
 	if present == host.visible and quiet == _quiet:

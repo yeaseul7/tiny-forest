@@ -1,0 +1,16 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/cooked_food.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/items/cooking/roast_spinach.png" id="icon"]
+
+[resource]
+script = ExtResource("item")
+id = "roast_spinach"
+display_name = "구운 시금치"
+description = "모닥불에서 노릇하게 구운 음식이에요."
+kind = 8
+icon = ExtResource("icon")
+consumable = true
+stamina_gain = 12
+ingredient = "spinach"
+cook_seconds = 5

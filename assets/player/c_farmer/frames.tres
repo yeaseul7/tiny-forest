@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://datqw76idxj1p" path="res://assets/player/c_farmer/water.png" id="4"]
 [ext_resource type="Texture2D" uid="uid://dw518r0lux1l0" path="res://assets/player/c_farmer/plant.png" id="5"]
 [ext_resource type="Texture2D" uid="uid://d7x2rxyam164" path="res://assets/player/c_farmer/shake.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/player/c_farmer/rest.png" id="rest"]
 [ext_resource type="Texture2D" uid="uid://cfkmybvspuy3l" path="res://assets/player/c_farmer/seated.png" id="seated"]
 [ext_resource type="Texture2D" uid="uid://b7ffp51d133n5" path="res://assets/player/c_farmer/weed_pull.png" id="weed_pull"]
 
@@ -649,8 +650,220 @@ region = Rect2(288, 288, 72, 96)
 atlas = ExtResource("weed_pull")
 region = Rect2(360, 288, 72, 96)
 
+[sub_resource type="AtlasTexture" id="fireside"]
+atlas = ExtResource("rest")
+region = Rect2(96, 0, 48, 72)
+
 [resource]
 animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("plant_down_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("weed_pull_down_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("weed_pull_down_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("weed_pull_down_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("weed_pull_down_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("weed_pull_down_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("hoe_down_0")
+}],
+"loop": 0,
+"name": &"harvest_down",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("plant_left_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("weed_pull_left_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("weed_pull_left_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("weed_pull_left_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("weed_pull_left_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("weed_pull_left_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("hoe_left_0")
+}],
+"loop": 0,
+"name": &"harvest_left",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("plant_right_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("weed_pull_right_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("weed_pull_right_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("weed_pull_right_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("weed_pull_right_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("weed_pull_right_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("hoe_right_0")
+}],
+"loop": 0,
+"name": &"harvest_right",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("plant_up_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("weed_pull_up_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("weed_pull_up_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("weed_pull_up_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("weed_pull_up_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("weed_pull_up_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("hoe_up_0")
+}],
+"loop": 0,
+"name": &"harvest_up",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("hoe_down_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("hoe_down_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("hoe_down_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("hoe_down_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("weed_pull_down_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("weed_pull_down_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("hoe_down_0")
+}],
+"loop": 0,
+"name": &"hoe_harvest_down",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("hoe_left_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("hoe_left_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("hoe_left_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("hoe_left_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("weed_pull_left_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("weed_pull_left_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("hoe_left_0")
+}],
+"loop": 0,
+"name": &"hoe_harvest_left",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("hoe_right_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("hoe_right_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("hoe_right_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("hoe_right_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("weed_pull_right_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("weed_pull_right_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("hoe_right_0")
+}],
+"loop": 0,
+"name": &"hoe_harvest_right",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("hoe_up_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("hoe_up_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("hoe_up_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("hoe_up_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("weed_pull_up_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("weed_pull_up_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("hoe_up_0")
+}],
+"loop": 0,
+"name": &"hoe_harvest_up",
+"speed": 7.0
+}, {
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("hands_down_0")
@@ -1130,6 +1343,14 @@ animations = [{
 "loop": 1,
 "name": &"shake_up",
 "speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("fireside")
+}],
+"loop": 0,
+"name": &"sit_fire",
+"speed": 1.0
 }, {
 "frames": [{
 "duration": 1.0,

@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[node name="DialogueReply" type="Button"]
+custom_minimum_size = Vector2(0, 24)
+theme_type_variation = &"DialogueReply"
+mouse_default_cursor_shape = 2
+alignment = 0
+
+[node name="Cursor" type="Label" parent="."]
+visible = false
+anchor_bottom = 1.0
+offset_right = 12.0
+mouse_filter = 2
+theme_type_variation = &"ReplyCursor"
+text = ">"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[connection signal="focus_entered" from="." to="Cursor" method="show"]
+[connection signal="focus_exited" from="." to="Cursor" method="hide"]
+[connection signal="focus_entered" from="." to="." method="set" binds=["theme_type_variation", &"FocusedReply"]]
+[connection signal="focus_exited" from="." to="." method="set" binds=["theme_type_variation", &"DialogueReply"]]
+[connection signal="mouse_entered" from="." to="." method="grab_focus"]

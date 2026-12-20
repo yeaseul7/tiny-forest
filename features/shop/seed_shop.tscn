@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://features/ui/dialogue_frame.tscn" id="dialogue_frame"]
+[ext_resource type="PackedScene" path="res://features/ui/dialogue_reply.tscn" id="reply"]
 [ext_resource type="PackedScene" path="res://features/ui/wood_frame.tscn" id="wood_frame"]
 [ext_resource type="Script" path="res://features/shop/seed_shop.gd" id="script"]
 [ext_resource type="AudioStream" path="res://assets/audio/coin.wav" id="sound"]
@@ -31,7 +32,7 @@ script = ExtResource("script")
 unique_name_in_owner = true
 mouse_filter = 2
 offset_right = 526
-offset_bottom = 154
+offset_bottom = 176
 
 [node name="Portrait" type="TextureRect" parent="Dialogue"]
 unique_name_in_owner = true
@@ -68,114 +69,89 @@ anchor_bottom = 1.0
 [node name="Requests" type="VBoxContainer" parent="Dialogue"]
 unique_name_in_owner = true
 mouse_filter = 2
-anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -230.0
-offset_right = -16.0
-offset_top = -40.0
-offset_bottom = -16.0
-grow_horizontal = 0
-grow_vertical = 0
+offset_left = 146.0
+offset_right = -22.0
+offset_top = -98.0
+offset_bottom = -18.0
+alignment = 2
 
-[node name="OrderChoices" type="HBoxContainer" parent="Dialogue/Requests"]
+[node name="OrderChoices" type="VBoxContainer" parent="Dialogue/Requests"]
 unique_name_in_owner = true
 visible = false
-alignment = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 mouse_filter = 2
 
-[node name="DeclineOrder" type="Button" parent="Dialogue/Requests/OrderChoices"]
+[node name="OfferNext" type="Button" parent="Dialogue/Requests/OrderChoices"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(62, 24)
+custom_minimum_size = Vector2(92, 24)
+size_flags_horizontal = 8
 theme_type_variation = &"DialogueChoice"
 mouse_default_cursor_shape = 2
-text = "거절"
+text = "다음"
 
-[node name="FirstOrder" type="Button" parent="Dialogue/Requests/OrderChoices"]
+[node name="FirstOrder" parent="Dialogue/Requests/OrderChoices" instance=ExtResource("reply")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(62, 24)
-theme_type_variation = &"DialogueChoice"
-mouse_default_cursor_shape = 2
-text = "수락"
+text = "좋아요! 잘 키워 볼게요."
 
-[node name="DeliveryChoices" type="HBoxContainer" parent="Dialogue/Requests"]
+[node name="CautiousOrder" parent="Dialogue/Requests/OrderChoices" instance=ExtResource("reply")]
+unique_name_in_owner = true
+text = "처음이지만 해 볼게요."
+
+[node name="DeclineOrder" parent="Dialogue/Requests/OrderChoices" instance=ExtResource("reply")]
+unique_name_in_owner = true
+text = "다음에 할게요."
+
+[node name="DeliveryChoices" type="VBoxContainer" parent="Dialogue/Requests"]
 unique_name_in_owner = true
 visible = false
-alignment = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 mouse_filter = 2
 
-[node name="DeliverOrder" type="Button" parent="Dialogue/Requests/DeliveryChoices"]
+[node name="DeliverOrder" parent="Dialogue/Requests/DeliveryChoices" instance=ExtResource("reply")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(92, 24)
-theme_type_variation = &"DialogueChoice"
-mouse_default_cursor_shape = 2
 
-[node name="TradeMenu" type="Button" parent="Dialogue/Requests/DeliveryChoices"]
+[node name="TradeMenu" parent="Dialogue/Requests/DeliveryChoices" instance=ExtResource("reply")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(92, 24)
-theme_type_variation = &"DialogueChoice"
 text = "상점 거래하기"
-mouse_default_cursor_shape = 2
 
-[node name="BargainChoices" type="HBoxContainer" parent="Dialogue/Requests"]
+[node name="BargainChoices" type="VBoxContainer" parent="Dialogue/Requests"]
 unique_name_in_owner = true
 visible = false
-alignment = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 mouse_filter = 2
 
-[node name="KeepGoods" type="Button" parent="Dialogue/Requests/BargainChoices"]
+[node name="KeepGoods" parent="Dialogue/Requests/BargainChoices" instance=ExtResource("reply")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(62, 24)
-theme_type_variation = &"DialogueChoice"
-mouse_default_cursor_shape = 2
 text = "보관하기"
 
-[node name="AskMore" type="Button" parent="Dialogue/Requests/BargainChoices"]
+[node name="AskMore" parent="Dialogue/Requests/BargainChoices" instance=ExtResource("reply")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(62, 24)
-theme_type_variation = &"DialogueChoice"
-mouse_default_cursor_shape = 2
 text = "흥정하기"
 
-[node name="AcceptPrice" type="Button" parent="Dialogue/Requests/BargainChoices"]
+[node name="AcceptPrice" parent="Dialogue/Requests/BargainChoices" instance=ExtResource("reply")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(62, 24)
-theme_type_variation = &"DialogueChoice"
-mouse_default_cursor_shape = 2
 text = "판매하기"
 
-[node name="Choices" type="HBoxContainer" parent="Dialogue/Requests"]
+[node name="Choices" type="VBoxContainer" parent="Dialogue/Requests"]
 unique_name_in_owner = true
-alignment = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 mouse_filter = 2
 
-[node name="ReviewOrder" type="Button" parent="Dialogue/Requests/Choices"]
+[node name="ReviewOrder" parent="Dialogue/Requests/Choices" instance=ExtResource("reply")]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(82, 24)
-theme_type_variation = &"DialogueChoice"
-text = "의뢰 받기"
-mouse_default_cursor_shape = 2
+text = "이벤트 보기"
 
-[node name="BuyMenu" type="Button" parent="Dialogue/Requests/Choices"]
+[node name="BuyMenu" parent="Dialogue/Requests/Choices" instance=ExtResource("reply")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(82, 24)
-theme_type_variation = &"DialogueChoice"
 text = "구매하기"
-mouse_default_cursor_shape = 2
 
-[node name="SellMenu" type="Button" parent="Dialogue/Requests/Choices"]
+[node name="SellMenu" parent="Dialogue/Requests/Choices" instance=ExtResource("reply")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(82, 24)
-theme_type_variation = &"DialogueChoice"
-self_modulate = Color(0.88, 0.98, 1, 1)
 text = "판매하기"
-mouse_default_cursor_shape = 2
 
 [node name="Leave" type="Button" parent="Dialogue"]
 unique_name_in_owner = true

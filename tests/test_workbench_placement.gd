@@ -155,6 +155,7 @@ func check_placement(look: Vector2i, rotation: int) -> void:
 		check(grid.can_move(cell + side, cell), label + "설치 전 두 칸에 진입 가능")
 	tap(KEY_SPACE)
 	check(grid.bench_bounds == bounds and inv.quantity(grid.BENCH_ITEM) == 0, label + "Space 설치 위치와 소비")
+	check(player.stamina.current == 99, label + "성공한 설치 한 번만 기력 차감")
 	check(inv.slot_item(1).is_empty() and inv.bag_index(grid.BENCH_ITEM) == -1, label + "설치 후 2번 슬롯과 가방에 제작대가 남지 않는다")
 	check(preview.texture == frame and preview.position + preview.offset * preview.scale == bounds.get_center() and not preview._overlay.visible, label + "설치 후 원화와 중심 유지")
 	for cell: Vector2i in [first, second]:

@@ -8,6 +8,8 @@ var player: Node2D
 var inventory: RefCounted
 var world: Node2D
 var chest: Chest
+var _indoor_remove: Callable
+signal indoor_closed
 
 func configure(actor: Node2D, items: RefCounted, chest_world: Node2D) -> void:
 	player = actor
@@ -26,9 +28,16 @@ func configure(actor: Node2D, items: RefCounted, chest_world: Node2D) -> void:
 func open(cell: Vector2i) -> void:
 	if player.interaction_blocked or not player.grid.chests.has(cell):
 		return
-	chest = player.grid.chests[cell]
-	player.storage_open = true
 	world.sprites[cell].play()
+	_show_storage(player.grid.chests[cell])
+
+func open_indoor(box: Chest, remove_box: Callable) -> void:
+	_indoor_remove = remove_box
+	_show_storage(box)
+
+func _show_storage(box: Chest) -> void:
+	chest = box
+	player.storage_open = true
 	%AmountMode.button_pressed = false
 	%Amount.value = 1
 	%Status.text = " "
@@ -40,11 +49,14 @@ func open(cell: Vector2i) -> void:
 func close() -> void:
 	if get_viewport().gui_is_dragging():
 		get_viewport().gui_cancel_drag()
-	if chest and world.sprites.has(chest.cell):
+	if chest and not _indoor_remove.is_valid() and world.sprites.has(chest.cell):
 		world.sprites[chest.cell].play_backwards()
 	chest = null
 	player.storage_open = false
 	hide()
+	if _indoor_remove.is_valid():
+		_indoor_remove = Callable()
+		indoor_closed.emit()
 
 func _input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed("cancel_work"):
@@ -119,6 +131,13 @@ func _deposit() -> void:
 	_result(inventory.deposit_all(chest.store))
 
 func _remove() -> void:
+	if _indoor_remove.is_valid():
+		var message: String = _indoor_remove.call(chest.cell)
+		if message.is_empty():
+			close()
+		else:
+			%Status.text = message
+		return
 	var reason: String = player.grid.removal_error(chest.cell, inventory)
 	if not reason.is_empty():
 		%Status.text = reason

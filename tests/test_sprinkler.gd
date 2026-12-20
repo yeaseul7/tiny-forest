@@ -75,12 +75,12 @@ func run() -> void:
 	check(shop.visible, "상점 실내를 지나 계산대 대화 열기")
 	click(shop.get_node("%BuyMenu"))
 	await process_frame
-	click(shop.catalog_view.get_node("%Tabs").get_child(2))
+	click(shop.catalog_view.get_node("%Tabs").get_child(3))
 	await process_frame
 	shop.catalog_view.get_node("%ListScroll").ensure_control_visible(shop.slots[id])
 	await process_frame
 	click(shop.slots[id])
-	check(shop.detail_view.get_node("%Info").text.contains("2×2") and not shop.controls.get_node("%Submit").disabled, "상점 도구 탭에서 범위와 구매 버튼 표시")
+	check(shop.detail_view.get_node("%Info").text.contains("2×2") and not shop.controls.get_node("%Submit").disabled, "상점 시설 탭에서 범위와 구매 버튼 표시")
 	click(shop.controls.get_node("%Submit"))
 	check(inv.money == 600 and inv.quantity(id) == 2, "상점 버튼으로 300원 결제")
 	tap(KEY_ESCAPE)

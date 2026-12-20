@@ -10,6 +10,8 @@ enum WorkMethod { SINGLE_TILE }
 @export var work_range: Vector2i = Vector2i.ONE
 ## 첫 칸을 포함해 시선 방향으로 한 번에 갈 수 있는 칸 수.
 @export_range(1, 32, 1, "or_greater") var till_length := 1
+## 실제로 경작한 한 칸의 기력 비용.
+@export_range(0, 100) var till_stamina := 2
 @export var animation_prefix: StringName = &"hoe"
 @export var supported_actions: PackedStringArray = PackedStringArray(["till"])
 @export_range(0, 2) var harvest_grade := 0

@@ -1,9 +1,17 @@
 extends SceneTree
-# 이장님·우디·상점 주인 의뢰 대사가 지원하는 네 언어에서 알맞게 줄바꿈되는지 검사한다.
+# 주민 대사가 지원하는 네 언어에서 알맞게 줄바꿈되는지 검사한다.
 
 const LocaleFonts := preload("res://features/ui/locale_fonts.gd")
 const DialogueWrap := preload("res://features/ui/dialogue_wrap.gd")
-const SOURCES := ["res://features/greeting/first_greeting.gd", "res://features/shop/seed_shop.gd"]
+const SOURCES := [
+	"res://features/greeting/first_greeting.gd",
+	"res://features/shop/seed_shop.gd",
+	"res://features/greeting/small_home.gd",
+	"res://features/greeting/woody_visits.gd",
+	"res://features/greeting/new_regular.gd",
+	"res://features/greeting/couple_dialogue.gd",
+	"res://features/greeting/sundeok.gd",
+]
 const LOCALES := ["ko", "en", "ja", "zh_CN"]
 # 기본 704×448 화면의 대화창 본문 폭·높이. 상점은 닫기와 납품 버튼 공간을 제외한다.
 const SPEECH_WIDTH := 354.0
@@ -58,14 +66,14 @@ func run() -> void:
 		for key: String in keys:
 			var shop: bool = keys[key]
 			var samples := ["나리"]
-			if key == "마을 잔치에 내놓을 제철 채소가 필요해요. %s 좀 길러 주실래요?":
+			if key == "귀한 씨앗 좀 드릴게요. 이번 철엔 %s 길러 보실래요?":
 				samples = ["열무", "오이", "가을무", "봄동"]
 			elif "%s" in key:
 				samples = ["나리", "WWWWWWWW", "가나다라마바사아"]
 			for sample: String in samples:
 				var text := TranslationServer.translate(key).replace("%s", TranslationServer.translate(sample)).replace("%d", "5")
 				check_page(locale, text, shop, theme)
-	print("네 언어 의뢰 대사 줄바꿈 · 대사 %d개 · 실패 %d" % [keys.size(), failures])
+	print("네 언어 주민 대사 줄바꿈 · 대사 %d개 · 실패 %d" % [keys.size(), failures])
 	quit(int(failures > 0))
 
 func check_page(locale: String, text: String, shop: bool, theme: Theme) -> void:

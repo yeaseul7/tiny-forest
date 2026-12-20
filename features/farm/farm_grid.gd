@@ -2,6 +2,7 @@ extends RefCounted
 
 const Chest = preload("res://features/storage/wooden_chest.gd")
 signal chests_changed
+signal meal_stage_changed(meal: Meal)
 var chests: Dictionary[Vector2i, Chest] = {}
 const BUNDLE_ITEM := "twig_bundle"
 const SPRINKLER_ITEM := "sprinkler"
@@ -11,6 +12,12 @@ var sprinklers: Dictionary[Vector2i, bool] = {}
 signal sprinklers_changed
 var bundles: Dictionary[Vector2i, bool] = {}
 # 장작 받침대는 상자처럼 한 칸을 차지하고, 도끼를 든 채 옆에서 목재를 장작으로 쪼갠다.
+const Meal := preload("res://features/cooking/camp_meal.gd")
+var meals: Dictionary[Vector2i, Meal] = {}
+const CAMPFIRE := "campfire"
+const BURN_SECONDS := 300.0
+# 값은 남은 초. 0이면 불이 꺼진 설치물이다.
+var campfires: Dictionary[Vector2i, float] = {}
 const BLOCK_ITEM := "chopping_block"
 const SPLIT_PRODUCT := "split_firewood"
 const SPLIT_YIELD := 4
@@ -120,7 +127,6 @@ var headman_lot := Rect2i()
 var headman_base := Rect2()
 var _house_outline := PackedVector2Array()
 var headman_door := Vector2.ZERO
-var feast_feet := PackedVector2Array()
 const BENCH := preload("res://config/items/workbench.tres")
 const CRATE := preload("res://config/items/wooden_chest.tres")
 const BENCH_ITEM := "workbench"
@@ -678,7 +684,7 @@ func tree_has_passage(foot: Vector2) -> bool:
 	for obstacle: Rect2 in [fence_rect(), _shop_base, headman_base, woody_base, cabin_base, bench_bounds]:
 		if obstacle.has_area() and passage.intersects(obstacle):
 			return false
-	for cell: Vector2i in chests.keys() + bundles.keys() + blocks.keys():
+	for cell: Vector2i in chests.keys() + bundles.keys() + blocks.keys() + campfires.keys():
 		if passage.intersects(Rect2(Vector2(cell) * tile_size, Vector2.ONE * tile_size)):
 			return false
 	return true
@@ -752,6 +758,8 @@ func _cell_obstacle_reason(cell: Vector2i, vacated := Rect2i()) -> String:
 		return tr("보관 상자와 겹칩니다.")
 	if bundles.has(cell) and not vacated.has_point(cell):
 		return tr("나뭇가지 더미와 겹칩니다.")
+	if campfires.has(cell) and not vacated.has_point(cell):
+		return tr("모닥불과 겹칩니다.")
 	if blocks.has(cell) and not vacated.has_point(cell):
 		return tr("장작 받침대와 겹칩니다.")
 	return ""
@@ -1040,6 +1048,8 @@ func place_sprinkler(vertex: Vector2i, standing: Vector2i, inventory: RefCounted
 # 비가 오는 동안에는 경작한 농지가 모두 젖는다. 비가 그쳐도 흙은 마르지 않는다.
 func set_raining(value: bool) -> void:
 	raining = value
+	if raining:
+		advance_campfires(0.0)
 	if not raining:
 		return
 	var changed := false
@@ -1323,6 +1333,12 @@ func snapshot() -> Dictionary:
 	var bundle_cells: Array = []
 	for cell: Vector2i in bundles:
 		bundle_cells.append([cell.x, cell.y])
+	var fires := []
+	for cell in campfires:
+		var fire := [cell.x, cell.y, campfires[cell]]
+		if meals.has(cell):
+			fire.append(meals[cell].snapshot())
+		fires.append(fire)
 	var block_cells: Array = []
 	for cell: Vector2i in blocks:
 		block_cells.append([cell.x, cell.y])
@@ -1364,6 +1380,7 @@ func snapshot() -> Dictionary:
 		"chests": chest_data,
 		"bundles": bundle_cells,
 		"blocks": block_cells,
+		"campfires": fires,
 		"sprinklers": sprinkler_vertices,
 		"next_chest_id": _next_chest_id,
 		"bench": {"present": bench_bounds.has_area(), "cell": [bench_cell.x, bench_cell.y],
@@ -1546,6 +1563,20 @@ func validate_snapshot(data: Dictionary, catalog: Dictionary) -> bool:
 		if not home.has_point(cell) or chest_cells.has(cell):
 			return false
 		chest_cells[cell] = true
+	var fires: Variant = data.get("campfires", [])
+	if not fires is Array:
+		return false
+	for fire in fires:
+		if not fire is Array or fire.size() not in [3, 4] or not _saved_cell(fire.slice(0, 2)):
+			return false
+		if fire.size() == 4 and not Meal.valid(fire[3], catalog):
+			return false
+		if not fire[2] is float or not is_finite(fire[2]) or fire[2] < 0.0:
+			return false
+		var cell := Vector2i(fire[0], fire[1])
+		if not home.has_point(cell) or chest_cells.has(cell):
+			return false
+		chest_cells[cell] = true
 	if typeof(data.get("next_chest_id")) != TYPE_INT or data.next_chest_id <= max_chest_id:
 		return false
 	var bench: Variant = data.get("bench")
@@ -1661,6 +1692,13 @@ func restore_snapshot(data: Dictionary, catalog: Dictionary, occupied := {}, pla
 	bundles.clear()
 	for pair in data.get("bundles", []):
 		bundles[Vector2i(pair[0], pair[1])] = true
+	campfires.clear()
+	meals.clear()
+	for fire in data.get("campfires", []):
+		var cell := Vector2i(fire[0], fire[1])
+		campfires[cell] = fire[2]
+		if fire.size() == 4:
+			meals[cell] = Meal.restore(fire[3], catalog)
 	blocks.clear()
 	for pair in data.get("blocks", []):
 		blocks[Vector2i(pair[0], pair[1])] = true
@@ -1813,16 +1851,100 @@ func fence_segments() -> Array[PackedVector2Array]:
 	return walls
 
 func has_storage_at(cell: Vector2i) -> bool:
-	return chests.has(cell) or bundles.has(cell) or blocks.has(cell)
+	return chests.has(cell) or bundles.has(cell) or blocks.has(cell) or campfires.has(cell)
+
+func start_cooking(cell: Vector2i, id: String, inv: RefCounted) -> bool:
+	var food: Resource = inv.catalog.get(id)
+	if not food is Meal.Food or raining or campfires.get(cell, 0.0) <= 0.0 or meals.has(cell):
+		return false
+	if inv.quantity(food.ingredient) < 1:
+		return false
+	meals[cell] = Meal.new(food)
+	inv.progression.history.move_stored_harvest(food.ingredient, Meal.storage_key(cell), 1, true)
+	inv.remove_item(food.ingredient, 1)
+	return true
+
+func take_meal(cell: Vector2i, inv: RefCounted, cancel: bool) -> bool:
+	var meal: Meal = meals.get(cell)
+	if meal == null or meal.burnt or meal.ready == cancel:
+		return false
+	var item := meal.food.ingredient if cancel else meal.food.id
+	if not inv.can_store(item, 1):
+		return false
+	_clear_meal(cell, inv, cancel)
+	return inv.add_item(item)
+
+func discard_burnt(cell: Vector2i, inv: RefCounted) -> bool:
+	if not meals.has(cell) or not meals[cell].burnt:
+		return false
+	_clear_meal(cell, inv, false)
+	return true
+
+func _clear_meal(cell: Vector2i, inv: RefCounted, cancel: bool) -> void:
+	var meal := meals[cell]
+	meals.erase(cell)
+	var history = inv.progression.history
+	var key := Meal.storage_key(cell)
+	var crop := meal.food.ingredient
+	if not cancel and history.count("stored_harvest", crop, key) > 0:
+		history.move_stored_harvest(crop, key, 1, false)
+		history.record_removal("cook", crop, 1)
+	elif cancel:
+		history.move_stored_harvest(crop, key, 1, false)
+
+func advance_campfires(delta: float) -> void:
+	var changed := false
+	for cell in campfires:
+		if campfires[cell] <= 0.0:
+			continue
+		if not raining and meals.has(cell):
+			var meal := meals[cell]
+			var before := meal.stage
+			meal.advance(clampf(delta, 0.0, campfires[cell]))
+			if before != meal.stage:
+				meal_stage_changed.emit(meal)
+		campfires[cell] = 0.0 if raining else maxf(0.0, campfires[cell] - maxf(0.0, delta))
+		if campfires[cell] == 0.0:
+			changed = true
+	if changed:
+		chests_changed.emit()
+
+func tend_fire(cell: Vector2i, inventory: RefCounted, add_fuel := false) -> String:
+	if not campfires.has(cell):
+		return ""
+	var held: String = SPLIT_PRODUCT if add_fuel and campfires[cell] > 0 else inventory.selected_id()
+	var burning := campfires[cell] > 0.0
+	if burning and held.is_empty():
+		campfires[cell] = 0.0
+		chests_changed.emit()
+		return tr("불을 껐어요.")
+	if raining:
+		return tr("비가 그친 뒤에 불을 피워요.")
+	if burning and held != SPLIT_PRODUCT:
+		return tr("장작을 들고 연료를 더하거나 맨손으로 불을 꺼요.")
+	if not burning and not held.is_empty():
+		return tr("맨손으로 불을 붙이세요.")
+	if not inventory.remove_item(SPLIT_PRODUCT, 1):
+		return tr("쪼갠 장작 1개가 필요해요.")
+	campfires[cell] += BURN_SECONDS
+	if not burning:
+		inventory.progression.record_action("ignite", CAMPFIRE)
+	chests_changed.emit()
+	return tr("장작을 더했어요. 불이 5분 더 타요.") if burning else tr("불을 붙였어요. 장작 하나로 5분간 타요.")
 
 func place_block(cell: Vector2i, standing: Vector2i, inventory: RefCounted) -> bool:
-	if inventory.selected_id() != BLOCK_ITEM or not can_place_shape(inventory.catalog[BLOCK_ITEM].placement, cell, standing):
+	var id: String = inventory.selected_id()
+	if id not in [BLOCK_ITEM, CAMPFIRE] or not can_place_shape(inventory.catalog[id].placement, cell, standing):
 		return false
-	blocks[cell] = true
-	if not inventory.consume(BLOCK_ITEM):
+	if id == CAMPFIRE:
+		campfires[cell] = 0.0
+	else:
+		blocks[cell] = true
+	if not inventory.consume(id):
 		blocks.erase(cell)
+		campfires.erase(cell)
 		return false
-	inventory.progression.record_action("place", BLOCK_ITEM)
+	inventory.progression.record_action("place", id)
 	chests_changed.emit()
 	structure_placed.emit()
 	return true
@@ -1879,7 +2001,7 @@ func _keeps_access(blocked: Rect2i, standing: Vector2i, vacated := Rect2i(), als
 		var approach := cell_at(shop_door + Vector2.DOWN * tile_size * 0.25)
 		required.append(approach.clamp(home.position, home.end - Vector2i.ONE))
 	# 기존 상자도 한 방향 이상에서 열 수 있어야 한다.
-	var pending: Array = chests.keys() + bundles.keys() + blocks.keys()
+	var pending: Array = chests.keys() + bundles.keys() + blocks.keys() + campfires.keys()
 	if vacated.has_area():
 		pending.erase(vacated.position)
 	var bench_reachable := vacated.has_point(cell_at(bench_bounds.position)) or not bench_bounds.has_area() or not Rect2(Vector2(home.position) * tile_size, Vector2(home.size) * tile_size).intersects(bench_bounds)
@@ -1940,6 +2062,8 @@ func structure_kind_at(cell: Vector2i) -> String:
 		return Chest.ITEM
 	if bundles.has(cell):
 		return BUNDLE_ITEM
+	if campfires.has(cell):
+		return CAMPFIRE
 	if blocks.has(cell):
 		return BLOCK_ITEM
 	if boundary.posts.has(cell):
@@ -1970,6 +2094,10 @@ func structure_move_area(id: String, source: Vector2i, target: Vector2i, rotatio
 	return Rect2i(target, Vector2i.ONE)
 
 func structure_move_error(id: String, source: Vector2i, target: Vector2i, standing: Vector2i, rotation: int, inventory: RefCounted) -> String:
+	if id == CAMPFIRE and meals.has(source):
+		return tr("모닥불의 음식을 먼저 거둬 주세요.")
+	if id == CAMPFIRE and campfires.get(source, 0.0) > 0.0:
+		return tr("먼저 모닥불을 꺼 주세요.")
 	if not _has_structure(id, source):
 		return tr("설치물을 선택하세요.")
 	if id == CABIN_ID:
@@ -2013,6 +2141,10 @@ func move_structure(id: String, source: Vector2i, target: Vector2i, standing: Ve
 			bundles.erase(source)
 			bundles[target] = true
 			chests_changed.emit()
+		CAMPFIRE:
+			campfires.erase(source)
+			campfires[target] = 0.0
+			chests_changed.emit()
 		BLOCK_ITEM:
 			blocks.erase(source)
 			blocks[target] = true
@@ -2030,6 +2162,10 @@ func move_structure(id: String, source: Vector2i, target: Vector2i, standing: Ve
 	return true
 
 func structure_removal_error(id: String, cell: Vector2i, inventory: RefCounted, keep: bool, bag_only := true) -> String:
+	if id == CAMPFIRE and meals.has(cell):
+		return tr("모닥불의 음식을 먼저 거둬 주세요.")
+	if id == CAMPFIRE and campfires.get(cell, 0.0) > 0.0:
+		return tr("먼저 모닥불을 꺼 주세요.")
 	if not _has_structure(id, cell):
 		return tr("상자가 없습니다.") if id == Chest.ITEM else tr("설치물을 선택하세요.")
 	if id == CABIN_ID:
@@ -2053,6 +2189,7 @@ func remove_structure(id: String, cell: Vector2i, inventory: RefCounted, keep: b
 			bench_facing = BenchFacing.SOUTH
 		Chest.ITEM: chests.erase(cell)
 		BUNDLE_ITEM: bundles.erase(cell)
+		CAMPFIRE: campfires.erase(cell)
 		BLOCK_ITEM: blocks.erase(cell)
 		FENCE_ITEM: boundary.posts.erase(cell)
 		SPRINKLER_ITEM: sprinklers.erase(cell)
@@ -2063,7 +2200,7 @@ func remove_structure(id: String, cell: Vector2i, inventory: RefCounted, keep: b
 			inventory.add_item(id)
 	match id:
 		BENCH_ITEM: workbench_changed.emit()
-		Chest.ITEM, BUNDLE_ITEM, BLOCK_ITEM: chests_changed.emit()
+		Chest.ITEM, BUNDLE_ITEM, BLOCK_ITEM, CAMPFIRE: chests_changed.emit()
 		FENCE_ITEM: _update_boundary()
 		SPRINKLER_ITEM: sprinklers_changed.emit()
 	return true
@@ -2164,22 +2301,20 @@ func _walk_step(start: Vector2, end: Vector2, vacated: Rect2i, other_feet: Packe
 	var motion := end - start
 	for foot in other_feet:
 		contact.sweep(start - foot, motion, _actor_outline)
-	for foot in feast_feet:
-		contact.sweep(start - foot, motion, _actor_outline)
 	var path := Rect2(start, Vector2.ZERO).expand(end)
 	var walls := _fence_walls_in(path, vacated)
 	var near := path.grow(5.0 * tile_size / 32.0)
 	if cabin_base.has_area() and vacated != cabin_lot and near.intersects(cabin_base, true):
 		contact.sweep(start, motion, _cabin_outline)
 	if woody_lot.has_area():
-		if not woody_indoors and feast_feet.is_empty():
+		if not woody_indoors:
 			contact.sweep(start - woody_foot, motion, _actor_outline)
 		if near.intersects(woody_base, true):
 			contact.sweep(start, motion, _woody_outline)
 	if couple_home.lot.has_area() and Rect2(Vector2(couple_home.lot.position) * tile_size, Vector2(couple_home.lot.size) * tile_size).intersects(near, true):
 		for outline in couple_home.outlines:
 			contact.sweep(start, motion, outline)
-	if include_couple and feast_feet.is_empty() and couple_home.outside():
+	if include_couple and couple_home.outside():
 		for resident in couple_home.resident_feet():
 			if near.grow(tile_size).has_point(resident):
 				contact.sweep(start - resident, motion, _actor_outline)

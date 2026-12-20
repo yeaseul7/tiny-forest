@@ -12,7 +12,6 @@ const STAGE_NAMES := ["파종", "발아", "새싹", "성장 중", "성숙"]
 @export_range(0.1, 60.0, 0.1) var harvest_seconds := 3.0
 @export_range(1, 3600) var regrowth_seconds := 35
 @export_enum("맨손", "호미", "괭이") var min_harvest_grade := 0
-@export var hand_harvest_animation: StringName = &"hands"
 @export_range(1, 4) var planting_level := 1
 @export var harvests_per_plant := 1
 # 한 줄에 파종·발아·새싹·성장·수확 적기 순서로 들어간다.

@@ -317,7 +317,7 @@ func check_logging_clock(game: Node) -> void:
 		var elapsed := (Time.get_ticks_usec() - start) / 1000000.0
 		print("손도끼 %d초 작업의 실측 %.3f초" % [seconds, elapsed])
 		check(work.state == work.State.COMPLETED and inv.quantity("wood") == wood + 3, "벌목 완료와 목재 3개")
-		check(inv.progression.level("logging") == 2 and inv.selected_id() == "axe", "레벨업 직후 같은 손도끼 유지")
+		check(inv.progression.level("logging") == 1 and inv.selected_id() == "axe", "장작 실습 전에는 벌목 Lv.1과 손도끼 유지")
 	player.set_physics_process(false)
 
 func run() -> void:

@@ -10,8 +10,17 @@ signal cover_obstacles_changed(animate_removals: bool)
 
 const NatureRules := preload("res://config/art/undergrowth_rules.gd")
 const NATURE := preload("res://config/art/undergrowth_rules.tres")
+var _harvest_cell := Vector2i(-1, -1)
 var _pulled_cell := Vector2i(-1, -1)
 var _weed_view_cell := Vector2i(-1, -1)
+
+func pose_harvest(cell: Vector2i) -> void:
+	if _ripe_glints.has(_harvest_cell):
+		_ripe_glints[_harvest_cell].show()
+	_harvest_cell = cell
+	if _ripe_glints.has(cell):
+		_ripe_glints[cell].hide()
+	queue_redraw()
 
 func pose_weed(cell: Vector2i, standing: Vector2i) -> void:
 	_weed_view_cell = standing
@@ -84,6 +93,8 @@ const NEIGHBORS = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT,
 
 var grid: RefCounted
 var _scenery: Array[Sprite2D] = []
+var _window_glows: Array[Sprite2D] = []
+var _window_strength := 0.0
 var _cabin: Sprite2D
 var _home_door: Sprite2D
 var _door_open := 0.0
@@ -370,6 +381,7 @@ func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 	for sprite in _scenery:
 		sprite.free()
 	_scenery.clear()
+	_window_glows.clear()
 	if ground_details.get_parent() == null:
 		ground_details.name = "MeadowDetails"
 		add_child(ground_details)
@@ -402,6 +414,8 @@ func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 		_cabin = _add_scenery(cabin, Rect2(Vector2.ZERO, cabin_size), Vector2.ZERO, Vector2(-cabin_size.x / 2, -cabin_size.y))
 		_cabin.scale *= grid.cabin_scale
 		_cabin.name = "StarterCabin"
+		if cabin == art.starter_tent:
+			_add_window_glow(_cabin, Vector2(35, 50), Vector2(63, 57))
 		_place_cabin(false)
 	else:
 		# 집터가 없는 작은 맵에서도 빈 길을 뷰와 함께 해제한다.
@@ -417,11 +431,16 @@ func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 				GroundShadow.fit(part, Vector2(texture.get_width() * 1.1, 16 if key == &"house" else 9))
 			part.name = "VillageHall_" + String(key)
 			part.material = art.building_material
+			if key == &"house":
+				for x in [50, 94, 211, 253]:
+					_add_window_glow(part, Vector2(x, 77), Vector2(64, 63))
 	if grid.woody_lot.has_area():
 		var size: Vector2 = art.woody_house.get_size() / art.density(art.woody_house)
 		var house := _add_scenery(art.woody_house, Rect2(Vector2.ZERO, size), grid.woody_door / pixel_scale, Vector2(-size.x * 0.5, -size.y))
 		house.scale *= grid.woody_house_scale
 		house.name = "WoodyHouse"
+		for x in [26, 71]:
+			_add_window_glow(house, Vector2(x, 57), Vector2(43, 48))
 		if house.material != null:
 			var material := house.material.duplicate() as ShaderMaterial
 			material.set_shader_parameter("woody_roof_tint", Color("bb5948"))
@@ -451,6 +470,7 @@ func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 		var house_size: Vector2 = art.headman_house.get_size() / art.density(art.headman_house)
 		var house := _add_scenery(art.headman_house, Rect2(Vector2.ZERO, house_size), grid.headman_door / pixel_scale, Vector2(-house_size.x / 2, -house_size.y))
 		house.name = "HeadmanHouse"
+		_add_window_glow(house, Vector2(23, 55), Vector2(48, 36))
 		house.scale *= grid.headman_house_scale
 		_home_door = _add_door(house, Rect2(39, 52, 20, 29), Vector2(36, 51))
 		set_headman_door_open(_door_open)
@@ -462,6 +482,7 @@ func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 		var shop_base: Vector2 = grid.shop_bounds.position / pixel_scale + Vector2(0, 113) * grid.shop_scale
 		var shop := _add_scenery(art.seed_shop, Rect2(0, 0, 144, 130), shop_base, Vector2(0, -113))
 		shop.scale *= grid.shop_scale
+		_add_window_glow(shop, Vector2(92, 81), Vector2(85, 60))
 		_shop_door = _add_door(shop, Rect2(41, 65, 19, 46), Vector2(40, 110))
 		set_shop_door_open(_shop_door_open)
 		if art.shopkeeper and shopkeeper == null:
@@ -509,9 +530,10 @@ func _build_couple_home() -> void:
 	# 문턱 높이를 중심으로 외관을 확대해 마루에서 현관까지의 좌표를 보존한다.
 	house.scale.y *= home.HOUSE_HEIGHT_SCALE
 	house.name = "CoupleHouse"
+	_add_window_glow(house, Vector2(63, 33), Vector2(74, 38))
 	_couple_door = _add_door(house, Rect2(90, 25, 13, 23), Vector2(89, 40))
 	_couple_door.name = "Door"
-	_couple_door_target = home.at_door() and grid.feast_feet.is_empty()
+	_couple_door_target = home.at_door()
 	_couple_door.visible = _couple_door_target
 	_couple_door.material.set_shader_parameter("opened", float(_couple_door_target))
 	# 앞 울타리는 발 위치에서 따로 정렬한다. 양쪽을 짧게 놓아 두 주민이 함께 통과한다.
@@ -530,8 +552,8 @@ func show_couple() -> void:
 	if not is_instance_valid(_couple):
 		return
 	var home = grid.couple_home
-	_show_couple_door(home.at_door() and grid.feast_feet.is_empty())
-	_couple.visible = home.outside() and grid.feast_feet.is_empty()
+	_show_couple_door(home.at_door())
+	_couple.visible = home.outside()
 	if _couple.visible:
 		_couple.position = home.foot.round()
 		var actor_scale: Vector2 = Vector2.ONE * home.ACTOR_SCALE
@@ -590,6 +612,7 @@ func set_home_loaded(loaded: bool) -> void:
 	for sprite in _scenery:
 		sprite.free()
 	_scenery.clear()
+	_window_glows.clear()
 	_trees.clear()
 	for detail in ground_details.get_children():
 		detail.free()
@@ -696,6 +719,28 @@ func _add_ground_detail(foot: Vector2, kind: int) -> Sprite2D:
 	sprite.position = foot
 	ground_details.add_child(sprite)
 	return sprite
+
+func _add_window_glow(building: Sprite2D, center: Vector2, extent: Vector2) -> void:
+	# 건물 원본 좌표에 붙여 텐트를 옮기거나 배율이 바뀌어도 빛이 따라간다.
+	var glow := Sprite2D.new()
+	glow.name = "WindowGlow"
+	glow.texture = preload("res://config/art/fire_light.tres")
+	glow.position = building.offset + center
+	glow.scale = extent / glow.texture.get_size()
+	glow.material = preload("res://config/art/window_glow.tres")
+	glow.self_modulate = Color(1.0, 0.64, 0.085, _window_strength)
+	glow.visible = _window_strength > 0.0
+	building.add_child(glow)
+	_window_glows.append(glow)
+
+func set_window_light(hour: float) -> void:
+	var strength := 0.68 * smoothstep(18.2, 19.8, hour) * (1.0 - smoothstep(21.9, 22.0, hour))
+	if _window_strength == strength:
+		return
+	_window_strength = strength
+	for glow in _window_glows:
+		glow.visible = strength > 0.0
+		glow.self_modulate.a = strength
 
 func _add_scenery(texture: Texture2D, region: Rect2, foot: Vector2, offset: Vector2, ghost := false) -> Sprite2D:
 	var sprite := Sprite2D.new()
@@ -1012,6 +1057,7 @@ func _sync_ripe_glint(cell: Vector2i) -> void:
 	if _ripe_glints.has(cell):
 		return
 	var glint := AnimatedSprite2D.new()
+	glint.visible = cell != _harvest_cell
 	glint.sprite_frames = art.ripe_glint
 	var pixel_scale: float = grid.tile_size / 32.0
 	var variant := texture_variant(cell)
@@ -1228,7 +1274,13 @@ func _draw() -> void:
 					var stage: int = grid.visual_stage(cell)
 					var crop_rect := tile.grow(-tile.size.x / 8.0)
 					# 제철 작물은 재성숙 시 회차별 곁꽃과 새 송이를 보여 준다.
-					if grid.events.recovering(cell):
+					if cell == _harvest_cell:
+						# 반복 수확 작물은 열매만 손으로 옮기고 다음 회차의 줄기를 남긴다.
+						var next: int = grid.harvest_count(cell) + 1
+						if next < crop.harvests_per_plant:
+							var stem := 5 if next == 1 else 8
+							draw_texture_rect_region(crop.stages, crop_rect, Rect2(stem * side, 0, side, side))
+					elif grid.events.recovering(cell):
 						draw_texture_rect(preload("res://assets/field_events/green_strawberry.png"), crop_rect, false)
 					elif grid.is_rare(cell) and (grid.harvest_count(cell) == 0 or crop.show_rare_art_on_regrowth):
 						draw_texture_rect(crop.rare_art, crop_rect, false)
@@ -1397,7 +1449,7 @@ func show_woody_marker(value: bool) -> void:
 func set_residents_sheltered(value: bool) -> void:
 	residents_sheltered = value
 	if is_instance_valid(_woody):
-		_woody.visible = not value and grid.feast_feet.is_empty()
+		_woody.visible = not value
 
 func set_shop_door_open(amount: float) -> void:
 	_shop_door_open = amount

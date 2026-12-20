@@ -1,0 +1,53 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/npcs/sundeok_front.png" id="front"]
+[ext_resource type="Texture2D" path="res://assets/npcs/sundeok_side.png" id="side"]
+[ext_resource type="Texture2D" path="res://assets/npcs/sundeok_walk.png" id="walk"]
+[ext_resource type="Texture2D" path="res://assets/npcs/sundeok_greens.png" id="greens"]
+
+[sub_resource type="AtlasTexture" id="walk0"]
+atlas = ExtResource("walk")
+region = Rect2(0, 0, 40, 72)
+
+[sub_resource type="AtlasTexture" id="walk1"]
+atlas = ExtResource("walk")
+region = Rect2(40, 0, 40, 72)
+
+[sub_resource type="AtlasTexture" id="walk2"]
+atlas = ExtResource("walk")
+region = Rect2(80, 0, 40, 72)
+
+[sub_resource type="AtlasTexture" id="greens0"]
+atlas = ExtResource("greens")
+region = Rect2(0, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="greens1"]
+atlas = ExtResource("greens")
+region = Rect2(96, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="greens2"]
+atlas = ExtResource("greens")
+region = Rect2(192, 0, 96, 64)
+
+[resource]
+animations = [{
+"frames": [{"duration": 1.0, "texture": ExtResource("front")}],
+"loop": false,
+"name": &"front",
+"speed": 1.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("side")}],
+"loop": false,
+"name": &"side",
+"speed": 1.0
+}, {
+"frames": [{"duration": 1.0, "texture": SubResource("walk0")}, {"duration": 1.0, "texture": SubResource("walk1")}, {"duration": 1.0, "texture": SubResource("walk2")}, {"duration": 1.0, "texture": SubResource("walk1")}],
+"loop": true,
+"name": &"walk",
+"speed": 4.0
+}, {
+"frames": [{"duration": 1.0, "texture": SubResource("greens0")}, {"duration": 1.0, "texture": SubResource("greens1")}, {"duration": 1.0, "texture": SubResource("greens2")}, {"duration": 1.0, "texture": SubResource("greens1")}],
+"loop": true,
+"name": &"greens",
+"speed": 1.6
+}]

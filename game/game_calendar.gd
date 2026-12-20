@@ -3,10 +3,18 @@ extends RefCounted
 signal season_changed(new_season_id: String)
 
 const DAY_SECONDS := 15 * 60
+const START_HOUR := 6
+const END_HOUR := 22
+const HOUR_SECONDS := float(DAY_SECONDS) / (END_HOUR - START_HOUR)
+const EVENING_START := (18 - START_HOUR) * HOUR_SECONDS
 const DAYS_PER_SEASON := 30
 const SeasonCatalog = preload("res://config/season_catalog.gd")
 
 var played_seconds := 0.0
+var minute_of_day: float:
+	get: return START_HOUR * 60 + fposmod(played_seconds, DAY_SECONDS) * 60.0 / HOUR_SECONDS
+var hour: float:
+	get: return minute_of_day / 60.0
 var elapsed_days: int:
 	get: return floori(played_seconds / DAY_SECONDS)
 var day: int:

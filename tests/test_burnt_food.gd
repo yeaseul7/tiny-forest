@@ -1,0 +1,95 @@
+extends "res://tests/test_camp_cooking.gd"
+
+const Meal = preload("res://features/cooking/camp_meal.gd")
+
+func run() -> void:
+	root.size = Vector2i(704, 448)
+	capture = "--capture" in OS.get_cmdline_user_args()
+	var game = await open_farm()
+	game.set_process(false)
+	Fixture.finish_first_greeting(game)
+	var inv = game.inventory
+	var grid = game.grid
+	var player = game.get_node("Farm/Player")
+	var target: Vector2i = grid.cabin_lot.position + Vector2i(2, 3)
+	var standing := target + Vector2i.LEFT
+	grid.forage.erase(target)
+	player.position = grid.cell_center(standing)
+	player.facing = Vector2i.RIGHT
+	inv.add_item("campfire")
+	inv.assign_slot(1, "campfire")
+	inv.select_slot(1)
+	check(grid.place_block(target, standing, inv), "모닥불 설치")
+	inv.select_slot(9)
+	inv.add_item("split_firewood", 4)
+	inv.add_item("sweet_potato", 2, "sweet_potato")
+	grid.tend_fire(target, inv)
+	game.calendar.played_seconds = 680
+	game._process(0.0)
+	for id in game.get_node("HUD/Cooking").slots:
+		var sample := Meal.new(inv.catalog[id])
+		sample.advance(sample.food.cook_seconds + 29.99)
+		check(not sample.burnt and sample.stage == Meal.Stage.WARNING, id + " 타기 직전")
+		sample.advance(0.01)
+		check(sample.burnt, id + " 30초 경계")
+	var old := ["roast_sweet_potato", 15.0]
+	check(Meal.valid(old, inv.catalog) and Meal.restore(old, inv.catalog).remaining == 30.0, "기존 완성 저장 호환")
+	check(not Meal.valid(["roast_spinach", 1.0, 10.0], inv.catalog) and not Meal.valid(["roast_spinach", 5.0, INF], inv.catalog), "손상된 저장 차단")
+	check(grid.start_cooking(target, "roast_sweet_potato", inv), "군고구마 시작")
+	var stages := []
+	grid.meal_stage_changed.connect(func(m): stages.append(m.stage))
+	grid.advance_campfires(15.0)
+	check(grid.meals[target].remaining == 30.0, "조리 시간 제외")
+	grid.advance_campfires(19.5)
+	grid.set_raining(true)
+	grid.advance_campfires(120)
+	check(grid.meals[target].remaining == 10.5, "비로 소화된 동안 정지")
+	grid.set_raining(false)
+	grid.tend_fire(target, inv)
+	grid.advance_campfires(0.5)
+	grid.advance_campfires(1.0)
+	check(stages == [Meal.Stage.READY, Meal.Stage.WARNING], "완성 및 경고 한 번씩")
+	await shot(game, "burn-warning")
+	check(game._save_game(), "타기 전 저장")
+	game = await open_farm()
+	game.set_process(false)
+	inv = game.inventory
+	grid = game.grid
+	player = game.get_node("Farm/Player")
+	var ui = game.get_node("HUD/Cooking")
+	check(grid.meals.has(target) and grid.meals[target].remaining == 9, "가열 시간 복원")
+	grid.campfires[target] = 8.5
+	grid.advance_campfires(99.0)
+	check(grid.meals[target].remaining == 0.5, "연료 남은 시간만 반영")
+	grid.tend_fire(target, inv)
+	grid.advance_campfires(0.5)
+	grid.advance_campfires(3)
+	check(grid.meals[target].burnt and not grid.take_meal(target, inv, false) and not grid.take_meal(target, inv, true), "탄 음식 수령과 취소 차단")
+	check(game._save_game(), "탄 상태 저장")
+	game = await open_farm()
+	game.set_process(false)
+	game._process(0.0)
+	grid = game.grid
+	inv = game.inventory
+	ui = game.get_node("HUD/Cooking")
+	player = game.get_node("Farm/Player")
+	check(grid.meals[target].burnt, "재접속 후 탄 상태 보존")
+	player.get_node("Tilling").clear_mouse_target()
+	player.refresh_visual()
+	await shot(game, "burnt")
+	inv.add_item("wood", inv.available("wood"))
+	key(KEY_SPACE)
+	check(ui.visible and ui.get_node("%Recipes").text == tr("탄 음식 치우기"), "메뉴에서 치우기")
+	await shot(game, "burn-menu")
+	await press(ui.get_node("%Recipes"))
+	check(not grid.meals.has(target) and not grid.discard_burnt(target, inv), "가방이 가득 차도 한 번만 치우기")
+	check(inv.quantity("sweet_potato") == 1 and inv.quantity("roast_sweet_potato") == 0 and inv.progression.history.harvested_available("sweet_potato") == 1, "원재료·수확 기록 보존")
+	check(grid.start_cooking(target, "roast_sweet_potato", inv), "다시 조리 가능")
+	grid.advance_campfires(44.5)
+	check(not grid.discard_burnt(target, inv) and grid.take_meal(target, inv, false), "타기 전 정상 수령")
+	game.get_node("Farm/Chests").set_loaded(false)
+	unload_current_scene()
+	await create_timer(0.25).timeout
+	clean_files()
+	print("탄 음식 검증 %d개, 실패 %d개" % [checks, failures])
+	quit(int(failures > 0))

@@ -45,6 +45,7 @@ func prepare() -> void:
 	var wall := lot.end - Vector2i.ONE
 	check(not game.grid.can_move(wall + Vector2i.DOWN, wall), "시작집 정면 벽 통과 차단")
 	check(not game.grid.can_place_chest(wall, wall + Vector2i.DOWN), "시작집과 겹치는 설치 차단")
+	game.get_node("Farm/Player").stamina.spend(63.75)
 	check(game._save_game(), "제작대 설치 전 시작 소지품 저장")
 	unload_current_scene()
 	await process_frame
@@ -54,15 +55,18 @@ func prepare() -> void:
 	check(previous.farm.cabin_color == roof and previous.farm.cabin_origin == lot.position, "시작집 색과 위치 저장")
 	game = await open_farm()
 	check(game.grid.woody_lot == woody_lot, "재접속 후 우디 집 위치 복원")
+	check(game.get_node("Farm/Player").stamina.current == 36.25, "소수점 기력 복원")
 	check(game.grid.cabin_color == roof and game.grid.cabin_lot == lot, "불러온 농장에 같은 지붕색과 집터 복원")
 	unload_current_scene()
 	await process_frame
 	previous.farm.erase("cabin_color")
+	previous.erase("stamina")
 	previous.farm.erase("cabin_origin")
 	previous["first_workbench_goal"] = true
 	check(old_save.write(previous), "제작대 목표가 켜진 이전 형식의 저장 준비")
 	game = await open_farm()
 	check(game.grid.cabin_lot.has_area(), "이전 저장에도 시작집 배치")
+	check(game.get_node("Farm/Player").stamina.current == 100, "이전 저장은 기력 가득 채워 시작")
 	check(not game.has_node("HUD/WorkbenchGoal") and game.inventory.quantity("workbench") == 1, "옛 목표 표시 없이 설치 전 소지품 복원")
 	check(game._save_game() and not old_save.read(path).has("first_workbench_goal"), "다시 저장하면 사용하지 않는 목표 표시 상태 정리")
 	var inv = game.inventory
@@ -224,7 +228,8 @@ func check_repeat_crop_file() -> void:
 			plot.growth = 120.0
 			plot.rare = true
 			data.farm.watered.append(plot.cell)
-	data.inventory.progression.recipes.append("recipe_felling_axe")
+	if "recipe_felling_axe" not in data.inventory.progression.recipes:
+		data.inventory.progression.recipes.append("recipe_felling_axe")
 	data.inventory.progression.recipes.erase("recipe_fertilizer")
 	data.erase("fertilizer_lesson")
 	data.inventory.progression.recipes.append("recipe_twig")
@@ -487,7 +492,7 @@ func check_quest_layer_migration() -> void:
 	check(bag.money == original.inventory.money and bag.paid_request_rewards == original.inventory.paid_request_rewards, "이미 지급한 제작대 10원과 지갑을 보존")
 	check(progress.level("farming") == 4 and progress.level("logging") == 2 and progress.learned.has("recipe_fertilizer"), "기존 레벨을 유지하고 다시 찾아가기 대신 제작법 지급")
 	check(progress.completed.keys() == ["logging_collect_wood"], "구버전에서 벌목 미션만 이관")
-	check(migrated.shop_intro == 7 and migrated.shop_wood_request == 2, "받은 제철 씨앗을 중복 지급하지 않고 옛 목재 의뢰는 상점에서 이어서 진행")
+	check(migrated.shop_intro == 7 and not migrated.has("shop_wood_request"), "받은 제철 씨앗을 중복 지급하지 않고 옛 목재 의뢰 제거")
 	var waiting := original.duplicate(true)
 	waiting.erase("feast_request")
 	waiting.fertilizer_lesson = 0

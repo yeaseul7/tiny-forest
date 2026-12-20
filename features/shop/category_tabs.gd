@@ -1,4 +1,4 @@
-extends HFlowContainer
+extends Container
 
 signal category_chosen(kind: Variant)
 
@@ -7,6 +7,7 @@ func configure(categories: Dictionary, style: StringName = &"CategoryTab") -> vo
 		var tab := Button.new()
 		tab.theme_type_variation = style
 		tab.custom_minimum_size = Vector2(0, 20)
+		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tab.text = categories[kind]
 		tab.toggle_mode = true
 		tab.set_meta("kind", kind)

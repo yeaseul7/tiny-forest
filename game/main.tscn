@@ -1,5 +1,15 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://features/cooking/cooking.tscn" id="cooking"]
+
+[ext_resource type="Texture2D" path="res://assets/npcs/sundeok_shoes.png" id="sundeok_shoes"]
+[ext_resource type="Script" path="res://features/greeting/sundeok.gd" id="sundeok"]
+[ext_resource type="SpriteFrames" path="res://assets/npcs/sundeok_frames.tres" id="sundeok_frames"]
+
+[ext_resource type="Script" path="res://features/greeting/new_regular.gd" id="new_regular"]
+[ext_resource type="PackedScene" path="res://features/greeting/small_home.tscn" id="small_home"]
+[ext_resource type="PackedScene" path="res://features/ui/stamina_view.tscn" id="stamina"]
+[ext_resource type="Script" path="res://features/greeting/affinity_feedback.gd" id="affinity_feedback"]
 [ext_resource type="Script" path="res://game/main.gd" id="1"]
 [ext_resource type="PackedScene" path="res://features/ui/calendar_view.tscn" id="calendar_view"]
 [ext_resource type="PackedScene" path="res://features/world/weather_view.tscn" id="weather"]
@@ -39,7 +49,6 @@
 [ext_resource type="PackedScene" path="res://features/greeting/first_greeting.tscn" id="greeting"]
 [ext_resource type="Texture2D" path="res://assets/ui/shop_coin.png" id="coin"]
 [ext_resource type="Script" path="res://features/greeting/house_entry_iris.gd" id="house_entry"]
-[ext_resource type="Script" path="res://features/greeting/village_feast.gd" id="village_feast"]
 [ext_resource type="Shader" path="res://features/greeting/house_entry_iris.gdshader" id="iris_shader"]
 
 [ext_resource type="Script" path="res://features/world/placement_grid.gd" id="placement_grid"]
@@ -98,10 +107,6 @@ script = ExtResource("world")
 y_sort_enabled = true
 script = ExtResource("2")
 
-[node name="VillageFeast" type="Node2D" parent="Farm"]
-y_sort_enabled = true
-script = ExtResource("village_feast")
-
 [node name="Weather" parent="Farm" instance=ExtResource("weather")]
 
 [node name="PlacementGround" type="Node2D" parent="Farm"]
@@ -130,6 +135,24 @@ script = ExtResource("sprinklers")
 visible = false
 script = ExtResource("sparrow")
 
+[node name="Sundeok" type="AnimatedSprite2D" parent="Farm"]
+visible = false
+texture_filter = 1
+sprite_frames = ExtResource("sundeok_frames")
+animation = &"front"
+script = ExtResource("sundeok")
+
+[node name="SpeechAnchor" type="Marker2D" parent="Farm/Sundeok"]
+
+[node name="Shoes" type="Sprite2D" parent="Farm/Sundeok"]
+visible = false
+texture = ExtResource("sundeok_shoes")
+
+[node name="NewRegular" type="Node" parent="Farm"]
+script = ExtResource("new_regular")
+
+[node name="SmallHome" parent="Farm" instance=ExtResource("small_home")]
+
 [node name="Player" parent="Farm" instance=ExtResource("3")]
 
 [node name="Headman" parent="Farm" instance=ExtResource("headman")]
@@ -143,6 +166,7 @@ script = ExtResource("click_focus")
 position = Vector2(320, 192)
 
 [node name="HUD" type="CanvasLayer" parent="."]
+layer = 2
 
 [node name="ViewportRim" type="ColorRect" parent="HUD"]
 material = SubResource("viewport_rim")
@@ -170,17 +194,18 @@ offset_bottom = -82.0
 grow_vertical = 0
 
 [node name="WorkStatus" type="Label" parent="HUD"]
+visible = false
 theme_type_variation = &"HudText"
 offset_left = 8.0
 offset_top = 20.0
+
+[node name="CoupleRoom" parent="HUD" instance=ExtResource("couple_room")]
 
 [node name="Inventory" parent="HUD" instance=ExtResource("4")]
 
 [node name="Controls" parent="HUD" instance=ExtResource("help")]
 
 [node name="CabinRoom" parent="HUD" instance=ExtResource("cabin_room")]
-
-[node name="CoupleRoom" parent="HUD" instance=ExtResource("couple_room")]
 
 [node name="WoodyRoom" parent="HUD" instance=ExtResource("woody_room")]
 
@@ -210,7 +235,11 @@ one_shot = true
 stream = ExtResource("level_sound")
 volume_db = -10
 
+[node name="Cooking" parent="HUD" instance=ExtResource("cooking")]
+
 [node name="Storage" parent="HUD" instance=ExtResource("storage_ui")]
+
+[node name="Stamina" parent="HUD" instance=ExtResource("stamina")]
 
 [node name="StructurePlacement" type="Node" parent="."]
 script = ExtResource("placement")
@@ -258,5 +287,9 @@ mouse_filter = 2
 [node name="Timer" type="Timer" parent="RequestPayment"]
 one_shot = true
 wait_time = 2.5
+
+[node name="AffinityFeedback" type="CanvasLayer" parent="."]
+layer = 3
+script = ExtResource("affinity_feedback")
 
 [connection signal="timeout" from="RequestPayment/Timer" to="RequestPayment/Receipt" method="hide"]

@@ -33,7 +33,7 @@ func _apply_layout() -> void:
 	var texture := sprite_frames.get_frame_texture(animation, frame)
 	if texture == null:
 		return
-	var working := not (String(animation).begins_with("idle_") or String(animation).begins_with("walk_") or animation == &"sit_down")
+	var working := not (String(animation).begins_with("idle_") or String(animation).begins_with("walk_") or animation in [&"sit_down", &"sit_fire"])
 	offset = texture.get_size() / 2.0 - (art.work_foot if working else art.idle_foot)
 	var size := texture.get_size()
 	var origin := offset - size / 2.0
@@ -49,7 +49,7 @@ func update_state(direction: Vector2i, moving: bool, tiles_per_second: float, wo
 	var prefix := (String(work_prefix) + "_") if working else ("walk_" if moving else "idle_")
 	var next_animation := StringName(prefix + facing)
 	speed_scale = tiles_per_second / 5.0 if moving and not working else 1.0
-	if working and work_prefix == &"weed_pull":
+	if working and work_prefix in [&"weed_pull", &"harvest", &"hoe_harvest"]:
 		animation = next_animation
 		pause()
 		return

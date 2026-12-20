@@ -7,6 +7,7 @@ signal axe_struck(cell: Vector2i, player_foot: Vector2)
 signal chop_blocked(cell: Vector2i)
 signal rare_harvested(cell: Vector2i, icon: Texture2D)
 signal harvest_collected(tool_id: String, produce_id: String)
+signal field_work_completed(action: String, cell: Vector2i)
 signal seed_planted
 signal preview_changed(cell: Vector2i, kind: PreviewKind)
 signal world_focus_changed(area: Rect2i)
@@ -25,6 +26,7 @@ var _focus_area := Rect2i()
 var _preview_cell := NO_CELL
 var _preview_kind := PreviewKind.GROUND
 var _blocked_hint_sent := false
+var _stamina_cost := 0.0
 var _work_origin := Vector2.ZERO
 var _last_aim := Vector2.ZERO
 var _last_auto_cell := NO_CELL
@@ -275,7 +277,7 @@ func update_target() -> void:
 		if placement != null and _player.inventory != null:
 			field_action = placement.field_action(aim, next)
 			match field_action:
-				&"headman", &"woody", &"couple", &"cabin", &"woody_home", &"couple_home": next = NO_CELL
+				&"headman", &"woody", &"couple", &"sundeok", &"cabin", &"woody_home", &"couple_home": next = NO_CELL
 				&"storage": next = aim
 				&"bench": next = _grid.cell_at(_grid.bench_bounds.position)
 				&"shop": next = _grid.cell_at(_grid.shop_door)
@@ -373,6 +375,21 @@ func try_pull_weed() -> bool:
 		_start_resolved(cell, _resolve_action(cell))
 	return true
 
+# update_target 직후 Space로 시작할 수 있는 작업만 안내한다.
+func tutorial_action() -> String:
+	if field_action != &"work" or is_working() or _grid.has_weed(_player.occupied_cell() + _player.facing):
+		return ""
+	var resolved := _resolve_action(selected_cell)
+	if resolved.is_empty():
+		return ""
+	var cells := 0
+	if resolved.action == "till":
+		cells = _till_row.size() if resolved.equipment.till_length > 1 else 1
+		if cells == 0:
+			return ""
+	var cost: float = _player.stamina.work_cost(resolved.action, resolved.equipment, cells)
+	return resolved.action if _player.stamina.can_afford(cost) else ""
+
 func try_start(from_click := false) -> bool:
 	if is_working() or _player == null:
 		return false
@@ -393,15 +410,20 @@ func try_start(from_click := false) -> bool:
 	return _start_resolved(cell, resolved)
 
 func _start_resolved(cell: Vector2i, resolved: Dictionary) -> bool:
-	active_action = resolved.action
-	_work_till_cells = []
-	if active_action == "till":
+	var cells: Array[Vector2i] = []
+	if resolved.action == "till":
 		if resolved.equipment.till_length > 1:
 			if _till_row.is_empty():
 				return false
-			_work_till_cells = _till_row.duplicate()
+			cells = _till_row.duplicate()
 		else:
-			_work_till_cells.append(cell)
+			cells.append(cell)
+	var cost: float = _player.stamina.work_cost(resolved.action, resolved.equipment, cells.size())
+	if not _player.stamina.can_afford(cost):
+		return false
+	active_action = resolved.action
+	_work_till_cells = cells
+	_stamina_cost = cost
 	var target: Vector2 = _grid.tree_feet.get(cell, _grid.stumps.get(cell, _grid.cell_center(cell)))
 	var toward: Vector2 = target - _player.position
 	if _till_row.is_empty() and not toward.is_zero_approx() and (not is_equal_approx(absf(toward.x), absf(toward.y)) or toward.dot(Vector2(_player.facing)) <= 0):
@@ -417,8 +439,8 @@ func _start_resolved(cell: Vector2i, resolved: Dictionary) -> bool:
 		work_animation = &"shake"
 	if active_action in ["gather", "collect_fence"] or (active_action == "lift_post" and active_tool == _player.bare_hands_tool):
 		work_animation = &"plant"
-	if active_action == "harvest" and active_tool == _player.bare_hands_tool:
-		work_animation = _grid.planted_crop(cell).hand_harvest_animation
+	if active_action == "harvest":
+		work_animation = &"harvest" if active_tool == _player.bare_hands_tool else &"hoe_harvest"
 	assert(_duration > 0.0)
 	_elapsed = 0.0
 	state = State.WORKING
@@ -447,6 +469,9 @@ func advance(delta: float) -> void:
 	_elapsed = minf(_elapsed + maxf(delta, 0.0), _duration)
 	# 물리 틱의 소수점 누적 오차 때문에 완료가 한 틱 밀리지 않게 한다.
 	if _duration - _elapsed > 1.0e-12:
+		return
+	if not _player.stamina.can_afford(_stamina_cost):
+		cancel()
 		return
 	# 상태를 먼저 확정해 마지막 소모품 소비 신호가 완료 작업을 취소하지 않게 한다.
 	state = State.COMPLETED
@@ -506,10 +531,7 @@ func advance(delta: float) -> void:
 				if _grid.is_fertilized(work_cell):
 					detail = "planted"
 	if applied:
-		if active_action == "fertilize" and _active_item_id == "fertilizer" and detail == "planted" and not _grid.can_harvest(work_cell):
-			var history = _player.inventory.progression.history
-			if history.count("craft", "fertilizer") > 0 and history.count("first_manure_applied") == 0:
-				history.record("first_manure_applied")
+		_player.stamina.spend(_stamina_cost)
 		if active_action in CONSUMABLE_KINDS:
 			_player.inventory.consume(_active_item_id)
 		if active_action == "plant":
@@ -517,6 +539,8 @@ func advance(delta: float) -> void:
 		if _player.inventory != null and active_action not in ["gather", "harvest", "weed_pull"]:
 			_player.inventory.progression.record_action(active_action, subject, detail, _work_till_cells.size() if active_action == "till" else 1)
 		message = {"weed_pull": tr("잡초 뽑기 완료"), "lift_post": tr("울타리 회수 완료"), "expand": tr("한 칸 개간 완료"), "place_fence": tr("울타리 설치 완료"), "collect_fence": tr("울타리 회수 완료"), "shake": tr("나무 흔들기 완료"), "gather": tr("채집 완료"), "chop": tr("벌목 완료 · 목재 획득"), "split": tr("장작 쪼개기 완료 · 쪼갠 장작 획득"), "uproot": tr("그루터기 제거 완료"), "till": tr("경작 완료"), "water": tr("물 주기 완료"), "fertilize": tr("비료 주기 완료"), "plant": tr("씨앗 심기 완료"), "harvest": tr("수확 완료")}[active_action]
+		if active_action in ["till", "plant", "water", "harvest"]:
+			field_work_completed.emit(active_action, work_cell)
 		_player.refresh_visual()
 	else:
 		state = State.WORKING

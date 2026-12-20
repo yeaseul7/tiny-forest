@@ -1,0 +1,20 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/campfire.png" id="icon"]
+[ext_resource type="Script" path="res://config/item_definition.gd" id="item"]
+[ext_resource type="Script" path="res://config/placement_shape.gd" id="shape"]
+
+[sub_resource type="Resource" id="placement"]
+script = ExtResource("shape")
+placement_radius = 15
+foot_fraction = 0.375
+
+[resource]
+script = ExtResource("item")
+id = "campfire"
+display_name = "모닥불"
+description = "맨손으로 Space를 눌러 불을 붙이거나 요리해요. 장작을 더하면 5분씩 연장돼요."
+kind = 6
+placement = SubResource("placement")
+icon = ExtResource("icon")
+consumable = true

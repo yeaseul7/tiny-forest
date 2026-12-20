@@ -25,6 +25,7 @@ spin = true
 [resource]
 script = ExtResource("definition")
 id = &"typhoon"
+work_stamina_percent = 150
 icon = ExtResource("icon")
 tint = Color(0.62, 0.68, 0.72, 1)
 season_chances = {

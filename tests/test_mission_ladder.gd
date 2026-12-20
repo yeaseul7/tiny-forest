@@ -40,7 +40,7 @@ func _initialize() -> void:
 			continue
 		for level in range(2, 6):
 			var list: Array = skill.missions.get(level, [])
-			check(not list.is_empty() and list.size() <= 3, "%s Lv.%d 미션 1~3개" % [id, level])
+			check(list.size() == 5 if id == "logging" and level == 2 else (not list.is_empty() and list.size() <= 3), "%s Lv.%d 미션 수" % [id, level])
 			for mission: Dictionary in list:
 				check(mission.has("action") and mission.has("label") and mission.has("id"), "%s 필수 항목" % mission.get("id", "?"))
 		for level in range(2, 6):
@@ -51,7 +51,11 @@ func _initialize() -> void:
 	quit(1 if failed else 0)
 
 func _perform(progress: RefCounted, mission: Dictionary) -> void:
+	if mission.has("required_recipe"):
+		progress.learn_recipe(mission.required_recipe)
 	var items: Array = mission.get("items", [])
+	if mission.get("requires_craft", false):
+		progress.record_action("craft", items[0])
 	var goal: int = mission.get("goal", 1)
 	var detail: String = mission.get("detail", "")
 	if mission.get("distinct", false):

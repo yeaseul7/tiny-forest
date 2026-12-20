@@ -53,11 +53,9 @@ func run() -> void:
 	tap(KEY_ESCAPE)
 	scene.inventory.progression.record_action("plant", "spinach")
 	var greeting = scene.get_node("FirstGreeting")
-	greeting.feast = greeting.Feast.ACTIVE
 	tap(KEY_K)
 	await capture("growth_missions")
 	tap(KEY_ESCAPE)
-	greeting.feast = greeting.Feast.NOT_OFFERED
 	preload("res://tests/mission_fixture.gd").foraging(scene.inventory.progression)
 	await create_timer(3.00).timeout
 	await capture("skills_level_up", Rect2i(515, 295, 189, 81))
@@ -66,12 +64,9 @@ func run() -> void:
 	tap(KEY_K)
 	await capture("skills")
 	tap(KEY_ESCAPE)
-	greeting.feast = greeting.Feast.ACTIVE
 	scene.inventory.add_item("spinach", 5, "spinach")
-	scene.inventory.deliver_harvest("spinach", greeting.feast_quantity, "headman")
-	greeting.feast = greeting.Feast.DELIVERED
-	greeting.lesson = greeting.Lesson.ASSIGNED
-	greeting.feast_changed.emit()
+	greeting.woody = greeting.Woody.INTRODUCED
+	greeting.woody_changed.emit()
 	await create_timer(4.5).timeout
 	tap(KEY_K)
 	scene.get_node("HUD/Inventory/%Skills/%Tabs/farming").pressed.emit()

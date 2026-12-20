@@ -5,6 +5,8 @@
 [ext_resource type="Texture2D" path="res://assets/structures/farm_couple_room.png" id="interior"]
 [ext_resource type="SpriteFrames" path="res://assets/npcs/farm_couple_frames.tres" id="residents"]
 
+[ext_resource type="Texture2D" path="res://assets/structures/wildflower_vase.png" id="vase"]
+
 [node name="CoupleRoom" instance=ExtResource("cabin")]
 script = ExtResource("room")
 screen_fraction = 0.96
@@ -50,3 +52,10 @@ offset_top = 8.0
 mouse_filter = 2
 theme_type_variation = &"HudText"
 text = "클릭 / Space · 부부와 대화"
+
+[node name="TableVase" type="Sprite2D" parent="Layout"]
+visible = false
+texture_filter = 1
+position = Vector2(61, 125)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("vase")

@@ -1,5 +1,6 @@
 extends Button
 
+var dish: Resource
 var requirement := ""
 var paper := &"learned"
 
@@ -40,5 +41,19 @@ func refresh(inventory: RefCounted, recipe: Resource, craft_error: String) -> vo
 	accessibility_description = $Slot.accessibility_description
 	tooltip_text = $Slot.tooltip_text
 
+func present_dish(food: Resource, available: bool, chosen: bool) -> void:
+	dish = food
+	$Slot/Lock.hide()
+	$Slot/Mission.hide()
+	$Slot/Tool.texture = food.icon
+	$Slot/Tool.material.set_shader_parameter("saturation", 1.0 if available else 0.15)
+	$Slot/Tool.material.set_shader_parameter("brightness", 1.0 if available else 0.76)
+	tooltip_text = tr(food.display_name)
+	accessibility_name = tooltip_text
+	set_pressed_no_signal(chosen)
+	_paint()
+
 func _make_custom_tooltip(title: String) -> Object:
+	if dish != null:
+		return preload("res://features/inventory/item_tooltip.gd").new(title, dish)
 	return $Slot._make_custom_tooltip(title)

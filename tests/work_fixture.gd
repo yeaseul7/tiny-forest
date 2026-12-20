@@ -46,6 +46,32 @@ static func point_at(game: Node, farm_position: Vector2) -> void:
 	motion.position = game.get_node("Farm").get_global_transform_with_canvas() * farm_position
 	game.get_viewport().push_input(motion, true)
 
+# 회관 앞에서 먼저 기다려 주는 이장님을 따라 실제 이동 입력으로 입구에 도착한다.
+static func follow_headman(game: Node) -> void:
+	var greeting = game.get_node("FirstGreeting")
+	var player = game.get_node("Farm/Player")
+	var elder = game.get_node("Farm/Headman")
+	var visit = elder.get_node("Visit")
+	var gate: Vector2 = greeting.meeting_foot(game.grid)
+	for frame in 120:
+		visit.advance(1.0 / 60)
+	for frame in 650:
+		if greeting.phase != greeting.Phase.GUIDE:
+			break
+		var target: Vector2 = gate if elder.position.distance_to(gate) < game.grid.tile_size * 2 else elder.position
+		var offset: Vector2 = (target - player.position) / game.grid.tile_size
+		for action in player.MOVE_ACTIONS:
+			Input.action_release(action)
+		if absf(offset.x) > 0.35:
+			Input.action_press("move_left" if offset.x < 0 else "move_right")
+		if absf(offset.y) > 0.25:
+			Input.action_press("move_up" if offset.y < 0 else "move_down")
+		player._physics_process(1.0 / 60)
+		visit.advance(1.0 / 60)
+		greeting._process(1.0 / 60)
+	for action in player.MOVE_ACTIONS:
+		Input.action_release(action)
+
 # 농사 조작을 시험하는 새 회차는 실제 대화 입력으로 첫 인사를 먼저 마친다.
 static func finish_first_greeting(game: Node) -> void:
 	var greeting = game.get_node("FirstGreeting")
@@ -59,6 +85,18 @@ static func finish_first_greeting(game: Node) -> void:
 	for page in greeting.LINES.size():
 		if not greeting.visible:
 			break
+		if greeting.phase == greeting.Phase.REASON:
+			greeting.get_node("%OwnFarm").pressed.emit()
+			continue
+		if greeting.phase == greeting.Phase.GUIDE:
+			follow_headman(game)
+			continue
+		if greeting.phase == greeting.Phase.LOOK:
+			greeting._process(greeting.LOOK_SECONDS)
+			continue
+		if greeting.phase == greeting.Phase.IMPRESSION:
+			greeting.get_node("%Eager").pressed.emit()
+			continue
 		if greeting.phase == greeting.Phase.NAME:
 			greeting.name_field.text = "나리"
 			greeting.name_field.text_submitted.emit("나리")
@@ -69,6 +107,21 @@ static func finish_first_greeting(game: Node) -> void:
 		game.get_viewport().push_input(press, true)
 		press.pressed = false
 		game.get_viewport().push_input(press, true)
+
+	finish_small_home(game)
+
+static func finish_small_home(game: Node, option := "Sleep") -> void:
+	var event = game.get_node("Farm/SmallHome")
+	var greeting = game.get_node("FirstGreeting")
+	for tick in 300:
+		if not event.active():
+			return
+		if greeting.get_node("%TentReplies").is_visible_in_tree():
+			greeting.get_node("%" + option).pressed.emit()
+		elif greeting.visible:
+			greeting.get_node("%Next").pressed.emit()
+		else:
+			event._process(0.1)
 
 # 실제 문 입력으로 입장하고, 실내 이동과 계산대 대화 입력을 순서대로 보낸다.
 static func visit_shop(game: Node) -> void:

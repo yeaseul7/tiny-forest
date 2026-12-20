@@ -38,7 +38,7 @@ func configure(model: RefCounted, view: Node2D, world: Node2D, player: Node2D, c
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var items: Array[Resource] = []
 	for item in catalog.values():
-		if item is ForageItem:
+		if item is ForageItem and item.habitat != &"dinner":
 			if item.season.is_empty():
 				items.append(item)
 			else:
@@ -81,7 +81,7 @@ func _fill_extra_slots(catalog: Dictionary) -> void:
 	var common := 0
 	var pebbles := 0
 	for cell: Vector2i in grid.forage:
-		if grid.forage[cell].season.is_empty() and not _shake_drops.has(cell):
+		if grid.forage[cell].season.is_empty() and grid.forage[cell].habitat != &"dinner" and not _shake_drops.has(cell):
 			common += 1
 			if grid.forage[cell].id == "pebble":
 				pebbles += 1
@@ -277,6 +277,13 @@ func _ground_sprite(cell: Vector2i, texture: Texture2D, kind := "wild_raspberry"
 	sprite.scale = Vector2.ONE * grid.tile_size / 32.0
 	ObjectLight.apply(sprite, sprite.get_rect())
 	match kind:
+		"wildflower":
+			# 배경에 핀 꽃과 구별할 수 있도록 채집 가능한 꽃만 반짝인다.
+			var glint := AnimatedSprite2D.new()
+			glint.sprite_frames = _view.art.ripe_glint
+			glint.position = Vector2(5, -6)
+			sprite.add_child(glint)
+			glint.play(&"twinkle")
 		"twig", "vine":
 			# 바닥에 누운 가느다란 채집물은 원래 윤곽을 따라 그림자를 붙인다.
 			var shade := Sprite2D.new()
@@ -337,7 +344,7 @@ func _on_gathered(cell: Vector2i, item: Resource) -> void:
 	_sprites[cell].hide()
 	_sprites[cell].queue_free()
 	_sprites.erase(cell)
-	if _shake_drops.erase(cell):
+	if _shake_drops.erase(cell) or item.habitat == &"dinner":
 		return
 	var regrowth := Regrowth.new()
 	regrowth.item = item

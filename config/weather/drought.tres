@@ -18,6 +18,7 @@ spread = 30.0
 [resource]
 script = ExtResource("definition")
 id = &"drought"
+work_stamina_percent = 130
 icon = ExtResource("icon")
 tint = Color(1, 0.92, 0.7, 1)
 season_chances = {

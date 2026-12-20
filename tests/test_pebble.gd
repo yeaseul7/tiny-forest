@@ -17,7 +17,7 @@ func run() -> void:
 	forage.set_process(false)
 	player.set_physics_process(false)
 	var pebble: Resource = inv.catalog.pebble
-	var common: Array = inv.catalog.values().filter(func(i): return i is ForageItem and i.season.is_empty())
+	var common: Array = inv.catalog.values().filter(func(i): return i is ForageItem and i.season.is_empty() and i.habitat != &"dinner")
 	var seasonal: Array = inv.catalog.values().filter(func(i): return i is ForageItem and not i.season.is_empty())
 	check(common.size() == 3 and seasonal.size() == 4, "공통 3종·제철 4종")
 	var stones: Array = grid.forage.keys().filter(func(c): return grid.forage[c] == pebble)

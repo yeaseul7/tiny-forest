@@ -1,0 +1,122 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/ui/stamina_view.gd" id="view"]
+[ext_resource type="Texture2D" path="res://assets/player/c_farmer/movement.png" id="player"]
+[ext_resource type="Texture2D" path="res://assets/ui/stamina_sprout.png" id="sprout"]
+[ext_resource type="Texture2D" path="res://assets/player/c_farmer/hands.png" id="hands"]
+
+[sub_resource type="AtlasTexture" id="tired"]
+atlas = ExtResource("hands")
+region = Rect2(167, 30, 32, 32)
+
+[sub_resource type="AtlasTexture" id="exhausted"]
+atlas = ExtResource("hands")
+region = Rect2(237, 34, 32, 32)
+
+[sub_resource type="AtlasTexture" id="profile"]
+atlas = ExtResource("player")
+region = Rect2(8, 8, 32, 32)
+
+[node name="Stamina" type="Control"]
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 124.0
+offset_bottom = 46.0
+mouse_filter = 2
+texture_filter = 1
+script = ExtResource("view")
+tired = SubResource("tired")
+exhausted = SubResource("exhausted")
+
+[node name="Frame" type="Control" parent="."]
+offset_right = 116.0
+offset_bottom = 34.0
+
+[node name="Bar" type="Panel" parent="Frame"]
+offset_left = 16.0
+offset_top = 8.0
+offset_right = 116.0
+offset_bottom = 26.0
+theme_type_variation = &"StaminaPanel"
+mouse_filter = 2
+
+[node name="Inset" type="Panel" parent="Frame/Bar"]
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 98.0
+offset_bottom = 16.0
+theme_type_variation = &"StaminaInset"
+mouse_filter = 2
+
+[node name="Sprout" type="TextureRect" parent="Frame/Bar"]
+offset_left = 21.0
+offset_top = 4.0
+offset_right = 33.0
+offset_bottom = 14.0
+texture = ExtResource("sprout")
+mouse_filter = 2
+
+[node name="Track" type="Panel" parent="Frame/Bar"]
+offset_left = 35.0
+offset_top = 4.0
+offset_right = 95.0
+offset_bottom = 14.0
+theme_type_variation = &"StaminaTrack"
+mouse_filter = 2
+
+[node name="Well" type="Panel" parent="Frame/Bar/Track"]
+clip_children = 2
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 59.0
+offset_bottom = 9.0
+theme_type_variation = &"StaminaWell"
+mouse_filter = 2
+
+[node name="Level" type="ProgressBar" parent="Frame/Bar/Track/Well"]
+unique_name_in_owner = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_type_variation = &"StaminaGauge"
+mouse_filter = 0
+step = 0.0
+show_percentage = false
+
+[node name="Portrait" type="Panel" parent="Frame"]
+offset_right = 34.0
+offset_bottom = 34.0
+theme_type_variation = &"StaminaPortrait"
+mouse_filter = 2
+
+[node name="Mask" type="Panel" parent="Frame/Portrait"]
+clip_children = 2
+offset_left = 3.0
+offset_top = 3.0
+offset_right = 31.0
+offset_bottom = 31.0
+theme_type_variation = &"StaminaMask"
+mouse_filter = 2
+
+[node name="Face" type="TextureRect" parent="Frame/Portrait/Mask"]
+unique_name_in_owner = true
+offset_left = -2.0
+offset_top = -3.0
+offset_right = 30.0
+offset_bottom = 29.0
+texture = SubResource("profile")
+mouse_filter = 2
+
+[node name="Hint" type="PanelContainer" parent="."]
+visible = false
+offset_left = 120.0
+offset_right = 120.0
+offset_top = 17.0
+offset_bottom = 17.0
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"TooltipPanel"
+
+[node name="Amount" type="Label" parent="Hint"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_type_variation = &"TooltipLabel"

@@ -20,7 +20,8 @@ missions = {2: [
   },
   {
     "id": "logging_use_hatchet",
-    "label": "손도끼로 나무 베기",
+    "label": "손도끼로 작은 나무 베기",
+    "items": ["young_tree"],
     "action": "chop",
     "detail": "axe"
   },
@@ -30,6 +31,21 @@ missions = {2: [
     "action": "acquire",
     "items": ["wood"],
     "goal": 5
+  },
+  {
+    "id": "logging_build_block",
+    "label": "장작 받침대 제작 및 설치하기",
+    "action": "place",
+    "items": ["chopping_block"],
+    "required_recipe": "recipe_chopping_block",
+    "requires_craft": true,
+    "lock_hint": "첫 벌목 후 목공소에 들르거나 우디의 방문을 기다려요."
+  },
+  {
+    "id": "logging_first_split",
+    "label": "장작 한 번 쪼개기",
+    "action": "split",
+    "items": ["wood"]
   }
 ], 3: [
   {
@@ -50,12 +66,6 @@ missions = {2: [
     "goal": 3
   }
 ], 4: [
-  {
-    "id": "logging_place_block",
-    "label": "장작 받침대 설치하기",
-    "action": "place",
-    "items": ["chopping_block"]
-  },
   {
     "id": "logging_split_firewood",
     "label": "장작 5번 쪼개기",

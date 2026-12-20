@@ -1,0 +1,14 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/forage_item.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/terrain/forage/wildflower.png" id="world"]
+[ext_resource type="Texture2D" path="res://assets/items/forage/wildflower.png" id="icon"]
+
+[resource]
+script = ExtResource("item")
+id = "wildflower"
+display_name = "야생화"
+kind = 5
+habitat = &"dinner"
+icon = ExtResource("icon")
+world_texture = ExtResource("world")

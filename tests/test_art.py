@@ -11,6 +11,37 @@ CONTRACT = json.loads((ROOT / 'assets/asset_contract.json').read_text())
 
 
 class ArtTests(unittest.TestCase):
+    def test_couple_front(self):
+        folder = ROOT / 'assets/npcs'
+        with Image.open(folder / 'farm_couple.png') as front:
+            face = front.crop((0, 0, 48, 18)).tobytes()
+            for action, count, step, offset, foot in [
+                ('rise', 6, 52, 2, 43), ('walk', 3, 52, 2, 43),
+                ('tea', 4, 48, 0, 41), ('porch', 1, 48, 0, 38),
+                ('idle', 1, 48, 0, 41),
+            ]:
+                with Image.open(folder / f'farm_couple_{action}.png') as sheet:
+                    for index in range(count):
+                        with self.subTest(action=action, frame=index):
+                            x = index * step + offset
+                            frame = sheet.crop((x, 0, x + 48, 44 if action == "walk" else sheet.height))
+                            _, top, _, bottom = frame.getchannel('A').getbbox()
+                            self.assertEqual(bottom, foot)
+                            self.assertEqual(frame.crop((0, top, 48, top + 18)).tobytes(), face)
+
+    def test_couple_rise(self):
+        with Image.open(ROOT / 'assets/npcs/farm_couple_rise.png') as sheet:
+            for index in range(6):
+                with self.subTest(frame=index):
+                    frame = sheet.crop((52 * index, 0, 52 * index + 52, 44))
+                    left, top, right, bottom = frame.getchannel('A').getbbox()
+                    self.assertEqual(bottom, 43)
+                    self.assertGreaterEqual(right - left, 42)
+                    self.assertGreaterEqual(bottom - top, 34)
+            with Image.open(ROOT / 'assets/npcs/farm_couple_idle.png') as idle:
+                self.assertEqual(sheet.crop((262, 2, 310, 43)).tobytes(),
+                                 idle.crop((0, 0, 48, 41)).tobytes())
+
     def test_png_contract(self):
         for spec in CONTRACT['assets']:
             with self.subTest(path=spec['path']), Image.open(ROOT / spec['path']) as image:

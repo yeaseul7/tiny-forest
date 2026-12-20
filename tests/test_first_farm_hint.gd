@@ -1,0 +1,188 @@
+extends SceneTree
+
+const Fixture := preload("res://tests/work_fixture.gd")
+const Hint := preload("res://features/greeting/first_farm_hint.gd")
+const MAIN := preload("res://game/main.tscn")
+var checks := 0
+var failures := 0
+var path := OS.get_temp_dir().path_join("first-farm-%d.save" % OS.get_process_id())
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error(label)
+
+func _initialize() -> void:
+	preload("res://config/farm_weeds.tres").set("chance_percent", 0)
+	run.call_deferred()
+
+func open_farm() -> Node:
+	var scene = MAIN.instantiate()
+	scene.save_path = path
+	scene.legacy_calendar_path = path + ".legacy"
+	change_scene_to_node(scene)
+	await scene_changed
+	scene.set_process(false)
+	scene.grid.events.draw = func(): return 100
+	return scene
+
+func check_other_hints(game: Node) -> void:
+	var player = game.get_node("Farm/Player")
+	var grid = game.grid
+	var inv = game.inventory
+	var hint = game.farm_hint
+	var key: Label = hint.action_key
+	var work = player.get_node("Tilling")
+	var empty: Vector2 = grid.cell_center(grid.bed_rect.get_center() + Vector2i.DOWN * 4)
+	var twig: Vector2i = grid.forage.find_key(inv.catalog.twig)
+	Fixture.stand_by(player, twig, Vector2i.RIGHT)
+	game._process(0)
+	check(key.visible and key.text == "Space" and hint.text == Hint.TIPS[Hint.Tip.TWIG], "가지 줍기 대상과 Space 표시")
+	Fixture._use(game)
+	work.advance(8)
+	check(hint.pending & Hint.Tip.BAG != 0, "첫 채집 후 가방 안내 대기")
+	var pebble: Vector2i = grid.forage.find_key(inv.catalog.pebble)
+	Fixture.stand_by(player, pebble, Vector2i.RIGHT)
+	game._process(0)
+	check(key.visible and hint.text == Hint.TIPS[Hint.Tip.STONE] and hint.pending & Hint.Tip.BAG != 0, "돌멩이 조작이 가방보다 우선")
+	game._show_level("logging", 2)
+	player.position = empty
+	work.clear_mouse_target()
+	game._process(0)
+	check(key.visible and key.text == "K" and hint.text == Hint.TIPS[Hint.Tip.SKILL], "승급과 가방 안내를 하나씩 표시")
+	game._process(4.1)
+	check(key.visible and key.text == "I" and hint.text == Hint.TIPS[Hint.Tip.BAG], "승급 안내가 끝나면 실제 가방 단축키 표시")
+	game.get_node("HUD/Inventory").set_inventory_open(true)
+	game._process(0)
+	check(not hint.visible and not key.visible, "가방 안에서 안내 숨김")
+	game.get_node("HUD/Inventory").set_inventory_open(false)
+	Fixture.stand_by(player, pebble, Vector2i.RIGHT)
+	game._process(0)
+	check(not key.visible, "이미 안내한 돌멩이는 다시 안내하지 않음")
+	for tree in grid.tree_feet:
+		if grid.tree_at(tree).id != "young_tree" or not grid.home.has_point(tree):
+			continue
+		player.position = grid.tree_feet[tree] + Vector2.LEFT * grid.tile_size * 0.8
+		player.facing = Vector2i.RIGHT
+		work.select_cell(tree)
+		game._process(0)
+		check(key.visible and hint.text == Hint.TIPS[Hint.Tip.SHAKE], "맨손으로 나무 흔들기 안내")
+		inv.add_item("axe")
+		inv.assign_slot(4, "axe")
+		inv.select_slot(4)
+		work.select_cell(tree)
+		game._process(0)
+		check(key.visible and hint.text == Hint.TIPS[Hint.Tip.CHOP], "손도끼 장착 시 벌목 안내로 교체")
+		break
+	inv.select_slot(0)
+	player.position = grid.shop_door + Vector2.DOWN * 10
+	player.facing = Vector2i.UP
+	work.clear_mouse_target()
+	game._process(0)
+	check(key.visible and hint.text == Hint.TIPS[Hint.Tip.SHOP], "상점 출입문에서 상점 안내")
+	player.position = empty
+	var intro = game.get_node("FirstGreeting")
+	intro.shopkeeper_returned = true
+	inv.swap_quick_slots(1, 5)
+	game._process(0)
+	check(key.visible and key.text == "6" and hint.text == Hint.TIPS[Hint.Tip.SLOT], "제작대를 옮긴 슬롯 번호 표시")
+	inv.select_slot(5)
+	game._process(0)
+	check(not key.visible and not hint.visible, "설치 안내와 단축키 안내 중복 방지")
+	var site: Vector2i = grid.bed_rect.end + Vector2i.LEFT
+	check(grid.place_workbench(site, site + Vector2i.DOWN, inv), "제작대 설치")
+	inv.select_slot(0)
+	Fixture.stand_by(player, site, Vector2i.UP)
+	game._process(0)
+	check(key.visible and key.text == "Space" and hint.text == Hint.TIPS[Hint.Tip.BENCH], "두 칸 제작대 열기 안내")
+	check(hint.seen == 0, "별도 안내가 첫 농사 진행에 영향 없음")
+
+func run() -> void:
+	var game = await open_farm()
+	var cell: Vector2i = game.grid.bed_rect.get_center()
+	var player = game.get_node("Farm/Player")
+	var work = player.get_node("Tilling")
+	var hint = game.farm_hint
+	game._process(0)
+	check(not hint.visible and hint.seen == 0, "프롤로그에서는 안내하지 않음")
+	Fixture.finish_first_greeting(game)
+	check(not player.interaction_blocked and not game.active_request.is_visible_in_tree(), "첫인사 종료 후 자유 조작")
+	player.set_physics_process(false)
+	player.position = game.grid.cell_center(cell + Vector2i.DOWN * 4)
+	game._process(0)
+	check(not hint.visible, "밭에서 떨어지면 안내 없음")
+	Fixture.stand_by(player, cell)
+	game._process(0)
+	check(hint.is_visible_in_tree() and hint.text == Hint.MESSAGES[Hint.Step.SOIL], "빈 밭에 접근")
+	check(hint.mouse_filter == Control.MOUSE_FILTER_IGNORE and not player.interaction_blocked, "입력 유지")
+	var key: Label = hint.action_key
+	check(key.is_visible_in_tree() and key.text == "Space" and key.mouse_filter == Control.MOUSE_FILTER_IGNORE, "경작할 칸에 실제 조작 키 표시")
+	game._process(4.1)
+	game._process(0)
+	check(not hint.visible and key.visible, "문구는 한 번만, 키는 작업 전까지 유지")
+	Fixture._use(game)
+	game._process(0)
+	check(not key.visible, "작업 중 키 숨김")
+	work.advance(0.25)
+	work.cancel()
+	check(not hint.visible and game.grid.can_till(cell), "취소한 경작은 안내 없음")
+	for step in [Hint.Step.TILLED, Hint.Step.PLANTED, Hint.Step.WATERED]:
+		game.inventory.select_slot({Hint.Step.TILLED: 0, Hint.Step.PLANTED: 2, Hint.Step.WATERED: 3}[step])
+		Fixture.stand_by(player, cell)
+		game._process(0)
+		check(key.visible, "다음 작업에 맞는 칸에서 키 표시 %s" % step)
+		Fixture._use(game)
+		check(work.is_working(), "안내 중에도 다음 작업 시작 %s" % step)
+		work.advance(3.0)
+		check(hint.is_visible_in_tree() and hint.text == Hint.MESSAGES[step], "작업 성공 시 안내 %s" % step)
+	game.inventory.select_slot(0)
+	player.position = game.grid.cell_center(cell + Vector2i.DOWN * 4)
+	game.grid.advance_growth(300)
+	game._process(4.1)
+	check(game.grid.can_harvest(cell) and not hint.visible, "멀리서 성숙하면 접근까지 대기")
+	Fixture.stand_by(player, cell)
+	game.get_node("HUD/Inventory").set_inventory_open(true)
+	game._process(0)
+	check(not key.visible and not hint.visible and not (hint.seen & Hint.Step.RIPE), "가방 안에서 안내를 소진하지 않음")
+	game.get_node("HUD/Inventory").set_inventory_open(false)
+	game._process(0)
+	check(key.visible and hint.is_visible_in_tree() and hint.text == Hint.MESSAGES[Hint.Step.RIPE], "성숙한 작물에 접근")
+	check(game._save_game(), "안내 이력 저장")
+	game = await open_farm()
+	hint = game.farm_hint
+	Fixture.stand_by(game.get_node("Farm/Player"), cell)
+	game._process(0)
+	check(not hint.visible and hint.seen == Hint.ALL, "저장 복원 뒤 접근 안내 생략")
+	hint.completed("plant", false)
+	check(not hint.visible, "반복 파종 안내 생략")
+	game.get_node("GatherPickup").stream = null
+	var visit = game.get_node("Farm/NewRegular")
+	game._process(12.0)
+	check(visit.step == visit.Step.WAIT and visit.elapsed == 0.0, "수확 안내만 보고 기다려도 상점 방문 없음")
+	Fixture._use(game)
+	work = game.get_node("Farm/Player/Tilling")
+	work.advance(3.0)
+	game._process(1.0)
+	check(not hint.action_key.visible, "첫 수확 후 조작 키 종료")
+	check(game.inventory.progression.history.count("harvest") == 1 and visit.elapsed == 1.0, "첫 수확 완료 후부터 방문 대기")
+	unload_current_scene()
+	for frame in 3: await process_frame
+	for suffix in ["", ".bak", ".tmp"]:
+		if FileAccess.file_exists(path + suffix):
+			DirAccess.remove_absolute(path + suffix)
+	game = await open_farm()
+	Fixture.finish_first_greeting(game)
+	game.get_node("Farm/Player").set_physics_process(false)
+	check_other_hints(game)
+	var shown: int = game.farm_hint.field_seen
+	check(game._save_game(), "다른 안내 이력도 저장")
+	game = await open_farm()
+	check(game.farm_hint.field_seen == shown and game.farm_hint.seen == 0, "농사 안내와 다른 안내를 독립적으로 복원")
+	unload_current_scene()
+	for frame in 3: await process_frame
+	for suffix in ["", ".bak", ".tmp", ".legacy"]:
+		if FileAccess.file_exists(path + suffix):
+			DirAccess.remove_absolute(path + suffix)
+	print("첫 농사 안내 검증 %d개, 실패 %d개" % [checks, failures])
+	quit(int(failures > 0))

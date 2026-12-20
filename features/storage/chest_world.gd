@@ -10,6 +10,9 @@ const FRAMES := preload("res://assets/structures/chest_frames.tres")
 const FACING_ANIMATIONS: Array[StringName] = [&"open", &"open_west", &"open_north", &"open_east"]
 const Guide := preload("res://features/world/placement_guide.gd")
 const BUNDLE := preload("res://assets/structures/twig_bundle.png")
+const Fire := preload("res://features/storage/campfire_view.gd")
+var fire_sprites: Dictionary[Vector2i, Fire] = {}
+var evening := false
 const BLOCK := preload("res://assets/structures/chopping_block.png")
 const NONE := Vector2i(-1, -1)
 var grid: RefCounted
@@ -48,6 +51,18 @@ func set_loaded(loaded: bool) -> void:
 	_sync_sprites()
 
 func _sync_sprites() -> void:
+	for cell: Vector2i in fire_sprites.keys():
+		if not _loaded or not grid.campfires.has(cell):
+			fire_sprites[cell].queue_free()
+			fire_sprites.erase(cell)
+	if _loaded:
+		for cell: Vector2i in grid.campfires:
+			if not fire_sprites.has(cell):
+				var fire := Fire.new()
+				fire.position = grid.cell_center(cell) + Vector2.DOWN * 10
+				add_child(fire)
+				fire_sprites[cell] = fire
+			fire_sprites[cell].set_burning(grid.campfires[cell] > 0.0)
 	for cell: Vector2i in sprites.keys():
 		if not _loaded or not grid.chests.has(cell):
 			remove_child(sprites[cell])
@@ -116,12 +131,27 @@ func _invalidate() -> void:
 
 func _process(_delta: float) -> void:
 	_update_preview()
+	if fire_sprites.is_empty():
+		return
+	# 여러 화로가 가까이 있어도 가장 가까운 불 하나만 들린다.
+	var nearest: Fire
+	var distance := 180.0
+	for cell in fire_sprites:
+		var fire := fire_sprites[cell]
+		fire.show_meal(grid.meals.get(cell), player if player.holds_skewer(cell) else null)
+		fire.update_light(evening)
+		var d: float = player.position.distance_to(fire.position)
+		if fire.burning and d < distance:
+			nearest = fire
+			distance = d
+	for fire in fire_sprites.values():
+		fire.set_audible(fire == nearest, distance)
 
 func _update_preview() -> void:
 	if player == null:
 		return
 	var id: String = inventory.selected_id()
-	preview.visible = id in [grid.Chest.ITEM, grid.BUNDLE_ITEM, grid.BLOCK_ITEM] and player.placement.can_preview() and player.get_node("Tilling").field_action == &"place"
+	preview.visible = id in [grid.Chest.ITEM, grid.BUNDLE_ITEM, grid.BLOCK_ITEM, grid.CAMPFIRE] and player.placement.can_preview() and player.get_node("Tilling").field_action == &"place"
 	_guide.visible = preview.visible
 	if not preview.visible:
 		_invalidate()
@@ -130,6 +160,8 @@ func _update_preview() -> void:
 	var target: Vector2i = player.placement.target_cell()
 	var occupied: bool = grid.workbench_cell_occupied(target)
 	preview.texture = FRAMES.get_frame_texture(FACING_ANIMATIONS[player.placement.rotation_index], 0) if id == grid.Chest.ITEM else (BLOCK if id == grid.BLOCK_ITEM else BUNDLE)
+	if id == grid.CAMPFIRE:
+		preview.texture = inventory.catalog[id].icon
 	preview.position = _foot(target) if id == grid.Chest.ITEM else grid.cell_center(target)
 	preview.position += Guide.furniture_lift(grid.tile_size)
 	if id != _last_item or target != _last_target or standing != _standing or occupied != _occupied:
@@ -141,7 +173,9 @@ func _update_preview() -> void:
 		_guide.present(inventory.catalog[id].placement.area(target, standing), grid.tile_size, _allowed)
 
 func interact(target: Vector2i) -> void:
-	if grid.chests.has(target):
+	if grid.campfires.has(target):
+		notice.emit(grid.tend_fire(target, inventory))
+	elif grid.chests.has(target):
 		open_requested.emit(target)
 	elif grid.bundles.has(target):
 		if grid.unpack_bundle(target, inventory):

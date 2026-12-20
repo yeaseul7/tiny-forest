@@ -22,6 +22,9 @@ var quick_slots: Array[Slot] = []
 var bag_slots: Array[Slot] = []
 var _assigning := false
 var _bag_cursor := -1
+var _gift_ids := PackedStringArray()
+var _gift_done := Callable()
+var _gift_quick := -1
 var _last_equipped := -1
 var _window_size := Vector2i.ZERO
 
@@ -82,6 +85,7 @@ func configure(model: RefCounted, actor: Node2D) -> void:
 		inventory.request_rewards_changed.disconnect(_refresh_skills)
 		inventory.progression.changed.disconnect(_refresh_skills)
 		inventory.progression.level_up.disconnect(_celebrate_skill)
+		inventory.progression.farming_xp_gained.disconnect(_show_farming_xp)
 	inventory = model
 	%BagGrid.columns = inventory.BAG_COLUMNS
 	player = actor
@@ -89,10 +93,44 @@ func configure(model: RefCounted, actor: Node2D) -> void:
 	inventory.request_rewards_changed.connect(_refresh_skills)
 	inventory.progression.changed.connect(_refresh_skills)
 	inventory.progression.level_up.connect(_celebrate_skill)
+	inventory.progression.farming_xp_gained.connect(_show_farming_xp)
 	_refresh()
 	_refresh_skills()
 
+func choosing_gift() -> bool:
+	return _gift_done.is_valid()
+
+func can_offer(id: String) -> bool:
+	return not choosing_gift() or id in _gift_ids
+
+func pick_gift(ids: PackedStringArray, done: Callable) -> void:
+	_gift_ids = ids
+	_gift_done = done
+	_gift_quick = -1
+	%BagHeader.get_node("%Title").text = "선물 고르기" if not ids.is_empty() else "선물할 물건이 없어요. 빈손으로도 괜찮아요."
+	$FieldHUD.hide()
+	set_inventory_open(true)
+	if not ids.is_empty():
+		var quick: int = inventory.quick_index(ids[0])
+		choose(quick_slots[quick] if quick >= 0 else bag_slots[inventory.bag_index(ids[0])])
+		if _bag_cursor >= 0:
+			%BagGrid.get_parent().ensure_control_visible(bag_slots[_bag_cursor])
+
+func _finish_gift(id: String) -> void:
+	var done := _gift_done
+	_gift_done = Callable()
+	_gift_ids.clear()
+	_gift_quick = -1
+	%BagHeader.get_node("%Title").text = "인벤토리"
+	%Assign.disabled = false
+	$FieldHUD.show()
+	_set_modal(null)
+	done.call(id)
+
 func set_inventory_open(open: bool) -> void:
+	if not open and choosing_gift():
+		_finish_gift("")
+		return
 	_set_modal(panel if open else null)
 
 func _set_modal(target: Control) -> void:
@@ -103,6 +141,7 @@ func _set_modal(target: Control) -> void:
 	player.inventory_open = target != null
 	# 가방과 숙련도 사이를 오갈 때는 다음 창을 먼저 열어 필드 HUD가 중간에 복귀하지 않게 한다.
 	if target != null:
+		$FieldHUD/FarmingXP.dismiss()
 		target.show()
 	for window: Control in [panel, skills_panel]:
 		if window != target:
@@ -148,15 +187,22 @@ func _refresh() -> void:
 	_refresh_conversion()
 	for slot in quick_slots:
 		var id: String = inventory.slot_item(slot.index)
-		slot.refresh(id, inventory.catalog.get(id), inventory.store.count_at(slot.index), slot.index == inventory.selected_slot)
+		slot.refresh(id, inventory.catalog.get(id), inventory.store.count_at(slot.index), slot.index == (_gift_quick if choosing_gift() else inventory.selected_slot))
 	if _last_equipped >= 0 and _last_equipped != inventory.selected_slot:
 		quick_slots[inventory.selected_slot].flash()
 	_last_equipped = inventory.selected_slot
 
+func _detail_id() -> String:
+	if _bag_cursor >= 0:
+		return inventory.bag_item(_bag_cursor)
+	if choosing_gift():
+		return inventory.slot_item(_gift_quick) if _gift_quick >= 0 else ""
+	return inventory.selected_id()
+
 func _refresh_detail() -> void:
 	_assigning = false
 	var quick := _bag_cursor < 0
-	var id: String = inventory.selected_id() if quick else inventory.bag_item(_bag_cursor)
+	var id := _detail_id()
 	var item: Resource = inventory.catalog.get(id)
 	var hands := quick and item == null
 	%ItemTitle.text = tr(item.display_name) if item else (tr("맨손") if hands else tr("빈 소지품 칸"))
@@ -167,12 +213,25 @@ func _refresh_detail() -> void:
 	%Owned.visible = item != null
 	%Assign.visible = item != null
 	%Assign.text = tr("퀵슬롯 해제") if quick else tr("퀵슬롯 등록")
+	if choosing_gift():
+		%Assign.visible = true
+		%Assign.disabled = not can_offer(id)
+		%Assign.text = tr("1개 선물하기")
+		if item == null:
+			%ItemTitle.text = tr("선물 고르기")
+			%ItemIcon.get_parent().hide()
+			hands = false
 	for child in %Stats.get_children():
 		child.free()
 	%Stats.scroll_vertical = 0
 	%Stats.add_child(ItemTooltip.new("", item, player.bare_hands_tool if hands else null, ItemTooltip.Context.BAG))
 
 func _toggle_assignment() -> void:
+	if choosing_gift():
+		var id := _detail_id()
+		if id in _gift_ids:
+			_finish_gift(id)
+		return
 	if _bag_cursor < 0:
 		unregister(quick_slots[inventory.selected_slot])
 		return
@@ -180,6 +239,13 @@ func _toggle_assignment() -> void:
 	%Assign.text = tr("등록할 칸 선택") if _assigning else tr("퀵슬롯 등록")
 
 func _refresh_conversion() -> void:
+	var item: Resource = inventory.catalog.get(_detail_id())
+	if choosing_gift() or (item != null and item.stamina_gain > 0):
+		%ConvertItem.show()
+		%ConvertItem.disabled = not choosing_gift() and player.stamina.current >= player.stamina.MAXIMUM
+		%ConvertItem.text = tr("돌아가기") if choosing_gift() else tr("먹기")
+		%ConvertItem.tooltip_text = tr("체력이 가득 찼어요.") if %ConvertItem.disabled else %ConvertItem.text
+		return
 	var conversion: Dictionary = inventory.bag_conversion(_bag_cursor)
 	%ConvertItem.visible = not conversion.is_empty() and inventory.progression.level(conversion.skill) >= conversion.required_level
 	if not %ConvertItem.visible:
@@ -194,6 +260,12 @@ func _refresh_conversion() -> void:
 		%ConvertItem.tooltip_text = conversion.title
 
 func _convert_selected() -> void:
+	if choosing_gift():
+		_finish_gift("")
+		return
+	if inventory.eat(_detail_id(), player.stamina):
+		_refresh()
+		return
 	if _bag_cursor < 0:
 		return
 	var conversion: Dictionary = inventory.bag_conversion(_bag_cursor)
@@ -207,7 +279,10 @@ func choose(slot: Slot) -> void:
 		return
 	if panel.visible and not slot.item_id.is_empty():
 		$SelectionSound.play()
-	if slot.quick:
+	if choosing_gift():
+		_gift_quick = slot.index if slot.quick else -1
+		_bag_cursor = -1 if slot.quick else slot.index
+	elif slot.quick:
 		_bag_cursor = -1
 		inventory.select_slot(slot.index)
 	else:
@@ -216,10 +291,14 @@ func choose(slot: Slot) -> void:
 	slot.flash()
 
 func _open_discard_menu(slot: Slot) -> void:
+	if choosing_gift():
+		return
 	choose(slot)
 	$DiscardMenu.open(inventory, slot, $FieldHUD.get_global_rect())
 
 func unregister(slot: Slot) -> void:
+	if choosing_gift():
+		return
 	if not slot.item_id.is_empty():
 		if inventory.assign_slot(slot.index, ""):
 			slot.flash()
@@ -241,6 +320,9 @@ func move_item(source: Slot, target: Slot) -> void:
 	target.flash()
 
 func _shortcut(slot_index: int) -> void:
+	if choosing_gift():
+		choose(quick_slots[slot_index])
+		return
 	var hovered := get_viewport().gui_get_hovered_control() as Slot
 	var id := ""
 	if panel.visible:
@@ -272,6 +354,19 @@ func _input(event: InputEvent) -> void:
 			$DiscardMenu.hide()
 			get_viewport().set_input_as_handled()
 		return
+	if choosing_gift() and event.is_action_pressed("skills_toggle"):
+		get_viewport().set_input_as_handled()
+		return
+	if panel.visible and (event.is_action_pressed("ui_accept") or event.is_action_pressed("use_tool")):
+		if choosing_gift():
+			_toggle_assignment()
+			get_viewport().set_input_as_handled()
+			return
+		var item: Resource = inventory.catalog.get(_detail_id())
+		if item != null and item.stamina_gain > 0:
+			_convert_selected()
+			get_viewport().set_input_as_handled()
+			return
 	if event.is_action_pressed("inventory_toggle"):
 		set_inventory_open(not panel.visible)
 	elif event.is_action_pressed("skills_toggle"):
@@ -330,6 +425,8 @@ func _fit_layout() -> void:
 	$FieldHUD.global_position = visible_area.position
 	$FieldHUD.scale = Vector2.ONE * _ui_scale
 	$FieldHUD.size = (visible_area.size / _ui_scale).floor()
+	# 작은 화면은 밭과 퀵슬롯 사이에 두 줄 안내가 들어갈 공간이 부족하다.
+	%QuickSlotFrame.get_node("FirstFarmHint").fit_panel($FieldHUD.size.y < 408)
 	$FieldHUD/RequestCorner.offset_right = minf(230, floorf($FieldHUD.size.x * 0.48))
 	_fit_field_shortcuts()
 	if not (panel.visible or skills_panel.visible):
@@ -379,6 +476,10 @@ func _refresh_skills() -> void:
 	%SkillsButton.get_node("Unread").visible = has_unread_level or not progress.unread_goal_skill().is_empty()
 	if not has_unread_level:
 		%SkillTip.hide()
+
+func _show_farming_xp(gain: int) -> void:
+	if is_visible_in_tree() and not player.inventory_open and not player.interaction_blocked:
+		$FieldHUD/FarmingXP.present(player, inventory.progression, gain)
 
 func _celebrate_skill(id: String, level: int) -> void:
 	if inventory.progression.unread_levels.has(id):

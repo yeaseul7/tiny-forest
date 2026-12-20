@@ -1,6 +1,7 @@
 extends RefCounted
 
 signal changed
+signal farming_xp_gained(amount: int)
 signal level_up(skill: String, level: int)
 
 const RULES := preload("res://config/progression/default.tres")
@@ -90,6 +91,8 @@ func progress_for(mission: Dictionary) -> int:
 		return goal
 	if _locked(mission):
 		return 0
+	if mission.get("requires_craft", false) and history.count("craft", mission.items[0]) == 0:
+		return 0
 	return mini(history.evaluate(mission, _crops_by_produce), goal) if mission.has("action") else 0
 
 func delivered_crop_quantity(crop_id: String, recipient: String) -> int:
@@ -115,7 +118,10 @@ func record_action(action: String, item := "", detail := "", amount := 1, materi
 	if required_detail.is_empty() or detail == required_detail:
 		var gain: int = skills.farming.action_xp.get(action, 0) * amount
 		farming_xp = mini(farming_xp + gain, skills.farming.xp_thresholds[-1])
-	_resolve(before, true, farming_xp != previous)
+	var earned := farming_xp - previous
+	_resolve(before, true, earned > 0)
+	if earned > 0:
+		farming_xp_gained.emit(earned)
 
 func record_delivery(items: Dictionary[String, int], recipient: String) -> void:
 	var before := _progress_values()
@@ -248,7 +254,7 @@ func restore(data: Dictionary) -> void:
 				unread_levels[id] = unread[id]
 	learned.clear()
 	for recipe in recipes.values():
-		if recipe.initial or (not recipe.learn_on_level and recipe.id in known):
+		if recipe.initial or (recipe.id in known and (not recipe.learn_on_level or recipe.id == "recipe_felling_axe")):
 			learned[recipe.id] = true
 	_resolve({}, false)
 	changed.emit()
