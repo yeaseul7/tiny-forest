@@ -27,10 +27,14 @@ func run() -> void:
 	var grove_cover := {}
 	var layout := []
 	var grove_cells: Array = grid._grove_trees.keys()
-	check(grove_cells.size() >= 16, "새 길과 마을회관 자리를 비우면서 외곽과 건물 주변의 나무 군집 유지")
+	# 기존 16자리 중 농장 기준 (8, 0)은 순덕 할머니 댁 대문 앞 여백으로 남긴다.
+	var gate_clearance: Vector2i = grid.home.position + Vector2i(8, 0)
+	check(grid.grandmother_home.blocks_tree(gate_clearance) and not grid.tree_feet.has(gate_clearance), "할머니 댁 대문 앞 나무 자리를 비운다")
+	check(grove_cells.size() >= 15, "집과 길을 비우면서 외곽과 건물 주변의 나무 군집 유지")
 	check(grove_cells.any(func(cell): return grid.tree_feet[cell] != grid.cell_center(cell)), "군집에서 줄기 위치를 칸 중앙과 어긋나게 배치")
 	check(grove_cells.any(func(cell): return grid.village_tree_scale(cell) < 1.0) and grove_cells.any(func(cell): return grid.village_tree_scale(cell) == 1.0), "중간 크기와 큰 나무를 함께 배치")
 	for cell: Vector2i in grove_cells:
+		check(not grid.grandmother_home.blocks_tree(cell), "나무 군집이 할머니 댁과 진입로를 가리지 않는다")
 		check(not view.near_home_path(cell, grid.tile_size * 0.5) and not grid.bed_rect.grow(2).has_point(cell) and not grid.farm_meadow.has_point(cell), "나무줄기가 길과 농사 공간을 침범하지 않는다")
 	for cell: Vector2i in view._trees:
 		var tree: Sprite2D = view._trees[cell]
