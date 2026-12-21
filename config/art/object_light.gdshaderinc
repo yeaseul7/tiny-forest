@@ -3,7 +3,7 @@ global uniform vec4 forest_sun;
 vec2 sun_neighbor(vec2 texel) {
 	return texel * vec2(smoothstep(-0.24, 0.24, forest_sun.x) * 2.0 - 1.0, 1.0);
 }
-instance uniform vec4 frame_bounds = vec4(0.0, 0.0, 1.0, 1.0);
+uniform vec4 frame_bounds = vec4(0.0, 0.0, 1.0, 1.0);
 varying vec2 frame_position;
 
 vec3 object_light(vec4 pixel, float neighbor_alpha, float strength) {

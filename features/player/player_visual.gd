@@ -39,7 +39,7 @@ func _apply_layout() -> void:
 	offset = texture.get_size() / 2.0 - (art.work_foot if working else art.idle_foot)
 	var size := texture.get_size()
 	var origin := offset - size / 2.0
-	set_instance_shader_parameter("frame_bounds", Vector4(origin.x, origin.y, size.x, size.y))
+	_front_alignment.set_shader_parameter("frame_bounds", Vector4(origin.x, origin.y, size.x, size.y))
 
 
 func update_state(direction: Vector2i, moving: bool, tiles_per_second: float, working: bool = false, work_prefix: StringName = &"hoe") -> void:

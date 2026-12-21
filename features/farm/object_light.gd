@@ -1,13 +1,21 @@
 extends RefCounted
 
-static var _material: ShaderMaterial
+const LIGHT := preload("res://config/art/object_light.gdshader")
+static var _materials: Dictionary[Rect2, ShaderMaterial] = {}
 
 static func apply(sprite: CanvasItem, bounds: Rect2) -> void:
-	if _material == null:
-		_material = ShaderMaterial.new()
-		_material.shader = preload("res://config/art/object_light.gdshader")
-	# 건물 전용 색 보정 재질도 같은 명암 함수를 쓴다.
-	if sprite.material == null:
-		sprite.material = _material
-	sprite.set_instance_shader_parameter("frame_bounds", Vector4(
+	# WebGL의 인스턴스 변수 한도를 피하고 같은 규격의 나무와 채집물은 재질을 공유한다.
+	var material := sprite.material as ShaderMaterial
+	if material == null or material.shader == LIGHT:
+		if _materials.has(bounds):
+			sprite.material = _materials[bounds]
+			return
+		material = ShaderMaterial.new()
+		material.shader = LIGHT
+		_materials[bounds] = material
+	else:
+		# 건물별 프레임이 달라도 원래의 공통 색 보정 재질은 바꾸지 않는다.
+		material = material.duplicate()
+	material.set_shader_parameter("frame_bounds", Vector4(
 		bounds.position.x, bounds.position.y, bounds.size.x, bounds.size.y))
+	sprite.material = material

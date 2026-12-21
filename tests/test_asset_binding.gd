@@ -40,10 +40,22 @@ func run() -> void:
 	visual.configure_display(scene.grid.tile_size)
 	check(visual.scale.is_equal_approx(original_scale) and visual.offset.is_equal_approx(original_offset), "기존 본체 규격 복구")
 	var original_farm: Resource = view.art
+	var light := preload("res://features/farm/object_light.gd")
+	var sample := Sprite2D.new()
+	var tree_bounds := Rect2(-48, -102, 96, 112)
+	light.apply(sample, tree_bounds)
+	var tree_light := sample.material as ShaderMaterial
+	light.apply(sample, Rect2(-16, -16, 32, 32))
+	check(sample.material != tree_light and tree_light.get_shader_parameter("frame_bounds") == Vector4(-48, -102, 96, 112), "다른 규격의 재질을 적용해도 나무 조명 기준점 유지")
+	light.apply(sample, tree_bounds)
+	check(sample.material == tree_light, "규격이 같은 나무는 WebGL 인스턴스 변수 없이 조명 재질 재사용")
+	sample.free()
 	var toned: Array[Texture2D] = []
 	for node in view.get_children():
 		if node is Sprite2D and node.material is ShaderMaterial and node.material.shader == original_farm.building_material.shader:
 			toned.append(node.texture)
+			var rect: Rect2 = node.get_rect()
+			check(node.material.get_shader_parameter("frame_bounds") == Vector4(rect.position.x, rect.position.y, rect.size.x, rect.size.y), "건물별 조명 영역 일치 · " + node.name)
 	check(original_farm.building_material != null and toned.size() == 8 + original_farm.village_hall_parts.size() and toned.count(original_farm.couple_house) == 3 and toned.has(original_farm.woody_house) and toned.has(original_farm.starter_tent) and toned.has(original_farm.seed_shop) and toned.has(original_farm.headman_house) and toned.has(original_farm.headman_flag), "건물 색 보정은 귀농 부부의 집과 앞 울타리·시작 텐트·상점·우디 집·이장님 댁·마을 깃발에 적용")
 	for key: StringName in original_farm.village_hall_parts:
 		var part := view.get_node_or_null("VillageHall_" + String(key)) as Sprite2D

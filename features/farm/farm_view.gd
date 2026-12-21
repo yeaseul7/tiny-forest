@@ -436,7 +436,6 @@ func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 			if key in [&"house", &"jars", &"platform"]:
 				GroundShadow.fit(part, Vector2(texture.get_width() * 1.1, 16 if key == &"house" else 9), Vector2.ZERO, true)
 			part.name = "VillageHall_" + String(key)
-			part.material = art.building_material
 			if key == &"house":
 				for x in [50, 94, 211, 253]:
 					_add_window_glow(part, Vector2(x, 77), Vector2(64, 63))
@@ -817,7 +816,7 @@ func _add_scenery(texture: Texture2D, region: Rect2, foot: Vector2, offset: Vect
 		sprite.self_modulate = art.background_tint
 	if texture == TREES or texture == art.cherry_trees or texture == art.christmas_trees:
 		sprite.self_modulate *= art.tree_tint
-	elif texture == art.starter_tent or art.starter_cabins.has(texture) or texture == art.couple_house or texture == art.woody_house or texture == art.headman_house or texture == art.headman_flag or texture == art.seed_shop:
+	elif texture == art.starter_tent or art.starter_cabins.has(texture) or texture == art.couple_house or texture == art.woody_house or texture == art.headman_house or texture == art.headman_flag or texture == art.seed_shop or texture in art.village_hall_parts.values():
 		sprite.material = art.building_material
 	sprite.texture = texture
 	sprite.region_enabled = true
