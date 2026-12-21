@@ -30,6 +30,8 @@ var _crops_by_produce: Dictionary[String, Resource]
 const StackStore = preload("res://features/inventory/stack_store.gd")
 var store: StackStore
 var _waiting_rewards: Dictionary[String, int] = {}
+const MAX_MARKUP := 20
+var bargain_roll: Callable = func() -> int: return randi_range(0, 199)
 var _paid_request_rewards: Dictionary[String, int] = {}
 
 var selected_slot: int = 0
@@ -276,6 +278,12 @@ func harvest_for_delivery(id: String, amount: int, require_full := true, rooted_
 func deliver_harvest(id: String, amount: int, recipient: String, rooted_only := false) -> bool:
 	return _deliver_items(harvest_for_delivery(id, amount, true, rooted_only), recipient)
 
+func deliver_material(id: String, amount: int, recipient: String) -> bool:
+	if amount <= 0 or not catalog.has(id) or _crops_by_produce.has(id) or quantity(id) < amount:
+		return false
+	var items: Dictionary[String, int] = {id: amount}
+	return _deliver_items(items, recipient)
+
 # 선물은 가방에서 고른 품질 그대로 한 개를 건넨다.
 func deliver_selected_harvest(id: String, recipient: String) -> bool:
 	if not _crops_by_produce.has(id) or harvested_quantity(id) < 1:
@@ -442,7 +450,7 @@ func sale_quote(order: Dictionary) -> int:
 		total += count * item.sell_price
 	return total
 
-## 같은 품종의 직접 수확분만 흥정한다. 일반·희귀 품질은 같은 날의 값을 공유한다.
+## 같은 품종의 직접 수확분만 흥정한다. 일반·희귀 품질을 함께 납품할 수 있다.
 func bargain_crop(order: Dictionary) -> String:
 	if sale_quote(order) == 0:
 		return ""
@@ -456,36 +464,51 @@ func bargain_crop(order: Dictionary) -> String:
 		variety = crop.id
 	return variety
 
-func bargain_price(order: Dictionary, base: int, day: int, world_seed: int, delivery := false) -> int:
-	var variety := bargain_crop(order)
-	if variety.is_empty() or base <= 0 or day < 0:
-		return 0
-	if hash([world_seed, day, variety]) % 2 == 0:
-		return base
-	var raised := ceili(base * 11.0 / 10.0)
-	return RequestRewards.round_up(raised) if delivery else raised
+static func offer_total(base: int, markup: int, delivery := false) -> int:
+	var total := ceili(base * (100 + markup) / 100.0)
+	return RequestRewards.round_up(total) if delivery else total
 
-func sell(order: Dictionary, bargain_day := -1, world_seed := 0) -> bool:
-	var total := sale_quote(order)
-	if bargain_day >= 0:
-		total = bargain_price(order, total, bargain_day, world_seed)
-	if total == 0:
-		return false
-	_settle_sale(order, total)
-	return true
+## 올림으로 같은 금액이 되는 구간은 반응과 판정도 같다.
+static func effective_markup(base: int, markup: int, delivery := false) -> int:
+	var price := offer_total(base, markup, delivery)
+	while markup > 0 and offer_total(base, markup - 1, delivery) == price:
+		markup -= 1
+	return markup
 
-func fulfill_shop_order(request: ShopOrder, bargain_day := -1, world_seed := 0) -> int:
+func sell(order: Dictionary) -> bool:
+	return settle_shop_sale(order) > 0
+
+func fulfill_shop_order(request: ShopOrder) -> int:
 	if not request.active(self):
 		return 0
-	var items := request.basket(self)
-	var total := request.price(self, items)
-	if bargain_day >= 0:
-		total = bargain_price(items, total, bargain_day, world_seed, true)
-	if total == 0:
+	return settle_shop_sale(request.basket(self), 0, request)
+
+## 판정과 정산을 한 번에 처리한다. 0은 거래 불가, 흥정 거절도 기본가로 정산한다.
+func settle_shop_sale(order: Dictionary, markup := 0, request: ShopOrder = null) -> int:
+	if markup < 0 or markup > MAX_MARKUP:
 		return 0
-	_paid_request_rewards[request.RECEIPT] = total
-	_settle_sale(items, total)
-	request_rewards_changed.emit()
+	if request and (not request.active(self) or request.basket(self) != order):
+		return 0
+	var total := request.price(self, order) if request else sale_quote(order)
+	if total <= 0:
+		return 0
+	if markup > 0:
+		if bargain_crop(order).is_empty():
+			return 0
+		var rate := effective_markup(total, markup, request != null)
+		# 200칸으로 판정해 0.5% 단위까지 정수로 처리한다.
+		var threshold := mini(190, 200 - 6 * rate)
+		if rate > 10:
+			threshold = 100 - 5 * (rate - 10)
+		elif rate > 5:
+			threshold = 170 - 14 * (rate - 5)
+		if bargain_roll.call() < threshold:
+			total = offer_total(total, rate, request != null)
+	if request:
+		_paid_request_rewards[request.RECEIPT] = total
+	_settle_sale(order, total)
+	if request:
+		request_rewards_changed.emit()
 	return total
 
 func _settle_sale(order: Dictionary, total: int) -> void:

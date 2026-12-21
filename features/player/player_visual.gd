@@ -2,7 +2,9 @@ extends AnimatedSprite2D
 
 @export var art: Resource = preload("res://config/art/default_character_art.tres")
 const FACING_ROW := {Vector2i.DOWN: 0, Vector2i.LEFT: 1, Vector2i.RIGHT: 2, Vector2i.UP: 3}
-var _display_scale: float = 1.0
+## 본체의 논리 픽셀을 도구와 작업 접점의 좌표로 변환한다.
+var display_scale: float:
+	get: return scale.x * art.density
 var _front_alignment := ShaderMaterial.new()
 
 func _ready() -> void:
@@ -13,11 +15,11 @@ func _ready() -> void:
 	_apply_layout()
 
 func configure_display(tile_size: int) -> void:
-	_display_scale = tile_size / 32.0
-	scale = Vector2.ONE * _display_scale / art.density
+	preload("res://features/farm/ground_shadow.gd").cast_sun(self, true)
+	scale = Vector2.ONE * (tile_size / 32.0 * art.display_scale / art.density)
 	var shadow: Sprite2D = get_parent().get_node("Shadow")
 	shadow.texture = art.shadow
-	shadow.scale = Vector2.ONE * _display_scale / art.shadow_density
+	shadow.scale = Vector2.ONE * display_scale / art.shadow_density
 	shadow.offset = art.shadow.get_size() / 2.0 - art.shadow_foot
 	_apply_layout()
 
@@ -62,10 +64,10 @@ func update_state(direction: Vector2i, moving: bool, tiles_per_second: float, wo
 		play(next_animation)
 
 func weed_contact(direction: Vector2i) -> Vector2:
-	return art.weed_contacts[FACING_ROW[direction]] * _display_scale
+	return art.weed_contacts[FACING_ROW[direction]] * display_scale
 
 func weed_recoil(direction: Vector2i) -> Vector2:
-	return art.weed_recoils[FACING_ROW[direction]] * _display_scale
+	return art.weed_recoils[FACING_ROW[direction]] * display_scale
 
 func pose_tree_grip(direction: Vector2i, tree_foot: Vector2) -> float:
 	var stance := Vector2(-direction.x * 16, 3)
@@ -74,7 +76,7 @@ func pose_tree_grip(direction: Vector2i, tree_foot: Vector2) -> float:
 	elif direction == Vector2i.DOWN:
 		# 뒤에서 잡을 때는 줄기 옆으로 어깨가 보이는 쪽에 선다.
 		stance = Vector2(-9 if tree_foot.x > 0 else 9, -2)
-	position = (tree_foot + stance * _display_scale).round()
+	position = (tree_foot + stance * display_scale).round()
 	var lean := sin((float(frame) + frame_progress) * PI)
 	if direction == Vector2i.LEFT:
 		lean = -lean

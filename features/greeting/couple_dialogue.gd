@@ -3,6 +3,8 @@ extends RefCounted
 enum Topic { INTRO, TEA, GARDEN, SUMMER, RAIN, WINDOW, AFTER_RAIN, WAITING }
 
 const PORTRAIT := preload("res://assets/portraits/farm_couple.png")
+const EUNJU_PORTRAIT := preload("res://assets/portraits/eunju.png")
+const SEONGHO_PORTRAIT := preload("res://assets/portraits/seongho.png")
 const PLAYFUL_PORTRAIT := preload("res://assets/portraits/farm_couple_playful.png")
 const HAPPY_PORTRAIT := preload("res://assets/portraits/farm_couple_happy.png")
 const DISAPPOINTED_PORTRAIT := preload("res://assets/portraits/farm_couple_disappointed.png")
@@ -15,7 +17,7 @@ const STORIES := {
 	Topic.INTRO: [EUNJU, [
 		"안녕하세요! 오늘 이사 오신 분이죠? 저희는 바로 근처에 살아요.",
 		"낮부터 손님이 끊이질 않던데, 이제 좀 한숨 돌리셨어요?",
-		"식사는 하셨어요? 마침 밥도 넉넉히 했는데 같이 드실래요?",
+		"마침 저녁을 넉넉히 준비하는데, 같이 드실래요?",
 		TEASE_EUNJU,
 		EUNJU_LAUGHS,
 	]],
@@ -51,7 +53,7 @@ const STORIES := {
 }
 
 # 초대에 답하면 은주가 먼저 말하고 성호가 이어서 말한다.
-const SEE_YOU := "그럼 이따 봬요! 편하게 오세요."
+const SEE_YOU := "그럼 저녁 여섯 시부터 편하게 오세요!"
 const DINNER_REPLIES := {
 	"accept": [
 		"어머, 잘됐네요! 앞으로도 종종 같이 먹어요.",
@@ -69,6 +71,7 @@ const DINNER_REPLIES := {
 	],
 }
 
+const PREPARING_DINNER := "아직 저녁 준비 중이에요. 여섯 시에 같이 먹어요!"
 const THOUGHT := "식사에 초대받았는데 빈손으로 가긴 좀 그렇네. 작은 선물이라도 챙겨 갈까?"
 const WELCOME := "어머, 오셨네요! 마침 음식이 다 됐어요."
 const GIFT_REPLIES := {
@@ -108,7 +111,7 @@ var _last_topic := -1
 var _last_waiting_topic := -1
 var _visit_index := 0
 
-static func portrait_for(line: String) -> Texture2D:
+static func portrait_for(line: String, speaker: String) -> Texture2D:
 	# 조심스럽게 수락한 뒤에도 성호의 농담 한 마디는 장난스러운 표정으로 한다.
 	if line in [TEASE_EUNJU, EUNJU_LAUGHS, TOO_MUCH_FOOD]:
 		return PLAYFUL_PORTRAIT
@@ -116,6 +119,10 @@ static func portrait_for(line: String) -> Texture2D:
 		return HAPPY_PORTRAIT
 	if line in DINNER_REPLIES.decline:
 		return DISAPPOINTED_PORTRAIT
+	if speaker == EUNJU:
+		return EUNJU_PORTRAIT
+	if speaker == SEONGHO:
+		return SEONGHO_PORTRAIT
 	return PORTRAIT
 
 func _gift_kind(inventory: RefCounted, id: String) -> String:

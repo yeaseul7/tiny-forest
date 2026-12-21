@@ -277,7 +277,7 @@ func update_target() -> void:
 		if placement != null and _player.inventory != null:
 			field_action = placement.field_action(aim, next)
 			match field_action:
-				&"headman", &"woody", &"couple", &"sundeok", &"cabin", &"woody_home", &"couple_home": next = NO_CELL
+				&"headman", &"woody", &"couple", &"sundeok", &"cabin", &"woody_home", &"couple_home", &"grandmother_home": next = NO_CELL
 				&"storage": next = aim
 				&"bench": next = _grid.cell_at(_grid.bench_bounds.position)
 				&"shop": next = _grid.cell_at(_grid.shop_door)

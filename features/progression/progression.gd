@@ -3,6 +3,7 @@ extends RefCounted
 signal changed
 signal farming_xp_gained(amount: int)
 signal level_up(skill: String, level: int)
+signal level_recipe_learned(recipe: Resource)
 
 const RULES := preload("res://config/progression/default.tres")
 const LEGACY_MISSIONS := {
@@ -165,8 +166,10 @@ func _resolve(before: Dictionary, notify: bool, dirty := false) -> void:
 				unread_levels[id] = first
 	if not notify or not promotions.is_empty():
 		for recipe: Resource in recipes.values():
-			if recipe.learn_on_level and level(recipe.skill) >= recipe.required_level:
+			if recipe.learn_on_level and level(recipe.skill) >= recipe.required_level and not learned.has(recipe.id):
 				learned[recipe.id] = true
+				if notify:
+					level_recipe_learned.emit(recipe)
 	if notify and (dirty or not promotions.is_empty()):
 		changed.emit()
 		for id: String in promotions:

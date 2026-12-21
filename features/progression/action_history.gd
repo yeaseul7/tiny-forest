@@ -76,7 +76,7 @@ func record_removal(action: String, item: String, amount: int) -> void:
 		record(action, item, "", amount - grown - gathered)
 
 func gathered_available(item: String) -> int:
-	return maxi(0, count("gather", item) - count("material", item) - count("sell", item, "gathered") - count("discard", item, "gathered"))
+	return maxi(0, count("gather", item) - count("material", item) - count("sell", item, "gathered") - count("discard", item, "gathered") - count("deliver", item))
 
 func record_craft(item: String, amount: int, materials: Dictionary, batches: int) -> void:
 	var from_field := false

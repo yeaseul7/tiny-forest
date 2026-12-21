@@ -278,6 +278,8 @@ func run() -> void:
 	check(intro.phase == GREETING.Phase.OWN_FARM and not intro.get_node("%Reasons").visible and hint.is_visible_in_tree(), "재개하면 재선택 없이 같은 반응부터 표시")
 	check(game.inventory.quantity("workbench") == 0 and game.inventory.quantity("spinach_seed") == 0, "회관에서는 선물을 아직 받지 않음")
 	for expected in [GREETING.Phase.OWN_FARM_REPLY, GREETING.Phase.CHAT, GREETING.Phase.FOLLOW, GREETING.Phase.GUIDE]:
+		if expected == GREETING.Phase.GUIDE:
+			movement_key(KEY_S, true)
 		key(KEY_SPACE)
 		check(intro.phase == expected, "선택 반응과 공통 안내 순서 · %s" % expected)
 	player = game.get_node("Farm/Player")
@@ -288,17 +290,45 @@ func run() -> void:
 	key(KEY_I)
 	key(KEY_3)
 	check(intro.phase == GREETING.Phase.GUIDE and game.inventory.selected_slot == 0 and not player.inventory_open and not player.get_node("Tilling").is_working(), "안내 중 농사·가방·장비 조작 차단")
+	var waiting_foot: Vector2 = player.position
+	movement_key(KEY_S, true, true)
+	player._physics_process(1.0 / 60)
+	movement_key(KEY_S, false)
+	check(player.position == waiting_foot and not player.is_moving, "대화 중 누른 키의 자동 반복으로 안내 이동을 시작하지 않음")
+	game._follow_player()
+	var waiting_screen: Vector2 = player.get_global_transform_with_canvas().origin
 	for frame in 120:
+		player._physics_process(1.0 / 60)
 		visit.advance(1.0 / 60)
+	game._follow_player()
+	intro._process(0.0)
+	check(player.position == waiting_foot and player.get_global_transform_with_canvas().origin.is_equal_approx(waiting_screen), "이장님만 앞서갈 때 농부와 카메라 정지")
+	var body: Sprite2D = npc.get_node("Art/Body")
+	var head_y := (body.get_global_transform_with_canvas() * body.get_rect()).position.y
+	var move_key: Label = intro.get_node("GuideGoal/MoveKey")
+	check(move_key.is_visible_in_tree() and move_key.get_global_rect().end.y <= head_y - 24.0, "이동 키캡과 이장님 머리 사이에 화살표와 여백 확보")
 	var paused: Vector2 = npc.position
+	player.position = paused + Vector2.UP * game.grid.tile_size * 1.75
+	game._follow_player()
+	intro._process(0.0)
+	check(not move_key.visible, "이장님 바로 뒤에서 농부를 덮는 키캡 숨김")
+	player.position = waiting_foot
+	game._follow_player()
+	intro._process(0.0)
+	check(move_key.visible, "농부와 겹치지 않으면 키캡을 다시 표시")
 	visit.advance(0.5)
 	check(paused == npc.position and paused.distance_to(player.position) >= game.grid.tile_size * 3, "뒤처진 플레이어를 멈춰서 기다림")
-	Input.action_press("move_down")
+	movement_key(KEY_S, true)
 	player._physics_process(0.45)
-	Input.action_release("move_down")
-	visit.advance(0.1)
-	check(npc.position != paused and player.position.y > foot.y, "걸어서 따라잡으면 안내 재개")
+	movement_key(KEY_S, false)
 	var walking: Vector2 = player.position
+	game._follow_player()
+	var stopped_screen: Vector2 = player.get_global_transform_with_canvas().origin
+	player._physics_process(0.1)
+	visit.advance(0.1)
+	game._follow_player()
+	check(npc.position != paused and player.position.y > foot.y, "걸어서 따라잡으면 안내 재개")
+	check(player.position == walking and not player.is_moving and player.get_global_transform_with_canvas().origin.is_equal_approx(stopped_screen), "S를 놓으면 이장님이 계속 걸어도 농부와 카메라 정지")
 	var leading: Vector2 = npc.position
 	check(game._save_game(), "농장 안내 중 저장")
 	game = await open_farm()

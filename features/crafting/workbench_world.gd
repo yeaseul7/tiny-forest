@@ -54,7 +54,7 @@ func _show_installed() -> void:
 	_reason_label.hide()
 	_pose(grid.bench_bounds, grid.bench_facing)
 	ObjectLight.apply(self, self.get_rect())
-	GroundShadow.fit(self, Vector2(texture.get_width() * 1.06, 16))
+	GroundShadow.fit(self, Vector2(texture.get_width() * 1.06, 16), Vector2.ZERO, true)
 	$GroundShadow.show()
 	_overlay.hide()
 	show()

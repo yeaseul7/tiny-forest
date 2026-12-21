@@ -862,9 +862,25 @@ func run() -> void:
 	print("농장 상점 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(1 if failures else 0)
 
+func drag_offer(start: Vector2, finish: Vector2) -> void:
+	var press := InputEventMouseButton.new()
+	press.position = start
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.button_mask = MOUSE_BUTTON_MASK_LEFT
+	press.pressed = true
+	root.push_input(press, true)
+	var motion := InputEventMouseMotion.new()
+	motion.position = finish
+	motion.relative = finish - start
+	motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+	root.push_input(motion, true)
+	var release := InputEventMouseButton.new()
+	release.position = finish
+	release.button_index = MOUSE_BUTTON_LEFT
+	root.push_input(release, true)
+
 func check_crop_bargaining(scene: Node, shop: Control) -> void:
 	var inv = scene.inventory
-	var seed_value: int = scene.grid.world_seed
 	var order := preload("res://features/greeting/shop_order.gd").new()
 	order.accepted = true
 	order.season = "spring"
@@ -874,37 +890,124 @@ func check_crop_bargaining(scene: Node, shop: Control) -> void:
 	check(inv.bargain_crop({"young_radish": 4}).is_empty() and inv.bargain_crop({"wood": 1}).is_empty(), "선물 혼합 수량과 자원은 흥정 불가")
 	var basket := order.basket(inv)
 	var base := order.price(inv, basket)
-	var paid_days := {}
-	for day in 100:
-		paid_days[inv.bargain_price(basket, base, day, seed_value, true)] = day
-		if paid_days.size() == 2:
-			break
-	check(base == 145 and paid_days.has(145) and paid_days.has(160), "첫 납품 흥정 전·거절 145원, 성공 160원")
-	if paid_days.size() != 2:
-		return
-	var initial_time: float = scene.calendar.played_seconds
+	check(inv.offer_total(320, 1) == 324 and inv.offer_total(320, 20) == 384, "전체 판매액에 인상률 적용 후 올림")
+	check(inv.effective_markup(32, 3) == 1 and inv.effective_markup(base, 10, true) == 7, "올림 가격이 같은 제안은 한 조건으로 판정")
+	var original: Dictionary = inv.snapshot()
+	var legacy := original.duplicate(true)
+	legacy["bargain_day"] = scene.calendar.elapsed_days
+	legacy["bargains"] = {"young_radish": 0}
+	check(inv.restore_snapshot(legacy) and not inv.snapshot().has("bargains"), "이전 저장의 정산 내역은 보존하고 일일 제한은 해제")
+	var default_roll: Callable = inv.bargain_roll
 	var starting: int = inv.money
+	check(inv.settle_shop_sale(basket, 21) == 0 and inv.settle_shop_sale(basket, -1) == 0, "범위를 벗어난 흥정 차단")
+	check(inv.settle_shop_sale({"young_radish": 4}, 10) == 0 and inv.money == starting, "선물 섞인 주문 흥정 거부")
+	for roll in [199, 0]:
+		inv.bargain_roll = func(): return roll
+		var paid: int = inv.settle_shop_sale(basket, 10, order)
+		check(paid == (145 if roll == 199 else 160), "첫 납품은 거절 145원, 성공 160원으로 자동 정산")
+		check(inv.money == starting + paid and inv.harvested_quantity("young_radish") == 0, "첫 납품 수량과 대금 반영")
+		check(inv.paid_request_amount(order.RECEIPT) == paid and inv.settle_shop_sale(basket, 10, order) == 0, "첫 납품 중복 지급 차단")
+		check(inv.restore_snapshot(original), "납품 전으로 복원")
 	inv.add_item("red_spinach", 1, "spinach")
 	check(inv.bargain_crop({"red_spinach": 1}) == "spinach", "직접 기른 희귀 품질도 같은 품종 흥정")
-	for first_price: int in [145, 160]:
-		var day: int = paid_days[first_price]
-		scene.calendar.played_seconds = day * scene.calendar.DAY_SECONDS
-		for attempt in 2:
-			shop.next_trade_ms = 0
+	var slider: HSlider = shop.get_node("%PriceSlider")
+	var trade: Button = shop.get_node("%AcceptPrice")
+	var cancel: Button = shop.get_node("%CancelSale")
+	var total: Label = shop.get_node("%OfferTotal")
+	var coin: TextureRect = shop.get_node("%Coin")
+	var initial_affinity: int = scene.affinity.score("shopkeeper")
+	var expected_score := initial_affinity
+	var seen := {}
+	var first_day: int = scene.calendar.elapsed_days
+	for attempt in 3:
+		var accepted := attempt == 1
+		inv.bargain_roll = func(): return 0 if accepted else 199
+		shop.next_trade_ms = 0
+		shop._select("young_radish")
+		shop.controls.get_node("%Submit").pressed.emit()
+		await process_frame
+		check(shop.page == shop.Page.BARGAIN and slider.is_visible_in_tree() and scene.calendar.elapsed_days == first_day, "같은 날 같은 품종으로 매번 다시 흥정")
+		check(trade.get_parent().get_child_count() == 2 and trade.text == "거래하기" and cancel.text == "취소", "흥정 하단에 거래하기와 취소만 표시")
+		check(trade.is_visible_in_tree() and cancel.is_visible_in_tree() and trade.size == cancel.size, "거래하기와 취소의 크기 일치")
+		if attempt == 0:
+			check(slider.value == 0 and shop.get_node("%AcceptPrice").visible, "시작 가격으로 바로 판매 가능")
+			check(not shop.get_node("%Extra").visible and not shop.get_node("%BasePrice").visible, "기본가에서는 총액만 표시")
+			check(shop.get_node("%MinPrice").text == "32원" and shop.get_node("%MaxPrice").text == "39원", "바 양 끝에 기본가와 최고 제안가 표시")
+			var bar := slider.get_global_rect()
+			var left := Vector2(bar.position.x + 2, bar.get_center().y)
+			var right := Vector2(bar.end.x - 2, left.y)
+			var initial_y := total.get_global_rect().get_center().y
+			click_at(left.lerp(right, 0.25))
+			await process_frame
+			var price_y := total.get_global_rect().get_center().y
+			check(total.get_theme_font_size("font_size") == 16 and absf(coin.get_global_rect().get_center().y - price_y) <= 1.0, "동전과 16px 금액의 세로 중심 정렬")
+			check(price_y == initial_y and shop.get_node("%Extra").get_global_rect().position.y >= total.get_global_rect().end.y, "추가 수익이 나타나도 금액 위치 유지")
+			check(total.text == "34원" and shop.get_node("%Extra").text == "+2원", "가격 바를 클릭하면 총액과 차액 갱신")
+			check(trade.text == "거래하기" and not shop.has_node("%Markup") and not shop.has_node("%Steps"), "퍼센트 문구와 조절 버튼 없이 금액만 표시")
+			tap(KEY_RIGHT)
+			check(shop._offer_price == 35, "오른쪽 방향키로 다음 금액 선택")
+			drag_offer(right, left)
+			check(shop._offer_price == 32 and shop.get_node("%AcceptPrice").visible, "왼쪽 끝으로 끌면 기본가 복원")
+			drag_offer(left, right)
+			check(shop._offer_price == 39 and slider.value == slider.max_value, "오른쪽 끝으로 끌면 최고 제안가")
+			var faces := {}
+			for index in range(int(slider.max_value) + 1):
+				slider.value = index
+				check(shop._offer_price == 32 + index, "올림 후 같은 가격은 한 칸으로 통합")
+				faces[shop.get_node("%Portrait").texture.region.position.x] = true
+				check(not shop.get_node("%Reaction").text.contains("%"), "표정과 대사에 확률을 노출하지 않음")
+			check(faces.size() == 4, "가격 구간별 표정 네 가지")
+			tap(KEY_ESCAPE)
+			check(shop.page == shop.Page.SELL and inv.money == starting and inv.harvested_quantity("young_radish") == 3, "거래 전 취소는 돈과 수량에 영향 없음")
 			shop._select("young_radish")
 			shop.controls.get_node("%Submit").pressed.emit()
-			check(shop.page == shop.Page.BARGAIN and shop.get_node("%AskMore").is_visible_in_tree(), "직접 재배한 한 포기 판매에서 흥정 선택")
-			shop.get_node("%AskMore").pressed.emit()
-			var expected: int = inv.catalog.young_radish.sell_price
-			if first_price == 160:
-				expected = ceili(expected * 1.1)
-			check(shop._offer_price == expected and not shop.get_node("%AskMore").visible, "같은 날·품종의 흥정 결과 유지")
-			check(inv.money == starting and inv.harvested_quantity("young_radish") == 3, "흥정만으로 재고와 지갑을 바꾸지 않음")
-			if attempt == 1 and first_price == 160:
-				await capture("shop_crop_bargain")
-				shop.get_node("%AcceptPrice").pressed.emit()
-				check(inv.money == starting + expected and inv.harvested_quantity("young_radish") == 2, "성공 가격으로 직접 기른 한 포기만 정산")
-			else:
-				shop.get_node("%KeepGoods").pressed.emit()
-				check(inv.restore_snapshot(inv.snapshot()), "흥정 보류 후 저장 복원")
-	scene.calendar.played_seconds = initial_time
+			await process_frame
+		click_at(slider.get_global_rect().get_center())
+		await process_frame
+		check(shop._offer_price == 36 and inv.money == starting, "가격 조절 중에는 미정산")
+		click(trade)
+		await process_frame
+		var paid := 36 if accepted else 32
+		starting += paid
+		check(shop.page == shop.Page.BARGAIN_REPLY and shop._offer_price == paid, "흥정 성공과 실패 모두 바로 답변 선택")
+		check(not trade.is_visible_in_tree() and not cancel.is_visible_in_tree() and not slider.is_visible_in_tree(), "정산 후 거래·취소·가격 조절 숨김")
+		check(shop.get_node("%SaleDone").is_visible_in_tree() and total.text == "%d원" % paid and shop.get_node("%Extra").visible == accepted, "거래 완료와 실제 지급액 표시")
+		check(inv.money == starting and inv.harvested_quantity("young_radish") == 2 - attempt, "한 번 눌러 즉시 정산")
+		check(scene.affinity.score("shopkeeper") == expected_score, "성공 여부로 호감도가 바뀌지 않음")
+		var reaction: Label = shop.get_node("%Reaction")
+		var line := reaction.text
+		var lines: Array = shop.SUCCESS_LINES if accepted else shop.REFUSAL_LINES
+		check(line in lines and line != seen.get(accepted, ""), "성공·거절별 직전 대사 반복 방지")
+		seen[accepted] = line
+		shop._fit_dialogue()
+		check(reaction.text == line, "같은 흥정 결과를 다시 표시해도 대사 유지")
+		var double_click := InputEventMouseButton.new()
+		double_click.position = shop.get_node("%ComplaintReply").get_global_rect().get_center()
+		double_click.button_index = MOUSE_BUTTON_LEFT
+		double_click.pressed = true
+		double_click.double_click = true
+		root.push_input(double_click, true)
+		double_click.pressed = false
+		double_click.double_click = false
+		root.push_input(double_click, true)
+		trade.pressed.emit()
+		cancel.pressed.emit()
+		check(shop.page == shop.Page.BARGAIN_REPLY and inv.money == starting and inv.harvested_quantity("young_radish") == 2 - attempt, "정산 후 중복 입력과 취소 차단")
+		if accepted:
+			await capture("shop_crop_bargain")
+		var reply: Button = shop.get_node(["%ThanksReply", "%ComplaintReply", "%NeutralReply"][attempt])
+		check(reply.is_visible_in_tree(), "매 거래에서 답변 선택 가능")
+		click(reply)
+		reply.pressed.emit()
+		expected_score += [1, -1, 0][attempt]
+		check(shop.page == shop.Page.BARGAIN_FEEDBACK and scene.affinity.score("shopkeeper") == expected_score, "답변당 호감도 한 번만 적용")
+		check(scene.affinity.restore(scene.affinity.snapshot()) and scene.affinity.score("shopkeeper") == expected_score, "반복 답변의 호감도 저장 복원")
+		await create_timer(1.2).timeout
+		check(shop.page == shop.Page.SELL, "답변 후 판매 목록으로 자동 복귀")
+	inv.bargain_roll = default_roll
+	var affinity = preload("res://features/greeting/affinity.gd").new()
+	for answer in ["thanks", "complaint"]:
+		for repeat in 5:
+			affinity.reply_to_bargain(answer)
+		check(affinity.restore(affinity.snapshot()) and affinity.score("shopkeeper") == (5 if answer == "thanks" else 0), "호감도 누적 후에도 정상 복원")
+	check(affinity.restore({}) and affinity.score("shopkeeper") == 0, "흥정 답변이 없는 이전 저장 복원")

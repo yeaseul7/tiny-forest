@@ -3,12 +3,36 @@ extends Node2D
 
 var grid: RefCounted
 var weather: Resource
+var _hour := 13.0
 @onready var _tint: CanvasModulate = $Tint
 @onready var _sky: Node2D = $Sky
 @onready var _field: ColorRect = $Daylight/Field
+@onready var _shafts: ColorRect = $Daylight/Shafts
+
+# xy는 높이 1당 지면 변위, z는 그림자 농도, w는 낮은 햇빛의 세기.
+static func sun_at(hour: float, cloud: float) -> Vector4:
+	var dawn := Vector4(0.68, 0.37, 0.21, 0.78)
+	var noon := Vector4(0.0, 0.12, 0.16, 0.0)
+	var sunset := Vector4(-0.76, 0.41, 0.27, 1.0)
+	var moon := Vector4(-0.14, 0.16, 0.09, 0.0)
+	var sun := dawn.lerp(noon, smoothstep(6.0, 13.0, hour))
+	sun = sun.lerp(sunset, smoothstep(13.0, 18.5, hour))
+	sun = sun.lerp(moon, smoothstep(18.5, 20.5, hour))
+	sun = sun.lerp(dawn, smoothstep(21.9, 22.0, hour))
+	sun.z *= 1.0 - cloud * 0.78
+	sun.w *= 1.0 - cloud
+	return sun
 
 func set_hour(hour: float) -> void:
-	# 한낮에는 날씨 원색을 유지하고 화면 복사도 생략한다.
+	_hour = hour
+	var tint: Color = weather.tint if weather != null else Color.WHITE
+	var cloud := 1.0 - smoothstep(0.55, 1.0, tint.r)
+	RenderingServer.global_shader_parameter_set("forest_sun", sun_at(hour, cloud))
+	var night := smoothstep(18.5, 20.5, hour) * (1.0 - smoothstep(21.9, 22.0, hour))
+	var moon := Color(0.46, 0.56, 0.76).lerp(Color(0.68, 0.72, 0.84), cloud)
+	_tint.color = tint * Color.WHITE.lerp(moon, night)
+	_shafts.material.set_shader_parameter("night", night)
+	# 한낮에는 전체 색 보정과 화면 복사를 생략한다. 빛줄기는 별도로 더한다.
 	_field.visible = hour < 10.0 or hour > 16.0
 	if _field.visible:
 		_field.material.set_shader_parameter("hour", hour)
@@ -30,8 +54,10 @@ func present(next: Resource) -> void:
 	if next == weather:
 		return
 	weather = next
+	_shafts.visible = weather == null or weather.id in [&"clear", &"drought"]
 	_tint.color = weather.tint if weather != null else Color.WHITE
 	_field.material.set_shader_parameter("overcast", 1.0 - smoothstep(0.55, 1.0, _tint.color.r))
+	set_hour(_hour)
 	for emitter in _sky.get_children():
 		_sky.remove_child(emitter)
 		emitter.queue_free()
@@ -45,9 +71,11 @@ func _process(_delta: float) -> void:
 	_follow_view()
 
 func _follow_view() -> void:
-	if _sky.get_child_count() == 0 or not is_inside_tree():
+	if not is_inside_tree():
 		return
 	var view := get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()
+	if _shafts.visible:
+		_shafts.material.set_shader_parameter("world_rect", Vector4(view.position.x, view.position.y, view.size.x, view.size.y))
 	for emitter: CPUParticles2D in _sky.get_children():
 		emitter.global_position = view.get_center()
 		emitter.emission_rect_extents = view.size * 0.5

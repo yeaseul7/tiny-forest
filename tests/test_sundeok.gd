@@ -140,7 +140,7 @@ func run() -> void:
 	check(game._save_game(), "회관 방문 후 저장")
 	game = await open_farm()
 	check(game.get_node("Farm/Sundeok").visible and game.grid.village_hall.yard.has_point(game.get_node("Farm/Sundeok").position), "저장 복원 후 회관 배치")
-	check(game.get_node("Farm/Sundeok").animation == &"front", "첫인사를 마친 저장은 기존 마당 대기 유지")
+	check(game.get_node("Farm/Sundeok").animation == &"greens", "맑은 날 재접속 시 평상에서 나물 손질")
 	unload_current_scene()
 	for frame in 3: await process_frame
 	for suffix in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(path + suffix)

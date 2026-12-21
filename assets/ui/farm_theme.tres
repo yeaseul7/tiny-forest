@@ -1,5 +1,6 @@
 [gd_resource type="Theme" format=3 uid="uid://cyse3451rggsg"]
 
+[ext_resource type="Texture2D" path="res://assets/ui/shop_coin.png" id="shop_coin"]
 [ext_resource type="Texture2D" path="res://assets/ui/stamina_fill.png" id="stamina_fill"]
 [ext_resource type="Texture2D" uid="uid://ob6ypdfdynjg" path="res://assets/ui/bag_frame.png" id="bag"]
 [ext_resource type="Texture2D" uid="uid://vv3x8lv56rc" path="res://assets/ui/button_birch.png" id="birch"]
@@ -485,6 +486,20 @@ anti_aliasing = false
 [sub_resource type="StyleBoxLine" id="recipe_line"]
 color = Color(0.63, 0.40, 0.24, 1)
 
+[sub_resource type="StyleBoxFlat" id="recipe_badge"]
+bg_color = Color(0.678, 0.318, 0.255, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.22, 0.145, 0.114, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+corner_detail = 1
+anti_aliasing = false
+
 [sub_resource type="StyleBoxFlat" id="recipe_paper"]
 bg_color = Color(1, 1, 1, 1)
 border_width_left = 2
@@ -911,6 +926,18 @@ texture = ExtResource("stamina_fill")
 texture_margin_left = 2.0
 texture_margin_right = 2.0
 
+[sub_resource type="StyleBoxFlat" id="offer_track"]
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.773, 0.631, 0.455, 1)
+border_width_top = 1
+border_color = Color(0.47, 0.357, 0.259, 1)
+
+[sub_resource type="StyleBoxFlat" id="offer_fill"]
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.333, 0.443, 0.231, 1)
+
 [resource]
 StaminaPanel/base_type = &"Panel"
 StaminaPanel/styles/panel = SubResource("stamina_panel")
@@ -1075,6 +1102,19 @@ PlacementPlaque/base_type = &"PanelContainer"
 PlacementPlaque/styles/panel = SubResource("placement_plaque")
 ProgressBar/styles/background = SubResource("track")
 ProgressBar/styles/fill = SubResource("fill")
+OfferSlider/base_type = &"HSlider"
+OfferSlider/icons/grabber = ExtResource("shop_coin")
+OfferSlider/icons/grabber_highlight = ExtResource("shop_coin")
+OfferSlider/styles/slider = SubResource("offer_track")
+OfferSlider/styles/grabber_area = SubResource("offer_fill")
+OfferSlider/styles/grabber_area_highlight = SubResource("offer_fill")
+OfferSlider/styles/focus = SubResource("keyboard_focus")
+OfferNote/base_type = &"Label"
+OfferNote/colors/font_color = Color(0.471, 0.357, 0.259, 1)
+OfferGain/base_type = &"RecipeHeading"
+OfferGain/colors/font_color = Color(0.224, 0.333, 0.161, 1)
+OfferTotal/base_type = &"OfferGain"
+OfferTotal/font_sizes/font_size = 16
 QuantityButton/base_type = &"Button"
 QuantityButton/colors/font_color = Color(0.22, 0.145, 0.114, 1)
 QuantityButton/colors/font_focus_color = Color(0.22, 0.145, 0.114, 1)
@@ -1110,6 +1150,9 @@ RecipeDivider/base_type = &"HSeparator"
 RecipeDivider/styles/separator = SubResource("recipe_line")
 RecipeHeading/base_type = &"Label"
 RecipeHeading/fonts/font = ExtResource("bold")
+RecipeBadge/base_type = &"SlotNumber"
+RecipeBadge/colors/font_color = Color(1, 0.94, 0.77, 1)
+RecipeBadge/styles/normal = SubResource("recipe_badge")
 CraftButton/base_type = &"TradeButton"
 CraftButton/fonts/font = ExtResource("bold")
 CraftTab/base_type = &"QuantityButton"

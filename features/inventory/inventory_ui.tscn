@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://features/greeting/first_farm_hint.gd" id="farm_hint"]
 [ext_resource type="PackedScene" path="res://features/ui/catalog_header.tscn" id="header"]
 [ext_resource type="PackedScene" path="res://features/ui/wood_frame.tscn" id="wood_frame"]
+[ext_resource type="PackedScene" path="res://features/ui/recipe_popup.tscn" id="recipe_popup"]
 [ext_resource type="Script" path="res://features/inventory/inventory_ui.gd" id="ui"]
 [ext_resource type="AudioStream" path="res://assets/audio/ui-click.wav" id="selection_sound"]
 [ext_resource type="PackedScene" path="res://features/ui/field_shortcut_hint.tscn" id="shortcut_hint"]
@@ -453,3 +454,6 @@ offset_right = -20
 offset_bottom = -16
 
 [node name="DiscardMenu" parent="." instance=ExtResource("discard")]
+
+[node name="RecipePopup" parent="." instance=ExtResource("recipe_popup")]
+z_index = 5

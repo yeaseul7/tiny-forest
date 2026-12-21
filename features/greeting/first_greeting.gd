@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 signal finished
+signal couple_line(left: bool)
 signal intro_answered
 signal gift_received(id: String)
 signal choice_made(event: String, answer: String)
@@ -33,6 +34,7 @@ const WOODY_HELLO := "응? 새로 왔구나. 난 이 마을 목수 우디야."
 const WOODY_HATCHET_HINT := "작은 나무부터 베어 봐. 다시 자라려면 오래 걸리니 필요한 만큼만 베고."
 const ShopOrder := preload("res://features/greeting/shop_order.gd")
 const DialogueWrap := preload("res://features/ui/dialogue_wrap.gd")
+const UiScale := preload("res://features/ui/ui_scale.gd")
 const Player := preload("res://features/player/player.gd")
 # 과거 저장의 비료 수업 상태 번호를 보존한다.
 enum Lesson { NONE, SOIL, OFFER, VINE, BENCH, ASSIGNED, COMPLETE, INVITED, PAST, TEA, CATCH_UP, HINT, READY }
@@ -168,6 +170,7 @@ const LINES := {
 
 var player_name := ""
 var actors_focus := Vector2.ZERO
+var guide_area := Rect2()
 @onready var name_field: LineEdit = %PlayerName
 
 var phase := Phase.DONE
@@ -176,10 +179,12 @@ var ui_scale := 1.0
 var _dinner_question := false
 var _gift_question := false
 var _guest_continues := false
-var _lunch: Resource
-var _lunch_waiting := false
+var _guest_gift: Resource
+var _gift_count := 1
+var _gift_waiting := false
 var _tent_question := false
 var _shop_question := false
+var _poppy_question := ""
 var met_at_tent := false
 var _guest_done := Callable()
 var _guest_speaker := ""
@@ -202,6 +207,16 @@ var _visit_lines := PackedStringArray()
 var _offering_kimjang := false
 
 const REPLIES := {
+	"poppy": [
+		["kind", "괜찮아요. 뽀삐도 나물이 좋은가 봐요!", "아이고, 내 옆에서 나물 다듬는 걸 하도 봐서 그런가 봐. 허허."],
+		["worried", "다음엔 작물도 먹을까 봐 걱정돼요.", "그렇지. 애써 키운 걸 한입에 꿀꺽하면 어쩐대."],
+		["scold", "강아지 단속 좀 하세요.", "…그래. 내가 잘 살폈어야 했는데. 미안하구나."],
+	],
+	"poppy_fenced": [
+		["kind", "뽀삐는 언제든 놀러 와도 돼요!", "그 말 들었니, 뽀삐야? 다음엔 할미랑 같이 오자꾸나."],
+		["worried", "울타리를 세워 두길 잘했네요.", "그러게. 밭은 무사한데 울타리가 봉변을 당했네. 허허."],
+		["scold", "강아지 단속 좀 하세요.", "…그래. 내가 잘 살폈어야 했는데. 미안하구나."],
+	],
 	"kimjang": [
 		["accept", "그럼요! 제가 준비할게요.", "허허, 자네가 있으니 한시름 놓이는구먼."],
 		["hesitant", "조금 걸려도 해 볼게요.", "급할 것 없네. 김장이야 다 같이 하는 거지."],
@@ -254,6 +269,7 @@ func _ready() -> void:
 	%Unsure.pressed.connect(_choose_impression.bind(Phase.UNSURE, "unsure"))
 	%Untidy.pressed.connect(_choose_impression.bind(Phase.UNTIDY, "untidy"))
 	%Next.pressed.connect(_advance)
+	$RecipePopup.confirmed.connect(_advance)
 	%AcceptOffer.pressed.connect(_answer_offer.bind(0))
 	%CautiousOffer.pressed.connect(_answer_offer.bind(1))
 	%SkipOffer.pressed.connect(_skip_visit_dialogue)
@@ -321,16 +337,14 @@ func _start_guide(journey := {}) -> void:
 	_farmer.following_headman = true
 	_visitor.guide_to_farm(headman_foot(farm_grid), journey)
 
-func _check_gate() -> void:
-	var gate := meeting_foot(farm_grid)
-	var tile: float = farm_grid.tile_size
-	var offset := _headman.position - _farmer.position
-	# 화면을 벗어난 이장님은 가장자리에서 진행 방향을 가리킨다.
+func _position_guide_key() -> void:
 	var key: Label = $GuideGoal/MoveKey
 	var arrow: Label = key.get_node("Arrow")
-	var foot := _headman.get_global_transform_with_canvas().origin
-	var screen := get_viewport().get_visible_rect().intersection(get_viewport().get_final_transform().affine_inverse() * Rect2(Vector2.ZERO, _window_size))
-	var aim := foot - Vector2(0, 86) * ui_scale
+	var body: Sprite2D = _headman.get_node("Art/Body")
+	var head := body.get_global_transform_with_canvas() * Vector2(0, body.get_rect().position.y)
+	var screen := UiScale.safe_area(get_viewport(), get_window())
+	var aim := head + Vector2.UP * 42.0 * ui_scale
+	# 화면을 벗어난 이장님은 가장자리에서 진행 방향을 가리킨다.
 	var bounds := Rect2(screen.position + Vector2(42, 22) * ui_scale, screen.size - Vector2(84, 112) * ui_scale)
 	var point := aim.clamp(bounds.position, bounds.end)
 	var direction := aim - point
@@ -343,6 +357,17 @@ func _check_gate() -> void:
 		arrow.text = "▲"
 		arrow.position.y = -15
 	key.position = ((point - $GuideGoal.position) / ui_scale - key.size * 0.5).round()
+	# 두 사람이 세로로 붙어 걸을 때 농부를 가리는 동안만 안내를 접는다.
+	var visual: AnimatedSprite2D = _farmer.get_node("Visual")
+	var size := visual.sprite_frames.get_frame_texture(visual.animation, visual.frame).get_size()
+	var farmer := visual.get_global_transform_with_canvas() * Rect2(visual.offset - size * 0.5, size)
+	key.visible = not farmer.intersects(key.get_global_rect().merge(arrow.get_global_rect()))
+
+func _check_gate() -> void:
+	_position_guide_key()
+	var gate := meeting_foot(farm_grid)
+	var tile: float = farm_grid.tile_size
+	var offset := _headman.position - _farmer.position
 	# 회관에서 바로 걸어온 농부가 입구를 지나치기 전에 두 사람이 모두 도착했는지 판정한다.
 	if _farmer.position.distance_to(gate) > tile * 1.75 or offset.length() > tile * 2.65:
 		return
@@ -406,9 +431,25 @@ func _choose_dinner(answer: String) -> void:
 	choice_made.emit("couple_dinner", answer)
 	_show_line()
 
+func ask_poppy(grandma: Node, saved_answer: String, done: Callable, fenced := false) -> void:
+	var topic := "poppy_fenced" if fenced else "poppy"
+	_poppy_question = topic if saved_answer.is_empty() else ""
+	var lines := PackedStringArray(["뽀삐야! 안 돼!", "집에선 풀 한 잎 안 먹더니 남의 마당에선 웬일이여!",
+		"아이고, 미안해서 어쩌나. 우리 뽀삐가 사고를 쳤네."])
+	if fenced:
+		lines = PackedStringArray(["뽀삐야! 안 돼!", "아이고, 울타리를 벌써 세워 놨구먼!",
+			"뽀삐야, 남의 집 울타리에 네 거라고 표시까지 해 놓으면 어쩌니!"])
+	if not saved_answer.is_empty():
+		for reply: Array in REPLIES[topic]:
+			if reply[0] == saved_answer:
+				lines = PackedStringArray([reply[2]])
+	guest_dialogue(grandma.SPEAKER, grandma.PORTRAIT, lines, done, "", true)
+
 func _reply_event() -> String:
 	if _visit_lines.size() != 1:
 		return ""
+	if not _poppy_question.is_empty():
+		return _poppy_question
 	if _offering_kimjang:
 		return "kimjang"
 	if talking_to_woody or visits.active():
@@ -432,9 +473,19 @@ func _choose_gift(open_bag: bool) -> void:
 	_advance()
 
 func show_lunch(item: Resource, waiting: bool, done: Callable) -> void:
-	_lunch = item
-	_lunch_waiting = waiting
+	_guest_gift = item
+	_gift_count = 1
+	_gift_waiting = waiting
 	guest_dialogue(Couple.SEONGHO, Couple.PORTRAIT, PackedStringArray([Couple.TAKE_HOME]), done)
+
+func show_poppy_gift(grandma: Node, item: Resource, amount: int, waiting: int, done: Callable) -> void:
+	_guest_gift = item
+	_gift_count = amount
+	_gift_waiting = waiting > 0
+	var line := "모자라면 목조 제작대에서 더 만들면 돼. 자, 뽀삐야! 집에 가자!"
+	if item.id == "lunchbox":
+		line = "밥은 꼭 챙겨 먹어야 혀. 뽀삐야, 우리도 집에 가자!"
+	guest_dialogue(grandma.SPEAKER, grandma.PORTRAIT, PackedStringArray([line]), done)
 
 func guest_dialogue(speaker: String, portrait: Texture2D, lines: PackedStringArray, done: Callable, other_speaker := "", continues := false) -> void:
 	_guest_continues = continues
@@ -446,8 +497,7 @@ func guest_dialogue(speaker: String, portrait: Texture2D, lines: PackedStringArr
 	show()
 	set_process_input(true)
 	set_process(true)
-	_fit_dialogue()
-	_show_line()
+	_show_line(true)
 
 func is_request_ready(inventory: RefCounted) -> bool:
 	return can_report_request(inventory) or can_offer_kimjang(inventory)
@@ -471,7 +521,7 @@ func earned_request_rewards(_inventory: RefCounted) -> Dictionary[String, int]:
 		earned.erase(KIMJANG_REWARD)
 	return earned
 
-func visit(headman: Node2D, inventory: RefCounted, at_home := false) -> void:
+func visit(headman: Node2D, inventory: RefCounted, at_home := false, board_ready := false) -> void:
 	_headman = headman
 	_visit_inventory = inventory
 	$RoomRequestCorner.hide()
@@ -481,7 +531,7 @@ func visit(headman: Node2D, inventory: RefCounted, at_home := false) -> void:
 	show()
 	set_process_input(true)
 	set_process(true)
-	if entering and can_report_request(inventory):
+	if entering and (board_ready or can_report_request(inventory)):
 		_fit_dialogue()
 		$Dialogue.hide()
 		return
@@ -569,11 +619,13 @@ func visitor_arrived(place: int) -> void:
 
 func _fit_dialogue() -> void:
 	_window_size = get_window().size
-	var screen := get_viewport().get_visible_rect().intersection(get_viewport().get_final_transform().affine_inverse() * Rect2(Vector2.ZERO, _window_size))
+	var screen := UiScale.safe_area(get_viewport(), get_window())
 	if $Interior.visible:
 		$Interior.fit(screen)
 	$GuideGoal.position = Vector2(screen.get_center().x - 146 * ui_scale, screen.end.y - 60 * ui_scale).round()
 	$GuideGoal.scale = Vector2.ONE * ui_scale
+	# 위쪽은 이동 키와 화살표, 아래쪽은 안내판과 발밑 여백을 비운다.
+	guide_area = screen.grow_individual(0, -64 * ui_scale, 0, -72 * ui_scale)
 	var logical_width := screen.size.x / ui_scale
 	var compact := logical_width < 560
 	var inset := Vector2(8, 8) if compact else Vector2(18, 15)
@@ -581,7 +633,7 @@ func _fit_dialogue() -> void:
 	panel.scale = Vector2.ONE * ui_scale
 	# 첫인사 내내 세 답변이 들어갈 높이를 유지해 대화 도중 카메라가 움직이지 않게 한다.
 	var height := 155 if compact else 148
-	if phase != Phase.DONE or _dinner_question or _tent_question or _shop_question \
+	if phase != Phase.DONE or _dinner_question or _tent_question or _shop_question or not _poppy_question.is_empty() \
 			or talking_to_woody or visits.active() or _offering_kimjang:
 		height = 180 if compact else 168
 	panel.size = Vector2(minf(526, logical_width - inset.x * 2), height)
@@ -598,6 +650,7 @@ func _fit_dialogue() -> void:
 	$Dialogue/Page.offset_left = width + 16
 	var left := width + 30
 	$Dialogue/Speech.offset_left = left
+	UiScale.center($RecipePopup/Frame, screen, ui_scale)
 	%NameRow.offset_left = left
 	%Reasons.offset_left = left
 	%Impressions.offset_left = left
@@ -610,21 +663,39 @@ func _fit_dialogue() -> void:
 	if $Dialogue.visible:
 		_present_speech()
 
-func _show_line() -> void:
-	if not _visit_lines.is_empty() and _visit_lines[0] in [Visits.BLOCK_LINES[3], Visits.FIRE_LINES[3]]:
-		var recipe := Visits.BLOCK if _visit_lines[0] == Visits.BLOCK_LINES[3] else Visits.FIRE
+func _lesson_recipe() -> String:
+	if not _visit_lines.is_empty():
+		if _visit_lines[0] == Visits.BLOCK_LINES[3]:
+			return Visits.BLOCK
+		if _visit_lines[0] == Visits.FIRE_LINES[3]:
+			return Visits.FIRE
+	return ""
+
+func _show_line(fit_dialogue := false) -> void:
+	var recipe := _lesson_recipe()
+	if not recipe.is_empty():
 		if visits.teach(recipe):
 			woody_changed.emit()
+		$Dialogue.hide()
+		$RecipePopup.present(visits.inventory, visits.inventory.progression.recipes[recipe])
+		return
 	if talking_to_woody:
 		$Dialogue/Portrait.texture = woody_portrait(WOODY_MOODS.get(_visit_lines[0], WoodyMood.NEUTRAL))
 	elif _guest_speaker in [Couple.EUNJU, Couple.SEONGHO]:
-		$Dialogue/Portrait.texture = Couple.portrait_for(_visit_lines[0])
+		$Dialogue/Portrait.speaking_left = _guest_speaker == Couple.SEONGHO
+		couple_line.emit(_guest_speaker == Couple.SEONGHO)
+		var face := Couple.portrait_for(_visit_lines[0], _guest_speaker)
+		# 단독 초상화와 두 사람의 표정이 바뀌면 본문과 선택지의 시작점도 맞춘다.
+		fit_dialogue = fit_dialogue or $Dialogue/Portrait.texture.get_size() != face.get_size()
+		$Dialogue/Portrait.texture = face
 	elif not _guest_done.is_valid():
 		var body = $Interior.host if $Interior.visible else _headman.get_node("Art/Body")
 		if phase != Phase.DONE:
 			body.start_talking(_farmer)
 		else:
 			body.start_front_talking()
+	if fit_dialogue:
+		_fit_dialogue()
 	$Dialogue.show()
 	var entering := phase == Phase.NAME
 	var asking := _has_three_replies()
@@ -693,15 +764,10 @@ func _present_speech() -> void:
 		var item: Resource = _farmer.inventory.catalog[id]
 		%GiftIcon.texture = item.icon
 		%GiftCaption.text = tr("%s %d개 획득") % [tr(item.display_name), gift_settings.initial_quantities[id]]
-	if not _visit_lines.is_empty() and _visit_lines[0] in [Visits.BLOCK_LINES[3], Visits.FIRE_LINES[3]]:
-		var block := _visit_lines[0] == Visits.BLOCK_LINES[3]
+	if _guest_gift != null:
 		$Dialogue/Gift.show()
-		%GiftIcon.texture = preload("res://assets/ui/recipe_scroll.png")
-		%GiftCaption.text = tr("장작 받침대 제작법") if block else tr("모닥불 제작법")
-	if _lunch != null:
-		$Dialogue/Gift.show()
-		%GiftIcon.texture = _lunch.icon
-		%GiftCaption.text = tr(_lunch.display_name) + " · " + tr("수령 대기") if _lunch_waiting else tr("%s %d개 획득") % [tr(_lunch.display_name), 1]
+		%GiftIcon.texture = _guest_gift.icon
+		%GiftCaption.text = tr(_guest_gift.display_name) + " · " + tr("수령 대기") if _gift_waiting else tr("%s %d개 획득") % [tr(_guest_gift.display_name), _gift_count]
 	var speech: RichTextLabel = $Dialogue/Speech
 	if _has_three_replies():
 		speech.offset_bottom = %Reasons.position.y - 12
@@ -799,7 +865,10 @@ func _answer_offer(index: int) -> void:
 		return
 	var reply: Array = REPLIES[topic][index]
 	var answer: String = reply[0]
-	if topic == "kimjang":
+	if topic == _poppy_question:
+		_poppy_question = ""
+		topic = "poppy"
+	elif topic == "kimjang":
 		_offering_kimjang = false
 		if answer != "decline":
 			kimjang = Kimjang.ACTIVE
@@ -812,6 +881,9 @@ func _answer_offer(index: int) -> void:
 	_show_line()
 
 func _input(event: InputEvent) -> void:
+	if $RecipePopup.visible:
+		$RecipePopup.handle_input(event)
+		return
 	# 글자·커서·한글 조합 확정은 LineEdit의 GUI 입력 경로에서 처리한다.
 	if phase == Phase.NAME:
 		return
@@ -869,7 +941,7 @@ func _advance() -> void:
 			var done := _guest_done
 			_guest_done = Callable()
 			_guest_continues = false
-			_lunch = null
+			_guest_gift = null
 			_guest_speaker = ""
 			_guest_other_speaker = ""
 			$Dialogue.hide()

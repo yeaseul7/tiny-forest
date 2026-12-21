@@ -29,11 +29,17 @@ func run() -> void:
 	key(KEY_SPACE)
 	check(not panel.visible, "멀리서는 클릭과 Space로 말을 걸 수 없음")
 	stand(game.grid.bed_rect.position + Vector2i.LEFT * 2)
-	game.calendar.played_seconds = game.calendar.EVENING_START - 2.0
-	game._process(1.0)
-	check(home.foot == porch - Vector2.DOWN * 14 * home.pixel and not panel.visible, "저녁 전에는 평상에서 대기")
-	game._process(4.0)
-	check(is_equal_approx(home.visit_progress(), 3.0) and not player.interaction_blocked, "첫날 저녁부터 부부가 걸어오고 필드 조작은 유지")
+	game.calendar.played_seconds = home.OUTING_START - 1.0
+	game._process(2.0)
+	check(home.facing == &"seated" and home.foot == home.origin + home.SEAT * home.pixel, "첫날 산책 시작 시각을 지나도 집 앞 평상에 머무름")
+	var minute: float = game.calendar.HOUR_SECONDS / 60.0
+	game.calendar.played_seconds = game.calendar.DINNER_INVITATION_START - minute
+	game._process(0.0)
+	check(not game._dinner_due() and home.foot == porch - Vector2.DOWN * 14 * home.pixel and not panel.visible, "14:59에는 평상에서 대기")
+	game._process(minute)
+	check(game.calendar.hour == 15.0 and game._dinner_due() and home.visit_progress() == 0.0, "15시부터 초대 방문 가능")
+	game._process(3.0)
+	check(is_equal_approx(home.visit_progress(), 3.0) and not player.interaction_blocked, "첫날 15시부터 부부가 걸어오고 필드 조작은 유지")
 	game._process(20.0)
 	check(home.at_farm_gate() and not home.at_village_bench() and not panel.visible, "멀리 있는 플레이어를 농장 입구에서 기다림")
 	stand(game.grid.boundary.gate_cell() + Vector2i.LEFT)
@@ -48,7 +54,7 @@ func run() -> void:
 	for index in speakers.size():
 		if index > 0:
 			key(KEY_SPACE)
-		var expression := Dialogue.PLAYFUL_PORTRAIT if index in [3, 4] else Dialogue.PORTRAIT
+		var expression := Dialogue.PLAYFUL_PORTRAIT if index in [3, 4] else null
 		check_story(Dialogue.STORIES[Dialogue.Topic.INTRO], index, "첫 만남 · %d번째 대사" % (index + 1), expression)
 		check(speaker.text == tr(speakers[index]), "첫 만남의 화자 · " + speakers[index])
 		check(player.interaction_blocked and not game.get_node("HUD").visible, "첫 만남 동안 필드 조작 잠금")
@@ -206,9 +212,11 @@ func check_meal(before_meal: Vector2, bring_chest: bool) -> void:
 	key(KEY_SPACE)
 	check(not panel.visible and not player.interaction_blocked and player.position == before_meal and not iris.mask.visible, "수락 후 방문 전 자유 플레이")
 	check(home.expecting_guest and not game._dinner_in_progress, "부부의 집에 가기 전까지 식사는 시작하지 않음")
+	check(game._visit_gap_remaining == 30.0, "부부 초대 종료 시 주민 방문 간격 시작")
 	check(not game.grid.forage.values().has(inv.catalog.wildflower), "초대 수락으로 별도 야생화가 생기지 않음")
 	if game._save_enabled:
-		check(Save.new().read(game._save.path).get("dinner_pending") == true, "자유 플레이 중 식사 약속 저장")
+		var saved := Save.new().read(game._save.path)
+		check(saved.get("dinner_pending") == true and saved.get("visit_gap_remaining") == 30.0, "식사 약속과 방문 간격 저장")
 	if bring_chest:
 		inv.add_item("wooden_chest", 2)
 	stand(game.grid.bed_rect.position)
@@ -221,8 +229,21 @@ func check_meal(before_meal: Vector2, bring_chest: bool) -> void:
 	game._follow_player()
 	var doorstep := player.position
 	player.stamina.restore(45)
+	if not bring_chest:
+		game.calendar.played_seconds = game.calendar.EVENING_START - game.calendar.HOUR_SECONDS / 60.0
+		key(KEY_SPACE)
+		if iris.mask.visible:
+			await iris.finished
+		check(room.visible and not room.dining and room.is_physics_processing(), "17:59에 들어가도 식사 없이 집을 둘러봄")
+		walk(room, &"move_up", 46)
+		key(KEY_SPACE)
+		check(speech.get_parsed_text() == tr(Dialogue.PREPARING_DINNER) and not room.dining, "실내에서 말을 걸면 저녁 시간 안내")
+		key(KEY_SPACE)
+		check(home.expecting_guest and not game.affinity.answered("couple_gift") and player.stamina.current == 45, "일찍 방문해도 약속 유지, 선물과 보상 보류")
+		game._process(game.calendar.HOUR_SECONDS / 60.0)
+		check(game.calendar.hour == 18.0 and not room.dining, "18시가 되어도 강제로 식사하지 않음")
 	key(KEY_SPACE)
-	check(iris.mask.visible, "현관을 통해 식사에 참석")
+	check(iris.mask.visible, "저녁에 현관 입장 또는 실내 대화로 식사에 참석")
 	if not iris.mask.visible:
 		return
 	await iris.finished
@@ -346,9 +367,19 @@ func check_dinner_decline(save_path: String) -> void:
 	check_story([Dialogue.EUNJU, Dialogue.DINNER_REPLIES.decline], 1, "거절하면 성호가 쉬라며 배려함", Dialogue.DISAPPOINTED_PORTRAIT)
 	key(KEY_SPACE)
 	check(game._couple_dialogue.met and game.affinity.score("eunju") == -1, "거절 분기도 호감도 중복 없이 첫 만남 완료")
+	check(game._visit_gap_remaining == 30.0, "초대 거절 후에도 30초 대기")
 	check(not game.get_node("HouseEntry").mask.visible and not game.get_node("Farm/Player").interaction_blocked and not panel.visible, "거절 시 식사 없이 즉시 조작 복귀")
 	game._process(20.0)
 	check(game.grid.couple_home.facing == &"seated", "거절 후 부부가 평상으로 귀가")
+	var greeting = game.get_node("FirstGreeting")
+	greeting.met_at_tent = true
+	game.inventory.progression.learn_recipe(greeting.visits.BLOCK)
+	game.inventory.progression.record_action("split", "wood")
+	game.get_node("Farm/Player").position = game.grid.cell_center(game.grid.cabin_lot.position + Vector2i(1, 3))
+	game._process(9.0)
+	check(not greeting.visits.active(), "부부 초대 종료 29초에는 모닥불 전수 보류")
+	game._process(1.0)
+	check(greeting.visits.active() and greeting.visits._lines == greeting.visits.FIRE_LINES, "부부 초대 종료 30초에 우디 방문 가능")
 	game._save_enabled = false
 	unload_current_scene()
 	await process_frame
@@ -379,10 +410,13 @@ func check_saved_gift(save_path: String) -> void:
 	inv.add_item("red_spinach", 1, "spinach")
 	var choices: PackedStringArray = dialogue.gift_items(inv)
 	check("spinach" in choices and "red_spinach" in choices, "일반과 희귀 품질을 따로 선택 가능")
-	game.calendar.played_seconds = game.calendar.EVENING_START + 60.0
 	game.affinity.choose("couple_dinner", "accept")
 	dialogue.met = true
 	game.grid.couple_home.expecting_guest = true
+	game.calendar.played_seconds = game.calendar.DAY_SECONDS
+	check(not game._can_start_dinner() and game.grid.couple_home.expecting_guest, "22시가 지나면 다음 날 아침에도 약속만 유지")
+	game.calendar.played_seconds += game.calendar.EVENING_START
+	check(game._can_start_dinner(), "다음 날 18시부터 다시 식사 가능")
 	player.position = game.grid.couple_home.door_foot() + Vector2.DOWN * 27
 	player.facing = Vector2i.UP
 	player.get_node("Tilling").clear_mouse_target()
@@ -466,12 +500,16 @@ func check_waiting_stories() -> void:
 	check(all_different, "길에서 계절에 맞는 이야기를 골라 연속 반복을 피함")
 	check(dialogue.next_ambient_story(false, "spring") == Dialogue.STORIES[Dialogue.Topic.AFTER_RAIN], "길에서 나눈 대화 뒤에도 평상에서 비 갠 이야기를 들을 수 있음")
 
-func check_story(story: Array, index: int, detail: String, expected: Texture2D = Dialogue.PORTRAIT) -> void:
+func check_story(story: Array, index: int, detail: String, expected: Texture2D = null) -> void:
 	var first: String = story[0]
 	var other := Dialogue.EUNJU if first == Dialogue.SEONGHO else Dialogue.SEONGHO
-	check(panel.visible and speaker.text == tr(first if index % 2 == 0 else other) and speech.get_parsed_text() == tr(story[1][index]), detail)
+	var current := first if index % 2 == 0 else other
+	check(panel.visible and speaker.text == tr(current) and speech.get_parsed_text() == tr(story[1][index]), detail)
 	var portrait: TextureRect = panel.get_node("Portrait")
+	if expected == null:
+		expected = Dialogue.EUNJU_PORTRAIT if current == Dialogue.EUNJU else Dialogue.SEONGHO_PORTRAIT
 	check(portrait.texture == expected, detail + " · 대사에 맞는 부부 초상화")
+	check(portrait.size.x == (110 if expected.get_width() == 128 else 138), detail + " · 단독과 공동 초상화 폭 전환")
 	check(portrait.get_global_rect().end.x <= speech.get_global_rect().position.x, detail + " · 초상화와 본문 분리")
 
 func check_installation_gifts() -> void:

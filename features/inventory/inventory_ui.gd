@@ -30,6 +30,7 @@ var _window_size := Vector2i.ZERO
 
 func _ready() -> void:
 	resized.connect(_fit_layout)
+	$RecipePopup.confirmed.connect(_finish_level_recipe)
 	%FieldShortcuts.minimum_size_changed.connect(_fit_field_shortcuts, CONNECT_DEFERRED)
 	%PlacementPanel.visibility_changed.connect(_fit_field_shortcuts, CONNECT_DEFERRED)
 	%PlacementPanel.get_node("Plaque").item_rect_changed.connect(_fit_field_shortcuts, CONNECT_DEFERRED)
@@ -85,6 +86,7 @@ func configure(model: RefCounted, actor: Node2D) -> void:
 		inventory.request_rewards_changed.disconnect(_refresh_skills)
 		inventory.progression.changed.disconnect(_refresh_skills)
 		inventory.progression.level_up.disconnect(_celebrate_skill)
+		inventory.progression.level_recipe_learned.disconnect(_show_level_recipe)
 		inventory.progression.farming_xp_gained.disconnect(_show_farming_xp)
 	inventory = model
 	%BagGrid.columns = inventory.BAG_COLUMNS
@@ -93,6 +95,7 @@ func configure(model: RefCounted, actor: Node2D) -> void:
 	inventory.request_rewards_changed.connect(_refresh_skills)
 	inventory.progression.changed.connect(_refresh_skills)
 	inventory.progression.level_up.connect(_celebrate_skill)
+	inventory.progression.level_recipe_learned.connect(_show_level_recipe)
 	inventory.progression.farming_xp_gained.connect(_show_farming_xp)
 	_refresh()
 	_refresh_skills()
@@ -347,6 +350,9 @@ func _shortcut(slot_index: int) -> void:
 			%BagFullNotice.show()
 
 func _input(event: InputEvent) -> void:
+	if $RecipePopup.is_visible_in_tree():
+		$RecipePopup.handle_input(event)
+		return
 	if inventory == null or not is_visible_in_tree() or player.placement.editing or player.storage_open or player.shop_open or player.crafting_open or event.is_echo():
 		return
 	if $DiscardMenu.visible:
@@ -425,6 +431,7 @@ func _fit_layout() -> void:
 	$FieldHUD.global_position = visible_area.position
 	$FieldHUD.scale = Vector2.ONE * _ui_scale
 	$FieldHUD.size = (visible_area.size / _ui_scale).floor()
+	UiScale.center($RecipePopup/Frame, visible_area, _ui_scale)
 	# 작은 화면은 밭과 퀵슬롯 사이에 두 줄 안내가 들어갈 공간이 부족하다.
 	%QuickSlotFrame.get_node("FirstFarmHint").fit_panel($FieldHUD.size.y < 408)
 	$FieldHUD/RequestCorner.offset_right = minf(230, floorf($FieldHUD.size.x * 0.48))
@@ -484,3 +491,11 @@ func _show_farming_xp(gain: int) -> void:
 func _celebrate_skill(id: String, level: int) -> void:
 	if inventory.progression.unread_levels.has(id):
 		%SkillTip.celebrate(inventory.progression.skills[id], level)
+
+func _show_level_recipe(recipe: Resource) -> void:
+	# 승급은 작업 완료 도중 발생하므로 작업을 취소하지 않고 입력만 잠근다.
+	player.inventory_open = true
+	$RecipePopup.present(inventory, recipe)
+
+func _finish_level_recipe() -> void:
+	player.inventory_open = panel.visible or skills_panel.visible

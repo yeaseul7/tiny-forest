@@ -93,6 +93,11 @@ func check_forest_layout() -> void:
 		check(model.walk_to(lane[i - 1], lane[i]).is_equal_approx(lane[i]), "회관 진입로 중심선을 따라 통행")
 	var approach: Vector2 = hall.door + Vector2.DOWN * grid.tile_size * 2
 	check(reached.has(grid.cell_at(approach)) and model.walk_to(approach, hall.door).is_equal_approx(hall.door), "농장에서 마당을 지나 회관 계단까지 통행")
+	var grandma = model.grandmother_home
+	check(grandma.lot.has_area() and not hall.lot.intersects(grandma.lot), "회관 옆에 할머니 댁을 독립된 집터로 배치")
+	check(reached.has(model.cell_at(grandma.door + Vector2.DOWN * 16)), "마당 대문에서 강아지를 지나 할머니 댁 현관까지 통행")
+	for i in range(1, grandma.path.size()):
+		check(model.walk_to(grandma.path[i - 1], grandma.path[i]).is_equal_approx(grandma.path[i]), "할머니 댁과 광장 사이 흙길 통행")
 	var missed: Array[Vector2i] = []
 	for y in grid.size.y:
 		for x in grid.size.x:
@@ -103,6 +108,8 @@ func check_forest_layout() -> void:
 				continue
 			var center: Vector2 = model.cell_center(cell)
 			if model.village_hall.outlines.any(func(shape): return Geometry2D.is_point_in_polygon(center, shape)):
+				continue
+			if grandma.outlines.any(func(shape): return Geometry2D.is_point_in_polygon(center, shape)):
 				continue
 			if model.couple_home.outlines.any(func(shape): return Geometry2D.is_point_in_polygon(center, shape)):
 				continue

@@ -23,5 +23,5 @@ void fragment() {
 	float luma = dot(COLOR.rgb, vec3(0.2126, 0.7152, 0.0722));
 	vec3 toned = mix(vec3(luma), COLOR.rgb, saturation);
 	COLOR.rgb = mix(shadow_color.rgb, highlight_color.rgb, toned);
-	COLOR.rgb = object_light(COLOR, texture(TEXTURE, UV - TEXTURE_PIXEL_SIZE).a, 1.0);
+	COLOR.rgb = object_light(COLOR, texture(TEXTURE, UV - sun_neighbor(TEXTURE_PIXEL_SIZE)).a, 1.0);
 }

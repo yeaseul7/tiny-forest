@@ -4,6 +4,174 @@
   "ui_design_reference": "assets/concepts/ui-design-system/reference.jpeg",
   "concepts": [
     {
+      "path": "assets/concepts/farm-couple/dialogue-portraits/solo-v2/solo-source.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "source": "내장 ImageGen exec-19c7c6ad-5c02-4c8a-83c5-c748f1b8d459.png. 공식 마을 시안과 review/a-source.png, assets/portraits/farm_couple.png 참조",
+      "license": "Tiny Forest용 생성 원화 및 프로젝트 내 검토 자료",
+      "approval": "사용자가 새 은주·성호 단독 일러스트의 게임 적용을 승인",
+      "status": "단독 초상화 원본. 왼쪽 성호, 오른쪽 은주 · 단독 대화에 사용",
+      "sha256": "aeca42e1f77fa29433d8f2ea70e4042c79daf752016901fd522d8221937c7c16"
+    },
+    {
+      "path": "assets/concepts/farm-couple/dialogue-portraits/solo-v2/seongho.png",
+      "size": [
+        128,
+        133
+      ],
+      "source": "solo-source.png 왼쪽을 분리해 알파 경계값 0.5와 최근접 축소 적용",
+      "license": "Tiny Forest용 생성 원화 및 프로젝트 내 검토 자료",
+      "approval": "사용자가 새 은주·성호 단독 일러스트의 게임 적용을 승인",
+      "status": "성호 단독 대화 초상화 · 단독 대화에 사용",
+      "sha256": "bcb93d9db36daa484eadeb8b2e87df19c37a63c3580ea540919ef0b487afc320"
+    },
+    {
+      "path": "assets/concepts/farm-couple/dialogue-portraits/solo-v2/eunju.png",
+      "size": [
+        128,
+        133
+      ],
+      "source": "solo-source.png 오른쪽을 분리해 알파 경계값 0.5와 최근접 축소 적용",
+      "license": "Tiny Forest용 생성 원화 및 프로젝트 내 검토 자료",
+      "approval": "사용자가 새 은주·성호 단독 일러스트의 게임 적용을 승인",
+      "status": "은주 단독 대화 초상화 · 단독 대화에 사용",
+      "sha256": "037500e22230767f5b7d948e57806daff9362fad9e292719a05fbdfe916724d6"
+    },
+    {
+      "path": "assets/concepts/farm-couple/dialogue-portraits/solo-v2/pair.png",
+      "size": [
+        768,
+        399
+      ],
+      "source": "단독 초상화 두 장을 나란히 배치해 최근접 3배 확대",
+      "license": "Tiny Forest용 생성 원화 및 프로젝트 내 검토 자료",
+      "approval": "사용자가 새 은주·성호 단독 일러스트의 게임 적용을 승인",
+      "status": "초상화 비교용 · 게임 미적용",
+      "sha256": "a780d330d3adf512afd8c05cc128575fea03d5e186a5e917f70fb5856ea70528"
+    },
+    {
+      "path": "assets/concepts/farm-couple/dialogue-portraits/solo-v2/dialogue.png",
+      "size": [
+        526,
+        296
+      ],
+      "source": "Godot 4.7.2에서 임시로 단독 초상화를 표시한 704×448 대화창 캡처 두 장",
+      "license": "Tiny Forest용 생성 원화 및 프로젝트 내 검토 자료",
+      "approval": "사용자가 새 은주·성호 단독 일러스트의 게임 적용을 승인",
+      "status": "대화창 크기 검토용 · 게임 미적용",
+      "sha256": "4c942464a456abbb2100208d194435015e741c8d9bfc80d134a68b7ca497e642"
+    },
+    {
+      "path": "assets/concepts/farm-couple/directional-heads-source.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "source": "ImageGen exec-b38bd985-0b9d-428a-941b-8dfd02085344.png. 승인 정면 대기와 기존 평상·보행 시트 참조",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "2026-12-18 정면 대기 원화 기준 통일 및 적용 요청. 신규 방향 시트의 별도 시각 승인 대기",
+      "status": "성호·은주 반측면, 옆면, 뒷면 분리용 2열 3행",
+      "sha256": "40d4d13218cd7c2760f694d14f4e69bc430624a6d5f23dad4c145ab408fbc511"
+    },
+    {
+      "path": "assets/concepts/grandmother/dog.png",
+      "size": [
+        96,
+        24
+      ],
+      "source": "dog_source.png의 투명 여백과 알파를 정리하고 최근접으로 축소·정렬.",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "시안 검토 대기",
+      "status": "96×24px, 24×24 네 칸, 정면 서기 → 앉기 → 오른쪽 → 뒷모습, 발 끝 (12,20)",
+      "sha256": "1d10a8eedc553d58aec06d1a967f4e230d6bc1b0a89e7fe8db0a4153c27f2166"
+    },
+    {
+      "path": "assets/concepts/grandmother/dog_source.png",
+      "size": [
+        2172,
+        724
+      ],
+      "source": "내장 ImageGen exec-3c21093f-bba6-4f0d-9685-54a35898c9ce.png. 공식 마을 시안의 색과 시점을 참조한 강아지 네 자세.",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "시안 검토 대기",
+      "status": "96×24px, 24×24 네 칸, 정면 서기 → 앉기 → 오른쪽 → 뒷모습, 발 끝 (12,20) 원본",
+      "sha256": "4932c932ca71fa20236b7a637390f74db8e5a045904aab15d0694097783234f0"
+    },
+    {
+      "path": "assets/concepts/grandmother/interior.png",
+      "size": [
+        384,
+        256
+      ],
+      "source": "interior_source.png의 투명 여백과 알파를 정리하고 최근접으로 축소·정렬.",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "사용자가 선명도 개선 시안과 할머니 댁의 게임 적용을 승인",
+      "status": "할머니 댁 게임 적용 원화",
+      "sha256": "2cb9b5b00c1b8c2e3e4b8b40e035b6cb3653bb868d1061cc0b32a65ace042cc7"
+    },
+    {
+      "path": "assets/concepts/grandmother/interior_source.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "source": "내장 ImageGen exec-2bcf9062-58ed-48ac-90a1-ccf85971183f.png. 공식 마을 시안, 귀농 부부 집 내부의 투영법과 치수를 참조한 내부.",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "사용자가 선명도 개선 시안과 할머니 댁의 게임 적용을 승인",
+      "status": "할머니 댁 게임 적용 원화",
+      "sha256": "3c12f6c7d77ccbdf94b63ebc958f76e6e6a87b8fb9dffd0a6b014774d2809a81"
+    },
+    {
+      "path": "assets/concepts/grandmother/exterior.png",
+      "size": [
+        192,
+        144
+      ],
+      "source": "exterior_source.png의 투명 여백과 알파를 정리하고 최근접으로 축소·정렬.",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "시안 검토 대기",
+      "status": "192×144px 외관과 마당 후보",
+      "sha256": "1a130a3a011d2582334b4907bf602bcc3178428320353c1f64b13df6e5b91716"
+    },
+    {
+      "path": "assets/concepts/grandmother/exterior_source.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "source": "내장 ImageGen exec-3042f1f6-fa45-4495-9fa3-f0fae40dcc96.png. 공식 마을 시안, 귀농 부부 집 외관을 참조한 올리브색 지붕과 개집이 있는 마당.",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "시안 검토 대기",
+      "status": "192×144px 외관과 마당 후보 원본",
+      "sha256": "1923fcf50337c2a69885400d2124e5ce75de618a21f379a3ec0c466df38ef8ec"
+    },
+    {
+      "path": "assets/concepts/grandmother/exterior_v2.png",
+      "size": [
+        384,
+        288
+      ],
+      "source": "exterior_source.png의 알파 정리와 최근접 축소. 논리 크기 192×144px, 원본 배율 2배.",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "사용자가 선명도 개선 시안과 할머니 댁의 게임 적용을 승인",
+      "status": "할머니 댁 게임 적용 원화",
+      "sha256": "93bf1849683b5da15ae21d2a1b49099f86ceb1322cfd3f3336972eddf84d2936"
+    },
+    {
+      "path": "assets/concepts/grandmother/dog_v2.png",
+      "size": [
+        384,
+        96
+      ],
+      "source": "dog_source.png의 네 자세를 알파 정리한 뒤 최근접으로 축소해 발선을 맞췄다. 한 칸 96×96px, 원본 배율 4배.",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "사용자가 선명도 개선 시안과 할머니 댁의 게임 적용을 승인",
+      "status": "할머니 댁 게임 적용 원화",
+      "sha256": "492bb80580d1e16e7529eed1a395663e8aff3f9b37eb941ddd1ab5b4a3b526bb"
+    },
+    {
       "path": "assets/concepts/fire-cooking/roast.png",
       "category": "concepts",
       "size": [
@@ -1749,6 +1917,96 @@
   ],
   "assets": [
     {
+      "path": "assets/ui/request_active.png",
+      "category": "ui",
+      "size": [
+        147,
+        64
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen exec-e8d56cb4-cf1f-47c8-aace-8905a8f4b758.png에서 도장 테두리 분리 및 최근접 축소.",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 후처리.",
+      "approval": "다국어 도장 시안의 게임 적용 요청.",
+      "status": "의뢰 게시판 진행 중 도장",
+      "sha256": "f183856e3f565149b9deb57416c6f14a933064afdcd38f761c7796ab1579fcff"
+    },
+    {
+      "path": "assets/ui/request_ready.png",
+      "category": "ui",
+      "size": [
+        185,
+        65
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen exec-e8d56cb4-cf1f-47c8-aace-8905a8f4b758.png에서 도장 테두리 분리 및 최근접 축소.",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 후처리.",
+      "approval": "다국어 도장 시안의 게임 적용 요청.",
+      "status": "의뢰 게시판 납품 가능 도장",
+      "sha256": "40d4960f677e4227e2880c60d474f8abc9533ee8a4d55089050822f93ab4004a"
+    },
+    {
+      "path": "assets/ui/request_done.png",
+      "category": "ui",
+      "size": [
+        109,
+        66
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "내장 ImageGen exec-e8d56cb4-cf1f-47c8-aace-8905a8f4b758.png에서 도장 테두리 분리 및 최근접 축소.",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 후처리.",
+      "approval": "다국어 도장 시안의 게임 적용 요청.",
+      "status": "의뢰 게시판 완료 도장",
+      "sha256": "ff9afda4cf6b895a132025890b42f8356154010d145c2e23bbc7b45e2544ff05"
+    },
+    {
+      "path": "assets/structures/grandmother_room.png",
+      "category": "structures",
+      "size": [
+        384,
+        256
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/grandmother/interior.png",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "사용자가 선명도 개선 시안과 할머니 댁의 게임 적용을 승인",
+      "status": "게임 적용",
+      "sha256": "2cb9b5b00c1b8c2e3e4b8b40e035b6cb3653bb868d1061cc0b32a65ace042cc7"
+    },
+    {
+      "path": "assets/structures/grandmother_house.png",
+      "category": "structures",
+      "size": [
+        384,
+        288
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/grandmother/exterior_v2.png",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "사용자가 선명도 개선 시안과 할머니 댁의 게임 적용을 승인",
+      "status": "게임 적용",
+      "sha256": "93bf1849683b5da15ae21d2a1b49099f86ceb1322cfd3f3336972eddf84d2936"
+    },
+    {
+      "path": "assets/npcs/grandmother_dog.png",
+      "category": "npcs",
+      "size": [
+        384,
+        96
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/grandmother/dog_v2.png",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "사용자가 선명도 개선 시안과 할머니 댁의 게임 적용을 승인",
+      "status": "게임 적용",
+      "sha256": "492bb80580d1e16e7529eed1a395663e8aff3f9b37eb941ddd1ab5b4a3b526bb"
+    },
+    {
       "path": "assets/effects/cooking_steam.png",
       "category": "effects",
       "size": [
@@ -2883,6 +3141,36 @@
       "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json"
     },
     {
+      "path": "assets/portraits/seongho.png",
+      "category": "portraits",
+      "size": [
+        128,
+        133
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/farm-couple/dialogue-portraits/solo-v2/seongho.png",
+      "license": "Tiny Forest용 ImageGen 원화 및 투명 배경 후처리",
+      "approval": "사용자가 새 은주·성호 단독 일러스트의 게임 적용을 승인",
+      "status": "성호 단독 대화 초상화",
+      "sha256": "bcb93d9db36daa484eadeb8b2e87df19c37a63c3580ea540919ef0b487afc320"
+    },
+    {
+      "path": "assets/portraits/eunju.png",
+      "category": "portraits",
+      "size": [
+        128,
+        133
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/farm-couple/dialogue-portraits/solo-v2/eunju.png",
+      "license": "Tiny Forest용 ImageGen 원화 및 투명 배경 후처리",
+      "approval": "사용자가 새 은주·성호 단독 일러스트의 게임 적용을 승인",
+      "status": "은주 단독 대화 초상화",
+      "sha256": "037500e22230767f5b7d948e57806daff9362fad9e292719a05fbdfe916724d6"
+    },
+    {
       "path": "assets/portraits/farm_couple.png",
       "category": "portraits",
       "size": [
@@ -2894,7 +3182,7 @@
       "source": "assets/concepts/farm-couple/dialogue-portraits/review/a.png",
       "license": "Tiny Forest용 ImageGen 원화 및 투명 배경 후처리",
       "approval": "사용자가 A안을 기본 대화에, B안을 장난치는 대사에 적용하도록 승인",
-      "status": "성호와 은주의 기본 표정",
+      "status": "성호와 은주의 공동 기본 초상화. 화자가 정해진 일반 대화는 단독 초상화 사용",
       "sha256": "ee36d0218d024ec8dff5c50d973101ba70223e59953a43ac6bf1ae6152e0cfed",
       "previous_art": {
         "source": "assets/concepts/farm-couple/dialogue-portraits/couple_shared_source.png",
@@ -8077,11 +8365,16 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "status": "마을 잔치 정면",
-      "source": "assets/concepts/farm-couple/poses-approved.png",
-      "license": "Tiny Forest용 생성 원화 후처리",
-      "approval": "정면 대기 기준 통일 시안 사용자 승인 및 전 동작 적용 요청",
-      "sha256": "39e1c51621054c262edc5154d6c21aba7bc8e2b513afd4a71de310534caff911"
+      "status": "아트 디렉션 v2 인물·도구 동작",
+      "source": "assets/concepts/art-direction-v2/character-motion/sources/couple.png",
+      "license": "Tiny Forest용 생성 원화와 승인된 도구 원화",
+      "approval": "2026-12-13 사용자가 승인한 아트 디렉션에 맞춘 인물 동작 적용 요청",
+      "motion_art": {
+        "previous_source": "assets/concepts/farm-couple/couple_front.png",
+        "previous_sha256": "8cb3f905087e9a1f07248be7b10b532060532153b48b58b90bb7aa52522d2a44"
+      },
+      "sha256": "de57b1293361f5d9d5f36bb7eb4b14278878726d3f7f584ce40353ce6737b9ec",
+      "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json"
     },
     {
       "path": "assets/npcs/farm_couple_idle.png",
@@ -8092,11 +8385,11 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "status": "정면 대기와 번갈아 눈 깜빡임",
-      "source": "assets/concepts/farm-couple/poses-approved.png",
-      "license": "Tiny Forest용 생성 원화 후처리",
-      "approval": "정면 대기 기준 통일 시안 사용자 승인 및 전 동작 적용 요청",
-      "sha256": "54f4c5206a574733ee865574951581e1100344f3c5f30a5474952869cd774775"
+      "status": "부부 서 있는 대기 동작",
+      "source": "assets/concepts/farm-couple/standing-idle-v2.png",
+      "license": "Tiny Forest용 생성 원화와 기존 부부 정면 원화 후처리",
+      "approval": "2026-12-16 양쪽 눈을 맞추고 번갈아 깜빡이는 수정 시안 사용자 승인",
+      "sha256": "f2435e4a829b162df3dc43d191e968796ded5626695b8a437c5f9365d612a2f0"
     },
     {
       "path": "assets/npcs/farm_couple_walk.png",
@@ -8107,11 +8400,15 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "status": "하·상·우·좌 각 3자세, 4박 보행",
-      "source": "assets/concepts/farm-couple/poses-approved.png · assets/concepts/farm-couple/poses-motion.png",
-      "license": "Tiny Forest용 생성 원화 후처리",
-      "approval": "정면 대기 기준 통일 시안 사용자 승인 및 전 동작 적용 요청",
-      "sha256": "bb322b9a782625f67881f6337a277ab01f7cad23c8a1d6e6dc8692126b42397c"
+      "status": "52×44px 3열 4행. 정면·뒤·오른쪽·왼쪽 순서로 기존 걸음과 발선 유지.",
+      "source": "assets/npcs/farm_couple_idle.png · assets/concepts/farm-couple/directional-heads-source.png 및 기존 동작 시트의 프레임 분리·최근접 크기 조정·발선 정렬",
+      "license": "Tiny Forest 전용 생성 원화 및 프로젝트 기존 시트 후처리",
+      "approval": "2026-12-18 정면 대기 원화 기준 통일 및 적용 요청. 신규 방향 시트의 별도 시각 승인 대기",
+      "motion_art": {
+        "previous_source": "assets/concepts/art-direction-v2/character-motion/body-frames.json",
+        "previous_sha256": "bcff84571ecd3388f7f39047ba5a6a1d3c4b78dd6e274edd3c212d559bb9b9c8"
+      },
+      "sha256": "ed83ba8ff142b89d89fe7c5ed7416b6e5a8433eb0c2bb1a9473aaa8ab42c10ac"
     },
     {
       "path": "assets/structures/farm_couple_house.png",
@@ -8158,15 +8455,19 @@
       "category": "npcs",
       "size": [
         192,
-        38
+        42
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "status": "평상 정면과 눈맞춤 4자세",
-      "source": "assets/concepts/farm-couple/poses-approved.png · assets/concepts/farm-couple/poses-motion.png",
-      "license": "Tiny Forest용 생성 원화 후처리",
-      "approval": "정면 대기 기준 통일 시안 사용자 승인 및 전 동작 적용 요청",
-      "sha256": "eed5c5682ccfdcda7f07495fddb564c5371bfef333c8e9bcac73db0d6b6418bb"
+      "status": "48×42px 4셀. 대기 정면에서 차례로 고개를 돌려 마주 보는 자세. 발선 y=42.",
+      "source": "assets/npcs/farm_couple_idle.png · assets/concepts/farm-couple/directional-heads-source.png 및 기존 동작 시트의 프레임 분리·최근접 크기 조정·발선 정렬",
+      "license": "Tiny Forest 전용 생성 원화 및 프로젝트 기존 시트 후처리",
+      "approval": "2026-12-18 정면 대기 원화 기준 통일 및 적용 요청. 신규 방향 시트의 별도 시각 승인 대기",
+      "motion_art": {
+        "previous_source": "assets/concepts/art-direction-v2/character-motion/body-frames.json",
+        "previous_sha256": "0e1b282fa33806e98fa67030d9e88939413fa94831b4ece4980f5bde730d44b3"
+      },
+      "sha256": "fb67ee7611a0c7e1b62175310bca153f425cb6debbf04f89fa52150f8f72028c"
     },
     {
       "path": "assets/npcs/farm_couple_tea.png",
@@ -8177,11 +8478,15 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "status": "실내 찻잔 동작 4자세",
-      "source": "assets/concepts/farm-couple/poses-approved.png · assets/concepts/farm-couple/poses-motion.png",
-      "license": "Tiny Forest용 생성 원화 후처리",
-      "approval": "정면 대기 기준 통일 시안 사용자 승인 및 전 동작 적용 요청",
-      "sha256": "294b2216bfd694126b83a8d723217419adc3c807b01b3b1dd66f07cd7be727d7"
+      "status": "48×41px 4셀. 정면 대기 눈과 깜빡임을 기존 찻잔·몸통에 정렬.",
+      "source": "assets/npcs/farm_couple_idle.png 및 기존 동작 시트의 프레임 분리·최근접 크기 조정·발선 정렬",
+      "license": "Tiny Forest 전용 생성 원화 및 프로젝트 기존 시트 후처리",
+      "approval": "2026-12-18 정면 대기 원화 기준 통일 및 적용 요청. 신규 방향 시트의 별도 시각 승인 대기",
+      "motion_art": {
+        "previous_source": "assets/concepts/art-direction-v2/character-motion/body-frames.json",
+        "previous_sha256": "3457a9cc22b73ae16f7f1d556478b6a6afef701bd6379ea6fb7d79cee45aa5aa"
+      },
+      "sha256": "48f78d3e772c4982eeacc02e71e2c67920e50b0d92d08d95613b0c1c783ca33c"
     },
     {
       "path": "assets/npcs/farm_couple_rise.png",
@@ -8192,11 +8497,15 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "status": "평상 착석부터 정면 대기까지 6자세, 발선 y=43",
-      "source": "assets/concepts/farm-couple/poses-approved.png · assets/concepts/farm-couple/poses-motion.png",
-      "license": "Tiny Forest용 생성 원화 후처리",
-      "approval": "정면 대기 기준 통일 시안 사용자 승인 및 전 동작 적용 요청",
-      "sha256": "4056d43b6fa996adf240b65b6dafdba798e0b51ed66521f2e7c9829f589bd249"
+      "status": "52×44px 6셀. 첫 자세는 평상, 마지막은 정면 보행. 기존 무릎과 손동작에 대기 얼굴 정렬.",
+      "source": "assets/npcs/farm_couple_idle.png · assets/npcs/farm_couple_porch.png · assets/npcs/farm_couple_walk.png 및 기존 동작 시트의 프레임 분리·최근접 크기 조정·발선 정렬",
+      "license": "Tiny Forest 전용 생성 원화 및 프로젝트 기존 시트 후처리",
+      "approval": "2026-12-18 정면 대기 원화 기준 통일 및 적용 요청. 신규 방향 시트의 별도 시각 승인 대기",
+      "sha256": "1a52f8b876a7517ff3c6794393730f41c694b44aa6a8e591ec1fbdc4af014b7e",
+      "motion_art": {
+        "previous_source": "assets/concepts/farm-couple/stand_sit_source.png",
+        "previous_sha256": "6d480d0a21cf638d2a0a37dd939a2a674875e51108a4e8716f210410dee211c0"
+      }
     },
     {
       "path": "assets/structures/village_hall/house.png",

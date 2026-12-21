@@ -1,0 +1,210 @@
+extends SceneTree
+
+const Main := preload("res://game/main.tscn")
+const Board := preload("res://features/shop/request_board.gd")
+var failures := 0
+var checks := 0
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func check(value: bool, message: String) -> void:
+	checks += 1
+	if not value:
+		if failures < 8:
+			push_error(message)
+		failures += 1
+
+func click(button: Control) -> void:
+	var point := button.get_global_rect().get_center()
+	var motion := InputEventMouseMotion.new()
+	motion.position = point
+	root.push_input(motion, true)
+	for down in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.position = point
+		event.pressed = down
+		root.push_input(event, true)
+
+func press(key: Key) -> void:
+	for down in [true, false]:
+		var event := InputEventKey.new()
+		event.physical_keycode = key
+		event.keycode = key
+		event.pressed = down
+		root.push_input(event, true)
+
+func check_rotation(board: Board) -> void:
+	var levels := board.inventory.progression.levels
+	var offers := {}
+	for day in 150:
+		board.calendar.played_seconds = day * board.calendar.DAY_SECONDS
+		if day >= 50:
+			for i in Board.SKILLS.size():
+				levels[Board.SKILLS[i]] = 1 + (day + i) % 5
+		board.refresh()
+		var snapshot := board.snapshot()
+		var ids := {}
+		var hosts := {}
+		var skills := {}
+		for c in board.cards:
+			var skill := board.skill_of(c)
+			skills[skill] = true
+			ids[c.id] = true
+			hosts[c.who] = hosts.get(c.who, 0) + 1
+			check(c.level == levels[skill] and board._eligible(c.id), "숙련도별 현재 레벨과 해금 조건")
+			check(board.price(c) > 0 and board.price(c) % 5 == 0, "양수인 5원 단위 보상")
+			if skill == "farming":
+				var crop: Resource = board._pool[c.id].source
+				check(crop.planting_level <= levels.farming and board.calendar.season_id in crop.seasons, "제철·누적 해금 작물")
+			check(c.id != "split_firewood" and c.id != "pea", "받침대와 상위 수확 도구 없이 수행 가능")
+		check(ids.size() == 6 and hosts.values().max() <= 2 and skills.size() == 4, "여섯 공고와 의뢰인 분산")
+		board.refresh()
+		check(snapshot == board.snapshot(), "당일 다시 열어도 동일한 의뢰")
+		if day < 50:
+			offers[hash(board.cards)] = true
+	check(offers.size() > 40, "1레벨 50일간 계속 추첨")
+	levels.farming = 4
+	board.calendar.played_seconds = 240 * board.calendar.DAY_SECONDS
+	board.inventory.add_item("mattock")
+	board.grid.blocks[Vector2i.ZERO] = true
+	check(board._eligible("pea") and board._eligible("split_firewood"), "봄에 괭이와 받침대가 있으면 후보 복귀")
+
+func check_materials(game: Node) -> void:
+	var board: Board = game.requests
+	var bag := board.inventory
+	var ui = game.get_node("RequestBoard")
+	for item in ["wooden_fence", "twig", "wood", "split_firewood"]:
+		var id: String = item
+		var qty := 3 if id == "split_firewood" else 2
+		var card := {"id": id, "who": "woody", "qty": qty, "level": 1}
+		if id == "split_firewood":
+			board.grid.blocks[Vector2i.ZERO] = true
+		board.cards.assign([card])
+		board.day = board.calendar.elapsed_days
+		check(board.accept(0), "재료 공고 수락")
+		if id != "wood":
+			bag.add_item(id, qty)
+			check(not board.ready(card, ["woody"]), "행동 이력 없는 물품은 납품 불가")
+		match id:
+			"wooden_fence":
+				bag.add_item("wood", 1)
+				bag.add_item("twig", 2)
+				check(bag.craft("recipe_wooden_fence", 1), "울타리 제작")
+			"twig": bag.progression.record_action("gather", id, "", 2)
+			"wood": bag.add_item(id, 2)
+			"split_firewood":
+				bag.progression.record_action("split", "wood")
+		var before := bag.quantity(id)
+		var money := bag.money
+		var price := board.price(card)
+		game._meet_woody()
+		check(ui.visible and paused, "우디와 대화하면 납품 선택")
+		if ui.visible:
+			ui._submit()
+			ui.close()
+		check(bag.quantity(id) == before - qty and bag.money == money + price, "정확한 재료 차감 및 보상")
+		check(not board.deliver(0, ["woody"]), "재료 재정산 차단")
+	board.cards.clear()
+	board.grid.blocks.erase(Vector2i.ZERO)
+
+func check_save(game: Node) -> void:
+	var path := "user://request_board_%d.save" % Time.get_ticks_usec()
+	game._save.path = path
+	game._save_enabled = true
+	var saved: Dictionary = game.requests.snapshot()
+	check(game._save_game(), "임시 저장")
+	game._save_enabled = false
+	var other = Main.instantiate()
+	other.save_path = path
+	other.legacy_calendar_path = path + ".legacy"
+	root.add_child(other)
+	var data: Dictionary = other._load_game()
+	check(not data.is_empty() and other.requests.snapshot() == saved, "수락·정산·위치 복원")
+	check(other.inventory.money == game.inventory.money, "정산 잔액 복원")
+	other._save_enabled = false
+	other.free()
+	for suffix in ["", ".bak", ".tmp"]:
+		if FileAccess.file_exists(path + suffix):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path + suffix))
+
+func run() -> void:
+	var game = Main.instantiate()
+	root.add_child(game)
+	await process_frame
+	var board: Board = game.requests
+	var inv = game.inventory
+	var ui = game.get_node("RequestBoard")
+	var sign = game.get_node("HUD/ShopRoom/Layout/BoardSign")
+	# 출입 연출을 건너뛰어 입장 벨 재생이 테스트 종료까지 남지 않게 한다.
+	game.get_node("HUD/ShopRoom").enter()
+	game._finish_entering_shop()
+	press(KEY_B)
+	check(not sign.visible and not ui.visible and board.cards.is_empty(), "첫 납품 이전 잠금")
+	var order := Board.ORDER.new()
+	order.accepted = true
+	order.season = "spring"
+	inv.add_item("young_radish", 3, "young_radish")
+	check(inv.fulfill_shop_order(order) > 0 and sign.visible and board.cards.size() == 6, "첫 납품 정산 후 해금")
+	await process_frame
+	click(sign)
+	check(ui.visible and paused, "상점 벽면 클릭·배경 정지")
+	if not ui.visible:
+		press(KEY_B)
+	press(KEY_ESCAPE)
+	check(not ui.visible and not paused, "닫으면 재개")
+	press(KEY_B)
+	check(ui.visible and paused, "상점 단축키")
+	var index := board.cards.find_custom(func(c): return board.skill_of(c) == "farming")
+	var c := board.cards[index]
+	var frame = ui.get_node("Backdrop").get_child(0)
+	var buttons := frame.get_children().filter(func(n): return n is Button and n.theme_type_variation == &"SocketButton")
+	check(buttons.size() == 6, "한 화면에 여섯 공고")
+	click(buttons[index])
+	check(ui._index == index, "공고 클릭으로 상세 열기")
+	if ui._index != index:
+		ui._select(index)
+	click(ui.get_node("Backdrop").get_child(-1).get_child(-1))
+	check(c.has("until") and ui._index == -1, "수락하고 목록 복귀")
+	ui.close()
+	var other := (index + 1) % 6
+	check(board.accept(other) and not board.accept((index + 2) % 6) and not board.accept(index), "동시 두 건 및 중복 수락 차단")
+	inv.add_item(c.id, c.qty)
+	check(board.available(c) == 0, "수확 이력 없는 품목 제외")
+	var rare: String = board._pool[c.id].source.rare_id
+	inv.add_item(c.id, c.qty - 1, c.id)
+	inv.add_item(rare, 1, c.id)
+	var money: int = inv.money
+	var price := board.price(c)
+	check(price == Board.Rewards.delivery_price(inv.catalog[c.id].sell_price * (c.qty - 1) + inv.catalog[rare].sell_price), "두 품질 합산 후 올림")
+	check(not board.deliver(index, ["woody"]), "다른 주민에게 납품 불가")
+	ui.meet([c.who], func(): pass)
+	check(ui.visible and ui._index == index, "해당 주민에게 납품창 표시")
+	ui._submit()
+	ui.close()
+	check(c.has("paid") and inv.money == money + price and not board.deliver(index, [c.who]), "한 번만 정산")
+	check(inv.quantity(c.id) == c.qty and inv.quantity(rare) == 0, "수확한 일반·희귀만 차감")
+	check_save(game)
+	var invalid := board.snapshot()
+	invalid.cards[0].qty = 0
+	check(not board.restore(invalid, board.day), "잘못된 수량 복원 차단")
+	var pinned := board.cards[other].duplicate()
+	var skill := board.skill_of(pinned)
+	inv.progression.levels[skill] += 1
+	inv.progression.level_up.emit(skill, inv.progression.level(skill))
+	check(board.cards[other] == pinned, "승급해도 수락한 의뢰 보존")
+	game.calendar.played_seconds = game.calendar.DAY_SECONDS
+	board.refresh()
+	check(board.cards[other] == pinned and not board.cards[index].has("paid"), "다음 날 완료 교체 및 수락 유지")
+	game.calendar.played_seconds *= 2
+	board.refresh()
+	check(board.active_count() == 0, "이틀 경과 후 만료")
+	inv.progression.levels[skill] = 1
+	check_materials(game)
+	board.setup(inv, game.grid, game.calendar)
+	check_rotation(board)
+	game.free()
+	await process_frame
+	print("구해요 게시판 검증 %d개, 실패 %d개" % [checks, failures])
+	quit(int(failures > 0))

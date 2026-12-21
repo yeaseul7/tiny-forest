@@ -2,6 +2,7 @@ extends RefCounted
 
 # 대사 번역이나 버튼 순서가 바뀌어도 이벤트와 답변 ID는 유지한다.
 const CHOICES := {
+	"poppy": {"kind": {"sundeok": 2}, "worried": {"sundeok": 1}, "scold": {"sundeok": -1}},
 	"new_regular": {"regular": {"shopkeeper": 2}, "goods": {}, "craft": {"shopkeeper": -1}},
 	"small_home": {"kind": {"woody": 2}, "sleep": {}, "small": {"woody": -1}},
 	"arrival_reason": {
@@ -27,7 +28,14 @@ const CHOICES := {
 	"fire_reply": {"together": {"woody": 2}, "curious": {"woody": 1}, "alone": {"woody": -1}},
 }
 
+const BARGAIN_REPLIES := {
+	"thanks": {"shopkeeper": 1},
+	"neutral": {},
+	"complaint": {"shopkeeper": -1},
+}
+
 const DELIVERY_REWARDS := {
+	"poppy": {"sundeok": 1},
 	"first_order": {"shopkeeper": 2},
 	"kimjang": {"headman": 2},
 }
@@ -35,6 +43,7 @@ const DELIVERY_REWARDS := {
 var _scores := {}
 var _answers := {}
 var _deliveries := {}
+var _bargain_reply_count := 0
 
 func score(resident: String) -> int:
 	return _scores.get(resident, 0)
@@ -58,6 +67,13 @@ func complete_delivery(event: String) -> Dictionary:
 	_deliveries[event] = true
 	return _apply(DELIVERY_REWARDS[event])
 
+# 일회성 이벤트와 달리 거래마다 답변을 받는다. 저장에는 횟수와 누적 점수만 남긴다.
+func reply_to_bargain(answer: String) -> Dictionary:
+	if not BARGAIN_REPLIES.has(answer):
+		return {}
+	_bargain_reply_count += 1
+	return _apply(BARGAIN_REPLIES[answer])
+
 func _apply(changes: Dictionary) -> Dictionary:
 	for resident in changes:
 		_scores[resident] = score(resident) + changes[resident]
@@ -65,6 +81,8 @@ func _apply(changes: Dictionary) -> Dictionary:
 
 func snapshot() -> Dictionary:
 	var data := {"scores": _scores.duplicate(), "answers": _answers.duplicate()}
+	if _bargain_reply_count:
+		data["bargain_reply_count"] = _bargain_reply_count
 	if not _deliveries.is_empty():
 		data["deliveries"] = _deliveries.duplicate()
 	return data
@@ -76,7 +94,8 @@ func restore(data: Variant) -> bool:
 	var scores: Dictionary = data.get("scores", {})
 	var answers: Dictionary = data.get("answers", {})
 	var deliveries: Variant = data.get("deliveries", {})
-	if not deliveries is Dictionary:
+	var replies: Variant = data.get("bargain_reply_count", 0)
+	if not replies is int or replies < 0 or not deliveries is Dictionary:
 		return false
 	for event in deliveries:
 		if not DELIVERY_REWARDS.has(event) or not deliveries[event] is bool or not deliveries[event]:
@@ -85,8 +104,10 @@ func restore(data: Variant) -> bool:
 		var limit := answers.size()
 		for event in deliveries:
 			limit += DELIVERY_REWARDS[event].get(id, 0)
-		if id == "shopkeeper" and answers.has("new_regular"):
-			limit += 1
+		if id == "shopkeeper":
+			limit += replies + int(answers.has("new_regular"))
+		if id == "sundeok":
+			limit += int(answers.has("poppy"))
 		if id == "woody":
 			limit += int(answers.has("block_reply")) + int(answers.has("fire_reply"))
 			# 종료된 장작·모닥불 이벤트의 점수는 이전 저장을 읽을 때만 인정한다.
@@ -101,12 +122,15 @@ func restore(data: Variant) -> bool:
 		if not id is String or not scores[id] is int or absi(scores[id]) > limit:
 			return false
 	for event in answers:
+		if event == "poppy" and not CHOICES.poppy.has(answers[event]):
+			return false
 		# 과거 선물은 이미 소비한 수량과 점수를 보존하고 식사만 이어 간다.
 		if event == "couple_gift" and not CHOICES.couple_gift.has(answers[event]) \
 				and answers[event] not in ["spinach", "wildflower", "snack", "twig"]:
 			return false
 		if not event is String or not answers[event] is String:
 			return false
+	_bargain_reply_count = replies
 	_scores = scores.duplicate()
 	_answers = answers.duplicate()
 	_deliveries = deliveries.duplicate()

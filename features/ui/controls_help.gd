@@ -96,6 +96,10 @@ func close_help() -> void:
 		$HelpButton.show()
 		get_tree().paused = false
 
+func show_web_notice() -> void:
+	$Popup/Frame/SaveAndExit.hide()
+	$Popup/Frame/WebNotice.show()
+
 func show_save_status(message: String) -> void:
 	$Popup/Frame/SaveStatus.text = message
 	$Popup/Frame/SaveStatus.show()

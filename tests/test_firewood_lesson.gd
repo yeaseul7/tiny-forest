@@ -48,13 +48,20 @@ func run() -> void:
 	game._open_woody_conversation()
 	for text in Visits.BLOCK_LINES:
 		check(intro._visit_lines[0] == text, "작업장 " + text)
+		if text == Visits.BLOCK_LINES[3]:
+			check(intro.get_node("RecipePopup").is_visible_in_tree() and not intro.get_node("Dialogue").visible, "작업장에서도 제작법 팝업만 표시")
+			key(KEY_ENTER)
+			continue
 		if text == Visits.BLOCK_LINES[-1]:
 			check(visits.pending_reply == "block_reply" and inv.progression.learned.has(Visits.BLOCK), "답변 전에 제작법 지급")
+			visits.remaining = 450.0
+			check(game._save_game(), "이전 버전의 반나절 대기와 진행 중인 답변 저장")
 			game = await open_farm()
 			game.set_process(false)
 			intro = game.get_node("FirstGreeting")
 			inv = game.inventory
 			visits = intro.visits
+			check(visits.remaining == 30.0, "이전 모닥불 방문 대기는 최대 30초로 보정")
 			check(visits.pending_reply == "block_reply" and inv.progression.learned.has(Visits.BLOCK) and not game.affinity.answered("block_reply"), "전수 직후 재접속하면 제작법과 남은 질문 복원")
 			game._open_woody_conversation()
 			check(intro.get_node("%OfferReplies").is_visible_in_tree(), "제작법을 다시 주지 않고 답변부터 재개")
@@ -66,8 +73,21 @@ func run() -> void:
 	game.set_process(false)
 	visits = game.get_node("FirstGreeting").visits
 	check(visits.pending_reply.is_empty() and game.affinity.score("woody") == initial_affinity + 1 and game.affinity.answer_for("block_reply") == "thanks", "답변 직후 재접속 시 추가 질문과 중복 점수 없음")
-	visits.tick(900, true, true)
-	check(not visits.active(), "작업장에서 습득한 제작법 재전수 없음")
+	check(visits.remaining == 30.0, "목공소 전수 대화 종료 후 30초 대기")
+	game.calendar.played_seconds = (16 - game.calendar.START_HOUR) * game.calendar.HOUR_SECONDS
+	game._process(30.0)
+	check(not visits.active(), "16시 이후에도 직접 쪼갠 장작이 없으면 방문 보류")
+	game.inventory.progression.record_action("split", "wood")
+	var four_pm: float = (16 - game.calendar.START_HOUR) * game.calendar.HOUR_SECONDS
+	game.calendar.played_seconds = game.calendar.DAY_SECONDS
+	game._process(0.0)
+	check(not visits.active(), "22시가 지나 다음 날 아침이 되면 방문 보류")
+	game.calendar.played_seconds += four_pm - game.calendar.HOUR_SECONDS / 60.0
+	game._process(0.0)
+	check(not visits.active(), "다음 날 15:59에는 모닥불 방문 보류")
+	game.calendar.played_seconds += game.calendar.HOUR_SECONDS / 60.0
+	game._process(0.0)
+	check(visits.active() and visits._lines == Visits.FIRE_LINES, "장작을 미리 쪼개면 다음 날 16:00부터 모닥불 방문")
 	unload_current_scene()
 	await process_frame
 	clean_files()
@@ -80,12 +100,13 @@ func run() -> void:
 	grid = game.grid
 	player = game.get_node("Farm/Player")
 	work = player.get_node("Tilling")
-	check(visits.remaining > 0 and not inv.progression.learned.has(Visits.BLOCK), "방문 대기 시간 복원")
+	check(visits.remaining > 30.0 and not inv.progression.learned.has(Visits.BLOCK), "텐트 설치 후 첫 방문 대기 시간은 단축하지 않음")
 	visits.tick(900, false, false)
 	check(not visits.active(), "다른 행동 중 방문 대기")
-	game._process(0.0)
+	game._process(30.0)
 	await visit(game, Visits.BLOCK_LINES, "logs")
 	check(inv.progression.learned.has(Visits.BLOCK) and not inv.progression.learned.has(Visits.FIRE), "받침대만 전수")
+	check(visits.remaining == 30.0, "받침대 전수와 퇴장 중에는 재방문 간격을 차감하지 않음")
 	check(inv.craft(Visits.BLOCK, 1), "받침대 제작")
 	inv.assign_slot(1, "chopping_block")
 	inv.select_slot(1)
@@ -99,29 +120,75 @@ func run() -> void:
 	check(work.try_start(), "손도끼로 쪼개기 시작")
 	work.advance(1.0)
 	work.cancel()
+	var popup = game.get_node("HUD/Inventory/RecipePopup")
+	check(not popup.visible, "장작 패기를 취소하면 승급 제작법을 표시하지 않음")
 	check(inv.progression.level("logging") == 1 and not inv.progression.learned.has("recipe_felling_axe"), "취소 시 승급 없음")
+	game.calendar.played_seconds = four_pm + game.calendar.HOUR_SECONDS
+	check(game._save_game(), "17시 첫 장작 쪼개기 전 저장")
+	var late_split := path + ".late"
+	check(DirAccess.copy_absolute(path, late_split) == OK, "17시 작업 분기 복사")
 	work.select_cell(target)
 	work.try_start()
 	work.advance(2.0)
 	check(inv.quantity("split_firewood") == 4 and inv.progression.level("logging") == 2 and inv.progression.learned.has("recipe_felling_axe"), "장작 획득 직후 자동 승급과 도끼 제작법")
-	visits.tick(1, true, true)
-	check(not visits.active(), "장작 생성 직후 연속 방문 방지")
-	visits.tick(450, true, false)
-	check(not visits.active(), "낮에는 모닥불 전수 보류")
+	check(popup.is_visible_in_tree() and popup.get_node("%RecipeReward/Well/Product").texture == inv.catalog.felling_axe.icon, "승급한 순간에 벌목용 도끼 완성품 표시")
+	var slot: int = inv.selected_slot
+	key(KEY_TAB)
+	key(KEY_3)
+	click(Vector2(5, 5))
+	check(player.interaction_blocked and popup.visible and not game.get_node("HUD/Inventory").panel.visible and inv.selected_slot == slot, "승급 팝업에서 가방·장비 변경과 바깥 클릭 차단")
+	await shot(game, "level-recipe")
+	key(KEY_SPACE)
+	check(not popup.visible and not player.interaction_blocked and not work.is_working() and inv.quantity("split_firewood") == 4, "승급 확인 후 추가 작업 없이 필드 복귀")
 	player.position = grid.cell_center(grid.cabin_lot.position + Vector2i(1, 3))
-	game.calendar.played_seconds = 680.0
+	game.calendar.played_seconds = four_pm
 	inv.select_slot(9)
 	work.clear_mouse_target()
-	game._process(0.0)
-	game._process(0.6)
+	game._process(20.0)
+	check(game._save_game(), "모닥불 방문까지 10초 남은 상태 저장")
+	await Fixture.finish_scene(game)
+	path = late_split
+	await check_late_split(target)
+	clean_files()
+	path = copy
+	game = await open_farm()
+	game.set_process(false)
+	visits = game.get_node("FirstGreeting").visits
+	inv = game.inventory
+	check(visits.remaining == 10.0 and game._visit_gap_remaining == 10.0 and inv.progression.learned.has(Visits.BLOCK), "주민 공통 간격과 우디 대기 각 10초 및 받침대 제작법 복원")
+	inv.progression.record_action("split", "wood")
+	game._process(9.0)
+	check(not visits.active() and visits.remaining == 1.0, "추가로 장작을 쪼개도 퇴장 후 29초까지 방문 보류")
+	game._process(1.0)
+	check(visits.active(), "퇴장 후 30초에 방문 시작")
 	await visit(game, Visits.FIRE_LINES, "warm")
 	check(inv.progression.learned.has(Visits.FIRE) and inv.money == 0, "무료 모닥불 제작법과 자유 플레이")
 	await campfire_practice(game)
 	unload_current_scene()
-	await process_frame
+	# 장면이 해제된 뒤 오디오 서버가 반복 재생하던 모닥불 소리를 정리할 시간을 준다.
+	await create_timer(0.15).timeout
 	clean_files()
 	print("우디 방문과 모닥불 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(int(failures > 0))
+
+func check_late_split(target: Vector2i) -> void:
+	var game = await open_farm()
+	game.set_process(false)
+	var visits = game.get_node("FirstGreeting").visits
+	var work = game.get_node("Farm/Player/Tilling")
+	game._process(30.0)
+	check(not visits.active() and visits.remaining == 0.0, "17시에도 취소한 장작 쪼개기는 인정하지 않음")
+	work.select_cell(target)
+	check(work.try_start(), "17시 이후 첫 장작 쪼개기")
+	game._process(0.0)
+	check(not visits.active(), "작업 중에는 우디 방문 보류")
+	work.advance(2.0)
+	game._process(0.0)
+	check(not visits.active() and game.get_node("HUD/Inventory/RecipePopup").visible, "승급 팝업 중에는 방문 보류")
+	key(KEY_SPACE)
+	game._process(0.0)
+	check(visits.active() and game.inventory.quantity("split_firewood") == 4, "조작 복귀 즉시 장작 소비 없이 방문")
+	await Fixture.finish_scene(game)
 
 func clean_files() -> void:
 	for suffix in ["", ".bak", ".tmp"]:
@@ -151,7 +218,23 @@ func visit(game: Node, lines: Array, tag: String) -> void:
 			check(visits.pending_reply.is_empty() and not intro.get_node("%OfferReplies").visible, "선택 후 우디의 반응만 표시")
 		if text == lines[0]: await shot(game, tag)
 		if text in [Visits.BLOCK_LINES[3], Visits.FIRE_LINES[3]]:
+			var reward = intro.get_node("RecipePopup/%RecipeReward")
+			var recipe = game.inventory.progression.recipes[Visits.BLOCK if tag == "logs" else Visits.FIRE]
+			var frame: Control = intro.get_node("RecipePopup/Frame")
+			check(reward.is_visible_in_tree() and frame.get_node("Station").visible and not intro.get_node("Dialogue").visible, "대화창을 숨기고 제작법 팝업만 표시")
+			check(frame.get_global_rect().get_center().distance_to(root.get_visible_rect().get_center()) <= 1.0, "제작법 팝업 화면 중앙 정렬")
+			click(Vector2(4, 4))
+			key(KEY_SPACE, true)
+			check(frame.is_visible_in_tree() and intro._visit_lines[0] == text, "바깥 클릭과 키 반복으로 제작법을 넘기지 않음")
+			check(reward.get_node("Well/Product").texture == recipe.product.icon and reward.get_node("Info/Title").text == "%s 제작법" % recipe.product.display_name, "우디 전수 완성품과 제작법 이름")
+			for item in recipe.materials:
+				check(reward.get_node("Info/Materials/Items/" + item + "/Count").text == "×%d" % recipe.materials[item], "실제 제작 재료 수량 " + item)
 			await shot(game, tag + "-gift")
+			if tag == "logs":
+				click(intro.get_node("RecipePopup/%RecipeConfirm").get_global_rect().get_center())
+				continue
+		else:
+			check(not intro.get_node("RecipePopup").visible and intro.get_node("Dialogue/Speech").is_visible_in_tree(), "전수 전후에는 우디의 대사 표시")
 		key(KEY_SPACE)
 	for i in 20:
 		if not visits.active(): break
@@ -245,7 +328,7 @@ func campfire_practice(game: Node) -> void:
 	check(grid.campfires.has(target) and absf(grid.campfires[target]-255.0) < 1.0, "남은 연료 복원")
 	if not grid.campfires.has(target): return
 	intro.visits.tick(900, true, true)
-	check(not intro.visits.active() and not game.active_request.has_node("Content/Repair"), "재접속해도 추가 방문과 평상 수리 의뢰 없음")
+	check(inv.progression.learned.has(Visits.FIRE) and not intro.visits.active() and not game.active_request.has_node("Content/Repair"), "재접속 후 모닥불 제작법 유지와 중복 방문 방지")
 	grid.advance_campfires(grid.campfires[target]-0.1)
 	check(grid.campfires[target] > 0, "시간 만료 직전 유지")
 	player = game.get_node("Farm/Player")

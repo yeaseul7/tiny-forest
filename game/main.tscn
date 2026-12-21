@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://features/shop/request_board_ui.tscn" id="request_board"]
+
 [ext_resource type="PackedScene" path="res://features/cooking/cooking.tscn" id="cooking"]
 
 [ext_resource type="Texture2D" path="res://assets/npcs/sundeok_shoes.png" id="sundeok_shoes"]
@@ -7,6 +9,8 @@
 [ext_resource type="SpriteFrames" path="res://assets/npcs/sundeok_frames.tres" id="sundeok_frames"]
 
 [ext_resource type="Script" path="res://features/greeting/new_regular.gd" id="new_regular"]
+[ext_resource type="Script" path="res://features/greeting/poppy_visit.gd" id="poppy"]
+[ext_resource type="Texture2D" path="res://assets/field_events/field_weed.png" id="poppy_grass"]
 [ext_resource type="PackedScene" path="res://features/greeting/small_home.tscn" id="small_home"]
 [ext_resource type="PackedScene" path="res://features/ui/stamina_view.tscn" id="stamina"]
 [ext_resource type="Script" path="res://features/greeting/affinity_feedback.gd" id="affinity_feedback"]
@@ -21,6 +25,7 @@
 [ext_resource type="PackedScene" path="res://features/ui/controls_help.tscn" id="help"]
 [ext_resource type="PackedScene" path="res://features/shop/seed_shop.tscn" id="shop"]
 [ext_resource type="PackedScene" path="res://features/cabin/couple_room.tscn" id="couple_room"]
+[ext_resource type="PackedScene" path="res://features/cabin/grandmother_room.tscn" id="grandmother_room"]
 [ext_resource type="PackedScene" path="res://features/greeting/couple_ambient_bubble.tscn" id="couple_ambient"]
 [ext_resource type="PackedScene" path="res://features/cabin/cabin_room.tscn" id="cabin_room"]
 [ext_resource type="PackedScene" path="res://features/cabin/woody_room.tscn" id="woody_room"]
@@ -151,6 +156,14 @@ texture = ExtResource("sundeok_shoes")
 [node name="NewRegular" type="Node" parent="Farm"]
 script = ExtResource("new_regular")
 
+[node name="PoppyVisit" type="Node" parent="Farm"]
+script = ExtResource("poppy")
+
+[node name="PoppyGrass" type="Sprite2D" parent="Farm"]
+visible = false
+texture = ExtResource("poppy_grass")
+offset = Vector2(0, -7)
+
 [node name="SmallHome" parent="Farm" instance=ExtResource("small_home")]
 
 [node name="Player" parent="Farm" instance=ExtResource("3")]
@@ -207,6 +220,8 @@ offset_top = 20.0
 
 [node name="CabinRoom" parent="HUD" instance=ExtResource("cabin_room")]
 
+[node name="GrandmotherRoom" parent="HUD" instance=ExtResource("grandmother_room")]
+
 [node name="WoodyRoom" parent="HUD" instance=ExtResource("woody_room")]
 
 [node name="ShopRoom" parent="HUD" instance=ExtResource("shop_room")]
@@ -249,9 +264,16 @@ script = ExtResource("residents")
 
 [node name="FirstGreeting" parent="." instance=ExtResource("greeting")]
 
+[node name="PoppyLines" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="Bubble" parent="PoppyLines" instance=ExtResource("couple_ambient")]
+
 [node name="CoupleAmbient" parent="HUD" instance=ExtResource("couple_ambient")]
 
 [node name="ResidentAmbient" parent="HUD" instance=ExtResource("couple_ambient")]
+
+[node name="RequestBoard" parent="." instance=ExtResource("request_board")]
 
 [node name="HouseEntry" type="CanvasLayer" parent="."]
 layer = 4

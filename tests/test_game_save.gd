@@ -19,8 +19,10 @@ func check(ok: bool, label: String) -> void:
 		failures += 1
 		push_error(label)
 
-func open_farm() -> Node:
+func open_farm(web_session := false) -> Node:
 	var game = MAIN.instantiate()
+	if web_session:
+		game._web_session = true
 	game.save_path = path
 	game.legacy_calendar_path = path + ".legacy"
 	# 실제 경과 프레임을 고정하고 필요한 플레이 시간만 주입한다.
@@ -133,6 +135,33 @@ func prepare() -> void:
 		return # 운영 경로와 동일하게 프로세스 종료 알림으로 최종 저장한다.
 	unload_current_scene()
 	await process_frame
+
+func check_web_session() -> void:
+	# prepare()가 남긴 농장과 백업, 이전 달력이 모두 있는 브라우저를 재현한다.
+	var originals := {}
+	for suffix in ["", ".bak", ".legacy"]:
+		originals[suffix] = FileAccess.get_file_as_bytes(path + suffix)
+	var game = await open_farm(true)
+	var frame := game.get_node("HUD/Controls/Popup/Frame")
+	check(frame.get_node("WebNotice").visible and not frame.get_node("SaveAndExit").visible, "웹 도움말에 저장 버튼 대신 안내 표시")
+	check(game.inventory.money == 0 and game.calendar.played_seconds == 0.0, "웹은 저장된 지갑과 날짜를 무시")
+	check(game.get_node("FirstGreeting").phase == game.Greeting.Phase.APPROACH and game._hall_intro, "웹은 마을회관 첫 인사로 시작")
+	check(game.inventory.quantity("workbench") == 0 and game.inventory.quantity("spinach_seed") == 0, "웹에서도 입주 선물은 대화 중 지급")
+	game.inventory.money = 77
+	game.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	check(not game._save_game() and game.inventory.money == 77, "탭 전환 시 현재 플레이를 유지하고 저장 생략")
+	unload_current_scene()
+	await process_frame
+	for suffix in originals:
+		check(originals[suffix] == FileAccess.get_file_as_bytes(path + suffix), "웹 종료 후 원본 보존 " + suffix)
+	var original_path := path
+	path += ".web"
+	game = await open_farm(true)
+	check(game.inventory.money == 0 and game.calendar.played_seconds == 0.0, "기록 없는 웹도 첫날부터 시작")
+	unload_current_scene()
+	await process_frame
+	check(not FileAccess.file_exists(path) and not FileAccess.file_exists(path + ".bak"), "웹 종료 시 새 저장과 백업을 만들지 않음")
+	path = original_path
 
 func verify(expected_money := 193) -> void:
 	var game = await open_farm()
@@ -591,6 +620,7 @@ func run() -> void:
 	else:
 		path = args[1] if args.size() == 2 and args[0] == "--roundtrip" else "user://test-farm-%d.save" % OS.get_process_id()
 		await prepare()
+		await check_web_session()
 		await check_preseason_crop_file()
 		await check_repeat_crop_file()
 		await check_common_crop_file()

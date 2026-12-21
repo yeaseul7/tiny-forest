@@ -1,8 +1,11 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://features/greeting/portrait_motion.gd" id="portrait_motion"]
+
 [ext_resource type="PackedScene" path="res://features/ui/tutorial_key.tscn" id="tutorial_key"]
 [ext_resource type="Script" path="res://features/greeting/first_greeting.gd" id="script"]
 [ext_resource type="PackedScene" path="res://features/ui/dialogue_frame.tscn" id="frame"]
+[ext_resource type="PackedScene" path="res://features/ui/recipe_popup.tscn" id="popup"]
 [ext_resource type="PackedScene" path="res://features/ui/dialogue_reply.tscn" id="reply"]
 [ext_resource type="Texture2D" path="res://assets/portraits/village_headman.png" id="portrait"]
 
@@ -51,6 +54,7 @@ offset_bottom = 148.0
 texture_filter = 1
 
 [node name="Portrait" type="TextureRect" parent="Dialogue"]
+script = ExtResource("portrait_motion")
 offset_left = 13.0
 offset_top = 12.0
 offset_right = 123.0
@@ -329,3 +333,5 @@ theme_type_variation = &"NameConfirm"
 custom_minimum_size = Vector2(80, 38)
 text = "확인"
 disabled = true
+
+[node name="RecipePopup" parent="." instance=ExtResource("popup")]

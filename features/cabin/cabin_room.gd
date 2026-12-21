@@ -38,6 +38,7 @@ func configure(model: Tent, bag: RefCounted, container: Control) -> void:
 	tent = model
 	inventory = bag
 	storage = container
+	resting_guest.scale = guest.scale
 	resting_guest.z_index = 1
 	storage.indoor_closed.connect(_storage_closed)
 	$Furnish/Bed.pressed.connect(_choose.bind(Tent.BED))

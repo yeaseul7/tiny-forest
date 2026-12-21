@@ -2,10 +2,15 @@
 
 [ext_resource type="Script" path="res://features/world/weather_view.gd" id="view"]
 [ext_resource type="Shader" path="res://features/world/daylight.gdshader" id="daylight"]
+[ext_resource type="Shader" path="res://features/world/light_shafts.gdshader" id="shafts"]
 
 [sub_resource type="ShaderMaterial" id="field_light"]
 resource_local_to_scene = true
 shader = ExtResource("daylight")
+
+[sub_resource type="ShaderMaterial" id="shaft_light"]
+resource_local_to_scene = true
+shader = ExtResource("shafts")
 
 [node name="Weather" type="Node2D"]
 texture_filter = 1
@@ -21,6 +26,12 @@ layer = 1
 
 [node name="Field" type="ColorRect" parent="Daylight"]
 material = SubResource("field_light")
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Shafts" type="ColorRect" parent="Daylight"]
+material = SubResource("shaft_light")
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2

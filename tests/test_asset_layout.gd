@@ -34,7 +34,7 @@ func run() -> void:
 			if id not in ["hoe", "watering_can"]:
 				var art: Resource = visual.get("art")
 				var shifts: PackedVector2Array = art.work_grip_shifts[&"hoe"] if working else art.carry_grip_shifts
-				expected_grip = shifts[0] * (player.grid.tile_size / 32.0)
+				expected_grip = shifts[0] * (player.grid.tile_size / 32.0) * 1.2
 			var grip: Vector2 = (held.offset - texture.get_size() / 2.0 + foot) * held.scale
 			check(grip.is_equal_approx(expected_grip), "원본 크기와 관계없이 도구의 손 접점은 논리 픽셀 기준을 따른다")
 	var art = scene.get_node("Farm/FarmView").art.duplicate()

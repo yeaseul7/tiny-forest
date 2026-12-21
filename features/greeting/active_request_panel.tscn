@@ -57,6 +57,26 @@ visible = false
 mouse_filter = 2
 label_style = &"FieldRequestText"
 
+[node name="PoppyTitle" type="Label" parent="Content"]
+visible = false
+theme_type_variation = &"FieldRequestHeading"
+autowrap_mode = 3
+
+[node name="Poppy" parent="Content" instance=ExtResource("row")]
+visible = false
+mouse_filter = 2
+label_style = &"FieldRequestText"
+
+[node name="BoardTitle" type="Label" parent="Content"]
+visible = false
+theme_type_variation = &"FieldRequestHeading"
+text = "구해요!"
+
+[node name="BoardTasks" type="Label" parent="Content"]
+visible = false
+theme_type_variation = &"FieldRequestText"
+autowrap_mode = 3
+
 [node name="FoldIndicator" type="Label" parent="."]
 size_flags_horizontal = 8
 size_flags_vertical = 0

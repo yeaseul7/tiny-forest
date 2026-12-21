@@ -159,3 +159,10 @@ renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 environment/defaults/default_clear_color=Color(0.176, 0.243, 0.212, 1)
 2d/snap/snap_2d_transforms_to_pixel=true
+
+[shader_globals]
+
+forest_sun={
+"type": "vec4",
+"value": Vector4(0, 0.12, 0.17, 0)
+}

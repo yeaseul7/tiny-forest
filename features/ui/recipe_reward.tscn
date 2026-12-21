@@ -1,0 +1,84 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/ui/recipe_reward.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/ui/slot_gold.png" id="slot"]
+[ext_resource type="Texture2D" path="res://assets/effects/ripe_glint.png" id="glint"]
+
+[sub_resource type="AtlasTexture" id="spark"]
+atlas = ExtResource("glint")
+region = Rect2(18, 0, 9, 9)
+
+[node name="RecipeReward" type="HBoxContainer"]
+mouse_filter = 2
+texture_filter = 1
+theme_override_constants/separation = 10
+script = ExtResource("script")
+
+[node name="Well" type="NinePatchRect" parent="."]
+custom_minimum_size = Vector2(48, 48)
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("slot")
+patch_margin_left = 9
+patch_margin_right = 9
+patch_margin_top = 9
+patch_margin_bottom = 9
+
+[node name="Product" type="TextureRect" parent="Well"]
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 40.0
+offset_bottom = 40.0
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="Shine" type="TextureRect" parent="Well"]
+offset_left = 34.0
+offset_top = 2.0
+offset_right = 43.0
+offset_bottom = 11.0
+texture = SubResource("spark")
+mouse_filter = 2
+
+[node name="Glint" type="TextureRect" parent="Well"]
+offset_left = 6.0
+offset_top = 33.0
+offset_right = 15.0
+offset_bottom = 42.0
+texture = SubResource("spark")
+mouse_filter = 2
+
+[node name="Badge" type="Label" parent="Well"]
+offset_left = -3
+offset_top = -6
+offset_right = 27
+offset_bottom = 7
+theme_type_variation = &"RecipeBadge"
+text = "NEW!"
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2
+
+[node name="Info" type="VBoxContainer" parent="."]
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Title" type="Label" parent="Info"]
+theme_type_variation = &"PageTitle"
+mouse_filter = 2
+
+[node name="Materials" type="HBoxContainer" parent="Info"]
+theme_override_constants/separation = 5
+mouse_filter = 2
+
+[node name="Caption" type="Label" parent="Info/Materials"]
+text = "필요 재료"
+mouse_filter = 2
+
+[node name="Items" type="HBoxContainer" parent="Info/Materials"]
+theme_override_constants/separation = 5
+mouse_filter = 2

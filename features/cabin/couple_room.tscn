@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://features/greeting/couple_motion.gd" id="motion"]
+
 [ext_resource type="PackedScene" path="res://features/cabin/cabin_room.tscn" id="cabin"]
 [ext_resource type="Script" path="res://features/cabin/couple_room.gd" id="room"]
 [ext_resource type="Texture2D" path="res://assets/structures/farm_couple_room.png" id="interior"]
@@ -39,6 +41,7 @@ pose_frames = null
 stride_frames = null
 
 [node name="Couple" type="AnimatedSprite2D" parent="Layout/Actors/Host"]
+script = ExtResource("motion")
 texture_filter = 1
 sprite_frames = ExtResource("residents")
 animation = &"window_tea"

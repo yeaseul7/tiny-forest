@@ -6,5 +6,5 @@ void vertex() {
 }
 
 void fragment() {
-	COLOR.rgb = object_light(COLOR, texture(TEXTURE, UV - TEXTURE_PIXEL_SIZE).a, 1.0);
+	COLOR.rgb = object_light(COLOR, texture(TEXTURE, UV - sun_neighbor(TEXTURE_PIXEL_SIZE)).a, 1.0);
 }

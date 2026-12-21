@@ -96,9 +96,14 @@ func run() -> void:
 func check_rainy_visit(room: Control, greeting: Node) -> void:
 	greeting.phase = greeting.Phase.DONE
 	greeting.player_name = "나리"
-	greeting.woody = greeting.Woody.INTRODUCED
+	greeting.woody = greeting.Woody.MET
+	game.inventory.add_item("axe")
 	game._update_headman_marker()
 	check(room.request_marker.is_visible_in_tree(), "우디에게 들을 이야기가 있으면 실내에서도 표시")
+	game.inventory.remove_item("axe", 1)
+	greeting.woody = greeting.Woody.INTRODUCED
+	game._update_headman_marker()
+	check(not room.request_marker.visible, "소개만 받은 첫 방문에는 벌목 안내 표시 없음")
 	var args := OS.get_cmdline_user_args()
 	if not args.is_empty():
 		await process_frame

@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://features/greeting/portrait_motion.gd" id="portrait_motion"]
+
 [ext_resource type="PackedScene" path="res://features/ui/dialogue_frame.tscn" id="dialogue_frame"]
 [ext_resource type="PackedScene" path="res://features/ui/dialogue_reply.tscn" id="reply"]
 [ext_resource type="PackedScene" path="res://features/ui/wood_frame.tscn" id="wood_frame"]
@@ -17,6 +19,10 @@
 [ext_resource type="PackedScene" path="res://features/shop/trade_detail.tscn" id="trade_detail"]
 
 [ext_resource type="PackedScene" path="res://features/shop/trade_controls.tscn" id="trade_controls"]
+[ext_resource type="PackedScene" path="res://features/ui/recipe_popup.tscn" id="popup"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/shop_coin.png" id="price_coin"]
+[ext_resource type="Texture2D" path="res://assets/ui/recipe_check.png" id="check"]
 
 [node name="SeedShop" type="ColorRect"]
 visible = false
@@ -35,6 +41,7 @@ offset_right = 526
 offset_bottom = 176
 
 [node name="Portrait" type="TextureRect" parent="Dialogue"]
+script = ExtResource("portrait_motion")
 unique_name_in_owner = true
 mouse_filter = 2
 expand_mode = 1
@@ -65,6 +72,155 @@ vertical_alignment = 1
 autowrap_mode = 3
 anchor_right = 1.0
 anchor_bottom = 1.0
+
+[node name="BargainChoices" type="VBoxContainer" parent="Dialogue"]
+unique_name_in_owner = true
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 148
+offset_top = 20
+offset_right = -26
+offset_bottom = -20
+theme_override_constants/separation = 4
+
+[node name="Response" type="HBoxContainer" parent="Dialogue/BargainChoices"]
+theme_override_constants/separation = 8
+
+[node name="Bubble" type="PanelContainer" parent="Dialogue/BargainChoices/Response"]
+theme_type_variation = &"SpeechBubble"
+size_flags_horizontal = 3
+
+[node name="Reaction" type="Label" parent="Dialogue/BargainChoices/Response/Bubble"]
+unique_name_in_owner = true
+theme_type_variation = &"RecipeHeading"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="SaleDone" type="HBoxContainer" parent="Dialogue/BargainChoices/Response"]
+unique_name_in_owner = true
+visible = false
+theme_override_constants/separation = 3
+
+[node name="Check" type="TextureRect" parent="Dialogue/BargainChoices/Response/SaleDone"]
+texture = ExtResource("check")
+stretch_mode = 3
+
+[node name="Receipt" type="Label" parent="Dialogue/BargainChoices/Response/SaleDone"]
+theme_type_variation = &"OfferGain"
+text = "거래 완료"
+
+[node name="Goods" type="HBoxContainer" parent="Dialogue/BargainChoices"]
+theme_override_constants/separation = 6
+size_flags_vertical = 3
+
+[node name="CropIcon" type="TextureRect" parent="Dialogue/BargainChoices/Goods"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 48)
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Produce" type="VBoxContainer" parent="Dialogue/BargainChoices/Goods"]
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = 2
+
+[node name="CropName" type="Label" parent="Dialogue/BargainChoices/Goods/Produce"]
+unique_name_in_owner = true
+theme_type_variation = &"RecipeHeading"
+text_overrun_behavior = 3
+
+[node name="BasePrice" type="Label" parent="Dialogue/BargainChoices/Goods/Produce"]
+unique_name_in_owner = true
+theme_type_variation = &"OfferNote"
+
+[node name="Quote" type="HBoxContainer" parent="Dialogue/BargainChoices/Goods"]
+size_flags_vertical = 4
+theme_override_constants/separation = 4
+
+[node name="Coin" type="TextureRect" parent="Dialogue/BargainChoices/Goods/Quote"]
+unique_name_in_owner = true
+size_flags_vertical = 4
+texture = ExtResource("price_coin")
+stretch_mode = 3
+
+[node name="OfferTotal" type="Label" parent="Dialogue/BargainChoices/Goods/Quote"]
+unique_name_in_owner = true
+theme_type_variation = &"OfferTotal"
+vertical_alignment = 1
+
+[node name="Extra" type="Label" parent="Dialogue/BargainChoices/Goods/Quote/OfferTotal"]
+unique_name_in_owner = true
+theme_type_variation = &"OfferGain"
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 0
+horizontal_alignment = 2
+
+[node name="Adjust" type="VBoxContainer" parent="Dialogue/BargainChoices"]
+unique_name_in_owner = true
+theme_override_constants/separation = 0
+
+[node name="PriceSlider" type="HSlider" parent="Dialogue/BargainChoices/Adjust"]
+unique_name_in_owner = true
+theme_type_variation = &"OfferSlider"
+custom_minimum_size = Vector2(0, 28)
+mouse_default_cursor_shape = 2
+scrollable = false
+
+[node name="Bounds" type="HBoxContainer" parent="Dialogue/BargainChoices/Adjust"]
+
+[node name="MinPrice" type="Label" parent="Dialogue/BargainChoices/Adjust/Bounds"]
+unique_name_in_owner = true
+theme_type_variation = &"OfferNote"
+size_flags_horizontal = 3
+
+[node name="MaxPrice" type="Label" parent="Dialogue/BargainChoices/Adjust/Bounds"]
+unique_name_in_owner = true
+theme_type_variation = &"OfferNote"
+
+[node name="BottomRule" type="HSeparator" parent="Dialogue/BargainChoices"]
+unique_name_in_owner = true
+theme_type_variation = &"DialogueRule"
+theme_override_constants/separation = 4
+
+[node name="Deal" type="HBoxContainer" parent="Dialogue/BargainChoices"]
+unique_name_in_owner = true
+theme_override_constants/separation = 6
+
+[node name="CancelSale" type="Button" parent="Dialogue/BargainChoices/Deal"]
+unique_name_in_owner = true
+theme_type_variation = &"QuantityButton"
+custom_minimum_size = Vector2(0, 24)
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+text = "취소"
+
+[node name="AcceptPrice" type="Button" parent="Dialogue/BargainChoices/Deal"]
+unique_name_in_owner = true
+theme_type_variation = &"CraftButton"
+custom_minimum_size = Vector2(0, 24)
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+text = "거래하기"
+
+[node name="BargainReplies" type="VBoxContainer" parent="Dialogue/BargainChoices"]
+unique_name_in_owner = true
+visible = false
+theme_override_constants/separation = 4
+
+[node name="ThanksReply" parent="Dialogue/BargainChoices/BargainReplies" instance=ExtResource("reply")]
+unique_name_in_owner = true
+
+[node name="NeutralReply" parent="Dialogue/BargainChoices/BargainReplies" instance=ExtResource("reply")]
+unique_name_in_owner = true
+text = "네, 수고하세요."
+
+[node name="ComplaintReply" parent="Dialogue/BargainChoices/BargainReplies" instance=ExtResource("reply")]
+unique_name_in_owner = true
 
 [node name="Requests" type="VBoxContainer" parent="Dialogue"]
 unique_name_in_owner = true
@@ -116,24 +272,6 @@ unique_name_in_owner = true
 [node name="TradeMenu" parent="Dialogue/Requests/DeliveryChoices" instance=ExtResource("reply")]
 unique_name_in_owner = true
 text = "상점 거래하기"
-
-[node name="BargainChoices" type="VBoxContainer" parent="Dialogue/Requests"]
-unique_name_in_owner = true
-visible = false
-theme_override_constants/separation = 4
-mouse_filter = 2
-
-[node name="KeepGoods" parent="Dialogue/Requests/BargainChoices" instance=ExtResource("reply")]
-unique_name_in_owner = true
-text = "보관하기"
-
-[node name="AskMore" parent="Dialogue/Requests/BargainChoices" instance=ExtResource("reply")]
-unique_name_in_owner = true
-text = "흥정하기"
-
-[node name="AcceptPrice" parent="Dialogue/Requests/BargainChoices" instance=ExtResource("reply")]
-unique_name_in_owner = true
-text = "판매하기"
 
 [node name="Choices" type="VBoxContainer" parent="Dialogue/Requests"]
 unique_name_in_owner = true
@@ -268,3 +406,5 @@ volume_db = -13.0
 [node name="SelectionSound" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("selection_sound")
 volume_db = -13.0
+
+[node name="RecipePopup" parent="." instance=ExtResource("popup")]

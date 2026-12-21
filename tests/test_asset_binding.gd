@@ -34,7 +34,7 @@ func run() -> void:
 	visual.art.idle_foot *= 2.0
 	visual.art.work_foot *= 2.0
 	visual.configure_display(scene.grid.tile_size)
-	check(visual.scale == Vector2(0.5, 0.5), "원본 밀도 2는 표시 배율 1/2")
+	check(visual.scale.is_equal_approx(Vector2.ONE * 0.6), "원본 밀도 2에서도 주인공 20% 확대 유지")
 	check(player.current_cell == cell and player.position == scene.grid.cell_center(cell), "표시 크기와 이동 좌표는 독립")
 	visual.art = original_art
 	visual.configure_display(scene.grid.tile_size)

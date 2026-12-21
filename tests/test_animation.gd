@@ -75,10 +75,18 @@ func run() -> void:
 	check(farm_view.bed_neighbor_mask(farm_view.bed_rect.position + Vector2i.ONE) == 15, "Center connects on all four sides")
 	check(visual.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "Player nearest filter")
 	check(scene.get_node("Farm/FarmView").texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "Terrain nearest filter")
-	check(visual.scale.is_equal_approx(Vector2.ONE / visual.art.density), "32px native scale")
+	check(visual.scale.is_equal_approx(Vector2.ONE * 0.8) and visual.art.density == 1.5, "원본 밀도 1.5를 유지하고 필드 주인공을 20% 확대")
+	var front := visual.sprite_frames.get_frame_texture(&"idle_down", 3).get_image().get_used_rect()
+	check(is_equal_approx(front.size.y * visual.scale.y, 44.8), "정면 대기의 실제 표시 높이는 44.8px")
+	for room in ["FirstGreeting/Interior", "HUD/CabinRoom", "HUD/ShopRoom", "HUD/WoodyRoom", "HUD/CoupleRoom", "HUD/GrandmotherRoom"]:
+		var guest: AnimatedSprite2D = scene.get_node(room + "/Layout/Actors/Guest")
+		check(guest.scale.is_equal_approx(Vector2.ONE * 0.57 * 1.2), room + " 실내 주인공도 20% 확대")
+	var cabin = scene.get_node("HUD/CabinRoom")
+	check(cabin.resting_guest.scale == cabin.guest.scale, "텐트에서 눕거나 일어날 때 같은 배율")
 	check(visual.animation == &"idle_down", "Initial idle animation")
 	check((visual.offset / visual.art.density).is_equal_approx(Vector2(0, -20)), "대기·작업은 같은 발 기준점을 사용한다")
 	check(player.get_node("Shadow").texture.get_size() / visual.art.shadow_density == Vector2(32, 48), "반투명 발밑 그림자를 별도 스프라이트로 표시한다")
+	check(player.get_node("Shadow").scale.is_equal_approx(Vector2.ONE * 1.2), "발밑 그림자도 본체와 같은 비율로 확대")
 	check((player.get_node("Shadow").offset / visual.art.shadow_density).is_equal_approx(visual.offset / visual.art.density), "그림자와 본체의 발 기준점이 같다")
 	for entry in [["move_down", "down", Vector2i.DOWN], ["move_left", "left", Vector2i.LEFT],
 		["move_right", "right", Vector2i.RIGHT], ["move_up", "up", Vector2i.UP]]:
@@ -124,7 +132,7 @@ func run() -> void:
 				check(held.frame == 3 and is_equal_approx(held.frame_progress, 0.5), "도구가 본체 프레임과 진행률을 따른다")
 				check(held.position == visual.position and held.rotation == 0.0, "도구 포즈는 노드 이동·회전 대신 프레임에 들어 있다")
 				var atlas: AtlasTexture = held.sprite_frames.get_frame_texture(held.animation, 3)
-				check((atlas.get_size() * held.scale).is_equal_approx(Vector2(48, 64)), "도구의 논리 프레임은 48×64px이다")
+				check((atlas.get_size() * held.scale).is_equal_approx(Vector2(48, 64) * 1.2), "도구도 본체와 함께 20% 확대한다")
 				if id == "watering_can":
 					var sheet: Texture2D = item.work_texture if state == "work" else item.held_texture
 					check(atlas.atlas == sheet and held.scale == visual.scale and held.offset == Vector2(0, -30), "휴대·급수 물뿌리개를 본체와 같은 밀도와 발 기준점으로 정렬한다")

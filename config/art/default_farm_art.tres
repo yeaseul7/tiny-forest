@@ -31,6 +31,8 @@
 [ext_resource type="Texture2D" uid="uid://cykk4cppx4sbq" path="res://assets/effects/cherry_petal.png" id="cherry_leaf"]
 [ext_resource type="Texture2D" uid="uid://dxbj7bga8eyo1" path="res://assets/structures/seasons/winter/christmas_trees.png" id="christmas"]
 [ext_resource type="SpriteFrames" uid="uid://bqlbberyppyqk" path="res://assets/npcs/farm_couple_frames.tres" id="couple_frames"]
+[ext_resource type="Texture2D" path="res://assets/structures/grandmother_house.png" id="grandmother_house"]
+[ext_resource type="Texture2D" path="res://assets/npcs/grandmother_dog.png" id="grandmother_dog"]
 [ext_resource type="Texture2D" uid="uid://ckioqgpg0ywxv" path="res://assets/structures/farm_couple_house.png" id="couple_house"]
 [ext_resource type="Texture2D" uid="uid://ddtwihgyycexy" path="res://assets/terrain/spring_wildflowers.png" id="flowers"]
 [ext_resource type="SpriteFrames" uid="uid://bjfr3ce1i6hn4" path="res://assets/effects/ripe_glint_frames.tres" id="glint"]
@@ -158,6 +160,8 @@ village_hall_parts = Dictionary[StringName, Texture2D]({
 &"wall_right": ExtResource("hall_wall_right")
 })
 couple_house = ExtResource("couple_house")
+grandmother_house = ExtResource("grandmother_house")
+grandmother_dog = ExtResource("grandmother_dog")
 couple_frames = ExtResource("couple_frames")
 woody_house = ExtResource("woody_house")
 woody = ExtResource("woody")

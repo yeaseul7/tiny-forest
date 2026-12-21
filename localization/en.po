@@ -12,6 +12,9 @@ msgstr "%s recipe · %s"
 msgid "제작대 닫기 (Esc)"
 msgstr "Close workbench (Esc)"
 
+msgid "NEW!"
+msgstr "NEW!"
+
 msgid "목조 제작대"
 msgstr "Wooden workbench"
 
@@ -593,6 +596,9 @@ msgstr "WASD / Arrows\nClick\nSpace\nEsc\n1–6\nTab / I\nK"
 
 msgid "이동\n대상 선택\n작업 · 상점 열기\n취소\n장비 선택\n인벤토리\n숙련도"
 msgstr "Move\nSelect target\nWork / Enter shop\nCancel\nSelect tool\nInventory\nSkills"
+
+msgid "웹에서는 진행 상황이 저장되지 않아요."
+msgstr "Progress isn't saved on the web."
 
 msgid "저장하고 나가기"
 msgstr "Save & quit"
@@ -1868,8 +1874,8 @@ msgstr "Hi! You just moved in today, right? We live just down the road."
 msgid "낮부터 손님이 끊이질 않던데, 이제 좀 한숨 돌리셨어요?"
 msgstr "Visitors all afternoon! Had a chance to catch your breath?"
 
-msgid "식사는 하셨어요? 마침 밥도 넉넉히 했는데 같이 드실래요?"
-msgstr "Have you eaten? We happen to have plenty. Join us?"
+msgid "마침 저녁을 넉넉히 준비하는데, 같이 드실래요?"
+msgstr "We're making plenty for dinner. Want to join us?"
 
 msgid "마침은 무슨. 새 이웃 온다고 낮부터 장을 봐 왔잖아."
 msgstr "“Happen to”? You went shopping at noon for our new neighbor!"
@@ -2279,8 +2285,6 @@ msgstr "Remove from hotbar"
 msgid "등록할 칸 선택"
 msgstr "Choose a slot"
 
-msgid "%d원에 팔기"
-msgstr "Sell for %d coins"
 
 msgid "%s 씨, 자네 밭에 희귀한 채소가 나거든 한 포기만 나눠 주겠나?"
 msgstr "%s, could you spare me one rare vegetable from your field?"
@@ -2288,17 +2292,26 @@ msgstr "%s, could you spare me one rare vegetable from your field?"
 msgid "김장 양념에 송송 썰어 넣게, 자네 밭에서 쪽파 여섯 단만 길러 주겠나?"
 msgstr "Would you grow six bunches of scallions? I'll chop them into the kimchi seasoning."
 
-msgid "보관하기"
-msgstr "Keep it"
-
 msgid "상점 주인 · 첫 납품"
 msgstr "Shopkeeper · First delivery"
 
 msgid "반가워요, %s님! 마을 채소는 전부 제 가게를 거쳐요."
 msgstr "Welcome, %s! Every vegetable this village sells comes through my shop."
 
-msgid "아이고, 저도 조금은 남겨야죠! 처음 부른 값에 주시면 안 될까요?"
-msgstr "I need a little profit too! How about my first offer?"
+msgid "아이고, 저도 좀 남겨야죠!"
+msgstr "Oh, I need a little profit too!"
+
+msgid "그럼 제가 손해인데요!"
+msgstr "I'd lose money on that!"
+
+msgid "조금만 양보해 주세요!"
+msgstr "Could you come down a little?"
+
+msgid "그 가격은 좀 어려워요."
+msgstr "I can't quite pay that much."
+
+msgid "오늘은 이게 최선이에요!"
+msgstr "That's my best offer today!"
 
 msgid "아이고, 요즘은 밭 한 바퀴만 돌아도 다리가 노곤하구먼."
 msgstr "Oh dear. One turn round the field and my legs are tired already."
@@ -2327,8 +2340,20 @@ msgstr "Look how fresh these are! They'll sell out in no time."
 msgid "제철 채소도 내다 파는 때가 있어요. 때를 잘 맞추면 꽤 짭짤하답니다!"
 msgstr "Even seasonal greens have their moment. Sell at the right time and you'll do quite nicely!"
 
-msgid "하하, 흥정도 잘하시네요! 좋아요, 그 값에 살게요!"
-msgstr "Ha! You drive a hard bargain. Deal!"
+msgid "좋아요, 그 값에 살게요!"
+msgstr "Deal! I'll take it."
+
+msgid "하하, 제가 졌어요! 그 값으로 하죠."
+msgstr "Ha! You win. It’s a deal!"
+
+msgid "이렇게 싱싱한데, 더 드려야죠!"
+msgstr "This fresh? It’s worth the extra!"
+
+msgid "흥정도 잘하시네요! 그 값에 주세요."
+msgstr "You drive a hard bargain! Deal."
+
+msgid "금방 다 팔리겠어요! 제가 살게요."
+msgstr "These will sell fast! I’ll take them."
 
 msgid "직접 기르셨어요? 이 정도면 %d원 드릴게요. 어떠세요?"
 msgstr "Grew these yourself? I can offer %d coins. What do you think?"
@@ -2649,8 +2674,8 @@ msgstr "I'll set a little aside for Woody."
 msgid "둘이 다듬으면 손보다 입이 더 바빠지는 겨."
 msgstr "With two of us, our mouths work faster than our hands!"
 
-msgid "그럼 이따 봬요! 편하게 오세요."
-msgstr "See you in a bit! Just come as you are."
+msgid "그럼 저녁 여섯 시부터 편하게 오세요!"
+msgstr "Come by anytime from six this evening!"
 
 msgid "식사에 초대받았는데 빈손으로 가긴 좀 그렇네. 작은 선물이라도 챙겨 갈까?"
 msgstr "They invited me over for a meal. Maybe I should bring a little gift?"
@@ -2715,8 +2740,11 @@ msgstr "Stamina"
 msgid "나"
 msgstr "Me"
 
-msgid "부부의 집에 들러 식사하기 · 선물은 자유예요."
-msgstr "Share a meal with the couple · Gifts optional"
+msgid "아직 저녁 준비 중이에요. 여섯 시에 같이 먹어요!"
+msgstr "Dinner's almost ready. Let's eat at six!"
+
+msgid "18시부터 부부의 집에서 저녁 식사 · 선물은 자유예요."
+msgstr "Dinner at the couple’s from 6 PM · Gifts optional"
 
 msgid "집밥 도시락"
 msgstr "Homemade lunch"
@@ -3062,3 +3090,219 @@ msgstr "%02d:%02d"
 
 msgid "☾"
 msgstr "☾"
+
+msgid "클릭 / Space · 할머니 댁 들어가기"
+msgstr "Click / Space · Enter Grandma’s house"
+
+msgid "기본가 %d원"
+msgstr "Base %d G"
+
+msgid "거래 완료"
+msgstr "Sold"
+
+msgid "잘 쳐 주셔서 고마워요!"
+msgstr "Thanks for the good price!"
+
+msgid "괜찮아요. 늘 사 주셔서 고마워요!"
+msgstr "That’s fine. Thanks for buying from me!"
+
+msgid "네, 수고하세요."
+msgstr "All right. Have a good day."
+
+msgid "겨우 그만큼 더 주시는 거예요?"
+msgstr "That’s all you’re adding?"
+
+msgid "다른 데서 팔 걸 그랬네요."
+msgstr "I should’ve sold elsewhere."
+
+msgid "다음에도 좋은 물건 부탁해요!"
+msgstr "Bring me more like this next time!"
+
+msgid "다음에 또 봬요!"
+msgstr "See you next time!"
+
+msgid "저도 나름 신경 쓴 건데요…"
+msgstr "I did try to give you a fair price…"
+
+msgid "거래하기"
+msgstr "Trade"
+
+
+
+msgid "얼마면 될까요?"
+msgstr "What's your price?"
+
+msgid "오, 그 정도면 좋죠!"
+msgstr "That sounds good!"
+
+msgid "계산 좀 해 볼게요."
+msgstr "Let me do the math."
+
+msgid "어머, 그만큼이요?"
+msgstr "Oh, that much?"
+
+msgid "그럼 남는 게 없겠어요…"
+msgstr "I'd barely break even…"
+
+msgid "농장 상점 카운터"
+msgstr "Farm shop counter"
+
+msgid "우디의 목공소"
+msgstr "Woody’s workshop"
+
+msgid "이장님 댁"
+msgstr "Village Head’s house"
+
+msgid "부부네 집"
+msgstr "Eunju & Seongho’s"
+
+msgid "진행 중"
+msgstr "Active"
+
+msgid "납품 가능"
+msgstr "Ready"
+
+msgid "%s %d포기"
+msgstr "%s ×%d"
+
+msgid "%s %d단"
+msgstr "%s ×%d"
+
+msgid "수령함"
+msgstr "Paid"
+
+msgid "1일 남음"
+msgstr "1 day left"
+
+msgid "%d일 남음"
+msgstr "%d days left"
+
+msgid "구해요!"
+msgstr "Requests"
+
+msgid "%s 매입"
+msgstr "Buying %s"
+
+msgid "%s 구함"
+msgstr "%s wanted"
+
+msgid "직접 기른"
+msgstr "Grown by you"
+
+msgid "직접 채집한"
+msgstr "Gathered by you"
+
+msgid "직접 만든"
+msgstr "Crafted by you"
+
+msgid "직접 벤"
+msgstr "Cut by you"
+
+msgid "직접 쪼갠"
+msgstr "Split by you"
+
+msgid "납품처"
+msgstr "Deliver to"
+
+msgid "대화하기"
+msgstr "Talk"
+
+msgid "목록으로"
+msgstr "Back"
+
+msgid "수락 한도 2건"
+msgstr "Limit of 2"
+
+msgid "수락하기"
+msgstr "Accept"
+
+msgid "납품하기"
+msgstr "Deliver"
+
+msgid "의뢰 게시판 열기 (B)"
+msgstr "Open request board (B)"
+
+msgctxt "request_board"
+msgid "완료"
+msgstr "Done"
+
+msgid "뽀삐야! 안돼!"
+msgstr "Poppy, No!"
+
+msgid "뽀삐야! 안 돼!"
+msgstr "Poppy! No!"
+
+msgid "멍! 멍!"
+msgstr "Woof! Woof!"
+
+msgid "냠냠…"
+msgstr "Munch, munch…"
+
+msgid "집에선 풀 한 잎 안 먹더니 남의 마당에선 웬일이여!"
+msgstr "You turn your nose up at grass at home. What’s so tasty about the neighbor’s yard?"
+
+msgid "아이고, 미안해서 어쩌나. 우리 뽀삐가 사고를 쳤네."
+msgstr "Oh dear, I’m so sorry. My Poppy’s been up to mischief."
+
+msgid "괜찮아요. 뽀삐도 나물이 좋은가 봐요!"
+msgstr "It’s fine. Poppy likes greens too!"
+
+msgid "아이고, 내 옆에서 나물 다듬는 걸 하도 봐서 그런가 봐. 허허."
+msgstr "Heh, must be all that time spent watching me sort greens!"
+
+msgid "다음엔 작물도 먹을까 봐 걱정돼요."
+msgstr "What if Poppy eats my crops next?"
+
+msgid "그렇지. 애써 키운 걸 한입에 꿀꺽하면 어쩐대."
+msgstr "I know. All that hard work gone in one gulp!"
+
+msgid "강아지 단속 좀 하세요."
+msgstr "Keep your dog under control."
+
+msgid "…그래. 내가 잘 살폈어야 했는데. 미안하구나."
+msgstr "…You’re right. I should’ve kept a closer eye on Poppy. I’m sorry."
+
+msgid "참, 우디가 뽀삐 집을 지어 주고 남은 울타리가 좀 있어."
+msgstr "Oh! I’ve got some fencing left over from when Woody built Poppy’s doghouse."
+
+msgid "밭 둘레에 몇 개만 세워 봐. 뽀삐도 어딜 돌아가야 할지 알 거여."
+msgstr "Put a few around your plot. That’ll show Poppy where to go around."
+
+msgid "모자라면 목조 제작대에서 더 만들면 돼. 자, 뽀삐야! 집에 가자!"
+msgstr "You can make more at the wooden workbench. Come on, Poppy! Let’s go home!"
+
+msgid "밭 주변에 울타리 설치하기"
+msgstr "Place fences around the plot"
+
+msgid "뽀삐야! 안돼! · 울타리 설치 완료"
+msgstr "Poppy, No! · Fences placed"
+
+msgid "킁킁…"
+msgstr "Sniff, sniff…"
+
+msgid "쉬이…"
+msgstr "Tinkle…"
+
+msgid "뽀삐는 언제든 놀러 와도 돼요!"
+msgstr "Poppy’s always welcome here!"
+
+msgid "그 말 들었니, 뽀삐야? 다음엔 할미랑 같이 오자꾸나."
+msgstr "Hear that, Poppy? Next time, come along with Granny."
+
+msgid "울타리를 세워 두길 잘했네요."
+msgstr "Glad I put up that fence."
+
+msgid "그러게. 밭은 무사한데 울타리가 봉변을 당했네. 허허."
+msgstr "That’s true. Your crops are safe, but that poor fence! Heh."
+
+msgid "아이고, 울타리를 벌써 세워 놨구먼!"
+msgstr "Oh my, you’ve already put up a fence!"
+
+msgid "뽀삐야, 남의 집 울타리에 네 거라고 표시까지 해 놓으면 어쩌니!"
+msgstr "Poppy! You can’t go marking someone else’s fence as yours!"
+
+msgid "아침에 나물 무친 김에 도시락을 하나 더 쌌어. 일하다 출출할 때 먹어."
+msgstr "I packed an extra lunch while I was seasoning greens this morning. Have it when you get hungry."
+
+msgid "밥은 꼭 챙겨 먹어야 혀. 뽀삐야, 우리도 집에 가자!"
+msgstr "Don’t skip your meals, dear. Come on, Poppy, let’s head home!"

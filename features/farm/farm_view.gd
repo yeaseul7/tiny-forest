@@ -82,6 +82,8 @@ var _cabin_path := Line2D.new()
 var _shop_path := Line2D.new()
 var _woody_path := Line2D.new()
 var _hall_path := Line2D.new()
+var _grandmother_path := Line2D.new()
+var _grandmother_dog: Sprite2D
 var _couple_path := Line2D.new()
 var _headman_path := Line2D.new()
 var _gate_path := Line2D.new()
@@ -192,6 +194,7 @@ func set_season(season: String) -> void:
 	_gate_path.texture = art.footpath
 	_woody_path.texture = art.footpath
 	_hall_path.texture = art.footpath
+	_grandmother_path.texture = art.footpath
 	_couple_path.texture = art.footpath
 	for sprite in _scenery:
 		if sprite.has_meta("garden"):
@@ -416,11 +419,14 @@ func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 		_cabin.name = "StarterCabin"
 		if cabin == art.starter_tent:
 			_add_window_glow(_cabin, Vector2(35, 50), Vector2(63, 57))
+		else:
+			_add_window_glow(_cabin, Vector2(24, 52), Vector2(39, 40))
 		_place_cabin(false)
 	else:
 		# 집터가 없는 작은 맵에서도 빈 길을 뷰와 함께 해제한다.
 		_set_path(_cabin_path, "CabinPath", PackedVector2Array(), 0.51)
 	_build_couple_home()
+	_build_grandmother_home()
 	if grid.village_hall.lot.has_area():
 		for key: StringName in grid.village_hall.FEET:
 			var texture: Texture2D = art.village_hall_parts[key]
@@ -428,7 +434,7 @@ func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 			var foot: Vector2 = grid.village_hall.door / pixel_scale + grid.village_hall.FEET[key]
 			var part := _add_scenery(texture, Rect2(Vector2.ZERO, size), foot, Vector2(-size.x / 2, -size.y))
 			if key in [&"house", &"jars", &"platform"]:
-				GroundShadow.fit(part, Vector2(texture.get_width() * 1.1, 16 if key == &"house" else 9))
+				GroundShadow.fit(part, Vector2(texture.get_width() * 1.1, 16 if key == &"house" else 9), Vector2.ZERO, true)
 			part.name = "VillageHall_" + String(key)
 			part.material = art.building_material
 			if key == &"house":
@@ -453,8 +459,9 @@ func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 		yard_block.region_enabled = false
 		yard_block.scale = woody.scale
 		yard_block.offset = Vector2(17, -20)
-		GroundShadow.fit(yard_block, Vector2(29, 8), Vector2(33, 4))
+		GroundShadow.fit(yard_block, Vector2(29, 8), Vector2(33, 4), true)
 		woody.name = "Woody"
+		woody.enable_sun_shadow()
 		woody.visible = not residents_sheltered
 		_woody = woody
 		# 이장님 머리 위 의뢰 표시와 같은 말풍선을 화면 크기를 맞춰 붙인다.
@@ -488,6 +495,7 @@ func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 		if art.shopkeeper and shopkeeper == null:
 			shopkeeper = _add_scenery(art.shopkeeper, Rect2(0, 0, 32, 48), grid.shop_door / pixel_scale, Vector2(-16, -45))
 			shopkeeper.name = "Shopkeeper"
+			shopkeeper.enable_sun_shadow()
 			shopkeeper.hide()
 			# 청크를 다시 그려도 실내 대기와 이동 상태는 Visit가 유지한다.
 			_scenery.erase(shopkeeper)
@@ -519,6 +527,33 @@ func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 		_sync_ripe_glint(cell)
 	queue_redraw()
 
+func _build_grandmother_home() -> void:
+	var home = grid.grandmother_home
+	if not home.lot.has_area():
+		return
+	var pixel: float = grid.tile_size / 32.0
+	var top: Vector2 = home.origin / pixel
+	# 앞 울타리는 마당 안에 선 사람의 발을 가리도록 마루와 따로 정렬한다.
+	var house := _add_scenery(art.grandmother_house, Rect2(0, 0, 192, 129), top + Vector2(0, 93), Vector2(0, -93))
+	house.name = "GrandmotherHouse"
+	GroundShadow.cast_sun(house)
+	_add_window_glow(house, Vector2(151, 128), Vector2(93, 72))
+	for x in [0, 120]:
+		_add_scenery(art.grandmother_house, Rect2(x, 129, 72, 15), top + Vector2(x, 143), Vector2(0, -14))
+	_add_scenery(art.grandmother_house, Rect2(72, 129, 48, 15), top + Vector2(72, 93), Vector2(0, 36))
+	_grandmother_dog = _add_scenery(art.grandmother_dog, Rect2(24, 0, 24, 24), home.dog_foot / pixel, Vector2(-12, -21))
+	_grandmother_dog.name = "GrandmotherDog"
+	_grandmother_dog.self_modulate = Color.WHITE
+	GroundShadow.fit(_grandmother_dog, Vector2(62, 15), Vector2.ZERO, true)
+	show_grandmother_dog()
+
+func visiting_dog() -> Sprite2D:
+	return _grandmother_dog
+
+func show_grandmother_dog() -> void:
+	if is_instance_valid(_grandmother_dog):
+		_grandmother_dog.visible = not grid.grandmother_home.indoors
+
 func _build_couple_home() -> void:
 	if is_instance_valid(_couple):
 		_couple.free()
@@ -541,10 +576,11 @@ func _build_couple_home() -> void:
 		var edge := Vector2(0 if x == 0 else 144, 82)
 		var fence := _add_scenery(art.couple_house, Rect2(x,64,64,19), top + edge, Vector2(0 if x == 0 else -64,-18))
 		fence.scale.x *= 53.0 / 64.0
-	_couple = AnimatedSprite2D.new()
+	_couple = preload("res://features/greeting/couple_motion.gd").new()
 	_couple.name = "FarmCouple"
 	_couple.sprite_frames = art.couple_frames
 	_couple.centered = false
+	GroundShadow.cast_sun(_couple, true)
 	add_child(_couple)
 	show_couple()
 
@@ -575,7 +611,7 @@ func show_couple() -> void:
 			var count := _couple.sprite_frames.get_frame_count(&"rise")
 			_couple.frame = mini(count - 1, floori(home.rise_progress() * count))
 		elif _couple_talking:
-			_couple.stop()
+			_couple.pause()
 		else:
 			_couple.play(home.facing)
 
@@ -594,7 +630,17 @@ func _show_couple_door(open: bool) -> void:
 	if not open:
 		_couple_door_tween.tween_callback(_couple_door.hide)
 
+func couple_speech(left: bool, ambient: bool) -> void:
+	if is_instance_valid(_couple) and _couple.visible:
+		_couple.speak(left, ambient)
+
+func finish_couple_speech(ambient: bool) -> void:
+	if is_instance_valid(_couple):
+		_couple.finish_speech(ambient)
+
 func set_couple_talking(talking: bool) -> void:
+	if not talking:
+		finish_couple_speech(false)
 	_couple_talking = talking
 	show_couple()
 
@@ -640,7 +686,7 @@ func _add_village_yards() -> void:
 				var bench: Texture2D = art.workbench_views.get_frame_texture(&"default", 0)
 				var table := _add_scenery(bench, Rect2(Vector2.ZERO, bench.get_size()), foot, Vector2(-bench.get_width() / 2.0, -bench.get_height()))
 				table.scale *= 0.58
-				GroundShadow.fit(table, Vector2(bench.get_width() * 1.08, 16), Vector2(0, -4))
+				GroundShadow.fit(table, Vector2(bench.get_width() * 1.08, 16), Vector2(0, -4), true)
 			"flowers":
 				for offset: Vector2 in [Vector2(-9, -6), Vector2(6, -5), Vector2(1, 3)]:
 					var flower := _add_scenery(art.spring_flowers if art.spring_flowers != null else art.meadow_details, Rect2(0, 0, 32, 32), foot + offset, Vector2(-16, -24))
@@ -649,7 +695,7 @@ func _add_village_yards() -> void:
 			"timber":
 				var pile: Texture2D = preload("res://assets/items/log_pile.png")
 				var logs := _add_scenery(pile, Rect2(Vector2.ZERO, pile.get_size()), foot, Vector2(-16, -29))
-				GroundShadow.fit(logs, Vector2(34, 9))
+				GroundShadow.fit(logs, Vector2(34, 9), Vector2.ZERO, true)
 			"block":
 				var block: Texture2D = preload("res://assets/structures/chopping_block.png")
 				var stump := _add_scenery(block, Rect2(Vector2.ZERO, block.get_size()), foot, Vector2(-16, -25))
@@ -731,16 +777,26 @@ func _add_window_glow(building: Sprite2D, center: Vector2, extent: Vector2) -> v
 	glow.self_modulate = Color(1.0, 0.64, 0.085, _window_strength)
 	glow.visible = _window_strength > 0.0
 	building.add_child(glow)
+	# 창문 원화와 별개로 주변 바닥과 지나가는 인물을 비춘다.
+	var spill := PointLight2D.new()
+	spill.name = "Spill"
+	spill.texture = glow.texture
+	spill.color = Color("ffb660")
+	spill.energy = _window_strength
+	spill.scale = Vector2.ONE * 2.65
+	spill.position.y = 40
+	glow.add_child(spill)
 	_window_glows.append(glow)
 
 func set_window_light(hour: float) -> void:
-	var strength := 0.68 * smoothstep(18.2, 19.8, hour) * (1.0 - smoothstep(21.9, 22.0, hour))
+	var strength := 0.56 * smoothstep(18.2, 19.8, hour) * (1.0 - smoothstep(21.9, 22.0, hour))
 	if _window_strength == strength:
 		return
 	_window_strength = strength
 	for glow in _window_glows:
 		glow.visible = strength > 0.0
 		glow.self_modulate.a = strength
+		glow.get_node("Spill").energy = strength
 
 func _add_scenery(texture: Texture2D, region: Rect2, foot: Vector2, offset: Vector2, ghost := false) -> Sprite2D:
 	var sprite := Sprite2D.new()
@@ -776,13 +832,13 @@ func _add_scenery(texture: Texture2D, region: Rect2, foot: Vector2, offset: Vect
 	var density: float = art.density(texture)
 	var width := sprite.region_rect.size.x
 	if texture == art.seed_shop:
-		GroundShadow.fit(sprite, Vector2(147, 19) * density, Vector2(72, 9) * density)
+		GroundShadow.fit(sprite, Vector2(147, 19) * density, Vector2(72, 9) * density, true)
 	elif texture == art.couple_house and region.position.y == 0:
-		GroundShadow.fit(sprite, Vector2(151, 11) * density, Vector2(0, 5) * density)
+		GroundShadow.fit(sprite, Vector2(151, 11) * density, Vector2(0, 5) * density, true)
 	elif texture == art.starter_tent or texture in art.starter_cabins or texture == art.woody_house or texture == art.headman_house:
-		GroundShadow.fit(sprite, Vector2(width * 1.08, 13 * density), Vector2(0, -2) * density)
+		GroundShadow.fit(sprite, Vector2(width * 1.08, 13 * density), Vector2(0, -2) * density, true)
 	elif texture == art.headman_bench:
-		GroundShadow.fit(sprite, Vector2(width * 1.1, 8 * density), Vector2(0, -2) * density)
+		GroundShadow.fit(sprite, Vector2(width * 1.1, 8 * density), Vector2(0, -2) * density, true)
 	elif texture == art.meadow_details and region.position.x >= 128:
 		GroundShadow.fit(sprite, Vector2(30, 8) * density, Vector2(0, -3) * density)
 	elif texture == FENCE and region.size.x == 16:
@@ -1167,6 +1223,7 @@ func _build_village_paths() -> void:
 	_set_path(_gate_path, "GatePath", grid.village_paths.gate, 0.72)
 	_set_path(_woody_path, "WoodyPath", grid.village_paths.woody, 0.72)
 	_set_path(_hall_path, "VillageHallPath", grid.village_paths.hall, 0.67)
+	_set_path(_grandmother_path, "GrandmotherPath", grid.grandmother_home.path, 0.72)
 	_set_path(_couple_path, "CouplePath", grid.village_paths.couple, 0.72)
 
 func _set_path(path: Line2D, node_name: String, points: PackedVector2Array, width_in_tiles: float) -> void:
@@ -1174,6 +1231,7 @@ func _set_path(path: Line2D, node_name: String, points: PackedVector2Array, widt
 	var old_points := path.points
 	if path.get_parent() == null:
 		path.name = node_name
+		path.z_index = -3
 		add_child(path)
 		move_child(path, 0)
 	if grid.farm_meadow.has_area():

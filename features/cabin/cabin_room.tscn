@@ -20,7 +20,6 @@ visible = false
 
 [node name="RestingGuest" type="AnimatedSprite2D" parent="Layout/Actors" index="2"]
 visible = false
-scale = Vector2(0.57, 0.57)
 centered = false
 offset = Vector2(-24, -66)
 sprite_frames = ExtResource("rest_frames")

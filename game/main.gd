@@ -2,10 +2,14 @@ extends Node2D
 
 const Stamina := preload("res://features/player/stamina.gd")
 const FarmGrid = preload("res://features/farm/farm_grid.gd")
+const GroundShadow := preload("res://features/farm/ground_shadow.gd")
 const Inventory = preload("res://features/inventory/inventory.gd")
 const ResidentVisit := preload("res://features/greeting/resident_visit.gd")
 const Greeting := preload("res://features/greeting/first_greeting.gd")
+const PoppyVisit := preload("res://features/greeting/poppy_visit.gd")
+@onready var poppy: PoppyVisit = $Farm/PoppyVisit
 const CoupleDialogue := preload("res://features/greeting/couple_dialogue.gd")
+const RESIDENT_VISIT_GAP := 30.0
 const DialogueWrap := preload("res://features/ui/dialogue_wrap.gd")
 const SEASON_MUSIC := {
 	"spring": preload("res://assets/audio/sunlit_furrows.mp3"),
@@ -18,10 +22,12 @@ const WEATHER_FORECAST := preload("res://config/weather/forecast.tres")
 
 @export var settings: Resource = preload("res://config/default_settings.tres")
 var calendar := preload("res://game/game_calendar.gd").new()
+var requests := preload("res://features/shop/request_board.gd").new()
 const Save := preload("res://game/game_save.gd")
 var save_path := "user://farm.save"
 var legacy_calendar_path := "user://calendar.dat"
 var _save := Save.new()
+var _web_session := OS.has_feature("web")
 var _save_enabled := false
 var _startup_notice := ""
 @onready var editor = $HUD/Inventory/%StructureEditor
@@ -34,13 +40,18 @@ var _near_fire := false
 var tent := preload("res://features/cabin/tent_furniture.gd").new()
 var weather: Resource
 var affinity := preload("res://features/greeting/affinity.gd").new()
+var _shop_feedback: Sprite2D
 var _couple_dialogue := CoupleDialogue.new()
+var _sundeok_talking := false
 var _couple_chat_open := false
 var _dinner_in_progress := false
+var _visit_gap_remaining := 0.0
 var _resident_ambient_wait := 2.5
 var _resident_last_lines := {}
 var _resident_lines: Array = []
 var _resident_bubble: Control
+var _remark_actor: Node
+var _grandma_motion: Node
 var _couple_ambient_story: Array = []
 var _couple_ambient_line := -1
 var _couple_ambient_wait := 6.0
@@ -55,10 +66,22 @@ func _enter_tree() -> void:
 	preload("res://features/ui/locale_fonts.gd").apply(TranslationServer.get_locale())
 
 func _ready() -> void:
-	var saved := _load_game() if get_tree().current_scene == self else {}
+	var saved := {}
+	var fresh_farm := false
+	if get_tree().current_scene == self:
+		if _web_session:
+			# 웹은 기존 파일에 접근하지 않고 매번 첫 인사부터 시작한다.
+			fresh_farm = true
+		else:
+			saved = _load_game()
+			fresh_farm = _save_enabled and saved.is_empty() and not FileAccess.file_exists(legacy_calendar_path)
 	$FirstGreeting.choice_made.connect(_record_choice)
+	$FirstGreeting.couple_line.connect(_speak_couple.bind(false))
+	$FirstGreeting/Dialogue.visibility_changed.connect(_on_dialogue_visibility)
 	_couple_dialogue.met = saved.get("couple_met") == true
-	var fresh_farm := _save_enabled and saved.is_empty() and not FileAccess.file_exists(legacy_calendar_path)
+	var gap = saved.get("visit_gap_remaining", 0.0)
+	if gap is float and is_finite(gap):
+		_visit_gap_remaining = clampf(gap, 0.0, RESIDENT_VISIT_GAP)
 	if saved.is_empty():
 		tent = preload("res://features/cabin/tent_furniture.gd").new()
 		_new_models()
@@ -169,16 +192,29 @@ func _ready() -> void:
 	$HUD/SeedShop.configure(inventory, $Farm/Player, $FirstGreeting.shop_order, calendar)
 	$HUD/SeedShop.first_order_accepted.connect(_on_first_order_accepted)
 	$HUD/SeedShop.first_order_declined.connect(func(): _record_choice("first_order", "decline"))
+	$HUD/SeedShop.sale_settled.connect(_save_game)
+	$HUD/SeedShop.bargain_replied.connect(_on_bargain_replied)
 	$HUD/SeedShop.order_filled.connect(_on_shop_order_filled)
 	$HUD/CabinRoom.exit_requested.connect(_exit_cabin.bind($HUD/CabinRoom))
 	$HUD/CabinRoom.visibility_changed.connect(_update_farm_hud)
+	$HUD/GrandmotherRoom.talk_requested.connect(_open_sundeok_conversation)
+	$HUD/GrandmotherRoom.exit_requested.connect(_exit_cabin.bind($HUD/GrandmotherRoom))
+	$HUD/GrandmotherRoom.visibility_changed.connect(_update_farm_hud)
 	$HUD/CoupleRoom.exit_requested.connect(_exit_cabin.bind($HUD/CoupleRoom))
-	$HUD/CoupleRoom.talk_requested.connect(_open_couple_conversation)
+	$HUD/CoupleRoom.talk_requested.connect(_meet_couple)
 	$HUD/CoupleRoom.visibility_changed.connect(_update_farm_hud)
 	$HUD/WoodyRoom.exit_requested.connect(_exit_cabin.bind($HUD/WoodyRoom))
-	$HUD/WoodyRoom.talk_requested.connect(_open_woody_conversation)
+	$HUD/WoodyRoom.talk_requested.connect(_meet_woody)
 	$HUD/WoodyRoom.visibility_changed.connect(_update_farm_hud)
-	$HUD/ShopRoom.talk_requested.connect(_talk_at_shop_counter)
+	$HUD/ShopRoom.talk_requested.connect(_meet_shopkeeper)
+	$HUD/ShopRoom.board_requested.connect(_open_request_board)
+	$HUD/ShopRoom/Layout/BoardSign.pressed.connect(_open_request_board)
+	$RequestBoard.configure(requests, $HUD/SeedShop)
+	$RequestBoard.committed.connect(_save_game)
+	requests.changed.connect(_update_headman_marker)
+	inventory.request_rewards_changed.connect(_refresh_board)
+	inventory.progression.level_up.connect(_refresh_board.unbind(2))
+	_refresh_board()
 	$HUD/ShopRoom.exit_requested.connect(_exit_shop)
 	$HUD/ShopRoom.visibility_changed.connect(_update_farm_hud)
 	$HUD/SeedShop.conversation_closed.connect(_resume_shop_visit)
@@ -187,7 +223,10 @@ func _ready() -> void:
 	$FirstGreeting.shop_page_changed.connect(_update_shop_marker)
 	$HUD/SeedShop.visibility_changed.connect(_update_farm_hud)
 	$HUD/Controls/Popup.visibility_changed.connect(_update_world_feedback)
-	$HUD/Controls.save_and_exit_requested.connect(_save_and_exit)
+	if _web_session:
+		$HUD/Controls.show_web_notice()
+	else:
+		$HUD/Controls.save_and_exit_requested.connect(_save_and_exit)
 	var intro: int = saved.get("first_greeting", Greeting.Phase.APPROACH if fresh_farm else Greeting.Phase.DONE)
 	$FirstGreeting.met_at_tent = affinity.answered("small_home")
 	# 답변은 대화 중에 저장된다. 귀가 중인 방문까지 끝나야 주문을 열 수 있다.
@@ -206,10 +245,19 @@ func _ready() -> void:
 	$FirstGreeting.farm_grid = grid
 	$FirstGreeting.woody = saved.get("woody_lesson", Greeting.Woody.NONE)
 	var guest = $Farm/SmallHome/Woody.duplicate()
+	# 복제본도 _ready에서 걷기와 대기 자세를 만든다. 원본의 런타임 자세가 겹치지 않게 한다.
+	for child in guest.get_children():
+		if child.owner == null:
+			child.free()
 	guest.name = "WoodyGuest"
 	guest.z_index = 3
 	guest.scale = Vector2.ONE * 0.5 * grid.tile_size / 32.0
 	$Farm.add_child(guest)
+	# 방문용 우디를 복제한 후 야외에서 쓰는 본체에만 그림자를 연결한다.
+	for resident in [$Farm/Headman/Art/Body, $Farm/SmallHome/Woody, guest]:
+		resident.enable_sun_shadow()
+	GroundShadow.cast_sun($Farm/SmallHome/Build, true)
+	GroundShadow.cast_sun($Farm/Sundeok, true)
 	$FirstGreeting.visits.setup($Farm/Player, $FirstGreeting, guest, saved.get("woody_visits", {}))
 	$FirstGreeting.visits.started.connect(_start_woody_visit)
 	$FirstGreeting.visits.finished.connect(_finish_woody_visit)
@@ -236,7 +284,7 @@ func _ready() -> void:
 		$FirstGreeting.headman_remarks = $FirstGreeting.achieved_remarks(inventory)
 	$FirstGreeting.kimjang_changed.connect(_on_kimjang_changed)
 	$FirstGreeting.visit_finished.connect(_close_headman_conversation)
-	$FirstGreeting/Interior.talk_requested.connect(_open_headman_conversation.bind(true))
+	$FirstGreeting/Interior.talk_requested.connect(_meet_headman.bind(true))
 	$FirstGreeting/Interior.exit_requested.connect(_exit_headman_house)
 	$HouseEntry.finished.connect($FirstGreeting.finish_house_transition)
 	var visitor: ResidentVisit = $Farm/Headman/Visit
@@ -244,7 +292,7 @@ func _ready() -> void:
 	# 예전 저장에서 밭 입구에서 시작한 인사는 그 자리에서 이어간다.
 	_hall_intro = intro != Greeting.Phase.DONE and intro < Greeting.Phase.GUIDE and grid.village_hall.lot.has_area() and (
 			fresh_farm or grid.village_hall.yard.has_point($Farm/Player.position))
-	$Farm/Sundeok.settle(grid, $StructurePlacement/Residents, _hall_intro)
+	_update_sundeok_location(true)
 	if _hall_intro:
 		meeting = Greeting.hall_foot(grid) + Vector2.LEFT * 1.125 * grid.tile_size
 		if fresh_farm:
@@ -278,8 +326,16 @@ func _ready() -> void:
 			visitor.restore_journey(journey)
 		else:
 			visitor.wait_at_home()
+	poppy.setup(grid, calendar, $FirstGreeting, $StructurePlacement/Residents, affinity, saved.get("poppy", {}))
+	poppy.started.connect(_start_poppy)
+	poppy.finished.connect(_finish_poppy)
+	poppy.speech.connect(_poppy_speech)
+	poppy.gift_given.connect(_save_game)
+	poppy.completed.connect(_complete_poppy)
 	for panel in request_panels:
 		panel.configure($FirstGreeting, inventory, grid)
+		panel.track_board(requests)
+		panel.track_poppy(poppy)
 		panel.fold_requested.connect(_set_requests_folded)
 	inventory.changed.connect(_settle_request_rewards)
 	grid.workbench_placed.connect(_update_headman_marker)
@@ -335,6 +391,13 @@ func _on_kimjang_changed() -> void:
 	_settle_request_rewards(false)
 	_save_game()
 
+func _on_bargain_replied(answer: String) -> void:
+	# 첫 납품 직후 바로 답해도 납품 하트와 답변 효과가 겹치지 않게 한다.
+	if is_instance_valid(_shop_feedback):
+		_shop_feedback.queue_free()
+	_show_affinity(affinity.reply_to_bargain(answer))
+	_save_game()
+
 func _on_shop_order_filled(amount_paid: int) -> void:
 	if amount_paid <= 0:
 		return
@@ -355,7 +418,7 @@ func _record_choice(event: String, answer: String) -> void:
 		return
 	_show_affinity(changes)
 	# 수락 시에는 목표나 씨앗 지급 기록과 함께 저장한다.
-	if answer == "decline" or event in ["couple_dinner", "block_reply", "fire_reply"]:
+	if answer == "decline" or event in ["couple_dinner", "block_reply", "fire_reply", "poppy"]:
 		_save_game()
 
 func _show_affinity(changes: Dictionary) -> void:
@@ -363,6 +426,8 @@ func _show_affinity(changes: Dictionary) -> void:
 		var change: int = changes[resident]
 		var anchor: CanvasItem
 		match resident:
+			"sundeok":
+				anchor = $Farm/Sundeok/SpeechAnchor
 			"headman":
 				anchor = $FirstGreeting/Interior.request_marker if $FirstGreeting/Interior.visible else $Farm/Headman/RequestMarker
 			"woody":
@@ -371,6 +436,11 @@ func _show_affinity(changes: Dictionary) -> void:
 					continue
 				anchor = $HUD/WoodyRoom.request_marker if $HUD/WoodyRoom.visible else $Farm/FarmView/Woody/RequestMarker
 			"shopkeeper":
+				var shop = $HUD/SeedShop
+				if shop.page in [shop.Page.BARGAIN_REPLY, shop.Page.BARGAIN_FEEDBACK]:
+					var portrait: Control = shop.get_node("%Portrait")
+					_shop_feedback = $AffinityFeedback.react(portrait, Vector2(portrait.size.x * 0.5, 0), change)
+					continue
 				anchor = $HUD/ShopRoom.request_marker
 			"seongho", "eunju":
 				var left: bool = resident == "seongho"
@@ -392,19 +462,20 @@ func _on_first_order_accepted(answer: String) -> void:
 
 func _update_headman_marker() -> void:
 	_update_shop_marker()
-	var ready: bool = not $FirstGreeting.visible and $FirstGreeting.is_request_ready(inventory)
+	var board_ready := requests.ready_for(["headman"]) >= 0
+	var ready: bool = not $FirstGreeting.visible and (board_ready or $FirstGreeting.is_request_ready(inventory))
 	var place: int = $Farm/Headman/Visit.place
 	$Farm/Headman/RequestMarker.visible = ready and place == ResidentVisit.Place.FARM
 	var room = $FirstGreeting/Interior
-	room.request_marker.visible = room.visible and not $FirstGreeting/Dialogue.visible and $FirstGreeting.can_report_request(inventory)
-	var woody_news: bool = not $FirstGreeting.visible and $FirstGreeting.woody_has_news(inventory)
+	room.request_marker.visible = room.visible and not $FirstGreeting/Dialogue.visible and (board_ready or $FirstGreeting.can_report_request(inventory))
+	var woody_news: bool = not $FirstGreeting.visible and (requests.ready_for(["woody"]) >= 0 or $FirstGreeting.woody_has_news(inventory))
 	$Farm/FarmView.show_woody_marker(woody_news)
 	$HUD/WoodyRoom.request_marker.visible = woody_news
 
 func _update_shop_marker() -> void:
 	var room = $HUD/ShopRoom
 	var order = $FirstGreeting.shop_order
-	var deliver_crop: bool = order.ready_to_deliver(inventory)
+	var deliver_crop: bool = order.ready_to_deliver(inventory) or requests.ready_for(["shop"]) >= 0
 	room.request_marker.visible = room.visible and not $HUD/SeedShop.visible and (deliver_crop \
 		or $FirstGreeting.can_offer_shop_order(inventory))
 
@@ -456,6 +527,7 @@ func _finish_new_regular() -> void:
 
 func _regular_arrived(place: int) -> void:
 	if place == ResidentVisit.Place.HOME:
+		_visit_gap_remaining = RESIDENT_VISIT_GAP
 		$StructurePlacement.shopkeeper_away = false
 		$FirstGreeting.shopkeeper_returned = true
 		$FirstGreeting.shop_page_changed.emit()
@@ -468,6 +540,7 @@ func _start_woody_visit() -> void:
 	_update_world_feedback()
 
 func _finish_woody_visit() -> void:
+	_visit_gap_remaining = RESIDENT_VISIT_GAP
 	_update_woody_location()
 	$Farm/Player.finish_dialogue()
 	$HUD.show()
@@ -477,6 +550,7 @@ func _finish_woody_visit() -> void:
 
 func _finish_small_home() -> void:
 	if $FirstGreeting.met_at_tent:
+		_visit_gap_remaining = RESIDENT_VISIT_GAP
 		$FirstGreeting.visits.after_tent()
 	if affinity.answered("small_home") and not affinity.answered("new_regular"):
 		$Farm/NewRegular.schedule()
@@ -517,6 +591,7 @@ func _new_models(generation := 0) -> void:
 		7: layout = preload("res://config/world_layout_v7.tres")
 	grid = FarmGrid.new(Vector2i(settings.farm_width, settings.farm_height), settings.tile_size, settings.bed_size, settings.inventory_settings, settings.world_seed, layout)
 	inventory = Inventory.new(settings.inventory_settings)
+	requests.setup(inventory, grid, calendar)
 
 func _load_game() -> Dictionary:
 	_save.path = save_path
@@ -661,6 +736,15 @@ func _load_game() -> Dictionary:
 			if path == save_path:
 				damaged_primary = true
 			continue
+		if data.has("poppy") and not PoppyVisit.valid(data.poppy, floori(data.played / calendar.DAY_SECONDS), relationships):
+			if path == save_path:
+				damaged_primary = true
+			continue
+		requests.setup(inventory, grid, calendar)
+		if data.has("request_board") and not requests.restore(data.request_board, floori(data.played / calendar.DAY_SECONDS)):
+			if path == save_path:
+				damaged_primary = true
+			continue
 		_save_enabled = not unsupported_primary
 		_save.rotate_primary = path == save_path
 		calendar.played_seconds = data.played
@@ -690,6 +774,8 @@ func _save_game() -> bool:
 		data["small_home"] = $Farm/SmallHome.snapshot()
 	elif $Farm/NewRegular.step != $Farm/NewRegular.Step.OFF:
 		data["new_regular"] = $Farm/NewRegular.event_state()
+	if _visit_gap_remaining > 0.0:
+		data["visit_gap_remaining"] = _visit_gap_remaining
 	if grid.couple_home.expecting_guest:
 		data["dinner_pending"] = true
 	if _couple_dialogue.met:
@@ -700,10 +786,14 @@ func _save_game() -> bool:
 	if headman_visit.place != ResidentVisit.Place.FARM or $FirstGreeting.phase == Greeting.Phase.GUIDE:
 		data["resident_visits"] = {"Headman": headman_visit.snapshot()}
 	data["shop_intro"] = $FirstGreeting.shop_intro
+	if requests.day >= 0:
+		data["request_board"] = requests.snapshot()
 	data["shop_order_season"] = $FirstGreeting.shop_order.season
 	if $FirstGreeting.shop_order.declined:
 		data["shop_order_declined"] = true
 	data["affinity"] = affinity.snapshot()
+	if poppy.last_day >= 0:
+		data["poppy"] = poppy.snapshot()
 	if $FirstGreeting.met_at_tent or $FirstGreeting.woody >= Greeting.Woody.MET:
 		data["woody_visits"] = $FirstGreeting.visits.snapshot()
 	data["headman_remarks"] = $FirstGreeting.headman_remarks.duplicate()
@@ -756,7 +846,7 @@ func _show_notice(text: String) -> void:
 	$HUD/Notice/Timer.start()
 
 func _update_farm_hud() -> void:
-	var world_visible: bool = not ($HUD/CoupleRoom.visible or $HUD/CabinRoom.visible or $HUD/WoodyRoom.visible or $HUD/ShopRoom.visible or $HUD/Cooking.visible or $HUD/Storage.visible or $HUD/SeedShop.visible or $HUD/Workbench.visible)
+	var world_visible: bool = not ($HUD/GrandmotherRoom.visible or $HUD/CoupleRoom.visible or $HUD/CabinRoom.visible or $HUD/WoodyRoom.visible or $HUD/ShopRoom.visible or $HUD/Cooking.visible or $HUD/Storage.visible or $HUD/SeedShop.visible or $HUD/Workbench.visible)
 	$HUD/ShopRoom/RequestCorner.visible = not $HUD/SeedShop.visible
 	$HUD/Inventory.visible = world_visible or $HUD/Inventory.choosing_gift()
 	$HUD/Controls.visible = world_visible and not ($HUD/Inventory.panel.visible or $HUD/Inventory.skills_panel.visible)
@@ -877,17 +967,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			else:
 				$Farm/Chests.interact(cell)
 		&"bench": $HUD/Workbench.open()
-		&"cabin", &"woody_home", &"couple_home":
-			var room = {&"cabin": $HUD/CabinRoom, &"woody_home": $HUD/WoodyRoom, &"couple_home": $HUD/CoupleRoom}[work.field_action]
+		&"cabin", &"woody_home", &"couple_home", &"grandmother_home":
+			var room = {&"cabin": $HUD/CabinRoom, &"woody_home": $HUD/WoodyRoom, &"couple_home": $HUD/CoupleRoom, &"grandmother_home": $HUD/GrandmotherRoom}[work.field_action]
 			player.greeting_open = true
-			if work.field_action == &"couple_home" and grid.couple_home.expecting_guest:
+			if work.field_action == &"couple_home" and _can_start_dinner():
 				_begin_dinner_visit()
 			else:
 				$HouseEntry.play(room.enter, room.explore)
 		&"shop": _enter_shop()
-		&"headman": _open_headman_conversation(false)
-		&"woody": _open_woody_conversation()
-		&"couple": _open_couple_conversation()
+		&"headman": _meet_headman(false)
+		&"woody": _meet_woody()
+		&"couple": _meet_couple()
 		&"sundeok": _open_sundeok_conversation()
 		&"headman_home":
 			player.greeting_open = true
@@ -921,12 +1011,37 @@ func _finish_entering_shop() -> void:
 	$Farm/FarmView.set_shop_door_open(0.0)
 	$HUD/ShopRoom.explore()
 
+func _refresh_board() -> void:
+	$HUD/ShopRoom/Layout/BoardSign.visible = requests.unlocked()
+	requests.refresh()
+
+func _open_request_board() -> void:
+	if $HUD/ShopRoom.is_visible_in_tree() and $HUD/ShopRoom.is_physics_processing() and not $HouseEntry.mask.visible:
+		_clear_resident_ambient()
+		$RequestBoard.open()
+
+func _meet_shopkeeper() -> void:
+	$RequestBoard.meet(["shop"], _talk_at_shop_counter)
+
+func _meet_woody() -> void:
+	$RequestBoard.meet(["woody"], _open_woody_conversation)
+
+func _meet_couple() -> void:
+	if _can_start_dinner():
+		_open_couple_conversation()
+	else:
+		$RequestBoard.meet(["eunju", "seongho"], _open_couple_conversation)
+
+func _meet_headman(at_home: bool) -> void:
+	$RequestBoard.meet(["headman"], _open_headman_conversation.bind(at_home))
+
 func _talk_at_shop_counter() -> void:
 	_clear_resident_ambient()
 	$HUD/ShopRoom.face_host()
 	$HUD/SeedShop._enter($FirstGreeting.player_name, grid.season_id, $FirstGreeting.can_offer_shop_order(inventory))
 
 func _resume_shop_visit() -> void:
+	$HUD/ShopRoom.host.stop_talking()
 	if $HUD/ShopRoom.visible:
 		$HUD/ShopRoom.explore()
 
@@ -952,7 +1067,8 @@ func _open_headman_conversation(at_home: bool) -> void:
 	_clear_resident_ambient()
 	$Farm/Player.greeting_open = true
 	$HUD.hide()
-	$FirstGreeting.visit($Farm/Headman, inventory, at_home)
+	var board_ready := at_home and requests.ready_for(["headman"]) >= 0
+	$FirstGreeting.visit($Farm/Headman, inventory, at_home, board_ready)
 	_update_world_feedback()
 
 func _open_woody_conversation() -> void:
@@ -999,38 +1115,114 @@ func _return_to_door() -> void:
 	$HUD.show()
 	_update_farm_hud()
 
-func _open_sundeok_conversation() -> void:
-	if $FirstGreeting.visible or not $StructurePlacement.can_talk_to_sundeok():
+func _start_poppy() -> void:
+	farm_hint.dismiss()
+	_clear_couple_ambient()
+	_clear_resident_ambient()
+	$HUD/GrandmotherRoom.set_present(false)
+	$HUD.hide()
+	_update_world_feedback()
+
+func _poppy_speech(line: String) -> void:
+	if line.is_empty():
+		$PoppyLines/Bubble.hide()
+	else:
+		_show_ambient_line($PoppyLines/Bubble, line)
+
+func _finish_poppy(was_event: bool) -> void:
+	# 귀가할 자리에 플레이어가 서 있으면 집 안에서 기다린다.
+	grid.grandmother_home.indoors = true
+	_update_dog_location()
+	if not was_event:
+		return
+	_visit_gap_remaining = RESIDENT_VISIT_GAP
+	_update_sundeok_location(true)
+	$Farm/Player.finish_dialogue()
+	$HUD.show()
+	_update_farm_hud()
+	_save_game()
+
+func _complete_poppy() -> void:
+	_show_notice(tr("뽀삐야! 안돼! · 울타리 설치 완료"))
+	_save_game.call_deferred()
+
+func _update_sundeok_location(initial := false) -> void:
+	if _sundeok_talking:
+		return
+	var grandma = $Farm/Sundeok
+	var room = $HUD/GrandmotherRoom
+	var indoors: bool = grid.grandmother_home.lot.has_area() and grandma.stays_home(
+		calendar.elapsed_days, weather.id if weather else &"clear", settings.world_seed)
+	if not initial and room.host.visible == indoors:
 		return
 	_clear_resident_ambient()
+	if indoors:
+		$StructurePlacement/Residents.withdraw(grandma)
+	else:
+		grandma.settle(grid, $StructurePlacement/Residents)
+	room.set_present(indoors)
+
+func _open_sundeok_conversation() -> void:
+	var room = $HUD/GrandmotherRoom
+	if $FirstGreeting.visible or _sundeok_talking:
+		return
 	var grandma = $Farm/Sundeok
-	$Farm/Player.greeting_open = true
-	$Farm/Player.face_guide(grandma.position)
-	grandma.face_farmer($Farm/Player.position)
-	$HUD.hide()
+	if room.visible:
+		if not room.host.visible:
+			return
+		room.face_host()
+		var speech = preload("res://features/greeting/speech_motion.gd")
+		_grandma_motion = speech.begin(room.host, speech.Kind.GRANDMA)
+	else:
+		if not $StructurePlacement.can_talk_to_sundeok():
+			return
+		$Farm/Player.greeting_open = true
+		$Farm/Player.face_guide(grandma.position)
+		grandma.face_farmer($Farm/Player.position)
+		$HUD.hide()
+	_sundeok_talking = true
+	_clear_resident_ambient()
 	$FirstGreeting.guest_dialogue(grandma.SPEAKER, grandma.PORTRAIT, PackedStringArray(grandma.LINES), _close_sundeok_conversation)
 	_update_world_feedback()
 
 func _close_sundeok_conversation() -> void:
-	$Farm/Sundeok.finish_talking()
-	$Farm/Player.finish_dialogue()
-	$HUD.show()
+	if _grandma_motion != null:
+		_grandma_motion.finish()
+		_grandma_motion = null
+	_sundeok_talking = false
+	if $HUD/GrandmotherRoom.visible:
+		$HUD/GrandmotherRoom.explore()
+	else:
+		$Farm/Sundeok.finish_talking()
+		$Farm/Player.finish_dialogue()
+		$HUD.show()
+	_update_sundeok_location()
 	_update_farm_hud()
 
 func _dinner_due() -> bool:
-	return not _couple_dialogue.met and calendar.elapsed_days == 0 and calendar.played_seconds >= calendar.EVENING_START
+	return not _couple_dialogue.met and calendar.elapsed_days == 0 and calendar.played_seconds >= calendar.DINNER_INVITATION_START
 
-func _advance_couple(delta: float, free_to_talk: bool) -> void:
+func _can_start_dinner() -> bool:
+	return grid.couple_home.expecting_guest and fposmod(calendar.played_seconds, calendar.DAY_SECONDS) >= calendar.EVENING_START
+
+func _can_start_visit() -> bool:
+	return _visit_gap_remaining <= 0.0 and $Farm/NewRegular.step != $Farm/NewRegular.Step.RETURN
+
+func _advance_couple(delta: float, free_to_talk: bool, gap_before: float) -> void:
 	var home = grid.couple_home
 	var player = $Farm/Player
 	var today := fposmod(calendar.played_seconds, calendar.DAY_SECONDS)
 	var visit_square: bool = home.wants_village_bench(calendar.elapsed_days, today, weather != null and weather.id == &"clear")
 	var visit_farm: bool = _dinner_due() and $FirstGreeting.phase == Greeting.Phase.DONE
-	# 한 프레임에 저녁 경계를 넘더라도 출발 이후의 시간만 걷는다.
+	# 이미 농장에 온 부부는 다른 방문이 끝날 때까지 입구에서 기다린다.
 	if visit_farm and home.visit_progress() == 0.0:
-		delta = minf(delta, today - calendar.EVENING_START)
+		visit_farm = _can_start_visit()
+		if visit_farm:
+			delta = minf(delta - gap_before, today - calendar.DINNER_INVITATION_START)
+			if delta <= 0.0:
+				return
 	home.advance(delta, Vector2.INF if $HUD/CoupleRoom.visible else player.position, grid, visit_square, visit_farm)
-	if not visit_farm or not free_to_talk or not home.at_farm_gate():
+	if not visit_farm or not free_to_talk or not home.at_farm_gate() or not _can_start_visit():
 		return
 	var distance: Vector2 = (player.position - home.foot).abs() / grid.tile_size
 	if distance.x <= 4.5 and distance.y <= 2.5:
@@ -1046,7 +1238,7 @@ func _open_couple_conversation(at_gate := false) -> void:
 	if indoors:
 		if not room.host.visible or not room.is_physics_processing():
 			return
-		if grid.couple_home.expecting_guest:
+		if _can_start_dinner():
 			room.stop_walking()
 			_begin_dinner_visit()
 			return
@@ -1062,15 +1254,21 @@ func _open_couple_conversation(at_gate := false) -> void:
 		$HUD.hide()
 	_couple_chat_open = true
 	_clear_couple_ambient()
+	_clear_resident_ambient()
 	# 낮에 먼저 인사를 나눠도 식사 초대는 남겨 둔다. 놓친 초대는 다음 만남에 이어 간다.
-	if not _couple_dialogue.met and (at_gate or calendar.elapsed_days > 0 or affinity.answered("couple_dinner")):
-		$FirstGreeting.ask_couple_dinner(affinity.answer_for("couple_dinner"), _finish_dinner_invitation)
+	if indoors and grid.couple_home.expecting_guest:
+		$FirstGreeting.guest_dialogue(CoupleDialogue.EUNJU, CoupleDialogue.EUNJU_PORTRAIT,
+			PackedStringArray([CoupleDialogue.PREPARING_DINNER]), _close_couple_conversation)
+	elif not _couple_dialogue.met and (at_gate or calendar.elapsed_days > 0 or affinity.answered("couple_dinner")):
+		$FirstGreeting.ask_couple_dinner(affinity.answer_for("couple_dinner"), _finish_dinner_invitation.bind(at_gate))
 	else:
 		var story := _couple_dialogue.next_greeting(indoors)
 		$FirstGreeting.guest_dialogue(story[0], CoupleDialogue.PORTRAIT, PackedStringArray(story[1]), _close_couple_conversation)
 	_update_world_feedback()
 
-func _finish_dinner_invitation() -> void:
+func _finish_dinner_invitation(at_gate: bool) -> void:
+	if at_gate:
+		_visit_gap_remaining = RESIDENT_VISIT_GAP
 	if affinity.answer_for("couple_dinner") == "decline":
 		_complete_couple_meeting()
 		return
@@ -1084,7 +1282,7 @@ func _finish_dinner_invitation() -> void:
 func _wait_for_dinner() -> void:
 	_close_couple_conversation()
 	_save_game()
-	_show_notice(tr("부부의 집에 들러 식사하기 · 선물은 자유예요."))
+	_show_notice(tr("18시부터 부부의 집에서 저녁 식사 · 선물은 자유예요."))
 
 func _begin_dinner_visit() -> void:
 	_dinner_in_progress = true
@@ -1173,7 +1371,21 @@ func _close_couple_conversation() -> void:
 		$HUD.show()
 	_update_farm_hud()
 
+func _speak_couple(left: bool, ambient: bool) -> void:
+	if $HUD/CoupleRoom.visible:
+		$HUD/CoupleRoom.couple.speak(left, ambient)
+	else:
+		$Farm/FarmView.couple_speech(left, ambient)
+
+func _on_dialogue_visibility() -> void:
+	if not $FirstGreeting/Dialogue.visible:
+		$Farm/FarmView.finish_couple_speech(false)
+		$HUD/CoupleRoom.finish_couple_speech(false)
+
 func _clear_couple_ambient() -> void:
+	if $HUD/CoupleAmbient.visible:
+		$Farm/FarmView.finish_couple_speech(true)
+		$HUD/CoupleRoom.finish_couple_speech(true)
 	$HUD/CoupleAmbient.hide()
 	_couple_ambient_story = []
 	_couple_ambient_line = -1
@@ -1201,7 +1413,8 @@ func _update_couple_ambient(delta: float) -> void:
 			_couple_ambient_wait = 0.75
 	var bubble: Control = $HUD/CoupleAmbient
 	_couple_ambient_wait -= delta
-	if _couple_ambient_wait <= 0.0:
+	var new_line := _couple_ambient_wait <= 0.0
+	if new_line:
 		if _couple_ambient_story.is_empty():
 			_couple_ambient_story = _couple_dialogue.next_waiting_story(calendar.season_id) if blocked else _couple_dialogue.next_ambient_story(indoors, calendar.season_id)
 		_couple_ambient_line += 1
@@ -1214,6 +1427,8 @@ func _update_couple_ambient(delta: float) -> void:
 		return
 	var starts_on_left: bool = _couple_ambient_story[0] == CoupleDialogue.SEONGHO
 	var on_left := starts_on_left == (_couple_ambient_line % 2 == 0)
+	if new_line:
+		_speak_couple(on_left, true)
 	var anchor: Vector2
 	if indoors:
 		anchor = room.couple.get_global_transform_with_canvas() * Vector2(-12 if on_left else 12, -42)
@@ -1222,7 +1437,13 @@ func _update_couple_ambient(delta: float) -> void:
 		anchor = $Farm.get_global_transform_with_canvas() * (foot + Vector2.UP * 40 * home.pixel)
 	_position_ambient(bubble, anchor)
 
+func _finish_remark() -> void:
+	if is_instance_valid(_remark_actor):
+		_remark_actor.finish_remark()
+	_remark_actor = null
+
 func _clear_resident_ambient() -> void:
+	_finish_remark()
 	if _resident_bubble:
 		_resident_bubble.hide()
 	_resident_bubble = null
@@ -1239,40 +1460,40 @@ func _update_resident_ambient(delta: float) -> void:
 		return
 	if $FirstGreeting.visible:
 		if not $FirstGreeting/Dialogue.visible and _near_room_host(interior):
-			_advance_resident_line(delta, &"headman", $FirstGreeting/AmbientBubble, interior.request_marker,
+			_advance_resident_line(delta, &"headman", $FirstGreeting/AmbientBubble, interior.host, interior.request_marker,
 				Greeting.HEADMAN_ROOM_LINES, Greeting.AMBIENT_SEASONS)
 			return
 	elif shop.visible:
 		if _near_room_host(shop):
-			_advance_resident_line(delta, &"shop", shop.get_node("AmbientBubble"), shop.request_marker,
+			_advance_resident_line(delta, &"shop", shop.get_node("AmbientBubble"), shop.host, shop.request_marker,
 				shop.AMBIENT_LINES, shop.AMBIENT_SEASONS)
 			return
 	elif room.visible:
 		if _near_room_host(room):
 			var lines := Greeting.WOODY_REST_LINES if weather != null and weather.calms_residents else Greeting.WOODY_ROOM_LINES
-			_advance_resident_line(delta, &"woody", $HUD/ResidentAmbient, room.request_marker, lines)
+			_advance_resident_line(delta, &"woody", $HUD/ResidentAmbient, room.host, room.request_marker, lines)
 			return
 	elif _world_feedback_visible() and not player.interaction_blocked and not editor.visible and $Farm/FarmView.visible:
 		var reach: float = 3.5 * grid.tile_size
 		if elder.visible and $Farm/Headman/Visit.place == ResidentVisit.Place.FARM and player.position.distance_to(elder.position) <= reach:
-			_advance_resident_line(delta, &"headman", $HUD/ResidentAmbient, $Farm/Headman/RequestMarker,
+			_advance_resident_line(delta, &"headman", $HUD/ResidentAmbient, elder.get_node("Art/Body"), $Farm/Headman/RequestMarker,
 				Greeting.HEADMAN_YARD_LINES, Greeting.AMBIENT_SEASONS)
 			return
 		var grandma = $Farm/Sundeok
 		if grandma.is_visible_in_tree() and player.position.distance_to(grandma.position) <= reach:
 			var seated: bool = grandma.activity == grandma.Activity.GREENS
 			_advance_resident_line(delta, &"sundeok_greens" if seated else &"sundeok_yard",
-				$HUD/ResidentAmbient, grandma.get_node("SpeechAnchor"), grandma.ambient_lines())
+				$HUD/ResidentAmbient, grandma, grandma.get_node("SpeechAnchor"), grandma.ambient_lines())
 			return
 		if grid.woody_lot.has_area() and not grid.woody_indoors and player.position.distance_to(grid.woody_foot) <= reach:
-			_advance_resident_line(delta, &"woody", $HUD/ResidentAmbient, $Farm/FarmView/Woody/RequestMarker, Greeting.WOODY_YARD_LINES)
+			_advance_resident_line(delta, &"woody", $HUD/ResidentAmbient, $Farm/FarmView/Woody, $Farm/FarmView/Woody/RequestMarker, Greeting.WOODY_YARD_LINES)
 			return
 	_clear_resident_ambient()
 
 func _near_room_host(room) -> bool:
 	return room.is_physics_processing() and room.host.is_visible_in_tree() and room.guest.position.distance_to(room.host.position) <= 105.0
 
-func _advance_resident_line(delta: float, speaker: StringName, bubble: Control, marker: Node2D, lines: Array, seasons := {}) -> void:
+func _advance_resident_line(delta: float, speaker: StringName, bubble: Control, actor: Node2D, marker: Node2D, lines: Array, seasons := {}) -> void:
 	if bubble != _resident_bubble or lines != _resident_lines:
 		_clear_resident_ambient()
 		_resident_bubble = bubble
@@ -1281,6 +1502,7 @@ func _advance_resident_line(delta: float, speaker: StringName, bubble: Control, 
 	if _resident_ambient_wait <= 0.0:
 		if bubble.visible:
 			bubble.hide()
+			_finish_remark()
 			_resident_ambient_wait = 14.0
 			return
 		var choices := lines.duplicate()
@@ -1290,6 +1512,8 @@ func _advance_resident_line(delta: float, speaker: StringName, bubble: Control, 
 		var line: String = choices.pick_random()
 		_resident_last_lines[speaker] = line
 		_resident_ambient_wait = _show_ambient_line(bubble, line)
+		_remark_actor = actor
+		_remark_actor.start_remark()
 	if bubble.visible:
 		var anchor := marker.get_global_transform_with_canvas().origin
 		if marker is Sprite2D and marker.visible:
@@ -1338,7 +1562,11 @@ func _follow_player() -> void:
 		camera.zoom = _playing_zoom * lerpf(0.54, 1.0, opening)
 	# 걸음이나 작업 프레임에 따라 흔들리지 않도록 발에서 반 칸 위의 몸통을 따라간다.
 	var center: Vector2 = $Farm/Player.position + Vector2.UP * grid.tile_size * 0.5
-	if $Farm/SmallHome.active():
+	if poppy.active():
+		center = poppy.focus()
+		if $FirstGreeting.visible:
+			center += (get_viewport_rect().get_center() - $FirstGreeting.actors_focus) / camera.zoom
+	elif $Farm/SmallHome.active():
 		var weight: float = $Farm/SmallHome.camera_weight()
 		camera.zoom = _playing_zoom.lerp(_playing_zoom.min(Vector2.ONE * 2.35), weight)
 		center = center.lerp($Farm/SmallHome.focus + Vector2.DOWN * 14, weight)
@@ -1351,9 +1579,15 @@ func _follow_player() -> void:
 		if $FirstGreeting.visible:
 			center += (get_viewport_rect().get_center() - $FirstGreeting.actors_focus) / camera.zoom
 	elif $FirstGreeting.phase == Greeting.Phase.GUIDE:
-		var lead: Vector2 = $Farm/Headman.position - $Farm/Player.position
-		center += lead.limit_length(grid.tile_size * 3.0) * 0.5
+		# 농부 머리 위 1.5칸부터 이장님이 기다리는 3칸 앞까지 고정된 구도로 담는다.
+		var area: Rect2 = $FirstGreeting.guide_area
+		var fit := maxf(0.5, area.size.y / (4.5 * grid.tile_size))
+		camera.zoom = _playing_zoom.min(Vector2.ONE * fit)
+		center = $Farm/Player.position + Vector2.DOWN * grid.tile_size * 0.75
+		center += (get_viewport_rect().get_center() - area.get_center()) / camera.zoom
 	elif $FirstGreeting.visible:
+		if $FirstGreeting.phase == Greeting.Phase.FARM:
+			camera.zoom = _playing_zoom
 		center = $Farm/Player.position + Vector2.LEFT * 0.6 * grid.tile_size
 		if $FirstGreeting.phase not in [Greeting.Phase.DONE, Greeting.Phase.APPROACH]:
 			center = $Farm/Player.position.lerp($Farm/Headman.position, 0.5)
@@ -1396,6 +1630,12 @@ func _follow_player() -> void:
 			$Farm/FarmView.queue_redraw()
 
 func _process(delta: float) -> void:
+	if poppy.active():
+		poppy.advance(delta)
+		_follow_player()
+		if $PoppyLines/Bubble.visible:
+			_position_ambient($PoppyLines/Bubble, poppy.dog_anchor())
+		return
 	if _dinner_in_progress or _couple_chat_open or $Farm/SmallHome.active() or $FirstGreeting.visits.active() or $Farm/NewRegular.active():
 		farm_hint.dismiss()
 	if _dinner_in_progress:
@@ -1429,15 +1669,28 @@ func _process(delta: float) -> void:
 		visits.tick(delta, false, false)
 		_follow_player()
 		return
-	$Farm/NewRegular.tick(delta, free_to_talk and farm_hint.seen == farm_hint.ALL)
+	# 개인별 대기와 공통 간격은 동시에 흐른다. 진행 중인 대화와 퇴장은 그대로 이어 간다.
+	var gap_before := _visit_gap_remaining
+	_visit_gap_remaining = maxf(0.0, gap_before - delta)
+	$Farm/NewRegular.tick(delta, free_to_talk and farm_hint.seen == farm_hint.ALL, _can_start_visit())
 	if $Farm/NewRegular.active():
 		_follow_player()
 		return
 	if $FirstGreeting.phase == Greeting.Phase.DONE and ($FirstGreeting.met_at_tent or $FirstGreeting.woody >= Greeting.Woody.MET):
-		var evening := fmod(calendar.played_seconds, calendar.DAY_SECONDS) >= calendar.EVENING_START
-		visits.tick(delta, free_to_talk and not grid.woody_indoors and not $Farm/Player.is_seated and not _couple_chat_open, evening)
+		var fire_visit_time := calendar.hour >= Greeting.Visits.FIRE_VISIT_HOUR
+		visits.tick(delta, _can_start_visit() and free_to_talk and not grid.woody_indoors and not $Farm/Player.is_seated and not _couple_chat_open, fire_visit_time)
 		if visits.active():
 			_follow_player()
+			return
+	if poppy.walking():
+		poppy.advance(delta)
+	elif not introducing and grid.grandmother_home.lot.has_area():
+		var available: bool = free_to_talk and _can_start_visit() and not $Farm/Player.is_seated \
+			and not _couple_chat_open and not $FirstGreeting.visible
+		poppy.try_start(weather != null and weather.id == &"clear", available, delta)
+		if poppy.active():
+			_follow_player()
+			_position_ambient($PoppyLines/Bubble, poppy.dog_anchor())
 			return
 	var previous_day := calendar.elapsed_days
 	var previous_checkpoint := floori(calendar.played_seconds / Save.INTERVAL)
@@ -1446,18 +1699,21 @@ func _process(delta: float) -> void:
 	$HUD/Calendar.show_time()
 	$Farm/Player.advance_rest(delta, $HUD/CabinRoom.visible and $HUD/CabinRoom.is_resting())
 	if calendar.elapsed_days != previous_day:
+		poppy.stop_walk()
+		_refresh_board()
 		$Farm/Player.stamina.restore()
 		$NewDayJingle.play()
 		$HUD/Calendar.present(calendar)
 		_update_weather()
+	elif grid.grandmother_home.indoors and not (weather != null and weather.shelters_residents):
+		_update_dog_location()
 	if not _couple_chat_open:
-		_advance_couple(delta, free_to_talk)
+		_advance_couple(delta, free_to_talk, gap_before)
 	$HUD/CoupleRoom.set_couple_present(grid.couple_home.indoors, weather != null and weather.calms_residents)
 	$Farm/FarmView.show_couple()
 	grid.advance_growth(delta)
 	grid.advance_campfires(delta)
 	$Farm/Player.check_fire()
-	$Farm/Chests.evening = fmod(calendar.played_seconds, calendar.DAY_SECONDS) >= calendar.EVENING_START
 	$Farm/FieldSparrow.advance(grid, $Farm/Player.position, delta, $Farm/Player.interaction_blocked or not _world_feedback_visible())
 	grid.advance_tree_cooldowns(delta)
 	_follow_player()
@@ -1491,6 +1747,7 @@ func _process(delta: float) -> void:
 				prompt = tr("클릭 / Space · 나무 상자 열기") if grid.chests.has(cell) else tr("클릭 / Space · 나뭇가지 100개 풀기")
 		&"bench": prompt = tr("클릭 / Space · 제작대 열기")
 		&"cabin": prompt = tr("클릭 / Space · 텐트 들어가기")
+		&"grandmother_home": prompt = tr("클릭 / Space · 할머니 댁 들어가기")
 		&"couple_home": prompt = tr("클릭 / Space · 부부의 집 들어가기")
 		&"woody_home": prompt = tr("클릭 / Space · 우디의 목공소 들어가기")
 		&"shop": prompt = tr("클릭 / Space · 농장 상점 들어가기")
@@ -1542,6 +1799,7 @@ func _update_daylight() -> void:
 	var hour := calendar.hour
 	$Farm/Weather.set_hour(hour)
 	$Farm/FarmView.set_window_light(hour)
+	$Farm/Chests.firelight = smoothstep(18.0, 19.5, hour) * (1.0 - smoothstep(21.9, 22.0, hour))
 
 func _update_weather(settle_couple := false) -> void:
 	weather = WEATHER_FORECAST.weather_on(calendar.elapsed_days, calendar.season_id)
@@ -1558,6 +1816,20 @@ func _update_weather(settle_couple := false) -> void:
 	$Farm/FarmView.show_couple()
 	grid.set_raining(weather != null and weather.waters_farmland)
 	_update_woody_location()
+	_update_dog_location()
+	if is_node_ready():
+		_update_sundeok_location()
+
+func _update_dog_location() -> void:
+	if grid.grandmother_home.dog_away:
+		return
+	var home = grid.grandmother_home
+	var sheltered: bool = weather != null and weather.shelters_residents
+	if home.indoors and not sheltered and grid.overlaps_actor($Farm/Player.position, PackedVector2Array([home.dog_foot])):
+		return
+	home.indoors = sheltered
+	$Farm/FarmView.show_grandmother_dog()
+	$HUD/GrandmotherRoom.get_node("Layout/Actors/Dog").visible = sheltered
 
 func _update_woody_location() -> void:
 	var room = $HUD/WoodyRoom

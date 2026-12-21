@@ -13,11 +13,11 @@ CONTRACT = json.loads((ROOT / 'assets/asset_contract.json').read_text())
 class ArtTests(unittest.TestCase):
     def test_couple_front(self):
         folder = ROOT / 'assets/npcs'
-        with Image.open(folder / 'farm_couple.png') as front:
+        with Image.open(folder / 'farm_couple_idle.png') as front:
             face = front.crop((0, 0, 48, 18)).tobytes()
             for action, count, step, offset, foot in [
                 ('rise', 6, 52, 2, 43), ('walk', 3, 52, 2, 43),
-                ('tea', 4, 48, 0, 41), ('porch', 1, 48, 0, 38),
+                ('tea', 4, 48, 0, 41), ('porch', 1, 48, 0, 42),
                 ('idle', 1, 48, 0, 41),
             ]:
                 with Image.open(folder / f'farm_couple_{action}.png') as sheet:
@@ -27,7 +27,13 @@ class ArtTests(unittest.TestCase):
                             frame = sheet.crop((x, 0, x + 48, 44 if action == "walk" else sheet.height))
                             _, top, _, bottom = frame.getchannel('A').getbbox()
                             self.assertEqual(bottom, foot)
-                            self.assertEqual(frame.crop((0, top, 48, top + 18)).tobytes(), face)
+                            if action == 'tea' and index in (2, 3):
+                                # 찻잔이 입을 가리는 두 자세는 해당 인물이 눈을 감은 정면과 비교한다.
+                                left = (1 if index == 2 else 3) * 48
+                                self.assertEqual(frame.crop((0, top, 48, top + 16)).tobytes(),
+                                                 front.crop((left, 0, left + 48, 16)).tobytes())
+                            else:
+                                self.assertEqual(frame.crop((0, top, 48, top + 18)).tobytes(), face)
 
     def test_couple_rise(self):
         with Image.open(ROOT / 'assets/npcs/farm_couple_rise.png') as sheet:
@@ -38,9 +44,9 @@ class ArtTests(unittest.TestCase):
                     self.assertEqual(bottom, 43)
                     self.assertGreaterEqual(right - left, 42)
                     self.assertGreaterEqual(bottom - top, 34)
-            with Image.open(ROOT / 'assets/npcs/farm_couple_idle.png') as idle:
-                self.assertEqual(sheet.crop((262, 2, 310, 43)).tobytes(),
-                                 idle.crop((0, 0, 48, 41)).tobytes())
+            with Image.open(ROOT / 'assets/npcs/farm_couple_walk.png') as walk:
+                self.assertEqual(sheet.crop((260, 0, 312, 44)).tobytes(),
+                                 walk.crop((0, 0, 52, 44)).tobytes())
 
     def test_png_contract(self):
         for spec in CONTRACT['assets']:
@@ -53,6 +59,19 @@ class ArtTests(unittest.TestCase):
                 self.assertLessEqual(set(alpha.getdata()), allowed)
                 if spec['category'] == 'items':
                     self.assertIsNotNone(alpha.getbbox(), '아이템 그림이 완전히 투명함')
+
+    def test_couple_front_face_registration(self):
+        directory = ROOT / 'assets/npcs'
+        with Image.open(directory / 'farm_couple_idle.png') as idle:
+            face = idle.crop((0, 0, 48, 19)).tobytes()
+        for pose, width, count, x, y in [('tea', 48, 2, 0, 0), ('porch', 48, 1, 0, 1),
+                                         ('walk', 52, 3, 2, 1)]:
+            with Image.open(directory / f'farm_couple_{pose}.png') as sheet:
+                for i in range(count):
+                    left = i * width + x
+                    top = y + int(pose == 'walk' and i == 1)
+                    with self.subTest(pose=pose, frame=i):
+                        self.assertEqual(sheet.crop((left, top, left + 48, top + 19)).tobytes(), face)
 
     def test_atlas_regions_fit_source(self):
         resources = list((ROOT / 'assets/player').rglob('*.tres')) + list((ROOT / 'assets/npcs').glob('*_frames.tres')) + list((ROOT / 'assets/items').glob('*_frames.tres')) + list((ROOT / 'assets/field_events').glob('*.tres')) + list((ROOT / 'assets/effects').glob('*.tres'))

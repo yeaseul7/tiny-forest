@@ -215,9 +215,10 @@ func _input(event: InputEvent) -> void:
 	if not event.pressed:
 		_held_move_keys.erase(key)
 		return
+	var can_walk := following_headman or not menu_or_dialogue_open
 	for action in MOVE_ACTIONS:
 		if event.is_action(action):
-			if not event.echo and (following_headman or not menu_or_dialogue_open):
+			if not event.echo and can_walk:
 				if is_seated:
 					stand_up()
 				_held_move_keys[key] = action
@@ -230,9 +231,9 @@ func _input(event: InputEvent) -> void:
 						refresh_visual()
 				else:
 					_pending_direction = direction
-			elif event.echo and (not Input.is_physical_key_pressed(key) or (not menu_or_dialogue_open and not _held_move_keys.has(key))):
+			elif event.echo and (not Input.is_physical_key_pressed(key) or (can_walk and not _held_move_keys.has(key))):
 				# Godot은 키를 뗀 뒤 도착한 반복 이벤트로도 액션을 켠다.
-				# 대화·실내 탐색 중에는 실내 방이 같은 액션을 읽으므로 실제로 누른 키의 반복은 유지한다.
+				# 이장님 안내를 포함한 필드 이동은 걷기가 허용된 뒤 새로 누른 키만 반복한다.
 				Input.action_release(action)
 			return
 
@@ -347,7 +348,7 @@ func refresh_visual() -> void:
 		$Visual.skew = 0.0
 		tree_grip_changed.emit(work.work_cell, 0.0)
 	$Shadow.position = $Visual.position
-	$WorkIndicator.position = $Visual.position + Vector2(0, -42) * $WorkIndicator.scale
+	$WorkIndicator.position = $Visual.position + Vector2(0, -42 * $Visual.display_scale).round()
 	_sync_held_item()
 	$HoeDust.sync_working()
 	$WorkIndicator.sync_progress(work.is_working(), work.state == work.State.COMPLETED, work.progress)

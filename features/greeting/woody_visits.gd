@@ -4,6 +4,8 @@ extends RefCounted
 const Calendar = preload("res://game/game_calendar.gd")
 const BLOCK := "recipe_chopping_block"
 const FIRE := "recipe_campfire"
+const FIRE_VISIT_HOUR := 16
+const FIRE_VISIT_GAP := 30.0
 const BLOCK_LINES := [
 	"어, 벌써 나무도 벤 거야?",
 	"그 정도면 장작도 만들어 볼 수 있겠네.",
@@ -25,6 +27,8 @@ var remaining := 0.0
 var pending_reply := ""
 var actor: Sprite2D
 var _player: Node2D
+var inventory: RefCounted:
+	get: return _player.inventory
 var _dialogue: CanvasLayer
 var _start: Vector2
 var _end: Vector2
@@ -42,6 +46,9 @@ func setup(player: Node2D, dialogue: CanvasLayer, body: Sprite2D, saved: Diction
 	actor.hide()
 	remaining = saved.get("remaining", 0.0)
 	pending_reply = saved.get("pending_reply", "")
+	# 이전 저장의 반나절 대기만 줄이고 텐트 설치 후 첫 방문 대기는 보존한다.
+	if inventory.progression.learned.has(BLOCK) and not inventory.progression.learned.has(FIRE):
+		remaining = minf(remaining, FIRE_VISIT_GAP)
 
 func snapshot() -> Dictionary:
 	return {"remaining": remaining, "pending_reply": pending_reply}
@@ -58,10 +65,11 @@ func after_tent() -> void:
 	remaining = Calendar.DAY_SECONDS
 
 func teach(recipe: String) -> bool:
-	if not _player.inventory.progression.learn_recipe(recipe):
+	if not inventory.progression.learn_recipe(recipe):
 		return false
 	pending_reply = "block_reply" if recipe == BLOCK else "fire_reply"
-	remaining = Calendar.DAY_SECONDS * 0.5 if not _player.inventory.progression.learned.has(FIRE) else 0.0
+	# 전수 직후 자동 저장에도 간격을 남기고, 퇴장 후부터 차감한다.
+	remaining = FIRE_VISIT_GAP if recipe == BLOCK else 0.0
 	return true
 
 func block_ready(inv: RefCounted) -> bool:
@@ -70,19 +78,23 @@ func block_ready(inv: RefCounted) -> bool:
 func active() -> bool:
 	return step != Step.IDLE
 
-func tick(delta: float, available: bool, evening: bool) -> void:
+func tick(delta: float, available: bool, fire_visit_time: bool) -> void:
 	if active():
 		_advance(delta)
 		return
-	remaining = maxf(0.0, remaining - delta)
+	if remaining > 0.0 and pending_reply.is_empty():
+		if _dialogue.talking_to_woody and inventory.progression.learned.has(BLOCK):
+			return
+		remaining = maxf(0.0, remaining - delta)
+		if remaining > 0.0:
+			return
 	_retry -= delta
-	if remaining > 0.0 or _retry > 0.0 or not available:
+	if _retry > 0.0 or not available:
 		return
 	var grid = _player.grid
 	var here: Vector2i = _player.occupied_cell()
 	if not grid.home.has_point(here) or grid.is_farmland(here):
 		return
-	_retry = 0.5
 	var inv = _player.inventory
 	var history = inv.progression.history
 	if not pending_reply.is_empty():
@@ -90,11 +102,12 @@ func tick(delta: float, available: bool, evening: bool) -> void:
 		_lines = [reply_prompt()]
 	elif block_ready(inv):
 		_lines = BLOCK_LINES
-	elif evening and inv.progression.learned.has(BLOCK) and not inv.progression.learned.has(FIRE) and history.count("split", "wood") > 0:
+	elif fire_visit_time and inv.progression.learned.has(BLOCK) and not inv.progression.learned.has(FIRE) and history.count("split", "wood") > 0:
 		_lines = FIRE_LINES
 	else:
 		return
 	if not _find_space(grid, here):
+		_retry = 0.5
 		return
 	step = Step.ARRIVE
 	_time = 0.0

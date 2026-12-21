@@ -39,6 +39,8 @@ extends Resource
 @export var starter_cabins: Array[Texture2D]
 @export var village_hall_parts: Dictionary[StringName, Texture2D]
 @export var couple_house: Texture2D
+@export var grandmother_house: Texture2D
+@export var grandmother_dog: Texture2D
 @export var couple_frames: SpriteFrames
 @export var woody_house: Texture2D
 @export var woody: Texture2D
@@ -49,6 +51,10 @@ extends Resource
 @export var shopkeeper: Texture2D
 
 func density(texture: Texture2D) -> float:
+	if texture == grandmother_house:
+		return 2.0
+	if texture == grandmother_dog:
+		return 4.0
 	if texture == woody:
 		return woody_density
 	if texture == shopkeeper:

@@ -131,6 +131,8 @@ func check_world_notices(game: Node) -> void:
 	check(not tip.visible and not unread.visible, "승급 전 채집 목표 하나를 달성해도 숙련도 행에 알림 없음")
 	preload("res://tests/mission_fixture.gd").foraging(progress)
 	check(unread.is_visible_in_tree() and tip.is_visible_in_tree() and tip.text == "채집 Lv.2 레벨 업!", "채집 레벨이 오른 순간 숙련도 행에 느낌표와 승급 문구 표시")
+	var popup = ui.get_node("RecipePopup")
+	check(not popup.visible, "제작법 구매 자격만 얻은 경우 습득 팝업 없음")
 	await create_timer(3.0).timeout
 	check(tip.is_visible_in_tree() and is_equal_approx(tip.modulate.a, 1.0), "레벨업 문구를 3초 이상 선명하게 유지")
 	await create_timer(1.25).timeout
@@ -146,6 +148,7 @@ func check_world_notices(game: Node) -> void:
 	check(tip.text == "벌목 Lv.2 레벨 업!" and progress.unread_levels.has_all(["foraging", "logging"]), "확인 전 두 분야의 승급 기록을 보존")
 	check(skill_hint.text == "숙련도" and tip.get_tooltip().is_empty(), "여러 분야가 승급해도 K 키의 툴팁은 기능 이름으로 유지")
 	check(tip.is_visible_in_tree(), "다음 숙련도 달성 때 다시 축하 표시")
+	check(popup.is_visible_in_tree(), "승급으로 실제 제작법을 배울 때 확인 팝업 표시")
 	for resolution in [Vector2i(1408, 896), Vector2i(640, 360), Vector2i(480, 720), Vector2i(400, 300), Vector2i(704, 448)]:
 		root.size = resolution
 		for frame in 3:
@@ -153,6 +156,8 @@ func check_world_notices(game: Node) -> void:
 		var screen := Rect2(Vector2.ZERO, resolution)
 		var transform := root.get_final_transform()
 		var button_bounds := transform * shortcut.get_global_rect()
+		var recipe_bounds: Rect2 = transform * popup.get_node("Frame").get_global_rect()
+		check(screen.encloses(recipe_bounds) and recipe_bounds.get_center().distance_to(screen.get_center()) <= 1.5, "%s 승급 제작법 팝업을 화면 중앙에 표시" % resolution)
 		var badge_bounds := transform * unread.get_global_rect()
 		var key_bounds: Rect2 = transform * shortcut.get_node("Key").get_global_rect()
 		check(button_bounds.encloses(badge_bounds) and badge_bounds.has_point(Vector2(key_bounds.end.x, key_bounds.position.y)), "%s에서 말풍선이 K 키캡 우상단 모서리에 겹침" % resolution)
@@ -163,6 +168,8 @@ func check_world_notices(game: Node) -> void:
 	progress.record_action("place", "workbench")
 	var saved: Dictionary = game.inventory.snapshot()
 	var slot := int(game.inventory.selected_slot)
+	click(popup.get_node("%RecipeConfirm"))
+	check(not popup.visible and not ui.player.interaction_blocked, "확인 버튼으로 승급 제작법 닫기")
 	click(tip)
 	tap(KEY_4)
 	check(ui.skills_panel.visible and not ui.panel.visible and not tip.visible and game.inventory.selected_slot == slot and ui.player.interaction_blocked, "레벨업 문구로 독립 창 열기·알림 확인·필드 조작 잠금")
@@ -174,6 +181,7 @@ func check_world_notices(game: Node) -> void:
 	check(not ui.skills_panel.visible and progress.unread_levels.is_empty() and not progress.unread_missions.has("farming_place_workbench") and not unread.visible, "제작대 설치가 농사 목표 알림을 만들지 않고 마지막 승급 확인 후 느낌표 해제")
 	check(game.inventory.restore_snapshot(game.inventory.snapshot()) and not unread.visible, "확인한 승급은 저장을 복원해도 느낌표가 다시 뜨지 않음")
 	check(game.inventory.restore_snapshot(saved) and not tip.visible and unread.visible, "복원 시 미확인 승급 표시 유지")
+	check(not popup.visible and not ui.player.interaction_blocked, "배운 제작법은 복원 시 팝업을 다시 열지 않음")
 	for modal: Control in [hud.get_node("Workbench"), hud.get_node("SeedShop"), hud.get_node("Storage"), ui.panel, hud.get_node("Controls/Popup")]:
 		game._show_notice("설치할 공간이 필요해요.")
 		modal.show()

@@ -6,6 +6,7 @@ const DAY_SECONDS := 15 * 60
 const START_HOUR := 6
 const END_HOUR := 22
 const HOUR_SECONDS := float(DAY_SECONDS) / (END_HOUR - START_HOUR)
+const DINNER_INVITATION_START := (15 - START_HOUR) * HOUR_SECONDS
 const EVENING_START := (18 - START_HOUR) * HOUR_SECONDS
 const DAYS_PER_SEASON := 30
 const SeasonCatalog = preload("res://config/season_catalog.gd")

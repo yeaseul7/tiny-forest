@@ -1,0 +1,302 @@
+extends CanvasLayer
+
+signal committed
+
+const Board := preload("res://features/shop/request_board.gd")
+const Scale := preload("res://features/ui/ui_scale.gd")
+const Frame := preload("res://features/ui/wood_frame.tscn")
+const Emphasis := preload("res://assets/fonts/locale_emphasis.tres")
+const Coin := preload("res://assets/ui/shop_coin.png")
+const Portraits := {
+	"shop": preload("res://assets/portraits/shopkeeper.png"),
+	"woody": preload("res://assets/portraits/woody.png"),
+	"headman": preload("res://assets/portraits/village_headman.png"),
+	"seongho": preload("res://assets/portraits/seongho.png"),
+	"eunju": preload("res://assets/portraits/eunju.png"),
+}
+const Stamps := [preload("res://assets/ui/request_active.png"), preload("res://assets/ui/request_ready.png"), preload("res://assets/ui/request_done.png")]
+const INK := Color("432815")
+const MUTED := Color("785b42")
+const LIGHT := Color("fff0c5")
+const SEAL_INK := [Color("163975"), Color("174c23"), Color("8d2019")]
+const HEADS := ["spinach","lettuce","young_radish","bomdong"]
+const BUNCHES := ["scallion","minari","chives"]
+
+var model: Board
+var _shop: Control
+var _index := -1
+var _hosts := []
+var _talk := Callable()
+var _focus := 0
+var _owns_pause := false
+
+func configure(board: Board, shop: Control) -> void:
+	model = board
+	_shop = shop
+	$Backdrop.resized.connect(_layout)
+
+func open() -> void:
+	if visible or get_tree().paused or not model.unlocked():
+		return
+	model.refresh()
+	_index = -1
+	_focus = 0
+	_start()
+
+# 납품은 해당 주민과 대화할 때만 가능하다. 거절하면 원래 대화가 이어진다.
+func meet(hosts: Array, talk: Callable) -> void:
+	if visible or get_tree().paused:
+		return
+	_index = model.ready_for(hosts)
+	if _index < 0:
+		talk.call()
+		return
+	_hosts = hosts
+	_talk = talk
+	_start()
+
+func _start() -> void:
+	_owns_pause = true
+	get_tree().paused = true
+	show()
+	_redraw()
+
+func _exit_tree() -> void:
+	if _owns_pause:
+		get_tree().paused = false
+
+func close() -> void:
+	if not visible:
+		return
+	hide()
+	_hosts = []
+	_talk = Callable()
+	_index = -1
+	_owns_pause = false
+	get_tree().paused = false
+
+func _back() -> void:
+	if _index >= 0 and _hosts.is_empty():
+		_index = -1
+		_redraw()
+	else:
+		close()
+
+func _continue_talk() -> void:
+	var next := _talk
+	close()
+	next.call()
+
+func _input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("cancel_work"):
+		get_viewport().set_input_as_handled()
+		_back()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and visible and model != null:
+		_redraw.call_deferred()
+
+func _layout() -> void:
+	if not visible:
+		return
+	var screen := Scale.safe_area(get_viewport(),get_window())
+	for frame: Control in $Backdrop.get_children():
+		if frame is NinePatchRect:
+			Scale.center(frame,screen,_shop.ui_scale)
+
+func _put(parent: Node, node: Control, rect: Rect2) -> void:
+	parent.add_child(node)
+	node.position = rect.position
+	node.size = rect.size
+	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+func _panel(p: Node, style: StringName, rect: Rect2) -> Panel:
+	var n := Panel.new()
+	n.theme_type_variation = style
+	_put(p,n,rect)
+	return n
+
+func _frame(w: int,h: int) -> NinePatchRect:
+	var n: NinePatchRect = Frame.instantiate()
+	_put($Backdrop,n,Rect2(0,0,w,h))
+	_panel(n,&"WalnutBacking",Rect2(9,9,w-18,h-18))
+	return n
+
+func _text(p: Control, value: String, rect: Rect2, color := INK, font := 0, align := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+	var n := Label.new()
+	n.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	n.text = value
+	if font == 1:
+		n.add_theme_font_override("font",Emphasis)
+	elif font == 2:
+		n.theme_type_variation = &"PageTitle"
+	n.add_theme_color_override("font_color",color)
+	n.horizontal_alignment = align
+	n.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_put(p,n,rect)
+	if n.get_minimum_size().x > rect.size.x:
+		n.theme_type_variation = &""
+		n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		n.add_theme_constant_override("line_spacing",0)
+		n.size = rect.size
+	return n
+
+func _icon(p: Control, texture: Texture2D, rect: Rect2) -> void:
+	var n := TextureRect.new()
+	n.texture = texture
+	n.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	n.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_put(p,n,rect)
+
+func _button(p: Control, label: String, rect: Rect2, style: StringName, callback: Callable) -> Button:
+	var b := Button.new()
+	b.text = label
+	b.theme_type_variation = style
+	_put(p,b,rect)
+	b.mouse_filter = Control.MOUSE_FILTER_STOP
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.pressed.connect(callback)
+	return b
+
+func _status(c: Dictionary) -> int:
+	if c.has("paid"):
+		return 2
+	if not c.has("until"):
+		return -1
+	return 1 if model.available(c)==c.qty else 0
+
+func _stamp(p: Control,status: int,right: int) -> int:
+	if status < 0:
+		return 0
+	var label: String = [tr("진행 중"),tr("납품 가능"),tr("완료", "request_board")][status]
+	var width := maxi(38,ceili(Emphasis.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,12).x)+12)
+	var group := Control.new()
+	_put(p,group,Rect2(right-width,14,width,24))
+	var border := NinePatchRect.new()
+	border.texture = Stamps[status]
+	border.draw_center = false
+	for side in 4:
+		border.set_patch_margin(side,11)
+	border.scale = Vector2.ONE * 0.45
+	_put(group,border,Rect2(0,0,width/0.45,24/0.45))
+	_text(group,label,Rect2(2,1,width-4,22),SEAL_INK[status],1,HORIZONTAL_ALIGNMENT_CENTER)
+	group.pivot_offset = group.size/2
+	group.rotation_degrees = -8
+	return width
+
+func _heading(p: Control,c: Dictionary,status: int,w: int) -> void:
+	var atlas := AtlasTexture.new()
+	atlas.atlas = Portraits[c.who]
+	atlas.region = Rect2(0,0,144,144) if c.who=="shop" else Rect2(8,0,112,112)
+	_icon(p,atlas,Rect2(10,10,32,32))
+	var width := _stamp(p,status,w-10)
+	var name_label := _text(p,tr(Board.NAMES[c.who]),Rect2(43,10,w-width-55,32),MUTED,1)
+	if name_label.autowrap_mode != TextServer.AUTOWRAP_OFF and " " in name_label.text:
+		name_label.text = name_label.text.replace(" ","\n")
+
+func _amount(c: Dictionary,progress: bool) -> String:
+	var name_text := tr(model.inventory.catalog[c.id].display_name)
+	if progress:
+		return tr("%s %d / %d") % [name_text,model.available(c),c.qty]
+	var format := tr("%s %d개")
+	if c.id in HEADS:
+		format = tr("%s %d포기")
+	elif c.id in BUNCHES:
+		format = tr("%s %d단")
+	return format % [name_text,c.qty]
+
+func _time(c: Dictionary) -> String:
+	if c.has("paid"):
+		return tr("수령함")
+	var days: int = c.get("until",model.day+Board.DAYS)-model.calendar.elapsed_days
+	return tr("1일 남음") if days==1 else tr("%d일 남음") % days
+
+func _select(i: int) -> void:
+	_index = i
+	_focus = i
+	_redraw()
+
+func _list() -> void:
+	var f := _frame(568,300)
+	_text(f,tr("구해요!"),Rect2(19,13,240,22),LIGHT,2)
+	_text(f,tr("진행 중")+"  %d / %d" % [model.active_count(),Board.LIMIT],Rect2(300,14,209,20),LIGHT,0,HORIZONTAL_ALIGNMENT_RIGHT)
+	_button(f,"×",Rect2(528,14,20,20),&"ShopClose",close)
+	for i in model.cards.size():
+		var c := model.cards[i]
+		var pos := Vector2(16+(i%3)*182,43+floori(i/3.0)*126)
+		var paper := _panel(f,&"SeasonCalendar",Rect2(pos,Vector2(172,116)))
+		var status := _status(c)
+		_heading(paper,c,status,172)
+		_icon(paper,model.inventory.catalog[c.id].icon,Rect2(13,48,24,24))
+		var amount := _amount(c,c.has("until"))
+		var notice := tr("%s 매입") if c.who == "shop" else tr("%s 구함")
+		var title := notice % amount if status == -1 else amount
+		var label := _text(paper,title,Rect2(42,41,122,37),INK,2)
+		# 긴 품목은 공고 표현을 둘째 줄에 온전히 표시한다.
+		if status == -1 and label.autowrap_mode != TextServer.AUTOWRAP_OFF and notice.begins_with("%s "):
+			var body_width := label.get_theme_font("font").get_string_size(amount, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
+			if body_width <= label.size.x:
+				label.text = notice.replace("%s ", "%s\n") % amount
+		var line := ColorRect.new()
+		line.color = Color("c5a174")
+		_put(paper,line,Rect2(14,79,140,1))
+		_icon(paper,Coin,Rect2(14,87,16,16))
+		_text(paper,tr("%d원")%model.price(c),Rect2(33,85,66,19),INK,1)
+		_text(paper,_time(c),Rect2(96,85,63,19),MUTED,0,HORIZONTAL_ALIGNMENT_RIGHT)
+		var hit := _button(f,"",Rect2(pos,paper.size),&"SocketButton",_select.bind(i))
+		hit.accessibility_name = tr(Board.NAMES[c.who])+" "+title
+		if i==_focus:
+			hit.grab_focus()
+
+func _submit() -> void:
+	var success := model.accept(_index) if _hosts.is_empty() else model.deliver(_index,_hosts)
+	if success:
+		committed.emit()
+		if _hosts.is_empty():
+			_index = -1
+	_redraw()
+
+func _detail() -> void:
+	var c := model.cards[_index]
+	var f := _frame(328,192)
+	var paper := _panel(f,&"SeasonCalendar",Rect2(11,10,306,136))
+	var status := _status(c)
+	_heading(paper,c,status,306)
+	var source: String = {"farming":tr("직접 기른"),"foraging":tr("직접 채집한"),"installation":tr("직접 만든"),
+		"logging":tr("직접 벤") if c.id=="wood" else tr("직접 쪼갠")}[model.skill_of(c)]
+	_icon(paper,model.inventory.catalog[c.id].icon,Rect2(15,49,26,26))
+	_text(paper,source+" · "+_amount(c,c.has("until")),Rect2(49,42,247,39),INK,2)
+	_text(paper,tr("납품처")+" · "+tr(Board.PLACES[c.who]),Rect2(16,81,277,21),INK,1)
+	_icon(paper,Coin,Rect2(16,106,16,16))
+	_text(paper,tr("%d원")%model.price(c),Rect2(37,104,110,19),INK,1)
+	_text(paper,_time(c),Rect2(155,104,132,19),MUTED,0,HORIZONTAL_ALIGNMENT_RIGHT)
+	var offer := status==-1
+	var delivery := status==1 and not _hosts.is_empty()
+	var left := _button(f,tr("대화하기") if delivery else (tr("닫기") if not _hosts.is_empty() else tr("목록으로")),
+		Rect2(24 if delivery or offer else 97,152,134,24),&"DialogueChoice",_continue_talk if delivery else _back)
+	left.grab_focus()
+	if offer or delivery:
+		var limit := offer and model.active_count()>=Board.LIMIT
+		var caption := tr("수락 한도 2건") if limit else (tr("수락하기") if offer else tr("납품하기"))
+		var submit := _button(f,caption,Rect2(170,152,134,24),&"TradeButton",_submit)
+		submit.disabled = limit
+
+func _redraw() -> void:
+	if not visible:
+		return
+	for child in $Backdrop.get_children():
+		$Backdrop.remove_child(child)
+		child.queue_free()
+	if _hosts.is_empty():
+		_list()
+	if _index>=0:
+		if _hosts.is_empty():
+			var dim := ColorRect.new()
+			dim.color = Color("170e09a5")
+			_put($Backdrop,dim,Rect2(Vector2.ZERO,$Backdrop.size))
+			dim.mouse_filter = Control.MOUSE_FILTER_STOP
+			for node in $Backdrop.get_child(0).get_children():
+				if node is Button:
+					node.disabled = true
+		_detail()
+	_layout()

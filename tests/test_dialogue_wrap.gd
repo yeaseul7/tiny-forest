@@ -11,6 +11,7 @@ const SOURCES := [
 	"res://features/greeting/new_regular.gd",
 	"res://features/greeting/couple_dialogue.gd",
 	"res://features/greeting/sundeok.gd",
+	"res://features/greeting/poppy_visit.gd",
 ]
 const LOCALES := ["ko", "en", "ja", "zh_CN"]
 # 기본 704×448 화면의 대화창 본문 폭·높이. 상점은 닫기와 납품 버튼 공간을 제외한다.

@@ -229,6 +229,8 @@ func field_action(aim: Vector2i, work_cell: Vector2i) -> StringName:
 			return &"cabin"
 		if grid.couple_home.lot.has_area() and _points_at_door(grid.couple_home.door_foot(), 1.0, grid.couple_home.HOUSE_HEIGHT_SCALE):
 			return &"couple_home"
+		if grid.grandmother_home.lot.has_area() and _points_at_door(grid.grandmother_home.door, 1.0):
+			return &"grandmother_home"
 		if _points_at_woody_house():
 			return &"woody_home"
 		if _points_at_home(aim):

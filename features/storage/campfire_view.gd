@@ -39,10 +39,10 @@ func set_burning(value: bool) -> void:
 		light.hide()
 		smoke.hide()
 
-func update_light(evening: bool) -> void:
-	light.visible = evening and burning
+func update_light(strength: float) -> void:
+	light.visible = strength > 0.0 and burning
 	if light.visible:
-		light.energy = 0.48 + 0.025 * frame
+		light.energy = strength * (0.63 + 0.02 * frame)
 
 func _process(delta: float) -> void:
 	if not burning:

@@ -70,7 +70,7 @@ static func apply(previous: FarmGrid, settings: Resource, data: Dictionary, cata
 static func _building_at(grid: FarmGrid, cell: Vector2i) -> bool:
 	return (grid.cabin_lot.has_point(cell) or grid.woody_lot.has_point(cell)
 		or grid.headman_lot.has_point(cell) or grid.couple_home.lot.has_point(cell)
-		or grid.village_hall.lot.has_point(cell) or grid.shop_bounds.intersects(Rect2(Vector2(cell) * grid.tile_size, Vector2.ONE * grid.tile_size)))
+		or grid.grandmother_home.contains(cell) or grid.village_hall.lot.has_point(cell) or grid.shop_bounds.intersects(Rect2(Vector2(cell) * grid.tile_size, Vector2.ONE * grid.tile_size)))
 
 static func _new_obstacle(grid: FarmGrid, cell: Vector2i) -> bool:
 	return (_building_at(grid, cell) or grid.tree_feet.has(cell) or grid.yard_props.has(cell)

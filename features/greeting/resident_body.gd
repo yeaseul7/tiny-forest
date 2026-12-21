@@ -1,5 +1,6 @@
 extends Sprite2D
 
+const GroundShadow := preload("res://features/farm/ground_shadow.gd")
 ## 필드에서 얼굴의 눈과 안경테가 구분되는 표시 배율. 발의 원점은 그대로 둔다.
 const FIELD_SCALE := 1.125
 const STAND_FRAME := {&"down": 0, &"left": 1, &"right": 2, &"up": 3}
@@ -27,7 +28,9 @@ var _frame := 0
 var _frame_time := 0.0
 var _until_action := 0.0
 var _rng := RandomNumberGenerator.new()
-var _talk_motion: Tween
+const Speech := preload("res://features/greeting/speech_motion.gd")
+var _talk_motion: Node
+var _ambient := false
 
 func _ready() -> void:
 	scale *= display_scale
@@ -54,7 +57,15 @@ func _ready() -> void:
 	if pose_frames != null:
 		_show_pose(&"idle", 0)
 
+func enable_sun_shadow() -> void:
+	# 부모는 기준 위치만 제공한다. 현재 표시 중인 자세의 원화와 발선을 사용한다.
+	GroundShadow.cast_sun(_walk, true)
+	GroundShadow.cast_sun(_pose, true)
+	if _boots != null:
+		GroundShadow.cast_sun(_boots, true)
+
 func walk(step: float, direction := Vector2.DOWN) -> void:
+	stop_talking()
 	_moving = true
 	_acting = false
 	_show_stride(_facing(direction), posmod(floori(step / TAU * 4), 4))
@@ -101,8 +112,12 @@ func _process(delta: float) -> void:
 	advance_idle(delta)
 
 func advance_idle(delta: float, allow_action := true) -> void:
+	if _talk_motion != null:
+		return
 	if _acting:
 		_advance(action_animation, delta)
+		if _ambient and not _acting:
+			start_remark()
 		return
 	var resting := not allow_action or _weather_calms()
 	if resting or action_animation == &"action":
@@ -153,34 +168,49 @@ func face_direction(direction: Vector2) -> void:
 func start_talking(farmer: Node2D) -> void:
 	stop_talking()
 	face_farmer(farmer)
-	var motion := ShaderMaterial.new()
-	motion.shader = preload("res://features/greeting/talk_motion.gdshader")
-	var sprite: CanvasItem = _pose if _pose.visible else _walk
-	sprite.material = motion
-	_talk_motion = create_tween().set_loops()
-	var animate := func(phase: float) -> void: motion.set_shader_parameter(&"phase", phase)
-	_talk_motion.tween_method(animate, 0.0, 1.0, 4.8)
+	if _pose.visible and _pose.texture == pose_frames.get_frame_texture(&"idle", 0):
+		_start_front_motion()
+	else:
+		_talk_motion = Speech.begin(_pose if _pose.visible else _walk)
 
-## 이장님은 발이 고정된 정면 원화로 한 번 끄덕이고 잠시 쉰다.
+func _start_front_motion() -> void:
+	var kind := Speech.Kind.TALK
+	if pose_frames == preload("res://assets/npcs/woody_poses.tres"):
+		kind = Speech.Kind.SCRATCH
+	elif pose_frames == preload("res://assets/npcs/shopkeeper_poses.tres"):
+		kind = Speech.Kind.WAVE
+	elif pose_frames == preload("res://assets/npcs/village_headman_poses.tres"):
+		kind = Speech.Kind.ELDER
+	_talk_motion = Speech.begin(_pose, kind)
+
 func start_front_talking() -> void:
-	if _talk_motion != null:
+	if _talk_motion != null and not _ambient:
 		return
+	stop_talking()
 	stand()
-	_talk_motion = create_tween().set_loops()
-	_talk_motion.tween_interval(0.3)
-	var frame_time := 1.0 / pose_frames.get_animation_speed(&"action")
-	for frame in pose_frames.get_frame_count(&"action"):
-		_talk_motion.tween_callback(_show_pose.bind(&"action", frame)).set_delay(frame_time)
-	_talk_motion.tween_callback(_show_pose.bind(&"idle", 0))
-	_talk_motion.tween_interval(3.0)
+	_start_front_motion()
+
+func start_remark() -> void:
+	if _moving or _talk_motion != null:
+		return
+	_ambient = true
+	# 도끼나 대패를 쓰고 있으면 마지막 작업 프레임 뒤에 손을 든다.
+	if not _acting:
+		stand()
+		_start_front_motion()
+
+func finish_remark() -> void:
+	if _ambient:
+		stop_talking()
 
 func stop_talking() -> void:
+	_ambient = false
 	if _talk_motion == null:
 		return
-	_talk_motion.kill()
+	_talk_motion.finish()
 	_talk_motion = null
-	_pose.material = null
-	_walk.material = null
+	if pose_frames != null and _pose.visible and not _acting:
+		stand()
 
 func _nearby_farmer() -> Node2D:
 	var farmer := get_tree().get_first_node_in_group(&"farmer") as Node2D

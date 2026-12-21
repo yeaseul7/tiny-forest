@@ -8,6 +8,18 @@ const FarmGrid := preload("res://features/farm/farm_grid.gd")
 var _greeting: Greeting
 var _inventory: RefCounted
 var _has_shop: bool
+var _board: RefCounted
+var _poppy: Node
+
+func track_poppy(visit: Node) -> void:
+	_poppy = visit
+	visit.changed.connect(_refresh)
+	_refresh()
+
+func track_board(board: RefCounted) -> void:
+	_board = board
+	_board.changed.connect(_refresh)
+	_refresh()
 
 func set_folded(folded: bool) -> void:
 	$Content.visible = not folded
@@ -60,10 +72,27 @@ func _refresh() -> void:
 		title = tr("이장님 · 김장 준비 완료") if quantity == Greeting.KIMJANG_QUANTITY else tr("이장님 · 김장 준비")
 		headman_task = tr("이장님께 쪽파 전달") + "  %d/%d" % [quantity, Greeting.KIMJANG_QUANTITY]
 	_present($Content/Title, $Content/Action, title, headman_task)
+	var fence_task := ""
+	if _poppy != null and _poppy.stage == _poppy.Stage.FENCE:
+		fence_task = tr("밭 주변에 울타리 설치하기") + "  %d/%d" % [_poppy.fence_count(), _poppy.GOAL]
+	_present($Content/PoppyTitle, $Content/Poppy, tr("뽀삐야! 안돼!"), fence_task)
 	var count := 0
-	for heading: Label in [$Content/SetupTitle, $Content/Title, $Content/OrderTitle, $Content/WoodyTitle]:
+	for heading: Label in [$Content/SetupTitle, $Content/Title, $Content/OrderTitle, $Content/WoodyTitle, $Content/PoppyTitle]:
 		if heading.visible:
 			count += 1
+	if _board != null:
+		var lines := PackedStringArray()
+		for card: Dictionary in _board.cards:
+			if card.has("until"):
+				var amount: int = _board.available(card)
+				var task := tr("%s %d / %d") % [tr(_inventory.catalog[card.id].display_name), amount, card.qty]
+				if amount == card.qty:
+					task += " · " + tr(_board.PLACES[card.who])
+				lines.append(task)
+		$Content/BoardTitle.visible = not lines.is_empty()
+		$Content/BoardTasks.visible = not lines.is_empty()
+		$Content/BoardTasks.text = "\n".join(lines)
+		count += lines.size()
 	$Summary.text = tr("이벤트 (%d)") % count
 	visible = count > 0
 

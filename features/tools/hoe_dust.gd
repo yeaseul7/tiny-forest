@@ -21,7 +21,7 @@ func _on_hoe_frame_changed() -> void:
 	if animation_name.begins_with("hands_"):
 		contact = Vector2(_player.facing) * 6.0
 	var pixel_scale: float = _player.grid.tile_size / 32.0
-	position = _visual.position + contact * pixel_scale
+	position = _visual.position + contact * _visual.display_scale
 	scale = Vector2.ONE * pixel_scale / art_density
 	offset = sprite_frames.get_frame_texture(&"puff", 0).get_size() / 2.0 - source_foot
 	stop()

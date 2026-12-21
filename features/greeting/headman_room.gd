@@ -23,6 +23,7 @@ const WALK_SPEED := 80.0
 var facing := Vector2i.LEFT
 
 func _ready() -> void:
+	guest.scale *= guest.art.display_scale
 	background.scale = Vector2.ONE * ROOM_SCALE
 	$Layout/Vignette.scale = background.scale * background.texture.get_size() / $Layout/Vignette.texture.get_size()
 	host.set_process(false)

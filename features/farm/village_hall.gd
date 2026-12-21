@@ -40,7 +40,7 @@ func configure(grid: RefCounted, occupied := {}, saved: Variant = null, player_c
 		var area := Rect2i(cell - Vector2i(5,4), Vector2i(11,7))
 		if not world.encloses(area) or (cell != saved and area.has_point(player_cell)):
 			continue
-		if not _available(grid, area, occupied):
+		if not available(grid, area, occupied):
 			continue
 		world_bounds = Rect2(Vector2(area.position) * grid.tile_size, Vector2(area.size) * grid.tile_size)
 		lot = area
@@ -59,7 +59,7 @@ func canopy_covers_yard(foot: Vector2, pixel: float) -> bool:
 		return false
 	return yard.intersects(Rect2(foot - Vector2(40,96) * pixel, Vector2(80,99) * pixel))
 
-func _available(grid: RefCounted, area: Rect2i, occupied: Dictionary) -> bool:
+func available(grid: RefCounted, area: Rect2i, occupied: Dictionary) -> bool:
 	for lot_area: Rect2i in [grid.cabin_lot, grid.woody_lot, grid.headman_lot, grid.couple_home.lot]:
 		if lot_area.has_area() and area.intersects(lot_area):
 			return false

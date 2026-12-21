@@ -29,26 +29,28 @@
   {
     "path": "assets/npcs/farm_couple_porch.png",
     "source": [
-      "assets/concepts/art-direction-v2/character-motion/sources/couple_porchtime.png"
+      "assets/npcs/farm_couple_idle.png",
+      "assets/concepts/farm-couple/directional-heads-source.png"
     ],
-    "before": "f2b614609b80a699cfaa68023e3494cd31076804e17999acf9128e9d0086212f",
-    "after": "0e1b282fa33806e98fa67030d9e88939413fa94831b4ece4980f5bde730d44b3"
+    "before": "0e1b282fa33806e98fa67030d9e88939413fa94831b4ece4980f5bde730d44b3",
+    "after": "fb67ee7611a0c7e1b62175310bca153f425cb6debbf04f89fa52150f8f72028c"
   },
   {
     "path": "assets/npcs/farm_couple_tea.png",
     "source": [
-      "assets/concepts/art-direction-v2/character-motion/sources/couple_porchtime.png"
+      "assets/npcs/farm_couple_idle.png"
     ],
-    "before": "42ea97cafbdc75ce7dba67faec85caa9cf614472d66dc2fcda0ff55b8e887ac6",
-    "after": "3457a9cc22b73ae16f7f1d556478b6a6afef701bd6379ea6fb7d79cee45aa5aa"
+    "before": "3457a9cc22b73ae16f7f1d556478b6a6afef701bd6379ea6fb7d79cee45aa5aa",
+    "after": "48f78d3e772c4982eeacc02e71e2c67920e50b0d92d08d95613b0c1c783ca33c"
   },
   {
     "path": "assets/npcs/farm_couple_walk.png",
     "source": [
-      "assets/concepts/art-direction-v2/character-motion/sources/couple.png"
+      "assets/npcs/farm_couple_idle.png",
+      "assets/concepts/farm-couple/directional-heads-source.png"
     ],
-    "before": "f912a8f965058ef5533838a78b0dd9ba9151db527b2c17ac407e0448c81e4428",
-    "after": "bcff84571ecd3388f7f39047ba5a6a1d3c4b78dd6e274edd3c212d559bb9b9c8"
+    "before": "bcff84571ecd3388f7f39047ba5a6a1d3c4b78dd6e274edd3c212d559bb9b9c8",
+    "after": "ed83ba8ff142b89d89fe7c5ed7416b6e5a8433eb0c2bb1a9473aaa8ab42c10ac"
   },
   {
     "path": "assets/npcs/shopkeeper.png",
@@ -299,5 +301,15 @@
     ],
     "before": "6e50d7056a0504e9b0082c7b5326f929333502354b0e502e3ab8ee357f666edb",
     "after": "be6a67887bf656a548999785b4776fd7d466be39ea4b357ea3bc5b23839cb33d"
+  },
+  {
+    "path": "assets/npcs/farm_couple_rise.png",
+    "source": [
+      "assets/npcs/farm_couple_idle.png",
+      "assets/npcs/farm_couple_porch.png",
+      "assets/npcs/farm_couple_walk.png"
+    ],
+    "before": "6d480d0a21cf638d2a0a37dd939a2a674875e51108a4e8716f210410dee211c0",
+    "after": "1a52f8b876a7517ff3c6794393730f41c694b44aa6a8e591ec1fbdc4af014b7e"
   }
 ]

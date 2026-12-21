@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/ui/recipe_popup.gd" id="script"]
+[ext_resource type="PackedScene" path="res://features/ui/recipe_reward.tscn" id="reward"]
+[ext_resource type="PackedScene" path="res://features/ui/wood_frame.tscn" id="wood_frame"]
+[ext_resource type="Texture2D" path="res://assets/ui/workbench_hammer.png" id="hammer"]
+
+[node name="RecipePopup" type="ColorRect"]
+script = ExtResource("script")
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.09, 0.065, 0.042, 0.42)
+mouse_force_pass_scroll_events = false
+texture_filter = 1
+
+[node name="Frame" parent="." instance=ExtResource("wood_frame")]
+offset_right = 288
+offset_bottom = 132
+
+[node name="RecipeReward" parent="Frame" instance=ExtResource("reward")]
+unique_name_in_owner = true
+anchor_right = 1.0
+offset_left = 16
+offset_top = 12
+offset_right = -16
+offset_bottom = 82
+
+[node name="Rule" type="HSeparator" parent="Frame"]
+anchor_right = 1.0
+offset_left = 16
+offset_top = 85
+offset_right = -16
+offset_bottom = 87
+theme_type_variation = &"DialogueRule"
+mouse_filter = 2
+
+[node name="Station" type="HBoxContainer" parent="Frame"]
+offset_left = 16
+offset_top = 93
+offset_bottom = 117
+mouse_filter = 2
+
+[node name="Hammer" type="TextureRect" parent="Frame/Station"]
+texture = ExtResource("hammer")
+stretch_mode = 3
+mouse_filter = 2
+
+[node name="Workbench" type="Label" parent="Frame/Station"]
+text = "목조 제작대"
+mouse_filter = 2
+
+[node name="RecipeConfirm" type="Button" parent="Frame"]
+unique_name_in_owner = true
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -88
+offset_top = 93
+offset_right = -16
+offset_bottom = 117
+theme_type_variation = &"CraftButton"
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = "확인"

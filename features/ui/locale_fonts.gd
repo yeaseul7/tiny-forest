@@ -22,12 +22,20 @@ static func apply(locale: String) -> void:
 	var body := FontVariation.new()
 	body.base_font = family.front()
 	body.spacing_glyph = 1 if language == "ko" else 0
-	# 가로줄과 빼기 기호까지 같은 픽셀 밀도로 표시한다.
+	# 기본 글꼴에 없는 달 기호 등은 기존 라틴 픽셀 글꼴에서 보충한다.
+	var symbols: Font = FAMILIES.en.front()
+	var fallback: Array[Font] = []
 	if language != "ko":
-		body.fallbacks = [KOREAN]
+		fallback.append(KOREAN)
+	if language in ["ko", "ja"]:
+		fallback.append(symbols)
+	body.fallbacks = fallback
 	THEME.set_default_font(body)
 	EMPHASIS.set_base_font(family.back())
+	EMPHASIS.set_fallbacks([KOREAN, symbols] if language in ["ko", "ja"] else [KOREAN])
 	var heading: Font = preload("res://assets/fonts/Galmuri14.ttf") if language == "ko" else EMPHASIS
+	if language == "ko":
+		heading.fallbacks = [symbols]
 	for role: StringName in [&"PageTitle", &"WoodHeading", &"SkillTip"]:
 		THEME.set_font(&"font", role, heading)
 		THEME.set_font_size(&"font_size", role, 15 if language == "ko" else 12)

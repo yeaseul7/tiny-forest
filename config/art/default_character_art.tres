@@ -10,6 +10,7 @@ frames = ExtResource("2")
 shadow = ExtResource("3")
 
 density = 1.5
+display_scale = 1.2
 idle_foot = Vector2(24, 66)
 work_foot = Vector2(36, 78)
 hoe_contacts = PackedVector2Array(5, 7, -16, 5, 17, 0, 11, -8)

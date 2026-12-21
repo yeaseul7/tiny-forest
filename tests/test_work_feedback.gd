@@ -32,7 +32,7 @@ func run() -> void:
 	check(dust.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "Dust uses nearest filter")
 	check(not dust.sprite_frames.get_animation_loop(&"puff"), "Dust burst is finite")
 	check(not indicator.visible and not indicator.is_processing(), "대기 중에는 게이지가 숨겨지고 재생하지 않는다")
-	check(indicator.position - visual.position == Vector2(0, -42), "작업 게이지는 머리 위에 배치한다")
+	check(indicator.position - visual.position == Vector2(0, -50) and indicator.scale == Vector2.ONE, "기존 크기의 게이지를 확대된 머리 위에 배치한다")
 	var meter: ProgressBar = indicator.get_node("%Meter")
 	check(indicator.get_node("Frame").size == Vector2(22, 6), "머리 위 22×6 논리 픽셀")
 	visual.pause()
@@ -52,7 +52,7 @@ func run() -> void:
 		check(not dust.visible, "No burst before ground impact")
 		visual.frame = 3
 		check(dust.visible and dust.is_playing(), "Ground impact starts dust")
-		check(dust.position - visual.position == entry[1], "Dust follows directional hoe contact")
+		check((dust.position - visual.position).is_equal_approx(entry[1] * 1.2), "흙먼지가 확대된 호미날의 타격 위치를 따른다")
 		var strike := held.sprite_frames.get_frame_texture(held.animation, held.frame).get_image()
 		var blade_tip := Vector2i(((dust.position - held.position) / held.scale - held.offset + Vector2(strike.get_size()) / 2.0).floor())
 		var contact_pixels := strike.get_region(Rect2i(blade_tip - Vector2i.ONE, Vector2i(3, 3)))

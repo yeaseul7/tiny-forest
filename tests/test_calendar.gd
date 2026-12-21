@@ -16,7 +16,33 @@ func check(ok: bool, description: String) -> void:
 		failures += 1
 		push_error(description)
 
+func check_resident_shadows(game: Node) -> void:
+	var farm := game.get_node("Farm")
+	var projection: Material = farm.get_node("Player/Visual/SunShadow").material
+	for path in ["Sundeok", "FarmView/FarmCouple", "FarmView/GrandmotherDog", "SmallHome/Build"]:
+		var shadow := farm.get_node_or_null(path + "/SunShadow") as Node2D
+		check(shadow != null and shadow.material == projection, path + " 주인공과 동일한 시간·날씨별 그림자")
+	for path in ["Headman/Art/Body", "FarmView/Shopkeeper", "FarmView/Woody", "SmallHome/Woody", "WoodyGuest"]:
+		var body = farm.get_node(path)
+		for sprite in [body._walk, body._pose, body._boots]:
+			if sprite != null:
+				var shadow := sprite.get_node_or_null("SunShadow") as Node2D
+				check(shadow != null and shadow.material == projection, path + " 자세별 그림자 연결")
+	var visitor = farm.get_node("WoodyGuest")
+	check(visitor.get_child_count() == 2, "방문용 우디는 걷기와 대기 원화를 한 벌만 사용")
+	for path in ["FirstGreeting/Interior", "HUD/CabinRoom", "HUD/ShopRoom", "HUD/WoodyRoom", "HUD/CoupleRoom", "HUD/GrandmotherRoom"]:
+		check(game.get_node(path).find_children("SunShadow", "", true, false).is_empty(), path + " 실내 인물과 강아지의 햇빛 그림자 제외")
+
 func run() -> void:
+	var sky := preload("res://features/world/weather_view.gd")
+	var dawn := sky.sun_at(6, 0)
+	var noon := sky.sun_at(13, 0)
+	var dusk := sky.sun_at(18.5, 0)
+	check(dawn.x > sky.sun_at(9, 0).x and noon.x == 0 and dusk.x < sky.sun_at(16, 0).x, "아침과 저녁에 반대쪽으로 길어지는 그림자")
+	check(noon.y < dawn.y and noon.y < dusk.y and noon.w == 0, "정오에는 짧은 그림자와 원색")
+	check(dusk.z > sky.sun_at(21, 0).z and sky.sun_at(21, 0).w == 0, "밤에는 직사광이 사라지고 그림자가 약해진다")
+	check(sky.sun_at(6, 1).z < dawn.z and sky.sun_at(6, 1).w == 0, "흐린 날에는 직사광 감소")
+	check(sky.sun_at(22, 0).is_equal_approx(dawn), "날짜가 바뀌는 순간에도 연속적인 햇빛")
 	var clock := Calendar.new()
 	check(clock.date_text() == "1년차 · 봄 1일차", "새 달력")
 	check(clock.hour == 6.0 and clock.EVENING_START == 675.0, "오전 6시 시작과 저녁 방문 시점 유지")
@@ -75,6 +101,8 @@ func run() -> void:
 	var moon: Label = next.get_node("HUD/Calendar/%Moon")
 	var weather_icon: TextureRect = next.get_node("HUD/Calendar/%WeatherIcon")
 	var glow: Sprite2D = next.get_node("Farm/FarmView/StarterCabin/WindowGlow")
+	check(next.has_node("Farm/Player/Visual/SunShadow") and next.has_node("Farm/FarmView/StarterCabin/SunShadow"), "플레이어와 텐트 원화에 방향 그림자 연결")
+	check_resident_shadows(next)
 	check(not glow.visible, "해 지기 전에는 텐트 불빛을 숨긴다")
 	check(time.text == "16:40" and field.visible and is_equal_approx(field.material.get_shader_parameter("hour"), next.calendar.hour), "불러온 시각과 빛 즉시 복원")
 	var jingle: AudioStreamPlayer = next.get_node("NewDayJingle")
@@ -85,7 +113,7 @@ func run() -> void:
 	check(time.text == "18:00" and field.material.get_shader_parameter("hour") == 18.0, "저녁 시작")
 	next._process(112.5)
 	check(time.text == "20:00" and field.material.get_shader_parameter("hour") == 20.0, "밤 시작")
-	check(moon.visible and not weather_icon.visible and glow.visible, "맑은 밤에는 달과 텐트 불빛을 켠다")
+	check(moon.visible and not weather_icon.visible and glow.visible and glow.get_node("Spill").energy > 0, "맑은 밤에는 달과 텐트 불빛을 켠다")
 	var forecast := preload("res://config/weather/forecast.tres")
 	next.get_node("HUD/Calendar").show_weather(forecast.by_id(&"rain"))
 	check(not moon.visible and weather_icon.visible and weather_icon.texture == forecast.by_id(&"rain").icon, "비 오는 밤에는 날씨 표시를 유지한다")

@@ -142,7 +142,7 @@ func _try_visit() -> void:
 	wait_at_home()
 	elapsed = DELAY - 1.0
 
-func tick(delta: float, available: bool) -> void:
+func tick(delta: float, available: bool, can_start := true) -> void:
 	if step == Step.OFF or step == Step.RETURN:
 		return
 	if step == Step.WAIT:
@@ -152,7 +152,7 @@ func tick(delta: float, available: bool) -> void:
 			return
 		if available:
 			elapsed = minf(DELAY, elapsed + delta)
-			if elapsed >= DELAY and _player.position.distance_to(_entry) <= 8 * _grid.tile_size:
+			if can_start and elapsed >= DELAY and _player.position.distance_to(_entry) <= 8 * _grid.tile_size:
 				_try_visit()
 		return
 	elapsed += delta

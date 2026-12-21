@@ -93,7 +93,7 @@ func _place_east_groves(reserved: Dictionary) -> void:
 	var spacing_squared := float(_grid.tile_size * _grid.layout.village_grove_spacing) ** 2
 	for entry: Vector3i in _grid.layout.east_groves:
 		var cell := origin + Vector2i(entry.x, entry.y)
-		if not _grid.contains(cell) or reserved.has(cell) or _grid.regrown_trees.has(cell) or _grid.is_shop_clearing(cell) or _couple_tree_clearance.has_point(cell):
+		if not _grid.contains(cell) or reserved.has(cell) or _grid.regrown_trees.has(cell) or _grid.is_shop_clearing(cell) or _grid.grandmother_home.blocks_tree(cell) or _couple_tree_clearance.has_point(cell):
 			continue
 		var foot := _tree_foot(cell, hash(Vector3i(cell.x, cell.y, _grid.world_seed)))
 		if _grid.near_trail(Vector2(cell) + Vector2(0.5, 0.5), 1.65) or _grid.near_trail(foot / _grid.tile_size, 1.65):
@@ -174,7 +174,7 @@ func update_focus(foot: Vector2, direction: Vector2) -> void:
 	var home_margin := 7 if _view.visible else 4
 	var home_visible: bool = _grid.home.has_point(cell) or _grid.home.intersects(cells.grow(home_margin))
 	var shop_visible: bool = _grid.shop_bounds.has_area() and visible_world.intersects(_grid.shop_bounds.grow(_grid.tile_size * 2))
-	home_visible = home_visible or shop_visible or _grid.village_hall.lot.intersects(cells)
+	home_visible = home_visible or shop_visible or _grid.village_hall.lot.intersects(cells) or _grid.grandmother_home.lot.intersects(cells)
 	if _view.visible != home_visible:
 		_grid.set_home_trees_loaded(home_visible)
 		_view.set_home_loaded(home_visible)
@@ -301,7 +301,7 @@ func _tree_bounds(foot: Vector2) -> Rect2:
 
 # 처음 방문하지 않은 청크도 실제 생성 때와 같은 위치를 돌려준다.
 func _native_foot(cell: Vector2i, bits: int) -> Vector2:
-	if _reserved_cells.has(cell) or _grid.regrown_trees.has(cell) or _couple_tree_clearance.has_point(cell) or _grid.village_paths.hall_cells.has(cell) or _grid.village_hall.lot.has_point(cell) or _grid.village_hall.canopy_covers_yard(_tree_foot(cell, bits), _grid.tile_size / 32.0):
+	if _reserved_cells.has(cell) or _grid.regrown_trees.has(cell) or _grid.grandmother_home.blocks_tree(cell) or _couple_tree_clearance.has_point(cell) or _grid.village_paths.hall_cells.has(cell) or _grid.village_hall.lot.has_point(cell) or _grid.village_hall.canopy_covers_yard(_tree_foot(cell, bits), _grid.tile_size / 32.0):
 		return Vector2.INF
 	if _east_groves.has(cell):
 		return _tree_foot(cell, bits)
@@ -360,7 +360,7 @@ func _fill_cell(chunk: Chunk, cell: Vector2i) -> void:
 	var edge := _forest_edge_weight(Vector2(cell) + Vector2(0.5, 0.5))
 	var bits := hash(Vector3i(cell.x, cell.y, _grid.world_seed))
 	chunk.ground.set_cell(cell, 0, Vector2i(bits % 4, 0))
-	if _grid.couple_home.lot.has_point(cell) or _grid.village_paths.hall_cells.has(cell) or _grid.home.has_point(cell) or _grid.is_shop_clearing(cell) or _grid.village_hall.lot.has_point(cell):
+	if _grid.grandmother_home.contains(cell) or _grid.couple_home.lot.has_point(cell) or _grid.village_paths.hall_cells.has(cell) or _grid.home.has_point(cell) or _grid.is_shop_clearing(cell) or _grid.village_hall.lot.has_point(cell):
 		return
 	var point := Vector2(cell) + Vector2(0.5, 0.5)
 	if _grid.near_trail(point, 1.65):
@@ -481,7 +481,7 @@ func tree_covers_ground(cell: Vector2i) -> bool:
 
 func is_open_grass(cell: Vector2i, bare_ground := false) -> bool:
 	var point := Vector2(cell) + Vector2(0.5, 0.5)
-	if _grid.village_paths.hall_cells.has(cell) or _grid.village_hall.lot.has_point(cell) or _grid.is_shop_clearing(cell) or _grid.near_trail(point, 1.4):
+	if _grid.grandmother_home.contains(cell) or _grid.village_paths.hall_cells.has(cell) or _grid.village_hall.lot.has_point(cell) or _grid.is_shop_clearing(cell) or _grid.near_trail(point, 1.4):
 		return false
 	var edge := _forest_edge_weight(point)
 	var bits := hash(Vector3i(cell.x, cell.y, _grid.world_seed))
@@ -521,7 +521,7 @@ func _regrow_in_chunk(origin: Vector2i, player_cell: Vector2i, camera_rect: Rect
 	for offset in area.get_area():
 		var index := (start + offset) % area.get_area()
 		var cell := area.position + Vector2i(index % area.size.x, index / area.size.x)
-		if _couple_tree_clearance.has_point(cell) or _grid.village_paths.hall_cells.has(cell) or _grid.village_hall.canopy_covers_yard(_grid.cell_center(cell), _grid.tile_size / 32.0):
+		if _grid.grandmother_home.blocks_tree(cell) or _couple_tree_clearance.has_point(cell) or _grid.village_paths.hall_cells.has(cell) or _grid.village_hall.canopy_covers_yard(_grid.cell_center(cell), _grid.tile_size / 32.0):
 			continue
 		if _grid.home.has_point(cell) or _grid.felled_cells.has(cell) or _grid.cleared_meadow.has(cell) or _grid.is_farmland(cell) or cell == player_cell or _grid.forage.has(cell) or _grid.picked_bush_cells.has(cell) or _grid.has_ground_object(cell):
 			continue

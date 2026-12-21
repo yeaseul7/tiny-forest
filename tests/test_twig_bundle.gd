@@ -76,6 +76,7 @@ func check_chest_shop() -> void:
 	check(shop.selected == "camp_bed" and not buy.disabled, "간이 침대 구매 가능")
 	click(buy)
 	check(inv.quantity("camp_bed") == 1 and inv.money == 0, "간이 침대 150원 결제")
+	check(not shop.get_node("RecipePopup").visible, "일반 상품은 제작법 팝업을 표시하지 않음")
 	preload("res://tests/mission_fixture.gd").foraging(inv.progression)
 	shop._choose_category(shop.CATALOG.category_for(inv.catalog.weed))
 	await process_frame
@@ -85,6 +86,10 @@ func check_chest_shop() -> void:
 		await process_frame
 	click(buy)
 	check(inv.progression.learned.has(RECIPE) and inv.progression.learned.has(CHEST) and inv.money == 0, "상점에서 선택한 더미 제작법만 습득")
+	var popup = shop.get_node("RecipePopup")
+	check(popup.is_visible_in_tree() and popup.get_node("%RecipeReward/Well/Product").texture == inv.catalog.twig_bundle.icon, "무료 제작법도 같은 습득 팝업에 표시")
+	tap(KEY_ENTER)
+	check(not popup.visible and shop.selected == RECIPE and shop.controls.get_node("%LearnedStatus").is_visible_in_tree(), "Enter로 확인 후 습득한 더미 제작법으로 복귀")
 	farm.free()
 
 func capture(label: String) -> void:

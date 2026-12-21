@@ -1,6 +1,8 @@
 extends ColorRect
 
 signal conversation_closed
+signal sale_settled
+signal bargain_replied(answer: String)
 signal first_order_accepted(answer: String)
 signal first_order_declined
 signal order_filled(amount_paid: int)
@@ -24,11 +26,25 @@ const SHOP_ICONS = {
 	"young_radish": preload("res://assets/items/shop/young_radish_produce.png"),
 	"pea": preload("res://assets/items/shop/pea_produce.png"),
 }
-enum Page { CLOSED, ENTERING, TALK, BUY, SELL, LEAVING, BARGAIN }
+enum Page { CLOSED, ENTERING, TALK, BUY, SELL, LEAVING, BARGAIN, BARGAIN_REPLY, BARGAIN_FEEDBACK }
 enum Mood { NEUTRAL, HAPPY, SURPRISED, WORRIED }
 enum Conversation { GREETING, OFFER, DEFERRED }
 # 수락·납품 감사 인사를 읽을 시간. 이후 대화창이 저절로 닫힌다.
 const THANKS_HOLD := 3.0
+const SUCCESS_LINES := [
+	"좋아요, 그 값에 살게요!",
+	"하하, 제가 졌어요! 그 값으로 하죠.",
+	"이렇게 싱싱한데, 더 드려야죠!",
+	"흥정도 잘하시네요! 그 값에 주세요.",
+	"금방 다 팔리겠어요! 제가 살게요.",
+]
+const REFUSAL_LINES := [
+	"아이고, 저도 좀 남겨야죠!",
+	"그럼 제가 손해인데요!",
+	"조금만 양보해 주세요!",
+	"그 가격은 좀 어려워요.",
+	"오늘은 이게 최선이에요!",
+]
 const WELCOME_LINE := "어서 오세요! 오늘은 어떤 걸 찾으세요?"
 # 다시 찾아온 손님에게 하는 평소 이야기. 기본 인사와 함께 무작위로 고른다.
 const DAILY_LINES := [
@@ -48,10 +64,13 @@ var calendar: RefCounted
 var _offer_step := 0
 var _basket: Dictionary
 var _order_sale := false
-var _asked := false
 var _offer_day := 0
+var _result_line := ""
+var _reply := ""
+var _last_bargain_lines: Dictionary[bool, String] = {}
 var _base_price := 0
 var _offer_price := 0
+var _offer_rates: Array[int] = []
 var _conversation := Conversation.GREETING
 var _daily_line := WELCOME_LINE
 var category: int = -1
@@ -80,9 +99,12 @@ func configure(model: RefCounted, actor: Node2D, request: ShopOrder, game_calend
 	%OfferNext.pressed.connect(_advance_offer)
 	%FirstOrder.pressed.connect(_accept_first_order.bind("accept"))
 	%CautiousOrder.pressed.connect(_accept_first_order.bind("hesitant"))
-	%AskMore.pressed.connect(_haggle)
-	%KeepGoods.pressed.connect(_cancel_sale)
+	%PriceSlider.value_changed.connect(_adjust_offer)
+	%CancelSale.pressed.connect(_cancel_sale)
 	%AcceptPrice.pressed.connect(_confirm_sale)
+	%ThanksReply.pressed.connect(_answer_bargain.bind("thanks"))
+	%NeutralReply.pressed.connect(_answer_bargain.bind("neutral"))
+	%ComplaintReply.pressed.connect(_answer_bargain.bind("complaint"))
 	%DeclineOrder.pressed.connect(_decline_first_order)
 	%ReviewOrder.pressed.connect(_review_first_order)
 	%TradeMenu.pressed.connect(_open_trade.bind(Page.BUY))
@@ -104,6 +126,7 @@ func configure(model: RefCounted, actor: Node2D, request: ShopOrder, game_calend
 	controls.get_node("%Quantity/%Max").pressed.connect(_set_max)
 	controls.get_node("%SellAll").pressed.connect(_toggle_sell_all)
 	controls.get_node("%Submit").pressed.connect(_submit)
+	$RecipePopup.confirmed.connect(_resume_purchase)
 	inventory.changed.connect(_inventory_changed)
 	inventory.progression.changed.connect(_inventory_changed)
 	var categories = catalog_view.get_node("%Tabs")
@@ -115,13 +138,26 @@ func _notification(what: int) -> void:
 		return
 	if page in [Page.BUY, Page.SELL]:
 		_refresh()
-	elif page == Page.BARGAIN:
+	elif _showing_bargain():
 		_show_price()
 	elif page == Page.TALK:
 		_greeting()
 
 func _input(event: InputEvent) -> void:
+	if $RecipePopup.visible:
+		$RecipePopup.handle_input(event)
+		return
 	if player == null or event.is_echo():
+		return
+	# 거래 버튼을 더블클릭해도 같은 위치에 나타난 답변을 선택하지 않는다.
+	if page == Page.BARGAIN_REPLY and event is InputEventMouseButton and event.double_click:
+		get_viewport().set_input_as_handled()
+		return
+	if page == Page.BARGAIN and event is InputEventKey and event.pressed and event.keycode in [KEY_LEFT, KEY_RIGHT]:
+		get_viewport().set_input_as_handled()
+		var step := 5 if event.shift_pressed else 1
+		%PriceSlider.value += step if event.keycode == KEY_RIGHT else -step
+		%AcceptPrice.grab_focus()
 		return
 	if page != Page.CLOSED and event.is_action_pressed("cancel_work"):
 		get_viewport().set_input_as_handled()
@@ -134,9 +170,20 @@ func _input(event: InputEvent) -> void:
 
 var ui_scale := 1.0
 
+func _showing_bargain() -> bool:
+	return page in [Page.BARGAIN, Page.BARGAIN_REPLY, Page.BARGAIN_FEEDBACK]
+
 func _fit_dialogue() -> void:
 	var dialogue: Control = %Dialogue
 	var screen := UiScale.safe_area(get_viewport(), get_window())
+	UiScale.center($RecipePopup/Frame, screen, ui_scale)
+	%GreetingBubble.visible = not _showing_bargain()
+	if _showing_bargain():
+		dialogue.get_node("Page/Rule").hide()
+		dialogue.size = Vector2(518, 176 if page == Page.BARGAIN_FEEDBACK else 232)
+		UiScale.center(dialogue, screen, ui_scale)
+		_show_price()
+		return
 	var width := minf(526, (screen.size.x - 24) / ui_scale)
 	var height := 196 if width < 450 else 176
 	dialogue.scale = Vector2.ONE * ui_scale
@@ -144,8 +191,6 @@ func _fit_dialogue() -> void:
 	dialogue.global_position = Vector2(screen.get_center().x - width * ui_scale * 0.5, screen.end.y - 12 - height * ui_scale).round()
 	if page == Page.TALK:
 		_greeting()
-	elif page == Page.BARGAIN:
-		_show_price()
 
 func _say(line: String, face: Mood, closing := false) -> void:
 	var label: Label = %Speech
@@ -168,9 +213,7 @@ func _say(line: String, face: Mood, closing := false) -> void:
 	label.set_deferred("size", bubble.size - speech_padding)
 	# 한 줄 24px, 줄 사이 4px에 구분선 위아래와 하단 여백을 더한다.
 	var rows := 2
-	if page == Page.BARGAIN:
-		rows = 2 if _asked else 3
-	elif _conversation == Conversation.DEFERRED:
+	if _conversation == Conversation.DEFERRED:
 		rows = 3
 	elif _conversation == Conversation.OFFER:
 		rows = 1 if _offer_step < 2 else 3
@@ -193,7 +236,7 @@ func _choices(enabled: bool) -> void:
 	var deciding := enabled and _conversation == Conversation.OFFER
 	var ready := enabled and first_order.ready_to_deliver(inventory)
 	%Leave.visible = enabled
-	%BargainChoices.visible = page == Page.BARGAIN
+	%BargainChoices.visible = _showing_bargain()
 	%OrderChoices.visible = deciding
 	%OfferNext.visible = _offer_step < 2
 	%FirstOrder.visible = _offer_step == 2
@@ -273,46 +316,107 @@ func _begin_sale(items: Dictionary, delivery: bool) -> void:
 		return
 	_basket = items.duplicate()
 	_order_sale = delivery
-	_asked = false
 	_offer_day = calendar.elapsed_days
 	_base_price = first_order.price(inventory, items) if delivery else inventory.sale_quote(items)
-	_offer_price = _base_price
+	_prepare_prices()
 	page = Page.BARGAIN
 	%Trade.hide()
 	%Dialogue.show()
 	_choices(false)
-	_show_price()
+	_fit_dialogue()
 	%AcceptPrice.grab_focus()
+
+# 올림 후 같은 금액은 첫 인상률만 남겨 한 칸 이동할 때마다 금액이 바뀌게 한다.
+func _prepare_prices() -> void:
+	_offer_rates.clear()
+	var previous := -1
+	for rate in range(inventory.MAX_MARKUP + 1):
+		var total: int = inventory.offer_total(_base_price, rate, _order_sale)
+		if total != previous:
+			_offer_rates.append(rate)
+			previous = total
+	%PriceSlider.set_value_no_signal(0)
+	%PriceSlider.max_value = _offer_rates.size() - 1
+
+func _selected_rate() -> int:
+	return _offer_rates[int(%PriceSlider.value)]
+
+func _adjust_offer(_value: float) -> void:
+	if page == Page.BARGAIN:
+		_show_price()
 
 func _show_price() -> void:
-	%AskMore.visible = not _asked
-	%AcceptPrice.text = tr("%d원에 팔기") % _offer_price
-	if not _asked:
-		_say(tr("직접 기르셨어요? 이 정도면 %d원 드릴게요. 어떠세요?") % _base_price, Mood.HAPPY)
-	elif _offer_price > _base_price:
-		_say(tr("하하, 흥정도 잘하시네요! 좋아요, 그 값에 살게요!"), Mood.HAPPY)
+	var item: Resource = inventory.catalog[first_order.terms.id if _order_sale else _basket.keys().front()]
+	%CropIcon.texture = SHOP_ICONS.get(item.id, item.icon)
+	%CropName.text = "%s × %d" % [tr(item.display_name), first_order.count_items(_basket)]
+	%BasePrice.text = tr("기본가 %d원") % _base_price
+	var rate := _selected_rate()
+	var choosing := page == Page.BARGAIN
+	%Adjust.visible = choosing
+	%Deal.visible = choosing
+	%SaleDone.visible = not choosing
+	%BargainReplies.visible = page == Page.BARGAIN_REPLY
+	%BottomRule.visible = page != Page.BARGAIN_FEEDBACK
+	if choosing:
+		_offer_price = inventory.offer_total(_base_price, rate, _order_sale)
+		%MinPrice.text = tr("%d원") % _base_price
+		%MaxPrice.text = tr("%d원") % inventory.offer_total(_base_price, inventory.MAX_MARKUP, _order_sale)
+	%OfferTotal.text = tr("%d원") % _offer_price
+	var accepted := _offer_price > _base_price
+	%BasePrice.visible = not choosing and accepted
+	%Extra.visible = accepted
+	%Extra.text = "+" + tr("%d원") % (_offer_price - _base_price)
+	if page == Page.BARGAIN_REPLY:
+		%ThanksReply.text = tr("잘 쳐 주셔서 고마워요!") if accepted else tr("괜찮아요. 늘 사 주셔서 고마워요!")
+		%ComplaintReply.text = tr("겨우 그만큼 더 주시는 거예요?") if accepted else tr("다른 데서 팔 걸 그랬네요.")
+		_react(tr(_result_line), Mood.HAPPY if accepted else Mood.WORRIED)
+	elif page == Page.BARGAIN_FEEDBACK:
+		match _reply:
+			"thanks": _react(tr("다음에도 좋은 물건 부탁해요!"), Mood.HAPPY)
+			"neutral": _react(tr("다음에 또 봬요!"), Mood.NEUTRAL)
+			"complaint": _react(tr("저도 나름 신경 쓴 건데요…"), Mood.WORRIED)
 	else:
-		_say(tr("아이고, 저도 조금은 남겨야죠! 처음 부른 값에 주시면 안 될까요?"), Mood.WORRIED)
+		_show_reaction(rate)
 
-func _haggle() -> void:
-	if page != Page.BARGAIN or _asked:
-		return
-	_offer_price = inventory.bargain_price(_basket, _base_price, _offer_day, player.grid.world_seed, _order_sale)
-	if _offer_price == 0 or calendar.elapsed_days != _offer_day:
-		_cancel_sale()
-		return
-	_asked = true
-	_show_price()
-	%AcceptPrice.grab_focus()
+func _show_reaction(effective: int) -> void:
+	if effective == 0:
+		_react(tr("얼마면 될까요?"), Mood.HAPPY)
+	elif effective <= 5:
+		_react(tr("오, 그 정도면 좋죠!"), Mood.HAPPY)
+	elif effective <= 10:
+		_react(tr("계산 좀 해 볼게요."), Mood.NEUTRAL)
+	elif effective <= 15:
+		_react(tr("어머, 그만큼이요?"), Mood.SURPRISED)
+	else:
+		_react(tr("그럼 남는 게 없겠어요…"), Mood.WORRIED)
+
+# 정산 때 한 번 고르고 창 크기나 언어가 바뀌어도 같은 대사를 표시한다.
+func _bargain_line(accepted: bool) -> String:
+	var choices := (SUCCESS_LINES if accepted else REFUSAL_LINES).duplicate()
+	choices.erase(_last_bargain_lines.get(accepted, ""))
+	var line: String = choices.pick_random()
+	_last_bargain_lines[accepted] = line
+	return line
+
+func _react(line: String, face: Mood) -> void:
+	%Reaction.language = DialogueWrap.language()
+	%Reaction.text = line
+	%Portrait.texture = portrait_for(face)
+
+func _sale_valid() -> bool:
+	if calendar.elapsed_days != _offer_day or inventory.bargain_crop(_basket).is_empty():
+		return false
+	return not _order_sale or (first_order.active(inventory) and first_order.basket(inventory) == _basket)
 
 func _cancel_sale() -> void:
-	if page != Page.BARGAIN:
-		return
+	if page == Page.BARGAIN:
+		_return_from_sale()
+
+func _return_from_sale() -> void:
 	page = Page.TALK
+	_fit_dialogue()
 	_choices(true)
-	if _order_sale:
-		_greeting()
-	else:
+	if not _order_sale:
 		var previous := selected
 		_open_trade(Page.SELL)
 		if slots.has(previous):
@@ -322,23 +426,48 @@ func _cancel_sale() -> void:
 func _confirm_sale() -> void:
 	if page != Page.BARGAIN:
 		return
-	if calendar.elapsed_days != _offer_day or inventory.bargain_crop(_basket).is_empty() or (_order_sale and first_order.basket(inventory) != _basket):
+	if not _sale_valid():
 		_cancel_sale()
 		return
-	var day := _offer_day if _asked else -1
-	if _order_sale:
-		var paid: int = inventory.fulfill_shop_order(first_order, day, player.grid.world_seed)
-		if paid <= 0:
-			_cancel_sale()
-			return
-		_say(tr("싱싱하네요! 고마워요, %s님!") % _customer(), Mood.HAPPY, true)
-		order_filled.emit(paid)
-		_close(THANKS_HOLD)
-	else:
-		inventory.sell(_basket, day, player.grid.world_seed)
+	var rate := _selected_rate()
+	var paid: int = inventory.settle_shop_sale(_basket, rate, first_order if _order_sale else null)
+	if paid <= 0:
 		_cancel_sale()
+		return
 	next_trade_ms = Time.get_ticks_msec() + 300
 	%Chime.play()
+	if rate > 0:
+		_offer_price = paid
+		_result_line = _bargain_line(paid > _base_price)
+		page = Page.BARGAIN_REPLY
+		_fit_dialogue()
+		%ThanksReply.grab_focus()
+	if _order_sale:
+		order_filled.emit(paid)
+	else:
+		sale_settled.emit()
+	if rate == 0:
+		_finish_sale()
+
+func _answer_bargain(answer: String) -> void:
+	if page != Page.BARGAIN_REPLY:
+		return
+	page = Page.BARGAIN_FEEDBACK
+	_reply = answer
+	_fit_dialogue()
+	bargain_replied.emit(answer)
+	await get_tree().create_timer(1.1).timeout
+	if page == Page.BARGAIN_FEEDBACK:
+		_finish_sale()
+
+func _finish_sale() -> void:
+	if not _order_sale:
+		_return_from_sale()
+		return
+	page = Page.TALK
+	_fit_dialogue()
+	_say(tr("싱싱하네요! 고마워요, %s님!") % _customer(), Mood.HAPPY, true)
+	_close(THANKS_HOLD)
 
 func _greeting() -> void:
 	if _conversation == Conversation.OFFER:
@@ -541,10 +670,10 @@ func _show_details() -> void:
 	header.get_node("%Funds").text = tr("%d원") % inventory.money
 	for id in slots:
 		slots[id].set_pressed_no_signal(selected == id)
+	var learned: bool = recipe != null and inventory.progression.learned.has(selected)
 	if item == null:
 		return
 	detail_view.show_item(item, inventory, SHOP_ICONS.get(item.id, item.icon), selected if page == Page.BUY else "")
-	var learned: bool = recipe != null and inventory.progression.learned.has(selected)
 	detail_view.show_recipe(recipe, inventory, learned)
 	if recipe:
 		MaterialList.populate(detail_view.get_node("%Ingredients"), inventory, recipe.materials, MaterialList.Mode.REQUIRED)
@@ -559,8 +688,14 @@ func _toggle_sell_all() -> void:
 		selling_all = not selling_all
 		_show_details()
 
+func _resume_purchase() -> void:
+	color.a = 0.30
+	%Trade.show()
+	if slots.has(selected):
+		slots[selected].grab_focus()
+
 func _submit() -> void:
-	if page not in [Page.BUY, Page.SELL] or selected.is_empty() or Time.get_ticks_msec() < next_trade_ms:
+	if $RecipePopup.visible or page not in [Page.BUY, Page.SELL] or selected.is_empty() or Time.get_ticks_msec() < next_trade_ms:
 		return
 	var buying := page == Page.BUY
 	var success := false
@@ -575,9 +710,14 @@ func _submit() -> void:
 		_show_details()
 		return
 	next_trade_ms = Time.get_ticks_msec() + 300
+	(%PurchaseSound if buying else %Chime).play()
+	if buying and inventory.progression.recipes.has(selected):
+		%Trade.hide()
+		color.a = 0.0
+		$RecipePopup.present(inventory, inventory.progression.recipes[selected])
+		return
 	if page == Page.SELL and selected.is_empty():
 		%ReturnToBuy.grab_focus()
-	(%PurchaseSound if buying else %Chime).play()
 	if coin_tween:
 		coin_tween.kill()
 	header.get_node("%CoinEffect").show()

@@ -4,7 +4,7 @@ extends RefCounted
 const LOT_SIZE := Vector2i(5, 4)
 const HOUSE_HEIGHT_SCALE := 1.35
 const ACTOR_SCALE := 1.0
-const SEATED_SIZE := Vector2(48, 38)
+const SEATED_SIZE := Vector2(48, 42)
 # 평상의 발선에서 마루 앞으로 내려와 현관 쪽으로 함께 걷는다.
 const SEAT := Vector2(56, 58)
 const DOOR := Vector2(96, 53)
@@ -135,7 +135,9 @@ func rise_progress() -> float:
 	return (_outing_time if _walk.point_count > 0 else time) / RISE_SECONDS
 
 func wants_village_bench(elapsed_days: int, seconds_today: float, clear: bool) -> bool:
-	return clear and elapsed_days % 3 == 0 and seconds_today >= OUTING_START and seconds_today < OUTING_END
+	# 첫날은 마을 안내와 동선이 겹치지 않도록 저녁 초대 전까지 평상에 머문다.
+	return clear and elapsed_days > 0 and elapsed_days % 3 == 0 \
+		and seconds_today >= OUTING_START and seconds_today < OUTING_END
 
 func _place(at: float) -> void:
 	time = at

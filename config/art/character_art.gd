@@ -2,6 +2,8 @@ extends Resource
 
 @export var frames: SpriteFrames
 @export_range(0.25, 8.0) var density: float = 1.0
+## 원본 픽셀 밀도와 별개로 발을 고정한 채 필드와 실내에서 적용할 배율.
+@export_range(0.5, 2.0, 0.01) var display_scale: float = 1.0
 @export var idle_foot := Vector2(16, 44)
 @export var work_foot := Vector2(24, 52)
 @export var shadow: Texture2D

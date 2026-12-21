@@ -28,12 +28,12 @@ func present(cell: Vector2i, progress: float) -> void:
 		lift_changed.emit(cell)
 	var unit: float = player.grid.tile_size / 32.0
 	var ground: Vector2 = player.grid.cell_center(cell) - player.position
-	var grip: Vector2 = GRIP[player.facing] * unit
-	var carry: Vector2 = CARRY[player.facing] * unit
+	var grip: Vector2 = GRIP[player.facing] * body.display_scale
+	var carry: Vector2 = CARRY[player.facing] * body.display_scale
 	var reach := smoothstep(4.0, 5.0, phase)
 	var lift := smoothstep(4.9, 6.0, phase)
 	position = ground.lerp(grip, reach).lerp(carry, lift).round()
-	scale = Vector2.ONE * unit * lerpf(22.0, 14.0, reach) / maxf(texture.get_width(), texture.get_height())
+	scale = Vector2.ONE * lerpf(22.0 * unit, 14.0 * body.display_scale, reach) / maxf(texture.get_width(), texture.get_height())
 
 func clear() -> void:
 	if visible:

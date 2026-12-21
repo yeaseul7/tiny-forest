@@ -22,6 +22,18 @@ const GREENS_LINES := [
 ]
 
 enum Activity { REST, STROLL, LOOK, RETURN, GREENS }
+const HOME_PERCENT := 20
+
+# 날씨 추첨과 독립적인 일일 일정. 같은 날짜를 불러와도 장소를 유지한다.
+static func stays_home(day: int, weather_id: StringName, seed_value: int) -> bool:
+	if weather_id != &"clear":
+		return true
+	if day == 0:
+		return false
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([seed_value, day, "sundeok"])
+	return rng.randi_range(1, 100) <= HOME_PERCENT
+
 const SPEED := 13.0
 const SEATED_SECONDS := 20.0
 const SIT_SECONDS := 0.35
@@ -34,9 +46,12 @@ var _seat: Vector2
 var _elapsed := 0.0
 var _greens_time := 0.0
 var _distance := 0.0
+const Speech := preload("res://features/greeting/speech_motion.gd")
 var _talking := false
+var _speech: Node
+var _looking_up := false
 
-func settle(grid: RefCounted, residents: Node, seated: bool) -> void:
+func settle(grid: RefCounted, residents: Node) -> void:
 	var hall = grid.village_hall
 	if not hall.lot.has_area():
 		return
@@ -46,14 +61,13 @@ func settle(grid: RefCounted, residents: Node, seated: bool) -> void:
 	# 충돌 기준은 평상 바로 앞에 두고 앉은 몸만 상판 위로 올린다.
 	_seat = hall.door + (hall.FEET[&"platform"] + Vector2.DOWN * 6) * _pixel
 	scale = Vector2.ONE * _pixel * 0.5
-	position = _seat if seated else hall.door + Vector2(42, 40) * _pixel
-	if seated:
-		activity = Activity.GREENS
-		_elapsed = SIT_SECONDS
-		_sort_greens()
-	else:
-		_stand()
+	position = _seat
+	_change(Activity.GREENS)
+	_elapsed = SIT_SECONDS
+	_sort_greens()
 	residents.register(self)
+	if position != _seat:
+		_change(Activity.REST)
 
 func advance(delta: float, during_intro := false) -> void:
 	if _residents == null or _talking or not is_visible_in_tree() or _residents.displacing(self):
@@ -77,6 +91,7 @@ func advance(delta: float, during_intro := false) -> void:
 				_sort_greens()
 
 func _change(next: Activity) -> void:
+	finish_remark()
 	activity = next
 	_elapsed = 0.0
 	_distance = 0.0
@@ -116,7 +131,7 @@ func _sort_greens() -> void:
 	var seated := smoothstep(0, SIT_SECONDS, minf(_elapsed, SEATED_SECONDS - _elapsed))
 	offset.y = -58.0 - roundf(10.0 * seated)
 	$SpeechAnchor.position.y = offset.y - 32.0
-	frame = floori(_greens_time * sprite_frames.get_animation_speed(animation)) % sprite_frames.get_frame_count(animation)
+	frame = 1 if _looking_up else floori(_greens_time * sprite_frames.get_animation_speed(animation)) % sprite_frames.get_frame_count(animation)
 
 func _stand() -> void:
 	$SpeechAnchor.position.y = -sprite_frames.get_frame_texture(&"front", 0).get_height()
@@ -125,17 +140,51 @@ func _stand() -> void:
 	animation = &"front"
 	offset.y = -sprite_frames.get_frame_texture(animation, 0).get_height() / 2.0
 
+func prepare_chase(start: Vector2, tile_size: int) -> void:
+	scale = Vector2.ONE * 0.5 * tile_size / 32.0
+	position = start
+	_change(Activity.STROLL)
+
+func chase_step(target: Vector2, distance: float) -> void:
+	if position.is_equal_approx(target):
+		return
+	flip_h = target.x < position.x
+	animation = &"walk"
+	position = position.move_toward(target, distance)
+	_distance += distance
+	frame = floori(_distance / (scale.x * 15.0)) % sprite_frames.get_frame_count(animation)
+
+func start_remark() -> void:
+	if _talking:
+		return
+	finish_remark()
+	_looking_up = activity == Activity.GREENS
+	if _looking_up:
+		frame = 1
+	_speech = Speech.begin(self, Speech.Kind.GRANDMA if _looking_up else Speech.Kind.TALK)
+
+func finish_remark() -> void:
+	if _speech != null and not _talking:
+		_speech.finish()
+		_speech = null
+		_looking_up = false
+		if activity == Activity.GREENS:
+			_sort_greens()
+
 func face_farmer(foot: Vector2) -> void:
+	finish_remark()
 	_talking = true
 	if activity == Activity.GREENS:
 		frame = 1
-		return
-	var delta := foot - position
-	animation = &"side" if absf(delta.x) > absf(delta.y) else &"front"
-	flip_h = animation == &"side" and delta.x < 0
+	else:
+		var delta := foot - position
+		animation = &"side" if absf(delta.x) > absf(delta.y) else &"front"
+		flip_h = animation == &"side" and delta.x < 0
+	_speech = Speech.begin(self, Speech.Kind.GRANDMA)
 
 func finish_talking() -> void:
 	_talking = false
+	finish_remark()
 	if activity == Activity.GREENS:
 		_sort_greens()
 	else:

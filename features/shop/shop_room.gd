@@ -1,5 +1,7 @@
 extends "res://features/greeting/walk_in_room.gd"
 
+signal board_requested
+
 # 원화의 계산대와 매대, 벤치가 차지하는 바닥 영역.
 const COUNTER := Rect2(83, 98, 91, 44)
 const PRODUCE_STAND := Rect2(177, 99, 95, 31)
@@ -29,7 +31,7 @@ func _physics_process(delta: float) -> void:
 	host.advance_idle(delta)
 
 func face_host() -> void:
-	host.stand()
+	host.start_front_talking()
 	super()
 
 func _can_stand(foot: Vector2) -> bool:
@@ -39,5 +41,12 @@ func _near_host() -> bool:
 	return SERVICE_AREA.has_point(guest.position)
 
 func _input(event: InputEvent) -> void:
+	if is_visible_in_tree() and is_physics_processing() and $Layout/BoardSign.visible:
+		if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_B:
+			get_viewport().set_input_as_handled()
+			board_requested.emit()
+			return
+		if event is InputEventMouse and $Layout/BoardSign.get_global_rect().has_point(event.position):
+			return
 	if not $RequestCorner/ActiveRequest.covers_pointer(event):
 		super(event)

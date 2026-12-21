@@ -49,6 +49,14 @@ func end_dinner() -> void:
 	dining = false
 	host.position = WINDOW_SPOT
 
+func fit(screen: Rect2) -> void:
+	super(screen)
+	# 창가의 작은 눈이 한쪽만 두꺼워지지 않도록 가까운 정수 배율에 맞춘다.
+	var pixel := layout.scale.x * host.scale.x
+	if pixel > 0.0:
+		var ratio := roundf(pixel) / pixel
+		couple.scale = Vector2.ONE * (ratio if absf(ratio - 1.0) <= 0.1 else 1.0)
+
 func set_couple_present(present: bool, quiet: bool) -> void:
 	if present == host.visible and quiet == _quiet:
 		return
@@ -68,9 +76,15 @@ func start_conversation() -> void:
 	_refresh_window_pose()
 
 func finish_conversation() -> void:
+	couple.finish_speech(false)
 	_talking = false
 	_refresh_window_pose()
 	explore()
+
+func finish_couple_speech(ambient: bool) -> void:
+	couple.finish_speech(ambient)
+	if dining and not ambient:
+		_refresh_window_pose()
 
 func _refresh_window_pose() -> void:
 	if is_visible_in_tree() and host.visible and not _quiet and not _talking:

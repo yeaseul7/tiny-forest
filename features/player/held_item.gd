@@ -29,9 +29,8 @@ func sync_visual(item: Resource, direction: Vector2i, moving: bool, working: boo
 	# 본체만 재생 시간을 관리하고 도구는 같은 프레임을 표시한다.
 	pause()
 	set_frame_and_progress(body.frame, body.frame_progress)
-	var pixel_scale: float = get_parent().grid.tile_size / 32.0
 	var density: float = item.held_density if not working and item.held_density > 0 else item.art_density
-	scale = Vector2.ONE * pixel_scale / density
+	scale = Vector2.ONE * (body.display_scale / density)
 	position = body.position
 	var texture := sprite_frames.get_frame_texture(animation, frame)
 	offset = texture.get_size() / 2.0 - (item.work_foot if working else item.held_foot)
