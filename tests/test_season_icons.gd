@@ -18,6 +18,8 @@ func run() -> void:
 	var game = preload("res://game/main.tscn").instantiate()
 	root.add_child(game)
 	game.set_process(false)
+	# 계절 경계를 넘길 때 방문 연출로 시계가 멈추지 않도록 울타리 의뢰 진행 중으로 둔다.
+	game.poppy.stage = game.poppy.Stage.FENCE
 	var calendar = game.get_node("HUD/Calendar")
 	var date: Label = calendar.get_node("%Date")
 	var time: Label = calendar.get_node("%Time")
