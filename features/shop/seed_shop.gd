@@ -28,9 +28,16 @@ const SHOP_ICONS = {
 }
 enum Page { CLOSED, ENTERING, TALK, BUY, SELL, LEAVING, BARGAIN, BARGAIN_REPLY, BARGAIN_FEEDBACK }
 enum Mood { NEUTRAL, HAPPY, SURPRISED, WORRIED }
-enum Conversation { GREETING, OFFER, DEFERRED }
-# 수락·납품 감사 인사를 읽을 시간. 이후 대화창이 저절로 닫힌다.
+enum Conversation { GREETING, OFFER, DEFERRED, BOARD_GUIDE }
+# 주문 수락 인사는 자동으로 닫고, 납품 후 안내는 직접 넘긴다.
 const THANKS_HOLD := 3.0
+const BOARD_GUIDE := [
+	"싱싱하네요! 고마워요, %s님!",
+	"참, 오른쪽 벽에 ‘구해요!’ 게시판 보이세요? 저도 거기서 제철 채소를 구해요.",
+	"가게 안에서 B 키를 누르거나 게시판을 클릭해 보세요.",
+	"마음에 드는 부탁을 골라 수락하세요. 한 번에 두 건까지 맡을 수 있어요.",
+	"수락한 다음 날까지 물건을 챙겨서 부탁한 분께 말을 걸어 주세요!",
+]
 const SUCCESS_LINES := [
 	"좋아요, 그 값에 살게요!",
 	"하하, 제가 졌어요! 그 값으로 하죠.",
@@ -59,9 +66,8 @@ var player: Node2D
 var page := Page.CLOSED
 var visited := false
 var _customer_name := ""
-var _counter_season := ""
 var calendar: RefCounted
-var _offer_step := 0
+var _talk_step := 0
 var _basket: Dictionary
 var _order_sale := false
 var _offer_day := 0
@@ -96,7 +102,7 @@ func configure(model: RefCounted, actor: Node2D, request: ShopOrder, game_calend
 	%Dialogue.get_node("Nameplate/Speaker").text = "상점 주인"
 	resized.connect(_fit_dialogue)
 	_fit_dialogue()
-	%OfferNext.pressed.connect(_advance_offer)
+	%OfferNext.pressed.connect(_advance_talk)
 	%FirstOrder.pressed.connect(_accept_first_order.bind("accept"))
 	%CautiousOrder.pressed.connect(_accept_first_order.bind("hesitant"))
 	%PriceSlider.value_changed.connect(_adjust_offer)
@@ -142,6 +148,13 @@ func _notification(what: int) -> void:
 		_show_price()
 	elif page == Page.TALK:
 		_greeting()
+
+func _gui_input(event: InputEvent) -> void:
+	if page != Page.TALK or _conversation != Conversation.BOARD_GUIDE:
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and %Dialogue.get_rect().has_point(event.position):
+		accept_event()
+		_advance_talk()
 
 func _input(event: InputEvent) -> void:
 	if $RecipePopup.visible:
@@ -215,8 +228,10 @@ func _say(line: String, face: Mood, closing := false) -> void:
 	var rows := 2
 	if _conversation == Conversation.DEFERRED:
 		rows = 3
+	elif _conversation == Conversation.BOARD_GUIDE:
+		rows = 1
 	elif _conversation == Conversation.OFFER:
-		rows = 1 if _offer_step < 2 else 3
+		rows = 1 if _talk_step < 2 else 3
 	var footer := 10 if closing else 50 + (rows - 1) * 28
 	%Dialogue.get_node("Page/Rule").visible = not closing
 	%Dialogue.get_node("Page/Rule").offset_top = 10 - footer
@@ -234,19 +249,21 @@ static func portrait_for(face: Mood) -> AtlasTexture:
 
 func _choices(enabled: bool) -> void:
 	var deciding := enabled and _conversation == Conversation.OFFER
+	var guiding := enabled and _conversation == Conversation.BOARD_GUIDE
+	var show_answers := deciding and _talk_step == 2
 	var ready := enabled and first_order.ready_to_deliver(inventory)
 	%Leave.visible = enabled
 	%BargainChoices.visible = _showing_bargain()
-	%OrderChoices.visible = deciding
-	%OfferNext.visible = _offer_step < 2
-	%FirstOrder.visible = _offer_step == 2
-	%CautiousOrder.visible = _offer_step == 2
-	%DeclineOrder.visible = _offer_step == 2
+	%OrderChoices.visible = deciding or guiding
+	%OfferNext.visible = not show_answers
+	%FirstOrder.visible = show_answers
+	%CautiousOrder.visible = show_answers
+	%DeclineOrder.visible = show_answers
 	%DeliveryChoices.visible = ready
-	%Choices.visible = enabled and not deciding and not ready
+	%Choices.visible = enabled and not deciding and not guiding and not ready
 	%ReviewOrder.visible = enabled and _conversation == Conversation.DEFERRED
-	if deciding:
-		var action: Button = %OfferNext if _offer_step < 2 else %FirstOrder
+	if deciding or guiding:
+		var action: Button = %FirstOrder if show_answers else %OfferNext
 		action.grab_focus()
 	elif ready:
 		%DeliverOrder.grab_focus()
@@ -256,11 +273,11 @@ func _choices(enabled: bool) -> void:
 func _present_order() -> void:
 	var count := first_order.count_items(first_order.basket(inventory))
 	if count == ShopOrder.QUANTITY:
-		var crop: Resource = inventory.catalog[first_order.seed_id()].crop
+		var crop: Resource = inventory.catalog[ShopOrder.CROP_ID]
 		%DeliverOrder.text = tr("%s 건네기") % tr(crop.display_name).to_lower()
 		_say(tr("어머, 이 싱싱한 것 좀 봐요! 이 정도면 내놓자마자 동나겠어요."), Mood.HAPPY)
 	else:
-		var line := tr("한 포기만 더 있으면 돼요. 이만큼 싱싱하면 제값 받겠어요!") if count == ShopOrder.QUANTITY - 1 else tr("제철 채소도 내다 파는 때가 있어요. 때를 잘 맞추면 꽤 짭짤하답니다!")
+		var line := tr("한 포기만 더 있으면 돼요. 이만큼 싱싱하면 제값 받겠어요!") if count == ShopOrder.QUANTITY - 1 else tr("시금치는 천천히 가져오세요. 세 포기 모이면 그때 뵐게요!")
 		_say(line, Mood.NEUTRAL)
 
 func _customer() -> String:
@@ -283,27 +300,26 @@ func _review_first_order() -> void:
 	_greeting()
 	_choices(true)
 
-func _advance_offer() -> void:
-	if page != Page.TALK or _conversation != Conversation.OFFER:
+func _advance_talk() -> void:
+	if page != Page.TALK or not %OfferNext.is_visible_in_tree():
 		return
-	if _offer_step < 2:
-		_offer_step += 1
-		_greeting()
-		_choices(true)
+	if _conversation == Conversation.BOARD_GUIDE and _talk_step == BOARD_GUIDE.size() - 1:
+		_close(0.0)
+		return
+	_talk_step += 1
+	_greeting()
+	_choices(true)
 
 func _accept_first_order(answer: String) -> void:
-	if page != Page.TALK or _conversation != Conversation.OFFER or _offer_step != 2:
+	if page != Page.TALK or _conversation != Conversation.OFFER or _talk_step != 2:
 		return
-	if not ShopOrder.BY_SEASON.has(first_order.season):
-		first_order.season = _counter_season
 	first_order.accepted = true
 	first_order.declined = false
 	if answer == "hesitant":
-		_say(tr("걱정 마세요. 씨앗 다섯 알 중 세 포기만 길러 오시면 돼요!"), Mood.HAPPY, true)
+		_say(tr("걱정 마세요. 시금치 세 포기만 천천히 준비해 주세요."), Mood.HAPPY, true)
 	else:
-		_say(tr("역시 제 눈이 틀리지 않았네요! 씨앗 다섯 알 중 세 포기만 길러 오세요."), Mood.HAPPY, true)
+		_say(tr("역시 부탁드리길 잘했네요! 시금치 기다리고 있을게요."), Mood.HAPPY, true)
 	_close(THANKS_HOLD)
-	inventory.grant_reward(first_order.seed_id(), ShopOrder.GIFT_SEEDS)
 	first_order_accepted.emit(answer)
 
 func _deliver_order() -> void:
@@ -346,7 +362,7 @@ func _adjust_offer(_value: float) -> void:
 		_show_price()
 
 func _show_price() -> void:
-	var item: Resource = inventory.catalog[first_order.terms.id if _order_sale else _basket.keys().front()]
+	var item: Resource = inventory.catalog[ShopOrder.CROP_ID if _order_sale else _basket.keys().front()]
 	%CropIcon.texture = SHOP_ICONS.get(item.id, item.icon)
 	%CropName.text = "%s × %d" % [tr(item.display_name), first_order.count_items(_basket)]
 	%BasePrice.text = tr("기본가 %d원") % _base_price
@@ -464,20 +480,23 @@ func _finish_sale() -> void:
 	if not _order_sale:
 		_return_from_sale()
 		return
+	_conversation = Conversation.BOARD_GUIDE
+	_talk_step = 0
 	page = Page.TALK
 	_fit_dialogue()
-	_say(tr("싱싱하네요! 고마워요, %s님!") % _customer(), Mood.HAPPY, true)
-	_close(THANKS_HOLD)
+	_choices(true)
 
 func _greeting() -> void:
-	if _conversation == Conversation.OFFER:
-		var season: String = first_order.season if ShopOrder.BY_SEASON.has(first_order.season) else _counter_season
-		var crop: Resource = inventory.catalog[String(ShopOrder.BY_SEASON[season].id) + "_seed"].crop
-		var crop_name := tr(crop.display_name).to_lower()
-		match _offer_step:
+	if _conversation == Conversation.BOARD_GUIDE:
+		%OfferNext.text = tr("닫기") if _talk_step == BOARD_GUIDE.size() - 1 else tr("다음")
+		var line := tr(BOARD_GUIDE[_talk_step])
+		_say(line % _customer() if _talk_step == 0 else line, Mood.HAPPY)
+	elif _conversation == Conversation.OFFER:
+		%OfferNext.text = tr("다음")
+		match _talk_step:
 			0: _say(tr("반가워요, %s님! 마을 채소는 전부 제 가게를 거쳐요.") % _customer(), Mood.HAPPY)
 			1: _say(tr("장사 비결이 뭐냐고 방송국에서 절 다 불렀다니까요!"), Mood.HAPPY)
-			_: _say(tr("귀한 씨앗 좀 드릴게요. 이번 철엔 %s 길러 보실래요?") % crop_name, Mood.HAPPY)
+			_: _say(tr("직접 기르신 시금치 세 포기만 가져다주실래요? 값은 넉넉히 쳐 드릴게요!"), Mood.HAPPY)
 	elif first_order.active(inventory):
 		_present_order()
 	elif visited:
@@ -489,12 +508,11 @@ static func revisit_lines() -> Array:
 	var lines := [WELCOME_LINE] + DAILY_LINES
 	return lines
 
-func _enter(customer_name := "", season := "", can_offer_order := false) -> void:
-	_offer_step = 0
+func _enter(customer_name := "", can_offer_order := false) -> void:
+	_talk_step = 0
 	_customer_name = customer_name
-	_counter_season = season
 	_conversation = Conversation.GREETING
-	if can_offer_order and ShopOrder.BY_SEASON.has(season) and not first_order.accepted:
+	if can_offer_order and not first_order.accepted:
 		_conversation = Conversation.DEFERRED if first_order.declined else Conversation.OFFER
 	page = Page.ENTERING
 	player.shop_open = true
@@ -554,7 +572,7 @@ func _back() -> void:
 	_choices(true)
 
 func _open_trade(target: Page) -> void:
-	if _conversation == Conversation.OFFER or page not in [Page.TALK, Page.BUY, Page.SELL]:
+	if _conversation in [Conversation.OFFER, Conversation.BOARD_GUIDE] or page not in [Page.TALK, Page.BUY, Page.SELL]:
 		return
 	trade_tabs.get_node("%BuyTab").set_pressed_no_signal(target == Page.BUY)
 	trade_tabs.get_node("%SellTab").set_pressed_no_signal(target == Page.SELL)

@@ -114,17 +114,15 @@ func run() -> void:
 	bench.close()
 	check(inv.progression.level("farming") == 2 and inv.purchase_lock_reason("bone_meal").is_empty(), "비료 제작 후 기존 농사 레벨 유지")
 	var order = greeting.shop_order
-	order.season = "spring"
 	order.accepted = true
-	inv.add_item("young_radish", 3, "young_radish")
-	check(inv.fulfill_shop_order(order) == 145 and inv.progression.level("farming") == 2, "주문은 보상을 지급하고 승급하지 않음")
+	check(inv.fulfill_shop_order(order) == 90 and inv.quantity("red_spinach") == 1 and inv.progression.farming_xp == 36, "일반 시금치 세 포기를 납품하고 희귀 품질과 경험치 보존")
 	inv.add_item("hoe")
 	check(grow(cell, "spinach", true, "hoe") == "red_spinach", "실제 호미 수확에서 희귀 시금치를 기록")
 	inv.add_item("lettuce", 1, "lettuce", "hoe")
 	inv.add_item("lettuce", 1, "lettuce", "hoe")
-	check(inv.progression.farming_xp == 63, "수확 도구와 작물 종류에 관계없이 포기당 4 경험치")
+	check(inv.progression.farming_xp == 51, "수확 도구와 작물 종류에 관계없이 포기당 4 경험치")
 	inv.add_item("scallion", 6, "scallion")
-	check(inv.progression.farming_xp == 87 and greeting.kimjang == greeting.Kimjang.NOT_OFFERED, "쪽파 여섯 단 수확으로 24 경험치")
+	check(inv.progression.farming_xp == 75 and greeting.kimjang == greeting.Kimjang.NOT_OFFERED, "쪽파 여섯 단 수확으로 24 경험치")
 	for item in ["twig", "vine", "twig", "pebble", "pebble"]:
 		var target: Vector2i = grid.forage.find_key(inv.catalog[item])
 		act(target, "", "gather")

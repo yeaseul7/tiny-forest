@@ -7,6 +7,8 @@ signal finished
 
 const Shop := preload("res://features/shop/seed_shop.gd")
 const DELAY := 10.0
+const FIELD_GLANCE := 0.34
+const TENT_GLANCE := 0.68
 const INTRO := [
 	"안녕하세요! 오늘 이사 오셨다는 분이시죠?",
 	"마을에 작은 가게 하나 보이죠? 제가 거기 주인이에요!",
@@ -34,7 +36,6 @@ var elapsed := 0.0
 var _dialogue: CanvasLayer
 var _player: Node2D
 var _entry: Vector2
-var _approach := PackedVector2Array()
 
 func setup(body: Sprite2D, residents: Node, dialogue: CanvasLayer) -> void:
 	if body == null:
@@ -92,10 +93,15 @@ func restore_event(data: Dictionary, reply: String) -> void:
 		return
 	_lock()
 	wait_at_field(data.visit.foot)
+	if saved == Step.WAVE:
+		# 입구에서 인사 중이던 이전 저장도 곧바로 걸어온다.
+		_start_approach(_route_to(meeting))
+		return
 	if saved == Step.APPROACH:
 		approach_from(data.visit.foot)
 		restore_journey(data.visit)
-	_enter(saved, data.page)
+	# 이전 저장의 무대사 둘러보기 단계도 텐트 대사 안에서 재생한다.
+	_enter(Step.HOME if saved == Step.LOOK else saved, data.page)
 
 static func valid_state(data: Variant, relationships: Variant) -> bool:
 	if not data is Dictionary or not data.get("step") is int or data.step < Step.WAIT or data.step > Step.RETURN:
@@ -133,14 +139,19 @@ func _try_visit() -> void:
 		var spot: Vector2 = _player.position + direction * _grid.tile_size * 1.15
 		if not _grid.walk_to(_player.position, spot).is_equal_approx(spot):
 			continue
-		_approach = _route_to(spot)
-		if not _approach.is_empty():
+		var route := _route_to(spot)
+		if not route.is_empty():
 			meeting = spot
 			_lock()
-			_enter(Step.WAVE)
+			_start_approach(route)
 			return
 	wait_at_home()
 	elapsed = DELAY - 1.0
+
+func _start_approach(route: PackedVector2Array) -> void:
+	approach_from(_actor.position)
+	_detour = route
+	_enter(Step.APPROACH)
 
 func tick(delta: float, available: bool, can_start := true) -> void:
 	if step == Step.OFF or step == Step.RETURN:
@@ -155,31 +166,38 @@ func tick(delta: float, available: bool, can_start := true) -> void:
 			if can_start and elapsed >= DELAY and _player.position.distance_to(_entry) <= 8 * _grid.tile_size:
 				_try_visit()
 		return
+	var previous := elapsed
 	elapsed += delta
 	match step:
-		Step.WAVE, Step.BYE:
+		Step.BYE:
 			_actor.advance_idle(delta, false)
 			if elapsed >= 0.95:
-				if step == Step.WAVE:
-					approach_from(_actor.position)
-					_detour = _approach
-					_enter(Step.APPROACH)
-				else:
-					_actor.stand()
-					_actor.set_process(true)
-					step = Step.RETURN
-					mission_given(Report.AT_HOME)
-					finished.emit()
+				_actor.stand()
+				_actor.set_process(true)
+				step = Step.RETURN
+				mission_given(Report.AT_HOME)
+				finished.emit()
 		Step.APPROACH:
 			if elapsed > 6.0 and _retry > 0.0:
 				# 다가오던 길이 막히면 그 자리에서 인사를 건넨다.
 				wait_at_field(_actor.position)
 				_enter(Step.HELLO)
-		Step.LOOK:
-			if elapsed > 1.15:
-				_enter(Step.HOME)
-			elif elapsed > 0.55:
+		Step.HOME:
+			var turn_back := FIELD_GLANCE + TENT_GLANCE
+			if elapsed >= turn_back and previous < turn_back:
+				_actor.start_talking(_player)
+			elif elapsed >= FIELD_GLANCE and previous < FIELD_GLANCE:
 				_actor.face_direction(_grid.cabin_door - _actor.position)
+
+func _field_glance() -> Vector2:
+	var field: Vector2 = _grid.cell_center(_grid.bed_rect.get_center()) - _actor.position
+	var tent: Vector2 = _grid.cabin_door - _actor.position
+	# 밭과 텐트가 같은 축이면 옆을 먼저 보고 텐트 쪽으로 돈다.
+	if (absf(field.x) > absf(field.y)) == (absf(tent.x) > absf(tent.y)):
+		if absf(tent.x) > absf(tent.y):
+			return Vector2.UP if field.y < 0 else Vector2.DOWN
+		return Vector2.LEFT if field.x < 0 else Vector2.RIGHT
+	return field
 
 func _arrive(where: int) -> void:
 	if where == Place.FARM:
@@ -197,11 +215,10 @@ func _enter(next: int, line := 0) -> void:
 	_actor.stop_talking()
 	_player.face_guide(_actor.position)
 	match step:
-		Step.WAVE, Step.BYE:
+		Step.BYE:
 			_actor.stand()
 			_actor.play_action()
-		Step.HELLO: _say(INTRO, Step.LOOK, Shop.Mood.HAPPY)
-		Step.LOOK: _actor.face_direction(_grid.cell_center(_grid.bed_rect.get_center()) - _actor.position)
+		Step.HELLO: _say(INTRO, Step.HOME, Shop.Mood.HAPPY)
 		Step.HOME: _say([TENT], Step.ASK, Shop.Mood.SURPRISED)
 		Step.ASK:
 			_actor.start_talking(_player)
@@ -215,7 +232,10 @@ func _say(lines: Array, after: Step, mood: int) -> void:
 	_dialogue.guest_dialogue("상점 아저씨", Shop.portrait_for(mood), PackedStringArray([lines[page]]), done)
 	if after != Step.BYE or page < lines.size() - 1:
 		_dialogue.get_node("%Next").text = tr("다음")
-	_actor.start_talking(_player)
+	if step == Step.HOME:
+		_actor.face_direction(_field_glance())
+	else:
+		_actor.start_talking(_player)
 
 func _choose(id: String) -> void:
 	answer = id

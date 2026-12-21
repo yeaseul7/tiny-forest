@@ -42,6 +42,7 @@ func configure(greeting: Greeting, inventory: RefCounted, grid: FarmGrid) -> voi
 	greeting.shop_page_changed.connect(_refresh)
 	greeting.finished.connect(_refresh)
 	greeting.kimjang_changed.connect(_refresh)
+	greeting.dinner_plan_changed.connect(_refresh)
 	greeting.woody_changed.connect(_refresh)
 	inventory.changed.connect(_refresh)
 	inventory.progression.changed.connect(_refresh)
@@ -53,7 +54,7 @@ func _refresh() -> void:
 	var offer_order: bool = _has_shop and _greeting.can_offer_shop_order(_inventory)
 	var order_task := ""
 	if ordered:
-		var crop: Resource = _inventory.catalog[request.seed_id()].crop
+		var crop: Resource = _inventory.catalog[Greeting.ShopOrder.CROP_ID]
 		order_task = tr("상점에 %s 배달") % tr(crop.display_name) + "  %d/%d" % [request.count_items(request.basket(_inventory)), request.QUANTITY]
 	elif offer_order:
 		order_task = tr("상점에서 주문 받기")
@@ -76,8 +77,10 @@ func _refresh() -> void:
 	if _poppy != null and _poppy.stage == _poppy.Stage.FENCE:
 		fence_task = tr("밭 주변에 울타리 설치하기") + "  %d/%d" % [_poppy.fence_count(), _poppy.GOAL]
 	_present($Content/PoppyTitle, $Content/Poppy, tr("뽀삐야! 안돼!"), fence_task)
+	var gift_task := tr("18시부터 부부에게 선물 전달") if _greeting.dinner_gift_planned else ""
+	_present($Content/DinnerTitle, $Content/Dinner, tr("부부의 저녁 초대"), gift_task)
 	var count := 0
-	for heading: Label in [$Content/SetupTitle, $Content/Title, $Content/OrderTitle, $Content/WoodyTitle, $Content/PoppyTitle]:
+	for heading: Label in [$Content/SetupTitle, $Content/Title, $Content/OrderTitle, $Content/WoodyTitle, $Content/PoppyTitle, $Content/DinnerTitle]:
 		if heading.visible:
 			count += 1
 	if _board != null:

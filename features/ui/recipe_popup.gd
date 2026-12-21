@@ -2,21 +2,28 @@ extends ColorRect
 
 signal confirmed
 
-var _inventory: RefCounted
-var _recipe: Resource
+var _refresh: Callable
 
 func _ready() -> void:
 	%RecipeConfirm.pressed.connect(_confirm)
 
 func present(inventory: RefCounted, recipe: Resource) -> void:
-	_inventory = inventory
-	_recipe = recipe
+	$Frame/Station.show()
+	$Frame/GiftSource.hide()
+	_refresh = %RecipeReward.present.bind(inventory, recipe, false)
 	show()
 	%RecipeReward.present(inventory, recipe)
 
+func present_gift(item: Resource, count: int, message: String) -> void:
+	$Frame/Station.hide()
+	$Frame/GiftSource.show()
+	_refresh = %RecipeReward.present_gift.bind(item, count, message, false)
+	show()
+	%RecipeReward.present_gift(item, count, message)
+
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and visible:
-		%RecipeReward.present(_inventory, _recipe, false)
+	if what == NOTIFICATION_TRANSLATION_CHANGED and visible and _refresh.is_valid():
+		_refresh.call()
 
 func handle_input(event: InputEvent) -> void:
 	# 확인 버튼만 GUI로 전달하고 뒤쪽 화면의 클릭과 단축키는 막는다.
@@ -28,6 +35,5 @@ func handle_input(event: InputEvent) -> void:
 
 func _confirm() -> void:
 	hide()
-	_inventory = null
-	_recipe = null
+	_refresh = Callable()
 	confirmed.emit()

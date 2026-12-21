@@ -6,7 +6,8 @@ var _ambient := false
 var _look_time := 0.0
 
 func speak(left: bool, ambient: bool) -> void:
-	if animation not in [&"seated", &"window_tea", &"idle"]:
+	var turned := not ambient and animation in [&"left", &"right", &"up"]
+	if not turned and animation not in [&"seated", &"window_tea", &"idle"]:
 		return
 	if _motion != null:
 		_motion.finish()
@@ -14,7 +15,7 @@ func speak(left: bool, ambient: bool) -> void:
 	_motion = Speech.begin(self, Speech.Kind.SEONGHO if left else Speech.Kind.EUNJU)
 	# 창가의 찻잔은 내려놓고, 평상에서는 말하는 동안 서로 눈을 맞춘다.
 	speed_scale = 0.0
-	if animation != &"seated" or not ambient:
+	if not turned and (animation != &"seated" or not ambient):
 		frame = 0
 	if not ambient:
 		pause()

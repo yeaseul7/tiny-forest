@@ -6,6 +6,7 @@ static func populate(list: Container, inventory: RefCounted, amounts: Dictionary
 	for child in list.get_children():
 		list.remove_child(child)
 		child.queue_free()
+	var compact_icons := mode == Mode.COMPACT or (mode == Mode.STOCK and amounts.size() >= 3)
 	for id: String in amounts:
 		var item: Resource = inventory.catalog[id]
 		var needed: int = amounts[id] * multiplier
@@ -16,7 +17,7 @@ static func populate(list: Container, inventory: RefCounted, amounts: Dictionary
 		row.add_theme_constant_override("separation", 3 if mode == Mode.COMPACT else 5)
 		var icon := TextureRect.new()
 		icon.texture = item.icon
-		icon.custom_minimum_size = Vector2.ONE * (20 if mode == Mode.COMPACT else 26)
+		icon.custom_minimum_size = Vector2.ONE * (20 if compact_icons else 26)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE

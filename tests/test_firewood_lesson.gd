@@ -105,7 +105,7 @@ func run() -> void:
 	check(not visits.active(), "다른 행동 중 방문 대기")
 	game._process(30.0)
 	await visit(game, Visits.BLOCK_LINES, "logs")
-	check(inv.progression.learned.has(Visits.BLOCK) and not inv.progression.learned.has(Visits.FIRE), "받침대만 전수")
+	check(inv.progression.learned.has(Visits.BLOCK) and inv.progression.learned.has(Visits.FIRE), "받침대 전수 후에도 기본 모닥불 제작법 유지")
 	check(visits.remaining == 30.0, "받침대 전수와 퇴장 중에는 재방문 간격을 차감하지 않음")
 	check(inv.craft(Visits.BLOCK, 1), "받침대 제작")
 	inv.assign_slot(1, "chopping_block")
@@ -162,7 +162,7 @@ func run() -> void:
 	game._process(1.0)
 	check(visits.active(), "퇴장 후 30초에 방문 시작")
 	await visit(game, Visits.FIRE_LINES, "warm")
-	check(inv.progression.learned.has(Visits.FIRE) and inv.money == 0, "무료 모닥불 제작법과 자유 플레이")
+	check(inv.progression.learned.has(Visits.FIRE) and inv.money == 0, "모닥불 대화 후 기본 제작법과 자금 유지")
 	await campfire_practice(game)
 	unload_current_scene()
 	# 장면이 해제된 뒤 오디오 서버가 반복 재생하던 모닥불 소리를 정리할 시간을 준다.
@@ -217,9 +217,9 @@ func visit(game: Node, lines: Array, tag: String) -> void:
 				check(game.affinity.score("woody") == before - 1 and game.affinity.answer_for("fire_reply") == "alone", "불멍 거절 -1")
 			check(visits.pending_reply.is_empty() and not intro.get_node("%OfferReplies").visible, "선택 후 우디의 반응만 표시")
 		if text == lines[0]: await shot(game, tag)
-		if text in [Visits.BLOCK_LINES[3], Visits.FIRE_LINES[3]]:
+		if text == Visits.BLOCK_LINES[3]:
 			var reward = intro.get_node("RecipePopup/%RecipeReward")
-			var recipe = game.inventory.progression.recipes[Visits.BLOCK if tag == "logs" else Visits.FIRE]
+			var recipe = game.inventory.progression.recipes[Visits.BLOCK]
 			var frame: Control = intro.get_node("RecipePopup/Frame")
 			check(reward.is_visible_in_tree() and frame.get_node("Station").visible and not intro.get_node("Dialogue").visible, "대화창을 숨기고 제작법 팝업만 표시")
 			check(frame.get_global_rect().get_center().distance_to(root.get_visible_rect().get_center()) <= 1.0, "제작법 팝업 화면 중앙 정렬")

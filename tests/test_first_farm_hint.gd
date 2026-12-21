@@ -98,6 +98,45 @@ func check_other_hints(game: Node) -> void:
 	check(key.visible and key.text == "Space" and hint.text == Hint.TIPS[Hint.Tip.BENCH], "두 칸 제작대 열기 안내")
 	check(hint.seen == 0, "별도 안내가 첫 농사 진행에 영향 없음")
 
+func check_weed_hint(game: Node, cell: Vector2i) -> void:
+	var player = game.get_node("Farm/Player")
+	var work = player.get_node("Tilling")
+	var grid = game.grid
+	var hint = game.farm_hint
+	player.set_physics_process(false)
+	player.position = grid.cell_center(cell + Vector2i.DOWN * 4)
+	work.clear_mouse_target()
+	grid.weed_rules.chance_percent = 100
+	grid.plant(cell, "spinach_seed")
+	grid.water(cell)
+	grid.advance_growth(60)
+	grid.weed_rules.chance_percent = 0
+	game._process(0)
+	check(grid.has_weed(cell) and not (hint.field_seen & Hint.Tip.WEED), "멀리서 잡초가 나도 안내는 대기")
+	game.inventory.select_slot(3)
+	Fixture.stand_by(player, cell, Vector2i.RIGHT)
+	var ui = game.get_node("HUD/Inventory")
+	ui.set_inventory_open(true)
+	game._process(0)
+	check(not hint.visible and not (hint.field_seen & Hint.Tip.WEED), "가방을 열어 둔 채 잡초를 바라봐도 안내를 소진하지 않음")
+	ui.set_inventory_open(false)
+	player.stamina.restore(0)
+	game._process(0)
+	check(not (hint.field_seen & Hint.Tip.WEED), "잡초를 뽑을 기력이 없으면 안내 대기")
+	player.stamina.restore(100)
+	game._process(0)
+	check(work.selected_cell != cell and work.weed_target() == cell, "일반 선택이 없는 새싹도 실제 Space 대상 확인")
+	check(hint.is_visible_in_tree() and hint.text == Hint.TIPS[Hint.Tip.WEED] and hint.action_key.is_visible_in_tree() and hint.action_key.text == "Space", "첫 수확 이후에도 잡초에 키와 문구 표시")
+	check(hint.seen == Hint.ALL and game._save_game(), "첫 농사 진행과 별개로 잡초 안내 저장")
+	game._process(4.1)
+	check(not hint.visible, "계속 바라봐도 4초 뒤에는 문구가 사라짐")
+	player.facing = Vector2i.LEFT
+	game._process(0)
+	check(not hint.action_key.visible, "잡초에서 시선을 돌리면 키도 숨김")
+	player.facing = Vector2i.RIGHT
+	game._process(0)
+	check(not hint.visible and not hint.action_key.visible, "같은 잡초를 다시 바라봐도 안내하지 않음")
+
 func run() -> void:
 	var game = await open_farm()
 	var cell: Vector2i = game.grid.bed_rect.get_center()
@@ -166,6 +205,15 @@ func run() -> void:
 	game._process(1.0)
 	check(not hint.action_key.visible, "첫 수확 후 조작 키 종료")
 	check(game.inventory.progression.history.count("harvest") == 1 and visit.elapsed == 1.0, "첫 수확 완료 후부터 방문 대기")
+	check_weed_hint(game, cell)
+	game = await open_farm()
+	game.get_node("GatherPickup").stream = null
+	Fixture.stand_by(game.get_node("Farm/Player"), cell, Vector2i.RIGHT)
+	game._process(0)
+	check(game.grid.has_weed(cell) and game.farm_hint.field_seen & Hint.Tip.WEED and not game.farm_hint.action_key.visible, "재접속 후에도 잡초 안내는 한 번만 표시")
+	Fixture._use(game)
+	game.get_node("Farm/Player/Tilling").advance(1)
+	check(not game.grid.has_weed(cell) and game.inventory.quantity("weed") == 1, "안내가 끝나도 Space로 잡초만 뽑음")
 	unload_current_scene()
 	for frame in 3: await process_frame
 	for suffix in ["", ".bak", ".tmp"]:

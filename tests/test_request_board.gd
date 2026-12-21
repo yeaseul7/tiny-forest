@@ -37,6 +37,20 @@ func press(key: Key) -> void:
 
 func check_rotation(board: Board) -> void:
 	var levels := board.inventory.progression.levels
+	var seasonal := ["young_radish", "cucumber", "autumn_radish", "bomdong"]
+	for i in seasonal.size():
+		levels.farming = i + 1
+		board.calendar.played_seconds = i * board.calendar.DAYS_PER_SEASON * board.calendar.DAY_SECONDS
+		board.setup(board.inventory, board.grid, board.calendar)
+		board.refresh()
+		var first := board.cards[0]
+		check(first.id == seasonal[i] and first.who == "shop" and first.qty == [3, 5, 7, 9][i], "계절과 숙련도에 맞는 첫 공고 · " + seasonal[i])
+		check(board.accept(0) and board.ready_for(["shop"]) == -1, "제철 공고 수락만으로 납품되지 않음")
+		var saved := board.snapshot()
+		board.refresh()
+		check(board.snapshot() == saved, "새로 고침 후에도 제철 주문 보존")
+	levels.farming = 1
+	board.setup(board.inventory, board.grid, board.calendar)
 	var offers := {}
 	for day in 150:
 		board.calendar.played_seconds = day * board.calendar.DAY_SECONDS
@@ -144,8 +158,7 @@ func run() -> void:
 	check(not sign.visible and not ui.visible and board.cards.is_empty(), "첫 납품 이전 잠금")
 	var order := Board.ORDER.new()
 	order.accepted = true
-	order.season = "spring"
-	inv.add_item("young_radish", 3, "young_radish")
+	inv.add_item("spinach", 3, "spinach")
 	check(inv.fulfill_shop_order(order) > 0 and sign.visible and board.cards.size() == 6, "첫 납품 정산 후 해금")
 	await process_frame
 	click(sign)
@@ -158,6 +171,7 @@ func run() -> void:
 	check(ui.visible and paused, "상점 단축키")
 	var index := board.cards.find_custom(func(c): return board.skill_of(c) == "farming")
 	var c := board.cards[index]
+	check(c.id == "young_radish" and c.who == "shop" and c.qty == 3, "첫 게시판에 상점 주인의 봄 열무 세 포기 주문")
 	var frame = ui.get_node("Backdrop").get_child(0)
 	var buttons := frame.get_children().filter(func(n): return n is Button and n.theme_type_variation == &"SocketButton")
 	check(buttons.size() == 6, "한 화면에 여섯 공고")

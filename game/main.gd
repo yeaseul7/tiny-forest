@@ -61,6 +61,8 @@ const OPENING_SECONDS := 2.1
 var _opening_time := OPENING_SECONDS
 var _playing_zoom := Vector2.ONE
 var _hall_intro := false
+const HALL_HEADMAN_OFFSET := Vector2.LEFT * 1.125
+var _guide_camera_weight := 0.0
 
 func _enter_tree() -> void:
 	preload("res://features/ui/locale_fonts.gd").apply(TranslationServer.get_locale())
@@ -109,6 +111,7 @@ func _ready() -> void:
 	$Farm/Weather.bind(grid)
 	_update_daylight()
 	grid.couple_home.expecting_guest = saved.get("dinner_pending") == true
+	$FirstGreeting.dinner_gift_planned = grid.couple_home.expecting_guest and saved.get("dinner_gift_planned") == true and not affinity.answered("couple_gift")
 	$HUD/CoupleRoom/Layout/TableVase.visible = affinity.answer_for("couple_gift") == "wildflower"
 	_update_weather(not saved.get("farm", {}).has("couple_porch_time"))
 	var visit_time = saved.get("couple_visit", 0.0)
@@ -258,14 +261,13 @@ func _ready() -> void:
 		resident.enable_sun_shadow()
 	GroundShadow.cast_sun($Farm/SmallHome/Build, true)
 	GroundShadow.cast_sun($Farm/Sundeok, true)
-	$FirstGreeting.visits.setup($Farm/Player, $FirstGreeting, guest, saved.get("woody_visits", {}))
+	$FirstGreeting.visits.setup($Farm/Player, $FirstGreeting, guest, affinity, saved.get("woody_visits", {}))
 	$FirstGreeting.visits.started.connect(_start_woody_visit)
 	$FirstGreeting.visits.finished.connect(_finish_woody_visit)
 	$FirstGreeting.woody_changed.connect(_save_game)
 	$FirstGreeting.woody_visit_finished.connect(_close_woody_conversation)
 	$FirstGreeting.kimjang = saved.get("kimjang_request", Greeting.Kimjang.NOT_OFFERED)
-	if saved.has("shop_order_season"):
-		$FirstGreeting.shop_order.season = saved.shop_order_season
+	if saved.has("shop_intro"):
 		$FirstGreeting.shop_intro = saved.shop_intro
 		$FirstGreeting.shop_order.accepted = $FirstGreeting.shop_intro == Greeting.ShopIntro.DONE
 		$FirstGreeting.shop_order.declined = not $FirstGreeting.shop_order.accepted and saved.get("shop_order_declined") == true
@@ -294,7 +296,7 @@ func _ready() -> void:
 			fresh_farm or grid.village_hall.yard.has_point($Farm/Player.position))
 	_update_sundeok_location(true)
 	if _hall_intro:
-		meeting = Greeting.hall_foot(grid) + Vector2.LEFT * 1.125 * grid.tile_size
+		meeting = Greeting.hall_foot(grid) + HALL_HEADMAN_OFFSET * grid.tile_size
 		if fresh_farm:
 			_opening_time = 0.0
 	var door: Vector2 = grid.headman_door if grid.headman_lot.has_area() else meeting + Vector2.LEFT * grid.tile_size * 3
@@ -417,7 +419,7 @@ func _record_choice(event: String, answer: String) -> void:
 		# 프롤로그는 호감도 연출 없이 답변과 대화 단계를 함께 저장한다.
 		return
 	_show_affinity(changes)
-	# 수락 시에는 목표나 씨앗 지급 기록과 함께 저장한다.
+	# 수락 시에는 목표와 함께 저장한다.
 	if answer == "decline" or event in ["couple_dinner", "block_reply", "fire_reply", "poppy"]:
 		_save_game()
 
@@ -653,10 +655,13 @@ func _load_game() -> Dictionary:
 			if path == save_path:
 				damaged_primary = true
 			continue
+		# 예전 주문의 계절은 저장 검증에만 쓰고, 미정산 주문은 시금치로 이어 간다.
 		if data.has("shop_order_season"):
 			var season: Variant = data.shop_order_season
 			var selected: bool = shop_intro >= Greeting.ShopIntro.OFFER
-			if not data.has("shop_intro") or not season is String or (selected and not Greeting.ShopOrder.BY_SEASON.has(season)) or (not selected and season != ""):
+			var valid_season: bool = season is String and (
+				Inventory.Seasons.SEASONS.any(func(entry): return entry.id == season) if selected else season == "")
+			if not data.has("shop_intro") or not valid_season:
 				if path == save_path:
 					damaged_primary = true
 				continue
@@ -778,6 +783,8 @@ func _save_game() -> bool:
 		data["visit_gap_remaining"] = _visit_gap_remaining
 	if grid.couple_home.expecting_guest:
 		data["dinner_pending"] = true
+		if $FirstGreeting.dinner_gift_planned:
+			data["dinner_gift_planned"] = true
 	if _couple_dialogue.met:
 		data["couple_met"] = true
 	elif grid.couple_home.visit_progress() > 0.0:
@@ -788,7 +795,6 @@ func _save_game() -> bool:
 	data["shop_intro"] = $FirstGreeting.shop_intro
 	if requests.day >= 0:
 		data["request_board"] = requests.snapshot()
-	data["shop_order_season"] = $FirstGreeting.shop_order.season
 	if $FirstGreeting.shop_order.declined:
 		data["shop_order_declined"] = true
 	data["affinity"] = affinity.snapshot()
@@ -1038,7 +1044,7 @@ func _meet_headman(at_home: bool) -> void:
 func _talk_at_shop_counter() -> void:
 	_clear_resident_ambient()
 	$HUD/ShopRoom.face_host()
-	$HUD/SeedShop._enter($FirstGreeting.player_name, grid.season_id, $FirstGreeting.can_offer_shop_order(inventory))
+	$HUD/SeedShop._enter($FirstGreeting.player_name, $FirstGreeting.can_offer_shop_order(inventory))
 
 func _resume_shop_visit() -> void:
 	$HUD/ShopRoom.host.stop_talking()
@@ -1250,7 +1256,7 @@ func _open_couple_conversation(at_gate := false) -> void:
 		var toward: Vector2 = grid.couple_home.foot - player.position
 		player.facing = Vector2i(signf(toward.x), 0) if absf(toward.x) > absf(toward.y) else Vector2i(0, signf(toward.y))
 		player.refresh_visual()
-		$Farm/FarmView.set_couple_talking(true)
+		$Farm/FarmView.set_couple_talking(true, -toward)
 		$HUD.hide()
 	_couple_chat_open = true
 	_clear_couple_ambient()
@@ -1275,11 +1281,10 @@ func _finish_dinner_invitation(at_gate: bool) -> void:
 	grid.couple_home.expecting_guest = true
 	_couple_dialogue.met = true
 	$Farm/FarmView.set_couple_talking(false)
-	var name_tag: String = $FirstGreeting.player_name
-	$FirstGreeting.guest_dialogue(name_tag if not name_tag.is_empty() else "나", $HUD/Stamina.get_node("%Face").texture,
-		PackedStringArray([CoupleDialogue.THOUGHT]), _wait_for_dinner)
+	$FirstGreeting.ask_gift_plan(_wait_for_dinner)
 
-func _wait_for_dinner() -> void:
+func _wait_for_dinner(bring_gift: bool) -> void:
+	$FirstGreeting.dinner_gift_planned = bring_gift
 	_close_couple_conversation()
 	_save_game()
 	_show_notice(tr("18시부터 부부의 집에서 저녁 식사 · 선물은 자유예요."))
@@ -1316,6 +1321,7 @@ func _give_dinner_gift(id: String) -> void:
 	if gift.is_empty():
 		_welcome_to_dinner()
 		return
+	$FirstGreeting.dinner_gift_planned = false
 	_record_choice("couple_gift", gift)
 	_save_game()
 	_react_to_gift()
@@ -1582,9 +1588,16 @@ func _follow_player() -> void:
 		# 농부 머리 위 1.5칸부터 이장님이 기다리는 3칸 앞까지 고정된 구도로 담는다.
 		var area: Rect2 = $FirstGreeting.guide_area
 		var fit := maxf(0.5, area.size.y / (4.5 * grid.tile_size))
-		camera.zoom = _playing_zoom.min(Vector2.ONE * fit)
-		center = $Farm/Player.position + Vector2.DOWN * grid.tile_size * 0.75
-		center += (get_viewport_rect().get_center() - area.get_center()) / camera.zoom
+		# 회관 대화가 끝나도 농부가 직접 걷기 전에는 화면을 그대로 둔다.
+		# 멈추거나 되돌아갈 때 시점이 저절로 움직이지 않도록 가장 멀리 간 거리만 쓴다.
+		var foot: Vector2 = $Farm/Player.position
+		var distance := foot.distance_to(Greeting.hall_foot(grid))
+		_guide_camera_weight = maxf(_guide_camera_weight, smoothstep(0.0, 2.0 * grid.tile_size, distance))
+		camera.zoom = _playing_zoom.lerp(_playing_zoom.min(Vector2.ONE * fit), _guide_camera_weight)
+		var start := HALL_HEADMAN_OFFSET * 0.5 + Vector2.DOWN * 0.45
+		var focus: Vector2 = $FirstGreeting.actors_focus.lerp(area.get_center(), _guide_camera_weight)
+		center = foot + start.lerp(Vector2.DOWN * 0.75, _guide_camera_weight) * grid.tile_size
+		center += (get_viewport_rect().get_center() - focus) / camera.zoom
 	elif $FirstGreeting.visible:
 		if $FirstGreeting.phase == Greeting.Phase.FARM:
 			camera.zoom = _playing_zoom

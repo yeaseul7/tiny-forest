@@ -250,7 +250,7 @@ text = "다음"
 
 [node name="FirstOrder" parent="Dialogue/Requests/OrderChoices" instance=ExtResource("reply")]
 unique_name_in_owner = true
-text = "좋아요! 잘 키워 볼게요."
+text = "좋아요! 제가 가져올게요."
 
 [node name="CautiousOrder" parent="Dialogue/Requests/OrderChoices" instance=ExtResource("reply")]
 unique_name_in_owner = true

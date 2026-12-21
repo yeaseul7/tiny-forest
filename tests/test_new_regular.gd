@@ -33,12 +33,35 @@ func run() -> void:
 		game._process(5.0)
 		check(event.step == event.Step.WAIT and game._visit_gap_remaining == 1.0, "텐트 설치 종료 29초에는 상점 주인 대기")
 		game._process(1.0)
-		check(event.step == event.Step.WAVE and game.get_node("Farm/Player").interaction_blocked, "손 인사 시작")
-		event.tick(0.4, true)
-		if capture: await shot(game, "wave")
+		check(event.step == event.Step.APPROACH and game.get_node("Farm/Player").interaction_blocked, "등장 즉시 접근 시작")
+		var entry: Vector2 = event._actor.position
+		if option == "Goods":
+			var legacy: Dictionary = event.event_state()
+			legacy.step = event.Step.WAVE
+			legacy.visit = {"place": event.Place.FARM, "foot": entry}
+			event.restore_event(legacy, "")
+			check(event.step == event.Step.APPROACH, "이전 입구 인사 저장도 즉시 접근")
+		event.advance(1.0 / 60.0)
+		check(event._actor.position.distance_to(entry) > 0.1, "첫 물리 프레임부터 이동")
+		if capture: await shot(game, "approach")
 		for i in 160:
 			if event.step == event.Step.ASK: break
-			if intro.visible: key(KEY_SPACE)
+			if event.step == event.Step.HOME:
+				var actor = event._actor
+				var foot: Vector2 = actor.position
+				var first = actor._facing(event._field_glance())
+				var tent = actor._facing(game.grid.cabin_door - foot)
+				check(intro.visible and first != tent and facing(actor) == first, "대사와 함께 주변을 둘러봄")
+				if capture: await shot(game, "field")
+				event.tick(event.FIELD_GLANCE + 0.01, true)
+				check(facing(actor) == tent, "텐트 쪽으로 돌아봄")
+				if capture: await shot(game, "tent")
+				if option != "CraftOwn":
+					event.tick(event.TENT_GLANCE, true)
+					check(facing(actor) == actor._facing(event._player.position - foot) and actor.position == foot, "제자리에서 다시 농부를 바라봄")
+					if capture: await shot(game, "farmer")
+				key(KEY_SPACE)
+			elif intro.visible: key(KEY_SPACE)
 			elif event.step == event.Step.APPROACH: event.advance(0.05)
 			else: event.tick(0.1, true)
 		for frame in 3: await process_frame
@@ -105,27 +128,49 @@ func run() -> void:
 			await create_timer(0.7).timeout
 			check(shop.get_node("%OfferNext").is_visible_in_tree(), "이장님과 다시 대화하지 않아도 첫 주문 시작")
 			if capture: await shot(game, "first-order")
+			var previous_bag: Dictionary = game.inventory.snapshot()
 			for i in 2: shop.get_node("%OfferNext").pressed.emit()
 			shop.get_node("%FirstOrder").pressed.emit()
 			await shop.conversation_closed
 			check(game.affinity.score("shopkeeper") == expected + 1, "적극적인 첫 주문 수락 +1")
-			check(game.inventory.quantity("young_radish_seed") == 5, "첫 주문 수락 시 열무 씨앗 다섯 개 지급")
+			check(game.inventory.snapshot() == previous_bag, "첫 주문 수락 시 씨앗 추가 지급 없음")
 			game = await open_farm()
 			var restored = game.get_node("FirstGreeting")
-			check(restored.shop_order.active(game.inventory) and not restored.can_offer_shop_order(game.inventory) and game.inventory.quantity("young_radish_seed") == 5, "저장 복원 후 재수락과 중복 지급 없음")
+			check(restored.shop_order.active(game.inventory) and not restored.can_offer_shop_order(game.inventory) and game.inventory.quantity("young_radish_seed") == 0, "저장 복원 후 재수락과 중복 지급 없음")
 			check(game.affinity.score("shopkeeper") == expected + 1, "수락 점수 복원")
-			game.inventory.add_item("young_radish", 3, "young_radish")
+			# 예전 봄 주문을 이미 수락하고 씨앗을 받은 저장을 재현한다.
+			game.inventory.add_item("young_radish_seed", 5)
+			check(game._save_game(), "구버전 주문 준비")
+			var legacy: Dictionary = game._save.read(path)
+			legacy.shop_order_season = "spring"
+			check(game._save.write(legacy), "계절이 남아 있는 주문 저장")
+			game = await open_farm()
+			check(game.inventory.quantity("young_radish_seed") == 5 and visible_request_tasks(game).has(["상점에 시금치 배달  1/3", false]), "이전 씨앗을 보존하고 시금치 납품으로 전환")
+			game.inventory.add_item("spinach", 2, "spinach")
 			shop = game.get_node("HUD/SeedShop")
 			room = game.get_node("HUD/ShopRoom")
 			room.enter()
 			room.face_host()
-			await shop._enter("나리", "spring")
+			await shop._enter("나리")
 			shop.get_node("%DeliverOrder").pressed.emit()
+			shop.get_node("%PriceSlider").value = 1
 			shop.get_node("%AcceptPrice").pressed.emit()
 			check(game.affinity.score("shopkeeper") == expected + 3, "첫 주문 수락과 실제 납품으로 총 +3")
+			check(shop.page == shop.Page.BARGAIN_REPLY, "흥정 시 게시판 안내에 앞서 답변 선택")
+			shop.get_node("%NeutralReply").pressed.emit()
+			await create_timer(1.3).timeout
+			key(KEY_SPACE)
+			check(shop.get_node("%Speech").text.contains("구해요!"), "흥정 답변을 마친 뒤에도 게시판 안내")
+			key(KEY_ESCAPE)
 			await shop.conversation_closed
 			game = await open_farm()
+			check(game.requests.unlocked() and not game.get_node("FirstGreeting").shop_order.active(game.inventory), "정산 후 복원해도 시금치 주문 종료와 게시판 해금 유지")
 			check(game.affinity.score("shopkeeper") == expected + 3 and game.affinity.complete_delivery("first_order").is_empty(), "납품 정산 직후 재접속해도 점수 유지")
+			shop = game.get_node("HUD/SeedShop")
+			game.get_node("HUD/ShopRoom").enter()
+			await shop._enter("나리")
+			check(shop.get_node("%Choices").is_visible_in_tree() and not shop.get_node("%OfferNext").is_visible_in_tree(), "재방문하면 게시판 안내 없이 거래 가능")
+			await shop._close(0.0)
 		unload_current_scene()
 		for frame in 3: await process_frame
 		for suffix in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(path + suffix)
@@ -141,3 +186,7 @@ func shot(game: Node, tag: String) -> void:
 	var im := root.get_texture().get_image()
 	im.resize(704, 448, Image.INTERPOLATE_NEAREST)
 	im.save_png("res://.godot/regular-" + tag + ".png")
+
+
+func facing(actor: Node) -> StringName:
+	return actor._walk.animation if actor._walk.visible else &"down"

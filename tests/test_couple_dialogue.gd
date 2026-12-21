@@ -49,6 +49,11 @@ func run() -> void:
 	check(not panel.visible, "다른 대화를 방해하지 않음")
 	player.finish_dialogue()
 	game._process(0.1)
+	var couple = game.get_node("Farm/FarmView/FarmCouple")
+	check(couple.animation == &"left" and couple.frame == 1 and not couple.is_playing(), "입구에서 주인공 쪽을 보고 발을 모음")
+	if OS.get_cmdline_user_args().size() > 0:
+		game._follow_player()
+		await capture("intro")
 	var close_button: Button = panel.get_node("Next")
 	var speakers := [Dialogue.EUNJU, Dialogue.SEONGHO, Dialogue.EUNJU, Dialogue.SEONGHO, Dialogue.EUNJU]
 	for index in speakers.size():
@@ -207,15 +212,31 @@ func check_meal(before_meal: Vector2, bring_chest: bool) -> void:
 	var inv = game.inventory
 	check(speech.get_parsed_text() == tr(Dialogue.SEE_YOU), "초대 후 편하게 오라는 은주의 인사")
 	check(panel.get_node("Portrait").texture == Dialogue.HAPPY_PORTRAIT, "두 수락 답변 모두 기쁜 표정으로 초대 인사 마무리")
+	var profile: Texture2D = game.get_node("HUD/Stamina/%Face").texture
 	key(KEY_SPACE)
+	check(panel.get_node("Portrait").texture == preload("res://assets/portraits/farmer_thought.png"), "속마음 전용 초상화 표시")
+	check(game.get_node("HUD/Stamina/%Face").texture == profile, "기력 프로필은 그대로 유지")
 	check(speech.get_parsed_text() == tr(Dialogue.THOUGHT), "선물을 준비할지 고민하는 독백")
-	key(KEY_SPACE)
+	await process_frame
+	check(panel.get_node("%ThankHosts").has_focus() and panel.get_node("%PickGift").visible and not panel.get_node("Next").visible, "속마음 선택 두 개")
+	check(speech.get_content_height() <= speech.size.y, "속마음 본문이 선택지 위에 들어감")
+	if OS.get_cmdline_user_args().size() > 0:
+		game._follow_player()
+		await capture("thought")
+	if bring_chest:
+		click(panel.get_node("%ThankHosts").get_global_rect().get_center())
+	else:
+		key(KEY_DOWN)
+		key(KEY_ENTER)
+	for request in game.request_panels:
+		check(request.get_node("Content/Dinner").visible == bring_chest, "선물 준비를 선택한 경우만 의뢰에 표시")
 	check(not panel.visible and not player.interaction_blocked and player.position == before_meal and not iris.mask.visible, "수락 후 방문 전 자유 플레이")
 	check(home.expecting_guest and not game._dinner_in_progress, "부부의 집에 가기 전까지 식사는 시작하지 않음")
 	check(game._visit_gap_remaining == 30.0, "부부 초대 종료 시 주민 방문 간격 시작")
 	check(not game.grid.forage.values().has(inv.catalog.wildflower), "초대 수락으로 별도 야생화가 생기지 않음")
 	if game._save_enabled:
 		var saved := Save.new().read(game._save.path)
+		check(saved.get("dinner_gift_planned", false) == bring_chest, "선물 의뢰 선택 저장")
 		check(saved.get("dinner_pending") == true and saved.get("visit_gap_remaining") == 30.0, "식사 약속과 방문 간격 저장")
 	if bring_chest:
 		inv.add_item("wooden_chest", 2)
@@ -266,6 +287,7 @@ func check_meal(before_meal: Vector2, bring_chest: bool) -> void:
 	else:
 		key(KEY_ENTER)
 		check(game.affinity.score("eunju") == 2 and game.affinity.score("seongho") == 2, "빈손으로 방문해도 두 사람의 호감도 유지")
+	check(not game.active_request.get_node("Content/Dinner").visible, "선물 결정 후 의뢰 정리")
 	check(not room.get_node("Layout/TableVase").visible, "새 식사에서는 기존 꽃병 없음")
 	var answer := "installation" if bring_chest else "none"
 	for i in Dialogue.GIFT_REPLIES[answer].size():
@@ -413,7 +435,22 @@ func check_saved_gift(save_path: String) -> void:
 	game.affinity.choose("couple_dinner", "accept")
 	dialogue.met = true
 	game.grid.couple_home.expecting_guest = true
+	game.get_node("FirstGreeting").dinner_gift_planned = true
 	game.calendar.played_seconds = game.calendar.DAY_SECONDS
+	check(game._save_game(), "선물 약속 저장")
+	game._save_enabled = false
+	game.queue_free()
+	await process_frame
+	game = preload("res://game/main.tscn").instantiate()
+	game.save_path = save_path
+	game.legacy_calendar_path = save_path + ".legacy"
+	change_scene_to_node(game)
+	await scene_changed
+	game.set_process(false)
+	player = game.get_node("Farm/Player")
+	player.set_physics_process(false)
+	inv = game.inventory
+	check(game.active_request.get_node("Content/Dinner").visible, "이어하기에서 선물 의뢰 복원")
 	check(not game._can_start_dinner() and game.grid.couple_home.expecting_guest, "22시가 지나면 다음 날 아침에도 약속만 유지")
 	game.calendar.played_seconds += game.calendar.EVENING_START
 	check(game._can_start_dinner(), "다음 날 18시부터 다시 식사 가능")
@@ -444,6 +481,7 @@ func check_saved_gift(save_path: String) -> void:
 	await scene_changed
 	game.set_process(false)
 	inv = game.inventory
+	check(not game.active_request.get_node("Content/Dinner").visible, "전달 후 이어하기에서 선물 의뢰 종료 유지")
 	check(game.grid.couple_home.expecting_guest and game.affinity.score("seongho") == 5 and inv.quantity("red_spinach") == 0, "선물 직후 다시 불러오면 호감도와 약속 및 수량이 함께 복원됨")
 	player = game.get_node("Farm/Player")
 	player.get_node("Tilling").clear_mouse_target()

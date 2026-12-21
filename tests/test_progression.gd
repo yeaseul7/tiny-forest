@@ -59,7 +59,7 @@ func run() -> void:
 	work = player.get_node("Tilling")
 	bench = game.get_node("HUD/Workbench")
 	shop = game.get_node("HUD/SeedShop")
-	check(inv.progression.learned.keys() == ["recipe_hoe","recipe_axe","recipe_wooden_chest","recipe_fertilizer","recipe_wooden_fence"] and not inv.progression.recipes.has("recipe_twig"), "기본 도구·상자·소똥 비료·울타리 제작법 습득 · 나뭇가지 가공은 장작 받침대로 이전")
+	check(inv.progression.learned.keys() == ["recipe_hoe","recipe_axe","recipe_wooden_chest","recipe_fertilizer","recipe_wooden_fence","recipe_campfire"] and not inv.progression.recipes.has("recipe_twig"), "기본 도구·상자·소똥 비료·울타리·모닥불 제작법 습득 · 나뭇가지 가공은 장작 받침대로 이전")
 	var bag_ui = game.get_node("HUD/Inventory")
 	tap(KEY_I)
 	check(bag_ui.panel.visible and not bag_ui.skills_panel.visible and not bag_ui.get_node("%SkillsButton").is_visible_in_tree(), "가방은 숙련도 진입점 없이 독립적으로 열림")
@@ -375,7 +375,7 @@ func check_rules(harvest_id: String) -> void:
 		elif r.id == "recipe_fertilizer":
 			check(cost == 5 and r.product.buy_price == 7, "소똥 비료 재료 가치 5원, 상점 가격 7원")
 		elif r.id in ["recipe_chopping_block", "recipe_campfire"]:
-			check(r.skill == "logging" and r.required_level == 1 and r.price == 0 and not r.listed_in_shop and r.product.buy_price == 0, r.id + " 벌목 Lv.1 우디에게 무료로 배움")
+			check(r.skill == "logging" and r.required_level == 1 and r.price == 0 and not r.listed_in_shop and r.product.buy_price == 0, r.id + " 벌목 Lv.1 무료 비매품")
 		else:
 			check(cost == expected_cost and cost < r.product.buy_price, r.id+" 경제성")
 	inv.money = 1500
@@ -526,6 +526,7 @@ func install_bench() -> void:
 func check_bench() -> void:
 	var legacy: Dictionary = inv.progression.snapshot()
 	legacy.recipes.erase("recipe_mattock")
+	legacy.recipes.erase("recipe_campfire")
 	legacy.recipes.append("recipe_felling_axe")
 	inv.progression.restore(legacy)
 	install_bench()
@@ -580,6 +581,8 @@ func check_bench() -> void:
 	bench._category_chosen("설치물")
 	await process_frame
 	check(bench.slots.recipe_wooden_chest.visible and bench.slots.recipe_wooden_fence.visible, "나무 상자와 울타리를 설치물 탭에 표시")
+	bench.slots.recipe_campfire.pressed.emit()
+	check(inv.progression.learned.has("recipe_campfire") and not bench.slots.recipe_campfire.get_node("Slot/Lock").visible and not bench.get_node("%Status").visible, "이전 저장도 모닥불을 기본 습득하고 잠금 안내를 숨김")
 	bench.slots.recipe_wooden_chest.pressed.emit()
 	check(inv.progression.learned.has("recipe_wooden_chest"), "기본 상자 제작법 선택 직후 재료 표시")
 	var wood_count: Label = bench.get_node("%Materials/wood/Count")

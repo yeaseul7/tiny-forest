@@ -71,6 +71,12 @@ theme_override_constants/separation = 5
 theme_type_variation = &"PageTitle"
 mouse_filter = 2
 
+[node name="Message" type="Label" parent="Info"]
+visible = false
+size_flags_horizontal = 0
+autowrap_mode = 3
+mouse_filter = 2
+
 [node name="Materials" type="HBoxContainer" parent="Info"]
 theme_override_constants/separation = 5
 mouse_filter = 2

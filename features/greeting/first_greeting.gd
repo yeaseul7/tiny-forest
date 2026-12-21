@@ -7,6 +7,7 @@ signal gift_received(id: String)
 signal choice_made(event: String, answer: String)
 signal visit_finished
 signal shop_page_changed
+signal dinner_plan_changed
 signal kimjang_changed
 signal woody_changed
 signal woody_visit_finished
@@ -177,7 +178,13 @@ var phase := Phase.DONE
 var ui_scale := 1.0
 
 var _dinner_question := false
+var dinner_gift_planned := false:
+	set(value):
+		if dinner_gift_planned != value:
+			dinner_gift_planned = value
+			dinner_plan_changed.emit()
 var _gift_question := false
+var _planning_gift := false
 var _guest_continues := false
 var _guest_gift: Resource
 var _gift_count := 1
@@ -460,16 +467,27 @@ func _has_three_replies() -> bool:
 	return phase in [Phase.REASON, Phase.IMPRESSION] or _tent_question or _shop_question \
 		or (_dinner_question and _visit_lines.size() == 1) or not _reply_event().is_empty()
 
+func ask_gift_plan(done: Callable) -> void:
+	const PORTRAIT := preload("res://assets/portraits/farmer_thought.png")
+	_planning_gift = true
+	_gift_question = true
+	%ThankHosts.text = tr("챙겨 간다")
+	%PickGift.text = tr("빈손으로 간다")
+	guest_dialogue(player_name if not player_name.is_empty() else "나", PORTRAIT, PackedStringArray([Couple.THOUGHT]), done)
+
 func ask_dinner_gift(done: Callable) -> void:
+	%ThankHosts.text = tr("초대해 주셔서 감사해요.")
+	%PickGift.text = tr("작은 선물을 준비했어요.")
 	_gift_question = true
 	guest_dialogue(Couple.EUNJU, Couple.PORTRAIT, PackedStringArray([Couple.WELCOME]), done)
 
-func _choose_gift(open_bag: bool) -> void:
+func _choose_gift(second: bool) -> void:
 	if not _gift_question:
 		return
 	_gift_question = false
 	%GiftReplies.hide()
-	_guest_done = _guest_done.bind(open_bag)
+	_guest_done = _guest_done.bind(not second if _planning_gift else second)
+	_planning_gift = false
 	_advance()
 
 func show_lunch(item: Resource, waiting: bool, done: Callable) -> void:
@@ -663,21 +681,17 @@ func _fit_dialogue() -> void:
 	if $Dialogue.visible:
 		_present_speech()
 
-func _lesson_recipe() -> String:
-	if not _visit_lines.is_empty():
-		if _visit_lines[0] == Visits.BLOCK_LINES[3]:
-			return Visits.BLOCK
-		if _visit_lines[0] == Visits.FIRE_LINES[3]:
-			return Visits.FIRE
-	return ""
-
 func _show_line(fit_dialogue := false) -> void:
-	var recipe := _lesson_recipe()
-	if not recipe.is_empty():
-		if visits.teach(recipe):
+	if phase in [Phase.WORKBENCH_GIFT, Phase.SEED_GIFT] and gift_settings != null:
+		var id := "workbench" if phase == Phase.WORKBENCH_GIFT else "spinach_seed"
+		$Dialogue.hide()
+		$RecipePopup.present_gift(_farmer.inventory.catalog[id], gift_settings.initial_quantities[id], LINES[phase])
+		return
+	if not _visit_lines.is_empty() and _visit_lines[0] == Visits.BLOCK_LINES[3]:
+		if visits.teach_block():
 			woody_changed.emit()
 		$Dialogue.hide()
-		$RecipePopup.present(visits.inventory, visits.inventory.progression.recipes[recipe])
+		$RecipePopup.present(visits.inventory, visits.inventory.progression.recipes[Visits.BLOCK])
 		return
 	if talking_to_woody:
 		$Dialogue/Portrait.texture = woody_portrait(WOODY_MOODS.get(_visit_lines[0], WoodyMood.NEUTRAL))
@@ -758,14 +772,8 @@ func _present_speech() -> void:
 		return
 	if _guest_done.is_valid():
 		$Dialogue/Nameplate/Speaker.text = tr(_guest_speaker)
-	$Dialogue/Gift.visible = phase in [Phase.WORKBENCH_GIFT, Phase.SEED_GIFT] and gift_settings != null
-	if $Dialogue/Gift.visible:
-		var id := "workbench" if phase == Phase.WORKBENCH_GIFT else "spinach_seed"
-		var item: Resource = _farmer.inventory.catalog[id]
-		%GiftIcon.texture = item.icon
-		%GiftCaption.text = tr("%s %d개 획득") % [tr(item.display_name), gift_settings.initial_quantities[id]]
+	$Dialogue/Gift.visible = _guest_gift != null
 	if _guest_gift != null:
-		$Dialogue/Gift.show()
 		%GiftIcon.texture = _guest_gift.icon
 		%GiftCaption.text = tr(_guest_gift.display_name) + " · " + tr("수령 대기") if _gift_waiting else tr("%s %d개 획득") % [tr(_guest_gift.display_name), _gift_count]
 	var speech: RichTextLabel = $Dialogue/Speech

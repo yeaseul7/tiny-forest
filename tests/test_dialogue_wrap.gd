@@ -67,9 +67,7 @@ func run() -> void:
 		for key: String in keys:
 			var shop: bool = keys[key]
 			var samples := ["나리"]
-			if key == "귀한 씨앗 좀 드릴게요. 이번 철엔 %s 길러 보실래요?":
-				samples = ["열무", "오이", "가을무", "봄동"]
-			elif "%s" in key:
+			if "%s" in key:
 				samples = ["나리", "WWWWWWWW", "가나다라마바사아"]
 			for sample: String in samples:
 				var text := TranslationServer.translate(key).replace("%s", TranslationServer.translate(sample)).replace("%d", "5")

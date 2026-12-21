@@ -105,6 +105,7 @@ var _shop_door_open := 0.0
 var shopkeeper: Sprite2D
 var _couple: AnimatedSprite2D
 var _couple_talking := false
+var _couple_direction := Vector2.ZERO
 var _couple_door: Sprite2D
 var _couple_door_target := false
 var _couple_door_tween: Tween
@@ -592,7 +593,13 @@ func show_couple() -> void:
 	if _couple.visible:
 		_couple.position = home.foot.round()
 		var actor_scale: Vector2 = Vector2.ONE * home.ACTOR_SCALE
-		match home.facing:
+		var facing: StringName = home.facing
+		if _couple_talking and home.at_farm_gate():
+			if absf(_couple_direction.x) > absf(_couple_direction.y):
+				facing = &"left" if _couple_direction.x < 0 else &"right"
+			else:
+				facing = &"up" if _couple_direction.y < 0 else &"idle"
+		match facing:
 			&"seated":
 				var size := _couple.sprite_frames.get_frame_texture(&"seated", 0).get_size()
 				_couple.offset = Vector2(-size.x * 0.5, -size.y)
@@ -611,6 +618,8 @@ func show_couple() -> void:
 			_couple.frame = mini(count - 1, floori(home.rise_progress() * count))
 		elif _couple_talking:
 			_couple.pause()
+			_couple.animation = facing
+			_couple.frame = 1 if facing in [&"left", &"right", &"up"] else 0
 		else:
 			_couple.play(home.facing)
 
@@ -637,7 +646,8 @@ func finish_couple_speech(ambient: bool) -> void:
 	if is_instance_valid(_couple):
 		_couple.finish_speech(ambient)
 
-func set_couple_talking(talking: bool) -> void:
+func set_couple_talking(talking: bool, toward := Vector2.ZERO) -> void:
+	_couple_direction = toward
 	if not talking:
 		finish_couple_speech(false)
 	_couple_talking = talking

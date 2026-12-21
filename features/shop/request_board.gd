@@ -128,6 +128,16 @@ func refresh() -> void:
 	var missing := SKILLS.duplicate()
 	var occupied := {}
 	var gaps: Array[int] = []
+	# 첫 게시판에만 현재 계절의 입문 작물을 상점 주문으로 먼저 배정한다.
+	if cards.is_empty():
+		for id: String in _pool:
+			var spec: Dictionary = _pool[id]
+			if spec.skill != "farming" or spec.source.planting_level != 1 or spec.source.seasons.size() != 1 or not _eligible(id):
+				continue
+			var level := inventory.progression.level("farming")
+			cards.append({"id":id, "who":"shop", "level":level, "qty":spec.amounts[level-1] + 1})
+			day = today
+			break
 	while cards.size() < SIZE:
 		cards.append({})
 	for i in SIZE:

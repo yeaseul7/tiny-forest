@@ -12,7 +12,7 @@ const MESSAGES := {
 }
 
 # 첫 수확 이벤트가 사용하는 seen과 분리해 다른 안내가 방문 시점을 바꾸지 않게 한다.
-enum Tip { NONE = 0, TWIG = 1, STONE = 2, SHAKE = 4, CHOP = 8, SLOT = 16, BENCH = 32, SHOP = 64, BAG = 128, SKILL = 256 }
+enum Tip { NONE = 0, TWIG = 1, STONE = 2, SHAKE = 4, CHOP = 8, SLOT = 16, BENCH = 32, SHOP = 64, BAG = 128, SKILL = 256, WEED = 512 }
 const TIPS := {
 	Tip.TWIG: "떨어진 나뭇가지를 주워 볼까요?",
 	Tip.STONE: "돌멩이도 주워 두면 쓸모가 많아요!",
@@ -23,6 +23,7 @@ const TIPS := {
 	Tip.SHOP: "상점에 들어가 작물을 팔아 볼까요?",
 	Tip.BAG: "가방에 어떤 물건이 모였을까요?",
 	Tip.SKILL: "실력이 늘었어요! 숙련도를 살펴봐요.",
+	Tip.WEED: "잡초를 뽑아 비료 재료로 써 봐요!",
 }
 var field_seen := 0
 var pending := 0
@@ -66,6 +67,7 @@ func configure(ui: Control, grid: RefCounted, bench: Control, shop: Control) -> 
 				_learn(tip)
 		)
 	var work := ui.player.get_node("Tilling") as Node
+	work.weed_collected.connect(func(_cell, _icon): _learn(Tip.WEED))
 	work.tree_shaken.connect(func(_cell): _learn(Tip.SHAKE))
 	work.wood_collected.connect(func(_cell, _icon, _amount):
 		if work.active_action == "chop": _learn(Tip.CHOP)
@@ -112,7 +114,7 @@ func fit_panel(compact: bool) -> void:
 
 func restore(saved: Dictionary, history: RefCounted) -> void:
 	if saved.get("field_hints") is int:
-		field_seen = saved.field_hints & ((Tip.SKILL << 1) - 1)
+		field_seen = saved.field_hints & ((Tip.WEED << 1) - 1)
 		if saved.get("pending_hints") is int:
 			pending = saved.pending_hints & (Tip.BAG | Tip.SKILL) & ~field_seen
 	elif not saved.is_empty():
@@ -173,8 +175,17 @@ func advance(delta: float, player: Node2D, available: bool, free := true, sugges
 			hide()
 	var work = player.get_node("Tilling")
 	var idle: bool = free and not player.is_moving and not work.is_working()
-	if idle and player.grid.has_weed(player.occupied_cell() + player.facing):
-		idle = false
+	# 자라는 포기의 잡초는 일반 작업 포커스가 없어도 Space로 뽑을 수 있다.
+	if idle:
+		var weed: Vector2i = work.weed_target()
+		if weed != work.NO_CELL:
+			if (_tip == Tip.WEED or not (field_seen & Tip.WEED)) and work.can_pull_weed(weed) \
+					and player.stamina.current >= player.stamina.work_cost("weed_pull", player.bare_hands_tool, 0):
+				_start_tip(Tip.WEED, _space)
+				_point_at(player, player.grid.weed_base(weed), 24.0)
+			else:
+				dismiss()
+			return
 	# 현장 작업이 우선이고, 가방·승급은 다른 안내가 끝난 뒤 빈 순간에만 꺼낸다.
 	var target := _field_tip(player, work) if idle else Tip.NONE
 	if target != Tip.NONE:

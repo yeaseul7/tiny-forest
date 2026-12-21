@@ -360,18 +360,25 @@ func targets_boundary_work() -> bool:
 func targets_forage() -> bool:
 	return _grid != null and _grid.forage.has(selected_cell)
 
-## Space를 누른 땅의 잡초를 먼저 뽑는다. 고른 칸에 잡초가 있으면 그 칸, 아니면 바라보는 앞 칸이다.
+## 작업과 안내 모두 선택한 칸의 잡초를 우선하고, 없으면 바로 앞 칸을 본다.
+func weed_target() -> Vector2i:
+	if selected_cell != NO_CELL and _grid.has_weed(selected_cell):
+		return selected_cell
+	var ahead: Vector2i = _player.occupied_cell() + _player.facing
+	return ahead if _grid.has_weed(ahead) else NO_CELL
+
+func can_pull_weed(cell: Vector2i) -> bool:
+	return _can_apply("weed_pull", cell, _player.bare_hands_tool) and _in_reach(cell)
+
 func try_pull_weed() -> bool:
 	if is_working() or _player == null:
 		return false
 	update_target()
-	var cell: Vector2i = _player.occupied_cell() + _player.facing
-	if selected_cell != NO_CELL and _grid.has_weed(selected_cell):
-		cell = selected_cell
-	if not _grid.has_weed(cell):
+	var cell := weed_target()
+	if cell == NO_CELL:
 		return false
 	# 가방이 가득 차도 같은 입력이 설치나 수확으로 흘러가지 않게 소비한다.
-	if _can_apply("weed_pull", cell, _player.bare_hands_tool) and _in_reach(cell):
+	if can_pull_weed(cell):
 		_start_resolved(cell, _resolve_action(cell))
 	return true
 

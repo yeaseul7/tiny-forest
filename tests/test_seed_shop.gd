@@ -376,20 +376,20 @@ func check_bat_guano_unlock() -> void:
 
 func check_delivery_prices() -> void:
 	const Order := preload("res://features/greeting/shop_order.gd")
-	for season: String in Order.BY_SEASON:
+	for season: String in ["spring", "summer", "autumn", "winter"]:
 		for rare in range(Order.QUANTITY + 1):
 			var inv := preload("res://features/inventory/inventory.gd").new(preload("res://config/initial_inventory.tres"))
 			var order := Order.new()
-			order.season = season
+			inv.season_id = season
 			order.accepted = true
-			var crop: Resource = inv.catalog[order.seed_id()].crop
+			var crop: Resource = inv.catalog.spinach_seed.crop
 			if rare < Order.QUANTITY:
 				inv.add_item(crop.id, Order.QUANTITY - rare, crop.id)
 			if rare > 0:
 				inv.add_item(crop.rare_id, rare, crop.id)
 			var sale := inv.sale_quote(order.basket(inv))
 			var paid := inv.fulfill_shop_order(order)
-			check(paid == [145, 195, 240, 290][rare] and paid > sale, "%s 첫 납품 희귀 %d개 포함 시 품질별 판매가에 할증" % [season, rare])
+			check(paid == [90, 120, 150, 180][rare] and paid > sale, "%s 첫 납품 희귀 %d개 포함 시 품질별 판매가에 할증" % [season, rare])
 
 func run() -> void:
 	check_delivery_prices()
@@ -516,7 +516,7 @@ func run() -> void:
 	var first_line: String = shop.get_node("%Speech").text
 	for locale in ["ko", "en", "ja", "zh_CN"]:
 		TranslationServer.set_locale(locale)
-		for line in ["귀한 씨앗 좀 드릴게요. 이번 철엔 %s 길러 보실래요?", shop.DAILY_LINES[2], "다음에 또 들러 주세요!"]:
+		for line in ["직접 기르신 시금치 세 포기만 가져다주실래요? 값은 넉넉히 쳐 드릴게요!", shop.DAILY_LINES[2], "다음에 또 들러 주세요!"]:
 			shop._say(tr(line).replace("%s", "나리"), shop.Mood.NEUTRAL)
 			await process_frame
 			var bubble_rect: Rect2 = shop.get_node("%GreetingBubble").get_global_rect()
@@ -883,15 +883,18 @@ func check_crop_bargaining(scene: Node, shop: Control) -> void:
 	var inv = scene.inventory
 	var order := preload("res://features/greeting/shop_order.gd").new()
 	order.accepted = true
-	order.season = "spring"
 	inv.add_item("young_radish", 3)
 	check(not order.ready_to_deliver(inv) and inv.bargain_crop({"young_radish": 1}).is_empty(), "선물은 첫 주문과 흥정에 쓰지 못함")
 	inv.add_item("young_radish", 3, "young_radish")
 	check(inv.bargain_crop({"young_radish": 4}).is_empty() and inv.bargain_crop({"wood": 1}).is_empty(), "선물 혼합 수량과 자원은 흥정 불가")
+	check(not order.ready_to_deliver(inv), "직접 기른 열무는 시금치 납품에서 제외")
+	inv.add_item("spinach", 3)
+	check(not order.ready_to_deliver(inv), "선물로 받은 시금치는 납품에서 제외")
+	inv.add_item("spinach", 3, "spinach")
 	var basket := order.basket(inv)
 	var base := order.price(inv, basket)
 	check(inv.offer_total(320, 1) == 324 and inv.offer_total(320, 20) == 384, "전체 판매액에 인상률 적용 후 올림")
-	check(inv.effective_markup(32, 3) == 1 and inv.effective_markup(base, 10, true) == 7, "올림 가격이 같은 제안은 한 조건으로 판정")
+	check(inv.effective_markup(32, 3) == 1 and inv.effective_markup(base, 10, true) == 6, "올림 가격이 같은 제안은 한 조건으로 판정")
 	var original: Dictionary = inv.snapshot()
 	var legacy := original.duplicate(true)
 	legacy["bargain_day"] = scene.calendar.elapsed_days
@@ -904,8 +907,8 @@ func check_crop_bargaining(scene: Node, shop: Control) -> void:
 	for roll in [199, 0]:
 		inv.bargain_roll = func(): return roll
 		var paid: int = inv.settle_shop_sale(basket, 10, order)
-		check(paid == (145 if roll == 199 else 160), "첫 납품은 거절 145원, 성공 160원으로 자동 정산")
-		check(inv.money == starting + paid and inv.harvested_quantity("young_radish") == 0, "첫 납품 수량과 대금 반영")
+		check(paid == (90 if roll == 199 else 100), "첫 납품은 거절 90원, 성공 100원으로 자동 정산")
+		check(inv.money == starting + paid and inv.harvested_quantity("spinach") == 0 and inv.quantity("spinach") == 3, "첫 납품 수량과 대금 반영")
 		check(inv.paid_request_amount(order.RECEIPT) == paid and inv.settle_shop_sale(basket, 10, order) == 0, "첫 납품 중복 지급 차단")
 		check(inv.restore_snapshot(original), "납품 전으로 복원")
 	inv.add_item("red_spinach", 1, "spinach")

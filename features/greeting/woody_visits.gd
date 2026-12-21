@@ -1,6 +1,6 @@
 extends RefCounted
 
-# 제작법 자체가 전수 완료 기록이다. 옛 의뢰 저장도 배운 제작법부터 이어진다.
+# 받침대 전수는 제작법으로, 모닥불 방문은 호감도 답변으로 완료 여부를 확인한다.
 const Calendar = preload("res://game/game_calendar.gd")
 const BLOCK := "recipe_chopping_block"
 const FIRE := "recipe_campfire"
@@ -15,9 +15,7 @@ const BLOCK_LINES := [
 ]
 const FIRE_LINES := [
 	"오, 장작도 만들어 놨네.",
-	"그러고 보니 불 피울 곳이 아직 없지?",
 	"밤엔 좀 춥지? 텐트 앞에 모닥불 하나 피워 봐.",
-	"모닥불 제작법을 배웠습니다.",
 	"불 피우게 되면 나도 한번 불러 줘.",
 	"…그냥, 장작불 보는 걸 좋아하거든.",
 ]
@@ -29,6 +27,7 @@ var actor: Sprite2D
 var _player: Node2D
 var inventory: RefCounted:
 	get: return _player.inventory
+var _affinity: RefCounted
 var _dialogue: CanvasLayer
 var _start: Vector2
 var _end: Vector2
@@ -38,16 +37,17 @@ var _retry := 0.0
 signal started
 signal finished
 
-func setup(player: Node2D, dialogue: CanvasLayer, body: Sprite2D, saved: Dictionary) -> void:
+func setup(player: Node2D, dialogue: CanvasLayer, body: Sprite2D, affinity: RefCounted, saved: Dictionary) -> void:
 	_player = player
 	_dialogue = dialogue
+	_affinity = affinity
 	actor = body
 	actor.set_process(false)
 	actor.hide()
 	remaining = saved.get("remaining", 0.0)
 	pending_reply = saved.get("pending_reply", "")
 	# 이전 저장의 반나절 대기만 줄이고 텐트 설치 후 첫 방문 대기는 보존한다.
-	if inventory.progression.learned.has(BLOCK) and not inventory.progression.learned.has(FIRE):
+	if inventory.progression.learned.has(BLOCK) and not _affinity.answered("fire_reply"):
 		remaining = minf(remaining, FIRE_VISIT_GAP)
 
 func snapshot() -> Dictionary:
@@ -64,12 +64,12 @@ static func valid(data: Variant) -> bool:
 func after_tent() -> void:
 	remaining = Calendar.DAY_SECONDS
 
-func teach(recipe: String) -> bool:
-	if not inventory.progression.learn_recipe(recipe):
+func teach_block() -> bool:
+	if not inventory.progression.learn_recipe(BLOCK):
 		return false
-	pending_reply = "block_reply" if recipe == BLOCK else "fire_reply"
+	pending_reply = "block_reply"
 	# 전수 직후 자동 저장에도 간격을 남기고, 퇴장 후부터 차감한다.
-	remaining = FIRE_VISIT_GAP if recipe == BLOCK else 0.0
+	remaining = FIRE_VISIT_GAP
 	return true
 
 func block_ready(inv: RefCounted) -> bool:
@@ -102,7 +102,7 @@ func tick(delta: float, available: bool, fire_visit_time: bool) -> void:
 		_lines = [reply_prompt()]
 	elif block_ready(inv):
 		_lines = BLOCK_LINES
-	elif fire_visit_time and inv.progression.learned.has(BLOCK) and not inv.progression.learned.has(FIRE) and history.count("split", "wood") > 0:
+	elif fire_visit_time and inv.progression.learned.has(BLOCK) and not _affinity.answered("fire_reply") and history.count("split", "wood") > 0:
 		_lines = FIRE_LINES
 	else:
 		return
@@ -155,6 +155,8 @@ func _advance(delta: float) -> void:
 
 func _say() -> void:
 	step = Step.TALK
+	if _lines == FIRE_LINES:
+		pending_reply = "fire_reply"
 	actor.start_talking(_player)
 	_player.face_guide(actor.position)
 	_dialogue.guest_dialogue("우디", _dialogue.woody_portrait(_dialogue.WoodyMood.HAPPY), PackedStringArray(_lines), _leave)

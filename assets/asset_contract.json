@@ -4,6 +4,30 @@
   "ui_design_reference": "assets/concepts/ui-design-system/reference.jpeg",
   "concepts": [
     {
+      "path": "assets/concepts/character-style/farmer-thought-source.png",
+      "size": [
+        1155,
+        1362
+      ],
+      "source": "내장 ImageGen exec-9c7eab12-fe96-41e5-a6c2-59c20a9cb504.png. 마을 시안과 노란 머리끈 주인공, 은주·우디 초상화 참조",
+      "license": "Tiny Forest용 ImageGen 원화 및 검토용 후처리",
+      "approval": "사용자가 100px 속마음 초상화 시안의 게임 적용을 승인",
+      "status": "주인공 속마음 대화 초상화 원화 및 축소본",
+      "sha256": "284ac4b8822988f9aab6154976c97b32f4c059ec8b29e9b5dc223cccb16230a3"
+    },
+    {
+      "path": "assets/concepts/character-style/farmer-thought.png",
+      "size": [
+        70,
+        100
+      ],
+      "source": "farmer-thought-source.png의 알파 경계값 0.5, 투명 여백 정리 후 높이 100px 최근접 축소",
+      "license": "Tiny Forest용 ImageGen 원화 및 검토용 후처리",
+      "approval": "사용자가 100px 속마음 초상화 시안의 게임 적용을 승인",
+      "status": "주인공 속마음 대화 초상화 원화 및 축소본",
+      "sha256": "2d03ddac273cdf88360999706b6f72629a54b7fa58fac4035dc2aa32f930b7b6"
+    },
+    {
       "path": "assets/concepts/farm-couple/dialogue-portraits/solo-v2/solo-source.png",
       "size": [
         1536,
@@ -3154,6 +3178,21 @@
       "approval": "사용자가 새 은주·성호 단독 일러스트의 게임 적용을 승인",
       "status": "성호 단독 대화 초상화",
       "sha256": "bcb93d9db36daa484eadeb8b2e87df19c37a63c3580ea540919ef0b487afc320"
+    },
+    {
+      "path": "assets/portraits/farmer_thought.png",
+      "category": "portraits",
+      "size": [
+        70,
+        100
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/character-style/farmer-thought.png",
+      "license": "Tiny Forest용 ImageGen 원화 및 검토용 후처리",
+      "approval": "사용자가 100px 속마음 초상화 시안의 게임 적용을 승인",
+      "status": "저녁 초대 후 선물을 고민하는 주인공의 속마음 초상화",
+      "sha256": "2d03ddac273cdf88360999706b6f72629a54b7fa58fac4035dc2aa32f930b7b6"
     },
     {
       "path": "assets/portraits/eunju.png",

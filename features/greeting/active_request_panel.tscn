@@ -67,6 +67,16 @@ visible = false
 mouse_filter = 2
 label_style = &"FieldRequestText"
 
+[node name="DinnerTitle" type="Label" parent="Content"]
+visible = false
+theme_type_variation = &"FieldRequestHeading"
+autowrap_mode = 3
+
+[node name="Dinner" parent="Content" instance=ExtResource("row")]
+visible = false
+mouse_filter = 2
+label_style = &"FieldRequestText"
+
 [node name="BoardTitle" type="Label" parent="Content"]
 visible = false
 theme_type_variation = &"FieldRequestHeading"

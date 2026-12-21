@@ -50,6 +50,16 @@ mouse_filter = 2
 text = "목조 제작대"
 mouse_filter = 2
 
+[node name="GiftSource" type="Label" parent="Frame"]
+visible = false
+offset_left = 16
+offset_top = 93
+offset_right = 192
+offset_bottom = 117
+vertical_alignment = 1
+text = "이장님의 선물"
+mouse_filter = 2
+
 [node name="RecipeConfirm" type="Button" parent="Frame"]
 unique_name_in_owner = true
 anchor_left = 1.0

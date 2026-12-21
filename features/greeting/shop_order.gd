@@ -5,29 +5,17 @@ const CHOPPING_TOOLS: Array[String] = ["axe", "felling_axe"]
 
 const RequestRewards := preload("res://config/request_rewards.gd")
 const RECEIPT := "shop_first_order"
-const GIFT_SEEDS := 5
+const CROP_ID := "spinach"
 const QUANTITY := 3
-const BY_SEASON := {
-	"spring": {"id": "young_radish"},
-	"summer": {"id": "cucumber"},
-	"autumn": {"id": "autumn_radish"},
-	"winter": {"id": "bomdong"},
-}
 
-var season := ""
 var accepted := false
 var declined := false
-var terms: Dictionary:
-	get: return BY_SEASON[season]
-
-func seed_id() -> String:
-	return String(terms.id) + "_seed"
 
 func active(inventory: RefCounted) -> bool:
-	return accepted and BY_SEASON.has(season) and inventory.paid_request_amount(RECEIPT) == 0
+	return accepted and inventory.paid_request_amount(RECEIPT) == 0
 
 func basket(inventory: RefCounted) -> Dictionary[String, int]:
-	return inventory.harvest_for_delivery(terms.id, QUANTITY, false)
+	return inventory.harvest_for_delivery(CROP_ID, QUANTITY, false)
 
 func count_items(items: Dictionary) -> int:
 	var count := 0
