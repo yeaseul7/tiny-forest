@@ -70,13 +70,13 @@ func run() -> void:
 		player.facing = Vector2i.DOWN
 		work.clear_mouse_target()
 		work.update_target()
-		check(inv.progression.level("foraging") == 1 and work.selected_cell == cell and work.action_hint() == "클릭 / Space · %s 줍기" % item.display_name, label + "채집 Lv.1에서 시선으로 줍기 안내")
+		check(inv.progression.level("foraging") == 1 and work.selected_cell == cell and work.action_hint() == "클릭 / Space · %s 줍기" % item.display_name, label + "채집 Lv.1부터 시선으로 줍기 안내")
 		var click := InputEventMouseButton.new()
 		click.position = game.get_node("Farm").get_global_transform_with_canvas() * grid.cell_center(cell)
 		click.button_index = MOUSE_BUTTON_LEFT
 		click.pressed = true
 		root.push_input(click, true)
-		check(work.is_working() and work.selected_cell == cell, label + "첫 레벨에서 클릭 채집")
+		check(work.is_working() and work.selected_cell == cell, label + "클릭 채집")
 		work.cancel()
 		var prior_count: int = inv.progression.history.count("gather")
 		var start := InputEventAction.new()
@@ -117,6 +117,7 @@ func run() -> void:
 		check(not grid.forage.values().has(item) and forage._pending.all(func(r): return r.item != item), label + "계절 경계·청크 왕복 후 지난 품목 없음")
 		cash = inv.money
 		check(inv.sell({id: 1}) and inv.money == cash + PRICES[index], label + "다음 계절에도 같은 가격에 판매")
+	check(inv.progression.level("foraging") == 2, "네 계절에 세 번씩 채집하면 Lv.2")
 	await Fixture.finish_scene(game)
 	print("사계절 채집·경제 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(int(failures > 0))

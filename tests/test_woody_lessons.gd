@@ -121,7 +121,7 @@ func run() -> void:
 	heard = await listen(game)
 	var hatchet_steps := [
 		"손도끼엔 나뭇가지 2개랑 돌멩이 2개가 필요해. 풀밭에서 주워 와.",
-		"목조 제작대를 열고 ‘벌목 도구’에서 손도끼를 골라 만들어 봐.",
+		"목조 제작대를 열고 ‘도구’에서 손도끼를 골라 만들어 봐.",
 	]
 	check(heard.size() == 3 and heard.slice(1) == hatchet_steps, "첫 만남에서 재료와 제작대 메뉴를 안내")
 	check(greeting.woody == GREETING.Woody.MET and not greeting.talking_to_woody and not player.menu_or_dialogue_open, "대화를 마치면 조작 복귀")
@@ -170,7 +170,7 @@ func run() -> void:
 		game._open_woody_conversation()
 		await process_frame
 		heard = await listen(game)
-		check(heard.size() == 1 and heard[0] in GREETING.WOODY_DAILY_LINES, "이전 수리 의뢰가 있어도 일상 대화")
+		check(heard.size() == 1 and heard[0] in GREETING.WOODY_DAILY_LINES + [game.life.Lines["woody.chop"]], "이전 수리 의뢰가 있어도 첫 벌목 반응 또는 일상 대화")
 		check(inv.quantity("wood") == wood and inv.money == wallet + (75 if stage == 4 else 0), "목재 보존, 납품 완료 사례는 한 번만 정산")
 		check(game._save_game() and not save.read(path).has("shop_wood_request"), "수리 의뢰 상태 제거")
 		await close_farm()

@@ -18,30 +18,40 @@ func configure(actor: Node2D, items: RefCounted) -> void:
 	inventory = items
 	grid = actor.grid
 	grid.meal_stage_changed.connect(_on_stage)
-	$Menu/Choices/MenuHeader.get_node("%Title").text = tr("모닥불")
-	$Frame/Header.get_node("%Title").text = tr("모닥불 요리")
-	for header in [$Menu/Choices/MenuHeader, $Frame/Header]:
-		var flame := TextureRect.new()
-		flame.texture = preload("res://assets/structures/campfire_frames.tres").get_frame_texture(&"burn", 2)
-		flame.custom_minimum_size = Vector2(20, 20)
-		flame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		flame.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		var row: Control = header.get_node("%Title").get_parent()
-		row.add_child(flame)
-		row.move_child(flame, 0)
-		$Frame/FuelRow/Icon.texture = flame.texture
-		header.get_node("%Close").tooltip_text = tr("닫기 (Esc)")
-		header.get_node("%Close").pressed.connect(close)
-	%Recipes.pressed.connect(_recipes)
-	%Fuel.pressed.connect(_tend.bind(true))
-	%Toggle.pressed.connect(_tend.bind(false))
+	grid.house.kitchen.meal_stage_changed.connect(_on_stage)
+	var header := $Menu/Choices/Header
+	var title: Label = header.get_node("%Title")
+	title.text = tr("모닥불")
+	var row := title.get_parent()
+	var flame := TextureRect.new()
+	flame.texture = preload("res://assets/structures/campfire_frames.tres").get_frame_texture(&"burn", 2)
+	flame.custom_minimum_size = Vector2(24, 24)
+	flame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	flame.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	row.add_child(flame)
+	row.move_child(flame, 0)
+	for action: Button in [%Rest, %Toggle]:
+		action.reparent(row, false)
+		row.move_child(action, row.get_child_count() - 2)
+	header.get_node("%Close").tooltip_text = tr("닫기 (Esc)")
+	header.get_node("%Close").pressed.connect(close)
+	%Recipes.pressed.connect(_collect)
+	%Wood/Add.pressed.connect(_tend.bind(grid.SPLIT_PRODUCT))
+	%Coal/Add.pressed.connect(_tend.bind(Meal.CHARCOAL))
+	%Toggle.pressed.connect(_tend.bind(""))
 	%Rest.pressed.connect(_rest)
 	%Start.pressed.connect(_start)
 	%Cancel.pressed.connect(_take.bind(true))
+	for socket: Control in [%Current, %Next, %Later, %Third, %Input, %Output]:
+		socket.get_node("Paper").self_modulate = Color.WHITE
+		socket.get_node("Paper").theme_type_variation = &"BagSlot"
+		socket.mouse_filter = Control.MOUSE_FILTER_STOP
+		if socket.custom_minimum_size.x == 48:
+			socket.get_node("Tool").set_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
 	for dish: Resource in inventory.catalog.values():
 		if dish is Food:
 			var button: Button = Slot.instantiate()
-			button.custom_minimum_size = Vector2(56, 56)
+			button.custom_minimum_size = Vector2(48, 48)
 			button.pressed.connect(_select.bind(dish))
 			slots[dish.id] = button
 			%Slots.add_child(button)
@@ -57,23 +67,28 @@ func _on_stage(meal: Meal) -> void:
 		Meal.Stage.BURNT:
 			notice.emit(tr("%s · 음식이 탔어요.") % title)
 
-func open(target: Vector2i) -> void:
-	if visible or player.interaction_blocked or not grid.campfires.has(target):
+func open(target: Vector2i, indoor := false) -> void:
+	if visible or (not indoor and player.interaction_blocked):
+		return
+	grid = player.grid.house.kitchen if indoor else player.grid
+	%Rest.visible = not indoor
+	$Menu/Choices/Header.get_node("%Title").text = tr("주방") if indoor else tr("모닥불")
+	if not grid.campfires.has(target):
 		return
 	cell = target
 	player.crafting_open = true
 	show()
 	set_process(true)
-	_menu()
-
-func _menu() -> void:
-	$Frame.hide()
-	$Menu.show()
-	_process(0.0)
-	if not %Recipes.disabled:
-		%Recipes.grab_focus()
+	if grid.meals.has(cell):
+		_process(0.0)
+		if %Recipes.visible:
+			%Recipes.grab_focus()
+		elif %Rest.visible and not %Rest.disabled:
+			%Rest.grab_focus()
+		else:
+			%Toggle.grab_focus()
 	else:
-		%Cancel.grab_focus()
+		_prepare_dishes()
 
 func close() -> void:
 	player.crafting_open = false
@@ -82,21 +97,22 @@ func close() -> void:
 
 func _input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed("cancel_work"):
-		if $Frame.visible:
-			_menu()
-		else:
-			close()
+		close()
 		get_viewport().set_input_as_handled()
 
 func _rest() -> void:
 	close()
 	player.sit_by_fire(cell)
 
-func _tend(fuel: bool) -> void:
-	var message: String = grid.tend_fire(cell, inventory, fuel)
-	close()
+func _tend(fuel: String) -> void:
+	var message: String = grid.tend_fire(cell, inventory) if fuel.is_empty() else grid.add_fuel(cell, inventory, fuel)
+	if fuel.is_empty():
+		close()
+		notice.emit(message)
+	else:
+		# 다음 연료를 바로 이어 넣을 수 있게 순서와 남은 시간을 갱신한다.
+		_process(0.0)
 	changed.emit()
-	notice.emit(message)
 
 func _take(cancel: bool) -> void:
 	if not grid.take_meal(cell, inventory, cancel):
@@ -107,17 +123,17 @@ func _take(cancel: bool) -> void:
 	changed.emit()
 	collected.emit()
 
-func _recipes() -> void:
-	if grid.meals.has(cell):
-		if grid.meals[cell].burnt:
-			if grid.discard_burnt(cell, inventory):
-				close()
-				changed.emit()
-		elif grid.meals[cell].ready:
-			_take(false)
+func _collect() -> void:
+	if not grid.meals.has(cell):
 		return
-	$Menu.hide()
-	$Frame.show()
+	if grid.meals[cell].burnt:
+		if grid.discard_burnt(cell, inventory):
+			close()
+			changed.emit()
+	elif grid.meals[cell].ready:
+		_take(false)
+
+func _prepare_dishes() -> void:
 	var first: Food
 	var available := 0
 	for id in slots:
@@ -138,21 +154,10 @@ func _select(dish: Food) -> void:
 	for id in slots:
 		var food: Food = inventory.catalog[id]
 		slots[id].present_dish(food, inventory.quantity(food.ingredient) > 0, id == dish.id)
-	%Dish.texture = dish.icon
-	%DishName.text = tr(dish.display_name)
-	var crop: Resource = inventory.catalog[dish.ingredient]
-	%Crop.texture = crop.icon
-	%CropName.text = tr(crop.display_name)
-	var count: int = inventory.quantity(crop.id)
-	%Count.text = "%d / 1" % count
-	%Count.theme_type_variation = &"UnmetRequirement" if count == 0 else &""
-	%Gain.add_theme_color_override("font_color", get_theme_color("success", "UiPalette"))
-	%Gain.text = "+%d" % dish.stamina_gain
-	%Seconds.text = tr("%d초") % dish.cook_seconds
 	_process(0.0)
 
 func _start() -> void:
-	if visible and $Frame.visible and grid.start_cooking(cell, selected.id, inventory):
+	if visible and %Start.visible and grid.start_cooking(cell, selected.id, inventory):
 		close()
 		changed.emit()
 
@@ -165,40 +170,116 @@ func _process(_delta: float) -> void:
 		close()
 		return
 	var fuel: float = grid.campfires[cell]
-	if $Frame.visible:
-		if fuel <= 0:
-			_menu()
-			return
-		%Time.text = tr("남은 불 %s") % _clock(fuel)
-		%Burn.max_value = grid.BURN_SECONDS
-		%Burn.value = fuel
-		%Start.disabled = inventory.quantity(selected.ingredient) == 0
-		return
-	var meal: Meal = grid.meals.get(cell)
+	var active: String = grid.current_fuel(cell)
+	var queue: Array = grid.fuel_queues.get(cell, [])
+	var current: float = queue[0].seconds if not queue.is_empty() else fuel
+	var coal := active == Meal.CHARCOAL
+	var unit: float = grid.CHARCOAL_SECONDS if coal else grid.BURN_SECONDS
+	var pending := maxi(0, ceili(current / unit) - 1)
+	var charge := current - pending * unit
+	%Charge.max_value = unit
+	%Charge.value = charge
+	%Duration.text = _clock(charge) if fuel > 0 else ""
+	%Flame.text = (tr("숯불") if coal else tr("장작불")) if fuel > 0 else tr("불 꺼짐")
+	%Total.text = tr("남은 불 %s") % _clock(fuel) if pending > 0 or queue.size() > 1 else ""
+	%Current/Tool.texture = inventory.catalog[active].icon if fuel > 0 else null
+	%Current/Paper.theme_type_variation = &"SelectedBagSlot" if fuel > 0 else &"BagSlot"
+	%Current.tooltip_text = tr(inventory.catalog[active].display_name) if fuel > 0 else ""
+	_show_queue(queue, active, pending)
+	_show_fuel(%Wood, grid.SPLIT_PRODUCT, tr("장작"), grid.BURN_SECONDS)
+	_show_fuel(%Coal, Meal.CHARCOAL, tr("숯"), grid.CHARCOAL_SECONDS)
+	%Rest.disabled = not %Rest.visible or fuel <= 0 or not player.can_rest_at(cell)
+	%Toggle.disabled = fuel <= 0 and (%Wood/Add.disabled and %Coal/Add.disabled)
+	%Toggle.text = tr("불 끄기") if fuel > 0 else tr("불 붙이기")
+	_show_meal(grid.meals.get(cell), active, queue)
+
+# 저장할 때 합친 같은 연료도 대기 칸에는 투입한 개수대로 표시한다.
+func _show_queue(queue: Array, id: String, pending: int) -> void:
+	var index := 1
+	for socket: Control in [%Next, %Later, %Third]:
+		if pending == 0 and index < queue.size():
+			id = queue[index].id
+			var unit: float = grid.CHARCOAL_SECONDS if id == Meal.CHARCOAL else grid.BURN_SECONDS
+			pending = ceili(queue[index].seconds / unit)
+			index += 1
+		var item: Resource = inventory.catalog[id] if pending > 0 else null
+		socket.get_node("Tool").texture = item.icon if item else null
+		socket.tooltip_text = tr(item.display_name) if item else ""
+		if item:
+			pending -= 1
+	%More.visible = pending > 0 or index < queue.size()
+
+func _show_fuel(row: Control, id: String, title: String, seconds: float) -> void:
+	var item: Resource = inventory.catalog[id]
+	var count: int = inventory.quantity(id)
+	row.get_node("Stock/Icon").texture = item.icon
+	row.get_node("Stock/Count").text = str(count)
+	row.get_node("Stock").tooltip_text = tr(item.description)
+	row.get_node("Name").text = title
+	row.get_node("Duration").text = "+" + tr("%d분") % int(seconds / 60)
+	var add: Button = row.get_node("Add")
+	add.disabled = grid.raining or count == 0
+	add.accessibility_name = tr("장작 넣기") if id == grid.SPLIT_PRODUCT else tr("숯 넣기")
+
+func _show_meal(meal: Meal, active: String, queue: Array) -> void:
+	var lit := not active.is_empty()
 	var cooking := meal != null and not meal.ready
-	%Recipes.disabled = cooking or (meal == null and fuel <= 0)
+	var was_cancelling: bool = %Cancel.has_focus()
+	var ready := meal != null and meal.ready
 	var burnt := meal != null and meal.burnt
-	%Recipes.icon = meal.food.icon if meal and not burnt else null
-	%Recipes.tooltip_text = tr(meal.food.display_name) if meal else ""
-	%Recipes.expand_icon = true
+	%Bonus.visible = not burnt and (ready or active == Meal.CHARCOAL)
+	%Bonus.text = tr("조리 완료") if ready else tr("조리 시간 -20%")
+	%Gain.visible = not burnt
+	%Sprout.visible = not burnt
+	%Slots.visible = meal == null
+	%Material.visible = meal == null
+	%Clock.visible = meal == null
+	%Seconds.visible = meal == null
+	%Start.visible = meal == null
+	%Flow.visible = meal != null
+	%Recipes.visible = ready
+	%Cancel.visible = cooking
+	var dish: Food = meal.food if meal else selected
+	var crop: Resource = inventory.catalog[dish.ingredient]
+	%DishName.text = tr(dish.display_name)
+	%Gain.text = "+%d" % dish.stamina_gain
+	%Gain.tooltip_text = tr("체력 회복")
+	if not meal:
+		var count: int = inventory.quantity(crop.id)
+		%Crop.texture = crop.icon
+		%CropName.text = tr(crop.display_name)
+		%Count.text = "%d / 1" % count
+		%Count.theme_type_variation = &"UnmetRequirement" if count == 0 else &""
+		var duration := Meal.seconds_for(selected.cook_seconds, queue)
+		%Seconds.text = tr("%s초") % String.num(duration, 1).trim_suffix(".0")
+		%Seconds.tooltip_text = tr("조리 시간")
+		%Start.disabled = count == 0 or not lit
+		%Start.text = tr("요리하기") if count else tr("재료 부족")
+		return
+	if was_cancelling and not cooking:
+		%Recipes.grab_focus()
+	%Recipes.text = tr("가져가기")
+	%Input/Tool.texture = crop.icon
+	%Input.tooltip_text = tr(crop.display_name)
+	%Output/Tool.texture = meal.food.icon
+	%Output.tooltip_text = tr(meal.food.display_name)
+	%Output/Paper.theme_type_variation = &"SelectedBagSlot" if meal.ready and not meal.burnt else &"BagSlot"
+	%Output/Tool.modulate = Color.WHITE if meal.ready else Color(1, 1, 1, 0.55)
+	%Status.theme_type_variation = &"RecipeHeading"
+	%Heat.theme_type_variation = &"WorkGauge" if cooking else &"TimeGauge"
+	%Heat.max_value = meal.food.cook_seconds if cooking else Meal.GRACE
+	%Heat.value = meal.elapsed if cooking else Meal.GRACE - meal.extra_heat
 	if cooking:
-		%Recipes.text = tr("조리 중 %s") % _clock(meal.food.cook_seconds - meal.elapsed) if fuel > 0 else tr("불을 다시 피워 주세요.")
-	else:
-		%Recipes.text = tr("가져가기") if meal else tr("요리하기")
-	%Status.visible = not cooking
-	%Status.text = tr(meal.food.display_name) if meal else tr("남은 불 %s") % _clock(fuel)
-	%Status.theme_type_variation = &""
-	if burnt:
+		var left := Meal.seconds_for(meal.food.cook_seconds - meal.elapsed, meal.fuel_queue)
+		%Status.text = tr("조리 중 %s") % _clock(left) if lit else tr("불을 다시 피워 주세요.")
+	elif meal.burnt:
 		%Recipes.text = tr("탄 음식 치우기")
+		%Output/Tool.modulate = Color(0.27, 0.21, 0.18)
 		%Status.text = tr("음식이 탔어요.")
 		%Status.theme_type_variation = &"UnmetRequirement"
-	elif meal and meal.ready and fuel > 0:
+	elif lit:
 		%Status.text = tr("타기까지 %d초") % ceili(meal.remaining)
 		if meal.stage == Meal.Stage.WARNING:
 			%Status.theme_type_variation = &"UnmetRequirement"
-	%Cancel.visible = cooking
-	%Fuel.visible = fuel > 0
-	%Fuel.disabled = inventory.quantity(grid.SPLIT_PRODUCT) == 0
-	%Rest.disabled = fuel <= 0 or not player.can_rest_at(cell)
-	%Toggle.disabled = fuel <= 0 and (grid.raining or inventory.quantity(grid.SPLIT_PRODUCT) == 0)
-	%Toggle.text = tr("불 끄기") if fuel > 0 else tr("불 붙이기")
+	else:
+		%Status.text = tr("불 꺼짐")

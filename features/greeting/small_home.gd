@@ -265,6 +265,20 @@ func _follow_trail(delta: float) -> void:
 	if _distance >= end:
 		_enter(Step.BUILD)
 
+func position_hammer(hammer: Sprite2D, peg: Sprite2D, pose: int, depth := 0.0) -> void:
+	var top := PEG_TOP + Vector2.DOWN * depth
+	peg.position = top - Vector2(7, 0)
+	peg.region_rect.size.y = 22 - depth
+	hammer.position = GRIPS[pose]
+	hammer.scale = Vector2(1.65, -1.65)
+	hammer.rotation = ANGLES[pose]
+	if pose == 4:
+		# 망치의 평평한 면을 말뚝 윗면에 맞추고 박히는 깊이만큼 따라간다.
+		var face := Vector2(14, 5)
+		var to_peg := top - hammer.position
+		hammer.rotation = to_peg.angle() - face.angle()
+		hammer.scale = Vector2(1, -1) * to_peg.length() / face.length()
+
 func _build_tent() -> void:
 	var stroke := floori(_time / STROKE)
 	if stroke >= STROKES:
@@ -281,19 +295,7 @@ func _build_tent() -> void:
 	$Build.offset.x = -6 if pose == 4 else 0
 	var elapsed := (phase - HIT) * STROKE
 	var depth := DRIVE * (stroke + smoothstep(0.0, 0.07, elapsed))
-	var top := PEG_TOP + Vector2.DOWN * depth
-	$Build/Peg.position = top - Vector2(7, 0)
-	$Build/Peg.region_rect.size.y = 22 - depth
-	var hammer := $Build/Hammer as Sprite2D
-	hammer.position = GRIPS[pose]
-	hammer.scale = Vector2(1.65, -1.65)
-	hammer.rotation = ANGLES[pose]
-	if pose == 4:
-		# 망치의 평평한 면을 말뚝 윗면에 맞추고 박히는 깊이만큼 따라간다.
-		var face := Vector2(14, 5)
-		var to_peg := top - hammer.position
-		hammer.rotation = to_peg.angle() - face.angle()
-		hammer.scale = Vector2(1, -1) * to_peg.length() / face.length()
+	position_hammer($Build/Hammer, $Build/Peg, pose, depth)
 	var frame := floori(elapsed * $Dust.sprite_frames.get_animation_speed(&"puff"))
 	$Dust.visible = frame >= 0 and frame < $Dust.sprite_frames.get_frame_count(&"puff")
 	if $Dust.visible:

@@ -89,7 +89,10 @@ theme_override_constants/v_separation = 4
 theme_type_variation = &"WoodTitle"
 unique_name_in_owner = true
 visible = false
-text = "제작법이 없습니다."
+size_flags_horizontal = 3
+text = "일치하는 품목 없음"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Paper" type="PanelContainer" parent="Frame/Margin/Layout/Body"]
 unique_name_in_owner = true
@@ -131,9 +134,18 @@ text_overrun_behavior = 3
 [node name="Divider" type="HSeparator" parent="Frame/Margin/Layout/Body/Paper/Detail"]
 theme_type_variation = &"RecipeDivider"
 
-[node name="Ingredients" type="Label" parent="Frame/Margin/Layout/Body/Paper/Detail"]
+[node name="InfoRow" type="HBoxContainer" parent="Frame/Margin/Layout/Body/Paper/Detail"]
+
+[node name="Ingredients" type="Label" parent="Frame/Margin/Layout/Body/Paper/Detail/InfoRow"]
+size_flags_horizontal = 3
+autowrap_mode = 3
 text = "필요 재료"
 theme_type_variation = &"RecipeHeading"
+
+[node name="Unlock" type="Label" parent="Frame/Margin/Layout/Body/Paper/Detail/InfoRow"]
+unique_name_in_owner = true
+visible = false
+tooltip_text = "해금 조건"
 
 [node name="MaterialScroll" type="ScrollContainer" parent="Frame/Margin/Layout/Body/Paper/Detail"]
 unique_name_in_owner = true
@@ -171,12 +183,6 @@ unique_name_in_owner = true
 visible = false
 alignment = 1
 mouse_filter = 2
-
-[node name="PickupIcon" type="TextureRect" parent="Frame/Margin/Layout/Body/Paper/Detail/Feedback/Acquired"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(20,20)
-expand_mode = 1
-stretch_mode = 5
 
 [node name="PickupText" type="Label" parent="Frame/Margin/Layout/Body/Paper/Detail/Feedback/Acquired"]
 unique_name_in_owner = true

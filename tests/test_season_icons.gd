@@ -59,6 +59,7 @@ func run() -> void:
 	game.calendar.played_seconds = season_seconds * 4 - game.calendar.DAY_SECONDS - 1
 	game._process(1)
 	var expected := {"ko": "겨울 30일차", "en": "Winter, Day 30", "zh_CN": "冬第30天", "ja": "冬30日"}
+	var morning := {"ko": "아침", "en": "Morning", "zh_CN": "早晨", "ja": "朝"}
 	var paper: Control = calendar.get_node("Paper")
 	var help: Control = game.get_node("HUD/Controls/HelpButton")
 	for locale: String in expected:
@@ -66,7 +67,7 @@ func run() -> void:
 		for frame in 3:
 			await process_frame
 		check(date.text == expected[locale] and icon.texture == Icons.TEXTURES.winter, locale + "의 겨울 마지막 날")
-		check(time.text == "06:00" and calendar.accessibility_description == time.text and paper.get_global_rect().encloses(time.get_global_rect()) and not time.get_global_rect().intersects(date.get_global_rect()), locale + " 시계와 날짜의 배치 및 접근성")
+		check(time.text == morning[locale] and calendar.accessibility_description == "06:00" and paper.get_global_rect().encloses(time.get_global_rect()) and not time.get_global_rect().intersects(date.get_global_rect()), locale + " 시간대와 날짜의 배치 및 정확한 시각 접근성")
 		check(paper.get_global_rect().encloses(date.get_global_rect()) and date.size.x >= date.get_minimum_size().x and paper.get_global_rect().end.x <= help.get_global_rect().position.x - 6, locale + " 긴 날짜의 여백과 도움말 간격")
 	var controls = game.get_node("HUD/Controls")
 	for index in controls.UiScale.OPTIONS.size():

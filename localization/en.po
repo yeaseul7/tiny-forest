@@ -27,9 +27,6 @@ msgstr "Cancel crafting"
 msgid "회"
 msgstr " batches"
 
-msgid "제작 완료 · %s +%d"
-msgstr "Crafted · %s +%d"
-
 msgid "제작"
 msgstr "Craft"
 
@@ -2003,17 +2000,8 @@ msgstr "Feast day brings a crowd! I can't wait!"
 msgid "싱싱하네요! 고마워요, %s님!"
 msgstr "So fresh! Thanks, %s!"
 
-msgid "참, 오른쪽 벽에 ‘구해요!’ 게시판 보이세요? 저도 거기서 제철 채소를 구해요."
-msgstr "See the Requests board on the right? I post orders for seasonal veggies there!"
-
-msgid "가게 안에서 B 키를 누르거나 게시판을 클릭해 보세요."
-msgstr "While you're in the shop, press B or click the board to take a look."
-
-msgid "마음에 드는 부탁을 골라 수락하세요. 한 번에 두 건까지 맡을 수 있어요."
-msgstr "Pick a request and choose Accept. You can take on two at a time."
-
-msgid "수락한 다음 날까지 물건을 챙겨서 부탁한 분께 말을 걸어 주세요!"
-msgstr "Bring the goods to whoever asked and talk to them by the end of the next day!"
+msgid "참, 오른쪽 벽에 게시판 보이세요? 저도 거기서 제철 채소를 구해요."
+msgstr "See the notice board on the right? I post orders for seasonal veggies there!"
 
 msgid "처음 뵙네요! 여기서 농사를 시작하셨나요?"
 msgstr "Hello! Are you new to farming here?"
@@ -3004,6 +2992,12 @@ msgstr "Keep paths and furniture access clear."
 msgid "Space · 눕기"
 msgstr "Space · Lie down"
 
+msgid "기력이 다 떨어졌어요. R을 눌러 쉬세요."
+msgstr "Out of energy. Press R to rest."
+
+msgid "휴식 중 · R로 일어나기"
+msgstr "Resting · Press R to stand up"
+
 msgid "모닥불 옆에서 휴식 중 · Space로 일어나기"
 msgstr "Resting by the fire · Space to stand"
 
@@ -3094,6 +3088,21 @@ msgstr "Burns in %d s"
 msgid "탄 음식 치우기"
 msgstr "Clear burnt food"
 
+msgid "아침"
+msgstr "Morning"
+
+msgid "낮"
+msgstr "Daytime"
+
+msgid "오후"
+msgstr "Afternoon"
+
+msgid "저녁"
+msgstr "Evening"
+
+msgid "밤"
+msgstr "Night"
+
 msgid "%02d:%02d"
 msgstr "%02d:%02d"
 
@@ -3106,8 +3115,11 @@ msgstr "Click / Space · Enter Grandma’s house"
 msgid "기본가 %d원"
 msgstr "Base %d G"
 
-msgid "거래 완료"
-msgstr "Sold"
+msgid "흥정 성공"
+msgstr "Offer accepted"
+
+msgid "기본가 판매"
+msgstr "Sold at base price"
 
 msgid "잘 쳐 주셔서 고마워요!"
 msgstr "Thanks for the good price!"
@@ -3137,6 +3149,42 @@ msgid "거래하기"
 msgstr "Trade"
 
 
+
+msgid "오늘은 얼마를 생각하고 계세요?"
+msgstr "What price did you have in mind?"
+
+msgid "오늘도 좋은 걸 가져오셨네요!"
+msgstr "Another lovely crop today!"
+
+msgid "직접 기르신 거라 믿고 사는 거예요."
+msgstr "I trust the crops you grow."
+
+msgid "우리 사이에 제가 좀 더 쳐 드려야죠!"
+msgstr "For you, I can pay a little extra!"
+
+msgid "이번엔 얼마에 드릴까요?"
+msgstr "How much this time?"
+
+msgid "오늘 흥정에 재미 들이셨나 봐요?"
+msgstr "Enjoying the haggling today?"
+
+msgid "저도 장사는 해야 하는데 말이죠…"
+msgstr "I do have a shop to run…"
+
+msgid "오늘은 정말 많이 쳐 드렸어요!"
+msgstr "I've been very generous today!"
+
+msgid "오늘은 저도 좀 남겨야죠!"
+msgstr "Let me make a little profit today!"
+
+msgid "아이고, 우리 단골손님 또 시작이시네!"
+msgstr "Oh, my favorite regular's at it again!"
+
+msgid "이러다 제가 농사를 지어야겠어요!"
+msgstr "At this rate, I'll take up farming!"
+
+msgid "친하니까 이만큼 해 드리는 거예요!"
+msgstr "Only for a friend like you!"
 
 msgid "얼마면 될까요?"
 msgstr "What's your price?"
@@ -3186,8 +3234,8 @@ msgstr "1 day left"
 msgid "%d일 남음"
 msgstr "%d days left"
 
-msgid "구해요!"
-msgstr "Requests"
+msgid "게시판"
+msgstr "Notice Board"
 
 msgid "%s 매입"
 msgstr "Buying %s"
@@ -3227,9 +3275,6 @@ msgstr "Accept"
 
 msgid "납품하기"
 msgstr "Deliver"
-
-msgid "의뢰 게시판 열기 (B)"
-msgstr "Open request board (B)"
 
 msgctxt "request_board"
 msgid "완료"
@@ -3327,3 +3372,1323 @@ msgstr "Dinner Invitation"
 
 msgid "18시부터 부부에게 선물 전달"
 msgstr "Give them a gift from 6 PM"
+
+msgid "게시판 앞에서 Space를 눌러 보세요. 가게 안에선 B 키로도 열려요!"
+msgstr "Press Space in front of the board, or B anywhere in the shop!"
+
+msgid "부탁 고르기"
+msgstr "Pick a request"
+
+msgid "기한 맞추기"
+msgstr "Check the deadline"
+
+msgid "보상 받기"
+msgstr "Collect your reward"
+
+msgid "공고를 골라 한 번에 %d건까지 수락하세요."
+msgstr "Accept up to %d requests at a time."
+
+msgid "수락한 다음 날까지 물건을 직접 준비하세요."
+msgstr "Prepare the goods yourself by tomorrow."
+
+msgid "의뢰인과 대화할 때 ‘납품하기’를 누르세요."
+msgstr "Talk to the requester and choose “Deliver”."
+
+msgid "공고 보기"
+msgstr "View requests"
+
+msgid "그래, 무슨 일인가?"
+msgstr "What brings you here?"
+
+msgid "요새 농사짓는 재미가 좀 붙었는가?"
+msgstr "Getting a taste for farming yet?"
+
+msgid "나도 자네 나이엔 해 질 녘까지 밭에서 살았다네."
+msgstr "At your age I lived in the fields till dusk."
+
+msgid "봄에 뭘 심을까 싶어서 말이야. 자네라면 뭘 심겠나?"
+msgstr "I’m planning my spring rows. What would you plant?"
+
+msgid "뭐 필요해?"
+msgstr "Need something?"
+
+msgid "오늘은 또 뭐 만들려고?"
+msgstr "What are you making today?"
+
+msgid "네가 만든 것도 이제 꽤 볼만하더라."
+msgstr "Your handiwork’s getting pretty good."
+
+msgid "……아니, 딱히 할 말은 없고. 그냥 불러 봤어."
+msgstr "…Nothing much. Just felt like saying hi."
+
+msgid "어서 오세요. 무엇을 찾으세요?"
+msgstr "Welcome. What can I get you?"
+
+msgid "%s님, 오늘도 좋은 물건 보러 오셨죠?"
+msgstr "Here for the good stuff, %s?"
+
+msgid "오늘은 또 얼마나 좋은 물건을 가져오셨을까요?"
+msgstr "What treasures have you brought me today?"
+
+msgid "%s님 없었으면 누구랑 이렇게 재미있게 장사하겠어요!"
+msgstr "Who else makes business this much fun, %s?"
+
+msgid "응, 왔어?"
+msgstr "Oh, you’re here."
+
+msgid "혼자 밥은 잘 챙겨 먹고 다니는 겨?"
+msgstr "Eating proper meals on your own, dear?"
+
+msgid "일도 좋지만 네 몸부터 챙겨야 혀."
+msgstr "Work can wait. Take care of yourself."
+
+msgid "우리 강아지 왔네! 뽀삐 말고 너 말이여. 허허."
+msgstr "There’s my little pup! I mean you, not Poppy!"
+
+msgid "안녕하세요. 잘 지내셨어요?"
+msgstr "Hello. How have you been?"
+
+msgid "요즘은 어떤 작물을 키우세요?"
+msgstr "What are you growing these days?"
+
+msgid "사실 처음엔 여기서 잘 살 수 있을지 많이 걱정했어요."
+msgstr "I used to wonder if I’d ever feel at home here."
+
+msgid "여기 내려오길 잘했어요. %s님도 만나고요."
+msgstr "I’m glad we moved here. We got to meet you, %s."
+
+msgid "안녕하세요. 무슨 일 있으세요?"
+msgstr "Hello. Can I help you?"
+
+msgid "요즘 저보다 농사를 잘 지으시는 것 같은데요?"
+msgstr "I think you’re getting better at this than I am!"
+
+msgid "좋은 생각이 났어요. 은주한텐 아직 비밀입니다."
+msgstr "I have an idea. Don’t tell Eunju yet."
+
+msgid "제 생각에 동의하시죠? 아직 말씀은 안 드렸지만요."
+msgstr "You agree, right? I haven’t told you my idea yet, but still!"
+
+msgid "어이, 농사꾼 양반!"
+msgstr "Hey, farmer!"
+
+msgid "우리 부지런한 농부 왔구먼."
+msgstr "Our hard worker’s here!"
+
+msgid "우리 마을의 자랑이 왔구먼!"
+msgstr "The pride of our village!"
+
+msgid "어, 왔어?"
+msgstr "Oh, hey."
+
+msgid "오늘은 멀쩡하네?"
+msgstr "Still in one piece?"
+
+msgid "야, 잠깐 이리 와 봐."
+msgstr "Hey, come here a sec."
+
+msgid "%s님! 어서 오세요!"
+msgstr "Welcome, %s!"
+
+msgid "마침 잘 오셨어요!"
+msgstr "Perfect timing!"
+
+msgid "우리 가게 귀빈이 오셨네요!"
+msgstr "Our guest of honor!"
+
+msgid "어이구, 왔어?"
+msgstr "Oh, hello, dear!"
+
+msgid "오늘도 일하러 나왔어?"
+msgstr "Off to work again?"
+
+msgid "우리 강아지 왔네!"
+msgstr "There’s my little pup!"
+
+msgid "잘 오셨어요!"
+msgstr "Glad you’re here!"
+
+msgid "마침 옆집 얘기 중이었어요."
+msgstr "We were just talking about you."
+
+msgid "우리 %s님 오셨네!"
+msgstr "Look, it’s %s!"
+
+msgid "우리 농부님 오셨네요!"
+msgstr "There’s our farmer!"
+
+msgid "좋은 생각이 하나 떠올랐어요!"
+msgstr "I’ve got a great idea!"
+
+msgid "제 사업 파트너 오셨습니까!"
+msgstr "My business partner!"
+
+msgid "회관 평상 또는 할머니 댁"
+msgstr "Hall bench or Grandma’s"
+
+msgid "도시가 답답하다더니, 이젠 좀 살 만한가?"
+msgstr "You felt cooped up in town. Better here?"
+
+msgid "직접 농사를 짓고 싶다던 말이 기억나는구먼."
+msgstr "I remember how you wanted a farm of your own."
+
+msgid "처음엔 이 땅이 영 못마땅한 눈치더니. 허허."
+msgstr "You weren’t too keen on this plot at first. Ha!"
+
+msgid "첫 시금치를 거둔 기분이 어떤가? 뿌듯하지?"
+msgstr "How’s that first spinach harvest feel? Proud?"
+
+msgid "밭이 또 넓어졌더군. 내 밭을 따라잡겠어!"
+msgstr "More rows? You’ll catch up to me soon!"
+
+msgid "밭 둘레가 제법 단정해졌구먼."
+msgstr "That fence tidies things up nicely."
+
+msgid "자네 밭에만 무슨 좋은 기운이라도 흐르는 겐가?"
+msgstr "Is there a little magic in your soil?"
+
+msgid "자네 쪽파 덕에 김치가 아주 맛있게 됐다네."
+msgstr "Your scallions made for fine kimchi."
+
+msgid "여기저기서 자네 이야기가 들리더군. 고맙네."
+msgstr "Folks keep telling me how you’ve helped. Thank you."
+
+msgid "자네가 나보다 이웃들과 더 가까운 것 같구먼!"
+msgstr "You know the neighbors better than I do!"
+
+msgid "우리가 만난 뒤로 벌써 계절이 바뀌었구먼."
+msgstr "A season’s turned since we met already."
+
+msgid "자네랑 처음 인사한 게 벌써 한 해 전이라니!"
+msgstr "A whole year since we first met!"
+
+msgid "이제 흙 만지는 게 좀 익숙해졌나 보구먼."
+msgstr "Getting used to the feel of soil, eh?"
+
+msgid "이젠 어딜 가도 어엿한 농사꾼이구먼!"
+msgstr "You’re a farmer through and through!"
+
+msgid "허허, 나보다 자네가 더 부지런하구먼."
+msgstr "Ha! You work harder than I do."
+
+msgid "……자네, 도시에서도 농사를 지었던 건 아닌가?"
+msgstr "…Did you farm back in the city, too?"
+
+msgid "텐트 작다고 했던 거 아직도 기억하거든?"
+msgstr "I still remember you calling that tent small."
+
+msgid "지난번에 잘한다고 해 준 거… 고마워."
+msgstr "What you said about my work… thanks."
+
+msgid "전에 같이 불 보자고 한 거, 기억하지?"
+msgstr "Remember saying we’d watch the fire together?"
+
+msgid "손도끼 직접 만든 거야? 날은 잘 세웠네."
+msgstr "Made that hatchet yourself? Nice edge."
+
+msgid "처음 나무 벨 때 좀 무섭지 않았어?"
+msgstr "First tree was a bit scary, huh?"
+
+msgid "처음 치고는 반듯하게 쪼갰네."
+msgstr "Clean split for a first try."
+
+msgid "모닥불 만들었네. 불붙일 때 조심해."
+msgstr "Made a fire pit? Take care lighting it."
+
+msgid "상자 뚜껑은 잘 닫혀? 그게 꽤 어려워."
+msgstr "Does the lid fit? That’s the tricky part."
+
+msgid "이젠 나보다 나무를 잘 패는 거 아니야?"
+msgstr "Better with an axe than me now, huh?"
+
+msgid "울타리 솜씨 좋은데. 목수 할 생각 없어?"
+msgstr "Nice fence. Ever thought of carpentry?"
+
+msgid "비 오는데 무슨 일이야?"
+msgstr "What brings you out in the rain?"
+
+msgid "오늘은 밖에서 작업하기 어렵겠네."
+msgstr "Hard to work outside today."
+
+msgid "많이 젖었어? 비 좀 그치면 가."
+msgstr "Soaked? Wait out the rain here."
+
+msgid "거기 서 있지 말고 들어와. 물 떨어지잖아."
+msgstr "Come in already. You’re dripping."
+
+msgid "비만 오면 여기 오네. 나 보러 오는 거야?"
+msgstr "Here every rainy day. Come to see me?"
+
+msgid "처음 주셨던 시금치, 아직도 기억나요!"
+msgstr "I still remember that first spinach delivery!"
+
+msgid "단골이 되겠다던 약속, 지켜 주셨네요!"
+msgstr "You kept your promise to be a regular!"
+
+msgid "이렇게 귀한 채소를 키우는 비결이 뭐예요?"
+msgstr "How do you grow such rare vegetables?"
+
+msgid "이젠 채소만 봐도 어느 밭에서 왔는지 알겠어요!"
+msgstr "I can spot your produce a mile away!"
+
+msgid "늘 사 가시던 씨앗, 오늘도 필요하세요?"
+msgstr "More of your usual seeds today?"
+
+msgid "오늘도 그냥 넘어가실 분은 아니시죠?"
+msgstr "Ready to haggle again today?"
+
+msgid "세 번이나 졌네요! 제가 장사를 배워야겠어요."
+msgstr "Three wins in a row! Teach me your tricks!"
+
+msgid "오늘은 제 저녁밥 값 좀 남겨 주세요!"
+msgstr "Leave me enough for dinner today!"
+
+msgid "매번 고맙다고 해 주시니 일할 맛 나요!"
+msgstr "Your kind words make my day!"
+
+msgid "오늘은 우리 좋게좋게 거래해 봐요."
+msgstr "Let’s find a deal we both like today."
+
+msgid "우리 뽀삐 예뻐해 줘서 내가 늘 고맙지."
+msgstr "Thanks for being so sweet to Poppy."
+
+msgid "그때 뽀삐가 사고 쳐서 많이 놀랐지?"
+msgstr "Poppy gave you a fright that day, eh?"
+
+msgid "울타리는 잘 있지? 저 녀석 또 들어갈라."
+msgstr "Fence holding up? That pup might sneak in."
+
+msgid "우리 뽀삐가 네 밭 쪽으로 가더라?"
+msgstr "Did Poppy drop by your farm?"
+
+msgid "아이고, 뽀삐가 남의 집 울타리에 쉬를 했어?"
+msgstr "Oh dear, did Poppy pee on your fence?"
+
+msgid "네가 오니 나물 다듬는 것도 심심하지 않네."
+msgstr "Sorting greens is nicer with you here."
+
+msgid "우리 집까지 다 찾아오고, 반갑네."
+msgstr "A house call! How lovely."
+
+msgid "나물은 너무 세게 씻으면 다 뭉개지는 겨."
+msgstr "Wash those greens gently, dear."
+
+msgid "얼른 좀 쉬어. 그러다 쓰러지겠어!"
+msgstr "Rest a bit before you drop!"
+
+msgid "넌 어째 볼 때마다 기운이 없어 보여."
+msgstr "You look worn out every time I see you."
+
+msgid "어디 아픈 줄 알았잖여. 얼굴 좀 자주 보여 줘."
+msgstr "I thought you were ill. Come by more, dear."
+
+msgid "아침밥은 먹고 나온 겨?"
+msgstr "Had breakfast yet, dear?"
+
+msgid "얼른 가서 뭐라도 먹어."
+msgstr "Go get a bite to eat."
+
+msgid "어두워지는데 혼자 싸돌아다니지 말어."
+msgstr "Don’t wander alone after dark."
+
+msgid "아이고, 다 젖었네. 비 그칠 때까지 있다 가."
+msgstr "You’re soaked! Stay till it clears."
+
+msgid "손 좀 봐. 꽁꽁 얼었겠네."
+msgstr "Look at those freezing hands!"
+
+msgid "처음 같이 밥 먹던 날 기억나세요?"
+msgstr "Remember our first meal together?"
+
+msgid "그날은 피곤하셨죠? 다음엔 편하게 들르세요."
+msgstr "Long day back then? Visit anytime."
+
+msgid "그때 가져오신 채소가 정말 맛있었어요."
+msgstr "Those vegetables you brought were lovely."
+
+msgid "그렇게 귀한 채소를 선뜻 주셔서 놀랐어요."
+msgstr "I couldn’t believe you shared such a rare crop!"
+
+msgid "그 선물은 어디에 놓을지 한참 고민했어요."
+msgstr "I took ages deciding where to put your gift."
+
+msgid "직접 요리도 하시는 거예요?"
+msgstr "You cook, too?"
+
+msgid "그 요리를 참 좋아하시나 봐요."
+msgstr "That dish must be a favorite."
+
+msgid "상추는 저희도 서울에서 길러 봤어요!"
+msgstr "We grew lettuce in Seoul, too!"
+
+msgid "요즘 통 안 보이시던데 많이 바쁘셨어요?"
+msgstr "We haven’t seen you lately. Keeping busy?"
+
+msgid "그날 은주가 음식을 얼마나 많이 준비했는지 아세요?"
+msgstr "You should’ve seen how much Eunju cooked that day!"
+
+msgid "주신 걸 보고 저도 만들어 봤는데 영 다르더군요."
+msgstr "I tried to copy your gift. Mine looks nothing like it."
+
+msgid "첫 수확은 남다르죠? 전 사진도 찍었어요."
+msgstr "First harvest! I took a photo of mine."
+
+msgid "저희 밭보다 훨씬 넓어졌던데요?"
+msgstr "Your field’s bigger than ours now!"
+
+msgid "저희 집 울타리는 왜 자꾸 삐뚤어질까요?"
+msgstr "How come my fence always leans?"
+
+msgid "저도 상자를 만들어야겠어요. 맨날 뭘 잃어버려서요."
+msgstr "I need a chest too. I keep losing things."
+
+msgid "저거 있으면 아침에 좀 더 자도 되겠는데요?"
+msgstr "A sprinkler! Does that mean you can sleep in?"
+
+msgid "은주가 저걸 보면 저보고도 키워 보라고 할 텐데."
+msgstr "If Eunju sees that, she’ll want me to grow one."
+
+msgid "그렇게 많이 키우시다니, 사업하실 생각이세요?"
+msgstr "Growing that many? Starting a business?"
+
+msgid "수고했네."
+msgstr "Much obliged."
+
+msgid "잘 받았네. 고맙구먼."
+msgstr "Thank you kindly."
+
+msgid "이번에도 고맙네!"
+msgstr "Thanks again!"
+
+msgid "이웃과 나눠 쓰겠네."
+msgstr "I’ll share with the neighbors."
+
+msgid "역시 자네가 있어 든든하네!"
+msgstr "I can count on you!"
+
+msgid "여기 대금."
+msgstr "Here’s your pay."
+
+msgid "딱 필요했어. 고마워."
+msgstr "Just what I needed. Thanks."
+
+msgid "또 신세 졌네."
+msgstr "I owe you again."
+
+msgid "작업할 때 잘 쓸게."
+msgstr "I’ll use it in the shop."
+
+msgid "내 목공소 반은 네 덕에 돌아가."
+msgstr "You keep my shop running."
+
+msgid "대금 여기 있어요."
+msgstr "Here’s your payment."
+
+msgid "제가 잘 팔아볼게요!"
+msgstr "I’ll sell it in no time!"
+
+msgid "역시 믿고 맡길 만해요!"
+msgstr "So reliable!"
+
+msgid "좋은 자리에 진열할게요!"
+msgstr "It gets the best spot!"
+
+msgid "우리 가게 전속 하실래요?"
+msgstr "Be my exclusive supplier?"
+
+msgid "받았다."
+msgstr "Got it."
+
+msgid "고맙다, 잘 쓸게."
+msgstr "Thanks, dear."
+
+msgid "오늘도 챙겨 왔구나."
+msgstr "You thought of me again."
+
+msgid "이웃 몫도 좀 덜어 놔야지."
+msgstr "I’ll save some for others."
+
+msgid "아이고, 우리 강아지 기특해라!"
+msgstr "Bless you, sweetheart!"
+
+msgid "감사합니다."
+msgstr "Thank you."
+
+msgid "잘 쓸게요!"
+msgstr "I’ll put it to good use!"
+
+msgid "이번에도 큰 도움이 됐어요."
+msgstr "You’ve helped us again."
+
+msgid "성호한테도 보여줄게요!"
+msgstr "I’ll show Seongho!"
+
+msgid "우리 집 살림은 같이 하네요!"
+msgstr "We run this home together!"
+
+msgid "잘 받았습니다."
+msgstr "Received, thanks."
+
+msgid "이제 시작해 볼까요!"
+msgstr "Time to get started!"
+
+msgid "늘 든든하네요!"
+msgstr "I can always count on you!"
+
+msgid "은주한테 자랑해야겠어요."
+msgstr "I’ll show off to Eunju."
+
+msgid "역시 제 사람 보는 눈이 맞죠?"
+msgstr "I knew I picked well!"
+
+msgid "그렇게 해 드릴게요."
+msgstr "All right, agreed."
+
+msgid "이제 장사 좀 하시는데요?"
+msgstr "You drive a good bargain!"
+
+msgid "또 제가 졌네요! 하하!"
+msgstr "You win again! Ha!"
+
+msgid "가게는 차리지 마세요. 저 망해요!"
+msgstr "Open a shop and I’m sunk!"
+
+msgid "그 가격은 어렵겠어요."
+msgstr "I can’t pay that much."
+
+msgid "오늘은 조금만 양보해 주세요!"
+msgstr "Go easy on me today!"
+
+msgid "우리 사이에 이러시면 섭섭하죠!"
+msgstr "After all we’ve been through!"
+
+msgid "저한테 원한 있으세요? 저희 굶어요!"
+msgstr "A grudge? I’d go hungry!"
+
+msgid "우리가 너무 부담스럽게 했나?"
+msgstr "Were we too eager?"
+
+msgid "천천히 친해지면 되지."
+msgstr "Give it time."
+
+msgid "옆집 분은 잘 적응하고 계시려나?"
+msgstr "Settling in next door, I wonder?"
+
+msgid "우리 처음보다 훨씬 나은걸?"
+msgstr "Better than we did!"
+
+msgid "옆집 분 참 부지런하시지?"
+msgstr "Our neighbor works so hard."
+
+msgid "덕분에 내가 자꾸 비교당하잖아."
+msgstr "You keep comparing us!"
+
+msgid "옆집 분은 오늘도 바쁘실까?"
+msgstr "Busy next door again today?"
+
+msgid "우리보다 바쁜 분이잖아."
+msgstr "Busier than us, for sure."
+
+msgid "우리 여기 내려오길 잘했지?"
+msgstr "Glad we moved here, right?"
+
+msgid "그럼. 이런 이웃을 어디서 또 만나겠어."
+msgstr "Where else would we find such a neighbor?"
+
+msgid "옆집 분 참 좋은 분이야."
+msgstr "Our neighbor is so kind."
+
+msgid "둘이 벌써 많이 친해졌네."
+msgstr "You two really hit it off."
+
+msgid "당신은 옆집 분이랑 말이 잘 통하나 봐."
+msgstr "You two sure talk a lot."
+
+msgid "응, 시간 가는 줄 모르겠어."
+msgstr "We lose track of time."
+
+msgid "옆집에서 벌써 수확하셨대."
+msgstr "Our neighbor’s first harvest!"
+
+msgid "뭐? 우리보다 빠른데?"
+msgstr "Already? We’re behind!"
+
+msgid "옆집 분 농사 실력이 늘었더라."
+msgstr "Our neighbor’s getting good!"
+
+msgid "이제 나도 좀 배우러 가야겠어."
+msgstr "Time I took a lesson."
+
+msgid "그렇게 예쁜 채소는 처음 봤어!"
+msgstr "I’ve never seen such pretty greens!"
+
+msgid "내가 키운 건 왜 다 평범하지?"
+msgstr "Why is mine so ordinary?"
+
+msgid "옆집 밭 넓어진 거 봤어?"
+msgstr "See how that farm’s grown?"
+
+msgid "이러다 우리 집 앞까지 오겠어."
+msgstr "Soon it’ll reach our door!"
+
+msgid "옆집 울타리 참 반듯하더라."
+msgstr "Such a straight fence next door."
+
+msgid "……나 들으라고 하는 소리지?"
+msgstr "…Is that a hint?"
+
+msgid "옆집 모닥불 봤어?"
+msgstr "Seen their fire pit?"
+
+msgid "우리도 하나 만들까?"
+msgstr "Shall we build one?"
+
+msgid "뽀삐가 옆집에도 놀러 갔대."
+msgstr "Poppy visits next door, too."
+
+msgid "걔는 집이 몇 개야?"
+msgstr "How many homes does that pup have?"
+
+msgid "그때 받은 채소 참 맛있었는데."
+msgstr "Those vegetables were delicious."
+
+msgid "우리도 뭘 좀 나눠 드리자."
+msgstr "Let’s share some of ours."
+
+msgid "옆집 덕에 재료를 다 구했어."
+msgstr "Our neighbor brought the ingredients."
+
+msgid "그럼 오늘 저녁 기대해도 돼?"
+msgstr "Can I get excited for dinner?"
+
+msgid "또 뭘 만들려고 부탁한 거야?"
+msgstr "What did you order this time?"
+
+msgid "이번엔 진짜 성공할 것 같아."
+msgstr "It’ll work this time, I swear."
+
+msgid "옆집은 동네 부탁도 잘 들어주더라."
+msgstr "Our neighbor helps everyone."
+
+msgid "나보다 아는 사람이 더 많을걸?"
+msgstr "Knows more people than I do!"
+
+msgid "상점 사장님이 긴장하신대."
+msgstr "The shopkeeper’s getting nervous."
+
+msgid "옆집에서 또 흥정하러 가셨대?"
+msgstr "More haggling next door?"
+
+msgid "요즘 옆집 분을 통 못 봤네."
+msgstr "Haven’t seen our neighbor lately."
+
+msgid "잘 지내고 계시겠지?"
+msgstr "Hope everything’s okay."
+
+msgid "이번에도 큰일을 해 줬구먼!"
+msgstr "You’ve helped a great deal again!"
+
+msgid "요즘 네 덕에 일이 좀 편해졌어."
+msgstr "Work’s easier with your help."
+
+msgid "이 정도면 저희 가게 전속 농부 아니에요?"
+msgstr "You’re practically our house farmer!"
+
+msgid "늘 내 몫까지 챙겨 주니 고맙다."
+msgstr "Thanks for always thinking of me."
+
+msgid "덕분에 저희 식탁이 풍성해졌어요."
+msgstr "You’ve filled our table!"
+
+msgid "역시 제가 사람 보는 눈이 있다니까요!"
+msgstr "I always knew I could count on you!"
+
+msgid "허허, 내가 사람 하나는 제대로 봤구먼!"
+msgstr "Ha! I knew you had it in you!"
+
+msgid "자네, 나 몰래 무슨 비료를 쓰고 있는 겐가?"
+msgstr "What secret fertilizer are you using?"
+
+msgid "이번 한 번만 그 비결을 알려 주겠나?"
+msgstr "Just this once, share your secret?"
+
+msgid "Lv.%d 해금 보상"
+msgstr "Lv.%d Unlocks"
+
+msgid "이전 레벨 보상"
+msgstr "Previous level rewards"
+
+msgid "다음 레벨 보상"
+msgstr "Next level rewards"
+
+msgid "이 레벨에는 새로 열리는 보상이 없어요."
+msgstr "No new rewards at this level."
+
+msgid "모종판"
+msgstr "Seed tray"
+
+msgid "씨앗을 맡겨 미리 키워요."
+msgstr "Start seeds before planting."
+
+msgid "채종대"
+msgstr "Seed saver"
+
+msgid "일반 작물 두 개로 씨앗 한 봉을 만들어요."
+msgstr "Turn two common crops into a seed packet."
+
+msgid "작은 온실"
+msgstr "Greenhouse"
+
+msgid "계절에 관계없이 네 포기를 키워요."
+msgstr "Grow four crops in any season."
+
+msgid "판재"
+msgstr "Plank"
+
+msgid "가구를 만드는 넓은 판이에요."
+msgstr "A board for furniture."
+
+msgid "나무 의자"
+msgstr "Wood chair"
+
+msgid "앉아서 잠시 기력을 회복해요."
+msgstr "Sit and recover stamina."
+
+msgid "수액통"
+msgstr "Sap tap"
+
+msgid "나무에 달면 다음 날 수액이 모여요."
+msgstr "Attach to a tree for sap tomorrow."
+
+msgid "나무 수액"
+msgstr "Tree sap"
+
+msgid "수액통에서 받아 시럽을 만들어요."
+msgstr "Collect from a tap to make syrup."
+
+msgid "수액 시럽"
+msgstr "Sap syrup"
+
+msgid "모닥불에서 수액을 졸여요."
+msgstr "Boil sap over a campfire."
+
+msgid "단단한 목재"
+msgstr "Hardwood"
+
+msgid "큰 나무를 베면 함께 얻어요."
+msgstr "Found when felling large trees."
+
+msgid "숯가마"
+msgstr "Charcoal kiln"
+
+msgid "목재를 구워 숯을 만들어요."
+msgstr "Fire wood into charcoal."
+
+msgid "숯"
+msgstr "Charcoal"
+
+msgid "모닥불에서 장작보다 오래 타요."
+msgstr "Burns longer than firewood."
+
+msgid "원목 벤치"
+msgstr "Log bench"
+
+msgid "야외에서 편히 쉬어요."
+msgstr "A place to rest outside."
+
+msgid "장인의 도끼"
+msgstr "Master axe"
+
+msgid "큰 나무 앞에서 E로 긴 원목을 선택해요."
+msgstr "Press E at a large tree for long logs."
+
+msgid "긴 원목"
+msgstr "Long log"
+
+msgid "장인의 도끼로 얻는 들보 재료예요."
+msgstr "Cut with a master axe for beams."
+
+msgid "큰 들보"
+msgstr "Beam"
+
+msgid "오두막을 받치는 들보예요."
+msgstr "Supports a cabin."
+
+msgid "나무 위 오두막"
+msgstr "Treehouse"
+
+msgid "큰 나무나 기둥 위에 짓는 쉼터예요."
+msgstr "Rest in a tree or raised cabin."
+
+msgid "들꽃"
+msgstr "Wildflower"
+
+msgid "들판에서 꺾어 꽃다발을 만들어요."
+msgstr "Gather flowers for bouquets."
+
+msgid "향긋한 들풀"
+msgstr "Wild herb"
+
+msgid "차로 우릴 수 있는 향긋한 풀이에요."
+msgstr "A fragrant herb for tea."
+
+msgid "꽃다발"
+msgstr "Bouquet"
+
+msgid "이웃에게 선물할 수 있어요."
+msgstr "A gift for a neighbor."
+
+msgid "허브차"
+msgstr "Herbal tea"
+
+msgid "들풀로 우린 차예요."
+msgstr "Brewed from wild herbs."
+
+msgid "느타리버섯"
+msgstr "Oyster mushroom"
+
+msgid "비가 오면 나무 그늘에 더 많이 돋아요."
+msgstr "More grow in the shade after rain."
+
+msgid "표고버섯"
+msgstr "Shiitake"
+
+msgid "나무와 그루터기 주변을 살펴보세요."
+msgstr "Look near trees and stumps."
+
+msgid "버섯 꼬치"
+msgstr "Mushroom skewer"
+
+msgid "두 가지 버섯을 한 꼬치에 꿰어요."
+msgstr "Two mushrooms on one skewer."
+
+msgid "건조대"
+msgstr "Drying rack"
+
+msgid "버섯을 말려 팔 수 있어요."
+msgstr "Dry mushrooms to sell."
+
+msgid "말린 버섯"
+msgstr "Dried mushroom"
+
+msgid "건조대에서 말린 판매용 버섯이에요."
+msgstr "Dried mushrooms for sale."
+
+msgid "들꿀"
+msgstr "Wild honey"
+
+msgid "벌집이나 벌통에서 모아요."
+msgstr "Gather from nests or hives."
+
+msgid "밀랍"
+msgstr "Beeswax"
+
+msgid "벌집에서 얻는 초 재료예요."
+msgstr "Wax from a nest for candles."
+
+msgid "꿀사탕"
+msgstr "Honey candy"
+
+msgid "들꿀로 만든 사탕이에요."
+msgstr "A sweet made with wild honey."
+
+msgid "밀랍초"
+msgstr "Wax candle"
+
+msgid "정원등에 넣으면 밤나방이 찾아와요."
+msgstr "Attract moths at a garden lamp."
+
+msgid "산딸기 모종"
+msgstr "Berry bush"
+
+msgid "야생 덤불에서 떠서 옮겨 심어요."
+msgstr "Transplant a wild berry bush."
+
+msgid "야생화 씨앗"
+msgstr "Flower seeds"
+
+msgid "들꽃에서 받아 벌통 옆에 심어요."
+msgstr "Collect from wildflowers and plant near a hive."
+
+msgid "토종 벌통"
+msgstr "Beehive"
+
+msgid "꽃이 피는 계절에 꽃 옆에서 꿀을 얻어요."
+msgstr "Collect honey by flowers outside winter."
+
+msgid "나무 대문"
+msgstr "Wood gate"
+
+msgid "울타리 사이에 놓는 자동문이에요."
+msgstr "A gate that opens between fences."
+
+msgid "디딤돌길"
+msgstr "Stepping stone"
+
+msgid "걸어 다닐 수 있는 돌길이에요."
+msgstr "A walkable stone path."
+
+msgid "등불 평상"
+msgstr "Lantern deck"
+
+msgid "저녁에 불이 켜지는 쉼터예요."
+msgstr "A rest spot that lights up at night."
+
+msgid "정원등"
+msgstr "Garden lamp"
+
+msgid "해가 지면 자동으로 켜져요."
+msgstr "Lights up at dusk."
+
+msgid "화단"
+msgstr "Flower bed"
+
+msgid "농장에 작은 꽃밭을 꾸며요."
+msgstr "Plant a little flower garden."
+
+msgid "상자 확장"
+msgstr "Chest upgrade"
+
+msgid "상자 앞에서 E로 24칸까지 확장해요."
+msgstr "Press E by a chest for 24 slots."
+
+msgid "길가 좌판"
+msgstr "Farm stand"
+
+msgid "직접 기른 작물을 세 개까지 진열해요."
+msgstr "Display up to three homegrown crops."
+
+msgid "정자"
+msgstr "Pavilion"
+
+msgid "이웃과 함께 쉬는 공간이에요."
+msgstr "Rest with neighbors."
+
+msgid "장터 종"
+msgstr "Market bell"
+
+msgid "저녁에 울려 이웃을 초대해요."
+msgstr "Ring in the evening to invite neighbors."
+
+msgid "레벨 달성 시 제작법 습득"
+msgstr "Recipe learned on level up"
+
+msgid "이미 확장한 상자예요."
+msgstr "This chest is already expanded."
+
+msgid "먼저 모닥불을 피워 주세요."
+msgstr "Light the campfire first."
+
+msgid "벌목 선택 · %s"
+msgstr "Logging · %s"
+
+msgid "온실은 한 동만 지을 수 있어요."
+msgstr "You can build one greenhouse."
+
+msgid "진열한 작물이 팔린 뒤 회수해 주세요."
+msgstr "Wait until the produce sells before packing up."
+
+msgid "획득 · %s"
+msgstr "Received · %s"
+
+msgid "내일 다시 살펴봐요."
+msgstr "Check again tomorrow."
+
+msgid "봄에 다시 자라요."
+msgstr "It grows back in spring."
+
+msgid "진열 중 · %d/3"
+msgstr "On display · %d/3"
+
+msgid "이웃들이 저녁 장터에 모였어요."
+msgstr "Neighbors gathered at the evening market."
+
+msgid "저녁 6시부터 9시 사이에 울려 주세요."
+msgstr "Ring between 6 and 9 PM."
+
+msgid "옆 밭에 모종을 옮겨 심었어요."
+msgstr "Seedling planted in the adjacent plot."
+
+msgid "제철에 모종판 옆 밭을 갈아 주세요."
+msgstr "Till a plot beside the tray in the right season."
+
+msgid "재배 중 · %d/%d"
+msgstr "Growing · %d/%d"
+
+msgid "E · %s    Shift+E · 회수"
+msgstr "E · %s    Shift+E · Pack up"
+
+msgid "좌판 판매 · %d원"
+msgstr "Stand sale · %d won"
+
+msgid "꿀시럽 과자"
+msgstr "Honey biscuit"
+
+msgid "수액 시럽과 들꿀로 만들어요. 우디 곁에서 E로 선물해요."
+msgstr "Made with sap syrup and wild honey. Press E near Woody to give him one."
+
+msgid "선물했어요 · %s"
+msgstr "Gift given · %s"
+
+msgid "E · %s 선물하기"
+msgstr "E · Give %s"
+
+msgid "제철 씨앗 %d종"
+msgstr "%d seasonal seeds"
+
+msgid "재배"
+msgstr "Grow"
+
+msgid "재료"
+msgstr "Materials"
+
+msgid "수확물"
+msgstr "Produce"
+
+msgid "씨앗·모종"
+msgstr "Seeds"
+
+msgid "비료·약제"
+msgstr "Crop care"
+
+msgid "일반"
+msgstr "Normal"
+
+msgid "자연 재료"
+msgstr "Natural"
+
+msgid "목재·연료"
+msgstr "Wood/fuel"
+
+msgid "가공·묶음"
+msgstr "Processed"
+
+msgid "생산·가공"
+msgstr "Production"
+
+msgid "가구·보관"
+msgstr "Furniture"
+
+msgid "길·울타리"
+msgstr "Paths"
+
+msgid "건축·장식"
+msgstr "Decor"
+
+msgid "간식·요리"
+msgstr "Meals"
+
+msgid "구이"
+msgstr "Roasts"
+
+msgid "공통"
+msgstr "General"
+
+msgid "세부 분류"
+msgstr "Subtype"
+
+msgid "일치하는 품목 없음"
+msgstr "No matching items"
+
+msgid "상점 · %s"
+msgstr "Shop · %s"
+
+msgid "제작대 · %s"
+msgstr "Workbench · %s"
+
+msgid "기본 제작법"
+msgstr "Starter recipe"
+
+msgid "무료 제작법"
+msgstr "Free recipe"
+
+msgid "가방에서 목재 100개 묶기"
+msgstr "Bundle 100 wood in your bag"
+
+msgid "목록"
+msgstr "List"
+
+msgid "첫 벌목 후 우디에게 제작법 습득"
+msgstr "Learn from Woody after felling your first tree"
+
+msgid "숯 넣기"
+msgstr "Add charcoal"
+
+msgid "숯 1개가 필요해요."
+msgstr "You need 1 charcoal."
+
+msgid "숯을 넣었어요. 15분간 타요."
+msgstr "Charcoal added. It burns for 15 minutes."
+
+msgid "장작이나 숯을 들고 연료를 더하세요."
+msgstr "Hold firewood or charcoal to add fuel."
+
+msgid "숯을 먼저 꺼내 주세요."
+msgstr "Take out the charcoal first."
+
+msgid "숯 ×%d 획득"
+msgstr "Got charcoal ×%d"
+
+msgid "숯 굽는 중 · %d초"
+msgstr "Making charcoal · %ds"
+
+msgid "목재 %d개가 필요해요."
+msgstr "You need %d wood."
+
+msgid "Space · 숯 ×%d 꺼내기"
+msgstr "Space · Collect charcoal ×%d"
+
+msgid "E · 목재 %d개 넣기    Shift+E · 회수"
+msgstr "E · Add %d wood    Shift+E · Pick up"
+
+msgid "목재 2개를 60초 동안 구워 숯 3개를 만들어요."
+msgstr "Turn 2 wood into 3 charcoal in 60 seconds."
+
+msgid "15분간 타요. 요리 시간은 20% 줄고 음식은 60초 뒤에 타요."
+msgstr "Burns for 15 minutes. Cooking takes 20% less time. Food burns after 60 seconds."
+
+msgid "장작"
+msgstr "Firewood"
+
+msgid "숯불 · 조리 시간 -20%"
+msgstr "Charcoal · Cook time -20%"
+
+msgid "장작불 · 기본 조리"
+msgstr "Wood fire · Regular cooking"
+
+msgid "맨손으로 Space를 눌러 점화하거나 요리해요. 장작은 5분, 숯은 15분씩 넣은 순서대로 타요."
+msgstr "Press Space empty-handed to light or cook. Fuel burns in order, 5 min per log and 15 per charcoal."
+
+msgid "숯불"
+msgstr "Charcoal"
+
+msgid "장작불"
+msgstr "Wood fire"
+
+msgid "불 꺼짐"
+msgstr "Unlit"
+
+msgid "연료"
+msgstr "Fuel"
+
+msgid "다음 연료"
+msgstr "Up next"
+
+msgid "요리"
+msgstr "Cooking"
+
+msgid "조리 시간 -20%"
+msgstr "Cook time -20%"
+
+msgid "넣기"
+msgstr "Add"
+
+msgid "해금 조건"
+msgstr "Unlock"
+
+msgid "상점에서 배우기"
+msgstr "Learn at the shop"
+
+msgid "클릭 / Space · 요리하기"
+msgstr "Click / Space · Cook"
+
+msgid "집터를 비워 주세요."
+msgstr "Clear the building site."
+
+msgid "밭이 둘로 나뉘어요. 텐트를 옮겨 주세요."
+msgstr "Move the tent to keep the field connected."
+
+msgid "집 앞을 오갈 길이 필요해요."
+msgstr "Leave a path to the front door."
+
+msgid "빨강"
+msgstr "Red"
+
+msgid "노랑"
+msgstr "Yellow"
+
+msgid "초록"
+msgstr "Green"
+
+msgid "파랑"
+msgstr "Blue"
+
+msgid "집 지을 준비가 됐어?"
+msgstr "Ready to build a house?"
+
+msgid "이야기하기"
+msgstr "Chat"
+
+msgid "집 짓기"
+msgstr "Build a house"
+
+msgid "나가기"
+msgstr "Leave"
+
+msgid "완공 예정 · %s"
+msgstr "Ready · %s"
+
+msgid "작은 목조 주택"
+msgstr "Small wooden house"
+
+msgid "건축비"
+msgstr "Cost"
+
+msgid "%s / 22,000원"
+msgstr "%s / 22,000 won"
+
+msgid "지붕 색을 골라 주세요."
+msgstr "Choose a roof color."
+
+msgid "건축비와 재료를 준비해 주세요."
+msgstr "Gather the funds and materials first."
+
+msgid "나중에 할게"
+msgstr "Maybe later"
+
+msgid "부지 확인"
+msgstr "Check site"
+
+msgid "건축 예정 부지"
+msgstr "Building site"
+
+msgid "초록 · 빈터    노랑 · 농지    빨강 · 작물"
+msgstr "Green · Clear   Yellow · Field   Red · Crops"
+
+msgid "집이 텐트보다 커서 밭을 조금 걷어 내야 해."
+msgstr "The house needs a bit of your field."
+
+msgid "여기 심은 작물도 수확하지 않고 치워도 괜찮겠어?"
+msgstr "Can I clear the crops without harvesting them?"
+
+msgid "사라지는 농지"
+msgstr "Farmland lost"
+
+msgid "%d칸"
+msgstr "%d tiles"
+
+msgid "사라지는 작물"
+msgstr "Crops lost"
+
+msgid "%d포기"
+msgstr "%d plants"
+
+msgid "제거한 작물은 돌려받을 수 없어요."
+msgstr "Cleared crops cannot be recovered."
+
+msgid "건축 후에는 농지를 되돌릴 수 없어요."
+msgstr "Lost plots cannot be restored."
+
+msgid "그대로 진행"
+msgstr "Proceed"
+
+msgid "건축 의뢰"
+msgstr "Building contract"
+
+msgid "22,000원"
+msgstr "22,000 won"
+
+msgid "착공하면 취소할 수 없어요."
+msgstr "Once work starts, you cannot cancel."
+
+msgid "의뢰하기"
+msgstr "Hire Woody"
+
+msgid "그럼 바로 시작할게. 그동안 텐트는 써도 돼."
+msgstr "I’ll start now. You can still use the tent."
+
+msgid "주방"
+msgstr "Kitchen"
+
+msgid "공사 중에는 옮길 수 없어요."
+msgstr "You cannot move it during construction."
+
+msgid "우디가 지어 줄 수 있어?"
+msgstr "Could you build it, Woody?"
+
+msgid "……뭐, 그런 게 내 일이니까."
+msgstr "…Well, that is my job."
+
+msgid "아직은 텐트도 괜찮아."
+msgstr "The tent is fine for now."
+
+msgid "그래. 천천히 생각해 봐."
+msgstr "Sure. Take your time."
+
+msgid "집 지으라고 영업하러 온 거야?"
+msgstr "Is this a sales pitch?"
+
+msgid "……그냥 걱정돼서 온 건데."
+msgstr "…I was just worried about you."
+
+msgid "정말 마음에 들어. 고마워!"
+msgstr "I love it. Thank you!"
+
+msgid "……그래? 다행이네."
+msgstr "…Really? Glad to hear it."
+
+msgid "이제야 내 집이 생겼네."
+msgstr "Finally, a home of my own."
+
+msgid "응. 이제 네 집이야."
+msgstr "Yeah. It’s yours now."
+
+msgid "생각보다 별거 없네."
+msgstr "I expected more."
+
+msgid "……나름 신경 썼는데."
+msgstr "…I put a lot of care into it."
+
+msgid "마음이 정해지면 목공소에 와. 내가 없어도 탁자에 도면을 펼쳐 둘게."
+msgstr "Come by the workshop when you decide. I’ll leave the plans on the table in case I’m out."
+
+msgid "살다가 불편한 거 있으면 말해. ……가끔 들를게."
+msgstr "Tell me if anything needs fixing. …I’ll stop by sometimes."
+
+msgid "새집에 들었다지? 창가에 화분 하나 놓아 보게나. 아침마다 볼 맛이 난다네."
+msgstr "All moved in? Try a potted plant by the window. It’ll brighten your mornings."
+
+msgid "……첫날밤은 잘 잤어? 문이 뻑뻑하면 말해."
+msgstr "…Sleep well that first night? Tell me if the door sticks."
+
+msgid "이젠 비 오는 날에도 따뜻하게 자겠구나."
+msgstr "Now you can sleep snug and warm even in the rain."
+
+msgid "입주 축하해요! 첫 끼는 뭘 해 드실 거예요?"
+msgstr "Congratulations! What’s your first meal in the new house going to be?"
+
+msgid "지붕 색 참 잘 골랐어요. 멀리서도 한눈에 보이던데요!"
+msgstr "Great choice of roof color. I spotted it from way off!"
+
+msgid "새집에서 처음 맡는 나무 냄새, 참 좋죠."
+msgstr "Nothing like the scent of fresh timber in a new home."
+
+msgid "……물은 안 새고?"
+msgstr "…Any leaks?"
+
+msgid "……아직도 여기서 자는 거야?"
+msgstr "…Still sleeping out here?"
+
+msgid "여기서 계속 지낼 생각이면 슬슬 집을 짓는 게 좋을 것 같은데."
+msgstr "If you’re staying, it might be time to build a house."
+
+msgid "……다 됐어."
+msgstr "…It’s done."
+
+msgid "문도 잘 닫히고, 비가 와도 물은 안 샐 거야."
+msgstr "The door fits snugly. The rain won’t get in."
+
+msgid "네 짐은 안에 옮겨 뒀어."
+msgstr "I brought your things inside."
+
+msgid "어때? 마음에 들어?"
+msgstr "Well? Do you like it?"
+
+msgid "기초부터 튼튼하게 다져야지."
+msgstr "First, a solid foundation."
+
+msgid "내일이면 들어가 살 수 있어."
+msgstr "You can move in tomorrow."
+
+msgid "클릭 / Space · 집 들어가기"
+msgstr "Click / Space · Enter house"

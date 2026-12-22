@@ -1,5 +1,7 @@
 extends Sprite2D
 
+signal hammer_struck
+
 const GroundShadow := preload("res://features/farm/ground_shadow.gd")
 ## 필드에서 얼굴의 눈과 안경테가 구분되는 표시 배율. 발의 원점은 그대로 둔다.
 const FIELD_SCALE := 1.125
@@ -31,6 +33,21 @@ var _rng := RandomNumberGenerator.new()
 const Speech := preload("res://features/greeting/speech_motion.gd")
 var _talk_motion: Node
 var _ambient := false
+var _hammer: Sprite2D
+var _peg: Sprite2D
+var _grip: Callable
+
+func equip_hammer(source: Node) -> void:
+	if _hammer:
+		return
+	_hammer = source.get_node("Build/Hammer").duplicate()
+	_peg = source.get_node("Build/Peg").duplicate()
+	_pose.add_child(_hammer)
+	_pose.add_child(_peg)
+	_grip = source.position_hammer
+	_hammer.hide()
+	_peg.hide()
+
 
 func _ready() -> void:
 	scale *= display_scale
@@ -137,6 +154,8 @@ func _advance(animation: StringName, delta: float) -> void:
 	while _frame_time >= length:
 		_frame_time -= length
 		_frame += 1
+		if animation == &"hammer" and _frame == 4:
+			hammer_struck.emit()
 		if _frame >= pose_frames.get_frame_count(animation):
 			if animation == action_animation:
 				_acting = false
@@ -236,6 +255,13 @@ func _show_pose(animation: StringName, index: int) -> void:
 	_pose.texture = pose_frames.get_frame_texture(animation, index)
 	# 작업 셀은 긴 도구의 여백만 넓다. 정면 원화와 아래쪽 중앙 발선을 맞춘다.
 	_pose.offset = offset + (texture.get_size() - _pose.texture.get_size()) * Vector2(0.5, 1.0)
+	if _hammer:
+		_hammer.visible = animation == &"hammer"
+		_peg.visible = _hammer.visible
+		if _hammer.visible:
+			if index == 4:
+				_pose.offset.x -= 6
+			_grip.call(_hammer, _peg, index)
 	_pose.self_modulate = Color(self_modulate, 1)
 	self_modulate.a = 0
 	_pose.show()

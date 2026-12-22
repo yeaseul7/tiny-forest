@@ -48,7 +48,6 @@ func run() -> void:
 	root.add_child(game)
 	var bench = game.get_node("HUD/Workbench")
 	bench.open()
-	bench._category_chosen("자원 가공품")
 	var offer: Button = preload("res://features/shop/offer_row.tscn").instantiate()
 	root.add_child(offer)
 	offer.size.x = 204
@@ -63,6 +62,7 @@ func run() -> void:
 		for frame in 3:
 			await process_frame
 		for id: String in ["recipe_fertilizer", "recipe_twig_bundle"]:
+			bench.get_node("%Tabs").select("재배" if id == "recipe_fertilizer" else "재료")
 			var card: Button = bench.slots[id]
 			card.pressed.emit()
 			await process_frame

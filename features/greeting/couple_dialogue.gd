@@ -132,6 +132,8 @@ func _gift_kind(inventory: RefCounted, id: String) -> String:
 	if item.kind == item.Kind.CROP and inventory.harvested_quantity(id) > 0:
 		return "rare_crop" if item.is_rare_produce else "crop"
 	# 기본 제작대를 잃으면 다시 만들 수 없으므로 마지막 한 개는 남긴다.
+	if id == "bouquet":
+		return "installation"
 	if item.placement != null and (item.kind != item.Kind.WORKBENCH or inventory.quantity(id) > 1):
 		return "installation"
 	return ""

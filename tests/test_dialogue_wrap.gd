@@ -41,6 +41,11 @@ func dialogue_keys() -> Dictionary:
 			if (key.length() > 12 and catalog.get_message(key) != StringName()) or key.ends_with(".") or key.ends_with("!") or key.ends_with("?"):
 				check(catalog.get_message(key) != StringName(), "번역 대사 있음 · " + key)
 				keys[key] = path.ends_with("seed_shop.gd")
+	var resident_lines := preload("res://features/greeting/resident_lines.gd").TEXT
+	for id: String in resident_lines:
+		var line: String = resident_lines[id]
+		check(catalog.get_message(line) != StringName(), "주민 호감도 대사 번역 · " + id)
+		keys[line] = id.begins_with("shopkeeper.") or id.begins_with("win.") or id.begins_with("lose.")
 	return keys
 
 func wrapped(text: String, font: Font, size: int, width: float) -> Array[String]:

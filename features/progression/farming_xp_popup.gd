@@ -9,19 +9,19 @@ var _end := 0.0
 func _ready() -> void:
 	set_process(false)
 
-func present(player: Node2D, progress: RefCounted, gain: int) -> void:
-	var skill: Resource = progress.skills.farming
+func present(player: Node2D, progress: RefCounted, id: String, gain: int) -> void:
+	var skill: Resource = progress.skills[id]
 	var thresholds: PackedInt32Array = skill.xp_thresholds
-	var rank: int = progress.level("farming")
+	var rank: int = progress.level(id)
 	var base := thresholds[rank - 1]
-	var previous: int = progress.farming_xp - gain
+	var previous: int = progress.xp[id] - gain
 	# 승급한 순간에는 방금 채운 구간을 끝까지 보여 준다.
 	if previous < base:
-		_start = inverse_lerp(thresholds[rank - 2], base, previous)
+		_start = maxf(0.0, inverse_lerp(thresholds[rank - 2], base, previous))
 		_end = 1.0
 	elif rank < skill.level_cap:
 		_start = inverse_lerp(base, thresholds[rank], previous)
-		_end = inverse_lerp(base, thresholds[rank], progress.farming_xp)
+		_end = inverse_lerp(base, thresholds[rank], progress.xp[id])
 	else:
 		return
 	$Row/Icon.texture = skill.icon

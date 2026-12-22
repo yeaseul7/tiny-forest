@@ -4,6 +4,971 @@
   "ui_design_reference": "assets/concepts/ui-design-system/reference.jpeg",
   "concepts": [
     {
+      "path": "assets/concepts/charcoal-kiln/sources/charcoal.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "source": "ImageGen exec-bc357034-b215-4fe3-a45e-5610737e2215.png · assets/concepts/charcoal-kiln/README.md",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
+      "approval": "기존 주머니·항아리와 교체한 필드 및 모닥불 비교 화면 사용자 승인",
+      "status": "숯 원본",
+      "sha256": "bb424027f9f96ee8092041448a89c53a8808d1e8f854a58a6dbc546a27ee084d"
+    },
+    {
+      "path": "assets/concepts/charcoal-kiln/sources/kiln.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "source": "ImageGen exec-72910515-1629-412f-810d-7cad38a51d51.png · assets/concepts/charcoal-kiln/README.md",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
+      "approval": "기존 주머니·항아리와 교체한 필드 및 모닥불 비교 화면 사용자 승인",
+      "status": "숯가마 원본",
+      "sha256": "38e630f0dc632938862f7f08709eb2441f6e275cb7084f9583440a94a2bfbca9"
+    },
+    {
+      "path": "assets/concepts/life-art/sources/farm.png",
+      "size": [
+        1448,
+        1086
+      ],
+      "source": "내장 ImageGen exec-4fb5dd8e-a5d5-458c-95bb-165ae447963e.png · assets/concepts/life-art/prompts.json",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 원본",
+      "sha256": "5faccc78749a7fb6fc0ffd272bc05dec43754f6f8090b8237ea1cfd5e5cd8582"
+    },
+    {
+      "path": "assets/concepts/life-art/sources/yard.png",
+      "size": [
+        1448,
+        1086
+      ],
+      "source": "내장 ImageGen exec-fb0dd13b-5406-4dae-93ae-314cea72bb3e.png · assets/concepts/life-art/prompts.json",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 원본",
+      "sha256": "7af9ead0a4f1c4361749a0caa4d6a4a4a6c9d34f808666b35debeb476a8ddb45"
+    },
+    {
+      "path": "assets/concepts/life-art/sources/materials.png",
+      "size": [
+        1448,
+        1086
+      ],
+      "source": "내장 ImageGen exec-f8a3c318-ae2d-4a89-b0b6-993f53fa976a.png · assets/concepts/life-art/prompts.json",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 원본",
+      "sha256": "246c6d2fdc7f69e36acb8a7f1b4d670b895ea31c1688e686e19e29a725ec4a48"
+    },
+    {
+      "path": "assets/concepts/life-art/sources/forest.png",
+      "size": [
+        1448,
+        1086
+      ],
+      "source": "내장 ImageGen exec-ce33b18c-0555-4203-91d8-e9307ef88305.png · assets/concepts/life-art/prompts.json",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 원본",
+      "sha256": "152fb0e01d05cb726a2351735b39d0f68a72fdd4134f13bb5deabbaadc369f8d"
+    },
+    {
+      "path": "assets/concepts/life-art/sources/axe.png",
+      "size": [
+        785,
+        2003
+      ],
+      "source": "내장 ImageGen exec-7635c3d2-3e1e-46a2-a3a8-518eba7651c1.png · assets/concepts/life-art/prompts.json",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 원본",
+      "sha256": "8c584b2d981e35e7c5797061bb0608348f6355564f2b2ad0064e375c27c08835"
+    },
+    {
+      "path": "assets/concepts/life-art/style.png",
+      "size": [
+        912,
+        384
+      ],
+      "source": "공식 마을 시안과 승인 원화 12종을 배치한 입력 비교판",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "제작용 참조",
+      "sha256": "1709ca79633f0334c2d46c0a67f3add2088a8e9af76fae2ded04d038a2c6a005"
+    },
+    {
+      "path": "assets/concepts/life-art/axe-reference.png",
+      "size": [
+        362,
+        362
+      ],
+      "source": "sources/materials.png 2행 4열",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "제작용 참조",
+      "sha256": "a1732f2c6ba1c41dd6dd2378dd38aa2e867c8e58bafd48d82e269588bbf79989"
+    },
+    {
+      "path": "assets/concepts/life-art/felling_axe_work.png",
+      "size": [
+        864,
+        768
+      ],
+      "source": "assets/items/felling_axe_work.png 3배 확대",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "제작용 참조",
+      "sha256": "506d9582fe7d1204cf015ca9e04b2a94f43ae9d7ff8046d921234ee44b7ac150"
+    },
+    {
+      "path": "assets/concepts/life-art/items/beam.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/materials.png 1행 4열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "9d5def2fdb6a21293e8b3a1ab55fac735fd20b529673dbf126acebabd8162e44"
+    },
+    {
+      "path": "assets/concepts/life-art/items/berry_bush.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/forest.png 3행 2열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "9118c3ef567cd6848e639f44b1b032d113cfd954c9a534cd0ddfb1e78909f50e"
+    },
+    {
+      "path": "assets/concepts/life-art/items/bouquet.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/materials.png 3행 3열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "bace3178f31832a2498de54de96397e10a4cb137eddb73dd0c56defd5fef28e1"
+    },
+    {
+      "path": "assets/concepts/life-art/items/candle.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/forest.png 2행 4열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "ba5be937934cb457e69fce5f2dba90b5f2f21f3a430e4ba2f81e04973eb4736f"
+    },
+    {
+      "path": "assets/concepts/life-art/items/candy.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/forest.png 2행 3열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "6de6ab4491f76b08edba27df405b480acc4808498ec4ea83fac2d7b0fabf2b43"
+    },
+    {
+      "path": "assets/concepts/life-art/items/chair.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/farm.png 2행 1열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "4838a654356bd5a4f5b16a9385571298904e15f7a39315dbcfd539d0074c604b"
+    },
+    {
+      "path": "assets/concepts/life-art/items/charcoal.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/materials.png 2행 3열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "e27078c8dcac15c9dd437b0881473964f61b558f01efee5eb4e63eddd0a4a2ba"
+    },
+    {
+      "path": "assets/concepts/life-art/items/chest_upgrade.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/yard.png 3행 4열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "72162d68a7eb6591d415cbc1a020c361ca6b37906249e2c0e3ebed23a443b6b4"
+    },
+    {
+      "path": "assets/concepts/life-art/items/dried.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/forest.png 1행 4열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "8a6c8f020cde922385df7b6729509b6a03bf78b8c3cbe814db37a9aef87afe6a"
+    },
+    {
+      "path": "assets/concepts/life-art/items/dryer.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/farm.png 3행 1열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "909a373869a9f80e02fbcd60687004dc7770521b895de5ebc49aaa6ce9c36314"
+    },
+    {
+      "path": "assets/concepts/life-art/items/flower_patch.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/forest.png 3행 3열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "6ccafd59f0d73d969cad428af9a77bc790cd9ea8ab54019b05cd545ed746e344"
+    },
+    {
+      "path": "assets/concepts/life-art/items/flowerbed.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/yard.png 2행 1열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "42848be2ad3ddf166956c5c8fdebf920ccbc7f0bb38261addcec6100c7ea9f26"
+    },
+    {
+      "path": "assets/concepts/life-art/items/garden_lamp.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/yard.png 1행 4열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "3c58797c6b59b752ed660e05c14bc298ef9e73b6ab1dca59ab93455da7f33b29"
+    },
+    {
+      "path": "assets/concepts/life-art/items/gate.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/yard.png 1행 1열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "be1572adeed0ff794d95796d41ba9eeac305e93bdced19138b0da70edb3da2c2"
+    },
+    {
+      "path": "assets/concepts/life-art/items/greenhouse.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/farm.png 1행 3열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "e6cb80cad7e58945749ef58402c50a97194b613fcb7d417b9109c9bf53edc0de"
+    },
+    {
+      "path": "assets/concepts/life-art/items/hardwood.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/materials.png 1행 2열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "94a9d6ba903a8d7c9f4a87e18d7406bfe79d9ec707aab641c08e5d6cfb0629e5"
+    },
+    {
+      "path": "assets/concepts/life-art/items/herb.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/materials.png 3행 2열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "27c4e7387d2656359ef00f9db50799ed9ff7a6e072907633260116348027c23d"
+    },
+    {
+      "path": "assets/concepts/life-art/items/hive.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/farm.png 3행 2열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "996849290a297ddff730cba7d31749e30f423503cde9beca2be3c1825e08eec4"
+    },
+    {
+      "path": "assets/concepts/life-art/items/honey.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/forest.png 2행 1열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "f36ff7c87647c455bda1808020d744ffddab09bd22a21f48acd2411ad97cbe9e"
+    },
+    {
+      "path": "assets/concepts/life-art/items/honey_cookie.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/forest.png 3행 1열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "6f73804517e10b9bae68394ff1330c9498af82e3dad2de913869b6fd9a78c291"
+    },
+    {
+      "path": "assets/concepts/life-art/items/kiln.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/farm.png 2행 3열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "26c70490e8bc303e006b635fe7269d1f1a9f74fdb45dfee1c583117de6aeaca8"
+    },
+    {
+      "path": "assets/concepts/life-art/items/log_bench.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/farm.png 2행 2열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "b11292f882af99ceec08d95147267bbe45e2063bab2d4d46222b581130785641"
+    },
+    {
+      "path": "assets/concepts/life-art/items/market_bell.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/yard.png 2행 4열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "6368908cb355c9868f644247299f6a9084835670ba0b60fe9db3c84eeb816d59"
+    },
+    {
+      "path": "assets/concepts/life-art/items/master_axe.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/materials.png 2행 4열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "56c235675bec70596d6e1e0d65c6e01f43c03ad5f6c6a95b2e6efd484818f405"
+    },
+    {
+      "path": "assets/concepts/life-art/items/master_axe_frames.tres.template",
+      "source": "기존 벌목용 도끼의 프레임 규격과 master_axe_held.png, master_axe_work.png",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "검수본 전용 SpriteFrames",
+      "sha256": "22213e053e1ca434c2c6b30f08de9cecd3d228cd394f159c46e30a84163e73cb"
+    },
+    {
+      "path": "assets/concepts/life-art/items/master_axe_held.png",
+      "size": [
+        384,
+        256
+      ],
+      "source": "assets/concepts/life-art/sources/axe.png · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "437ebbaec3a71d3995c9b243eb3ce4c9b2b8647bc1ab2d3bda5871b86a1fb982"
+    },
+    {
+      "path": "assets/concepts/life-art/items/master_axe_work.png",
+      "size": [
+        288,
+        256
+      ],
+      "source": "assets/concepts/life-art/sources/axe.png · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "45693231b9faabbe594a9cf5192cb9429ae7fcf4db59e170ca5c63e20a206b32"
+    },
+    {
+      "path": "assets/concepts/life-art/items/meadow_flower.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/materials.png 3행 1열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "50a1fa5175a8825c14d1c69ac7a7a98f1609100b06a1f9580507e235405cfb1d"
+    },
+    {
+      "path": "assets/concepts/life-art/items/nursery.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/farm.png 1행 1열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "9ad9e7f159bcc53ddb2f99b21a5c2651b4dd3caed24f63dddc5f315f24161eee"
+    },
+    {
+      "path": "assets/concepts/life-art/items/oyster.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/forest.png 1행 1열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "c83dc7099cf9c8d83e4071a00f5e936f2d70c9bb32a8d9c140f480df24fded27"
+    },
+    {
+      "path": "assets/concepts/life-art/items/path_stone.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/yard.png 1행 2열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "75c8600088d5b61d799e4c698413394b932439b6032614a7eaa01871890dbac7"
+    },
+    {
+      "path": "assets/concepts/life-art/items/pavilion.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/yard.png 2행 3열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "a0a60745cf3441c71f3b501854cb14f9e7cf76c3e4174557354df2e3e8bdc653"
+    },
+    {
+      "path": "assets/concepts/life-art/items/plank.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/materials.png 1행 1열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "2e680c83e586bd814706dbe8b2c9235cd79ea26de92d238f259418a409630466"
+    },
+    {
+      "path": "assets/concepts/life-art/items/platform.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/yard.png 1행 3열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "a8f3768065caf70fec9425012c1cc51d34d9f9c53e5bdb88c0f6ac9a0886e1a3"
+    },
+    {
+      "path": "assets/concepts/life-art/items/sap.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/materials.png 2행 1열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "33c022b17801d151ad6bae13c4385a24b76bd87ff71988cbb9ea88ec43a09b36"
+    },
+    {
+      "path": "assets/concepts/life-art/items/sap_tap.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/farm.png 1행 4열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "a03b8c03b6d500f44786aebb19150f510eede728196728f20dd743bf2daad176"
+    },
+    {
+      "path": "assets/concepts/life-art/items/seed_press.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/farm.png 1행 2열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "7f8887aff2d0a0d26cf18799aaabe7a63b860f9e9a17d7fb83ff898ca9a48035"
+    },
+    {
+      "path": "assets/concepts/life-art/items/shiitake.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/forest.png 1행 2열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "f157fb2ed53cae4eceb64478f70a5ac0d6816c7af5a8e0a44510e82c1299b09a"
+    },
+    {
+      "path": "assets/concepts/life-art/items/skewer.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/forest.png 1행 3열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "490c1b7453196f465d534899f68711ad19e66a633089c72ae9e76597581b1bd7"
+    },
+    {
+      "path": "assets/concepts/life-art/items/stall.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/yard.png 2행 2열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "3b1e00ddccb6071149f64a01d7e9465fb0a3680e84d13001c7421cf1b854ed1d"
+    },
+    {
+      "path": "assets/concepts/life-art/items/syrup.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/materials.png 2행 2열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "02c69a8b7e1ec302e41b8a96c005e77f2f74584d75f8acaf9096ebdd72920d21"
+    },
+    {
+      "path": "assets/concepts/life-art/items/tea.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/materials.png 3행 4열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "5dcb01241de4393caf3ab4b8a0a7c764d8d010996d8be6bcaa9652964d10ccac"
+    },
+    {
+      "path": "assets/concepts/life-art/items/timber.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/materials.png 1행 3열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "d2ed10d563bf1d3f46c6308678bab04b4eece4debcaf3e2e76b59deaf159d840"
+    },
+    {
+      "path": "assets/concepts/life-art/items/treehouse.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/farm.png 2행 4열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "54e6f2fb19fff5f108effa196b2b4e1c2c8b46524b248f90cdc5bcb8bafb2624"
+    },
+    {
+      "path": "assets/concepts/life-art/items/wax.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/life-art/sources/forest.png 2행 2열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "515326bf86829bfcffaa20b948a22dda63ddaf528400199bdf316024815aaaa7"
+    },
+    {
+      "path": "assets/concepts/life-art/structures/berry_bush.png",
+      "size": [
+        30,
+        26
+      ],
+      "source": "assets/concepts/life-art/sources/farm.png 3행 3열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "cdc2a33986a9687a33b0bf74b7e50283fff626ee35a6883d1bc8cbbc2065c872"
+    },
+    {
+      "path": "assets/concepts/life-art/structures/chair.png",
+      "size": [
+        21,
+        30
+      ],
+      "source": "assets/concepts/life-art/sources/farm.png 2행 1열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "95659acb876bc91f480bd81e05eefcdc70ff153c8e9ee18582514fa22578d34d"
+    },
+    {
+      "path": "assets/concepts/life-art/structures/dryer.png",
+      "size": [
+        30,
+        25
+      ],
+      "source": "assets/concepts/life-art/sources/farm.png 3행 1열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "a016c5302fc0c900de08e60fbd0e3857e0448359aaf5e929f4e111d383b5cd9a"
+    },
+    {
+      "path": "assets/concepts/life-art/structures/flower_patch.png",
+      "size": [
+        30,
+        27
+      ],
+      "source": "assets/concepts/life-art/sources/farm.png 3행 4열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "af220967dae6447769d13f63cadc47d507ba4bc0ca9d113224ad0b6917a5f75b"
+    },
+    {
+      "path": "assets/concepts/life-art/structures/flowerbed.png",
+      "size": [
+        30,
+        21
+      ],
+      "source": "assets/concepts/life-art/sources/yard.png 2행 1열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "fed6a7c6603f0a46e2de70daa5a05e3a5c613d6723e7265cae77366666fe4518"
+    },
+    {
+      "path": "assets/concepts/life-art/structures/garden_lamp.png",
+      "size": [
+        16,
+        30
+      ],
+      "source": "assets/concepts/life-art/sources/yard.png 1행 4열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "229fccda7251716540a6e17c6dc3cfe036ad5fc64bcddd23cdbff87f952cc683"
+    },
+    {
+      "path": "assets/concepts/life-art/structures/garden_lamp_lit.png",
+      "size": [
+        16,
+        30
+      ],
+      "source": "assets/concepts/life-art/sources/yard.png 3행 2열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "a05fe6a277ba7141a83b99eec9fe9209fabda2db8fd3857fdc60b4e8cb874562"
+    },
+    {
+      "path": "assets/concepts/life-art/structures/gate.png",
+      "size": [
+        30,
+        25
+      ],
+      "source": "assets/concepts/life-art/sources/yard.png 1행 1열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "2cc49faf07a71ca287844b927eab43c473efaa4ab1c823c9d0c828b962a901dd"
+    },
+    {
+      "path": "assets/concepts/life-art/structures/gate_open.png",
+      "size": [
+        30,
+        26
+      ],
+      "source": "assets/concepts/life-art/sources/yard.png 3행 1열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "1963b25d412019a8d16cd92c3291e21d117b09dc116cb7d932d1d4d5d70b4da2"
+    },
+    {
+      "path": "assets/concepts/life-art/structures/greenhouse.png",
+      "size": [
+        48,
+        47
+      ],
+      "source": "assets/concepts/life-art/sources/farm.png 1행 3열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "0b3a3e7b8a3bf6bc044e595469e2cff762de60ce904804ca882d3c59a06578f0"
+    },
+    {
+      "path": "assets/concepts/life-art/structures/hive.png",
+      "size": [
+        29,
+        30
+      ],
+      "source": "assets/concepts/life-art/sources/farm.png 3행 2열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "c004faa4dfdd60993575147800e6b845dcf44479dbe4de4e65acd98ee18c4496"
+    },
+    {
+      "path": "assets/concepts/life-art/structures/kiln.png",
+      "size": [
+        30,
+        29
+      ],
+      "source": "assets/concepts/life-art/sources/farm.png 2행 3열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "d426dadb1cede9cae210d9b09282bb456a79897bf22eb34a498f4693fdc9665a"
+    },
+    {
+      "path": "assets/concepts/life-art/structures/log_bench.png",
+      "size": [
+        30,
+        16
+      ],
+      "source": "assets/concepts/life-art/sources/farm.png 2행 2열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "c38b745cde258049152bbaaaa84d2e435caee7c543beab9f966a7e6a42fa43cd"
+    },
+    {
+      "path": "assets/concepts/life-art/structures/market_bell.png",
+      "size": [
+        28,
+        30
+      ],
+      "source": "assets/concepts/life-art/sources/yard.png 2행 4열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "825abae0ca339c6394d992cba5d7fd26df5eae378f1e1a7fe7ae41e7466eef56"
+    },
+    {
+      "path": "assets/concepts/life-art/structures/nursery.png",
+      "size": [
+        30,
+        16
+      ],
+      "source": "assets/concepts/life-art/sources/farm.png 1행 1열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "57918beedb5fa37371c137ee5f85889b32c0f1dafb9d8c401fa1de03b199cdb8"
+    },
+    {
+      "path": "assets/concepts/life-art/structures/path_stone.png",
+      "size": [
+        30,
+        23
+      ],
+      "source": "assets/concepts/life-art/sources/yard.png 1행 2열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "7bddf81f76e0ba301f3908275f3d5f3f7df4722d12a9c4dd78f00048f50af12c"
+    },
+    {
+      "path": "assets/concepts/life-art/structures/pavilion.png",
+      "size": [
+        48,
+        48
+      ],
+      "source": "assets/concepts/life-art/sources/yard.png 2행 3열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "f8a64f02692ab8ddcf1397e45ab2edd22e79d8f5286018f6f160eb5f9eabc967"
+    },
+    {
+      "path": "assets/concepts/life-art/structures/platform.png",
+      "size": [
+        30,
+        25
+      ],
+      "source": "assets/concepts/life-art/sources/yard.png 1행 3열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "a17c8b41e1f5bfee4f982bb1245292e29c2dda3e65b155d489e2ff0a44212349"
+    },
+    {
+      "path": "assets/concepts/life-art/structures/sap_tap.png",
+      "size": [
+        20,
+        30
+      ],
+      "source": "assets/concepts/life-art/sources/farm.png 1행 4열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "6f4bfc540bda077e785e89c3c3ce56c0799ace25637be714cbbee21ad913ab9b"
+    },
+    {
+      "path": "assets/concepts/life-art/structures/seed_press.png",
+      "size": [
+        29,
+        30
+      ],
+      "source": "assets/concepts/life-art/sources/farm.png 1행 2열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "5fb23ff8df320fd3b80070abb96438f98dbc9492336db86e0d4a592bd1c65423"
+    },
+    {
+      "path": "assets/concepts/life-art/structures/stall.png",
+      "size": [
+        30,
+        28
+      ],
+      "source": "assets/concepts/life-art/sources/yard.png 2행 2열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "443836721bacd5587529c13558dbdfa9ede8367af1ea884445baabcbdb3ad314"
+    },
+    {
+      "path": "assets/concepts/life-art/structures/stall_full.png",
+      "size": [
+        30,
+        28
+      ],
+      "source": "assets/concepts/life-art/sources/yard.png 3행 3열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "7e76a05841b1030b4e5be4b76809ae0ac63cdc525c071ec261bb2bf62d6e683f"
+    },
+    {
+      "path": "assets/concepts/life-art/structures/treehouse.png",
+      "size": [
+        40,
+        48
+      ],
+      "source": "assets/concepts/life-art/sources/farm.png 2행 4열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "e0affe668b987e0ab860a0d7852f97f0490e7e7e1d1fab9d1744f216ef85dbf3"
+    },
+    {
+      "path": "assets/concepts/life-art/effects/moth.png",
+      "size": [
+        10,
+        7
+      ],
+      "source": "assets/concepts/life-art/sources/forest.png 3행 4열 · prepare.py",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",
+      "status": "생활 숙련도 게임 배율 검수본",
+      "sha256": "a7c27d46eb74ac9de0f5c3139044fa474ef844fd065b523aef7ad6ce2f332d5c"
+    },
+    {
+      "path": "assets/concepts/art-direction-v2/character-motion/sources/farmer_ground_rest.png",
+      "size": [2172, 724],
+      "source": "내장 ImageGen exec-576cfcb6-8895-46dc-97ae-ea74497030ce.png. 공식 마을 시안, 농부의 노란 고무줄 정면과 기존 휴식 시트 참조",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "승인한 C안 농부의 추가 동작. 사용자 요청으로 제작했으며 새 자세 검토 대기",
+      "status": "바닥에 양반다리로 앉는 정면 4프레임의 생성 원본",
+      "sha256": "061af8ed4941de68d604137aad1784f126a965083a0c6b77338b2691b4632c7b"
+    },
+    {
+      "path": "assets/concepts/farm-shop/request_board_source.png",
+      "size": [
+        1526,
+        1030
+      ],
+      "source": "내장 ImageGen exec-08814242-2e67-4ea8-95f3-541e39917959.png. assets/structures/shop_room.png 참조",
+      "license": "Tiny Forest용 ImageGen 원화 및 규격 후처리",
+      "approval": "사용자 요청으로 제작한 시안, 최종 승인 대기",
+      "status": "상점 오른쪽 벽 게시판의 생성 원본",
+      "sha256": "0ff3f7e3c990119171aa3b1de0e83f85a82b752b97b70f1e33107982b27ca68f"
+    },
+    {
       "path": "assets/concepts/character-style/farmer-thought-source.png",
       "size": [
         1155,
@@ -1941,6 +2906,66 @@
   ],
   "assets": [
     {
+      "path": "assets/items/life/charcoal.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/charcoal-kiln/sources/charcoal.png",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
+      "approval": "기존 주머니·항아리와 교체한 필드 및 모닥불 비교 화면 사용자 승인",
+      "status": "숯 아이콘 적용",
+      "sha256": "c37695862ba6d722884a0e5422743cd122f77581911f7ab95129bf6038bd8725",
+      "category": "items",
+      "alpha": "hard",
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/items/life/kiln.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/charcoal-kiln/sources/kiln.png",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
+      "approval": "기존 주머니·항아리와 교체한 필드 및 모닥불 비교 화면 사용자 승인",
+      "status": "숯가마 아이콘 적용",
+      "sha256": "90a647ffc941ed26bc0a3e132d5c8d04a5181f09d18941a825ff00db9195b34c",
+      "category": "items",
+      "alpha": "hard",
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/structures/life/kiln.png",
+      "size": [
+        30,
+        28
+      ],
+      "source": "assets/concepts/charcoal-kiln/sources/kiln.png",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
+      "approval": "기존 주머니·항아리와 교체한 필드 및 모닥불 비교 화면 사용자 승인",
+      "status": "숯가마 필드 원화 적용",
+      "sha256": "10fdd9f1624958098d51b12939be83d20c1891595d3cf981e5fc7bd8e036de60",
+      "category": "structures",
+      "alpha": "hard",
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/structures/request_board.png",
+      "category": "structures",
+      "size": [
+        80,
+        52
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/farm-shop/request_board_source.png 알파 경계값 128, 투명 여백 정리 후 최근접 축소",
+      "license": "Tiny Forest용 ImageGen 원화 및 규격 후처리",
+      "approval": "사용자 요청으로 제작한 시안, 최종 승인 대기",
+      "status": "상점 실내와 첫 이용 안내에 연결한 검토용 시안",
+      "sha256": "b727b2aa275b182e001a839731d4128b8dc9da5b6331ac9f5e8ec3a589201d91"
+    },
+    {
       "path": "assets/ui/request_active.png",
       "category": "ui",
       "size": [
@@ -3708,6 +4733,19 @@
       "mode": "RGBA",
       "alpha": "hard",
       "status": "기존 임시 PNG · 승인 에셋으로 교체 대기"
+    },
+    {
+      "path": "assets/player/c_farmer/ground_rest.png",
+      "category": "player",
+      "size": [192, 72],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "status": "필드 바닥 휴식 전용 양반다리 4프레임",
+      "source": "assets/concepts/art-direction-v2/character-motion/sources/farmer_ground_rest.png",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 규격 후처리",
+      "approval": "승인한 C안 농부의 추가 동작. 사용자 요청으로 적용했으며 새 자세 검토 대기",
+      "production_rule": "중심 x 277·815·1359·1898, 하단 y 605·607·605·605에서 456×627 영역을 48×66으로 최근접 축소. 알파 128 기준 이진화 후 48×72 셀의 (24,66)에 정렬.",
+      "sha256": "2e2a8c746e9f1728e6f0a31f54cedb828a1ea5134c3771a1f053955156a8b249"
     },
     {
       "path": "assets/player/c_farmer/rest.png",

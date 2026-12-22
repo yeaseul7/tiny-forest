@@ -28,8 +28,8 @@ func check_seed_unlocks(game: Node, cell: Vector2i) -> void:
 	var levels := {
 		1: ["spinach", "young_radish", "cucumber", "autumn_radish", "bomdong"],
 		2: ["lettuce", "strawberry", "zucchini", "sweet_potato", "winter_carrot"],
-		3: ["scallion"],
-		4: ["minari", "pea", "chives", "eggplant", "cherry_tomato", "broccoli", "red_chard", "winter_leek", "kale"],
+		3: ["scallion", "chives", "eggplant", "red_chard", "kale"],
+		4: ["minari", "pea", "cherry_tomato", "broccoli", "winter_leek"],
 	}
 	var xp_levels := {0: 1, 179: 1, 180: 2, 539: 2, 540: 3, 1259: 3, 1260: 4}
 	var inv = game.inventory
@@ -101,6 +101,8 @@ func run() -> void:
 		check_pea_season(game, cell + Vector2i.RIGHT)
 		await shop._enter()
 		shop._open_trade(shop.Page.BUY)
+		shop.categories.select("재배")
+		shop.categories.set_subgroup("씨앗·모종")
 		var offered: Array = shop.slots.keys()
 		for index in CROPS.size():
 			var crop_id: String = CROPS[index]

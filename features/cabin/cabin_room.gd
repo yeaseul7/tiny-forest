@@ -1,6 +1,13 @@
 extends "res://features/greeting/walk_in_room.gd"
 
 signal furniture_changed
+signal kitchen_requested
+const Home = preload("res://features/cabin/home_build.gd")
+const KITCHEN := "kitchen"
+var home: Home
+var kitchen_sprite: Sprite2D
+var preview_side := 1
+var shift := Vector2.ZERO
 const Tent = preload("res://features/cabin/tent_furniture.gd")
 var tent: Tent
 var inventory: RefCounted
@@ -34,7 +41,8 @@ var _approach_seconds := 0.0
 var _bedside := Vector2.ZERO
 var _seat := Vector2.ZERO
 
-func configure(model: Tent, bag: RefCounted, container: Control) -> void:
+func configure(model: Tent, bag: RefCounted, container: Control, house: Home = null) -> void:
+	home = house
 	tent = model
 	inventory = bag
 	storage = container
@@ -43,13 +51,87 @@ func configure(model: Tent, bag: RefCounted, container: Control) -> void:
 	storage.indoor_closed.connect(_storage_closed)
 	$Furnish/Bed.pressed.connect(_choose.bind(Tent.BED))
 	$Furnish/Box.pressed.connect(_choose.bind(Tent.BOX))
+	$Furnish/Kitchen.pressed.connect(_choose_kitchen)
 	$Furnish/Edit.pressed.connect(_toggle_edit)
 	preview = Sprite2D.new()
 	preview.hide()
 	layout.add_child(preview)
 	_redraw_items()
 
+func _prepare_house() -> void:
+	# 출입구와 기존 가구를 함께 옮겨 저장 좌표와 상자 번호를 그대로 유지한다.
+	shift = Vector2(144, 168)
+	background.texture = preload("res://assets/structures/starter_cabin/interior.png")
+	background.material = null
+	background.scale = Vector2.ONE * 1.5
+	$Layout/Vignette.hide()
+	screen_fraction = 0.90
+	guest.scale *= 1.25
+	resting_guest.scale = guest.scale
+	entry_position += shift
+	doorway = Rect2(253, 343, 70, 41)
+	walkable_floor = Rect2(32, 182, 510, 166)
+	# 양쪽 벽과 마루에는 원화의 빈 판재 구역만 사용한다.
+	_wall_bay(42, 91, false)
+	_wall_bay(265, 78, true)
+	_section(background.texture, Rect2(16, 16, 25, 215), Vector2(343, 16)).flip_h = true
+	kitchen_sprite = _section(preload("res://assets/structures/grandmother_room.png"), Rect2(235, 4, 134, 114), Vector2(234, 10))
+	_redraw_items()
+
+func _wall_bay(x: int, width: int, mirror: bool) -> void:
+	# 14px 간격의 판자 이음새를 기둥 양편에서 맞춘다.
+	_section(background.texture, Rect2(42, 29, width, 28), Vector2(x, 57)).flip_h = mirror
+	_section(background.texture, Rect2(149, 85, width, 75), Vector2(x, 85)).flip_h = mirror
+
+func _section(texture: Texture2D, region: Rect2, at: Vector2) -> Sprite2D:
+	var part := Sprite2D.new()
+	part.centered = false
+	part.texture = texture
+	part.region_enabled = true
+	part.region_rect = region
+	part.position = at
+	background.add_child(part)
+	return part
+
+func _kitchen_bounds(side: int) -> Rect2:
+	return Rect2(353 if side > 0 else 37, 104, 186, 82)
+
+func _kitchen_hit(point: Vector2) -> bool:
+	return kitchen_sprite != null and kitchen_sprite.visible and kitchen_sprite.get_rect().has_point(kitchen_sprite.to_local(layout.to_global(point)))
+
+func _show_kitchen(side: int, ghost := false) -> void:
+	kitchen_sprite.visible = side != 0
+	kitchen_sprite.position.x = 234 if side > 0 else 16
+	kitchen_sprite.flip_h = side < 0
+	kitchen_sprite.modulate = Color.WHITE
+	if ghost:
+		var blocked := _kitchen_bounds(side).has_point(guest.position)
+		kitchen_sprite.modulate = Color(1, 0.3, 0.3, 0.8) if blocked else Color(1, 1, 1, 0.75)
+		$PlacementHint.text = tr("클릭 · 배치   R · 회수   Esc · 취소") if home.kitchen_side else tr("클릭 · 배치   Esc · 취소")
+
+func _choose_kitchen() -> void:
+	if not editing or kitchen_sprite == null or home == null:
+		return
+	_cancel_pick()
+	selected = KITCHEN
+	preview_side = home.kitchen_side if home.kitchen_side else 1
+	_refresh_toolbar()
+	_show_kitchen(preview_side, true)
+
+func _place_kitchen(side: int) -> void:
+	if side != 0 and _kitchen_bounds(side).has_point(guest.position):
+		return
+	home.kitchen_side = side
+	_placed()
+
+func _bounds(cell: Vector2i, item: String) -> Rect2:
+	var rect := Tent.bounds(cell, item)
+	rect.position += shift
+	return rect
+
 func enter() -> void:
+	if tent and tent.upgraded and shift == Vector2.ZERO:
+		_prepare_house()
 	editing = false
 	sleeping_bag = Rect2()
 	_cancel_pick()
@@ -72,7 +154,7 @@ func _can_stand(foot: Vector2) -> bool:
 func _physics_process(delta: float) -> void:
 	if editing:
 		return
-	if _rest_time == 0 and not _wants_rest and tent != null and not tent.items.is_empty():
+	if _rest_time == 0 and not _wants_rest and tent != null and (not tent.items.is_empty() or shift != Vector2.ZERO):
 		sleeping_bag = Rect2()
 		super(delta)
 		_refresh_prompt()
@@ -176,18 +258,23 @@ func _redraw_items() -> void:
 		sprite.queue_free()
 	sprites.clear()
 	furniture.clear()
+	if kitchen_sprite != null:
+		var side := home.kitchen_side if home != null else 0
+		_show_kitchen(side)
+		if side != 0:
+			furniture.append(_kitchen_bounds(side))
 	for cell in tent.items:
 		var item := tent.items[cell]
 		var sprite := Sprite2D.new()
 		$Layout/Actors.add_child(sprite)
 		_set_sprite(sprite, cell, item)
 		sprites[cell] = sprite
-		furniture.append(Tent.bounds(cell, item).grow(-2))
+		furniture.append(_bounds(cell, item).grow(-2))
 
 func _set_sprite(sprite: Sprite2D, cell: Vector2i, item: String) -> void:
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	sprite.texture = Tent.ART[item]
-	var rect := Tent.bounds(cell, item)
+	var rect := _bounds(cell, item)
 	sprite.position = Vector2(rect.get_center().x, rect.end.y - 4)
 	sprite.offset = Vector2(0, -sprite.texture.get_height() / 2.0)
 	sprite.scale = Vector2(0.86, 1.16) if item == Tent.BED else Vector2(0.9, 1.0)
@@ -196,7 +283,10 @@ func _refresh_toolbar() -> void:
 	if inventory == null:
 		return
 	var owns: bool = inventory.quantity(Tent.BED) + inventory.quantity(Tent.BOX) > 0
-	$Furnish.visible = editing or owns or not tent.items.is_empty()
+	$Furnish.visible = tent.upgraded or editing or owns or not tent.items.is_empty()
+	$Furnish/Kitchen.visible = editing and tent.upgraded and home != null
+	$Furnish/Kitchen.text = "3  " + tr("주방")
+	$Furnish/Kitchen.set_pressed_no_signal(selected == KITCHEN)
 	$Furnish/Edit.text = tr("E · 완료") if editing else tr("E · 가구 배치")
 	for id in [Tent.BED, Tent.BOX]:
 		var button: Button = $Furnish/Bed if id == Tent.BED else $Furnish/Box
@@ -226,6 +316,8 @@ func _choose(item: String) -> void:
 	_preview()
 
 func _cancel_pick() -> void:
+	if selected == KITCHEN:
+		_show_kitchen(home.kitchen_side)
 	if sprites.has(moving):
 		sprites[moving].show()
 	moving = Tent.NONE
@@ -237,7 +329,7 @@ func _preview() -> void:
 		return
 	_set_sprite(preview, cursor, selected)
 	preview.show()
-	var ok := tent.allowed(cursor, selected, moving, guest.position)
+	var ok := tent.allowed(cursor, selected, moving, guest.position - shift)
 	preview.modulate = Color(1, 1, 1, 0.75) if ok else Color(1, 0.3, 0.3, 0.8)
 	$PlacementHint.text = tr("클릭 · 배치   R · 회수   Esc · 취소") if moving != Tent.NONE else tr("클릭 · 배치   Esc · 취소")
 	if not ok:
@@ -263,7 +355,7 @@ func _place_or_move() -> void:
 			cursor = moving
 			sprites[moving].hide()
 			_preview()
-	elif tent.place(inventory, cursor, selected, moving, guest.position):
+	elif tent.place(inventory, cursor, selected, moving, guest.position - shift):
 		_placed()
 	else:
 		_preview()
@@ -274,7 +366,7 @@ func _near_item(only := Tent.NONE) -> Vector2i:
 	for cell in tent.items:
 		if only != Tent.NONE and only != cell:
 			continue
-		var rect := Tent.bounds(cell, tent.items[cell])
+		var rect := _bounds(cell, tent.items[cell])
 		var delta: Vector2 = guest.position.clamp(rect.position, rect.end) - guest.position
 		var score: float = delta.length() - Vector2(facing).dot(delta.normalized()) * 4.0
 		if score < distance:
@@ -282,7 +374,14 @@ func _near_item(only := Tent.NONE) -> Vector2i:
 			distance = score
 	return best
 
+func _near_kitchen() -> bool:
+	return kitchen_sprite != null and kitchen_sprite.visible and _kitchen_bounds(home.kitchen_side).grow(26).has_point(guest.position)
+
 func _refresh_prompt() -> void:
+	if _near_kitchen():
+		rest_hint.visible = true
+		rest_hint.text = tr("클릭 / Space · 요리하기")
+		return
 	var target := _near_item()
 	rest_hint.visible = target != Tent.NONE and not $DoorHint.visible
 	if rest_hint.visible:
@@ -308,14 +407,33 @@ func _furniture_input(event: InputEvent) -> bool:
 				_refresh_toolbar()
 		elif key in [KEY_1, KEY_2]:
 			_choose(Tent.BED if key == KEY_1 else Tent.BOX)
+		elif key == KEY_3:
+			_choose_kitchen()
+		elif selected == KITCHEN:
+			if key == KEY_R and home.kitchen_side:
+				_place_kitchen(0)
+			elif key in [KEY_LEFT, KEY_RIGHT]:
+				preview_side = -1 if key == KEY_LEFT else 1
+				_show_kitchen(preview_side, true)
+			elif event.is_action_pressed("use_tool") or key == KEY_ENTER:
+				_place_kitchen(preview_side)
+			elif click or event is InputEventMouseMotion:
+				var point: Vector2 = layout.get_global_transform_with_canvas().affine_inverse() * event.position
+				preview_side = -1 if point.x < 288 else 1
+				_show_kitchen(preview_side, true)
+				if click and _kitchen_hit(point):
+					_place_kitchen(preview_side)
 		elif key == KEY_R and moving != Tent.NONE:
 			var reason := _recover(moving)
 			if not reason.is_empty():
 				$PlacementHint.text = reason
 		elif click or event is InputEventMouseMotion:
 			var point: Vector2 = layout.get_global_transform_with_canvas().affine_inverse() * event.position
-			var cell := Tent.cell_at(point)
-			if Rect2i(Vector2i.ZERO, Tent.SIZE).has_point(cell):
+			if click and selected.is_empty() and _kitchen_hit(point):
+				_choose_kitchen()
+				return true
+			var cell := Tent.cell_at(point - shift)
+			if tent.area().has_point(cell):
 				cursor = cell
 				_preview()
 				if click:
@@ -324,15 +442,21 @@ func _furniture_input(event: InputEvent) -> bool:
 			_place_or_move()
 		elif key in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN]:
 			var direction: Vector2i = {KEY_LEFT: Vector2i.LEFT, KEY_RIGHT: Vector2i.RIGHT, KEY_UP: Vector2i.UP, KEY_DOWN: Vector2i.DOWN}[key]
-			cursor = (cursor + direction).clamp(Vector2i.ZERO, Tent.SIZE - Vector2i.ONE)
+			cursor = (cursor + direction).clamp(tent.area().position, tent.area().end - Vector2i.ONE)
 			_preview()
 		return true
 	if not click and not event.is_action_pressed("use_tool"):
 		return false
+	if _near_kitchen() and (not click or _kitchen_hit(layout.get_global_transform_with_canvas().affine_inverse() * event.position)):
+		stop_walking()
+		rest_hint.hide()
+		$Furnish.hide()
+		kitchen_requested.emit()
+		return true
 	var target := _near_item()
 	if click:
 		var point: Vector2 = layout.get_global_transform_with_canvas().affine_inverse() * event.position
-		target = tent.anchor(Tent.cell_at(point))
+		target = tent.anchor(Tent.cell_at(point - shift))
 		if target == Tent.NONE or _near_item(target) == Tent.NONE:
 			return false
 	elif doorway.has_point(guest.position):
@@ -341,7 +465,7 @@ func _furniture_input(event: InputEvent) -> bool:
 		return false
 	rest_hint.hide()
 	if tent.items[target] == Tent.BED:
-		sleeping_bag = Tent.bounds(target, Tent.BED).grow(-2)
+		sleeping_bag = _bounds(target, Tent.BED).grow(-2)
 		pillow_position = Vector2(sleeping_bag.get_center().x, sleeping_bag.position.y + 6)
 		rest_hint.text = tr("Space · 일어나기")
 		_begin_rest()

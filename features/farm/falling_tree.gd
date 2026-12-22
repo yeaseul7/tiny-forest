@@ -10,6 +10,7 @@ const CUT := Vector2(0, -8)
 var side := 1.0
 var landed := false
 var body: Sprite2D
+var pickup_rows := 0
 
 # 기존 스프라이트는 낙하 중의 임시 그루터기로 사용해 깊이 정렬을 그대로 따른다.
 static func set_stump(sprite: Sprite2D, pixel: float) -> void:

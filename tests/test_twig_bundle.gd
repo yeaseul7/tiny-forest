@@ -69,16 +69,17 @@ func check_chest_shop() -> void:
 	inv.money = 150
 	await shop._enter()
 	shop._open_trade(shop.Page.BUY)
-	shop._choose_category(inv.catalog.wooden_chest.Kind.STORAGE)
+	shop.categories.select("설치물")
+	shop._select("camp_bed")
 	await process_frame
 	var buy: Button = shop.find_child("Submit", true, false)
-	check(not shop.slots.has("wooden_chest") and not shop.slots.has(RECIPE), "가구 탭에서 나무 상자와 더미 제작법 제외")
+	check(not shop.slots.has("wooden_chest") and not shop.slots.has(RECIPE), "설치물 탭에서 나무 상자와 더미 제작법 제외")
 	check(shop.selected == "camp_bed" and not buy.disabled, "간이 침대 구매 가능")
 	click(buy)
 	check(inv.quantity("camp_bed") == 1 and inv.money == 0, "간이 침대 150원 결제")
 	check(not shop.get_node("RecipePopup").visible, "일반 상품은 제작법 팝업을 표시하지 않음")
 	preload("res://tests/mission_fixture.gd").foraging(inv.progression)
-	shop._choose_category(shop.CATALOG.category_for(inv.catalog.weed))
+	shop.categories.select("재료")
 	await process_frame
 	click(shop.slots[RECIPE])
 	check(not inv.progression.learned.has(RECIPE) and not buy.disabled and shop.detail_view.get_node("%SeedPrice").text == "0원", "잔액 0원에서도 더미 제작법을 직접 선택해 습득 가능")
@@ -119,7 +120,7 @@ func unlock_and_craft() -> void:
 	await process_frame
 	if not bench.visible:
 		return
-	bench._category_chosen("자원 가공품")
+	bench.get_node("%Tabs").select("재료")
 	await process_frame
 	click(bench.slots[RECIPE])
 	check(bench.get_node("%Status").text.contains("채집 Lv.2") and bench.get_node("%Make").disabled, "Lv.1 제작대에서 무료 해금 조건 확인")
@@ -154,7 +155,8 @@ func unlock_and_craft() -> void:
 	bagged.progression.levels.foraging = 1
 	bagged.progression.levels.installation = 1
 	bagged.progression.history.clear()
-	bagged.progression.completed.clear()
+	bagged.progression.erase("foraging_xp")
+	bagged.progression.erase("installation_xp")
 	bagged.slots = bagged.slots.slice(0, 4) + bagged.slots.slice(inv.SLOT_COUNT, inv.SLOT_COUNT + 18)
 	bagged.erase("quick_slot_count")
 	bagged.slots[4] = {"id": "wooden_chest", "count": 1}

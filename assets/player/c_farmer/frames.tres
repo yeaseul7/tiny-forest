@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://dw518r0lux1l0" path="res://assets/player/c_farmer/plant.png" id="5"]
 [ext_resource type="Texture2D" uid="uid://d7x2rxyam164" path="res://assets/player/c_farmer/shake.png" id="6"]
 [ext_resource type="Texture2D" path="res://assets/player/c_farmer/rest.png" id="rest"]
+[ext_resource type="Texture2D" path="res://assets/player/c_farmer/ground_rest.png" id="ground_rest"]
 [ext_resource type="Texture2D" uid="uid://cfkmybvspuy3l" path="res://assets/player/c_farmer/seated.png" id="seated"]
 [ext_resource type="Texture2D" uid="uid://b7ffp51d133n5" path="res://assets/player/c_farmer/weed_pull.png" id="weed_pull"]
 
@@ -653,6 +654,22 @@ region = Rect2(360, 288, 72, 96)
 [sub_resource type="AtlasTexture" id="fireside"]
 atlas = ExtResource("rest")
 region = Rect2(96, 0, 48, 72)
+
+[sub_resource type="AtlasTexture" id="ground_bend"]
+atlas = ExtResource("ground_rest")
+region = Rect2(0, 0, 48, 72)
+
+[sub_resource type="AtlasTexture" id="ground_lower"]
+atlas = ExtResource("ground_rest")
+region = Rect2(48, 0, 48, 72)
+
+[sub_resource type="AtlasTexture" id="ground_brace"]
+atlas = ExtResource("ground_rest")
+region = Rect2(96, 0, 48, 72)
+
+[sub_resource type="AtlasTexture" id="ground_settle"]
+atlas = ExtResource("ground_rest")
+region = Rect2(144, 0, 48, 72)
 
 [resource]
 animations = [{
@@ -1351,6 +1368,23 @@ animations = [{
 "loop": 0,
 "name": &"sit_fire",
 "speed": 1.0
+}, {
+"frames": [{
+"duration": 0.9,
+"texture": SubResource("ground_bend")
+}, {
+"duration": 1.0,
+"texture": SubResource("ground_lower")
+}, {
+"duration": 1.3,
+"texture": SubResource("ground_brace")
+}, {
+"duration": 1.0,
+"texture": SubResource("ground_settle")
+}],
+"loop": 0,
+"name": &"sit_ground",
+"speed": 8.0
 }, {
 "frames": [{
 "duration": 1.0,

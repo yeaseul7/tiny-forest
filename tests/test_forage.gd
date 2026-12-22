@@ -38,7 +38,7 @@ func check_level_boundaries() -> void:
 	inv.progression.level_up.connect(func(_skill, level): notices.append(level))
 	for count in range(1, 37):
 		if count == 31:
-			player.stamina.rest(90, true, false)
+			player.stamina.rest(90, player.stamina.Rest.BENCH)
 		var common: Resource = inv.catalog[["vine", "twig", "pebble"][(count - 1) % 3]]
 		var cell: Vector2i = grid.forage.find_key(common)
 		Fixture.stand_by(player, cell)
@@ -46,18 +46,18 @@ func check_level_boundaries() -> void:
 		check(work.is_working(), "공통 채집 %d회 시작" % count)
 		work.advance(1)
 		farm.get_node("Farm/Forage")._process(grid.layout.forage_respawn_seconds)
-		if count in [11, 12, 35, 36]:
+		if count in [5, 9, 10, 12, 25, 29, 30, 36]:
 			if count == 12:
 				check(inv.craft("recipe_hoe", 1), "채집한 나뭇가지와 돌멩이로 호미 제작")
-			var level := 1 if count < 12 else 2
+			var level := 1 if count < 10 else (2 if count < 30 else 3)
 			Fixture.stand_by(player, seasonal)
-			check(inv.progression.history.count("gather") == count and inv.progression.level("foraging") == level and inv.bag_size() == 18 + (level - 1) * 6, "%d회 채집 기록·레벨·가방" % count)
+			check(inv.progression.history.count("gather") == count and inv.progression.xp.foraging == count and inv.progression.level("foraging") == level and inv.bag_size() == 18 + (level - 1) * 6, "%d회 채집 기록·레벨·가방" % count)
 			check(grid.forage.has(seasonal) and work.try_start() and work.active_action == "gather", "%d회 채집 레벨과 무관하게 냉이 채집 시작" % count)
 			if count < 36:
 				work.cancel()
 	work.advance(1)
 	work.advance(1)
-	check(inv.quantity("shepherds_purse") == 1 and inv.progression.history.count("gather") == 37 and notices == [2], "냉이 한 번 수확하고 채집 승급은 미션 달성 때만 발생")
+	check(inv.quantity("shepherds_purse") == 1 and inv.progression.history.count("gather") == 37 and notices == [2, 3] and inv.progression.xp.foraging == 37, "냉이는 한 번만 집계하고 승급은 기준점을 넘을 때만 발생")
 	farm.free()
 
 func check_vine_respawn_sites() -> void:

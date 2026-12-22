@@ -98,6 +98,8 @@ var _scenery: Array[Sprite2D] = []
 var _window_glows: Array[Sprite2D] = []
 var _window_strength := 0.0
 var _cabin: Sprite2D
+var _construction := -1
+var _hammer: AudioStreamPlayer2D
 var _home_door: Sprite2D
 var _door_open := 0.0
 var _shop_door: Sprite2D
@@ -228,12 +230,69 @@ func refresh_tree_texture(tree: Sprite2D, cell: Vector2i) -> void:
 func _place_cabin(refresh_cover := true) -> void:
 	if _cabin == null or not is_instance_valid(_cabin) or not grid.cabin_lot.has_area():
 		return
-	_cabin.position = Vector2(grid.cabin_lot.position + Vector2i(1, 2)) * grid.tile_size
+	_cabin.position = Vector2(grid.cabin_anchor) * grid.tile_size
+	if grid.house.finished:
+		var texture: Texture2D = art.starter_cabins[grid.CABIN_COLORS.find(grid.cabin_color)]
+		_cabin.texture = texture
+		_cabin.region_rect = Rect2(Vector2.ZERO, texture.get_size())
+		_cabin.offset = -texture.get_size() * Vector2(0.5, 1)
+		_cabin.scale = Vector2.ONE * grid.cabin_scale * grid.tile_size / 32.0
+		var glow := _cabin.get_node("WindowGlow") as Sprite2D
+		glow.position = _cabin.offset + Vector2(24, 52)
+		glow.scale = Vector2(39, 40) / glow.texture.get_size()
 	_set_path(_cabin_path, "CabinPath", grid.village_paths.cabin, 0.51)
 	if refresh_cover:
 		if grid.layout.generation == 2:
 			_set_path(_hall_path, "VillageHallPath", grid.village_paths.hall, 0.67)
 		schedule_cover_refresh()
+
+func show_construction(phase: int) -> void:
+	if _cabin == null or phase == _construction:
+		return
+	_construction = phase
+	_cabin.self_modulate.a = 0.0 if phase == 1 else 1.0
+	_cabin.get_node("WindowGlow").visible = phase != 1 and _window_strength > 0.0
+	var previous := _cabin.get_node_or_null("Supplies")
+	if previous:
+		previous.free()
+	if phase not in [0, 1]:
+		return
+	var supplies := Node2D.new()
+	supplies.name = "Supplies"
+	_cabin.add_child(supplies)
+	supplies.scale = Vector2.ONE / _cabin.scale * grid.tile_size / 32.0
+	if phase == 1:
+		var wall := Sprite2D.new()
+		wall.texture = art.starter_cabins[grid.CABIN_COLORS.find(grid.cabin_color)]
+		wall.region_enabled = true
+		wall.region_rect = Rect2(0, 41, 70, 38)
+		wall.position = Vector2(0, -30)
+		wall.scale = Vector2.ONE * 1.6
+		supplies.add_child(wall)
+	for i in 3:
+		var pile := Sprite2D.new()
+		pile.texture = preload("res://assets/items/log_pile.png") if i < 2 else preload("res://assets/items/forage/pebble.png")
+		pile.position = [Vector2(45, -28), Vector2(46, -12), Vector2(-32, -8)][i]
+		pile.scale = Vector2.ONE * 30.0 / pile.texture.get_width()
+		supplies.add_child(pile)
+
+func set_builder(working: bool) -> void:
+	_woody.stand()
+	_woody.position = grid.woody_foot
+	_woody.action_animation = &"hammer" if working else &"split"
+	if working:
+		_woody.play_action()
+		if not is_instance_valid(_hammer):
+			_hammer = AudioStreamPlayer2D.new()
+			_hammer.stream = preload("res://assets/audio/axe_hit.wav")
+			_hammer.max_distance = grid.tile_size * 7
+			_hammer.volume_db = -10
+			_woody.add_child(_hammer)
+			_woody.hammer_struck.connect(_play_hammer)
+
+func _play_hammer() -> void:
+	if grid.woody_building and _woody.is_visible_in_tree():
+		_hammer.play()
 
 func cover_blocked(cell: Vector2i) -> bool:
 	return grid.couple_home.lot.has_point(cell) or grid.cabin_lot.has_point(cell) or grid.is_farmland(cell) or grid.has_ground_object(cell) or grid.is_shop_clearing(cell) or grid.is_headman_site(cell) or grid.is_woody_site(cell) or grid.bench_bounds.has_point(grid.cell_center(cell))
@@ -412,6 +471,7 @@ func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 			continue
 		_add_scenery(art.meadow_details, Rect2((4 + i % 2) * 32, 0, 32, 32), foot / pixel_scale, Vector2(-16, -32))
 	_cabin = null
+	_construction = -1
 	var cabin: Texture2D = art.starter_home_texture(grid.CABIN_COLORS.find(grid.cabin_color))
 	if grid.cabin_lot.has_area() and cabin != null:
 		var cabin_size: Vector2 = cabin.get_size() / art.density(cabin)
@@ -452,7 +512,7 @@ func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 			material.set_shader_parameter("woody_roof_tint", Color("bb5948"))
 			house.material = material
 		var block_texture := preload("res://assets/structures/chopping_block.png")
-		var yard_block := _add_scenery(block_texture, Rect2(Vector2.ZERO, block_texture.get_size()), grid.woody_foot / pixel_scale, Vector2.ZERO)
+		var yard_block := _add_scenery(block_texture, Rect2(Vector2.ZERO, block_texture.get_size()), grid.workshop_foot / pixel_scale, Vector2.ZERO)
 		yard_block.name = "WoodyChoppingBlock"
 		var body: Vector2 = art.woody.get_size() / art.density(art.woody)
 		var woody := _add_scenery(art.woody, Rect2(Vector2.ZERO, body), grid.woody_foot / pixel_scale, Vector2(-body.x * 0.5, -WOODY_FOOT_Y / art.density(art.woody)))
@@ -803,7 +863,7 @@ func set_window_light(hour: float) -> void:
 		return
 	_window_strength = strength
 	for glow in _window_glows:
-		glow.visible = strength > 0.0
+		glow.visible = strength > 0.0 and not (_construction == 1 and glow.get_parent() == _cabin)
 		glow.self_modulate.a = strength
 		glow.get_node("Spill").energy = strength
 
@@ -1152,7 +1212,12 @@ func show_rare_harvest(cell: Vector2i, icon: Texture2D) -> void:
 func show_wood_pickup(cell: Vector2i, icon: Texture2D, amount: int) -> void:
 	var fall: FallingTree = _falling.get(cell)
 	if fall:
-		fall.converted.connect(_display_pickup.bind(icon, amount, &"WoodPickup"), CONNECT_ONE_SHOT)
+		# 한 나무에서 두 재료가 나오면 각각의 콜백과 높이를 따로 둔다.
+		var lift: Vector2 = Vector2.UP * fall.pickup_rows * 15.0 * grid.tile_size / 32.0
+		fall.pickup_rows += 1
+		fall.converted.connect(func(at: Vector2):
+			_display_pickup(at + lift, icon, amount, &"WoodPickup")
+		, CONNECT_ONE_SHOT)
 	else:
 		_display_pickup(to_global(grid.cell_center(cell)), icon, amount, &"WoodPickup")
 

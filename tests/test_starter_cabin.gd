@@ -247,7 +247,7 @@ func check_rest(room: Control) -> void:
 	check(room.is_resting() and not room.guest.visible and room.rest_hint.is_visible_in_tree(), "침낭에 다가가면 눕고 이동 키를 계속 눌러도 유지")
 	player.stamina.restore(50)
 	game._process(1.0)
-	check(player.stamina.current == 52 and game.get_node("HUD/Stamina").is_visible_in_tree(), "침낭에서 초당 기력 2 회복과 표시")
+	check(player.stamina.current == 58 and game.get_node("HUD/Stamina").is_visible_in_tree(), "침낭에서 초당 기력 8 회복과 표시")
 	var lying: Vector2 = room.resting_guest.position
 	check(poses == [0, 1, 2, 3, 4, 5], "앉아 다리를 펴고 침낭 위에 눕는 전신 동작을 순서대로 표시")
 	var contact: Vector2 = room.resting_guest.to_global(room.resting_guest.offset + room.PILLOW_CONTACT)

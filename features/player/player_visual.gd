@@ -25,7 +25,7 @@ func configure_display(tile_size: int) -> void:
 
 func _apply_layout() -> void:
 	material = _front_alignment
-	_front_alignment.set_shader_parameter("align_front", animation in [&"idle_down", &"walk_down"])
+	_front_alignment.set_shader_parameter("align_front", animation in [&"idle_down", &"walk_down", &"sit_ground"])
 	if sprite_frames == null or not sprite_frames.has_animation(animation):
 		return
 	# animation_changed 시점에는 새 애니메이션에 이전 작업의 프레임 번호가 남아 있을 수 있다.
@@ -35,7 +35,7 @@ func _apply_layout() -> void:
 	var texture := sprite_frames.get_frame_texture(animation, frame)
 	if texture == null:
 		return
-	var working := not (String(animation).begins_with("idle_") or String(animation).begins_with("walk_") or animation in [&"sit_down", &"sit_fire"])
+	var working := not (String(animation).begins_with("idle_") or String(animation).begins_with("walk_") or String(animation).begins_with("sit_"))
 	offset = texture.get_size() / 2.0 - (art.work_foot if working else art.idle_foot)
 	var size := texture.get_size()
 	var origin := offset - size / 2.0

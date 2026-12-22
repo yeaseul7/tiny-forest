@@ -112,7 +112,11 @@ func run() -> void:
 		check(not game.get_node("Farm/SmallHome").active() and game.get_node("FirstGreeting").met_at_tent and game.get_node("Farm/FarmView/StarterCabin").visible, "완료 후 재등장 없음")
 		intro = game.get_node("FirstGreeting")
 		intro.talk_to_woody(game.inventory)
-		check(intro.get_node("Dialogue/Speech").get_parsed_text() in GREETING.WOODY_DAILY_LINES, "벌목 전에는 일상 대화")
+		var line := String(intro.get_node("Dialogue/Speech").get_parsed_text())
+		if expected < 0:
+			check(line == game.life.Lines["woody.1"], "텐트 답변으로 호감도가 음수인 우디의 첫 일상 대화")
+		else:
+			check(line in GREETING.WOODY_DAILY_LINES, "벌목 전에는 일상 대화")
 		unload_current_scene()
 		for i in 3: await process_frame
 		for suffix in ["", ".bak", ".tmp"]:

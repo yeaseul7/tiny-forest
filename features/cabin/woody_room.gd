@@ -1,11 +1,30 @@
 extends "res://features/greeting/walk_in_room.gd"
 
+signal build_requested
+const DESK := Rect2(169, 117, 110, 40)
+var blueprint := Button.new()
+
 @onready var work_spot := host.position
 
 func _ready() -> void:
 	super()
 	# 실내에서는 방의 이동·대화 상태와 같은 박자로 몸을 갱신한다.
 	host.set_process(false)
+	blueprint.theme_type_variation = &"QuantityButton"
+	blueprint.text = tr("집 짓기")
+	blueprint.position = DESK.position + Vector2(18, 7)
+	blueprint.custom_minimum_size = Vector2(66, 23)
+	blueprint.hide()
+	blueprint.focus_mode = Control.FOCUS_NONE
+	layout.add_child(blueprint)
+
+func interact(event: InputEvent) -> void:
+	if blueprint.visible and is_physics_processing():
+		var click := event as InputEventMouseButton
+		if (click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT and DESK.has_point(layout.get_global_transform_with_canvas().affine_inverse() * click.position)) or (event.is_action_pressed("use_tool") and DESK.grow(18).has_point(guest.position)):
+			build_requested.emit()
+			return
+	super(event)
 
 func enter() -> void:
 	host.stand()

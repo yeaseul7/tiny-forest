@@ -88,7 +88,8 @@ func growth() -> void:
 			expected += 2 * speed * (0.8 if value == 25 else 1.0)
 			check(is_equal_approx(grid._growth_elapsed[cell], expected) and rolls == 1, "계절·복원 후 감속과 추첨 횟수")
 			if grid.has_weed(cell):
-				check(grid.collect_weed(cell, inv), "잡초 입고")
+				var before_xp: int = inv.progression.xp.foraging
+				check(grid.collect_weed(cell, inv) and inv.progression.xp.foraging == before_xp + 1, "잡초 입고 시 채집 경험치 한 번 지급")
 			grid.advance_growth(2)
 			check(is_equal_approx(grid._growth_elapsed[cell], expected + 2 * speed) and grid.is_fertilized(cell) == fed and grid.is_watered(cell), "제거 후 급수·시비와 누적 성장 보존")
 			grid.advance_growth(1000)
@@ -170,7 +171,7 @@ func direct_recipe() -> void:
 	check(vine != null and grid.gather(vine, inv), "덩굴 채집 입고")
 	var bench = game.get_node("HUD/Workbench")
 	bench.open()
-	bench._category_chosen("자원 가공품")
+	bench.get_node("%Tabs").select("재배")
 	bench._select("recipe_fertilizer")
 	for id: String in ["weed", "vine"]:
 		var row = bench.get_node("%Materials").get_node(id)
@@ -194,7 +195,7 @@ func seasons() -> void:
 	inv.money = 12
 	for season: String in ["spring", "summer", "autumn", "winter"]:
 		Fixture.advance_to_season(game, season)
-		shop._choose_category(shop.CATALOG.category_for(inv.catalog.weed))
+		shop.categories.select("재료")
 		check(shop.slots.has("weed"), season + " 잡초 진열")
 		shop._select("weed")
 		var balance: int = inv.money
