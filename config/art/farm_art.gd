@@ -36,6 +36,9 @@ extends Resource
 @export var fence: Texture2D
 @export var seed_shop: Texture2D
 @export var starter_tent: Texture2D
+@export var cabin_lumber: Texture2D
+@export var cabin_stones: Texture2D
+@export var cabin_walls: Texture2D
 @export var starter_cabins: Array[Texture2D]
 @export var village_hall_parts: Dictionary[StringName, Texture2D]
 @export var couple_house: Texture2D

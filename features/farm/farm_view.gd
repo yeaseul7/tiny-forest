@@ -250,8 +250,6 @@ func show_construction(phase: int) -> void:
 	if _cabin == null or phase == _construction:
 		return
 	_construction = phase
-	_cabin.self_modulate.a = 0.0 if phase == 1 else 1.0
-	_cabin.get_node("WindowGlow").visible = phase != 1 and _window_strength > 0.0
 	var previous := _cabin.get_node_or_null("Supplies")
 	if previous:
 		previous.free()
@@ -261,20 +259,21 @@ func show_construction(phase: int) -> void:
 	supplies.name = "Supplies"
 	_cabin.add_child(supplies)
 	supplies.scale = Vector2.ONE / _cabin.scale * grid.tile_size / 32.0
-	if phase == 1:
-		var wall := Sprite2D.new()
-		wall.texture = art.starter_cabins[grid.CABIN_COLORS.find(grid.cabin_color)]
-		wall.region_enabled = true
-		wall.region_rect = Rect2(0, 41, 70, 38)
-		wall.position = Vector2(0, -30)
-		wall.scale = Vector2.ONE * 1.6
-		supplies.add_child(wall)
-	for i in 3:
-		var pile := Sprite2D.new()
-		pile.texture = preload("res://assets/items/log_pile.png") if i < 2 else preload("res://assets/items/forage/pebble.png")
-		pile.position = [Vector2(45, -28), Vector2(46, -12), Vector2(-32, -8)][i]
-		pile.scale = Vector2.ONE * 30.0 / pile.texture.get_width()
-		supplies.add_child(pile)
+	# 공사 중에도 텐트로 출입한다. 우디가 일하는 왼쪽과 입구는 비워 둔다.
+	if phase == 0:
+		_construction_part(supplies, art.cabin_lumber, Vector2(44, -8), 38)
+		_construction_part(supplies, art.cabin_stones, Vector2(46, 0), 29)
+	else:
+		_construction_part(supplies, art.cabin_walls, Vector2(0, -2), 126)
+
+func _construction_part(parent: Node2D, texture: Texture2D, foot: Vector2, width: float) -> void:
+	var part := Sprite2D.new()
+	part.texture = texture
+	part.position = foot
+	part.offset = Vector2(0, -texture.get_height() * 0.5)
+	part.scale = Vector2.ONE * width / texture.get_width()
+	part.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	parent.add_child(part)
 
 func set_builder(working: bool) -> void:
 	_woody.stand()
@@ -863,7 +862,7 @@ func set_window_light(hour: float) -> void:
 		return
 	_window_strength = strength
 	for glow in _window_glows:
-		glow.visible = strength > 0.0 and not (_construction == 1 and glow.get_parent() == _cabin)
+		glow.visible = strength > 0.0
 		glow.self_modulate.a = strength
 		glow.get_node("Spill").energy = strength
 

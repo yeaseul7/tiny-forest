@@ -4,6 +4,198 @@
   "ui_design_reference": "assets/concepts/ui-design-system/reference.jpeg",
   "concepts": [
     {
+      "path": "assets/concepts/home-interior/fire.png",
+      "size": [
+        18,
+        21
+      ],
+      "source": "kitchen-source.png 분리, 알파 경계값 0.5 및 최근접 축소",
+      "license": "Tiny Forest용 생성 원화 및 프로젝트 내 검토 자료",
+      "approval": "사용자 검토 대기",
+      "status": "주택 내부와 주방·아궁이 시안 · 적용 전",
+      "sha256": "6e1afcfc8ec6275b058ed59783a0c5287d7cb2bc1daf3d9fbfae82ebff0d47e4"
+    },
+    {
+      "path": "assets/concepts/home-interior/hearth-states.png",
+      "size": [
+        1292,
+        332
+      ],
+      "source": "Godot 4.7.2 주방 시안의 꺼짐·조리·완성 화면을 같은 영역으로 잘라 2배로 비교",
+      "license": "Tiny Forest용 생성 원화 및 프로젝트 내 검토 자료",
+      "approval": "사용자 검토 대기",
+      "status": "주택 내부와 주방·아궁이 시안 · 적용 전",
+      "sha256": "a183bee0033959e6aa7124900acd09acfe0d5d4e68bd1d714b12ffe9f1a68c8c"
+    },
+    {
+      "path": "assets/concepts/home-interior/kitchen-source.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "source": "내장 ImageGen exec-8f34b7b0-66fb-4d33-a62d-bc38fe8ee93e.png · 새 주택 배경과 할머니 집 주방 참조",
+      "license": "Tiny Forest용 생성 원화 및 프로젝트 내 검토 자료",
+      "approval": "사용자 검토 대기",
+      "status": "주택 내부와 주방·아궁이 시안 · 적용 전",
+      "sha256": "cce074107e0e257700c6160c55d44ac1740a3ee3bd099b9394bf1b2b03ad7180"
+    },
+    {
+      "path": "assets/concepts/home-interior/kitchen.png",
+      "size": [
+        121,
+        91
+      ],
+      "source": "kitchen-source.png 분리, 알파 경계값 0.5 및 최근접 축소",
+      "license": "Tiny Forest용 생성 원화 및 프로젝트 내 검토 자료",
+      "approval": "사용자 검토 대기",
+      "status": "주택 내부와 주방·아궁이 시안 · 적용 전",
+      "sha256": "06129c6dd2099751c4de425a1a3dbb1e471ffef633a246218670d16940bf8a97"
+    },
+    {
+      "path": "assets/concepts/home-interior/pot.png",
+      "size": [
+        38,
+        41
+      ],
+      "source": "kitchen-source.png 분리, 알파 경계값 0.5 및 최근접 축소",
+      "license": "Tiny Forest용 생성 원화 및 프로젝트 내 검토 자료",
+      "approval": "사용자 검토 대기",
+      "status": "주택 내부와 주방·아궁이 시안 · 적용 전",
+      "sha256": "17458ecc8f27cffb75224f0913649d74b6dda2e1f21cbaf697279eee0275b2bd"
+    },
+    {
+      "path": "assets/concepts/home-interior/preview-cooking.png",
+      "size": [
+        704,
+        448
+      ],
+      "source": "Godot 4.7.2 주택 내부에 시안 원화를 임시 배치해 캡처",
+      "license": "Tiny Forest용 생성 원화 및 프로젝트 내 검토 자료",
+      "approval": "사용자 검토 대기",
+      "status": "주택 내부와 주방·아궁이 시안 · 적용 전",
+      "sha256": "794e45562435f96e850037fe8fd1dc9c494d09cd211a57481e86a49abf6382c4"
+    },
+    {
+      "path": "assets/concepts/home-interior/preview-empty.png",
+      "size": [
+        704,
+        448
+      ],
+      "source": "Godot 4.7.2 주택 내부에 시안 원화를 임시 배치해 캡처",
+      "license": "Tiny Forest용 생성 원화 및 프로젝트 내 검토 자료",
+      "approval": "사용자 검토 대기",
+      "status": "주택 내부와 주방·아궁이 시안 · 적용 전",
+      "sha256": "6522d2daf9ceb9e3976211f8f6df8d83daa49eb261aa5e33389ef24a6502b853"
+    },
+    {
+      "path": "assets/concepts/home-interior/preview-left.png",
+      "size": [
+        704,
+        448
+      ],
+      "source": "Godot 4.7.2 주택 내부에 시안 원화를 임시 배치해 캡처",
+      "license": "Tiny Forest용 생성 원화 및 프로젝트 내 검토 자료",
+      "approval": "사용자 검토 대기",
+      "status": "주택 내부와 주방·아궁이 시안 · 적용 전",
+      "sha256": "0fd34a4c5a1357043290e436d37a85f9c800388dc8a32fc08d81cc84864dbb61"
+    },
+    {
+      "path": "assets/concepts/home-interior/room-source.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "source": "내장 ImageGen exec-3054f3b4-ed6e-49db-8209-d21688f90644.png · 공식 마을 시안과 기존 주택 및 주민 실내 참조",
+      "license": "Tiny Forest용 생성 원화 및 프로젝트 내 검토 자료",
+      "approval": "사용자 검토 대기",
+      "status": "주택 내부와 주방·아궁이 시안 · 적용 전",
+      "sha256": "72a3f9df0385bf78d8849a6f6a99c4172333f5873ee9c3c09d3eac2257eca7e1"
+    },
+    {
+      "path": "assets/concepts/home-interior/room.png",
+      "size": [
+        384,
+        256
+      ],
+      "source": "room-source.png 최근접 축소",
+      "license": "Tiny Forest용 생성 원화 및 프로젝트 내 검토 자료",
+      "approval": "사용자 검토 대기",
+      "status": "주택 내부와 주방·아궁이 시안 · 적용 전",
+      "sha256": "386a8fecdb49e11d80e9348317417c84d654bc26bf7fc892c1f09a5ec4dc439d"
+    },
+    {
+      "path": "assets/concepts/home-interior/stew.png",
+      "size": [
+        38,
+        26
+      ],
+      "source": "kitchen-source.png 분리, 알파 경계값 0.5 및 최근접 축소",
+      "license": "Tiny Forest용 생성 원화 및 프로젝트 내 검토 자료",
+      "approval": "사용자 검토 대기",
+      "status": "주택 내부와 주방·아궁이 시안 · 적용 전",
+      "sha256": "4503ec43a15568b12f840c46b36fa3c082fb28d254281239cb245489e46697fa"
+    },
+    {
+      "path": "assets/concepts/home-build/source.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "source": "내장 ImageGen exec-fb286009-4c7f-4ba4-8ec8-afefce14dc87.png. 공식 마을 시안, 기존 텐트, 빨간 지붕 주택 참조",
+      "license": "Tiny Forest용 생성 원화 및 프로젝트 내 검토 자료",
+      "approval": "사용자가 4단계 시안에서 판자벽을 높이고 사다리를 추가해 적용하도록 요청",
+      "status": "주택 건축 과정 초기 시안 · 골조는 벽체와 사다리를 보강해 적용",
+      "sha256": "d97bbe4049ebe75dd2b7ab9ad3a2f9e691ad47f724a8e6963925b69fd8df93ef"
+    },
+    {
+      "path": "assets/concepts/home-build/frame.png",
+      "size": [
+        84,
+        87
+      ],
+      "source": "source.png 상단 목조 골조 · 알파 경계값 0.5, 여백 제거와 최근접 축소",
+      "license": "Tiny Forest용 생성 원화 및 프로젝트 내 검토 자료",
+      "approval": "사용자가 4단계 시안에서 판자벽을 높이고 사다리를 추가해 적용하도록 요청",
+      "status": "주택 건축 과정 초기 시안 · 골조는 벽체와 사다리를 보강해 적용",
+      "sha256": "893f5b71e596fead7e57f828fe0abe99000979f9d2cc323c370e3ad25a504408"
+    },
+    {
+      "path": "assets/concepts/home-build/lumber.png",
+      "size": [
+        36,
+        20
+      ],
+      "source": "source.png 하단 왼쪽 각목 묶음 · 알파 경계값 0.5, 여백 제거와 최근접 축소",
+      "license": "Tiny Forest용 생성 원화 및 프로젝트 내 검토 자료",
+      "approval": "사용자가 4단계 시안에서 판자벽을 높이고 사다리를 추가해 적용하도록 요청",
+      "status": "주택 건축 과정 초기 시안 · 골조는 벽체와 사다리를 보강해 적용",
+      "sha256": "8ff21ab55527e3e9974b6c9617f38fca6091a01c12e4a41251e178ade7dc0ea3"
+    },
+    {
+      "path": "assets/concepts/home-build/stones.png",
+      "size": [
+        27,
+        14
+      ],
+      "source": "source.png 하단 오른쪽 기초석 더미 · 알파 경계값 0.5, 여백 제거와 최근접 축소",
+      "license": "Tiny Forest용 생성 원화 및 프로젝트 내 검토 자료",
+      "approval": "사용자가 4단계 시안에서 판자벽을 높이고 사다리를 추가해 적용하도록 요청",
+      "status": "주택 건축 과정 초기 시안 · 골조는 벽체와 사다리를 보강해 적용",
+      "sha256": "bb595b3e78b1302171af3de7ba0d6c463cc743d2177614f0dd5a98ce59b3336d"
+    },
+    {
+      "path": "assets/concepts/home-build/stages.png",
+      "size": [
+        1168,
+        864
+      ],
+      "source": "Godot 4.7.2 농장 씬에 시안 PNG를 임시 배치하여 같은 위치와 배율로 캡처한 4단계 비교판",
+      "license": "Tiny Forest용 생성 원화 및 프로젝트 내 검토 자료",
+      "approval": "사용자가 4단계 시안에서 판자벽을 높이고 사다리를 추가해 적용하도록 요청",
+      "status": "주택 건축 과정 초기 시안 · 골조는 벽체와 사다리를 보강해 적용",
+      "sha256": "d689a1493fd3cf502b5a8f74309dd4de2d3b4958722df0e820f6ba72c10fe435"
+    },
+    {
       "path": "assets/concepts/steam/hill/hill-a-1232x706.png",
       "size": [
         1232,
@@ -1099,6 +1291,30 @@
       "approval": "사용자 요청으로 제작한 시안, 최종 승인 대기",
       "status": "상점 오른쪽 벽 게시판의 생성 원본",
       "sha256": "0ff3f7e3c990119171aa3b1de0e83f85a82b752b97b70f1e33107982b27ca68f"
+    },
+    {
+      "path": "assets/concepts/home-build/walls-source.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "source": "내장 ImageGen exec-904ab695-6764-4928-9981-05db49e4bf89.png, 초기 골조와 빨간 지붕 주택 참조",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 내 후처리·검토 자료",
+      "approval": "사용자가 4단계 시안에서 판자벽을 높이고 사다리를 추가해 적용하도록 요청",
+      "status": "판자벽과 사다리를 추가한 골조 원화",
+      "sha256": "75a3e9082d0c127e6dec4fe5f308ffd6c8e77d93637a94de945ecdd610d67288"
+    },
+    {
+      "path": "assets/concepts/home-build/applied.png",
+      "size": [
+        1168,
+        864
+      ],
+      "source": "Godot 4.7.2 농장 실행 화면 4장, 동일 영역 크롭 후 배치",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 내 후처리·검토 자료",
+      "approval": "사용자가 4단계 시안에서 판자벽을 높이고 사다리를 추가해 적용하도록 요청",
+      "status": "건축 단계 적용 결과",
+      "sha256": "e61ee79790c386ad7461fd14cbba478f6bc4b060d6b156d368793ae6891dbe9d"
     },
     {
       "path": "assets/concepts/character-style/farmer-thought-source.png",
@@ -10459,6 +10675,51 @@
       },
       "sha256": "4e581c8cbac217c7d3758a9c9ba034d3922b06249ae0891f6970d485ea05c1a1",
       "production_rule": "assets/concepts/art-direction-v2/production-regions.json"
+    },
+    {
+      "path": "assets/structures/starter_cabin/lumber.png",
+      "size": [
+        36,
+        20
+      ],
+      "source": "assets/concepts/home-build/lumber.png",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 내 후처리·검토 자료",
+      "approval": "사용자가 4단계 시안에서 판자벽을 높이고 사다리를 추가해 적용하도록 요청",
+      "status": "착공 당일 각목",
+      "sha256": "8ff21ab55527e3e9974b6c9617f38fca6091a01c12e4a41251e178ade7dc0ea3",
+      "category": "structures",
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/starter_cabin/stones.png",
+      "size": [
+        27,
+        14
+      ],
+      "source": "assets/concepts/home-build/stones.png",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 내 후처리·검토 자료",
+      "approval": "사용자가 4단계 시안에서 판자벽을 높이고 사다리를 추가해 적용하도록 요청",
+      "status": "착공 당일 기초석",
+      "sha256": "bb595b3e78b1302171af3de7ba0d6c463cc743d2177614f0dd5a98ce59b3336d",
+      "category": "structures",
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/starter_cabin/walls.png",
+      "size": [
+        84,
+        92
+      ],
+      "source": "assets/concepts/home-build/walls-source.png · 알파 경계값 0.5, 투명 여백 제거와 최근접 축소",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 내 후처리·검토 자료",
+      "approval": "사용자가 4단계 시안에서 판자벽을 높이고 사다리를 추가해 적용하도록 요청",
+      "status": "공사 다음 날 목조 골조와 판자벽, 사다리",
+      "sha256": "61d376c2050ff37b4b3dcdc7a6e7d26fe4ff576dbe8090bafd5587cf8f2edf23",
+      "category": "structures",
+      "mode": "RGBA",
+      "alpha": "hard"
     },
     {
       "path": "assets/structures/starter_cabin/red.png",

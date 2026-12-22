@@ -53,6 +53,9 @@
 [ext_resource type="Texture2D" uid="uid://ctcy8gxdo5hqp" path="res://assets/structures/seasons/winter/snowman.png" id="snowman"]
 [ext_resource type="SpriteFrames" uid="uid://cip3753vghswd" path="res://assets/effects/sprinkler_frames.tres" id="spray"]
 [ext_resource type="Texture2D" uid="uid://dmrh4qy6qb61t" path="res://assets/structures/sprinkler.png" id="sprinkler"]
+[ext_resource type="Texture2D" uid="uid://cnu4gsp4pjdoo" path="res://assets/structures/starter_cabin/lumber.png" id="cabin_lumber"]
+[ext_resource type="Texture2D" uid="uid://du3qo05n3t1r0" path="res://assets/structures/starter_cabin/stones.png" id="cabin_stones"]
+[ext_resource type="Texture2D" uid="uid://c5kjupg30jqs2" path="res://assets/structures/starter_cabin/walls.png" id="cabin_walls"]
 [ext_resource type="Texture2D" uid="uid://di8pibvox4l3r" path="res://assets/structures/starter_tent/exterior.png" id="starter_tent"]
 [ext_resource type="Texture2D" uid="uid://m0e3m7ycnfk8" path="res://assets/terrain/seasons/summer/bed_rim.png" id="summer_bed_rim"]
 [ext_resource type="Texture2D" uid="uid://32kfb7xqtkk1" path="res://assets/effects/seasons/summer/cherry_petal.png" id="summer_cherry_leaf"]
@@ -151,6 +154,9 @@ trees = ExtResource("11")
 fence = ExtResource("12")
 seed_shop = ExtResource("shop")
 starter_tent = ExtResource("starter_tent")
+cabin_lumber = ExtResource("cabin_lumber")
+cabin_stones = ExtResource("cabin_stones")
+cabin_walls = ExtResource("cabin_walls")
 starter_cabins = Array[Texture2D]([ExtResource("cabin_red"), ExtResource("cabin_yellow"), ExtResource("cabin_green"), ExtResource("cabin_blue")])
 village_hall_parts = Dictionary[StringName, Texture2D]({
 &"house": ExtResource("hall_house"),
