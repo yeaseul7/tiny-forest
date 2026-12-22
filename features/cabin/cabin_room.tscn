@@ -78,6 +78,13 @@ custom_minimum_size = Vector2(160, 38)
 focus_mode = 0
 toggle_mode = true
 
+[node name="Kitchen" type="Button" parent="Furnish"]
+visible = false
+layout_mode = 2
+custom_minimum_size = Vector2(110, 38)
+focus_mode = 0
+toggle_mode = true
+
 [node name="Edit" type="Button" parent="Furnish"]
 layout_mode = 2
 custom_minimum_size = Vector2(110, 38)

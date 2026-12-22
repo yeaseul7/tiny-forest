@@ -147,20 +147,29 @@ func run() -> void:
 			game = await open_farm()
 			check(game.inventory.quantity("young_radish_seed") == 5 and visible_request_tasks(game).has(["상점에 시금치 배달  1/3", false]), "이전 씨앗을 보존하고 시금치 납품으로 전환")
 			game.inventory.add_item("spinach", 2, "spinach")
+			for attempt in 4:
+				game.life.bargain(10, false)
 			shop = game.get_node("HUD/SeedShop")
 			room = game.get_node("HUD/ShopRoom")
 			room.enter()
 			room.face_host()
 			await shop._enter("나리")
+			var window: Rect2 = shop.get_node("%Dialogue").get_global_rect()
+			var portrait: Rect2 = shop.get_node("%Portrait").get_global_rect()
 			shop.get_node("%DeliverOrder").pressed.emit()
+			await process_frame
+			check(shop.get_node("%Dialogue").get_global_rect() == window and shop.get_node("%Portrait").get_global_rect() == portrait, "일반 대화에서 흥정으로 넘어갈 때 창과 초상화 위치 및 크기 유지")
+			check(shop.get_node("%Reaction").text == "얼마면 될까요?", "일반 흥정을 여러 번 한 날에도 첫 납품의 대사 유지")
+			game.inventory.bargain_roll = func(): return 189
 			shop.get_node("%PriceSlider").value = 1
 			shop.get_node("%AcceptPrice").pressed.emit()
+			check(shop._offer_price > shop._base_price and game.life.bargains_today() == 4, "첫 납품은 95% 경계에서 성공하고 일반 흥정 횟수 유지")
 			check(game.affinity.score("shopkeeper") == expected + 3, "첫 주문 수락과 실제 납품으로 총 +3")
 			check(shop.page == shop.Page.BARGAIN_REPLY, "흥정 시 게시판 안내에 앞서 답변 선택")
 			shop.get_node("%NeutralReply").pressed.emit()
 			await create_timer(1.3).timeout
 			key(KEY_SPACE)
-			check(shop.get_node("%Speech").text.contains("구해요!"), "흥정 답변을 마친 뒤에도 게시판 안내")
+			check(shop.get_node("%Speech").text.contains("게시판"), "흥정 답변을 마친 뒤에도 게시판 안내")
 			key(KEY_ESCAPE)
 			await shop.conversation_closed
 			game = await open_farm()
@@ -170,6 +179,7 @@ func run() -> void:
 			game.get_node("HUD/ShopRoom").enter()
 			await shop._enter("나리")
 			check(shop.get_node("%Choices").is_visible_in_tree() and not shop.get_node("%OfferNext").is_visible_in_tree(), "재방문하면 게시판 안내 없이 거래 가능")
+			check(shop._daily_line == game.life.Lines["shopkeeper.first"] and game.affinity.score("shopkeeper") == expected + 4, "다시 접속해도 첫 납품을 기억하고 일상 인사 +1")
 			await shop._close(0.0)
 		unload_current_scene()
 		for frame in 3: await process_frame

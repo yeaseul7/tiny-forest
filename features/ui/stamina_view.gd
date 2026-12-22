@@ -3,6 +3,7 @@ extends Control
 const Stamina := preload("res://features/player/stamina.gd")
 @export var tired: Texture2D
 @export var exhausted: Texture2D
+@export var fill_tint: Gradient
 @onready var _normal: Texture2D = %Face.texture
 var _model: Stamina
 var _fill: Tween
@@ -14,9 +15,18 @@ func bind(model: Stamina) -> void:
 	_model = model
 	model.changed.connect(_present)
 	model.insufficient.connect(_warn)
+	%Level.value_changed.connect(_tint_gauge)
 	%Level.max_value = Stamina.MAXIMUM
 	%Level.value = model.current
+	_tint_gauge(model.current)
 	_present(model.current)
+
+func _tint_gauge(value: float) -> void:
+	# 수치가 움직이는 동안 채움의 원래 명암을 살리고, 빈 막대에도 경고색을 남긴다.
+	%Level.self_modulate = fill_tint.sample(value / Stamina.MAXIMUM)
+	var warning := 1.0 - smoothstep(1.0, 10.0, value)
+	%Well.self_modulate = Color.WHITE.lerp(Color(1.0, 0.82, 1.23), warning)
+	%Track.self_modulate = Color.WHITE.lerp(Color(2.5, 0.92, 1.4), warning)
 
 func _present(value: float) -> void:
 	var shown := floori(value)
@@ -26,7 +36,8 @@ func _present(value: float) -> void:
 	if _fill:
 		_fill.kill()
 	_fill = create_tween()
-	_fill.tween_property(%Level, "value", float(value), 0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	var duration := 0.10 if value > %Level.value else 0.18
+	_fill.tween_property(%Level, "value", value, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 func _warn() -> void:
 	if not is_visible_in_tree():

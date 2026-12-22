@@ -400,7 +400,7 @@ func run() -> void:
 	click(hud)
 	check(not work.is_working() and inv.quantity(grid.FENCE_ITEM) == 1 and not player.placement.can_preview(), "퀵슬롯 위에서는 설치 미리보기와 클릭이 월드에 전달되지 않음")
 
-	inv.progression.restore({"levels": {"installation": 2}})
+	inv.progression.restore({"levels": {"farming": 4}})
 	equip(grid.SPRINKLER_ITEM, 2)
 	var vertex: Vector2i = grid.bed_rect.get_center()
 	residents.register(keeper, Vector2(vertex) * grid.tile_size)

@@ -41,7 +41,8 @@ mouse_filter = 2
 [node name="Clock" type="PanelContainer" parent="Paper/Row"]
 unique_name_in_owner = true
 theme_type_variation = &"CalendarClock"
-mouse_filter = 2
+mouse_filter = 0
+mouse_default_cursor_shape = 2
 
 [node name="Content" type="HBoxContainer" parent="Paper/Row/Clock"]
 theme_override_constants/separation = 3
@@ -71,3 +72,7 @@ theme_type_variation = &"CalendarTime"
 horizontal_alignment = 1
 vertical_alignment = 1
 mouse_filter = 2
+
+[node name="Reveal" type="Timer" parent="."]
+wait_time = 3.0
+one_shot = true

@@ -74,7 +74,7 @@ class ArtTests(unittest.TestCase):
                         self.assertEqual(sheet.crop((left, top, left + 48, top + 19)).tobytes(), face)
 
     def test_atlas_regions_fit_source(self):
-        resources = list((ROOT / 'assets/player').rglob('*.tres')) + list((ROOT / 'assets/npcs').glob('*_frames.tres')) + list((ROOT / 'assets/items').glob('*_frames.tres')) + list((ROOT / 'assets/field_events').glob('*.tres')) + list((ROOT / 'assets/effects').glob('*.tres'))
+        resources = list((ROOT / 'assets/player').rglob('*.tres')) + list((ROOT / 'assets/npcs').glob('*_frames.tres')) + list((ROOT / 'assets/items').rglob('*_frames.tres')) + list((ROOT / 'assets/field_events').glob('*.tres')) + list((ROOT / 'assets/effects').glob('*.tres'))
         for path in resources:
             text = path.read_text()
             texture_references = re.findall(

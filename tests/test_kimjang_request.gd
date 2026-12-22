@@ -124,7 +124,7 @@ func run() -> void:
 	check(game.affinity.score("headman") == initial_affinity, "거절 후 재수락은 중립 유지")
 	var to_house := "이장님께 쪽파 전달"
 	check(greeting.kimjang == GREETING.Kimjang.ACTIVE and tasks(game).has([to_house + "  0/6", false]) and not tasks(game).has(["이장님 찾아가기", false]), "대화를 마치면 김장 준비 목표 표시")
-	check(inv.progression.goal_timeline("farming").is_empty(), "김장 의뢰가 농사 목표에 생기지 않음")
+	check(not inv.progression.snapshot().has("completed"), "김장 의뢰가 농사 목표에 생기지 않음")
 	check(inv.progression.level("farming") == 3, "의뢰 수락만으로는 Lv.4가 되지 않음")
 	check(game._save_game(), "의뢰 진행 중 저장")
 	await close_farm()
@@ -196,7 +196,7 @@ func run() -> void:
 	check(speech(game) in GREETING.idle_lines(game.grid.season_id) or speech(game) in GREETING.REMARK_LINES.values(), "이후에는 남은 성과나 평소 이야기")
 	await finish_talk(game)
 	check(inv.money == money, "보상 중복 지급 없음")
-	check(game.affinity.score("headman") == initial_affinity + 2 and game.affinity.complete_delivery("kimjang").is_empty(), "전달 보너스 복원 후 중복 지급 없음")
+	check(game.affinity.score("headman") == initial_affinity + 3 and game.affinity.complete_delivery("kimjang").is_empty(), "전달 보너스 +2 복원 후 여러 번 대화해도 일상 인사 +1만 추가")
 	await close_farm()
 	DirAccess.remove_absolute(path)
 	DirAccess.remove_absolute(path + ".legacy")

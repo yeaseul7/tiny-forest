@@ -101,15 +101,14 @@ func check_big_tree(game: Node, player, work, inv) -> Vector2i:
 	inv.select_slot(5)
 	work.select_cell(cell)
 	var before: int = inv.quantity("wood")
+	var logging_before: int = inv.progression.xp.logging
 	check(work.try_start() and is_equal_approx(work._duration, 5.0) and not blocked_sound.playing, "벌목용 도끼로 오류음 없이 큰 나무를 5초에 벰")
 	work.advance(4.99)
 	check(work.is_working() and inv.quantity("wood") == before, "완료 전에는 큰 나무 보상 보류")
 	work.advance(0.02)
 	check(not grid.tree_feet.has(cell) and inv.quantity("wood") == before + 6 and is_equal_approx(grid.pending_tree_regrowth[cell], 180.0), "큰 나무는 목재 6개와 3분 재생")
 	check(inv.progression.history.count("chop", "big_tree", "felling_axe") == 1, "벌목 기록에 나무 종류와 도구 저장")
-	var missions: Array = inv.progression.active_missions("logging")
-	var big_goal: Dictionary = missions.filter(func(m: Dictionary) -> bool: return m.id == "logging_fell_big_trees")[0]
-	check(missions.size() == 2 and inv.progression.progress_for(big_goal) == 1 and inv.progression.level("logging") == 2, "벌목 Lv.3 목표에 큰 나무 1/3 반영")
+	check(inv.progression.xp.logging == logging_before + 4 and inv.progression.level("logging") == 2, "큰 나무 한 그루의 벌목 경험치는 목재 수량과 무관하게 한 번 지급")
 	return cell
 
 # 벌목용 도끼만 그루터기를 캐낸다. 벌목용 도끼로 벤 나무는 그루터기를 남기지 않는다.
@@ -189,7 +188,7 @@ func run() -> void:
 
 	await preload("res://tests/work_fixture.gd").visit_shop(game)
 	shop.get_node("%BuyMenu").pressed.emit()
-	shop.catalog_view.get_node("%Tabs").get_child(2).pressed.emit()
+	shop.categories.get_child(2).pressed.emit()
 	shop.slots.axe.pressed.emit()
 	check(shop.controls.get_node("%Submit").disabled and not inv.purchase("axe"), "잔액 부족")
 	inv.money = 50

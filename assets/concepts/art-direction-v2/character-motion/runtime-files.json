@@ -1,5 +1,13 @@
 [
   {
+    "path": "assets/player/c_farmer/ground_rest.png",
+    "source": [
+      "assets/concepts/art-direction-v2/character-motion/sources/farmer_ground_rest.png"
+    ],
+    "before": "",
+    "after": "2e2a8c746e9f1728e6f0a31f54cedb828a1ea5134c3771a1f053955156a8b249"
+  },
+  {
     "path": "assets/items/watering_can_held.png",
     "source": [
       "assets/items/watering_can.png",

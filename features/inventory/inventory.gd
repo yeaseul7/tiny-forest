@@ -30,12 +30,12 @@ var _crops_by_produce: Dictionary[String, Resource]
 const StackStore = preload("res://features/inventory/stack_store.gd")
 var store: StackStore
 var _waiting_rewards: Dictionary[String, int] = {}
-const MAX_MARKUP := 20
 var bargain_roll: Callable = func() -> int: return randi_range(0, 199)
 var _paid_request_rewards: Dictionary[String, int] = {}
 
 var selected_slot: int = 0
 var money: int = 0
+var sale_income := 0
 # 제철 씨앗 판매 판정에 쓰는 현재 계절. 비어 있으면 계절 제한을 두지 않는다.
 var season_id := ""
 
@@ -50,6 +50,7 @@ func _init(settings: Resource) -> void:
 			_register_produce(crop.id, crop.display_name, crop.produce_icon, crop.produce_sell_price)
 			if not crop.rare_id.is_empty():
 				_register_produce(crop.rare_id, crop.rare_display_name, crop.rare_icon if crop.rare_icon != null else crop.rare_art, crop.produce_sell_price * settings.rarity.sell_multiplier, true)
+	catalog.merge(progression.life_items)
 	var item_limits := {}
 	for id in catalog:
 		item_limits[id] = catalog[id].max_stack(settings.stack_limit)
@@ -321,6 +322,8 @@ func _finish_change() -> void:
 	changed.emit()
 
 func required_skill(id: String) -> String:
+	if progression.Life.ITEMS.has(id):
+		return progression.Life.ITEMS[id].skill
 	var item: Resource = catalog.get(id)
 	if item != null and item.crop != null:
 		return "farming"
@@ -328,11 +331,23 @@ func required_skill(id: String) -> String:
 	return recipe.skill if recipe else SHOP.required_skills.get(id, "")
 
 func required_level(id: String) -> int:
+	if progression.Life.ITEMS.has(id):
+		return progression.Life.ITEMS[id].level
 	var item: Resource = catalog.get(id)
 	if item != null and item.crop != null:
 		return item.crop.planting_level
 	var recipe: Resource = progression.recipes.get(id, progression.product_recipes.get(id))
 	return recipe.required_level if recipe else SHOP.required_levels.get(id, 1)
+
+# 획득 조건 안내에만 쓴다. 이미 소지한 물건의 사용·판매는 제한하지 않는다.
+func unlock_label(id: String) -> String:
+	if id.is_empty() or (id == "sprinkler" and progression.sprinkler_access):
+		return ""
+	var skill := required_skill(id)
+	var level := required_level(id)
+	if skill.is_empty() or level <= 1:
+		return ""
+	return "%s Lv.%d" % [tr(progression.skills[skill].title), level]
 
 func unlock_ids(skill: String, at_level: int) -> Array[String]:
 	var ids: Array[String] = []
@@ -340,7 +355,7 @@ func unlock_ids(skill: String, at_level: int) -> Array[String]:
 		var recipe: Resource = progression.product_recipes.get(id)
 		if recipe != null and not recipe.available:
 			continue
-		if (SHOP.offers(catalog[id]) or recipe != null) and required_skill(id) == skill and required_level(id) == at_level:
+		if (SHOP.offers(catalog[id]) or recipe != null or progression.Life.ITEMS.has(id)) and required_skill(id) == skill and required_level(id) == at_level:
 			ids.append(id)
 			if recipe:
 				ids.append(recipe.id)
@@ -371,9 +386,9 @@ func unlock_names(skill: String, at_level: int) -> PackedStringArray:
 			names.append(tr(SEASONAL_SEEDS_TITLE))
 			continue
 		var recipe: Resource = progression.recipes.get(id)
-		if recipe and recipe.initial:
+		if recipe and (recipe.initial or progression.Life.ITEMS.has(recipe.product.id)):
 			continue
-		if not recipe and not SHOP.offers(catalog[id]):
+		if not recipe and not SHOP.offers(catalog[id]) and not progression.Life.ITEMS.has(id):
 			# 기본 제작법으로만 얻는 품목은 제작법 대신 완성품 이름을 표시한다.
 			var product_recipe: Resource = progression.product_recipes.get(id)
 			if not product_recipe or not product_recipe.initial:
@@ -384,6 +399,8 @@ func unlock_names(skill: String, at_level: int) -> PackedStringArray:
 	return names
 
 func purchase_lock_reason(id: String) -> String:
+	if id == "sprinkler" and progression.sprinkler_access:
+		return ""
 	var conditions := PackedStringArray()
 	var recipe: Resource = progression.recipes.get(id)
 	if recipe != null and not recipe.learning_hint.is_empty() and not progression.learned.has(id):
@@ -436,7 +453,10 @@ func purchase(id: String, amount: int = 1) -> bool:
 		changed.emit()
 		return true
 	money -= catalog[id].buy_price * amount
-	return add_item(id, amount)
+	var added := add_item(id, amount)
+	if added and catalog[id].crop != null:
+		progression.history.record("buy", id, "", amount)
+	return added
 
 func sale_quote(order: Dictionary) -> int:
 	var total := 0
@@ -483,9 +503,18 @@ func fulfill_shop_order(request: ShopOrder) -> int:
 		return 0
 	return settle_shop_sale(request.basket(self), 0, request)
 
+## 200칸 중 성공 칸 수. 보정은 퍼센트포인트 단위로 받아 0.5% 단위까지 유지한다.
+static func bargain_threshold(rate: int, adjustment_points := 0) -> int:
+	var threshold := mini(190, 200 - 6 * rate)
+	if rate > 10:
+		threshold = maxi(5, 100 - 5 * (rate - 10))
+	elif rate > 5:
+		threshold = 170 - 14 * (rate - 5)
+	return clampi(threshold + 2 * adjustment_points, 5, 195)
+
 ## 판정과 정산을 한 번에 처리한다. 0은 거래 불가, 흥정 거절도 기본가로 정산한다.
-func settle_shop_sale(order: Dictionary, markup := 0, request: ShopOrder = null) -> int:
-	if markup < 0 or markup > MAX_MARKUP:
+func settle_shop_sale(order: Dictionary, markup := 0, request: ShopOrder = null, adjustment_points := 0) -> int:
+	if markup < 0 or markup > SHOP.markup_limit():
 		return 0
 	if request and (not request.active(self) or request.basket(self) != order):
 		return 0
@@ -496,13 +525,7 @@ func settle_shop_sale(order: Dictionary, markup := 0, request: ShopOrder = null)
 		if bargain_crop(order).is_empty():
 			return 0
 		var rate := effective_markup(total, markup, request != null)
-		# 200칸으로 판정해 0.5% 단위까지 정수로 처리한다.
-		var threshold := mini(190, 200 - 6 * rate)
-		if rate > 10:
-			threshold = 100 - 5 * (rate - 10)
-		elif rate > 5:
-			threshold = 170 - 14 * (rate - 5)
-		if bargain_roll.call() < threshold:
+		if bargain_roll.call() < bargain_threshold(rate, 0 if request else adjustment_points):
 			total = offer_total(total, rate, request != null)
 	if request:
 		_paid_request_rewards[request.RECEIPT] = total
@@ -515,6 +538,7 @@ func _settle_sale(order: Dictionary, total: int) -> void:
 	for id in order:
 		store.take(id, order[id])
 	money += total
+	sale_income += total
 	for id: String in order:
 		progression.record_action("sell", id, "", order[id])
 	_finish_change()
@@ -538,6 +562,27 @@ func eat(id: String, stamina: RefCounted) -> bool:
 
 func consume(id: String, amount: int = 1) -> bool:
 	return catalog.has(id) and catalog[id].consumable and remove_item(id, amount)
+
+# 재료 소비 뒤 남을 칸까지 포함해 모든 결과물이 들어갈 때만 한 번에 반영한다.
+func exchange(inputs: Dictionary, outputs: Dictionary, preview := false) -> bool:
+	var trial := StackStore.new(0, store.limit, SLOT_COUNT, store.item_limits)
+	trial.slots = store.slots.duplicate(true)
+	for id: String in inputs:
+		if inputs[id] <= 0 or quantity(id) < inputs[id]:
+			return false
+		trial.take(id, inputs[id])
+	for id: String in outputs:
+		if not catalog.has(id) or outputs[id] <= 0 or not trial.put(id, outputs[id]):
+			return false
+	if preview:
+		return true
+	store.slots = trial.slots
+	for id: String in inputs:
+		progression.record_action("discard", id, "", inputs[id])
+	if outputs.has("wood"):
+		progression.record_action("acquire", "wood", "", outputs.wood)
+	_finish_change()
+	return true
 
 func remove_item(id: String, amount: int) -> bool:
 	if amount <= 0 or quantity(id) < amount:
@@ -717,7 +762,7 @@ func restore_stored_harvest(chests: Dictionary) -> void:
 
 func snapshot() -> Dictionary:
 	return {
-		"money": money,
+		"money": money, "sale_income": sale_income,
 		"paid_request_rewards": _paid_request_rewards.duplicate(),
 		"quick_slot_count": SLOT_COUNT,
 		"selected_slot": selected_slot,
@@ -732,6 +777,8 @@ static func saved_quick_slot_count(data: Dictionary) -> int:
 
 func validate_snapshot(data: Dictionary) -> bool:
 	var quick_count := saved_quick_slot_count(data)
+	if not data.get("sale_income", 0) is int or data.get("sale_income", 0) < 0:
+		return false
 	if typeof(data.get("money")) != TYPE_INT or data.money < 0 or typeof(data.get("selected_slot")) != TYPE_INT or data.selected_slot < 0 or data.selected_slot >= quick_count:
 		return false
 	var paid: Variant = data.get("paid_request_rewards", {})
@@ -803,6 +850,10 @@ func restore_snapshot(data: Dictionary) -> bool:
 		var entry: Dictionary = data.slots[i]
 		store.slots[i] = entry.duplicate(true)
 	money = data.money
+	sale_income = data.get("sale_income", 0)
+	if not data.has("sale_income"):
+		for id: String in catalog:
+			sale_income += progression.history.count("sell", id) * catalog[id].sell_price
 	_paid_request_rewards.assign(data.get("paid_request_rewards", {}))
 	_merge_feast_receipts()
 	selected_slot = data.selected_slot

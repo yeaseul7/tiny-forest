@@ -22,6 +22,8 @@ func run() -> void:
 	Fixture.stand_by(player, cell)
 	check(work.try_start(), "맨손 경작 시작")
 	work.advance(1.0)
+	key(KEY_R)
+	check(not player.is_seated and work.is_working(), "작업 중 R은 작업을 중단하지 않음")
 	work.cancel()
 	check(energy.current == 100 and game.grid.can_till(cell), "취소하면 기력과 흙 보존")
 	energy.restore(4)
@@ -37,6 +39,7 @@ func run() -> void:
 	inv.add_item("weed")
 	inv.add_item("vine")
 	check(not job.start("recipe_fertilizer", 1) and inv.quantity("weed") == 1, "기력 부족 시 제작 거절")
+	check_ground_rest()
 	energy.restore(12)
 	check(job.start("recipe_fertilizer", 1), "비료 제작 시작")
 	job.advance(1)
@@ -49,9 +52,9 @@ func run() -> void:
 	game._process(2.0)
 	check(energy.current == 10, "일반 대기 중 회복 없음")
 	for i in 60:
-		energy.rest(1.0 / 60, true, false)
-	check(energy.current == 11 and gauge.get_node("%Face").texture == gauge.tired, "60프레임 착석 후 피곤한 표정")
-	energy.rest(100.0, false, true)
+		energy.rest(1.0 / 60, energy.Rest.BENCH)
+	check(energy.current == 14 and gauge.get_node("%Face").texture == gauge.tired, "60프레임 벤치에서 4 회복 후 피곤한 표정")
+	energy.rest(100.0, energy.Rest.BED)
 	check(energy.current == 100, "회복 상한")
 	energy.restore(0)
 	game.calendar.advance(game.calendar.DAY_SECONDS - game.calendar.played_seconds - 0.5)
@@ -65,12 +68,77 @@ func run() -> void:
 	work.advance(3.0)
 	check(energy.current == 94.5 and game.grid.is_watered(next), "경작 기력 5.5 소모와 빗물 자동 급수")
 	check_weather(energy)
+	check_rest_duration()
 	check(not game.get_node("HUD/WorkStatus").visible, "왼쪽 상단 조작 문구 숨김")
 	check(gauge.get_global_rect().end.y < game.active_request.get_parent().global_position.y, "의뢰는 프로필 아래에 배치")
 	check_profile(energy, gauge)
 	await Fixture.finish_scene(game)
 	print("기력 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(int(failures > 0))
+
+func check_rest_duration() -> void:
+	var energy := preload("res://features/player/stamina.gd").new()
+	var forecast := preload("res://config/weather/forecast.tres")
+	for sample in [
+		[energy.Rest.GROUND, &"clear", 3], [energy.Rest.BENCH, &"rain", 3],
+		[energy.Rest.BENCH, &"clear", 4], [energy.Rest.FIRE, &"clear", 6],
+		[energy.Rest.BED, &"clear", 8],
+	]:
+		energy.weather = forecast.by_id(sample[1])
+		energy.restore(0)
+		var rate: int = sample[2]
+		var frames := ceili(60.0 * energy.MAXIMUM / rate)
+		for frame in frames - 1:
+			energy.rest(1.0 / 60.0, sample[0])
+			if frame == 599:
+				check(energy.current == 10 * rate, "초당 %d 회복 시 10초 누적량" % rate)
+		check(energy.current == 99, "초당 %d 회복 시 마지막 프레임 직전" % rate)
+		energy.rest(1.0 / 60.0, sample[0])
+		check(energy.current == energy.MAXIMUM, "초당 %d 회복 시 완전 회복 시점" % rate)
+
+func check_ground_rest() -> void:
+	var hint = game.farm_hint
+	var energy = player.stamina
+	var origin := player.position
+	var facing: Vector2i = player.facing
+	game._process(0)
+	check(hint.is_visible_in_tree() and hint.text.contains("R") and not hint.action_key.visible, "기력 소진 시 첫 농사 안내 대신 R 휴식 안내")
+	game._process(5)
+	check(energy.current == 0 and hint.visible, "서 있는 동안 기력 0과 휴식 안내 유지")
+	key(KEY_I)
+	key(KEY_R)
+	game._process(0)
+	check(player.inventory_open and not player.is_seated and not hint.visible, "가방에서는 휴식 입력과 안내 차단")
+	key(KEY_ESCAPE)
+	key(KEY_2)
+	var rotation: int = player.placement.rotation_index
+	key(KEY_R)
+	game._process(0)
+	check(not player.is_seated and rotation != player.placement.rotation_index and not hint.visible, "설치 중 R은 회전에만 사용")
+	key(KEY_ESCAPE)
+	game._process(0)
+	check(hint.visible and hint.text == hint.EXHAUSTED, "설치를 취소하면 휴식 안내 복귀")
+	key(KEY_4)
+	key(KEY_R)
+	game._process(0.33)
+	check(player.on_ground and player.is_seated and not player.by_fire and player.position == origin, "모닥불 없이 R로 제자리 착석")
+	check(not player.get_node("FireSeat").visible and not player.get_node("HeldItem").visible and player.get_node("Shadow").visible, "바닥 휴식 중 도구와 그루터기 없이 그림자 표시")
+	check(energy.current == 0 and hint.visible and hint.text == hint.RESTING, "앉으면 일어나기 안내로 전환")
+	game._process(1.0 / 3.0 - 0.33)
+	check(energy.current == 1, "바닥에서 1/3초에 1 회복")
+	key(KEY_R)
+	game._process(2)
+	check(not player.is_seated and player.position == origin and player.facing == facing and energy.current == 1, "R로 일어나 위치와 방향 유지, 회복 종료")
+	check(not hint.visible or hint.text not in [hint.EXHAUSTED, hint.RESTING], "기력 회복 후 휴식 안내 종료")
+	key(KEY_R)
+	game._process(0.2)
+	key(KEY_SPACE)
+	check(not player.is_seated and not player.get_node("Tilling").is_working(), "Space로 일어날 때 작업 시작 방지")
+	key(KEY_R)
+	game._process(0.2)
+	key(KEY_RIGHT)
+	check(not player.is_seated and energy.current == 1, "이동으로 일어나고 이전 휴식의 미완료 시간은 누적하지 않음")
+	player._clear_movement_input()
 
 func check_profile(energy, gauge) -> void:
 	var level: ProgressBar = gauge.get_node("%Level")
@@ -88,13 +156,27 @@ func check_profile(energy, gauge) -> void:
 	check(hint.visible and gauge.get_node("%Amount").text == "82 / 100", "기력 막대에서만 정수 수치 표시")
 	hover(Vector2(300, 200))
 	check(not hint.visible, "마우스를 떼면 글씨 숨김")
-	for amount in [100, 75, 50, 25, 0, 100]:
+	var track: Panel = gauge.get_node("%Track")
+	for amount in [100, 75, 50, 30, 10, 0, 100]:
 		var start := level.value
 		energy.restore(amount)
-		gauge._fill.custom_step(0.09)
+		gauge._fill.custom_step(0.05)
 		check(minf(start, amount) < level.value and level.value < maxf(start, amount), "기력 %d까지 부드럽게 변화" % amount)
-		gauge._fill.custom_step(0.1)
-		check(level.value == amount and level.theme_type_variation == &"StaminaGauge", "기력 %d에서 올리브색 막대 유지" % amount)
+		check(level.self_modulate.is_equal_approx(gauge.fill_tint.sample(level.ratio)), "막대 길이와 색을 함께 보간")
+		gauge._fill.custom_step(0.05)
+		if amount < start:
+			check(level.value > amount, "소모 시에는 기존 감속 연출 유지")
+			gauge._fill.custom_step(0.08)
+		else:
+			check(level.value == amount, "회복량은 0.1초 안에 막대에 반영")
+		check(level.value == amount and level.theme_type_variation == &"StaminaGauge", "기력 %d에서 공통 막대 유지" % amount)
+		var tint := level.self_modulate
+		match amount:
+			100: check(tint == Color.WHITE and track.self_modulate == Color.WHITE, "전량 회복 시 채움과 테두리 원색 복귀")
+			50: check(tint.r > tint.g and tint.g > 1.0, "절반에서 금빛 채움")
+			30: check(tint.r > 1.0 and tint.g > 0.6 and tint.g < 1.0, "피곤한 표정에 주황색 채움")
+			10: check(tint.r > 1.0 and tint.g < 0.5, "지친 표정에 빨간색 채움")
+			0: check(track.self_modulate.r > track.self_modulate.g, "기력 0은 채움 없이 붉은 테두리 표시")
 
 func check_weather(energy) -> void:
 	var forecast := preload("res://config/weather/forecast.tres")
@@ -105,11 +187,11 @@ func check_weather(energy) -> void:
 		check(cost == prices[id], id + " 채집 비용")
 		check(energy.work_cost("place_fence", null, 0) == 1, id + " 설치 비용 유지")
 		energy.restore(50)
-		energy.rest(2.0, true, false)
-		check(energy.current == (52 if id == "clear" else 51), id + " 벤치 회복")
+		energy.rest(2.0, energy.Rest.BENCH)
+		check(energy.current == (58 if id == "clear" else 56), id + " 벤치 회복")
 		energy.restore(50)
-		energy.rest(2.0, false, true)
-		check(energy.current == 54, id + " 침낭 회복")
+		energy.rest(2.0, energy.Rest.BED)
+		check(energy.current == 66, id + " 침대 회복")
 		energy.restore(cost * 10)
 		for i in 10:
 			check(energy.can_afford(cost), id + " 소수점 누적")

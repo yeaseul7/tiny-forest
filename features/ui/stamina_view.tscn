@@ -17,6 +17,10 @@ region = Rect2(237, 34, 32, 32)
 atlas = ExtResource("player")
 region = Rect2(8, 8, 32, 32)
 
+[sub_resource type="Gradient" id="stamina_tint"]
+offsets = PackedFloat32Array(0.1, 0.3, 0.5, 1)
+colors = PackedColorArray(1.75, 0.4, 1.35, 1, 1.72, 0.77, 1, 1, 1.62, 1.14, 1, 1, 1, 1, 1, 1)
+
 [node name="Stamina" type="Control"]
 offset_left = 8.0
 offset_top = 8.0
@@ -27,6 +31,7 @@ texture_filter = 1
 script = ExtResource("view")
 tired = SubResource("tired")
 exhausted = SubResource("exhausted")
+fill_tint = SubResource("stamina_tint")
 
 [node name="Frame" type="Control" parent="."]
 offset_right = 116.0
@@ -57,6 +62,7 @@ texture = ExtResource("sprout")
 mouse_filter = 2
 
 [node name="Track" type="Panel" parent="Frame/Bar"]
+unique_name_in_owner = true
 offset_left = 35.0
 offset_top = 4.0
 offset_right = 95.0
@@ -65,6 +71,7 @@ theme_type_variation = &"StaminaTrack"
 mouse_filter = 2
 
 [node name="Well" type="Panel" parent="Frame/Bar/Track"]
+unique_name_in_owner = true
 clip_children = 2
 offset_left = 1.0
 offset_top = 1.0

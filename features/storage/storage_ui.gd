@@ -59,6 +59,10 @@ func close() -> void:
 		indoor_closed.emit()
 
 func _input(event: InputEvent) -> void:
+	if visible and event is InputEventKey and event.keycode == KEY_E and event.pressed and not event.echo and not get_viewport().gui_is_dragging():
+		if chest.expand(inventory):
+			refresh()
+		get_viewport().set_input_as_handled()
 	if visible and event.is_action_pressed("cancel_work"):
 		close()
 		get_viewport().set_input_as_handled()
@@ -94,11 +98,16 @@ func _refresh_side(grid: GridContainer, store: RefCounted, bag: bool, title: Lab
 			slot.set_meta("bag", bag)
 		else:
 			slot = grid.get_child(i)
+		slot.show()
 		var id: String = store.item(index)
 		if not id.is_empty():
 			used += 1
 		slot.refresh(id, inventory.catalog.get(id), store.count_at(index), false)
+	for i in range(capacity, grid.get_child_count()):
+		grid.get_child(i).hide()
 	title.text = tr("%s   %d / %d칸") % [tr("인벤토리") if bag else tr("상자"), used, capacity]
+	if not bag and capacity == 12 and inventory.quantity("chest_upgrade"):
+		title.text += "  E · " + tr("상자 확장")
 
 func _amount(slot: Slot) -> int:
 	var origin = inventory.store if slot.get_meta("bag") else chest.store

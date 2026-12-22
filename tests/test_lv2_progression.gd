@@ -77,13 +77,13 @@ func check_crop_data(game: Node) -> void:
 	var inventory = game.inventory
 	var expected := {
 		"pea": ["spring", 2, 80, 72, 85, 35, 4],
-		"chives": ["spring", 3, 72, 49, 85, 35, 4],
-		"eggplant": ["summer", 2, 64, 60, 90, 35, 4],
+		"chives": ["spring", 3, 72, 49, 85, 35, 3],
+		"eggplant": ["summer", 2, 64, 60, 90, 35, 3],
 		"cherry_tomato": ["summer", 3, 72, 49, 85, 35, 4],
 		"broccoli": ["autumn", 2, 64, 60, 90, 35, 4],
-		"red_chard": ["autumn", 3, 72, 49, 85, 35, 4],
+		"red_chard": ["autumn", 3, 72, 49, 85, 35, 3],
 		"winter_leek": ["winter", 2, 64, 60, 90, 35, 4],
-		"kale": ["winter", 3, 72, 49, 85, 35, 4],
+		"kale": ["winter", 3, 72, 49, 85, 35, 3],
 	}
 	var season_count := {}
 	inventory.money = 2000
@@ -96,14 +96,14 @@ func check_crop_data(game: Node) -> void:
 		var crop: Resource = seed.crop
 		check(crop.seasons.size() == 1 and crop.seasons[0] == row[0], id + " 파종 계절")
 		check(crop.harvests_per_plant == row[1] and seed.buy_price == row[2] and crop.produce_sell_price == row[3], id + " 회차·씨앗값·회당 판매가")
-		check(crop.growth_seconds == row[4] and crop.regrowth_seconds == row[5] and inventory.required_level(seed_id) == row[6], id + " 첫 성장·재성장·Lv.4 구매")
+		check(crop.growth_seconds == row[4] and crop.regrowth_seconds == row[5] and inventory.required_level(seed_id) == row[6], id + " 첫 성장·재성장·해금 레벨")
 		check(crop.stages.get_width() >= (5 + 3 * (crop.harvests_per_plant - 1)) * crop.stages.get_height(), id + " 재성숙까지 모든 프레임 연결")
 		check(inventory.catalog[String(crop.rare_id)].sell_price == row[3] * 2, id + " 희귀 판매가")
 		season_count[row[0]] = int(season_count.get(row[0], 0)) + 1
 		preload("res://tests/work_fixture.gd").advance_to_season(game, row[0])
 		check(inventory.purchase(seed_id), id + " Lv.4 씨앗 구매")
 	preload("res://tests/work_fixture.gd").advance_to_season(game, "spring")
-	check(season_count == {"spring": 2, "summer": 2, "autumn": 2, "winter": 2}, "Lv.4 계절별 두 작물, 총 8종")
+	check(season_count == {"spring": 2, "summer": 2, "autumn": 2, "winter": 2}, "Lv.3·4 계절별 두 작물, 총 8종")
 	check(inventory.catalog.pea_seed.crop.min_harvest_grade == 2 and inventory.catalog.chives_seed.crop.min_harvest_grade == 0, "완두콩 괭이 조건 유지, 신규 작물 맨손 수확")
 	check(not inventory.can_purchase("felling_axe") and not inventory.can_purchase("recipe_felling_axe"), "벌목용 도끼의 새 해금·구매 보류")
 

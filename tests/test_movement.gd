@@ -27,6 +27,31 @@ func tap_key(code: Key, echo := false) -> void:
 		event.echo = pressed and echo
 		root.push_input(event, true)
 
+func check_exhausted_walk(player: Node2D) -> void:
+	var origin := player.position
+	var visual: AnimatedSprite2D = player.get_node("Visual")
+	var step: float = player.tiles_per_second * player.grid.tile_size * 0.1
+	Input.action_press("move_right")
+	player.stamina.restore(0.0)
+	player._physics_process(0.1)
+	check(player.position.is_equal_approx(origin + Vector2.RIGHT * step * 0.6), "기력 0에서는 평소 이동 거리의 60%만 걷는다")
+	check(is_equal_approx(visual.speed_scale, player.tiles_per_second * 0.6 / 5.0), "지친 걸음에 걷기 애니메이션을 맞춘다")
+	player.position = origin
+	player.stamina.restore(0.75)
+	Input.action_press("move_down")
+	player._physics_process(0.1)
+	check(player.position.is_equal_approx(origin + Vector2.ONE.normalized() * step * 0.6), "표시 기력이 0이면 대각선도 같은 비율로 감속한다")
+	player.position = origin
+	Input.action_release("move_down")
+	player.stamina.restore(0.0)
+	player.stamina.rest(1.0 / 3.0, player.stamina.Rest.GROUND)
+	player._physics_process(0.1)
+	check(player.position.is_equal_approx(origin + Vector2.RIGHT * step) and is_equal_approx(visual.speed_scale, player.tiles_per_second / 5.0), "기력 1을 회복하면 이동과 걷기가 정상 속도로 돌아온다")
+	release_input()
+	player.stamina.restore()
+	player.position = origin
+	player._physics_process(0.0)
+
 func check_yard_bench() -> void:
 	var game := MainScene.instantiate()
 	root.add_child(game)
@@ -50,7 +75,7 @@ func check_yard_bench() -> void:
 	check(player.is_seated and visual.animation == &"sit_down" and player.occupied_cell() == bench and not player.get_node("HeldItem").visible, "물뿌리개를 든 농부가 도구를 내려놓고 벤치에 착석")
 	player.stamina.spend(10)
 	game._process(1.0)
-	check(player.stamina.current == 91, "벤치에 앉으면 초당 기력 1 회복")
+	check(player.stamina.current == 94, "벤치에 앉으면 초당 기력 4 회복")
 	check(player.standing_position == approach and player.residents.blocking_feet(game.get_node("Farm/Headman")).has(approach), "앉은 동안 저장·하차 위치에 주민이 서지 않음")
 	tap_key(KEY_SPACE, true)
 	tap_key(KEY_I)
@@ -176,6 +201,7 @@ func run() -> void:
 	check(player.current_cell == grid.bed_rect.get_center(), "Spawn at farm center")
 	check(is_equal_approx(player.tiles_per_second, 3.0), "기본 이동 속도는 초당 3칸이다")
 	check(player.displayed_foot == player.position, "이동 좌표와 화면의 발 위치가 일치한다")
+	check_exhausted_walk(player)
 	# 아래 이동 보간 검증은 초당 5칸의 고정 fixture를 사용한다.
 	player.configure(grid, 5.0, player.current_cell)
 	for y in range(grid.size.y):

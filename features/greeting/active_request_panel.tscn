@@ -80,7 +80,7 @@ label_style = &"FieldRequestText"
 [node name="BoardTitle" type="Label" parent="Content"]
 visible = false
 theme_type_variation = &"FieldRequestHeading"
-text = "구해요!"
+text = "게시판"
 
 [node name="BoardTasks" type="Label" parent="Content"]
 visible = false

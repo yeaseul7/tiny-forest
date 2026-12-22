@@ -5,7 +5,6 @@
 [ext_resource type="Texture2D" uid="uid://ob6ypdfdynjg" path="res://assets/ui/bag_frame.png" id="bag"]
 [ext_resource type="Texture2D" uid="uid://vv3x8lv56rc" path="res://assets/ui/button_birch.png" id="birch"]
 [ext_resource type="FontVariation" path="res://assets/fonts/locale_emphasis.tres" id="bold"]
-[ext_resource type="FontFile" path="res://assets/fonts/Galmuri11-Bold.ttf" id="clock_digits"]
 [ext_resource type="FontFile" path="res://assets/fonts/FusionPixel12-Latin.otf" id="clock_symbols"]
 [ext_resource type="Texture2D" uid="uid://c774w4xyipq" path="res://assets/ui/shop_bubble.png" id="bubble"]
 [ext_resource type="Texture2D" uid="uid://6qvjw4vai7f3" path="res://assets/ui/season_calendar_paper.png" id="calendar_paper"]
@@ -291,33 +290,6 @@ corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 corner_detail = 6
-
-[sub_resource type="StyleBoxTexture" id="mastery_current_outline"]
-texture = ExtResource("gold")
-texture_margin_left = 6.0
-texture_margin_top = 5.0
-texture_margin_right = 6.0
-texture_margin_bottom = 5.0
-modulate_color = Color(1, 1, 0.82, 1)
-draw_center = false
-
-[sub_resource type="StyleBoxTexture" id="mastery_inactive_outline"]
-texture = ExtResource("birch")
-texture_margin_left = 6.0
-texture_margin_top = 5.0
-texture_margin_right = 6.0
-texture_margin_bottom = 5.0
-modulate_color = Color(0.8, 0.76, 0.68, 1)
-draw_center = false
-
-[sub_resource type="StyleBoxTexture" id="mastery_reached_outline"]
-texture = ExtResource("birch")
-texture_margin_left = 6.0
-texture_margin_top = 5.0
-texture_margin_right = 6.0
-texture_margin_bottom = 5.0
-modulate_color = Color(0.57, 0.71, 0.38, 1)
-draw_center = false
 
 [sub_resource type="StyleBoxTexture" id="QuantityButton_normal"]
 content_margin_left = 4.0
@@ -926,17 +898,42 @@ texture = ExtResource("stamina_fill")
 texture_margin_left = 2.0
 texture_margin_right = 2.0
 
+[sub_resource type="GradientTexture2D" id="offer_tick"]
+gradient = SubResource("gold_bands")
+width = 2
+height = 5
+fill_to = Vector2(0, 1)
+
 [sub_resource type="StyleBoxFlat" id="offer_track"]
-content_margin_top = 4.0
-content_margin_bottom = 4.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
 bg_color = Color(0.773, 0.631, 0.455, 1)
-border_width_top = 1
+border_width_left = 1
+border_width_top = 2
+border_width_right = 1
+border_width_bottom = 1
 border_color = Color(0.47, 0.357, 0.259, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="offer_fill"]
-content_margin_top = 4.0
-content_margin_bottom = 4.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
 bg_color = Color(0.333, 0.443, 0.231, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_bottom = 1
+border_color = Color(0.224, 0.333, 0.161, 1)
+corner_radius_top_left = 4
+corner_radius_bottom_left = 4
+anti_aliasing = false
+
+[sub_resource type="StyleBoxLine" id="offer_divider"]
+color = Color(0.63, 0.40, 0.24, 1)
+vertical = true
 
 [resource]
 StaminaPanel/base_type = &"Panel"
@@ -990,7 +987,7 @@ CalendarMoon/fonts/font = ExtResource("clock_symbols")
 CalendarMoon/colors/font_color = Color(1, 0.85, 0.44, 1)
 CalendarTime/base_type = &"Label"
 CalendarTime/colors/font_color = Color(1, 0.92, 0.74, 1)
-CalendarTime/fonts/font = ExtResource("clock_digits")
+CalendarTime/fonts/font = ExtResource("bold")
 CategoryTab/base_type = &"Button"
 CategoryTab/colors/font_hover_pressed_color = Color(0.22, 0.145, 0.114, 1)
 CategoryTab/colors/font_pressed_color = Color(0.22, 0.145, 0.114, 1)
@@ -1077,12 +1074,6 @@ HudText/colors/font_outline_color = Color(0.22, 0.157, 0.098, 1)
 HudText/constants/outline_size = 2
 Label/colors/font_color = Color(0.22, 0.145, 0.114, 1)
 LineEdit/styles/focus = SubResource("empty")
-MasteryTree/colors/locked_link = Color(0.73, 0.58, 0.4, 1)
-MasteryTree/colors/reached_link = Color(0.46, 0.54, 0.27, 1)
-MasteryTree/styles/current_outline = SubResource("mastery_current_outline")
-MasteryTree/styles/inactive_outline = SubResource("mastery_inactive_outline")
-MasteryTree/styles/reached_outline = SubResource("mastery_reached_outline")
-MasteryTree/styles/wood_face = SubResource("QuantityButton_normal")
 MissionText/base_type = &"Label"
 MissionText/colors/check_tint = Color(1, 1, 1, 1)
 MissionText/colors/completed_font_color = Color(0.318, 0.388, 0.2, 1)
@@ -1105,12 +1096,17 @@ ProgressBar/styles/fill = SubResource("fill")
 OfferSlider/base_type = &"HSlider"
 OfferSlider/icons/grabber = ExtResource("shop_coin")
 OfferSlider/icons/grabber_highlight = ExtResource("shop_coin")
+OfferSlider/icons/tick = SubResource("offer_tick")
 OfferSlider/styles/slider = SubResource("offer_track")
 OfferSlider/styles/grabber_area = SubResource("offer_fill")
-OfferSlider/styles/grabber_area_highlight = SubResource("offer_fill")
+OfferSlider/styles/grabber_area_highlight = SubResource("fill")
 OfferSlider/styles/focus = SubResource("keyboard_focus")
 OfferNote/base_type = &"Label"
 OfferNote/colors/font_color = Color(0.471, 0.357, 0.259, 1)
+OfferDivider/base_type = &"VSeparator"
+OfferDivider/styles/separator = SubResource("offer_divider")
+OfferDeclined/base_type = &"RecipeHeading"
+OfferDeclined/colors/font_color = Color(0.52, 0.23, 0.17, 1)
 OfferGain/base_type = &"RecipeHeading"
 OfferGain/colors/font_color = Color(0.224, 0.333, 0.161, 1)
 OfferTotal/base_type = &"OfferGain"

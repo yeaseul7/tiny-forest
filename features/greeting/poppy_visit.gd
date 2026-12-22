@@ -6,6 +6,8 @@ signal finished(was_event: bool)
 signal completed
 signal speech(text: String)
 signal gift_given
+signal marked
+signal strolled
 
 const GOAL := 4
 const CHANCE := 30
@@ -297,6 +299,7 @@ func advance(delta: float) -> void:
 				elif walking() and _mark_on_walk and _grid.boundary.posts.has(_cell):
 					_move(Motion.WALK_SNIFF)
 				elif walking():
+					strolled.emit()
 					_move(Motion.SIT)
 					_pose(1)
 				elif stage == Stage.AT_FENCE:
@@ -342,8 +345,10 @@ func advance(delta: float) -> void:
 				_mark.position = toward * 0.13 * lift / _dog.scale
 				_dog.self_modulate.a = 0.0
 				_mark.lift(_side < 0, lift)
-				if active() and _time - delta < 0.45 and _time >= 0.45:
-					speech.emit("쉬이…")
+				if _time - delta < 0.45 and _time >= 0.45:
+					marked.emit()
+					if active():
+						speech.emit("쉬이…")
 		Motion.CHASE:
 			_pose(1, _side < 0)
 			var target := _stop + Vector2.RIGHT * _side * speed

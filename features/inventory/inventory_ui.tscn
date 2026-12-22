@@ -1,4 +1,5 @@
 [gd_scene format=3]
+[ext_resource type="Script" path="res://features/shop/category_tabs.gd" id="item_tabs"]
 [ext_resource type="PackedScene" path="res://features/ui/tutorial_key.tscn" id="tutorial_key"]
 
 [ext_resource type="Script" path="res://features/greeting/first_farm_hint.gd" id="farm_hint"]
@@ -100,6 +101,15 @@ theme_type_variation = &"WoodTitle"
 horizontal_alignment = 1
 vertical_alignment = 1
 text = "배치 모드"
+
+[node name="WorkbenchHint" type="Label" parent="FieldHUD/PlacementOverlay"]
+visible = false
+offset_top = 44.0
+mouse_filter = 2
+theme_type_variation = &"FieldShortcutHint"
+horizontal_alignment = 1
+autowrap_mode = 3
+text = "밭 밖의 잔디나 흙길에서 빈 두 칸을 선택하세요."
 
 [node name="Legend" type="PanelContainer" parent="FieldHUD/PlacementOverlay"]
 anchor_left = 1.0
@@ -316,9 +326,18 @@ offset_right = 484
 offset_bottom = 85
 mouse_filter = 2
 
+[node name="BagTabs" type="HBoxContainer" parent="InventoryPanel/BagPage"]
+unique_name_in_owner = true
+offset_left = 18
+offset_top = 95
+offset_right = 554
+offset_bottom = 117
+script = ExtResource("item_tabs")
+theme_override_constants/separation = 4
+
 [node name="BagCard" type="Panel" parent="InventoryPanel/BagPage"]
 offset_left = 18
-offset_top = 98
+offset_top = 128
 offset_right = 362
 anchor_bottom = 1.0
 offset_bottom = -18
@@ -327,7 +346,7 @@ mouse_filter = 2
 
 [node name="BagScroll" type="ScrollContainer" parent="InventoryPanel/BagPage"]
 offset_left = 30
-offset_top = 109
+offset_top = 139
 offset_right = 359
 anchor_bottom = 1.0
 offset_bottom = -31
@@ -342,13 +361,22 @@ theme_override_constants/v_separation = 11
 
 [node name="Paper" type="PanelContainer" parent="InventoryPanel/BagPage"]
 offset_left = 372
-offset_top = 98
+offset_top = 128
 offset_right = 554
 anchor_bottom = 1.0
 offset_bottom = -18
 theme_type_variation = &"RecipeDetail"
 
+[node name="NoMatch" type="Label" parent="InventoryPanel/BagPage/Paper"]
+unique_name_in_owner = true
+visible = false
+text = "일치하는 품목 없음"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
 [node name="Detail" type="VBoxContainer" parent="InventoryPanel/BagPage/Paper"]
+unique_name_in_owner = true
 theme_override_constants/separation = 3
 
 [node name="Product" type="HBoxContainer" parent="InventoryPanel/BagPage/Paper/Detail"]

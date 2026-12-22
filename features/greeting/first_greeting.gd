@@ -169,6 +169,7 @@ const LINES := {
 
 
 
+var life: RefCounted
 var player_name := ""
 var actors_focus := Vector2.ZERO
 var guide_area := Rect2()
@@ -228,6 +229,16 @@ const REPLIES := {
 		["accept", "그럼요! 제가 준비할게요.", "허허, 자네가 있으니 한시름 놓이는구먼."],
 		["hesitant", "조금 걸려도 해 볼게요.", "급할 것 없네. 김장이야 다 같이 하는 거지."],
 		["decline", "이번에는 어려울 것 같아요.", "괜찮네. 자네 밭부터 잘 돌보게나."],
+	],
+	"house_offer": [
+		["kind", "우디가 지어 줄 수 있어?", "……뭐, 그런 게 내 일이니까."],
+		["wait", "아직은 텐트도 괜찮아.", "그래. 천천히 생각해 봐."],
+		["rude", "집 지으라고 영업하러 온 거야?", "……그냥 걱정돼서 온 건데."],
+	],
+	"house_done": [
+		["thanks", "정말 마음에 들어. 고마워!", "……그래? 다행이네."],
+		["home", "이제야 내 집이 생겼네.", "응. 이제 네 집이야."],
+		["rude", "생각보다 별거 없네.", "……나름 신경 썼는데."],
 	],
 	"block_reply": [
 		["praise", "우디는 정말 못 만드는 게 없네요!", "어? 뭐… 이 정도는 별거 아니야."],
@@ -586,8 +597,13 @@ func _small_talk(inventory: RefCounted) -> void:
 	for id in achieved_remarks(inventory):
 		if not headman_remarks.has(id):
 			headman_remarks.append(id)
-			_visit_lines.append(REMARK_LINES["farming_level" if id.begins_with("farming_level") else id])
+			var specific: String = life.talk("headman", false, false, false, id) if life != null else ""
+			_visit_lines.append(specific if specific != "" else REMARK_LINES["farming_level" if id.begins_with("farming_level") else id])
 			return
+	var daily: String = life.talk("headman") if life != null else ""
+	if not daily.is_empty():
+		_visit_lines.append(daily)
+		return
 	var lines := idle_lines(farm_grid.season_id if farm_grid != null else "")
 	# 바로 앞 평소 이야기는 되풀이하지 않는다.
 	lines.erase(_last_idle_line)
@@ -883,6 +899,10 @@ func _answer_offer(index: int) -> void:
 	else:
 		visits.pending_reply = ""
 	_visit_lines = PackedStringArray([reply[2]])
+	if topic == "house_offer":
+		_visit_lines.append("마음이 정해지면 목공소에 와. 내가 없어도 탁자에 도면을 펼쳐 둘게.")
+	elif topic == "house_done":
+		_visit_lines.append("살다가 불편한 거 있으면 말해. ……가끔 들를게.")
 	choice_made.emit(topic, answer)
 	if topic == "kimjang" and kimjang == Kimjang.ACTIVE:
 		kimjang_changed.emit()
@@ -1099,6 +1119,10 @@ func _woody_visit(inventory: RefCounted) -> void:
 	if not met_at_tent and woody < Woody.WOOD:
 		_woodcutting_advice(inventory)
 		return
+	var daily: String = life.talk("woody", farm_grid.woody_indoors, farm_grid.raining) if life != null else ""
+	if not daily.is_empty():
+		_visit_lines.append(daily)
+		return
 	var lines := WOODY_DAILY_LINES.duplicate()
 	lines.erase(_last_woody_line)
 	_last_woody_line = lines.pick_random()
@@ -1119,7 +1143,7 @@ func _woodcutting_advice(inventory: RefCounted) -> void:
 	else:
 		var recipe: Resource = inventory.progression.recipes["recipe_axe"]
 		_visit_lines.append(tr("손도끼엔 나뭇가지 %d개랑 돌멩이 %d개가 필요해. 풀밭에서 주워 와.") % [recipe.materials["twig"], recipe.materials["pebble"]])
-		_visit_lines.append(tr("목조 제작대를 열고 ‘%s’에서 손도끼를 골라 만들어 봐.") % tr(recipe.category))
+		_visit_lines.append(tr("목조 제작대를 열고 ‘%s’에서 손도끼를 골라 만들어 봐.") % tr(preload("res://config/item_categories.gd").group(recipe.product)))
 		if meeting:
 			woody = Woody.MET
 

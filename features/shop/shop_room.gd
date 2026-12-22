@@ -7,6 +7,8 @@ const COUNTER := Rect2(83, 98, 91, 44)
 const PRODUCE_STAND := Rect2(177, 99, 95, 31)
 const BENCH := Rect2(234, 119, 44, 77)
 const SERVICE_AREA := Rect2(103, 141, 58, 20)
+# 오른쪽 벽 게시판을 읽을 수 있는 채소 매대 앞 통로.
+const BOARD_AREA := Rect2(185, 130, 49, 34)
 const AMBIENT_LINES := [
 	"진열대도 한 번 닦아야겠네요.",
 	"이 씨앗 봉투는 앞에 둬야겠어요.",
@@ -21,6 +23,8 @@ const AMBIENT_SEASONS := {
 	"autumn": "가을엔 빈 바구니가 귀해요!",
 	"winter": "겨울엔 봄 씨앗 문의가 벌써 와요!",
 }
+
+var _board_open := false
 
 func enter() -> void:
 	host.stand()
@@ -40,9 +44,39 @@ func _can_stand(foot: Vector2) -> bool:
 func _near_host() -> bool:
 	return SERVICE_AREA.has_point(guest.position)
 
+func _near_board() -> bool:
+	return $Layout/BoardSign.visible and BOARD_AREA.has_point(guest.position)
+
+func _refresh_door_hint() -> void:
+	super()
+	_refresh_board_hint()
+
+func set_board_open(open: bool) -> void:
+	_board_open = open
+	_refresh_board_hint()
+
+func _refresh_board_hint() -> void:
+	var hint: Label = $BoardHint
+	hint.visible = not _board_open and is_physics_processing() and _near_board()
+	if hint.visible:
+		var board: Rect2 = $Layout/BoardSign.get_global_rect()
+		var arrow: Label = $BoardHint/Arrow
+		arrow.position = Vector2(0, hint.size.y - 1)
+		hint.global_position = Vector2(board.get_center().x - hint.size.x / 2,
+			board.position.y - hint.size.y - arrow.size.y).round()
+
+func _fit_room() -> void:
+	super()
+	_refresh_door_hint()
+
+func stop_walking() -> void:
+	super()
+	$BoardHint.hide()
+
 func _input(event: InputEvent) -> void:
 	if is_visible_in_tree() and is_physics_processing() and $Layout/BoardSign.visible:
-		if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_B:
+		var shortcut: bool = event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_B
+		if shortcut or (_near_board() and event.is_action_pressed("use_tool")):
 			get_viewport().set_input_as_handled()
 			board_requested.emit()
 			return

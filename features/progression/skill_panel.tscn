@@ -2,9 +2,8 @@
 
 [ext_resource type="Script" path="res://features/progression/skill_panel.gd" id="panel"]
 [ext_resource type="Script" path="res://features/progression/skill_tabs.gd" id="tabs"]
-[ext_resource type="Script" path="res://features/progression/skill_column.gd" id="tree"]
+[ext_resource type="Script" path="res://features/progression/skill_column.gd" id="rewards"]
 [ext_resource type="PackedScene" path="res://features/progression/skill_row.tscn" id="status"]
-[ext_resource type="Script" path="res://features/progression/skill_goals.gd" id="goals"]
 [ext_resource type="FontVariation" path="res://assets/fonts/locale_emphasis.tres" id="bold"]
 
 [node name="Skills" type="VBoxContainer"]
@@ -25,65 +24,120 @@ alignment = 1
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
 
-[node name="Body" type="HBoxContainer" parent="."]
-size_flags_vertical = 3
-theme_override_constants/separation = 12
-
-[node name="Left" type="VBoxContainer" parent="Body"]
-size_flags_horizontal = 3
-theme_override_constants/separation = 4
-
-[node name="Heading" type="Label" parent="Body/Left"]
-theme_override_fonts/font = ExtResource("bold")
-text = "레벨별 해금"
-
-[node name="TreeScroll" type="ScrollContainer" parent="Body/Left"]
+[node name="Status" parent="." instance=ExtResource("status")]
 unique_name_in_owner = true
+
+[node name="Paper" type="Panel" parent="."]
+theme_type_variation = &"SeasonCalendar"
 size_flags_vertical = 3
-horizontal_scroll_mode = 0
-
-[node name="Gutter" type="MarginContainer" parent="Body/Left/TreeScroll"]
-size_flags_horizontal = 3
-size_flags_vertical = 0
-theme_override_constants/margin_right = 16
-
-[node name="Tree" type="VBoxContainer" parent="Body/Left/TreeScroll/Gutter"]
-unique_name_in_owner = true
-script = ExtResource("tree")
-size_flags_horizontal = 3
-size_flags_vertical = 0
-theme_override_constants/separation = 0
 mouse_filter = 2
 
-[node name="Right" type="VBoxContainer" parent="Body"]
-size_flags_horizontal = 3
-theme_override_constants/separation = 8
-
-[node name="Status" parent="Body/Right" instance=ExtResource("status")]
+[node name="Previous" type="Button" parent="Paper"]
 unique_name_in_owner = true
+offset_left = 16
+offset_top = 12
+offset_right = 40
+offset_bottom = 32
+theme_type_variation = &"DialogueChoice"
+text = "◀"
+tooltip_text = "이전 레벨 보상"
+mouse_default_cursor_shape = 2
 
-[node name="Heading" type="Label" parent="Body/Right"]
+[node name="Heading" type="Label" parent="Paper"]
+unique_name_in_owner = true
+anchor_right = 1.0
+offset_left = 44
+offset_top = 13
+offset_right = -44
+offset_bottom = 32
 theme_override_fonts/font = ExtResource("bold")
-text = "성장 목표"
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="Goals" type="ScrollContainer" parent="Body/Right"]
+[node name="Next" type="Button" parent="Paper"]
 unique_name_in_owner = true
-script = ExtResource("goals")
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -40
+offset_right = -16
+offset_top = 12
+offset_bottom = 32
+theme_type_variation = &"DialogueChoice"
+text = "▶"
+tooltip_text = "다음 레벨 보상"
+mouse_default_cursor_shape = 2
+
+[node name="RewardScroll" type="ScrollContainer" parent="Paper"]
+unique_name_in_owner = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12
+offset_top = 49
+offset_right = -12
+offset_bottom = -6
+horizontal_scroll_mode = 0
+
+[node name="Rewards" type="HFlowContainer" parent="Paper/RewardScroll"]
+unique_name_in_owner = true
+script = ExtResource("rewards")
+size_flags_horizontal = 3
+size_flags_vertical = 0
+alignment = 1
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 8
+mouse_filter = 2
+
+[node name="Empty" type="Label" parent="Paper"]
+unique_name_in_owner = true
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16
+offset_top = 36
+offset_right = -16
+offset_bottom = -10
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+text = "이 레벨에는 새로 열리는 보상이 없어요."
+
+[node name="Source" type="HBoxContainer" parent="Paper"]
+unique_name_in_owner = true
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16
+offset_top = 39
+offset_right = -16
+offset_bottom = -8
+theme_override_constants/separation = 10
+
+[node name="ProductIcon" type="TextureRect" parent="Paper/Source"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(42, 42)
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Paper/Source"]
+size_flags_horizontal = 3
+
+[node name="ProductTitle" type="Label" parent="Paper/Source/Info"]
+unique_name_in_owner = true
+theme_override_fonts/font = ExtResource("bold")
+
+[node name="Scroll" type="ScrollContainer" parent="Paper/Source/Info"]
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="Gutter" type="MarginContainer" parent="Body/Right/Goals"]
-size_flags_horizontal = 3
-theme_override_constants/margin_right = 16
-
-[node name="Contents" type="VBoxContainer" parent="Body/Right/Goals/Gutter"]
-size_flags_horizontal = 3
-
-[node name="Rows" type="VBoxContainer" parent="Body/Right/Goals/Gutter/Contents"]
+[node name="Route" type="Label" parent="Paper/Source/Info/Scroll"]
 unique_name_in_owner = true
-theme_override_constants/separation = 0
-
-[node name="Empty" type="Label" parent="Body/Right/Goals/Gutter/Contents"]
-unique_name_in_owner = true
-text = "아직 받은 목표가 없어요."
 autowrap_mode = 3
+size_flags_horizontal = 3
+
+[node name="Back" type="Button" parent="Paper/Source"]
+unique_name_in_owner = true
+theme_type_variation = &"RecipeTab"
+size_flags_vertical = 0
+text = "목록"
+custom_minimum_size = Vector2(48, 22)

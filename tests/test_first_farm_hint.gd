@@ -82,19 +82,22 @@ func check_other_hints(game: Node) -> void:
 	game._process(0)
 	check(key.visible and hint.text == Hint.TIPS[Hint.Tip.SHOP], "상점 출입문에서 상점 안내")
 	player.position = empty
-	var intro = game.get_node("FirstGreeting")
-	intro.shopkeeper_returned = true
+	check(not game.get_node("FirstGreeting").shopkeeper_returned, "상점 방문 전에도 제작대 안내 가능")
 	inv.swap_quick_slots(1, 5)
 	game._process(0)
-	check(key.visible and key.text == "6" and hint.text == Hint.TIPS[Hint.Tip.SLOT], "제작대를 옮긴 슬롯 번호 표시")
+	var moved_slot: Control = game.get_node("HUD/Inventory").quick_slots[5]
+	check(key.self_modulate.a == 0 and key.get_node("Arrow").is_visible_in_tree() and absf(key.get_node("Arrow").get_global_rect().get_center().x - moved_slot.get_global_rect().get_center().x) < 1, "제작대를 옮긴 6번 칸에 화살표만 표시")
 	inv.select_slot(5)
 	game._process(0)
 	check(not key.visible and not hint.visible, "설치 안내와 단축키 안내 중복 방지")
+	var placement_hint = game.get_node("HUD/Inventory/%PlacementOverlay/WorkbenchHint")
+	check(placement_hint.is_visible_in_tree() and hint.field_seen & Hint.Tip.SLOT, "제작대 선택으로 단축키 안내를 마치고 설치 조건 표시")
 	var site: Vector2i = grid.bed_rect.end + Vector2i.LEFT
 	check(grid.place_workbench(site, site + Vector2i.DOWN, inv), "제작대 설치")
 	inv.select_slot(0)
 	Fixture.stand_by(player, site, Vector2i.UP)
 	game._process(0)
+	check(not placement_hint.visible, "첫 설치 후 배치 안내 종료")
 	check(key.visible and key.text == "Space" and hint.text == Hint.TIPS[Hint.Tip.BENCH], "두 칸 제작대 열기 안내")
 	check(hint.seen == 0, "별도 안내가 첫 농사 진행에 영향 없음")
 
@@ -148,15 +151,28 @@ func run() -> void:
 	Fixture.finish_first_greeting(game)
 	check(not player.interaction_blocked and not game.active_request.is_visible_in_tree(), "첫인사 종료 후 자유 조작")
 	player.set_physics_process(false)
+	game._process(0)
+	await process_frame
+	check(hint.is_visible_in_tree() and hint.text == Hint.TIPS[Hint.Tip.SLOT], "텐트 설치 직후 제작대 퀵슬롯 안내")
+	var slot: Control = game.get_node("HUD/Inventory").quick_slots[1]
+	var arrow: Label = hint.action_key.get_node("Arrow")
+	check(hint.action_key.self_modulate.a == 0 and arrow.is_visible_in_tree() and arrow.text == "▼", "중복 번호와 배경 없이 아래 화살표만 표시")
+	check(absf(arrow.get_global_rect().get_center().x - slot.get_global_rect().get_center().x) < 1, "첫 배치 후에도 화살표가 제작대 칸 중앙을 가리킴")
+	player.is_moving = true
+	game._process(0)
+	check(not hint.visible and not (hint.field_seen & Hint.Tip.SLOT), "걷기로 중단된 제작대 안내는 완료 처리하지 않음")
+	player.is_moving = false
 	player.position = game.grid.cell_center(cell + Vector2i.DOWN * 4)
 	game._process(0)
-	check(not hint.visible, "밭에서 떨어지면 안내 없음")
+	check(hint.visible and hint.action_key.visible and hint.text == Hint.TIPS[Hint.Tip.SLOT], "멈추면 제작대 안내 재개")
+	game._process(Hint.DURATION)
+	check(not hint.visible and not hint.action_key.visible and hint.field_seen & Hint.Tip.SLOT, "시간이 지나면 제작대 단축키 안내 종료")
 	Fixture.stand_by(player, cell)
 	game._process(0)
 	check(hint.is_visible_in_tree() and hint.text == Hint.MESSAGES[Hint.Step.SOIL], "빈 밭에 접근")
 	check(hint.mouse_filter == Control.MOUSE_FILTER_IGNORE and not player.interaction_blocked, "입력 유지")
 	var key: Label = hint.action_key
-	check(key.is_visible_in_tree() and key.text == "Space" and key.mouse_filter == Control.MOUSE_FILTER_IGNORE, "경작할 칸에 실제 조작 키 표시")
+	check(key.is_visible_in_tree() and key.self_modulate.a == 1 and key.text == "Space" and key.mouse_filter == Control.MOUSE_FILTER_IGNORE, "경작할 칸에 실제 조작 키 표시")
 	game._process(4.1)
 	game._process(0)
 	check(not hint.visible and key.visible, "문구는 한 번만, 키는 작업 전까지 유지")

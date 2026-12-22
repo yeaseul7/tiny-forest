@@ -47,7 +47,10 @@ func _init(title: String, item: Item, hands: Resource = null, context: Context =
 					add_stat(FERTILIZER, tr("비료"), tr("필수"))
 		Item.Kind.FOOD:
 			add_stat(preload("res://assets/ui/stamina_bolt.png"), tr("체력 회복"), "+%d" % item.stamina_gain)
-		Item.Kind.WORKBENCH:
+		Item.Kind.MATERIAL, Item.Kind.WORKBENCH:
+			if item.kind == Item.Kind.MATERIAL and not preload("res://config/progression/life_catalog.gd").ITEMS.has(item.id):
+				_prices(item, context)
+				return
 			var hint := Label.new()
 			if _detail:
 				hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -66,6 +69,9 @@ func _init(title: String, item: Item, hands: Resource = null, context: Context =
 				add_stat(item.icon, tr("등급"), tr(item.grade))
 				add_stat(CLOCK, tr("성장 시간 단축"), item.reduction_text())
 				add_stat(SPROUT, tr("희귀 작물"), "%d%%" % item.rare_percent)
+	_prices(item, context)
+
+func _prices(item: Item, context: Context) -> void:
 	if context in [Context.ITEM, Context.BAG] and item.buy_price > 0:
 		add_stat(COIN, tr("구매"), tr("%d원") % item.buy_price)
 	if context in [Context.ITEM, Context.BAG] and item.sell_price > 0:

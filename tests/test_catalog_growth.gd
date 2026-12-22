@@ -35,7 +35,7 @@ func run() -> void:
 	var logging_tab: Button
 	for tab: Button in tabs.get_children():
 		check(tab.icon != null and tab.theme_type_variation == &"CraftTab", "분류 탭마다 아이콘과 목재 버튼 적용")
-		if tab.text == "벌목 도구":
+		if tab.text == "도구":
 			logging_tab = tab
 	check(tabs.get_child(0).text == "전체" and tabs.get_child(0).button_pressed and bench.slots.recipe_hoe.visible and bench.slots.recipe_axe.visible, "전체 탭에 농기구와 벌목 도구 함께 표시")
 	logging_tab.grab_focus()
@@ -45,7 +45,8 @@ func run() -> void:
 		event.keycode = KEY_ENTER
 		event.pressed = pressed
 		root.push_input(event, true)
-	check(logging_tab.button_pressed and bench.category == "벌목 도구", "키보드로 책갈피 전환")
+	check(logging_tab.button_pressed and tabs.category == "도구", "키보드로 책갈피 전환")
+	tabs.set_subgroup("벌목 도구")
 	bench._select("test_recipe_35")
 	await process_frame
 	await process_frame
@@ -59,7 +60,7 @@ func run() -> void:
 	check(bench.get_node("%Materials").get_child_count() == 8 and bench.get_node("%MaterialScroll").get_v_scroll_bar().visible, "8종 재료 목록은 독립 스크롤")
 	check(bench.get_node("%Detail").get_global_rect().encloses(bench.get_node("%Title").get_global_rect()) and bench.get_node("%Make").is_visible_in_tree(), "긴 완성품 이름과 하단 제작 버튼 영역 분리")
 	check(not bench.quantity.visible, "최대 1개 보유 도구의 수량 조작 숨김")
-	bench._category_chosen("설치물")
+	tabs.select("설치물")
 	await process_frame
 	check(bench.slots.recipe_chopping_block.visible and bench.slots.recipe_wooden_chest.visible, "설치물 탭에 가공 시설 포함")
 	check(bench.get_node("%Offers").get_children().filter(func(node): return node.visible).size() == 12 and list.scroll_vertical == 0, "적은 품목은 빈칸을 채워 4열 3행으로 표시")

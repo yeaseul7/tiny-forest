@@ -60,7 +60,7 @@ func run() -> void:
 	var id: String = grid.SPRINKLER_ITEM
 	inv.money = 900
 	inv.progression.restore({"levels": {"farming": 3}})
-	check(not inv.can_purchase(id), "농사 Lv.3이라도 설치 Lv.1이면 구매 불가")
+	check(not inv.can_purchase(id), "농사 Lv.3에는 구매 불가")
 	var vertex: Vector2i = grid.bed_rect.position + Vector2i.ONE
 	var corner: Vector2i = vertex - Vector2i.ONE
 	inv.add_item(id)
@@ -68,14 +68,20 @@ func run() -> void:
 	check(not grid.place_sprinkler(vertex, corner, inv) and inv.quantity(id) == 1, "레벨 미달 설치 차단과 수량 보존")
 	tap(KEY_4)
 	inv.progression.restore({"levels": {"installation": 2}})
-	check(inv.progression.level("farming") == 1 and inv.unlock_names("installation", 2).has("스프링클러"), "농사 Lv.1에서도 설치 Lv.2면 상점·숙련도 보상 해금")
+	check(not inv.can_purchase(id), "설치 레벨만으로 새로 해금되지 않음")
+	var legacy: Dictionary = inv.progression.snapshot()
+	legacy.erase("sprinkler_access")
+	inv.progression.restore(legacy)
+	check(inv.can_purchase(id), "기존 저장의 구매 자격 보존")
+	inv.progression.restore({"levels": {"farming": 4}})
+	check(inv.can_purchase(id) and inv.unlock_names("farming", 4).has("스프링클러"), "농사 Lv.4 상점·숙련도 보상 해금")
 
 	# 상점 실내를 지나 계산대에서 거래한다.
 	await Fixture.visit_shop(game)
 	check(shop.visible, "상점 실내를 지나 계산대 대화 열기")
 	click(shop.get_node("%BuyMenu"))
 	await process_frame
-	click(shop.catalog_view.get_node("%Tabs").get_child(3))
+	click(shop.categories.get_child(4))
 	await process_frame
 	shop.catalog_view.get_node("%ListScroll").ensure_control_visible(shop.slots[id])
 	await process_frame

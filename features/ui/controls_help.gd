@@ -73,7 +73,7 @@ func _apply_scale() -> void:
 		greeting.ui_scale = zoom
 		if greeting.visible:
 			greeting._fit_dialogue()
-	for panel: Control in [$Popup/Frame, hud.get_node("Workbench/Frame"), hud.get_node("Cooking/Menu"), hud.get_node("Cooking/Frame"), hud.get_node("Storage/Frame"), shop.get_node("%Trade")]:
+	for panel: Control in [$Popup/Frame, hud.get_node("Workbench/Frame"), hud.get_node("Cooking/Menu"), hud.get_node("Storage/Frame"), shop.get_node("%Trade")]:
 		UiScale.center(panel, screen, zoom)
 	var calendar: Control = hud.get_node("Calendar")
 	for control: Control in [$HelpButton, calendar]:

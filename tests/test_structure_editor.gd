@@ -152,6 +152,8 @@ func check_other_structures() -> void:
 	var overlap := end + Vector2i.RIGHT
 	check(grid.move_structure(grid.BENCH_ITEM, end, overlap, overlap + Vector2i.DOWN, 0, inv) and grid.structure_kind_at(end).is_empty(), "두 칸 제작대를 기존 점유 칸에 걸쳐 한 칸 밀기")
 	check(inv.progression.history.count("place", grid.BENCH_ITEM) == history and grid.remove_structure(grid.BENCH_ITEM, overlap, inv, true) and grid.can_move(standing, end), "설치 기록 중복 없이 제작대 보관")
+	check(inv.assign_slot(0, grid.BENCH_ITEM) and grid.place_workbench(start, standing, inv), "보관한 제작대 재설치")
+	check(inv.progression.xp.installation == 2 and grid.remove_structure(grid.BENCH_ITEM, start, inv, true), "이동과 보관 후 재설치로 경험치 중복 없음")
 	for id: String in [grid.BUNDLE_ITEM, grid.FENCE_ITEM]:
 		inv.add_item(id)
 		inv.assign_slot(0, id)
@@ -169,7 +171,7 @@ func check_other_structures() -> void:
 			check(grid.boundary.connections(start + Vector2i.UP).is_empty() and grid.boundary.peak_posts == 2, "옛 난간 해제와 기록 유지")
 		check(grid.remove_structure(id, end, inv, true) and inv.quantity(id) == 1, "하나로 보관 " + id)
 	var plot := grid.bed_rect.get_center()
-	inv.progression.levels.installation = 2
+	inv.progression.levels.farming = 4
 	inv.add_item(grid.SPRINKLER_ITEM)
 	inv.assign_slot(0, grid.SPRINKLER_ITEM)
 	inv.select_slot(0)

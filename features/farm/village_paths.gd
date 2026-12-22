@@ -237,7 +237,7 @@ func connect_cabin(grid: RefCounted) -> void:
 	if grid.layout.generation < 2 or not grid.cabin_lot.has_area() or main.is_empty():
 		return
 	var blocked := {grid.cell_at(grid.woody_foot): true}
-	var door: Vector2 = Vector2(grid.cabin_lot.position + Vector2i(1, 2)) * grid.tile_size - Vector2.DOWN
+	var door: Vector2 = Vector2(grid.cabin_anchor) * grid.tile_size - Vector2.DOWN
 	if grid.uses_village_square():
 		if grid.layout.generation >= 8:
 			var route := _cabin_to_lane(grid, door, grid.bed_rect.grow_individual(1, 0, 1, 1))
