@@ -89,7 +89,7 @@ def axe():
     template = (ASSETS/'items/felling_axe_frames.tres').read_text()
     frames = re.sub(' uid="uid://[^"]+"', '', template)
     frames = frames.replace('res://assets/items/felling_axe_', 'res://assets/items/life/master_axe_')
-    (BASE/'items/master_axe_frames.tres').write_text(frames)
+    (BASE/'items/master_axe_frames.tres.template').write_text(frames)
 
 if __name__ == '__main__':
     atlas()

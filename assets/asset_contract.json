@@ -412,7 +412,7 @@
       "sha256": "56c235675bec70596d6e1e0d65c6e01f43c03ad5f6c6a95b2e6efd484818f405"
     },
     {
-      "path": "assets/concepts/life-art/items/master_axe_frames.tres",
+      "path": "assets/concepts/life-art/items/master_axe_frames.tres.template",
       "source": "기존 벌목용 도끼의 프레임 규격과 master_axe_held.png, master_axe_work.png",
       "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
       "approval": "아트 디렉션 v2 기준 제작, 사용자 개별 승인 대기",

@@ -111,7 +111,7 @@ func run() -> void:
 	popup.dismiss()
 	progress.record_action("plant")
 	check(not popup.visible, "최고 레벨에서는 획득 알림 없음")
-	for sample in [["chop", "logging", 4, 0.4], ["gather", "foraging", 1, 0.2], ["place", "installation", 2, 0.25]]:
+	for sample in [["chop", "logging", 4, 4.0 / 12], ["gather", "foraging", 1, 1.0 / 10], ["place", "installation", 2, 2.0 / 8]]:
 		progress.record_action(sample[0])
 		popup._process(0.5)
 		check(popup.visible and popup.get_node("Row/Icon").texture == progress.skills[sample[1]].icon, "%s 작업의 분야 아이콘" % sample[1])
