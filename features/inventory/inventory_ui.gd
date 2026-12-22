@@ -1,5 +1,6 @@
 extends Control
 
+const Categories := preload("res://config/item_categories.gd")
 const UiScale = preload("res://features/ui/ui_scale.gd")
 const ItemTooltip = preload("res://features/inventory/item_tooltip.gd")
 const Inventory = preload("res://features/inventory/inventory.gd")
@@ -22,6 +23,7 @@ var quick_slots: Array[Slot] = []
 var bag_slots: Array[Slot] = []
 var _assigning := false
 var _bag_cursor := -1
+var _preview_quick := -1
 var _gift_ids := PackedStringArray()
 var _gift_done := Callable()
 var _gift_quick := -1
@@ -42,6 +44,7 @@ func _ready() -> void:
 	quick_bar.columns = Inventory.SLOT_COUNT
 	for index in quick_bar.columns:
 		quick_slots.append(_add_slot(quick_bar, true, index))
+	%BagTabs.filter_changed.connect(_filter_bag)
 	%Skills.category_changed.connect(_refresh_skills)
 	%SkillsButton.pressed.connect(_set_modal.bind(skills_panel))
 	%SkillTip.pressed.connect(_set_modal.bind(skills_panel))
@@ -87,16 +90,17 @@ func configure(model: RefCounted, actor: Node2D) -> void:
 		inventory.progression.changed.disconnect(_refresh_skills)
 		inventory.progression.level_up.disconnect(_celebrate_skill)
 		inventory.progression.level_recipe_learned.disconnect(_show_level_recipe)
-		inventory.progression.farming_xp_gained.disconnect(_show_farming_xp)
+		inventory.progression.xp_gained.disconnect(_show_skill_xp)
 	inventory = model
 	%BagGrid.columns = inventory.BAG_COLUMNS
+	%BagTabs.configure(%BagHeader.get_node("Padding/Row"), Categories.BAG)
 	player = actor
 	inventory.changed.connect(_refresh)
 	inventory.request_rewards_changed.connect(_refresh_skills)
 	inventory.progression.changed.connect(_refresh_skills)
 	inventory.progression.level_up.connect(_celebrate_skill)
 	inventory.progression.level_recipe_learned.connect(_show_level_recipe)
-	inventory.progression.farming_xp_gained.connect(_show_farming_xp)
+	inventory.progression.xp_gained.connect(_show_skill_xp)
 	_refresh()
 	_refresh_skills()
 
@@ -153,9 +157,12 @@ func _set_modal(target: Control) -> void:
 	%QuickSlotFrame.visible = target == null
 	player.get_node("Tilling").update_target()
 	_bag_cursor = -1
+	_preview_quick = -1
 	_assigning = false
 	if target != null:
 		player.get_node("Tilling").cancel()
+	%BagTabs.select(Categories.ALL, false)
+	%BagTabs.visible = not choosing_gift()
 	var mount: Control = %EquipMount if panel.visible else %FieldMount
 	if quick_bar.get_parent() != mount:
 		quick_bar.reparent(mount, false)
@@ -163,7 +170,7 @@ func _set_modal(target: Control) -> void:
 	quick_bar.visible = not skills_panel.visible
 	_fit_layout()
 	if skills_panel.visible:
-		%Skills.open_to(inventory.progression.unread_goal_skill() if unread.is_empty() else unread.back())
+		%Skills.open_to("" if unread.is_empty() else unread.back())
 	_refresh_skills()
 	_refresh()
 
@@ -172,6 +179,26 @@ func _notification(what: int) -> void:
 		_refresh()
 		if skills_panel.visible:
 			%Skills.refresh(inventory)
+
+func _filter_bag() -> void:
+	_bag_cursor = -1
+	_preview_quick = -1
+	if not %BagTabs.is_filtered():
+		%BagGrid.get_parent().scroll_vertical = 0
+		_refresh()
+		return
+	for slot in bag_slots:
+		if slot.visible and %BagTabs.matches(inventory.catalog.get(slot.item_id)):
+			_bag_cursor = slot.index
+			%BagGrid.get_parent().ensure_control_visible(slot)
+			break
+	# 퀵슬롯에만 있는 물건을 살펴봐도 실제 장비를 바꾸지 않는다.
+	if _bag_cursor < 0:
+		for slot in quick_slots:
+			if %BagTabs.matches(inventory.catalog.get(slot.item_id)):
+				_preview_quick = slot.index
+				break
+	_refresh()
 
 func _refresh() -> void:
 	while bag_slots.size() < inventory.bag_size():
@@ -185,22 +212,43 @@ func _refresh() -> void:
 		slot.visible = slot.index < inventory.bag_size()
 		var id: String = inventory.bag_item(slot.index)
 		slot.refresh(id, inventory.catalog.get(id), inventory.store.count_at(inventory.SLOT_COUNT + slot.index), slot.index == _bag_cursor)
-	if panel.visible:
-		_refresh_detail()
-	_refresh_conversion()
 	for slot in quick_slots:
 		var id: String = inventory.slot_item(slot.index)
-		slot.refresh(id, inventory.catalog.get(id), inventory.store.count_at(slot.index), slot.index == (_gift_quick if choosing_gift() else inventory.selected_slot))
+		slot.refresh(id, inventory.catalog.get(id), inventory.store.count_at(slot.index), slot.index == _quick_index())
+	if panel.visible:
+		if %BagTabs.is_filtered():
+			var items := {}
+			for slot in bag_slots + quick_slots:
+				if slot.visible and not slot.item_id.is_empty():
+					items[slot.item_id] = inventory.catalog[slot.item_id]
+			%BagTabs.update_subgroups(items.values())
+		_refresh_detail()
+	_refresh_conversion()
+	_refresh_filter()
 	if _last_equipped >= 0 and _last_equipped != inventory.selected_slot:
 		quick_slots[inventory.selected_slot].flash()
 	_last_equipped = inventory.selected_slot
 
+func _refresh_filter() -> void:
+	var active: bool = panel.visible and not choosing_gift() and %BagTabs.is_filtered()
+	var found := false
+	for slot in bag_slots + quick_slots:
+		var match_slot: bool = not active or %BagTabs.matches(inventory.catalog.get(slot.item_id))
+		slot.modulate.a = 1.0 if match_slot or slot.item_id.is_empty() else 0.38
+		found = found or match_slot
+	%NoMatch.visible = active and not found
+	%Detail.visible = not %NoMatch.visible
+
+func _quick_index() -> int:
+	if choosing_gift():
+		return _gift_quick
+	return _preview_quick if _preview_quick >= 0 else inventory.selected_slot
+
 func _detail_id() -> String:
 	if _bag_cursor >= 0:
 		return inventory.bag_item(_bag_cursor)
-	if choosing_gift():
-		return inventory.slot_item(_gift_quick) if _gift_quick >= 0 else ""
-	return inventory.selected_id()
+	var index := _quick_index()
+	return inventory.slot_item(index) if index >= 0 else ""
 
 func _refresh_detail() -> void:
 	_assigning = false
@@ -227,7 +275,13 @@ func _refresh_detail() -> void:
 	for child in %Stats.get_children():
 		child.free()
 	%Stats.scroll_vertical = 0
-	%Stats.add_child(ItemTooltip.new("", item, player.bare_hands_tool if hands else null, ItemTooltip.Context.BAG))
+	var stats := ItemTooltip.new("", item, player.bare_hands_tool if hands else null, ItemTooltip.Context.BAG)
+	var unlock: String = inventory.unlock_label(id)
+	if not unlock.is_empty():
+		stats.add_theme_constant_override("separation", 1)
+		var row := stats.add_stat(null, tr("해금 조건"), unlock)
+		stats.move_child(row, 0)
+	%Stats.add_child(stats)
 
 func _toggle_assignment() -> void:
 	if choosing_gift():
@@ -236,7 +290,7 @@ func _toggle_assignment() -> void:
 			_finish_gift(id)
 		return
 	if _bag_cursor < 0:
-		unregister(quick_slots[inventory.selected_slot])
+		unregister(quick_slots[_quick_index()])
 		return
 	_assigning = not _assigning
 	%Assign.text = tr("등록할 칸 선택") if _assigning else tr("퀵슬롯 등록")
@@ -277,6 +331,7 @@ func _convert_selected() -> void:
 	inventory.apply_bag_conversion(_bag_cursor, conversion.action)
 
 func choose(slot: Slot) -> void:
+	_preview_quick = -1
 	if _assigning and slot.quick and panel.visible:
 		_shortcut(slot.index)
 		return
@@ -303,6 +358,7 @@ func unregister(slot: Slot) -> void:
 	if choosing_gift():
 		return
 	if not slot.item_id.is_empty():
+		_preview_quick = -1
 		if inventory.assign_slot(slot.index, ""):
 			slot.flash()
 		else:
@@ -311,6 +367,7 @@ func unregister(slot: Slot) -> void:
 func move_item(source: Slot, target: Slot) -> void:
 	if not panel.visible or source.item_id.is_empty():
 		return
+	_preview_quick = -1
 	if target.quick:
 		if source.quick:
 			inventory.swap_quick_slots(source.index, target.index)
@@ -326,6 +383,7 @@ func _shortcut(slot_index: int) -> void:
 	if choosing_gift():
 		choose(quick_slots[slot_index])
 		return
+	_preview_quick = -1
 	var hovered := get_viewport().gui_get_hovered_control() as Slot
 	var id := ""
 	if panel.visible:
@@ -364,6 +422,9 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if panel.visible and (event.is_action_pressed("ui_accept") or event.is_action_pressed("use_tool")):
+		var focus := get_viewport().gui_get_focus_owner()
+		if %NoMatch.visible or (focus != null and (%BagTabs.is_ancestor_of(focus) or focus == %BagTabs.filter_menu)):
+			return
 		if choosing_gift():
 			_toggle_assignment()
 			get_viewport().set_input_as_handled()
@@ -378,9 +439,15 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed("skills_toggle"):
 		_set_modal(null if skills_panel.visible else skills_panel)
 	elif (panel.visible or skills_panel.visible) and event.is_action_pressed("cancel_work"):
-		set_inventory_open(false)
+		if not skills_panel.visible or not %Skills.close_detail():
+			set_inventory_open(false)
 	elif skills_panel.visible:
-		return
+		if event.is_action_pressed("move_left") or event.is_action_pressed("move_right"):
+			%Skills.turn_page(-1 if event.is_action_pressed("move_left") else 1)
+		elif event.is_action_pressed("move_up") or event.is_action_pressed("move_down"):
+			%Skills.change_category(-1 if event.is_action_pressed("move_up") else 1)
+		else:
+			return
 	elif get_viewport().gui_is_dragging():
 		return
 	else:
@@ -440,15 +507,15 @@ func _fit_layout() -> void:
 		return
 	var center := visible_area.get_center()
 	if skills_panel.visible:
-		var width := minf(488, floorf(visible_area.size.x / _ui_scale * 0.445) * 2)
-		var height := minf(308, floorf(visible_area.size.y / _ui_scale * 0.425) * 2)
-		skills_panel.size = Vector2(width, height)
-		skills_panel.scale = Vector2.ONE * _ui_scale
-		skills_panel.global_position = (center - skills_panel.size * _ui_scale * 0.5).floor()
+		var zoom := minf(_ui_scale, minf(visible_area.size.x * 0.89 / 392, visible_area.size.y * 0.85 / 280))
+		var width := minf(488, floorf(visible_area.size.x / zoom * 0.445) * 2)
+		skills_panel.size = Vector2(width, 280)
+		skills_panel.scale = Vector2.ONE * zoom
+		skills_panel.global_position = (center - skills_panel.size * zoom * 0.5).floor()
 	else:
 		var expanded: bool = inventory.bag_size() > inventory.BAG_COLUMNS * inventory.INITIAL_BAG_ROWS
-		var zoom := UiScale.fit_panel(visible_area, Vector2(panel.size.x, 306), _ui_scale)
-		panel.size.y = 366 if expanded and 366 * zoom <= visible_area.size.y - 12 else 306
+		var zoom := UiScale.fit_panel(visible_area, Vector2(panel.size.x, 336), _ui_scale)
+		panel.size.y = 396 if expanded and 396 * zoom <= visible_area.size.y - 12 else 336
 		panel.scale = Vector2.ONE * zoom
 		panel.global_position = (center - panel.size * zoom * 0.5).floor()
 
@@ -476,17 +543,14 @@ func _refresh_skills() -> void:
 		%Skills.refresh(inventory)
 		var selected: String = %Skills.selected_id
 		progress.unread_levels.erase(selected)
-		for missions: Array in progress.skills[selected].missions.values():
-			for mission: Dictionary in missions:
-				progress.unread_missions.erase(mission.id)
 	var has_unread_level: bool = not progress.unread_levels.is_empty()
-	%SkillsButton.get_node("Unread").visible = has_unread_level or not progress.unread_goal_skill().is_empty()
+	%SkillsButton.get_node("Unread").visible = has_unread_level
 	if not has_unread_level:
 		%SkillTip.hide()
 
-func _show_farming_xp(gain: int) -> void:
+func _show_skill_xp(skill: String, gain: int) -> void:
 	if is_visible_in_tree() and not player.inventory_open and not player.interaction_blocked:
-		$FieldHUD/FarmingXP.present(player, inventory.progression, gain)
+		$FieldHUD/FarmingXP.present(player, inventory.progression, skill, gain)
 
 func _celebrate_skill(id: String, level: int) -> void:
 	if inventory.progression.unread_levels.has(id):

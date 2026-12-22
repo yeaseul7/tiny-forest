@@ -16,6 +16,41 @@ func check(ok: bool, description: String) -> void:
 		failures += 1
 		push_error(description)
 
+func hover(point: Vector2) -> void:
+	var event := InputEventMouseMotion.new()
+	event.position = point
+	root.push_input(event, true)
+
+func click(point: Vector2) -> void:
+	for pressed in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.position = point
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = pressed
+		root.push_input(event, true)
+
+func check_clock_input(game: Node) -> void:
+	var hud := game.get_node("HUD/Calendar")
+	var face: Control = hud.get_node("%Clock")
+	var label: Label = hud.get_node("%Time")
+	var timer: Timer = hud.get_node("Reveal")
+	await process_frame
+	await process_frame
+	var center := face.get_global_rect().get_center()
+	var outside: Vector2 = hud.get_node("%Date").get_global_rect().get_center()
+	hover(center)
+	check(label.text == "06:00", "시계 위에서 시각 표시")
+	hover(outside)
+	check(label.text == "아침", "시계를 벗어나면 시간대 복귀")
+	click(center)
+	hover(outside)
+	check(label.text == "06:00" and timer.time_left == 3.0, "클릭 후 마우스를 옮겨도 3초간 시각 표시")
+	check(not game.get_node("Farm/Player/Tilling").is_working(), "시계 클릭은 밭 작업을 시작하지 않는다")
+	await create_timer(3.1).timeout
+	check(label.text == "아침", "클릭 표시가 끝나면 시간대 복귀")
+	hover(hud.get_node("%WeatherIcon").get_global_rect().get_center())
+	check(label.text == "06:00", "날씨 아이콘 위에서도 시각 확인")
+
 func check_resident_shadows(game: Node) -> void:
 	var farm := game.get_node("Farm")
 	var projection: Material = farm.get_node("Player/Visual/SunShadow").material
@@ -73,19 +108,23 @@ func run() -> void:
 	var clock_face: PanelContainer = game.get_node("HUD/Calendar/%Clock")
 	var morning: Color = clock_face.get_theme_stylebox("panel").bg_color
 	check(not game.get_node("HUD/Calendar/%Moon").visible and game.get_node("HUD/Calendar/%WeatherIcon").visible, "맑은 아침은 날씨 아이콘 표시")
-	check(time.text == "06:00" and field.visible and field.material.get_shader_parameter("hour") == 6.0, "아침 시각과 빛 동기화")
+	check(time.text == "아침" and field.visible and field.material.get_shader_parameter("hour") == 6.0, "아침 시간대와 빛 동기화")
 	check(field.get_canvas_layer_node().layer < time.get_canvas_layer_node().layer, "필드 색 보정은 HUD 아래에 표시")
 	var first_jingle: AudioStreamPlayer = game.get_node("NewDayJingle")
 	check(not first_jingle.playing and first_jingle.stream.resource_path == "res://assets/audio/jingle-new-day.wav", "첫 실행은 조용히 시작하고 날짜 전환 효과음을 연결한다")
 	var spring: AudioStreamMP3 = game.get_node("SeasonMusic").stream
 	check(spring.resource_path == "res://assets/audio/sunlit_furrows.mp3" and spring.loop and spring.loop_offset == 0.0, "봄에는 Sunlit Furrows를 처음부터 반복 재생")
+	await check_clock_input(game)
 	game._process(9.25)
-	check(time.text == "06:00" and field.material.get_shader_parameter("hour") > 6.0, "시계가 같은 10분 안에서도 햇빛은 흐른다")
+	check(time.text == "06:09" and field.material.get_shader_parameter("hour") > 6.0, "시계에 커서를 둔 채 분 단위 시각과 햇빛 갱신")
 	game._process(0.125)
 	check(time.text == "06:10", "실제 9.375초마다 10분 표시")
+	hover(Vector2.ZERO)
 	game._process(225 - game.calendar.played_seconds)
-	check(time.text == "10:00" and not field.visible, "한낮에 추가 색 보정 중지")
+	check(time.text == "낮" and not field.visible, "10시부터 낮 표시와 추가 색 보정 중지")
 	check(clock_face.get_theme_stylebox("panel").bg_color != morning, "한낮에는 시계 바탕을 바꾼다")
+	game._process(Calendar.DINNER_INVITATION_START - game.calendar.played_seconds)
+	check(time.text == "오후", "15시부터 오후 표시")
 	game._process(599.75 - game.calendar.played_seconds)
 	game._process(0.25)
 	check(game.calendar.day == 1 and not first_jingle.playing, "같은 날짜에는 효과음을 재생하지 않는다")
@@ -104,24 +143,24 @@ func run() -> void:
 	check(next.has_node("Farm/Player/Visual/SunShadow") and next.has_node("Farm/FarmView/StarterCabin/SunShadow"), "플레이어와 텐트 원화에 방향 그림자 연결")
 	check_resident_shadows(next)
 	check(not glow.visible, "해 지기 전에는 텐트 불빛을 숨긴다")
-	check(time.text == "16:40" and field.visible and is_equal_approx(field.material.get_shader_parameter("hour"), next.calendar.hour), "불러온 시각과 빛 즉시 복원")
+	check(time.text == "오후" and next.get_node("HUD/Calendar").accessibility_description == "16:40" and field.visible and is_equal_approx(field.material.get_shader_parameter("hour"), next.calendar.hour), "불러온 시간대와 시각, 빛 즉시 복원")
 	var jingle: AudioStreamPlayer = next.get_node("NewDayJingle")
 	check(not jingle.playing, "저장을 불러올 때 날짜 전환 효과음을 재생하지 않는다")
 	var bag = next.get_node("HUD/Inventory")
 	bag.set_inventory_open(true)
 	next._process(75)
-	check(time.text == "18:00" and field.material.get_shader_parameter("hour") == 18.0, "저녁 시작")
+	check(time.text == "저녁" and field.material.get_shader_parameter("hour") == 18.0, "18시부터 저녁 표시")
 	next._process(112.5)
-	check(time.text == "20:00" and field.material.get_shader_parameter("hour") == 20.0, "밤 시작")
+	check(time.text == "밤" and field.material.get_shader_parameter("hour") == 20.0, "20시부터 밤 표시")
 	check(moon.visible and not weather_icon.visible and glow.visible and glow.get_node("Spill").energy > 0, "맑은 밤에는 달과 텐트 불빛을 켠다")
 	var forecast := preload("res://config/weather/forecast.tres")
 	next.get_node("HUD/Calendar").show_weather(forecast.by_id(&"rain"))
 	check(not moon.visible and weather_icon.visible and weather_icon.texture == forecast.by_id(&"rain").icon, "비 오는 밤에는 날씨 표시를 유지한다")
 	next.get_node("HUD/Calendar").show_weather(forecast.by_id(&"clear"))
 	next._process(112.0)
-	check(time.text == "21:50", "하루의 마지막 10분")
+	check(time.text == "밤" and next.get_node("HUD/Calendar").accessibility_description == "21:59", "하루의 마지막 1분")
 	next._process(0.5)
-	check(time.text == "06:00" and field.material.get_shader_parameter("hour") == 6.0, "다음 날 아침으로 전환")
+	check(time.text == "아침" and field.material.get_shader_parameter("hour") == 6.0, "다음 날 아침으로 전환")
 	check(not moon.visible and weather_icon.visible and not glow.visible, "다음 날 아침 달과 텐트 불빛 해제")
 	check(next.calendar.day == 2 and next.calendar.played_seconds == 900 and not next.get_node("HUD/Calendar").visible, "가방에서 남은 5분 경과")
 	check(jingle.playing, "가방이 열린 상태에서도 다음 날 효과음을 재생한다")

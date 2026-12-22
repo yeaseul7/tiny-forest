@@ -15,6 +15,11 @@ const ART := {
 var items: Dictionary[Vector2i, String] = {}
 var boxes: Dictionary[Vector2i, Chest] = {}
 var capacity := 12
+var upgraded := false
+
+func area() -> Rect2i:
+	return Rect2i(-3, 0, 13, 3) if upgraded else Rect2i(Vector2i.ZERO, SIZE)
+
 
 static func cell_at(point: Vector2) -> Vector2i:
 	return Vector2i(((point - ORIGIN) / TILE).floor())
@@ -30,9 +35,8 @@ func anchor(cell: Vector2i) -> Vector2i:
 	return NONE
 
 # 문까지의 통로와 가구 앞 사용 공간을 남긴다. 배치 중에는 원래 위치를 비운 것으로 계산한다.
-static func valid_layout(plan: Dictionary) -> bool:
+static func valid_layout(plan: Dictionary, floor_area := Rect2i(Vector2i.ZERO, SIZE)) -> bool:
 	var blocked := {}
-	var floor_area := Rect2i(Vector2i.ZERO, SIZE)
 	for cell: Vector2i in plan:
 		for offset in (2 if plan[cell] == BED else 1):
 			var here := cell + Vector2i.DOWN * offset
@@ -45,7 +49,7 @@ static func valid_layout(plan: Dictionary) -> bool:
 			var next := here + direction
 			if floor_area.has_point(next) and not blocked.has(next) and not open.has(next):
 				open.append(next)
-	if open.size() + blocked.size() != SIZE.x * SIZE.y:
+	if open.size() + blocked.size() != floor_area.get_area():
 		return false
 	for cell: Vector2i in plan:
 		if plan[cell] == BED:
@@ -65,7 +69,7 @@ func allowed(cell: Vector2i, item: String, from: Vector2i, foot: Vector2) -> boo
 	if plan.has(cell):
 		return false
 	plan[cell] = item
-	return valid_layout(plan)
+	return valid_layout(plan, area())
 
 func place(inv: RefCounted, cell: Vector2i, item: String, from: Vector2i, foot: Vector2) -> bool:
 	if not allowed(cell, item, from, foot):
@@ -98,6 +102,9 @@ func take_back(inv: RefCounted, cell: Vector2i) -> String:
 		return tr("상자를 먼저 비워 주세요.")
 	if not inv.add_item(items[cell], 1):
 		return tr("인벤토리 공간이 부족해요.")
+	if boxes.has(cell) and boxes[cell].store.slots.size() == 24:
+		inv.grant_reward("chest_upgrade", 1)
+	inv.progression.record_action("recover", items[cell])
 	items.erase(cell)
 	boxes.erase(cell)
 	return ""
@@ -113,7 +120,7 @@ func snapshot() -> Array:
 	return result
 
 func restore(data: Variant, inv: RefCounted, slots: int) -> bool:
-	if not data is Array or data.size() > SIZE.x * SIZE.y:
+	if not data is Array or data.size() > area().get_area():
 		return false
 	var plan: Dictionary[Vector2i, String] = {}
 	var loaded: Dictionary[Vector2i, Chest] = {}
@@ -123,10 +130,10 @@ func restore(data: Variant, inv: RefCounted, slots: int) -> bool:
 			return false
 		plan[entry.cell] = entry.item
 		if entry.item == BOX:
-			if not entry.get("id") is int or entry.id >= 0 or ids.has(entry.id) or not entry.get("slots") is Array or entry.slots.size() != slots:
+			if not entry.get("id") is int or entry.id >= 0 or ids.has(entry.id) or not entry.get("slots") is Array or entry.slots.size() not in [slots, 24]:
 				return false
 			ids[entry.id] = true
-			var box := Chest.new(entry.id, entry.cell, slots, inv.store.limit, inv.store.item_limits)
+			var box := Chest.new(entry.id, entry.cell, entry.slots.size(), inv.store.limit, inv.store.item_limits)
 			for stack in entry.slots:
 				if not stack is Dictionary:
 					return false
@@ -136,7 +143,7 @@ func restore(data: Variant, inv: RefCounted, slots: int) -> bool:
 					return false
 			box.store.slots.assign(entry.slots.duplicate(true))
 			loaded[entry.cell] = box
-	if not valid_layout(plan):
+	if not valid_layout(plan, area()):
 		return false
 	capacity = slots
 	items = plan

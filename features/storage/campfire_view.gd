@@ -1,6 +1,8 @@
 extends AnimatedSprite2D
 
 var burning := false
+var charcoal := false
+var embers := AnimatedSprite2D.new()
 var light := PointLight2D.new()
 var crackle := AudioStreamPlayer.new()
 var smoke := Sprite2D.new()
@@ -11,6 +13,13 @@ func _ready() -> void:
 	sprite_frames = preload("res://assets/structures/campfire_frames.tres")
 	offset = Vector2(0, -10)
 	play(&"cold")
+	embers.sprite_frames = sprite_frames
+	embers.scale = Vector2(0.75, 0.5)
+	embers.position = Vector2(0, -9)
+	embers.self_modulate = Color("ff6642")
+	embers.speed_scale = 0.55
+	embers.hide()
+	add_child(embers)
 	light.texture = preload("res://config/art/fire_light.tres")
 	light.color = Color("ff9c46")
 	light.position = offset
@@ -29,11 +38,19 @@ func _ready() -> void:
 	add_child(smoke)
 	smoke.hide()
 
-func set_burning(value: bool) -> void:
-	if burning == value:
+func set_burning(value: bool, coal := false) -> void:
+	if burning == value and charcoal == coal:
 		return
 	burning = value
-	play(&"burn" if burning else &"cold")
+	charcoal = coal
+	play(&"burn" if burning and not coal else &"cold")
+	embers.visible = coal
+	if coal:
+		embers.play(&"burn")
+		smoke.hide()
+	else:
+		embers.stop()
+	light.color = Color("ff693d") if coal else Color("ff9c46")
 	if not burning:
 		crackle.stop()
 		light.hide()
@@ -48,7 +65,7 @@ func _process(delta: float) -> void:
 	if not burning:
 		return
 	cycle = fmod(cycle + delta, 2.6)
-	smoke.visible = cycle < 1.6
+	smoke.visible = not charcoal and cycle < 1.6
 	smoke.position = Vector2(roundf(3.0 * cycle), -34 - roundf(9 * cycle))
 	smoke.modulate = Color(0.64, 0.7, 0.78, maxf(0.0, 0.4 - cycle * 0.25))
 
@@ -57,7 +74,7 @@ func set_audible(audible: bool, distance: float) -> void:
 		if crackle.playing:
 			crackle.stop()
 		return
-	crackle.volume_db = linear_to_db(maxf(0.0001, 0.24 * (1.0 - distance / 180.0)))
+	crackle.volume_db = linear_to_db(maxf(0.0001, (0.12 if charcoal else 0.24) * (1.0 - distance / 180.0)))
 	if not crackle.playing:
 		crackle.play()
 

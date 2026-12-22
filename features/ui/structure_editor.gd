@@ -60,6 +60,8 @@ func _invalidate() -> void:
 
 # 시작 텐트는 인벤토리 품목이 아니므로 이름과 회전 여부를 따로 정한다.
 func _display_name() -> String:
+	if item_id == grid.CABIN_ID and grid.house.finished:
+		return tr("작은 목조 주택")
 	return tr("시작 텐트") if item_id == grid.CABIN_ID else tr(inventory.catalog[item_id].display_name)
 
 func _rotatable() -> bool:
@@ -280,12 +282,13 @@ func _refresh_preview() -> void:
 	match item_id:
 		grid.CABIN_ID:
 			# 집 원화는 집터 아래 변 중앙을 발 기준으로 위로 그린다.
-			ghost.texture = art.starter_home_texture(grid.CABIN_COLORS.find(grid.cabin_color))
+			var color: int = grid.CABIN_COLORS.find(grid.cabin_color)
+			ghost.texture = art.starter_cabins[color] if grid.house.finished else art.starter_home_texture(color)
 			if ghost.texture == null:
 				ghost.hide()
 				return
-			ghost.scale *= grid.cabin_scale / art.density(ghost.texture)
-			ghost.position = Vector2(area.position + Vector2i(1, 2)) * grid.tile_size - Vector2(0, ghost.texture.get_height() * ghost.scale.y * 0.5)
+			ghost.scale *= grid.cabin_scale if grid.house.finished else grid.cabin_scale / art.density(ghost.texture)
+			ghost.position = Vector2(area.position + Vector2i(area.size.x / 2, area.size.y)) * grid.tile_size - Vector2(0, ghost.texture.get_height() * ghost.scale.y * 0.5)
 		grid.BENCH_ITEM:
 			ghost.texture = art.workbench_views.get_frame_texture(&"default", facing_index)
 			ghost.scale *= BenchView.ART_SCALE

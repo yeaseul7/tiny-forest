@@ -6,6 +6,7 @@ signal tree_grip_changed(cell: Vector2i, lean: float)
 signal tile_changed(cell: Vector2i)
 
 const MOVE_ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down"]
+const Stamina := preload("res://features/player/stamina.gd")
 
 var current_cell: Vector2i:
 	get: return occupied_cell()
@@ -28,17 +29,20 @@ var menu_or_dialogue_open: bool:
 var _bench_approach := Vector2.INF
 const NO_FIRE := Vector2i(-1, -1)
 var _rest_fire := NO_FIRE
+var on_ground := false
 var by_fire: bool:
 	get: return _rest_fire != NO_FIRE
 var is_seated: bool:
-	get: return by_fire or _bench_approach.is_finite()
+	get: return on_ground or by_fire or _bench_approach.is_finite()
 var standing_position: Vector2:
 	get: return _bench_approach if _bench_approach.is_finite() else position
 var standing_facing: Vector2i:
 	get: return occupied_cell() - grid.cell_at(_bench_approach) if _bench_approach.is_finite() else facing
 var interaction_blocked: bool:
 	get: return menu_or_dialogue_open or is_seated
-var stamina := preload("res://features/player/stamina.gd").new()
+var stamina := Stamina.new()
+var walking_speed: float:
+	get: return tiles_per_second * Stamina.EXHAUSTED_SPEED_RATIO if stamina.exhausted else tiles_per_second
 var inventory: RefCounted
 var placement: Node
 var residents: Node
@@ -63,6 +67,7 @@ func configure(farm_grid: RefCounted, speed: float, start_cell: Vector2i, equipm
 	tiles_per_second = speed
 	_bench_approach = Vector2.INF
 	_rest_fire = NO_FIRE
+	on_ground = false
 	is_moving = false
 	_pending_direction = Vector2i.ZERO
 	position = grid.cell_center(start_cell)
@@ -143,19 +148,39 @@ func sit_by_fire(cell := NO_FIRE) -> bool:
 	if not _can_sit() or cell == NO_FIRE or not can_rest_at(cell):
 		return false
 	_rest_fire = cell
+	_begin_rest()
+	return true
+
+func sit_on_ground() -> bool:
+	if not _can_sit():
+		return false
+	on_ground = true
+	$Visual.speed_scale = 1.0
+	$Visual.play(&"sit_ground")
+	_begin_rest()
+	return true
+
+func _begin_rest() -> void:
 	_clear_movement_input()
 	$Tilling.clear_mouse_target()
 	refresh_visual()
-	return true
 
 func advance_rest(delta: float, sleeping: bool) -> void:
+	var mode := Stamina.Rest.NONE
 	if by_fire:
 		if not can_rest_at(_rest_fire):
 			stand_up()
 			return
 		# 마지막 프레임에는 남은 연료 시간만 회복에 반영한다.
 		delta = minf(delta, grid.campfires[_rest_fire])
-	stamina.rest(delta, is_seated, sleeping, by_fire)
+		mode = Stamina.Rest.FIRE
+	elif sleeping:
+		mode = Stamina.Rest.BED
+	elif on_ground:
+		mode = Stamina.Rest.GROUND
+	elif is_seated:
+		mode = Stamina.Rest.BENCH
+	stamina.rest(delta, mode)
 
 func holds_skewer(cell: Vector2i) -> bool:
 	return by_fire and _rest_fire == cell and cell.y == occupied_cell().y and grid.meals.has(cell) and not grid.meals[cell].ready
@@ -168,7 +193,7 @@ func can_sit_on_bench() -> bool:
 	if not _can_sit():
 		return false
 	var cell := occupied_cell() + facing
-	if grid.yard_props.get(cell, "") != "bench":
+	if grid.yard_props.get(cell, "") != "bench" and not grid.field_life.seat(cell):
 		return false
 	if cell == grid.village_bench_cell and grid.couple_home.at_village_bench():
 		return false
@@ -185,15 +210,16 @@ func sit_on_bench() -> void:
 	position = grid.yard_prop_foot(cell) + Vector2.DOWN * grid.tile_size / 32.0
 	facing = Vector2i.DOWN
 	diagonal_aim = Vector2i.ZERO
-	_clear_movement_input()
-	$Tilling.clear_mouse_target()
-	refresh_visual()
+	_begin_rest()
 	tile_changed.emit(occupied_cell())
 
 func stand_up() -> void:
-	stamina.rest(0.0, false, false)
-	if by_fire:
+	stamina.rest(0.0, Stamina.Rest.NONE)
+	if not _bench_approach.is_finite():
+		if on_ground and $Visual.frame > 0:
+			$Visual.play_backwards(&"sit_ground")
 		_rest_fire = NO_FIRE
+		on_ground = false
 		refresh_visual()
 		return
 	facing = standing_facing
@@ -280,7 +306,7 @@ func _physics_process(delta: float) -> void:
 	var before := position
 	var previous_cell := occupied_cell()
 	if direction != Vector2i.ZERO:
-		var destination: Vector2 = position + Vector2(direction).normalized() * tiles_per_second * grid.tile_size * delta
+		var destination: Vector2 = position + Vector2(direction).normalized() * walking_speed * grid.tile_size * delta
 		position = residents.walk_actor(self, position, destination) if residents != null else grid.walk_to(position, destination)
 	is_moving = not position.is_equal_approx(before)
 	if occupied_cell() != previous_cell:
@@ -300,16 +326,19 @@ func refresh_visual() -> void:
 		$CookingPose.scale = $Visual.scale
 		$CookingPose.flip_h = _rest_fire.x < occupied_cell().x
 	$FireSeat.visible = by_fire and not roasting
-	$Shadow.visible = not is_seated or by_fire
-	if is_seated:
-		$Visual.pause()
-		$Visual.animation = &"sit_fire" if by_fire else &"sit_down"
+	$Shadow.visible = not _bench_approach.is_finite()
+	# 일어나는 중에도 이동과 작업은 즉시 시작할 수 있다.
+	var rising: bool = $Visual.animation == &"sit_ground" and $Visual.get_playing_speed() < 0.0
+	if is_seated or (rising and not is_moving and not $Tilling.is_working() and not menu_or_dialogue_open):
+		if is_seated and not on_ground:
+			$Visual.pause()
+			$Visual.animation = &"sit_fire" if by_fire else &"sit_down"
 		$HeldItem.hide()
 		$WorkIndicator.hide()
 		return
 	var work = $Tilling
 	var prefix: StringName = work.work_animation if work.is_working() else &"hands"
-	$Visual.update_state(facing, is_moving, tiles_per_second, work.is_working(), prefix)
+	$Visual.update_state(facing, is_moving, walking_speed, work.is_working(), prefix)
 	if work.is_working() and work.active_action == "harvest":
 		$CropInHand.present(work.work_cell, work.progress)
 	else:
@@ -355,6 +384,9 @@ func refresh_visual() -> void:
 
 func _sync_held_item() -> void:
 	if grid == null:
+		return
+	if $Visual.animation == &"sit_ground":
+		$HeldItem.hide()
 		return
 	var item: Resource = inventory.selected_item() if inventory != null else null
 	if $Tilling.is_working() and ($Tilling.active_tool == bare_hands_tool or $CropInHand.visible):

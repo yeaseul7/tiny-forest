@@ -105,7 +105,7 @@ func run() -> void:
 	var ambient_label: Label = bubble.get_node("Line")
 	game._update_couple_ambient(6.1)
 	await process_frame
-	check(bubble.visible and ambient_label.text == Dialogue.STORIES[Dialogue.Topic.TEA][1][0], "평상 근처에서 은주의 혼잣말 말풍선을 표시")
+	check(bubble.visible and ambient_label.text == game.life.Lines["pair.2"], "평상 근처에서 은주의 혼잣말 말풍선을 표시")
 	check(bubble.size.y < 80.0 and bubble.size.y >= ambient_label.get_line_height(), "말풍선의 높이가 글줄 수에 맞는다")
 	var feet: PackedVector2Array = home.resident_feet()
 	check_bubble_anchor(bubble, (farm.get_global_transform_with_canvas() * feet[1]).x, "은주")
@@ -113,14 +113,14 @@ func run() -> void:
 		await capture("평상")
 	var eunju_x := bubble.position.x
 	game._update_couple_ambient(5.1)
-	check(bubble.visible and bubble.position.x < eunju_x and ambient_label.text == Dialogue.STORIES[Dialogue.Topic.TEA][1][1], "다음 말풍선은 왼쪽 성호 머리 위로 이동")
+	check(bubble.visible and bubble.position.x < eunju_x and ambient_label.text == game.life.Lines["pair.2b"], "다음 말풍선은 왼쪽 성호 머리 위로 이동")
 	check_bubble_anchor(bubble, (farm.get_global_transform_with_canvas() * feet[0]).x, "성호")
 	if not OS.get_cmdline_user_args().is_empty():
 		await capture("평상_성호")
 	player.get_node("Tilling").clear_mouse_target()
 	key(KEY_SPACE)
 	check(not panel.has_node("GardenReplies") and not game.affinity.answered("couple_garden"), "첫 재방문은 평상 인사로 이어짐")
-	check(game.affinity.score("seongho") == 2 and game.affinity.score("eunju") == 2, "평소 인사로 부부 호감도는 바뀌지 않음")
+	check(game.affinity.score("seongho") == 3 and game.affinity.score("eunju") == 2, "첫 평소 인사는 화자인 성호만 +1")
 	check_story(Dialogue.OUTDOOR_GREETING[0], 0, "재방문 Space에서 성호가 플레이어에게 말을 건다")
 	check(not bubble.visible, "말을 걸면 머리 위 말풍선을 즉시 숨긴다")
 	game._process(900.0)
@@ -168,6 +168,8 @@ func run() -> void:
 		check(not room.visible and not player.interaction_blocked, "대화 후 현관을 통해 퇴장")
 
 	var save_path: String = game._save.path
+	var daily_scores: Dictionary = game.affinity.snapshot()
+	check(game.affinity.score("eunju") == 3 and game.affinity.score("seongho") == 2 + game.affinity.days("seongho", "talk"), "창가에서 두 사람의 인사와 번역 전환을 구분")
 	game._save_enabled = false
 	game.queue_free()
 	await process_frame
@@ -177,7 +179,7 @@ func run() -> void:
 	change_scene_to_node(resumed)
 	await scene_changed
 	check(resumed._couple_dialogue.met, "농장을 다시 열어도 첫 만남을 반복하지 않음")
-	check(resumed.affinity.score("seongho") == 2 and resumed.affinity.score("eunju") == 2 and not resumed.affinity.answered("couple_garden") and resumed.affinity.answer_for("couple_dinner") == "accept", "재접속 뒤 부부 호감도와 선택 기록 복원")
+	check(resumed.affinity.snapshot() == daily_scores and not resumed.affinity.answered("couple_garden") and resumed.affinity.answer_for("couple_dinner") == "accept", "재접속 뒤 부부 호감도와 선택 기록 복원")
 	resumed.set_process(false)
 	var village_grid = resumed.grid
 	var village_home = village_grid.couple_home

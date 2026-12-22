@@ -3,6 +3,8 @@
 [ext_resource type="PackedScene" path="res://features/greeting/headman_room.tscn" id="room"]
 [ext_resource type="Script" path="res://features/shop/shop_room.gd" id="script"]
 [ext_resource type="Texture2D" path="res://assets/structures/shop_room.png" id="background"]
+[ext_resource type="Texture2D" path="res://assets/structures/request_board.png" id="board"]
+[ext_resource type="PackedScene" path="res://features/ui/tutorial_key.tscn" id="key"]
 [ext_resource type="Texture2D" path="res://assets/npcs/shopkeeper.png" id="keeper"]
 [ext_resource type="SpriteFrames" path="res://assets/npcs/shopkeeper_poses.tres" id="keeper_poses"]
 [ext_resource type="PackedScene" path="res://features/greeting/active_request_panel.tscn" id="request"]
@@ -37,17 +39,22 @@ texture = ExtResource("background")
 region_enabled = true
 region_rect = Rect2(114, 136, 115, 51)
 
-[node name="BoardSign" type="Button" parent="Layout"]
+[node name="BoardSign" type="TextureButton" parent="Layout"]
 visible = false
-offset_left = 193.0
-offset_top = 49.0
-offset_right = 269.0
-offset_bottom = 73.0
+offset_left = 197.0
+offset_top = 28.0
+offset_right = 257.0
+offset_bottom = 67.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_type_variation = &"DialogueChoice"
-text = "구해요!"
-tooltip_text = "의뢰 게시판 열기 (B)"
+texture_normal = ExtResource("board")
+ignore_texture_size = true
+stretch_mode = 0
+texture_filter = 1
+accessibility_name = "게시판"
+
+[node name="BoardHint" parent="." instance=ExtResource("key")]
+text = "Space"
 
 [node name="RequestCorner" type="VBoxContainer" parent="."]
 offset_left = 8.0

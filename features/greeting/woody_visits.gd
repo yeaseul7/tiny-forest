@@ -23,6 +23,8 @@ enum Step { IDLE, ARRIVE, TALK, LEAVE }
 var step := Step.IDLE
 var remaining := 0.0
 var pending_reply := ""
+var house_topic := ""
+var visiting_house := false
 var actor: Sprite2D
 var _player: Node2D
 var inventory: RefCounted:
@@ -51,7 +53,7 @@ func setup(player: Node2D, dialogue: CanvasLayer, body: Sprite2D, affinity: RefC
 		remaining = minf(remaining, FIRE_VISIT_GAP)
 
 func snapshot() -> Dictionary:
-	return {"remaining": remaining, "pending_reply": pending_reply}
+	return {"remaining": remaining, "pending_reply": "" if visiting_house else pending_reply}
 
 func reply_prompt() -> String:
 	return BLOCK_LINES[-1] if pending_reply == "block_reply" else FIRE_LINES[-1]
@@ -93,17 +95,24 @@ func tick(delta: float, available: bool, fire_visit_time: bool) -> void:
 		return
 	var grid = _player.grid
 	var here: Vector2i = _player.occupied_cell()
-	if not grid.home.has_point(here) or grid.is_farmland(here):
+	if not grid.home.has_point(here) or (grid.is_farmland(here) and house_topic == ""):
 		return
 	var inv = _player.inventory
 	var history = inv.progression.history
+	visiting_house = false
 	if not pending_reply.is_empty():
 		# 전수 직후 저장했다면 제작법은 다시 주지 않고 답변만 이어 간다.
 		_lines = [reply_prompt()]
-	elif block_ready(inv):
+	elif block_ready(inv) and house_topic != "house_done" and not grid.woody_indoors:
 		_lines = BLOCK_LINES
-	elif fire_visit_time and inv.progression.learned.has(BLOCK) and not _affinity.answered("fire_reply") and history.count("split", "wood") > 0:
+	elif fire_visit_time and house_topic != "house_done" and not grid.woody_indoors and inv.progression.learned.has(BLOCK) and not _affinity.answered("fire_reply") and history.count("split", "wood") > 0:
 		_lines = FIRE_LINES
+	elif house_topic != "":
+		visiting_house = true
+		if house_topic == "house_offer":
+			_lines = ["……물은 안 새고?" if grid.raining else "……아직도 여기서 자는 거야?", "여기서 계속 지낼 생각이면 슬슬 집을 짓는 게 좋을 것 같은데."]
+		else:
+			_lines = ["……다 됐어.", "문도 잘 닫히고, 비가 와도 물은 안 샐 거야.", "네 짐은 안에 옮겨 뒀어.", "어때? 마음에 들어?"]
 	else:
 		return
 	if not _find_space(grid, here):
@@ -120,19 +129,24 @@ func tick(delta: float, available: bool, fire_visit_time: bool) -> void:
 
 func _find_space(grid: RefCounted, here: Vector2i) -> bool:
 	var directions := [Vector2i.UP, Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN]
+	var spots: Array[Vector2i] = []
+	if visiting_house:
+		var front: Vector2i = grid.cabin_front(grid.cabin_lot.position).position
+		spots.append_array([front, front + Vector2i.RIGHT])
 	for side: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]:
-		var spot := here + side
+		spots.append(here + side)
+	for spot in spots:
 		_end = grid.cell_center(spot)
-		if grid.is_farmland(spot) or grid.has_storage_at(spot) or not grid.can_move(here, spot) or _end.distance_to(_player.position) < grid.tile_size * 0.75:
+		if (grid.is_farmland(spot) and not visiting_house) or grid.has_storage_at(spot) or (not visiting_house and not grid.can_move(here, spot)) or _end.distance_to(_player.position) < grid.tile_size * 0.75:
 			continue
 		for approach: Vector2i in directions:
 			var last := spot
 			for i in 3:
 				var next := last + approach
-				if next == here or not grid.can_move(last, next) or grid.is_farmland(next):
+				if next == here or not grid.can_move(last, next) or (not visiting_house and grid.is_farmland(next)):
 					break
 				last = next
-			if last != spot:
+			if last != spot and grid.can_move(spot + approach, spot):
 				_start = grid.cell_center(last)
 				return true
 	return false
@@ -149,13 +163,16 @@ func _advance(delta: float) -> void:
 				if step == Step.LEAVE:
 					actor.hide()
 					step = Step.IDLE
+					visiting_house = false
 					finished.emit()
 				else:
 					_say()
 
 func _say() -> void:
 	step = Step.TALK
-	if _lines == FIRE_LINES:
+	if visiting_house:
+		pending_reply = house_topic
+	elif _lines == FIRE_LINES:
 		pending_reply = "fire_reply"
 	actor.start_talking(_player)
 	_player.face_guide(actor.position)

@@ -4,12 +4,17 @@ const Food = preload("res://config/cooked_food.gd")
 
 const GRACE := 30.0
 const WARNING_SECONDS := 10.0
+const CHARCOAL := "charcoal"
+const CHARCOAL_COOK_RATE := 1.25
+const CHARCOAL_HEAT_RATE := 0.5
 enum Stage { COOKING, READY, WARNING, BURNT }
 
 var food: Food
+# 조리량과 완성 후 누적 열은 장작 기준으로 저장한다. 연료가 바뀌어도 진행률은 유지한다.
 var extra_heat := 0.0
+var fuel_queue: Array = []
 var remaining: float:
-	get: return GRACE - extra_heat
+	get: return seconds_for(GRACE - extra_heat, fuel_queue, true)
 var stage: Stage:
 	get:
 		if not ready:
@@ -28,17 +33,30 @@ func _init(dish: Food, seconds := 0.0, heat := 0.0) -> void:
 	elapsed = seconds
 	extra_heat = heat
 
-func advance(seconds: float) -> void:
+static func seconds_for(units: float, queue: Array, heating := false) -> float:
+	var total := 0.0
+	var rate := 1.0
+	for run in queue:
+		rate = 1.0
+		if run.id == CHARCOAL:
+			rate = CHARCOAL_HEAT_RATE if heating else CHARCOAL_COOK_RATE
+		if units <= run.seconds * rate:
+			break
+		units -= run.seconds * rate
+		total += run.seconds
+	return total + units / rate
+
+func advance(seconds: float, charcoal := false) -> void:
 	if burnt or seconds <= 0:
 		return
-	var cooking := minf(seconds, food.cook_seconds - elapsed)
-	elapsed += cooking
-	extra_heat = minf(GRACE, extra_heat + (seconds - cooking))
-	# 프레임별 누적 오차로 경계에서 한 프레임이 더 걸리지 않게 한다.
-	if remaining < 0.000001:
+	var rate := CHARCOAL_COOK_RATE if charcoal else 1.0
+	var cooking := minf(seconds, (food.cook_seconds - elapsed) / rate)
+	elapsed += cooking * rate
+	if food.cook_seconds - elapsed < 0.000001:
+		elapsed = food.cook_seconds
+	extra_heat += (seconds - cooking) * (CHARCOAL_HEAT_RATE if charcoal else 1.0)
+	if GRACE - extra_heat < 0.000001:
 		extra_heat = GRACE
-	elif absf(remaining - WARNING_SECONDS) < 0.000001:
-		extra_heat = GRACE - WARNING_SECONDS
 
 func snapshot() -> Array:
 	return [food.id, elapsed, extra_heat]

@@ -1,13 +1,14 @@
 extends ColorRect
 
 const MaterialList := preload("res://features/ui/material_list.gd")
-const ALL := "전체"
+const Categories := preload("res://config/item_categories.gd")
 const TABS := {
-	ALL: preload("res://assets/ui/workbench_grid.png"),
-	"농기구": preload("res://assets/items/hoe.png"),
-	"벌목 도구": preload("res://assets/items/wood.png"),
+	Categories.ALL: preload("res://assets/ui/workbench_grid.png"),
+	"재배": preload("res://assets/items/fertilizer.png"),
+	"도구": preload("res://assets/items/hoe.png"),
+	"재료": preload("res://assets/items/wood.png"),
 	"설치물": preload("res://assets/items/wooden_chest.png"),
-	"자원 가공품": preload("res://assets/items/fertilizer.png"),
+	"음식": preload("res://assets/items/snack.png"),
 }
 const SUMMARIES := {
 	"hoe": "흙을 일구는 도구",
@@ -20,7 +21,6 @@ const SUMMARIES := {
 	"fertilizer": "작물의 성장을 돕는 비료",
 	"twig_bundle": "나뭇가지 %d개 묶음",
 }
-var category := ALL
 var empty_slots: Array[Panel] = []
 @onready var quantity = %Quantity
 
@@ -47,16 +47,8 @@ func configure(model: RefCounted, actor: Node2D) -> void:
 	var row := %Header.get_node("%Title").get_parent()
 	row.add_child(hammer)
 	row.move_child(hammer, 0)
-	var categories := {}
-	for key in TABS:
-		categories[key] = "가공품" if key == "자원 가공품" else key
-	%Tabs.configure(categories, &"CraftTab")
-	for tab: Button in %Tabs.get_children():
-		tab.icon = TABS[tab.get_meta("kind")]
-		tab.custom_minimum_size = Vector2(88, 26)
-		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	%Tabs.category_chosen.connect(_category_chosen)
-	%Tabs.select(category)
+	%Tabs.configure(row, TABS.keys(), TABS)
+	%Tabs.filter_changed.connect(_filter_changed)
 	for i in %Offers.columns * 3:
 		var empty := Panel.new()
 		empty.theme_type_variation = &"RecipePaper"
@@ -88,6 +80,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func open() -> void:
+	%Tabs.select(Categories.ALL, false)
 	player.crafting_open = true
 	show()
 	_refresh()
@@ -125,19 +118,15 @@ func _set_max() -> void:
 	batches = maxi(1, inventory.max_craft_batches(selected))
 	_refresh()
 
-func _group(recipe: Resource) -> String:
-	return "설치물" if recipe.category == "가공 시설" else recipe.category
+func _listed(recipe: Resource) -> bool:
+	if inventory.progression.Life.ITEMS.has(recipe.product.id) and not inventory.progression.learned.has(recipe.id):
+		return false
+	return recipe.available or inventory.progression.learned.has(recipe.id)
 
 func _matches(recipe: Resource) -> bool:
-	return (category == ALL or _group(recipe) == category) and (recipe.available or inventory.progression.learned.has(recipe.id))
+	return _listed(recipe) and %Tabs.matches(recipe.product)
 
-func _category_chosen(value: String) -> void:
-	if not job.recipe_id.is_empty():
-		return
-	%Tabs.select(value)
-	if value == category:
-		return
-	category = value
+func _filter_changed() -> void:
 	%ListScroll.scroll_vertical = 0
 	selected = ""
 	batches = 1
@@ -149,6 +138,12 @@ func _refresh() -> void:
 		return
 	var busy := not job.recipe_id.is_empty()
 	var recipes: Dictionary = inventory.progression.recipes
+	if %Tabs.is_filtered():
+		var products: Array[Resource] = []
+		for entry: Resource in recipes.values():
+			if _listed(entry):
+				products.append(entry.product)
+		%Tabs.update_subgroups(products)
 	if not recipes.has(selected) or not _matches(recipes[selected]):
 		selected = ""
 		for recipe: Resource in recipes.values():
@@ -161,7 +156,10 @@ func _refresh() -> void:
 	%Paper.visible = not selected.is_empty()
 	%NoOffers.visible = selected.is_empty()
 	%ListScroll.get_parent().visible = not selected.is_empty()
+	%Tabs.set_busy(busy)
 	if selected.is_empty():
+		for card in slots.values():
+			card.hide()
 		return
 	var limit: int = inventory.max_craft_batches(selected)
 	batches = job.batches if busy else clampi(batches, 1, maxi(1, limit))
@@ -169,13 +167,15 @@ func _refresh() -> void:
 	var count := 0
 	for recipe: Resource in recipes.values():
 		var id: String = recipe.id
+		if not slots.has(id) and inventory.progression.Life.ITEMS.has(recipe.product.id) and not inventory.progression.learned.has(id):
+			continue
 		if not slots.has(id):
 			var slot := CARD.instantiate() as Button
 			slot.pressed.connect(_select.bind(id))
 			%Offers.add_child(slot)
 			var index := slots.size()
 			for other: String in slots:
-				if TABS.keys().find(_group(recipes[other])) > TABS.keys().find(_group(recipe)):
+				if TABS.keys().find(Categories.group(recipes[other].product)) > TABS.keys().find(Categories.group(recipe.product)):
 					index = mini(index, slots[other].get_index())
 			%Offers.move_child(slot, index)
 			slots[id] = slot
@@ -192,13 +192,13 @@ func _refresh() -> void:
 	var recipe: Resource = inventory.progression.recipes[selected]
 	%Result.present(recipe, inventory, slots[selected].requirement)
 	MaterialList.populate(%Materials, inventory, recipe.materials, MaterialList.Mode.STOCK, batches)
-	for tab in %Tabs.get_children():
-		tab.disabled = busy
 	var progress = inventory.progression
 	%CancelCraft.visible = busy
 	%Quantity.visible = progress.learned.has(selected) and recipe.product.kind != recipe.product.Kind.TOOL and recipe.batch_limit != 1
 	%Status.text = slots[selected].requirement
 	%Status.visible = not %Status.text.is_empty()
+	%Unlock.text = inventory.unlock_label(selected)
+	%Unlock.visible = not %Status.visible and not %Unlock.text.is_empty()
 	%Meter.visible = busy
 	%Meter.value = job.elapsed / job.duration if busy else 0.0
 	quantity.present(batches, limit, busy, tr("회"))
@@ -208,6 +208,8 @@ func _refresh() -> void:
 	match recipe.product.id:
 		"wooden_fence": summary = summary % recipe.output_count
 		"twig_bundle": summary = summary % recipe.materials.twig
+	if not progress.learned.has(selected) and slots[selected].requirement.is_empty() and recipe.listed_in_shop:
+		summary = tr("상점에서 배우기")
 	%Description.text = summary
 	%Make.disabled = busy or not reason.is_empty()
 	%Make.visible = not busy
@@ -233,13 +235,10 @@ func _craft_failed(reason: String) -> void:
 		_show_feedback(reason)
 	_refresh()
 
-func _received(item: Resource, amount: int) -> void:
+func _received(_item: Resource, _amount: int) -> void:
 	%Chime.play()
-	_show_feedback(tr("제작 완료 · %s +%d") % [tr(item.display_name), amount], item.icon)
 
-func _show_feedback(message: String, icon: Texture2D = null) -> void:
-	%PickupIcon.texture = icon
-	%PickupIcon.visible = icon != null
+func _show_feedback(message: String) -> void:
 	%PickupText.text = message
 	%Acquired.show()
 	%Acquired.modulate.a = 1.0

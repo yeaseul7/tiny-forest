@@ -36,6 +36,10 @@ func run() -> void:
 	game.calendar.played_seconds = 680
 	game._process(0.0)
 	player.refresh_visual()
+	if capture:
+		key(KEY_I)
+		await shot(game, "bag-reference")
+		key(KEY_I)
 	key(KEY_SPACE)
 	check(grid.campfires.get(target) == 300.0, "최초 Space 점화")
 	grid.advance_campfires(78)
@@ -45,13 +49,17 @@ func run() -> void:
 		quit(1)
 		return
 	await shot(game, "cook-menu")
+	await process_frame
+	await process_frame
+	key(KEY_RIGHT)
+	await process_frame
 	key(KEY_ENTER)
 	await process_frame
-	check(ui.get_node("Frame").visible, "키보드로 요리 선택")
+	check(ui.selected and ui.slots[ui.selected.id].has_focus() and ui.visible, "키보드로 요리 선택")
 	key(KEY_ESCAPE)
-	check(ui.visible and ui.get_node("Menu").visible, "Esc로 모닥불 메뉴 복귀")
-	await press(ui.get_node("%Recipes"))
-	check(ui.get_node("Frame").visible, "요리창 열기")
+	check(not ui.visible and not player.crafting_open, "Esc로 모닥불 닫기")
+	key(KEY_SPACE)
+	check(ui.visible and ui.get_node("%Slots").visible, "한 번에 연료와 조리법 표시")
 	await press(ui.slots.roast_sweet_potato)
 	check(ui.selected.id == "roast_sweet_potato" and ui.get_node("%Gain").text == "+30", "군고구마 선택과 회복량")
 	check(not ui.slots.roast_spinach.get_node("Slot/Lock").visible, "기본 조리법 잠금 표시 없음")
@@ -71,7 +79,7 @@ func run() -> void:
 	check(ui.visible and ui.get_node("%Cancel").visible, "조리 중 관리 메뉴")
 	await press(ui.get_node("%Rest"))
 	game._process(6.0)
-	check(player.by_fire and player.stamina.current == 46 and grid.meals[target].elapsed == 6.0, "조리와 휴식 병행")
+	check(player.by_fire and player.stamina.current == 76 and grid.meals[target].elapsed == 6.0, "조리와 휴식 병행")
 	await shot(game, "cook-rest")
 	key(KEY_SPACE)
 	var work = player.get_node("Tilling")
@@ -123,6 +131,7 @@ func run() -> void:
 	check(inv.eat("roast_sweet_potato", player.stamina) and player.stamina.current == 100, "섭취 시 상한 100")
 	check_recipes(grid, inv, player, target)
 	check_parallel(grid, inv, target)
+	game = await check_charcoal(game, target)
 	game.get_node("Farm/Chests").set_loaded(false)
 	game.get_node("GatherPickup").stop()
 	unload_current_scene()
@@ -130,6 +139,126 @@ func run() -> void:
 	clean_files()
 	print("모닥불 요리 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(int(failures > 0))
+
+func check_charcoal(game, target: Vector2i):
+	var grid = game.grid
+	var inv = game.inventory
+	var ui = game.get_node("HUD/Cooking")
+	var player = game.get_node("Farm/Player")
+	grid.campfires.erase(target + Vector2i.DOWN)
+	inv.add_item("split_firewood", 4)
+	inv.add_item("charcoal", 5)
+	inv.add_item("sweet_potato", 3)
+	inv.assign_slot(7, "charcoal")
+	inv.select_slot(7)
+	player.get_node("Tilling").clear_mouse_target()
+	player.refresh_visual()
+	key(KEY_SPACE)
+	check(grid.current_fuel(target) == "charcoal" and grid.campfires[target] == 900.0 and inv.quantity("charcoal") == 4, "숯을 들고 Space로 점화")
+	inv.select_slot(9)
+	if not grid.campfires[target]:
+		return game
+	game._process(0.0)
+	await shot(game, "coal-field")
+	ui.open(target)
+	await shot(game, "coal-idle")
+	await press(ui.slots.roast_sweet_potato)
+	check(ui.get_node("%Seconds").text == tr("%s초") % "12", "숯불 군고구마 12초")
+	await shot(game, "coal-recipe")
+	ui.close()
+	grid.advance_campfires(878)
+	grid.add_fuel(target, inv, "split_firewood")
+	check(grid.start_cooking(target, "roast_sweet_potato", inv), "숯에서 장작으로 바뀌는 조리")
+	grid.advance_campfires(12)
+	check(grid.meals[target].ready and grid.meals[target].remaining == 35.0, "남은 숯 10초와 장작 25초로 가열 예측")
+	grid.advance_campfires(11)
+	check(grid.current_fuel(target) == "split_firewood" and grid.meals[target].remaining == 24.0, "열 누적 유지와 장작 복귀")
+	grid.take_meal(target, inv, false)
+	grid.advance_campfires(297)
+	ui.open(target)
+	await press(ui.get_node("%Coal/Add"))
+	check(ui.visible and ui.get_node("%Next/Tool").texture == inv.catalog.charcoal.icon, "연료를 더하면 창을 유지하고 다음 연료를 즉시 표시")
+	await press(ui.get_node("%Wood/Add"))
+	check(grid.campfires[target] == 1202.0 and grid.current_fuel(target) == "split_firewood", "메뉴에서 숯과 장작 추가 후 장작 우선")
+	check(ui.get_node("%Later/Tool").texture == inv.catalog.split_firewood.icon, "세 번째 연료도 투입 순서대로 표시")
+	await shot(game, "coal-menu")
+	if capture:
+		root.size = Vector2i(1408, 896)
+		await shot(game, "coal-large")
+		root.size = Vector2i(704, 448)
+		await process_frame
+	if "--languages" in OS.get_cmdline_user_args():
+		await check_fuel_layout(game, ui)
+	ui.close()
+	check(grid.start_cooking(target, "roast_sweet_potato", inv), "장작 2초 뒤 숯으로 조리")
+	check(game._save_game(), "혼합 연료 및 조리 저장")
+	game = await open_farm()
+	game.set_process(false)
+	grid = game.grid
+	inv = game.inventory
+	ui = game.get_node("HUD/Cooking")
+	check(grid.fuel_queues.get(target, []).size() == 3 and grid.meals.has(target), "연료 세 구간과 요리 복원")
+	if not grid.meals.has(target):
+		return game
+	grid.advance_campfires(6)
+	check(grid.current_fuel(target) == "charcoal" and grid.meals[target].elapsed == 7.0, "장작 2초와 숯 4초를 나눠 계산")
+	ui.open(target)
+	await shot(game, "coal-cooking")
+	check(ui.get_node("%Next/Tool").texture == inv.catalog.split_firewood.icon and ui.get_node("%Heat").value == 7, "다음 연료와 조리 게이지 표시")
+	grid.advance_campfires(6.4)
+	check(grid.meals[target].ready and grid.meals[target].remaining == 60.0, "연료 전환 시점까지 반영해 12.4초에 완성")
+	grid.advance_campfires(50)
+	await shot(game, "coal-warning")
+	if "--languages" in OS.get_cmdline_user_args():
+		await check_fuel_layout(game, ui)
+	check(grid.meals[target].stage == grid.Meal.Stage.WARNING, "숯불 마지막 10초 경고")
+	grid.advance_campfires(10)
+	check(grid.meals[target].burnt, "숯불 완성 60초 뒤 탐")
+	ui.close()
+	grid.advance_campfires(829.6)
+	check(grid.current_fuel(target) == "split_firewood" and is_equal_approx(grid.campfires[target], 300.0), "마지막 장작 전환")
+	for i in 2:
+		grid.add_fuel(target, inv, "charcoal")
+	check(grid.fuel_queues[target].size() == 2 and grid.fuel_queues[target][1].seconds == 1800, "연속 숯 합치기")
+	ui.open(target)
+	check(ui.get_node("%Next/Tool").texture == inv.catalog.charcoal.icon and ui.get_node("%Later/Tool").texture == inv.catalog.charcoal.icon, "같은 연료도 한 칸에 한 개씩 대기")
+	ui.close()
+	check(not grid._valid_fuel_queue(grid.fuel_queues[target], 300.0), "저장된 연료 합계 불일치 거절")
+	grid.set_raining(true)
+	grid.advance_campfires(1)
+	check(grid.current_fuel(target).is_empty() and not grid.fuel_queues.has(target), "비에 대기 연료까지 소화")
+	grid.set_raining(false)
+	grid.discard_burnt(target, inv)
+	grid.add_fuel(target, inv, "charcoal")
+	grid.add_fuel(target, inv, "split_firewood")
+	check(game._save_game(), "음식 없는 화로 저장")
+	game = await open_farm()
+	game.set_process(false)
+	grid = game.grid
+	check(not grid.meals.has(target) and grid.current_fuel(target) == "charcoal" and grid.campfires[target] == 1200.0, "조리 전에도 연료 순서 복원")
+	grid.tend_fire(target, game.inventory)
+	check(not grid.fuel_queues.has(target) and grid.campfires[target] == 0, "직접 소화하면 전체 연료 제거")
+	return game
+
+func check_fuel_layout(game, ui) -> void:
+	var controls = game.get_node("HUD/Controls")
+	var original := TranslationServer.get_locale()
+	var scale_index: int = controls._scale_index
+	for lang in ["en", "ja", "zh_CN", "ko"]:
+		TranslationServer.set_locale(lang)
+		root.size = Vector2i(512, 336)
+		controls._scale_index = 4
+		controls._apply_scale()
+		await process_frame
+		await process_frame
+		var panel: Rect2 = ui.get_node("Menu").get_global_rect()
+		check(root.get_visible_rect().encloses(panel) and panel.grow(-6).encloses(ui.get_node("Menu/Choices").get_global_rect()), lang + " 혼합 연료 메뉴 여백 유지")
+		await shot(game, ("coal-ready-" if ui.get_node("%Flow").visible else "coal-order-") + lang)
+	TranslationServer.set_locale(original)
+	root.size = Vector2i(704, 448)
+	controls._scale_index = scale_index
+	controls._apply_scale()
+	await process_frame
 
 func check_recipes(grid, inv, player, target: Vector2i) -> void:
 	var recipes := {"spinach": [5,12], "young_radish": [7,16], "zucchini": [10,23], "autumn_radish": [8,18], "sweet_potato": [15,30], "winter_carrot": [10,24]}
@@ -174,7 +303,7 @@ func check_layout(game, ui) -> void:
 		ui._select(ui.selected)
 		await process_frame
 		await process_frame
-		var frame: Rect2 = ui.get_node("Frame").get_global_rect()
+		var frame: Rect2 = ui.get_node("Menu").get_global_rect()
 		check(root.get_visible_rect().encloses(frame) and frame.encloses(ui.get_node("%Start").get_global_rect()), lang + " 좁은 창과 최대 배율에서 요리 버튼 표시")
 		await shot(game, "cook-" + lang)
 	TranslationServer.set_locale(original)

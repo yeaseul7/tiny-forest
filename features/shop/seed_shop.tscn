@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://features/shop/trade_header.tscn" id="trade_header"]
 
 [ext_resource type="PackedScene" path="res://features/shop/trade_catalog.tscn" id="trade_catalog"]
+[ext_resource type="Script" path="res://features/shop/category_tabs.gd" id="category_tabs"]
 
 [ext_resource type="PackedScene" path="res://features/shop/trade_detail.tscn" id="trade_detail"]
 
@@ -78,18 +79,19 @@ unique_name_in_owner = true
 visible = false
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 148
-offset_top = 20
-offset_right = -26
-offset_bottom = -20
-theme_override_constants/separation = 4
+offset_left = 146
+offset_top = 15
+offset_right = -24
+offset_bottom = -15
+theme_override_constants/separation = 2
+alignment = 1
 
 [node name="Response" type="HBoxContainer" parent="Dialogue/BargainChoices"]
 theme_override_constants/separation = 8
 
 [node name="Bubble" type="PanelContainer" parent="Dialogue/BargainChoices/Response"]
 theme_type_variation = &"SpeechBubble"
-size_flags_horizontal = 3
+size_flags_horizontal = 0
 
 [node name="Reaction" type="Label" parent="Dialogue/BargainChoices/Response/Bubble"]
 unique_name_in_owner = true
@@ -100,6 +102,7 @@ autowrap_mode = 3
 [node name="SaleDone" type="HBoxContainer" parent="Dialogue/BargainChoices/Response"]
 unique_name_in_owner = true
 visible = false
+size_flags_horizontal = 10
 theme_override_constants/separation = 3
 
 [node name="Check" type="TextureRect" parent="Dialogue/BargainChoices/Response/SaleDone"]
@@ -107,11 +110,13 @@ texture = ExtResource("check")
 stretch_mode = 3
 
 [node name="Receipt" type="Label" parent="Dialogue/BargainChoices/Response/SaleDone"]
+unique_name_in_owner = true
 theme_type_variation = &"OfferGain"
-text = "거래 완료"
+vertical_alignment = 1
 
 [node name="Goods" type="HBoxContainer" parent="Dialogue/BargainChoices"]
-theme_override_constants/separation = 6
+theme_override_constants/separation = 8
+alignment = 1
 size_flags_vertical = 3
 
 [node name="CropIcon" type="TextureRect" parent="Dialogue/BargainChoices/Goods"]
@@ -121,21 +126,23 @@ size_flags_vertical = 4
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Produce" type="VBoxContainer" parent="Dialogue/BargainChoices/Goods"]
-size_flags_horizontal = 3
-alignment = 1
-theme_override_constants/separation = 2
-
-[node name="CropName" type="Label" parent="Dialogue/BargainChoices/Goods/Produce"]
+[node name="CropName" type="Label" parent="Dialogue/BargainChoices/Goods"]
 unique_name_in_owner = true
 theme_type_variation = &"RecipeHeading"
-text_overrun_behavior = 3
+vertical_alignment = 1
 
-[node name="BasePrice" type="Label" parent="Dialogue/BargainChoices/Goods/Produce"]
+[node name="BasePrice" type="Label" parent="Dialogue/BargainChoices/Goods"]
 unique_name_in_owner = true
 theme_type_variation = &"OfferNote"
+vertical_alignment = 1
+
+[node name="Divider" type="VSeparator" parent="Dialogue/BargainChoices/Goods"]
+size_flags_vertical = 4
+custom_minimum_size = Vector2(5, 16)
+theme_type_variation = &"OfferDivider"
 
 [node name="Quote" type="HBoxContainer" parent="Dialogue/BargainChoices/Goods"]
+unique_name_in_owner = true
 size_flags_vertical = 4
 theme_override_constants/separation = 4
 
@@ -150,37 +157,33 @@ unique_name_in_owner = true
 theme_type_variation = &"OfferTotal"
 vertical_alignment = 1
 
-[node name="Extra" type="Label" parent="Dialogue/BargainChoices/Goods/Quote/OfferTotal"]
+[node name="Extra" type="Label" parent="Dialogue/BargainChoices/Goods/Quote"]
 unique_name_in_owner = true
 theme_type_variation = &"OfferGain"
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 0
-horizontal_alignment = 2
+vertical_alignment = 1
 
-[node name="Adjust" type="VBoxContainer" parent="Dialogue/BargainChoices"]
+[node name="Adjust" type="HBoxContainer" parent="Dialogue/BargainChoices"]
 unique_name_in_owner = true
-theme_override_constants/separation = 0
+theme_override_constants/separation = 8
+
+[node name="MinPrice" type="Label" parent="Dialogue/BargainChoices/Adjust"]
+unique_name_in_owner = true
+theme_type_variation = &"OfferNote"
+vertical_alignment = 1
 
 [node name="PriceSlider" type="HSlider" parent="Dialogue/BargainChoices/Adjust"]
 unique_name_in_owner = true
 theme_type_variation = &"OfferSlider"
-custom_minimum_size = Vector2(0, 28)
+custom_minimum_size = Vector2(0, 26)
+size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
 scrollable = false
+ticks_on_borders = true
 
-[node name="Bounds" type="HBoxContainer" parent="Dialogue/BargainChoices/Adjust"]
-
-[node name="MinPrice" type="Label" parent="Dialogue/BargainChoices/Adjust/Bounds"]
+[node name="MaxPrice" type="Label" parent="Dialogue/BargainChoices/Adjust"]
 unique_name_in_owner = true
 theme_type_variation = &"OfferNote"
-size_flags_horizontal = 3
-
-[node name="MaxPrice" type="Label" parent="Dialogue/BargainChoices/Adjust/Bounds"]
-unique_name_in_owner = true
-theme_type_variation = &"OfferNote"
+vertical_alignment = 1
 
 [node name="BottomRule" type="HSeparator" parent="Dialogue/BargainChoices"]
 unique_name_in_owner = true
@@ -210,7 +213,7 @@ text = "거래하기"
 [node name="BargainReplies" type="VBoxContainer" parent="Dialogue/BargainChoices"]
 unique_name_in_owner = true
 visible = false
-theme_override_constants/separation = 4
+theme_override_constants/separation = 1
 
 [node name="ThanksReply" parent="Dialogue/BargainChoices/BargainReplies" instance=ExtResource("reply")]
 unique_name_in_owner = true
@@ -313,66 +316,86 @@ anchor_right = 0.5
 anchor_bottom = 0.5
 mouse_filter = 2
 visible = false
-offset_left = -240
-offset_top = -151
-offset_right = 240
-offset_bottom = 151
+offset_left = -268
+offset_top = -174
+offset_right = 268
+offset_bottom = 174
+
+[node name="Backing" type="Panel" parent="Trade"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 7
+offset_right = -7
+offset_top = 7
+offset_bottom = -7
+theme_type_variation = &"WalnutBacking"
+mouse_filter = 2
 
 [node name="Margin" type="MarginContainer" parent="Trade"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_right = 10
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_bottom = 10
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_bottom = 18
 
 [node name="Layout" type="VBoxContainer" parent="Trade/Margin"]
 theme_override_constants/separation = 7
 
 [node name="Header" parent="Trade/Margin/Layout" instance=ExtResource("trade_header")]
 unique_name_in_owner = true
+texture = null
+
+[node name="Categories" type="HBoxContainer" parent="Trade/Margin/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 22)
+theme_override_constants/separation = 4
+script = ExtResource("category_tabs")
 
 [node name="Content" type="HBoxContainer" parent="Trade/Margin/Layout"]
 unique_name_in_owner = true
 size_flags_vertical = 3
 theme_override_constants/separation = 10
 
-[node name="Catalog" parent="Trade/Margin/Layout/Content" instance=ExtResource("trade_catalog")]
+[node name="ListCard" type="PanelContainer" parent="Trade/Margin/Layout/Content"]
 unique_name_in_owner = true
-size_flags_horizontal = 1
-custom_minimum_size = Vector2(204, 0)
+theme_type_variation = &"RecipeDetail"
+custom_minimum_size = Vector2(224, 0)
 
-[node name="Divider" type="ColorRect" parent="Trade/Margin/Layout/Content"]
+[node name="Catalog" parent="Trade/Margin/Layout/Content/ListCard" instance=ExtResource("trade_catalog")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(1, 0)
-mouse_filter = 2
-color = Color(0.68, 0.48, 0.30, 0.58)
 
-[node name="Details" type="VBoxContainer" parent="Trade/Margin/Layout/Content"]
+[node name="DetailCard" type="PanelContainer" parent="Trade/Margin/Layout/Content"]
 unique_name_in_owner = true
+theme_type_variation = &"RecipeDetail"
 size_flags_horizontal = 3
-size_flags_stretch_ratio = 0.45
-theme_override_constants/separation = 8
 
-[node name="DetailScroll" type="ScrollContainer" parent="Trade/Margin/Layout/Content/Details"]
+[node name="Details" type="VBoxContainer" parent="Trade/Margin/Layout/Content/DetailCard"]
+unique_name_in_owner = true
+theme_override_constants/separation = 6
+
+[node name="DetailScroll" type="ScrollContainer" parent="Trade/Margin/Layout/Content/DetailCard/Details"]
 unique_name_in_owner = true
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 follow_focus = true
 
-[node name="ProductDetail" parent="Trade/Margin/Layout/Content/Details/DetailScroll" instance=ExtResource("trade_detail")]
+[node name="ProductDetail" parent="Trade/Margin/Layout/Content/DetailCard/Details/DetailScroll" instance=ExtResource("trade_detail")]
 unique_name_in_owner = true
 size_flags_horizontal = 3
 
-[node name="Actions" parent="Trade/Margin/Layout/Content/Details" instance=ExtResource("trade_controls")]
+[node name="Actions" parent="Trade/Margin/Layout/Content/DetailCard/Details" instance=ExtResource("trade_controls")]
 unique_name_in_owner = true
 
-[node name="Empty" type="CenterContainer" parent="Trade/Margin/Layout"]
+[node name="Empty" type="PanelContainer" parent="Trade/Margin/Layout"]
+theme_type_variation = &"RecipeDetail"
 unique_name_in_owner = true
 size_flags_vertical = 3
 visible = false
 
 [node name="Stack" type="VBoxContainer" parent="Trade/Margin/Layout/Empty"]
+size_flags_horizontal = 4
+size_flags_vertical = 4
 theme_override_constants/separation = 12
 
 [node name="EmptyIcon" type="TextureRect" parent="Trade/Margin/Layout/Empty/Stack"]

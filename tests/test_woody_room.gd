@@ -168,6 +168,6 @@ func check_rainy_visit(room: Control, greeting: Node) -> void:
 	check(greeting.talking_to_woody, "가까이서 Space로 다시 대화")
 	key(KEY_SPACE)
 	await process_frame
-	check(greeting.talking_to_woody and greeting.get_node("Dialogue/Speech").get_parsed_text().contains("벌목 도구"), "실내에서도 재료 다음에 제작대 메뉴를 안내")
+	check(greeting.talking_to_woody and greeting.get_node("Dialogue/Speech").get_parsed_text().contains("‘도구’"), "실내에서도 재료 다음에 제작대 메뉴를 안내")
 	key(KEY_SPACE)
 	await process_frame

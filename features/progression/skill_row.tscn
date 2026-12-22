@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Texture2D" path="res://assets/ui/nameplate.png" id="wood"]
+[ext_resource type="Texture2D" path="res://assets/ui/crafting_lock.png" id="lock"]
 [ext_resource type="Script" path="res://features/progression/skill_status.gd" id="status"]
 
 [node name="Status" type="NinePatchRect"]
@@ -8,43 +9,61 @@ script = ExtResource("status")
 texture = ExtResource("wood")
 patch_margin_left = 8
 patch_margin_right = 8
-patch_margin_top = 6
-patch_margin_bottom = 6
-custom_minimum_size = Vector2(0, 64)
+patch_margin_top = 8
+patch_margin_bottom = 8
+custom_minimum_size = Vector2(0, 46)
 mouse_filter = 2
 
 [node name="Icon" type="TextureRect" parent="."]
-offset_left = 10
-offset_top = 9
-offset_right = 34
-offset_bottom = 33
+offset_left = 12
+offset_top = 10
+offset_right = 38
+offset_bottom = 36
 expand_mode = 1
 stretch_mode = 5
 mouse_filter = 2
 
 [node name="Title" type="Label" parent="."]
-anchor_right = 1.0
-offset_left = 40
-offset_top = 9
-offset_right = -10
-offset_bottom = 30
-text_overrun_behavior = 3
+offset_left = 44
+offset_top = 14
+offset_right = 84
+offset_bottom = 33
 theme_type_variation = &"WoodTitle"
+vertical_alignment = 1
+mouse_filter = 2
 
 [node name="Gauge" type="ProgressBar" parent="."]
 anchor_right = 1.0
-offset_left = 12
-offset_right = -12
-offset_top = 35
-offset_bottom = 42
+offset_left = 88
+offset_right = -82
+offset_top = 17
+offset_bottom = 29
+theme_type_variation = &"TimeGauge"
+max_value = 1.0
+step = 0.0
 show_percentage = false
 mouse_filter = 2
 
-[node name="Summary" type="Label" parent="."]
+[node name="NextRank" type="Label" parent="."]
+anchor_left = 1.0
 anchor_right = 1.0
-offset_left = 12
-offset_right = -12
-offset_top = 43
-offset_bottom = 58
-horizontal_alignment = 2
+offset_left = -72
+offset_right = -32
+offset_top = 14
+offset_bottom = 33
+horizontal_alignment = 1
+vertical_alignment = 1
 theme_type_variation = &"WoodTitle"
+mouse_filter = 2
+
+[node name="Lock" type="TextureRect" parent="."]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -30
+offset_top = 15
+offset_right = -14
+offset_bottom = 31
+texture = ExtResource("lock")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2

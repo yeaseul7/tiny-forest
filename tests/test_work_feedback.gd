@@ -111,6 +111,12 @@ func run() -> void:
 	popup.dismiss()
 	progress.record_action("plant")
 	check(not popup.visible, "최고 레벨에서는 획득 알림 없음")
+	for sample in [["chop", "logging", 4, 0.4], ["gather", "foraging", 1, 0.2], ["place", "installation", 2, 0.25]]:
+		progress.record_action(sample[0])
+		popup._process(0.5)
+		check(popup.visible and popup.get_node("Row/Icon").texture == progress.skills[sample[1]].icon, "%s 작업의 분야 아이콘" % sample[1])
+		check(amount.text == tr("+%d XP") % sample[2] and is_equal_approx(bar.ratio, sample[3]), "%s 획득량과 진행도" % sample[1])
+		popup.dismiss()
 	await preload("res://tests/work_fixture.gd").finish_scene(scene)
 	print("Work feedback checks: %d, failures: %d" % [checks, failures])
 	quit(1 if failures else 0)

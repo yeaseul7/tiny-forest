@@ -20,7 +20,7 @@ func run() -> void:
 	shop.get_node("%BuyMenu").pressed.emit()
 	scene.inventory.add_item("hoe")
 	scene.inventory.money = 10000
-	shop._choose_category(0)
+	shop.categories.select("도구")
 	shop._select("hoe")
 	scene.inventory.changed.emit()
 	await capture("shop")

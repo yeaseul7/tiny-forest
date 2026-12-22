@@ -20,6 +20,7 @@ func run() -> void:
 	player.set_physics_process(false)
 	visual.update_state(Vector2i.DOWN, false, 5.0)
 	check(visual.animation == &"idle_down" and visual.frame == 3, "정면 정지 시 마지막 대기 프레임 표시")
+	check_ground_rest(player, visual)
 	var approved := Image.load_from_file("res://assets/concepts/character-style/farmer-braid-yellow.png")
 	var eyes := approved.get_region(Rect2i(17, 26, 15, 5))
 	for direction in [&"idle_down", &"walk_down"]:
@@ -143,6 +144,32 @@ func run() -> void:
 	scene.free()
 	print("Animation checks: %d, failures: %d" % [checks, failures])
 	quit(1 if failures else 0)
+
+func check_ground_rest(player: Node2D, visual: AnimatedSprite2D) -> void:
+	var frames := visual.sprite_frames
+	var foot := player.position
+	var offset := visual.offset
+	check(frames.get_frame_count(&"sit_ground") == 4 and not frames.get_animation_loop(&"sit_ground"), "양반다리로 앉는 네 자세를 한 번만 재생")
+	player.inventory.select_slot(3)
+	check(player.sit_on_ground() and visual.animation == &"sit_ground" and visual.is_playing(), "바닥 전용 동작으로 착석 시작")
+	for i in 4:
+		visual.frame = i
+		player.refresh_visual()
+		var frame := frames.get_frame_texture(&"sit_ground", i)
+		check(frame.get_size() == Vector2(48, 72) and frame.get_image().get_used_rect().end.y == 66, "바닥 휴식 %d번 발선" % i)
+		check(visual.frame == i and visual.offset == offset and player.position == foot, "착석 갱신 중 진행 프레임과 발 기준점 유지")
+		check(not player.get_node("HeldItem").visible and not player.get_node("FireSeat").visible, "자세 전환 중 손 도구와 그루터기 숨김")
+	visual.pause()
+	player.refresh_visual()
+	check(visual.frame == 3 and not visual.is_playing(), "양반다리 마지막 자세 유지")
+	player.stand_up()
+	check(visual.get_playing_speed() < 0 and not player.is_seated, "기립 시 즉시 조작을 허용하고 착석 동작 역재생")
+	player.is_moving = true
+	player.refresh_visual()
+	check(visual.animation == &"walk_down" and player.get_node("HeldItem").visible, "기립 중 이동 시 걷기와 도구 즉시 복원")
+	player.is_moving = false
+	player.inventory.select_slot(0)
+	player.refresh_visual()
 
 func check_ground_frames(visual: AnimatedSprite2D) -> void:
 	for direction in ["down", "left", "right", "up"]:

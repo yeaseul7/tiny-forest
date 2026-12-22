@@ -394,7 +394,7 @@ func tutorial_action() -> String:
 		cells = _till_row.size() if resolved.equipment.till_length > 1 else 1
 		if cells == 0:
 			return ""
-	var cost: float = _player.stamina.work_cost(resolved.action, resolved.equipment, cells)
+	var cost: float = _work_cost(resolved, cells)
 	return resolved.action if _player.stamina.can_afford(cost) else ""
 
 func try_start(from_click := false) -> bool:
@@ -425,7 +425,7 @@ func _start_resolved(cell: Vector2i, resolved: Dictionary) -> bool:
 			cells = _till_row.duplicate()
 		else:
 			cells.append(cell)
-	var cost: float = _player.stamina.work_cost(resolved.action, resolved.equipment, cells.size())
+	var cost: float = _work_cost(resolved, cells.size())
 	if not _player.stamina.can_afford(cost):
 		return false
 	active_action = resolved.action
@@ -508,8 +508,11 @@ func advance(delta: float) -> void:
 			subject = tree.id
 			applied = _grid.fell_tree(work_cell, _player.position, active_tool.leaves_stump)
 			if applied:
-				_player.inventory.add_item(tree.product.id, tree.yield_quantity)
-				wood_collected.emit(work_cell, tree.product.icon, tree.yield_quantity)
+				var drops: Dictionary = _grid.field_life.logs(tree, _player.inventory, work_cell)
+				_grid.field_life.long_log = Vector2i(-1, -1)
+				_player.inventory.exchange({}, drops)
+				for id: String in drops:
+					wood_collected.emit(work_cell, _player.inventory.catalog[id].icon, drops[id])
 		"uproot": applied = _grid.remove_stump(work_cell)
 		"split":
 			subject = "wood"
@@ -553,6 +556,12 @@ func advance(delta: float) -> void:
 		state = State.WORKING
 		cancel()
 
+func _work_cost(resolved: Dictionary, cells: int) -> float:
+	var cost: float = _player.stamina.work_cost(resolved.action, resolved.equipment, cells)
+	if resolved.action == "chop" and _player.inventory.progression.level("logging") >= 3:
+		cost *= 0.8
+	return cost
+
 func _can_apply(action: String, cell: Vector2i, equipment: Resource) -> bool:
 	if action == "weed_pull":
 		return _grid.has_weed(cell) and _player.inventory != null and _player.inventory.can_store("weed", 1)
@@ -572,7 +581,7 @@ func _can_apply(action: String, cell: Vector2i, equipment: Resource) -> bool:
 		"chop":
 			var inv = _player.inventory
 			var tree: Resource = _grid.tree_at(cell)
-			return _grid.tree_feet.has(cell) and equipment.max_tree_size >= tree.size_class and inv != null and inv.can_store(tree.product.id, tree.yield_quantity)
+			return _grid.tree_feet.has(cell) and equipment.max_tree_size >= tree.size_class and inv != null and not _grid.field_life.sites.has(cell) and inv.exchange({}, _grid.field_life.logs(tree, inv, cell), true)
 		"split": return equipment == tool and _grid.can_split_wood(cell, _player.inventory)
 		"uproot": return equipment == tool and _grid.stumps.has(cell)
 		"till": return _grid.can_till(cell)

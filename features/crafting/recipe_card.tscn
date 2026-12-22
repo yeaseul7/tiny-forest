@@ -7,8 +7,6 @@
 
 [ext_resource type="PackedScene" path="res://features/ui/catalog_slot.tscn" id="base"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/skill_unread_bubble.png" id="badge"]
-
 [node name="RecipeCard" instance=ExtResource("base")]
 custom_minimum_size = Vector2(56, 56)
 size_flags_horizontal = 0
@@ -33,14 +31,3 @@ texture = ExtResource("lock")
 texture_filter = 1
 expand_mode = 1
 stretch_mode = 5
-
-[node name="Mission" type="TextureRect" parent="Slot"]
-visible = false
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -15
-offset_top = 1
-offset_right = -1
-offset_bottom = 15
-mouse_filter = 2
-texture = ExtResource("badge")

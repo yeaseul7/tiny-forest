@@ -8,6 +8,7 @@ const Frame := preload("res://features/ui/wood_frame.tscn")
 const Emphasis := preload("res://assets/fonts/locale_emphasis.tres")
 const Coin := preload("res://assets/ui/shop_coin.png")
 const Portraits := {
+	"sundeok": preload("res://assets/npcs/sundeok_portrait.png"),
 	"shop": preload("res://assets/portraits/shopkeeper.png"),
 	"woody": preload("res://assets/portraits/woody.png"),
 	"headman": preload("res://assets/portraits/village_headman.png"),
@@ -29,6 +30,8 @@ var _hosts := []
 var _talk := Callable()
 var _focus := 0
 var _owns_pause := false
+var _tutorial := false
+var receipt_line := ""
 
 func configure(board: Board, shop: Control) -> void:
 	model = board
@@ -41,7 +44,11 @@ func open() -> void:
 	model.refresh()
 	_index = -1
 	_focus = 0
+	_tutorial = not model.tutorial_seen
 	_start()
+	if _tutorial:
+		model.tutorial_seen = true
+		committed.emit()
 
 # 납품은 해당 주민과 대화할 때만 가능하다. 거절하면 원래 대화가 이어진다.
 func meet(hosts: Array, talk: Callable) -> void:
@@ -69,6 +76,8 @@ func close() -> void:
 	if not visible:
 		return
 	hide()
+	_tutorial = false
+	receipt_line = ""
 	_hosts = []
 	_talk = Callable()
 	_index = -1
@@ -91,6 +100,9 @@ func _input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed("cancel_work"):
 		get_viewport().set_input_as_handled()
 		_back()
+	elif visible and _tutorial and (event.is_action_pressed("use_tool") or event.is_action_pressed("ui_accept")):
+		get_viewport().set_input_as_handled()
+		_show_notices()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and visible and model != null:
@@ -187,7 +199,10 @@ func _stamp(p: Control,status: int,right: int) -> int:
 func _heading(p: Control,c: Dictionary,status: int,w: int) -> void:
 	var atlas := AtlasTexture.new()
 	atlas.atlas = Portraits[c.who]
-	atlas.region = Rect2(0,0,144,144) if c.who=="shop" else Rect2(8,0,112,112)
+	match c.who:
+		"shop": atlas.region = Rect2(0,0,144,144)
+		"sundeok": atlas.region = Rect2(0,0,72,72)
+		_: atlas.region = Rect2(8,0,112,112)
 	_icon(p,atlas,Rect2(10,10,32,32))
 	var width := _stamp(p,status,w-10)
 	var name_label := _text(p,tr(Board.NAMES[c.who]),Rect2(43,10,w-width-55,32),MUTED,1)
@@ -216,9 +231,33 @@ func _select(i: int) -> void:
 	_focus = i
 	_redraw()
 
+func _show_notices() -> void:
+	_tutorial = false
+	_redraw()
+
+func _guide() -> void:
+	var f := _frame(388, 248)
+	_text(f, tr("게시판"), Rect2(19, 13, 300, 22), LIGHT, 2)
+	_button(f, "×", Rect2(348, 14, 20, 20), &"ShopClose", close)
+	var paper := _panel(f, &"SeasonCalendar", Rect2(12, 41, 364, 159))
+	var icons := [preload("res://assets/structures/request_board.png"), preload("res://assets/ui/shop_clock.png"), Coin]
+	var titles := [tr("부탁 고르기"), tr("기한 맞추기"), tr("보상 받기")]
+	var tips := [
+		tr("공고를 골라 한 번에 %d건까지 수락하세요.") % Board.LIMIT,
+		tr("수락한 다음 날까지 물건을 직접 준비하세요."),
+		tr("의뢰인과 대화할 때 ‘납품하기’를 누르세요."),
+	]
+	for i in titles.size():
+		var y := 14 + 47 * i
+		_icon(paper, icons[i], Rect2(14, y + 3, 32, 32))
+		_text(paper, titles[i], Rect2(56, y, 295, 18), INK, 1)
+		_text(paper, tips[i], Rect2(56, y + 18, 295, 20), INK)
+	var next := _button(f, tr("공고 보기"), Rect2(127, 209, 134, 24), &"TradeButton", _show_notices)
+	next.grab_focus()
+
 func _list() -> void:
 	var f := _frame(568,300)
-	_text(f,tr("구해요!"),Rect2(19,13,240,22),LIGHT,2)
+	_text(f,tr("게시판"),Rect2(19,13,240,22),LIGHT,2)
 	_text(f,tr("진행 중")+"  %d / %d" % [model.active_count(),Board.LIMIT],Rect2(300,14,209,20),LIGHT,0,HORIZONTAL_ALIGNMENT_RIGHT)
 	_button(f,"×",Rect2(528,14,20,20),&"ShopClose",close)
 	for i in model.cards.size():
@@ -266,7 +305,10 @@ func _detail() -> void:
 		"logging":tr("직접 벤") if c.id=="wood" else tr("직접 쪼갠")}[model.skill_of(c)]
 	_icon(paper,model.inventory.catalog[c.id].icon,Rect2(15,49,26,26))
 	_text(paper,source+" · "+_amount(c,c.has("until")),Rect2(49,42,247,39),INK,2)
-	_text(paper,tr("납품처")+" · "+tr(Board.PLACES[c.who]),Rect2(16,81,277,21),INK,1)
+	var note := tr("납품처")+" · "+tr(Board.PLACES[c.who])
+	if c.has("paid") and not _hosts.is_empty() and not receipt_line.is_empty():
+		note = tr(receipt_line)
+	_text(paper,note,Rect2(16,81,277,21),INK,1)
 	_icon(paper,Coin,Rect2(16,106,16,16))
 	_text(paper,tr("%d원")%model.price(c),Rect2(37,104,110,19),INK,1)
 	_text(paper,_time(c),Rect2(155,104,132,19),MUTED,0,HORIZONTAL_ALIGNMENT_RIGHT)
@@ -287,7 +329,9 @@ func _redraw() -> void:
 	for child in $Backdrop.get_children():
 		$Backdrop.remove_child(child)
 		child.queue_free()
-	if _hosts.is_empty():
+	if _tutorial:
+		_guide()
+	elif _hosts.is_empty():
 		_list()
 	if _index>=0:
 		if _hosts.is_empty():

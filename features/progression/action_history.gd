@@ -1,11 +1,14 @@
 extends RefCounted
 
+signal recorded(action: String, item: String, detail: String, amount: int)
+
 # 완료된 행동을 종류·품목·도구 또는 출처별로 합산한다. 플레이 시간에 따라 로그 행이 늘지 않는다.
 var records: Dictionary[String, int] = {}
 
 func record(action: String, item := "", detail := "", amount := 1) -> void:
 	var key := "/".join([action, item, detail])
 	records[key] = records.get(key, 0) + amount
+	recorded.emit(action, item, detail, amount)
 
 func count(action: String, item := "", detail := "") -> int:
 	return evaluate({"action": action, "items": [item] if item != "" else [], "detail": detail})

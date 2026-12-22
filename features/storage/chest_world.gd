@@ -62,7 +62,7 @@ func _sync_sprites() -> void:
 				fire.position = grid.cell_center(cell) + Vector2.DOWN * 10
 				add_child(fire)
 				fire_sprites[cell] = fire
-			fire_sprites[cell].set_burning(grid.campfires[cell] > 0.0)
+			fire_sprites[cell].set_burning(grid.campfires[cell] > 0.0, grid.current_fuel(cell) == "charcoal")
 	for cell: Vector2i in sprites.keys():
 		if not _loaded or not grid.chests.has(cell):
 			remove_child(sprites[cell])

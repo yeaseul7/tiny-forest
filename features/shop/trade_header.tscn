@@ -1,6 +1,5 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/ui/nameplate.png" id="plaque"]
 [ext_resource type="Texture2D" path="res://assets/ui/shop_coin.png" id="coin"]
 [ext_resource type="PackedScene" path="res://features/shop/trade_tabs.tscn" id="tabs"]
 

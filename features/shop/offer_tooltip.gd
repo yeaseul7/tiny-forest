@@ -40,7 +40,7 @@ func _make_custom_tooltip(title: String) -> Object:
 	elif not required_skill.is_empty():
 		var id: String = recipe.id if recipe else item.id
 		var level: int = inventory.required_level(id)
-		if recipe or inventory.progression.level(required_skill) < level:
+		if recipe or not inventory.purchase_lock_reason(id).is_empty():
 			var skill: Resource = inventory.progression.skills[required_skill]
 			tip.add_stat(skill.icon, tr("필요 숙련도"), "%s Lv.%d" % [tr(skill.title), level])
 	return tip

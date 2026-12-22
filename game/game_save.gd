@@ -137,6 +137,8 @@ static func restore_action_evidence(progress: RefCounted, grid: RefCounted, farm
 		if picked > 0:
 			history.record("harvest", crop.id, "", picked)
 	data.history = history.records
+	for id: String in progress.skills:
+		data.erase(id + "_xp")
 	progress.restore(data)
 
 func read(candidate: String) -> Dictionary:

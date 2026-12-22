@@ -2,6 +2,7 @@ extends RefCounted
 
 # 공고는 날짜와 슬롯으로 구분한다. 정산 전 금액과 진행량은 현재 가방 기준으로 계산한다.
 signal changed
+signal delivered(host: String, item: String)
 
 const Inventory := preload("res://features/inventory/inventory.gd")
 const Grid := preload("res://features/farm/farm_grid.gd")
@@ -13,13 +14,13 @@ const LIMIT := 2
 const DAYS := 2
 const SKILLS := ["farming", "logging", "foraging", "installation"]
 const HOSTS := {
-	"farming": ["shop", "eunju", "headman", "seongho"],
+	"farming": ["shop", "eunju", "headman", "seongho", "sundeok"],
 	"logging": ["woody", "headman", "seongho", "shop"],
-	"foraging": ["eunju", "woody", "headman", "seongho"],
+	"foraging": ["eunju", "woody", "headman", "seongho", "sundeok"],
 	"installation": ["woody", "seongho", "headman", "eunju"],
 }
-const NAMES := {"shop":"상점 주인", "woody":"우디", "headman":"이장님", "eunju":"은주", "seongho":"성호"}
-const PLACES := {"shop":"농장 상점 카운터", "woody":"우디의 목공소", "headman":"이장님 댁", "eunju":"부부네 집", "seongho":"부부네 집"}
+const NAMES := {"sundeok":"순덕 할머니", "shop":"상점 주인", "woody":"우디", "headman":"이장님", "eunju":"은주", "seongho":"성호"}
+const PLACES := {"sundeok":"회관 평상 또는 할머니 댁", "shop":"농장 상점 카운터", "woody":"우디의 목공소", "headman":"이장님 댁", "eunju":"부부네 집", "seongho":"부부네 집"}
 const BASE := {
 	"wood": [2,4,7,10,14], "split_firewood": [3,6,10,14,18],
 	"wooden_fence": [2,3,5,7,9], "wooden_chest": [1,1,2,2,3],
@@ -30,12 +31,14 @@ var calendar: Calendar
 var grid: Grid
 var cards: Array[Dictionary] = []
 var day := -1
+var tutorial_seen := false
 var _pool := {}
 var _rng := RandomNumberGenerator.new()
 
 func setup(bag: Inventory, farm: Grid, clock: Calendar) -> void:
 	cards.clear()
 	day = -1
+	tutorial_seen = false
 	inventory = bag
 	grid = farm
 	calendar = clock
@@ -106,6 +109,10 @@ func _draw(choices: Array, missing: Array, previous: Dictionary, used: Dictionar
 	best = -INF
 	for host: String in HOSTS[skill]:
 		var score := _rng.randf() - 3.0 * int(used.get(host,0))
+		if host == "sundeok" and skill == "foraging" and selected not in ["shepherds_purse", "wild_raspberry", "acorn"]:
+			continue
+		if host == "sundeok" and selected in ["spinach", "shepherds_purse", "wild_raspberry"]:
+			score += 0.25
 		if previous.get(selected) == host:
 			score -= 1.5
 		if score > best:
@@ -240,16 +247,19 @@ func deliver(index: int, hosts: Array) -> bool:
 		c.until = until_day
 		inventory.money -= reward
 		return false
+	delivered.emit(c.who, c.id)
 	changed.emit()
 	return true
 
 func snapshot() -> Dictionary:
-	return {"day":day,"cards":cards.duplicate(true)}
+	return {"day":day,"cards":cards.duplicate(true),"tutorial_seen":tutorial_seen}
 
 func restore(data: Variant, today: int) -> bool:
 	if not data is Dictionary or not data.get("day") is int or data.day < 0 or data.day > today or not unlocked():
 		return false
 	if not data.get("cards") is Array or data.cards.size() != SIZE:
+		return false
+	if not data.get("tutorial_seen", false) is bool:
 		return false
 	var seen := {}
 	var active := 0
@@ -272,5 +282,6 @@ func restore(data: Variant, today: int) -> bool:
 	if active > LIMIT:
 		return false
 	day = data.day
+	tutorial_seen = data.get("tutorial_seen", false)
 	cards.assign(data.cards.duplicate(true))
 	return true

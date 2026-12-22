@@ -3,6 +3,8 @@ extends Label
 enum Step { SOIL = 1, TILLED = 2, PLANTED = 4, WATERED = 8, RIPE = 16 }
 const ALL := 31
 const DURATION := 4.0
+const EXHAUSTED := "기력이 다 떨어졌어요. R을 눌러 쉬세요."
+const RESTING := "휴식 중 · R로 일어나기"
 const MESSAGES := {
 	Step.SOIL: "먼저 흙을 갈아 볼까요?",
 	Step.TILLED: "좋아요! 씨앗을 골라 심어 볼까요?",
@@ -59,7 +61,8 @@ func _binding(action: StringName) -> String:
 
 func configure(ui: Control, grid: RefCounted, bench: Control, shop: Control) -> void:
 	_ui = ui
-	for pair in [[ui.panel, Tip.BAG], [ui.skills_panel, Tip.SKILL], [bench, Tip.BENCH], [shop, Tip.SHOP]]:
+	for pair in [[ui.panel, Tip.BAG], [ui.skills_panel, Tip.SKILL], [bench, Tip.BENCH], [shop, Tip.SHOP],
+			[ui.get_node("%PlacementOverlay/WorkbenchHint"), Tip.SLOT]]:
 		var window: Control = pair[0]
 		var tip: int = pair[1]
 		window.visibility_changed.connect(func():
@@ -67,6 +70,11 @@ func configure(ui: Control, grid: RefCounted, bench: Control, shop: Control) -> 
 				_learn(tip)
 		)
 	var work := ui.player.get_node("Tilling") as Node
+	# 첫인사 직후에는 슬롯 배치가 안내보다 늦게 끝날 수 있다.
+	ui.quick_bar.sort_children.connect(func():
+		if _tip == Tip.SLOT:
+			_show_bench_slot()
+	)
 	work.weed_collected.connect(func(_cell, _icon): _learn(Tip.WEED))
 	work.tree_shaken.connect(func(_cell): _learn(Tip.SHAKE))
 	work.wood_collected.connect(func(_cell, _icon, _amount):
@@ -97,7 +105,7 @@ func dismiss() -> void:
 func fit_panel(compact: bool) -> void:
 	_compact = compact
 	# 단축키 안내는 좁은 화면에서도 퀵슬롯 바로 위에 붙인다.
-	var above_slots := _tip in [Tip.SLOT, Tip.BAG]
+	var slot_gap := 40 if _tip == Tip.BAG else 20 if _tip == Tip.SLOT else 0
 	var top := compact and _tip not in [Tip.SLOT, Tip.SKILL, Tip.BAG, Tip.SHOP]
 	grow_vertical = Control.GROW_DIRECTION_END if top else Control.GROW_DIRECTION_BEGIN
 	var field: Control = get_parent().get_parent()
@@ -110,7 +118,7 @@ func fit_panel(compact: bool) -> void:
 	size.x = width
 	size.y = get_combined_minimum_size().y
 	position.x = roundf(x) - get_parent().position.x
-	position.y = 48 - get_parent().position.y if top else 1 - size.y - (40 if above_slots else 0)
+	position.y = 48 - get_parent().position.y if top else 1 - size.y - slot_gap
 
 func restore(saved: Dictionary, history: RefCounted) -> void:
 	if saved.get("field_hints") is int:
@@ -165,13 +173,24 @@ func completed(action: String, watered: bool) -> void:
 			queue_tip(Tip.BAG)
 
 func advance(delta: float, player: Node2D, available: bool, free := true, suggest_bench := false) -> void:
-	if not available:
+	if not available or (player.is_seated and not player.on_ground):
 		dismiss()
 		return
+	# 기력 표시가 0인 동안에는 첫 작업 안내보다 휴식 방법을 먼저 보여 준다.
+	if player.on_ground or player.stamina.exhausted:
+		var message := RESTING if player.on_ground else EXHAUSTED
+		if not visible or _message != message:
+			dismiss()
+			_show_message(message)
+		return
+	if visible and _message in [EXHAUSTED, RESTING]:
+		dismiss()
 	if visible:
 		_remaining -= delta
 		modulate.a = smoothstep(0.0, 0.35, _remaining)
 		if _remaining <= 0:
+			if _tip == Tip.SLOT:
+				_learn(Tip.SLOT)
 			hide()
 	var work = player.get_node("Tilling")
 	var idle: bool = free and not player.is_moving and not work.is_working()
@@ -206,9 +225,12 @@ func advance(delta: float, player: Node2D, available: bool, free := true, sugges
 	elif pending & Tip.BAG:
 		_present_shortcut(Tip.BAG, &"inventory_toggle", _ui.quick_bar)
 	elif suggest_bench and not (field_seen & Tip.SLOT):
-		var slot: int = player.inventory.quick_index("workbench")
-		if slot >= 0:
-			_present_shortcut(Tip.SLOT, "quick_slot_%d" % (slot + 1), _ui.quick_slots[slot])
+		_show_bench_slot()
+
+func _show_bench_slot() -> void:
+	var slot: int = _ui.inventory.quick_index("workbench")
+	if slot >= 0:
+		_present_shortcut(Tip.SLOT, "quick_slot_%d" % (slot + 1), _ui.quick_slots[slot])
 
 func _field_tip(player: Node2D, work: Node) -> Tip:
 	var tip := Tip.NONE
@@ -233,9 +255,12 @@ func _start_tip(tip: Tip, binding: String) -> void:
 	if _tip == tip:
 		return
 	_tip = tip
-	field_seen |= tip
+	# 첫 조작 직후 걷거나 메뉴를 열어도 제작대 안내를 한 프레임 만에 소진하지 않는다.
+	if tip != Tip.SLOT:
+		field_seen |= tip
 	pending &= ~tip
-	action_key.self_modulate.a = 1.0
+	# 퀵슬롯과 숙련도 버튼에는 이미 단축키가 있어 자식 화살표만 보인다.
+	action_key.self_modulate.a = 0.0 if tip in [Tip.SLOT, Tip.SKILL] else 1.0
 	action_key.text = binding
 	action_key.show()
 	_show_message(TIPS[tip])
@@ -263,8 +288,6 @@ func _present_shortcut(tip: Tip, action: StringName, target: Control) -> void:
 	var box: Rect2 = to_local * target.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, target.size)
 	var arrow := action_key.get_node("Arrow") as Label
 	if tip == Tip.SKILL:
-		# 기존 숙련도 단축키 옆에는 화살표만 덧붙인다.
-		action_key.self_modulate.a = 0.0
 		arrow.text = "▶"
 		arrow.position = Vector2(action_key.size.x * 0.5 + 8, 3)
 		action_key.position = Vector2(box.position.x - action_key.size.x - 16, box.get_center().y - 10).round()

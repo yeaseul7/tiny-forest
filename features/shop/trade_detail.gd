@@ -31,14 +31,13 @@ func show_item(item: Resource, inventory: RefCounted, texture: Texture2D, purcha
 	%DetailName.text = tr(item.display_name)
 	var equipment: Resource = item.tilling_tool if item.kind == item.Kind.TOOL else null
 	%Owned.text = tr("보유 %d개") % inventory.quantity(item.id)
-	var skill: String = inventory.required_skill(purchase_id)
-	var level: int = inventory.required_level(purchase_id)
-	%UnlockFact.visible = not purchase_id.is_empty() and not skill.is_empty() and level > 1
+	%Unlock.text = inventory.unlock_label(purchase_id)
+	%UnlockFact.visible = not %Unlock.text.is_empty()
 	if %UnlockFact.visible:
+		var skill: String = inventory.required_skill(purchase_id)
 		var current: int = inventory.progression.level(skill)
 		%UnlockFact.get_node("Icon").texture = inventory.progression.skills[skill].icon
-		%Unlock.text = "%s Lv.%d" % [tr(inventory.progression.skills[skill].title), level]
-		%Unlock.theme_type_variation = &"UnmetRequirement" if current < level else &""
+		%Unlock.theme_type_variation = &"UnmetRequirement" if current < inventory.required_level(purchase_id) else &""
 	%HarvestSeasonFact.visible = seed != null and seed.crop != null
 	if %HarvestSeasonFact.visible:
 		%HarvestTool.set_crop(seed.crop, inventory)

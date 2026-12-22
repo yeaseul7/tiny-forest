@@ -2,7 +2,7 @@ extends ColorRect
 
 signal conversation_closed
 signal sale_settled
-signal bargain_replied(answer: String)
+signal bargain_replied(answer: String, first_delivery: bool)
 signal first_order_accepted(answer: String)
 signal first_order_declined
 signal order_filled(amount_paid: int)
@@ -33,10 +33,8 @@ enum Conversation { GREETING, OFFER, DEFERRED, BOARD_GUIDE }
 const THANKS_HOLD := 3.0
 const BOARD_GUIDE := [
 	"싱싱하네요! 고마워요, %s님!",
-	"참, 오른쪽 벽에 ‘구해요!’ 게시판 보이세요? 저도 거기서 제철 채소를 구해요.",
-	"가게 안에서 B 키를 누르거나 게시판을 클릭해 보세요.",
-	"마음에 드는 부탁을 골라 수락하세요. 한 번에 두 건까지 맡을 수 있어요.",
-	"수락한 다음 날까지 물건을 챙겨서 부탁한 분께 말을 걸어 주세요!",
+	"참, 오른쪽 벽에 게시판 보이세요? 저도 거기서 제철 채소를 구해요.",
+	"게시판 앞에서 Space를 눌러 보세요. 가게 안에선 B 키로도 열려요!",
 ]
 const SUCCESS_LINES := [
 	"좋아요, 그 값에 살게요!",
@@ -78,8 +76,10 @@ var _base_price := 0
 var _offer_price := 0
 var _offer_rates: Array[int] = []
 var _conversation := Conversation.GREETING
+var life: RefCounted
 var _daily_line := WELCOME_LINE
-var category: int = -1
+const Categories := preload("res://config/item_categories.gd")
+@onready var categories = %Categories
 var selected := ""
 var amount := 1
 var selling_all := false
@@ -135,9 +135,21 @@ func configure(model: RefCounted, actor: Node2D, request: ShopOrder, game_calend
 	$RecipePopup.confirmed.connect(_resume_purchase)
 	inventory.changed.connect(_inventory_changed)
 	inventory.progression.changed.connect(_inventory_changed)
-	var categories = catalog_view.get_node("%Tabs")
-	categories.configure(CATALOG.buy_categories, &"RecipeTab")
-	categories.category_chosen.connect(_choose_category)
+	var row: HBoxContainer = header.get_node("Padding/Row")
+	row.add_theme_constant_override("separation", 6)
+	categories.configure(row, Categories.BUY)
+	row.move_child(categories.filter_menu, row.get_node("Wallet").get_index())
+	row.pre_sort_children.connect(_fit_trade_header)
+	categories.filter_changed.connect(_filter_changed)
+
+func _fit_trade_header() -> void:
+	# 잔액이나 번역이 길면 상점 이름만 접어 금액과 조작 영역을 보존한다.
+	var title: Label = header.get_node("%Title")
+	var row: HBoxContainer = title.get_parent()
+	var needed: float = row.get_parent().get_combined_minimum_size().x
+	if not title.visible:
+		needed += title.get_combined_minimum_size().x + row.get_theme_constant("separation")
+	title.visible = needed <= header.size.x
 
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_TRANSLATION_CHANGED or not is_node_ready():
@@ -191,18 +203,15 @@ func _fit_dialogue() -> void:
 	var screen := UiScale.safe_area(get_viewport(), get_window())
 	UiScale.center($RecipePopup/Frame, screen, ui_scale)
 	%GreetingBubble.visible = not _showing_bargain()
-	if _showing_bargain():
-		dialogue.get_node("Page/Rule").hide()
-		dialogue.size = Vector2(518, 176 if page == Page.BARGAIN_FEEDBACK else 232)
-		UiScale.center(dialogue, screen, ui_scale)
-		_show_price()
-		return
 	var width := minf(526, (screen.size.x - 24) / ui_scale)
 	var height := 196 if width < 450 else 176
 	dialogue.scale = Vector2.ONE * ui_scale
 	dialogue.size = Vector2(width, height)
 	dialogue.global_position = Vector2(screen.get_center().x - width * ui_scale * 0.5, screen.end.y - 12 - height * ui_scale).round()
-	if page == Page.TALK:
+	if _showing_bargain():
+		dialogue.get_node("Page/Rule").hide()
+		_show_price()
+	elif page == Page.TALK:
 		_greeting()
 
 func _say(line: String, face: Mood, closing := false) -> void:
@@ -346,13 +355,14 @@ func _begin_sale(items: Dictionary, delivery: bool) -> void:
 func _prepare_prices() -> void:
 	_offer_rates.clear()
 	var previous := -1
-	for rate in range(inventory.MAX_MARKUP + 1):
+	for rate in range(CATALOG.markup_limit() + 1):
 		var total: int = inventory.offer_total(_base_price, rate, _order_sale)
 		if total != previous:
 			_offer_rates.append(rate)
 			previous = total
 	%PriceSlider.set_value_no_signal(0)
 	%PriceSlider.max_value = _offer_rates.size() - 1
+	%PriceSlider.tick_count = _offer_rates.size() if _offer_rates.size() <= 25 else 0
 
 func _selected_rate() -> int:
 	return _offer_rates[int(%PriceSlider.value)]
@@ -373,15 +383,32 @@ func _show_price() -> void:
 	%SaleDone.visible = not choosing
 	%BargainReplies.visible = page == Page.BARGAIN_REPLY
 	%BottomRule.visible = page != Page.BARGAIN_FEEDBACK
+	%CropIcon.custom_minimum_size = Vector2(28, 28) if page == Page.BARGAIN_REPLY else Vector2(48, 48)
 	if choosing:
 		_offer_price = inventory.offer_total(_base_price, rate, _order_sale)
+		var maximum: int = inventory.offer_total(_base_price, _offer_rates.back(), _order_sale)
 		%MinPrice.text = tr("%d원") % _base_price
-		%MaxPrice.text = tr("%d원") % inventory.offer_total(_base_price, inventory.MAX_MARKUP, _order_sale)
+		%MaxPrice.text = tr("%d원") % maximum
+		# 차액이 나타나거나 자릿수가 바뀌어도 상품과 동전은 움직이지 않는다.
+		var gain := "+" + tr("%d원") % (maximum - _base_price)
+		%Quote.custom_minimum_size.x = (
+			%Coin.get_combined_minimum_size().x + 2 * %Quote.get_theme_constant("separation")
+			+ _price_width(%OfferTotal, %MaxPrice.text) + _price_width(%Extra, gain)
+		)
+	else:
+		%Quote.custom_minimum_size.x = 0
 	%OfferTotal.text = tr("%d원") % _offer_price
 	var accepted := _offer_price > _base_price
+	if not choosing:
+		%SaleDone.get_node("Check").visible = accepted
+		%Receipt.text = tr("흥정 성공") if accepted else tr("기본가 판매")
+		%Receipt.theme_type_variation = &"OfferGain" if accepted else &"OfferDeclined"
 	%BasePrice.visible = not choosing and accepted
 	%Extra.visible = accepted
 	%Extra.text = "+" + tr("%d원") % (_offer_price - _base_price)
+	# 긴 품명과 큰 금액은 실수령액과 차액을 우선한다.
+	if %BasePrice.visible and %CropName.get_parent().get_minimum_size().x > _bargain_width():
+		%BasePrice.hide()
 	if page == Page.BARGAIN_REPLY:
 		%ThanksReply.text = tr("잘 쳐 주셔서 고마워요!") if accepted else tr("괜찮아요. 늘 사 주셔서 고마워요!")
 		%ComplaintReply.text = tr("겨우 그만큼 더 주시는 거예요?") if accepted else tr("다른 데서 팔 걸 그랬네요.")
@@ -394,9 +421,22 @@ func _show_price() -> void:
 	else:
 		_show_reaction(rate)
 
+func _price_width(label: Label, amount: String) -> float:
+	return ceilf(label.get_theme_font("font").get_string_size(amount, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x)
+
 func _show_reaction(effective: int) -> void:
 	if effective == 0:
-		_react(tr("얼마면 될까요?"), Mood.HAPPY)
+		if _order_sale or life == null:
+			_react(tr("얼마면 될까요?"), Mood.HAPPY)
+			return
+		var previous: int = life.bargains_today()
+		var level: int = life.affinity.level("shopkeeper")
+		var face := Mood.HAPPY
+		if level != 5 and previous >= 3:
+			face = Mood.WORRIED
+		elif level == 1 or (level != 5 and previous == 2):
+			face = Mood.NEUTRAL
+		_react(tr(life.bargain_opening()), face)
 	elif effective <= 5:
 		_react(tr("오, 그 정도면 좋죠!"), Mood.HAPPY)
 	elif effective <= 10:
@@ -407,16 +447,34 @@ func _show_reaction(effective: int) -> void:
 		_react(tr("그럼 남는 게 없겠어요…"), Mood.WORRIED)
 
 # 정산 때 한 번 고르고 창 크기나 언어가 바뀌어도 같은 대사를 표시한다.
-func _bargain_line(accepted: bool) -> String:
+func _bargain_line(accepted: bool, personal := "") -> String:
+	if not personal.is_empty() and _last_bargain_lines.get(accepted, "") != personal:
+		_last_bargain_lines[accepted] = personal
+		return personal
 	var choices := (SUCCESS_LINES if accepted else REFUSAL_LINES).duplicate()
 	choices.erase(_last_bargain_lines.get(accepted, ""))
 	var line: String = choices.pick_random()
 	_last_bargain_lines[accepted] = line
 	return line
 
+func _bargain_width() -> float:
+	return %Dialogue.size.x - %BargainChoices.offset_left + %BargainChoices.offset_right
+
 func _react(line: String, face: Mood) -> void:
-	%Reaction.language = DialogueWrap.language()
-	%Reaction.text = line
+	var label: Label = %Reaction
+	label.language = DialogueWrap.language()
+	label.text = line
+	var bubble: PanelContainer = label.get_parent()
+	var room := _bargain_width() - bubble.get_theme_stylebox("panel").get_minimum_size().x
+	if %SaleDone.visible:
+		room -= %SaleDone.get_combined_minimum_size().x + bubble.get_parent().get_theme_constant("separation")
+	var font := label.get_theme_font("font")
+	var font_size := label.get_theme_font_size("font_size")
+	label.custom_minimum_size.x = DialogueWrap.balanced_width(line, font, font_size, room - 1) + 1
+	if page == Page.BARGAIN_REPLY:
+		var wrapped := DialogueWrap.line_count(line, font, font_size, label.custom_minimum_size.x) > 1
+		for reply: Button in %BargainReplies.get_children():
+			reply.custom_minimum_size.y = 18 if wrapped else 24
 	%Portrait.texture = portrait_for(face)
 
 func _sale_valid() -> bool:
@@ -446,7 +504,9 @@ func _confirm_sale() -> void:
 		_cancel_sale()
 		return
 	var rate := _selected_rate()
-	var paid: int = inventory.settle_shop_sale(_basket, rate, first_order if _order_sale else null)
+	var regular_bargain := rate > 0 and not _order_sale and life != null
+	var adjustment: int = life.bargain_adjustment() if regular_bargain else 0
+	var paid: int = inventory.settle_shop_sale(_basket, rate, first_order if _order_sale else null, adjustment)
 	if paid <= 0:
 		_cancel_sale()
 		return
@@ -454,7 +514,8 @@ func _confirm_sale() -> void:
 	%Chime.play()
 	if rate > 0:
 		_offer_price = paid
-		_result_line = _bargain_line(paid > _base_price)
+		var personal: String = life.bargain(rate, paid > _base_price) if regular_bargain else ""
+		_result_line = _bargain_line(paid > _base_price, personal)
 		page = Page.BARGAIN_REPLY
 		_fit_dialogue()
 		%ThanksReply.grab_focus()
@@ -471,7 +532,7 @@ func _answer_bargain(answer: String) -> void:
 	page = Page.BARGAIN_FEEDBACK
 	_reply = answer
 	_fit_dialogue()
-	bargain_replied.emit(answer)
+	bargain_replied.emit(answer, _order_sale)
 	await get_tree().create_timer(1.1).timeout
 	if page == Page.BARGAIN_FEEDBACK:
 		_finish_sale()
@@ -500,7 +561,8 @@ func _greeting() -> void:
 	elif first_order.active(inventory):
 		_present_order()
 	elif visited:
-		_say(tr(_daily_line), Mood.NEUTRAL if _daily_line == WELCOME_LINE else Mood.HAPPY)
+		var greeting := tr(_daily_line)
+		_say(greeting % _customer() if greeting.contains("%s") else greeting, Mood.NEUTRAL if _daily_line == WELCOME_LINE else Mood.HAPPY)
 	else:
 		_say(tr("처음 뵙네요! 여기서 농사를 시작하셨나요?"), Mood.SURPRISED)
 
@@ -528,7 +590,8 @@ func _enter(customer_name := "", can_offer_order := false) -> void:
 	# 크기·언어가 바뀌어 인사를 다시 그려도 같은 이야기가 남도록 들어올 때 정한다.
 	var lines := revisit_lines()
 	lines.erase(_daily_line)
-	_daily_line = lines.pick_random()
+	var personal: String = life.talk("shopkeeper") if life != null and visited and _conversation == Conversation.GREETING and not first_order.active(inventory) else ""
+	_daily_line = lines.pick_random() if personal.is_empty() else personal
 	_greeting()
 	visited = true
 	%Dialogue.show()
@@ -582,8 +645,8 @@ func _open_trade(target: Page) -> void:
 	color.a = 0.30
 	%Dialogue.hide()
 	%Trade.show()
-	catalog_view.get_node("%Tabs").visible = page == Page.BUY
-	_choose_category(category if CATALOG.buy_categories.has(category) else CATALOG.buy_categories.keys()[0])
+	categories.set_groups(Categories.BUY if page == Page.BUY else Categories.SELL)
+	_filter_changed()
 	if page == Page.BUY:
 		trade_tabs.get_node("%BuyTab").grab_focus()
 	elif selected.is_empty():
@@ -591,13 +654,11 @@ func _open_trade(target: Page) -> void:
 	else:
 		trade_tabs.get_node("%SellTab").grab_focus()
 
-func _choose_category(kind: int) -> void:
-	category = kind
+func _filter_changed() -> void:
 	catalog_view.get_node("%ListScroll").scroll_vertical = 0
 	selected = ""
 	amount = 1
 	selling_all = false
-	catalog_view.get_node("%Tabs").select(kind)
 	_refresh()
 
 func _inventory_changed() -> void:
@@ -609,23 +670,38 @@ func _inventory_changed() -> void:
 		_refresh()
 
 func refresh_seed_order(_season: String) -> void:
-	if page == Page.BUY and category == CATALOG.Item.Kind.SEED:
+	if page == Page.BUY and categories.category in [Categories.ALL, "재배"]:
 		_refresh()
 
 func _refresh() -> void:
 	var available: Array[String] = []
+	var offers := {}
+	var products := {}
 	for id: String in inventory.catalog:
 		var item: Resource = inventory.catalog[id]
-		if page == Page.BUY and CATALOG.category_for(item) == category:
+		if categories.is_filtered() and Categories.group(item) != categories.category:
+			continue
+		if page == Page.BUY:
+			var group := Categories.group(item)
+			if not offers.has(group):
+				offers[group] = []
 			if CATALOG.offers(item):
-				available.append(id)
+				offers[group].append(id)
+				products[id] = item
 			# 완성품을 팔지 않아도 제작법은 같은 분류에 진열한다.
 			var recipe: Resource = inventory.progression.product_recipes.get(id)
 			if recipe and recipe.listed_in_shop and (recipe.available or inventory.progression.learned.has(recipe.id)):
-				available.append(recipe.id)
+				offers[group].append(recipe.id)
+				products[recipe.id] = item
 		elif page == Page.SELL and inventory.quantity(id) > 0 and CATALOG.accepts_sale(item):
 			available.append(id)
-	if page == Page.BUY and category == CATALOG.Item.Kind.SEED:
+			products[id] = item
+	for group: String in Categories.BUY:
+		available.append_array(offers.get(group, []))
+	categories.update_subgroups(products.values())
+	if not categories.subgroup.is_empty():
+		available = available.filter(func(id): return categories.matches(products[id]))
+	if page == Page.BUY and categories.category in [Categories.ALL, "재배"]:
 		var preferred: PackedStringArray = CATALOG.seasonal_seed_order.get(player.grid.season_id, PackedStringArray())
 		for i in range(preferred.size() - 1, -1, -1):
 			if available.has(preferred[i]):
@@ -636,11 +712,12 @@ func _refresh() -> void:
 		selected = available[0] if not available.is_empty() else ""
 		amount = 1
 	catalog_view.show_offers(available, inventory, page == Page.BUY, SHOP_ICONS)
-	%Empty.visible = available.is_empty() and page == Page.SELL
-	%Details.visible = not available.is_empty()
-	%Divider.visible = not available.is_empty()
+	%Empty.visible = available.is_empty() and page == Page.SELL and not categories.is_filtered()
+	%DetailCard.visible = not available.is_empty()
+	%ListCard.size_flags_horizontal = Control.SIZE_EXPAND_FILL if available.is_empty() else Control.SIZE_FILL
+	categories.visible = not %Empty.visible
 	%Content.visible = not %Empty.visible
-	%Actions.visible = not %Empty.visible
+	%Actions.visible = not available.is_empty()
 	%ReturnToBuy.visible = page == Page.SELL
 	%EmptyHint.text = tr("판매할 수 있는 물건이 없습니다.") if page == Page.SELL else tr("구매할 수 있는 품목이 없습니다.")
 	_show_details()
@@ -735,7 +812,10 @@ func _submit() -> void:
 		$RecipePopup.present(inventory, inventory.progression.recipes[selected])
 		return
 	if page == Page.SELL and selected.is_empty():
-		%ReturnToBuy.grab_focus()
+		if %Empty.visible:
+			%ReturnToBuy.grab_focus()
+		else:
+			categories.get_child(0).grab_focus()
 	if coin_tween:
 		coin_tween.kill()
 	header.get_node("%CoinEffect").show()
