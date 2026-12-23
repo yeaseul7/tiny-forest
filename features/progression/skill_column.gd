@@ -43,9 +43,6 @@ func _reward_ids(inventory: RefCounted, skill: String, level: int) -> Array[Stri
 	# 상점에 등록된 향후 레벨의 상품도 잠긴 상태로 미리 보여 준다.
 	if level > inventory.progression.skills[skill].level_cap:
 		return items
-	if skill == "logging" and level == 2:
-		items.append(inventory.LOG_PILE_ID)
-		items.append("logging_power")
 	if skill == "foraging":
 		if not inventory.forage_unlocks(level, false).is_empty():
 			items.append("basic_gather")

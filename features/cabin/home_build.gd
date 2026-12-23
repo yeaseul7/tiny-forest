@@ -23,6 +23,10 @@ func _reset_kitchen() -> void:
 func started() -> bool:
 	return contract_day >= 0
 
+func is_heating() -> bool:
+	var meal = kitchen.meals.get(STOVE)
+	return meal != null and not meal.ready and kitchen.campfires[STOVE] > 0
+
 func phase(day: int) -> int:
 	return clampi(day - contract_day, 0, DAYS) if started() else -1
 

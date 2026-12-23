@@ -33,6 +33,9 @@ func run() -> void:
 		game._process(5.0)
 		check(event.step == event.Step.WAIT and game._visit_gap_remaining == 1.0, "텐트 설치 종료 29초에는 상점 주인 대기")
 		game._process(1.0)
+		check(event.step == event.Step.WAIT and not game.get_node("Farm/Player").interaction_blocked, "첫 수확 후 장시간 가만히 있으면 방문 준비만 완료")
+		Fixture.finish_walk(game)
+		game._process(0.01)
 		check(event.step == event.Step.APPROACH and game.get_node("Farm/Player").interaction_blocked, "등장 즉시 접근 시작")
 		var entry: Vector2 = event._actor.position
 		if option == "Goods":
@@ -117,6 +120,7 @@ func run() -> void:
 			game.calendar.played_seconds = game.calendar.DINNER_INVITATION_START
 			game._process(29.0)
 			check(game.grid.couple_home.visit_progress() == 0.0, "15시여도 상점 주인 귀가 후 29초에는 부부 출발 보류")
+			Fixture.finish_walk(game)
 			game._process(game._visit_gap_remaining + 2.0)
 			check(is_equal_approx(game.grid.couple_home.visit_progress(), 2.0), "간격이 끝난 뒤의 시간만 부부 이동에 반영")
 		if option == "Regular":

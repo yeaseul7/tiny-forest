@@ -173,6 +173,7 @@ var life: RefCounted
 var player_name := ""
 var actors_focus := Vector2.ZERO
 var guide_area := Rect2()
+var _return_to_headman := false
 @onready var name_field: LineEdit = %PlayerName
 
 var phase := Phase.DONE
@@ -348,6 +349,7 @@ func begin(player: Node2D, headman: Node2D, from_phase: Phase, journey := {}, at
 
 func _start_guide(journey := {}) -> void:
 	phase = Phase.GUIDE
+	_return_to_headman = false
 	_at_hall = false
 	$Dialogue.hide()
 	$GuideGoal.show()
@@ -355,7 +357,7 @@ func _start_guide(journey := {}) -> void:
 	_farmer.following_headman = true
 	_visitor.guide_to_farm(headman_foot(farm_grid), journey)
 
-func _position_guide_key() -> void:
+func _position_guide_key(offset: Vector2) -> void:
 	var key: Label = $GuideGoal/MoveKey
 	var arrow: Label = key.get_node("Arrow")
 	var body: Sprite2D = _headman.get_node("Art/Body")
@@ -363,14 +365,16 @@ func _position_guide_key() -> void:
 	var screen := UiScale.safe_area(get_viewport(), get_window())
 	var aim := head + Vector2.UP * 42.0 * ui_scale
 	# 화면을 벗어난 이장님은 가장자리에서 진행 방향을 가리킨다.
-	var bounds := Rect2(screen.position + Vector2(42, 22) * ui_scale, screen.size - Vector2(84, 112) * ui_scale)
+	var bounds := screen.grow_individual(-56 * ui_scale, -32 * ui_scale, -56 * ui_scale, -100 * ui_scale)
 	var point := aim.clamp(bounds.position, bounds.end)
 	var direction := aim - point
+	if _return_to_headman and not direction.is_zero_approx():
+		direction = offset
 	arrow.position = Vector2(0, 20)
 	arrow.text = "▼"
 	if absf(direction.x) > absf(direction.y):
 		arrow.text = "◀" if direction.x < 0 else "▶"
-		arrow.position = Vector2(signf(direction.x) * 38, 3)
+		arrow.position = Vector2(signf(direction.x) * 47, 3)
 	elif direction.y < 0:
 		arrow.text = "▲"
 		arrow.position.y = -15
@@ -382,10 +386,22 @@ func _position_guide_key() -> void:
 	key.visible = not farmer.intersects(key.get_global_rect().merge(arrow.get_global_rect()))
 
 func _check_gate() -> void:
-	_position_guide_key()
 	var gate := meeting_foot(farm_grid)
 	var tile: float = farm_grid.tile_size
 	var offset := _headman.position - _farmer.position
+	# 평소 세 칸 앞에서 기다릴 때는 목표를 유지하고, 길을 벗어나면 복귀 방향을 안내한다.
+	if offset.length() > tile * 3.5:
+		_return_to_headman = true
+	elif offset.length() <= tile * 2.0:
+		_return_to_headman = false
+	_position_guide_key(offset)
+	if _return_to_headman:
+		var direction := "←" if offset.x < 0 else "→"
+		if absf(offset.y) > absf(offset.x):
+			direction = "↑" if offset.y < 0 else "↓"
+		$GuideGoal.text = tr("%s  이장님이 기다리고 있어요.") % direction
+	else:
+		$GuideGoal.text = tr("이장님을 따라 농장으로 가 볼까요?")
 	# 회관에서 바로 걸어온 농부가 입구를 지나치기 전에 두 사람이 모두 도착했는지 판정한다.
 	if _farmer.position.distance_to(gate) > tile * 1.75 or offset.length() > tile * 2.65:
 		return

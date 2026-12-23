@@ -9,6 +9,7 @@ func present(progress: RefCounted, selected: String, compact: bool) -> void:
 			tab = Button.new()
 			tab.name = skill.id
 			tab.theme_type_variation = &"CategoryTab"
+			tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			tab.toggle_mode = true
 			tab.custom_minimum_size = Vector2(0, 20)
 			tab.add_theme_constant_override("icon_max_width", 14)

@@ -1,5 +1,8 @@
 extends AnimatedSprite2D
 
+# 물뿌리개 원화에서 물줄기가 땅에 닿는 지점. 아래·왼쪽·오른쪽·위 순서.
+const WATER_CONTACTS := [Vector2(59, 93), Vector2(9, 84), Vector2(65, 84), Vector2(59, 75)]
+
 var _work_frame: int:
 	get: return frame
 var _working: bool:
@@ -10,6 +13,7 @@ var _direction: int:
 var _item: Resource
 
 func sync_visual(item: Resource, direction: Vector2i, moving: bool, working: bool, body: AnimatedSprite2D) -> void:
+	$WaterSplash.hide()
 	_item = item
 	visible = item != null
 	if not visible:
@@ -43,6 +47,12 @@ func sync_visual(item: Resource, direction: Vector2i, moving: bool, working: boo
 		actor.move_child(self, body.get_index())
 	if working:
 		visible = item.work_texture != null
+		if item.id == "watering_can" and frame >= 2 and frame <= 4:
+			# 빗방울 시트의 뒤 두 칸만 사용해 물줄기 끝에서 작게 튀었다 내려오게 한다.
+			var phase := body.frame_progress
+			$WaterSplash.position = WATER_CONTACTS[_direction] - item.work_foot + Vector2.UP * sin(phase * PI) * 3.0
+			$WaterSplash.frame = 2 if phase < 0.3 else 3
+			$WaterSplash.show()
 
 func _grip_shift(body: AnimatedSprite2D, working: bool) -> Vector2:
 	var art: Resource = body.get("art")

@@ -8,6 +8,7 @@
 [ext_resource type="SpriteFrames" path="res://assets/npcs/woody_poses.tres" id="poses"]
 [ext_resource type="Texture2D" path="res://assets/player/shadow.png" id="shadow"]
 [ext_resource type="Texture2D" path="res://assets/structures/woody_room.png" id="workshop"]
+[ext_resource type="Texture2D" path="res://assets/structures/woody_blueprint.png" id="blueprint"]
 
 [node name="WoodyRoom" instance=ExtResource("cabin")]
 script = ExtResource("room")
@@ -21,7 +22,13 @@ furniture = Array[Rect2]([Rect2(25, 47, 73, 34), Rect2(124, 60, 39, 24), Rect2(2
 material = null
 texture = ExtResource("workshop")
 
-[node name="Vignette" parent="Layout" index="2"]
+[node name="Blueprint" type="Sprite2D" parent="Layout" index="1"]
+visible = false
+texture_filter = 1
+texture = ExtResource("blueprint")
+centered = false
+
+[node name="Vignette" parent="Layout" index="3"]
 visible = false
 
 [node name="Host" parent="Layout/Actors" index="0"]
@@ -54,3 +61,10 @@ texture = ExtResource("workshop")
 region_enabled = true
 region_rect = Rect2(16, 122, 8, 28)
 
+
+[node name="ShopSign" type="Button" parent="."]
+theme_type_variation = &"RecipeTab"
+custom_minimum_size = Vector2(84, 22)
+text = "목공소 이용"
+mouse_default_cursor_shape = 2
+focus_mode = 0

@@ -13,13 +13,13 @@ const RequestRewards := preload("res://config/request_rewards.gd")
 const Seasons := preload("res://config/season_catalog.gd")
 const SEASONAL_SEEDS := "seasonal_seeds"
 const SEASONAL_SEEDS_TITLE := "제철 씨앗"
-const LOGGING_POWER_TITLE := "팔힘 증가"
 const MISSING_MATERIALS := "재료 부족"
 const SLOT_COUNT := 10
 const LEGACY_SLOT_COUNT := 4
 const PREVIOUS_SLOT_COUNT := 6
 const BAG_COLUMNS := 6
 const INITIAL_BAG_ROWS := 3
+const BAG_ROW_LEVELS := [2, 3, 4, 5, 7, 9, 10]
 const LOG_PILE_ID := "log_pile"
 var _bag_level := 1
 var _restoring := false
@@ -79,7 +79,14 @@ func _register_produce(id: String, title: String, icon: Texture2D, price: int, r
 	catalog[id] = produce
 
 func bag_reward_slots(skill: String, level: int) -> int:
-	return BAG_COLUMNS if skill == "foraging" and level > 1 else 0
+	return BAG_COLUMNS if skill == "foraging" and level in BAG_ROW_LEVELS else 0
+
+func _bag_capacity(level: int) -> int:
+	var rows := INITIAL_BAG_ROWS
+	for rank: int in BAG_ROW_LEVELS:
+		if level >= rank:
+			rows += 1
+	return BAG_COLUMNS * rows
 
 func _sync_bag_level() -> void:
 	var level: int = progression.level("foraging")
@@ -87,7 +94,7 @@ func _sync_bag_level() -> void:
 		_bag_level = level
 		return
 	if level > _bag_level:
-		store.slots.resize(store.slots.size() + (level - _bag_level) * bag_reward_slots("foraging", level))
+		store.slots.resize(SLOT_COUNT + _bag_capacity(level))
 		_bag_level = level
 		_finish_change()
 
@@ -152,6 +159,17 @@ func selected_id() -> String:
 
 func selected_item() -> Resource:
 	return catalog.get(selected_id())
+
+func axe_grade(id: String) -> int:
+	var item: Resource = catalog.get(id)
+	return item.tilling_tool.axe_grade if item != null and item.tilling_tool != null else 0
+
+func best_axe_grade() -> int:
+	var grade := 0
+	for stack in store.slots:
+		if not stack.is_empty():
+			grade = maxi(grade, axe_grade(stack.id))
+	return grade
 
 func select_slot(slot: int) -> bool:
 	if slot < 0 or slot >= SLOT_COUNT:
@@ -323,7 +341,7 @@ func _finish_change() -> void:
 
 func required_skill(id: String) -> String:
 	if progression.Life.ITEMS.has(id):
-		return progression.Life.ITEMS[id].skill
+		return progression.Life.ITEMS[id].get("skill", "")
 	var item: Resource = catalog.get(id)
 	if item != null and item.crop != null:
 		return "farming"
@@ -332,7 +350,7 @@ func required_skill(id: String) -> String:
 
 func required_level(id: String) -> int:
 	if progression.Life.ITEMS.has(id):
-		return progression.Life.ITEMS[id].level
+		return progression.Life.ITEMS[id].get("level", 1)
 	var item: Resource = catalog.get(id)
 	if item != null and item.crop != null:
 		return item.crop.planting_level
@@ -394,8 +412,6 @@ func unlock_names(skill: String, at_level: int) -> PackedStringArray:
 			if not product_recipe or not product_recipe.initial:
 				continue
 		names.append(tr(recipe.product.display_name) + tr(" 제작법") if recipe else tr(catalog[id].display_name))
-	if skill == "logging" and at_level == 2:
-		names.append(tr(LOGGING_POWER_TITLE))
 	return names
 
 func purchase_lock_reason(id: String) -> String:
@@ -413,19 +429,28 @@ func purchase_lock_reason(id: String) -> String:
 		conditions.append(tr("%s에만 판매") % Seasons.planting_label(item.crop.seasons))
 	return " · ".join(conditions)
 
-func purchase_error(id: String, amount: int = 1) -> String:
+func purchase_price(id: String) -> int:
+	if progression.recipes.has(id):
+		return progression.recipes[id].price
+	if progression.Life.WOODY_UPGRADES.has(id):
+		return progression.Life.WOODY_UPGRADES[id]
+	return progression.Life.WOODY_BUILDINGS.get(id, catalog[id].buy_price)
+
+func purchase_error(id: String, amount: int = 1, at_workshop := false) -> String:
+	if at_workshop != progression.Life.workshop_offer(id):
+		return tr("구매할 수 없는 품목 또는 수량입니다.")
 	var lock_reason := purchase_lock_reason(id)
 	if not lock_reason.is_empty():
 		return lock_reason
 	var product_recipe: Resource = progression.product_recipes.get(id)
-	if product_recipe != null and not product_recipe.available and not progression.learned.has(product_recipe.id):
+	if not at_workshop and product_recipe != null and not product_recipe.available and not progression.learned.has(product_recipe.id):
 		return tr("현재 해금되지 않은 품목입니다.")
 	if progression.recipes.has(id):
 		if not progression.recipes[id].available:
 			return tr("현재 구매할 수 없는 제작법입니다.")
 		if progression.learned.has(id):
 			return tr("이미 습득한 제작법이야.")
-		if not progression.recipes[id].listed_in_shop:
+		if not at_workshop and not progression.recipes[id].listed_in_shop:
 			return tr("현재 구매할 수 없는 제작법입니다.")
 		if amount != 1:
 			return tr("제작법은 한 번만 살 수 있어.")
@@ -433,26 +458,40 @@ func purchase_error(id: String, amount: int = 1) -> String:
 			return tr("잔액 부족")
 		return ""
 	var item: Resource = catalog.get(id)
-	if not SHOP.offers(item) or amount <= 0:
+	if (not at_workshop and not SHOP.offers(item)) or amount <= 0:
 		return tr("구매할 수 없는 품목 또는 수량입니다.")
-	if not can_store(id, amount):
+	if progression.Life.service(id):
+		if amount != 1:
+			return tr("구매할 수 없는 품목 또는 수량입니다.")
+		var materials: Dictionary = progression.product_recipes[id].materials
+		for source: String in materials:
+			if quantity(source) < materials[source]:
+				return tr(MISSING_MATERIALS)
+		if not exchange(materials, {id: 1}, true):
+			return tr("소지품 공간 부족")
+	elif not can_store(id, amount):
 		return tr("소지품 공간 부족")
-	if money < item.buy_price * amount:
+	if money < purchase_price(id) * amount:
 		return tr("잔액 부족")
 	return ""
 
-func can_purchase(id: String, amount: int = 1) -> bool:
-	return purchase_error(id, amount).is_empty()
+func can_purchase(id: String, amount: int = 1, at_workshop := false) -> bool:
+	return purchase_error(id, amount, at_workshop).is_empty()
 
-func purchase(id: String, amount: int = 1) -> bool:
-	if not can_purchase(id, amount):
+func purchase(id: String, amount: int = 1, at_workshop := false) -> bool:
+	if not can_purchase(id, amount, at_workshop):
 		return false
 	if progression.recipes.has(id):
 		money -= progression.recipes[id].price
 		progression.learn_recipe(id)
 		changed.emit()
 		return true
-	money -= catalog[id].buy_price * amount
+	money -= purchase_price(id) * amount
+	if progression.Life.service(id):
+		if exchange(progression.product_recipes[id].materials, {id: 1}):
+			return true
+		money += purchase_price(id)
+		return false
 	var added := add_item(id, amount)
 	if added and catalog[id].crop != null:
 		progression.history.record("buy", id, "", amount)
@@ -617,8 +656,8 @@ func _converted_bag(input_id: String, needed: int, output_id: String, amount: in
 		return null
 	return simulated
 
-func _bag_conversion(index: int, input_id: String, input_count: int, output_id: String, output_count: int, skill: String) -> bool:
-	if index < 0 or index >= bag_size() or bag_item(index) != input_id or progression.level(skill) < 2:
+func _bag_conversion(index: int, input_id: String, input_count: int, output_id: String, output_count: int) -> bool:
+	if index < 0 or index >= bag_size() or bag_item(index) != input_id:
 		return false
 	var converted := _converted_bag(input_id, input_count, output_id, output_count)
 	if converted == null:
@@ -628,10 +667,10 @@ func _bag_conversion(index: int, input_id: String, input_count: int, output_id: 
 	return true
 
 func pack_wood(bag_index: int) -> bool:
-	return _bag_conversion(bag_index, "wood", 100, LOG_PILE_ID, 1, "logging")
+	return _bag_conversion(bag_index, "wood", 100, LOG_PILE_ID, 1)
 
 func unpack_wood(bag_index: int) -> bool:
-	return _bag_conversion(bag_index, LOG_PILE_ID, 1, "wood", 100, "logging")
+	return _bag_conversion(bag_index, LOG_PILE_ID, 1, "wood", 100)
 
 func bag_conversion(index: int) -> Dictionary:
 	var id := bag_item(index)
@@ -640,13 +679,13 @@ func bag_conversion(index: int) -> Dictionary:
 	var packing := id == "wood"
 	var required := 100 if packing else 1
 	var count := _bag_total(id)
-	var enabled := progression.level("logging") >= 2 and count >= required
+	var enabled := count >= required
 	if enabled:
 		enabled = _converted_bag(id, required, LOG_PILE_ID if packing else "wood", 1 if packing else 100) != null
 	return {
 		"action": "pack_wood" if packing else "unpack_wood",
 		"title": tr("목재 100개 더미 만들기") if packing else tr("통나무 더미 풀기"),
-		"skill": "logging", "required_level": 2, "enabled": enabled,
+		"enabled": enabled,
 		"count": count, "required_count": required,
 	}
 
@@ -801,7 +840,7 @@ func validate_snapshot(data: Dictionary) -> bool:
 	var foraging_level: int = progression.saved_level(progression_data, "foraging")
 	var slots: Variant = data.get("slots")
 	var base_capacity := quick_count + BAG_COLUMNS * INITIAL_BAG_ROWS
-	var expected_capacity := base_capacity + BAG_COLUMNS * (foraging_level - 1)
+	var expected_capacity := quick_count + _bag_capacity(foraging_level)
 	# 이전 저장 파일은 같은 숙련도에서도 가방 행이 더 적을 수 있다.
 	if not slots is Array or slots.size() < base_capacity or slots.size() > expected_capacity or (slots.size() - base_capacity) % BAG_COLUMNS != 0:
 		return false
@@ -845,7 +884,7 @@ func restore_snapshot(data: Dictionary) -> bool:
 	_restoring = false
 	_bag_level = progression.level("foraging")
 	store.slots.clear()
-	store.slots.resize(SLOT_COUNT + BAG_COLUMNS * (INITIAL_BAG_ROWS + _bag_level - 1))
+	store.slots.resize(SLOT_COUNT + _bag_capacity(_bag_level))
 	for i in data.slots.size():
 		var entry: Dictionary = data.slots[i]
 		store.slots[i] = entry.duplicate(true)

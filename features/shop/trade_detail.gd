@@ -66,7 +66,7 @@ func show_item(item: Resource, inventory: RefCounted, texture: Texture2D, purcha
 			%GrowthKey.text = tr("경작 시간")
 	elif %GrowthFact.visible:
 		%Growth.text = growth_time(seed.crop.growth_seconds)
-	%SeedPriceFact.visible = CATALOG.offers(seed)
+	%SeedPriceFact.visible = CATALOG.offers(seed) or inventory.progression.Life.WOODY_PRICES.has(purchase_id)
 	if %SeedPriceFact.visible:
 		%SeedPriceKey.text = tr("씨앗 구매") if seed.crop else tr("구매")
 		if equipment != null:
@@ -77,18 +77,31 @@ func show_item(item: Resource, inventory: RefCounted, texture: Texture2D, purcha
 		%HarvestPrice.text = tr("%d원") % produce.sell_price
 
 func show_recipe(recipe: Resource, inventory: RefCounted, learned: bool) -> void:
+	%ServiceMaterials.hide()
 	%RecipeMaterials.visible = recipe != null
 	if recipe:
 		%DetailName.text = tr(recipe.product.display_name) + tr(" 제작법")
 		%HarvestSeasonFact.hide()
-		%DetailSubtitle.show()
-		var skill: String = tr(inventory.progression.skills[recipe.skill].title)
-		%DetailSubtitle.text = tr("%s 제작법") % skill
+		%DetailSubtitle.visible = not recipe.skill.is_empty()
+		if %DetailSubtitle.visible:
+			%DetailSubtitle.text = tr("%s 제작법") % tr(inventory.progression.skills[recipe.skill].title)
 		%SeedPriceFact.visible = not learned
 		%SeedPriceKey.text = tr("제작법 가격")
 		%SeedPrice.text = tr("%d원") % recipe.price
-		%Info.hide()
+		%Info.visible = recipe.skill.is_empty()
 		%GrowthFact.hide()
 		%RangeFact.hide()
 		%ReductionFact.hide()
 		%HarvestPriceFact.hide()
+
+func show_service(item: Resource, inventory: RefCounted) -> void:
+	%DetailSubtitle.hide()
+	%RangeFact.hide()
+	%Info.show()
+	%SeedPriceFact.show()
+	%SeedPriceKey.text = tr("공임")
+	%SeedPrice.text = tr("%d원") % inventory.purchase_price(item.id)
+	%ServiceMaterials.show()
+	var materials: Dictionary = inventory.progression.product_recipes[item.id].materials
+	const Materials := preload("res://features/ui/material_list.gd")
+	Materials.populate(%ServiceMaterials, inventory, materials, Materials.Mode.STOCK)

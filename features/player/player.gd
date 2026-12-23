@@ -237,7 +237,7 @@ func _clear_movement_input() -> void:
 func _input(event: InputEvent) -> void:
 	if not event is InputEventKey:
 		return
-	var key: Key = event.physical_keycode
+	var key: Key = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
 	if not event.pressed:
 		_held_move_keys.erase(key)
 		return
@@ -255,20 +255,25 @@ func _input(event: InputEvent) -> void:
 					if not is_moving and not $Tilling.is_working() and direction != Vector2i.ZERO:
 						_face_movement(direction)
 						refresh_visual()
+				elif action == &"move_left" or action == &"move_right":
+					_pending_direction.x = direction.x
 				else:
-					_pending_direction = direction
-			elif event.echo and (not Input.is_physical_key_pressed(key) or (can_walk and not _held_move_keys.has(key))):
+					_pending_direction.y = direction.y
+			elif event.echo and (not _key_down(key) or (can_walk and not _held_move_keys.has(key))):
 				# Godot은 키를 뗀 뒤 도착한 반복 이벤트로도 액션을 켠다.
 				# 이장님 안내를 포함한 필드 이동은 걷기가 허용된 뒤 새로 누른 키만 반복한다.
 				Input.action_release(action)
 			return
+
+func _key_down(key: Key) -> bool:
+	return Input.is_physical_key_pressed(key) or (key in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN] and Input.is_key_pressed(key))
 
 func _move_pressed(action: StringName) -> bool:
 	if Input.is_action_pressed(action):
 		return true
 	# 같은 방향에 묶인 다른 키가 해제되어도 아직 누르고 있는 키는 유효하다.
 	for key in _held_move_keys:
-		if _held_move_keys[key] == action and Input.is_physical_key_pressed(key):
+		if _held_move_keys[key] == action and _key_down(key):
 			return true
 	return false
 
@@ -293,9 +298,11 @@ func _physics_process(delta: float) -> void:
 	var direction := Vector2i.ZERO
 	if (following_headman or not menu_or_dialogue_open) and not ($Tilling.is_working() and $Tilling.active_action == "weed_pull"):
 		direction = input_direction()
-		if direction == Vector2i.ZERO and _pending_direction != Vector2i.ZERO and not MOVE_ACTIONS.any(_move_pressed):
-			# 눌렀다 떼는 입력이 물리 프레임 사이에 끝나도 한 번 움직인다.
-			direction = _pending_direction
+		# 한 축을 누른 채 다른 축을 짧게 탭해도 한 프레임 반영한다. 반대 키 동시 입력은 정지한다.
+		if _pending_direction.x != 0 and not _move_pressed(&"move_left") and not _move_pressed(&"move_right"):
+			direction.x = _pending_direction.x
+		if _pending_direction.y != 0 and not _move_pressed(&"move_up") and not _move_pressed(&"move_down"):
+			direction.y = _pending_direction.y
 	_pending_direction = Vector2i.ZERO
 	if direction != Vector2i.ZERO:
 		if is_seated:

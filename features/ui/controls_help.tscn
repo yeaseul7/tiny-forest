@@ -2,8 +2,11 @@
 
 [ext_resource type="Script" path="res://features/ui/controls_help.gd" id="help"]
 [ext_resource type="PackedScene" path="res://features/ui/wood_frame.tscn" id="frame"]
+[ext_resource type="PackedScene" path="res://features/ui/catalog_header.tscn" id="header"]
 [ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Regular.ttf" id="pixel"]
 [ext_resource type="FontVariation" path="res://assets/fonts/locale_emphasis.tres" id="bold"]
+
+[sub_resource type="ButtonGroup" id="pages"]
 
 [node name="Controls" type="Control"]
 process_mode = 3
@@ -34,49 +37,55 @@ visible = false
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_force_pass_scroll_events = false
-color = Color(0.09, 0.065, 0.042, 0.30)
+color = Color(0.09, 0.065, 0.042, 0.46)
 
 [node name="Frame" parent="Popup" instance=ExtResource("frame")]
-anchor_left = 0.5
-anchor_right = 0.5
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_left = -158
-offset_right = 158
-offset_top = -123
-offset_bottom = 123
+offset_right = 496
+offset_bottom = 296
 mouse_filter = 0
+mouse_force_pass_scroll_events = false
 
-[node name="HeaderSurface" type="PanelContainer" parent="Popup/Frame"]
+[node name="Backing" type="Panel" parent="Popup/Frame"]
 anchor_right = 1.0
-offset_left = 8
+anchor_bottom = 1.0
+offset_left = 7
+offset_right = -7
 offset_top = 7
-offset_right = -8
-offset_bottom = 31
+offset_bottom = -7
+theme_type_variation = &"WalnutBacking"
 mouse_filter = 2
-theme_type_variation = &"PlacementPlaque"
 
-[node name="Title" type="Label" parent="Popup/Frame"]
-offset_left = 15
-offset_top = 8
-offset_right = 140
-offset_bottom = 29
-theme_type_variation = &"WoodHeading"
-text = "조작법"
-vertical_alignment = 1
-
-[node name="Close" type="Button" parent="Popup/Frame"]
+[node name="MenuHeader" parent="Popup/Frame" instance=ExtResource("header")]
+texture = null
 unique_name_in_owner = true
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -31
-offset_right = -11
-offset_top = 8
-offset_bottom = 28
-theme_type_variation = &"ShopClose"
-accessibility_name = "조작법 닫기"
-tooltip_text = "닫기 (Esc)"
-text = "×"
+offset_left = 18
+offset_top = 14
+offset_right = 478
+offset_bottom = 38
+
+[node name="Tabs" type="HBoxContainer" parent="Popup/Frame"]
+offset_left = 18
+offset_top = 45
+offset_right = 478
+offset_bottom = 67
+theme_override_constants/separation = 4
+
+[node name="SettingsTab" type="Button" parent="Popup/Frame/Tabs"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_type_variation = &"RecipeTab"
+toggle_mode = true
+button_group = SubResource("pages")
+text = "설정"
+mouse_default_cursor_shape = 2
+
+[node name="HelpTab" type="Button" parent="Popup/Frame/Tabs"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_type_variation = &"RecipeTab"
+toggle_mode = true
+button_group = SubResource("pages")
+text = "도움말"
 mouse_default_cursor_shape = 2
 
 [node name="Keys" type="Label" parent="Popup/Frame"]
@@ -110,69 +119,202 @@ text = "이동 · 작업 취소
 숙련도
 설치물 편집"
 
-[node name="Bindings" type="GridContainer" parent="Popup/Frame"]
-offset_left = 12
-offset_top = 34
-offset_right = 304
-offset_bottom = 158
+
+[node name="Guide" type="HBoxContainer" parent="Popup/Frame"]
+unique_name_in_owner = true
+offset_left = 18
+offset_top = 74
+offset_right = 478
+offset_bottom = 244
+theme_override_constants/separation = 10
+
+[node name="Basic" type="PanelContainer" parent="Popup/Frame/Guide"]
+size_flags_horizontal = 3
+theme_type_variation = &"RecipeDetail"
+
+[node name="Rows" type="VBoxContainer" parent="Popup/Frame/Guide/Basic"]
+theme_override_constants/separation = 3
+
+[node name="Heading" type="Label" parent="Popup/Frame/Guide/Basic/Rows"]
+theme_type_variation = &"PageTitle"
+text = "기본 조작"
+
+[node name="Divider" type="HSeparator" parent="Popup/Frame/Guide/Basic/Rows"]
+theme_type_variation = &"RecipeDivider"
+
+[node name="BasicKeys" type="GridContainer" parent="Popup/Frame/Guide/Basic/Rows"]
+unique_name_in_owner = true
 columns = 2
-theme_override_constants/h_separation = 8
-theme_override_constants/v_separation = 1
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 4
 
-[node name="ScaleRow" type="HBoxContainer" parent="Popup/Frame"]
-offset_left = 12
-offset_top = 180
-offset_right = 304
-offset_bottom = 200
-theme_override_constants/separation = 8
+[node name="Life" type="PanelContainer" parent="Popup/Frame/Guide"]
+size_flags_horizontal = 3
+theme_type_variation = &"RecipeDetail"
 
-[node name="ScaleLabel" type="Label" parent="Popup/Frame/ScaleRow"]
+[node name="Rows" type="VBoxContainer" parent="Popup/Frame/Guide/Life"]
+theme_override_constants/separation = 3
+
+[node name="Heading" type="Label" parent="Popup/Frame/Guide/Life/Rows"]
+theme_type_variation = &"PageTitle"
+text = "농장 생활"
+
+[node name="Divider" type="HSeparator" parent="Popup/Frame/Guide/Life/Rows"]
+theme_type_variation = &"RecipeDivider"
+
+[node name="LifeKeys" type="GridContainer" parent="Popup/Frame/Guide/Life/Rows"]
+unique_name_in_owner = true
+columns = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 4
+
+[node name="Preferences" type="PanelContainer" parent="Popup/Frame"]
+unique_name_in_owner = true
+visible = false
+offset_left = 18
+offset_top = 74
+offset_right = 478
+offset_bottom = 244
+theme_type_variation = &"RecipeDetail"
+
+[node name="Rows" type="VBoxContainer" parent="Popup/Frame/Preferences"]
+theme_override_constants/separation = 2
+
+[node name="LanguageRow" type="HBoxContainer" parent="Popup/Frame/Preferences/Rows"]
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="Popup/Frame/Preferences/Rows/LanguageRow"]
+size_flags_horizontal = 3
+theme_type_variation = &"RecipeHeading"
+text = "언어"
+
+[node name="LanguageOptions" type="HBoxContainer" parent="Popup/Frame/Preferences/Rows/LanguageRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(328, 20)
+size_flags_vertical = 4
+theme_override_constants/separation = 3
+
+[node name="Rule1" type="HSeparator" parent="Popup/Frame/Preferences/Rows"]
+theme_type_variation = &"RecipeDivider"
+
+[node name="DisplayRow" type="HBoxContainer" parent="Popup/Frame/Preferences/Rows"]
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="Popup/Frame/Preferences/Rows/DisplayRow"]
+size_flags_horizontal = 3
+theme_type_variation = &"RecipeHeading"
+text = "화면 모드"
+
+[node name="DisplayOptions" type="HBoxContainer" parent="Popup/Frame/Preferences/Rows/DisplayRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(328, 20)
+size_flags_vertical = 4
+theme_override_constants/separation = 3
+
+[node name="Rule2" type="HSeparator" parent="Popup/Frame/Preferences/Rows"]
+theme_type_variation = &"RecipeDivider"
+
+[node name="ScaleRow" type="HBoxContainer" parent="Popup/Frame/Preferences/Rows"]
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="Popup/Frame/Preferences/Rows/ScaleRow"]
+size_flags_horizontal = 3
+theme_type_variation = &"RecipeHeading"
 text = "UI 배율"
 
-[node name="ScaleOptions" type="OptionButton" parent="Popup/Frame/ScaleRow"]
+[node name="ScaleOptions" type="HBoxContainer" parent="Popup/Frame/Preferences/Rows/ScaleRow"]
 unique_name_in_owner = true
-theme_type_variation = &"UiScaleOptions"
-custom_minimum_size = Vector2(96, 20)
-fit_to_longest_item = true
+custom_minimum_size = Vector2(328, 20)
+size_flags_vertical = 4
+theme_override_constants/separation = 3
 
-[node name="SaveStatus" type="Label" parent="Popup/Frame"]
-visible = false
-offset_left = 12
-offset_top = 200
-offset_right = 304
-offset_bottom = 214
-theme_override_fonts/font = ExtResource("bold")
-theme_override_colors/font_color = Color(0.45, 0.18, 0.12, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
-mouse_filter = 2
+[node name="Rule3" type="HSeparator" parent="Popup/Frame/Preferences/Rows"]
+theme_type_variation = &"RecipeDivider"
 
-[node name="WebNotice" type="Label" parent="Popup/Frame"]
-visible = false
-offset_left = 12
-offset_top = 210
-offset_right = 304
-offset_bottom = 234
-horizontal_alignment = 1
-vertical_alignment = 1
-mouse_filter = 2
-text = "웹에서는 진행 상황이 저장되지 않아요."
+[node name="VolumeRow" type="HBoxContainer" parent="Popup/Frame/Preferences/Rows"]
+size_flags_vertical = 3
+theme_override_constants/separation = 6
 
-[node name="SaveAndExit" type="Button" parent="Popup/Frame"]
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -86
-offset_top = 214
-offset_right = 86
-offset_bottom = 238
+[node name="Label" type="Label" parent="Popup/Frame/Preferences/Rows/VolumeRow"]
+size_flags_horizontal = 3
+theme_type_variation = &"RecipeHeading"
+text = "전체 음량"
+
+[node name="Volume" type="HSlider" parent="Popup/Frame/Preferences/Rows/VolumeRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(282, 20)
+size_flags_vertical = 4
+theme_type_variation = &"VolumeSlider"
+step = 5.0
+value = 100.0
+accessibility_name = "전체 음량"
+mouse_default_cursor_shape = 2
+
+[node name="Percentage" type="Label" parent="Popup/Frame/Preferences/Rows/VolumeRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 0)
+horizontal_alignment = 2
+
+[node name="Back" type="Button" parent="Popup/Frame"]
+unique_name_in_owner = true
+offset_left = 176
+offset_top = 254
+offset_right = 320
+offset_bottom = 278
 theme_type_variation = &"TradeButton"
 theme_override_fonts/font = ExtResource("bold")
-theme_override_font_sizes/font_size = 12
-focus_mode = 2
+text = "돌아가기"
+mouse_default_cursor_shape = 2
+
+[node name="SaveAndTitle" type="Button" parent="Popup/Frame"]
+unique_name_in_owner = true
+offset_left = 18
+offset_top = 254
+offset_right = 243
+offset_bottom = 278
+theme_type_variation = &"QuantityButton"
+theme_override_fonts/font = ExtResource("bold")
+text = "저장 후 메인 화면"
+mouse_default_cursor_shape = 2
+
+[node name="SaveAndExit" type="Button" parent="Popup/Frame"]
+offset_left = 253
+offset_top = 254
+offset_right = 478
+offset_bottom = 278
+theme_type_variation = &"TradeButton"
+theme_override_fonts/font = ExtResource("bold")
 mouse_default_cursor_shape = 2
 text = "저장하고 나가기"
 
-[connection signal="pressed" from="Popup/Frame/SaveAndExit" to="." method="_on_save_and_exit_pressed"]
+[node name="WebNotice" type="Label" parent="Popup/Frame"]
+visible = false
+offset_left = 18
+offset_top = 249
+offset_right = 324
+offset_bottom = 283
+theme_type_variation = &"WoodTitle"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+mouse_filter = 2
+text = "웹에서는 진행 상황이 저장되지 않아요."
 
+[node name="SaveStatus" type="Label" parent="Popup/Frame"]
+visible = false
+offset_left = 18
+offset_top = 282
+offset_right = 478
+offset_bottom = 318
+theme_type_variation = &"WoodTitle"
+autowrap_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2
+
+[connection signal="pressed" from="Popup/Frame/SaveAndExit" to="." method="_on_save_and_exit_pressed"]
 [connection signal="pressed" from="HelpButton" to="." method="open_help"]
-[connection signal="pressed" from="Popup/Frame/Close" to="." method="close_help"]
+[connection signal="pressed" from="Popup/Frame/Back" to="." method="close_help"]

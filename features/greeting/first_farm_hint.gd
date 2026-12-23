@@ -61,8 +61,8 @@ func _binding(action: StringName) -> String:
 
 func configure(ui: Control, grid: RefCounted, bench: Control, shop: Control) -> void:
 	_ui = ui
-	for pair in [[ui.panel, Tip.BAG], [ui.skills_panel, Tip.SKILL], [bench, Tip.BENCH], [shop, Tip.SHOP],
-			[ui.get_node("%PlacementOverlay/WorkbenchHint"), Tip.SLOT]]:
+	grid.workbench_placed.connect(_learn.bind(Tip.SLOT))
+	for pair in [[ui.panel, Tip.BAG], [ui.skills_panel, Tip.SKILL], [bench, Tip.BENCH], [shop, Tip.SHOP]]:
 		var window: Control = pair[0]
 		var tip: int = pair[1]
 		window.visibility_changed.connect(func():
@@ -131,15 +131,24 @@ func restore(saved: Dictionary, history: RefCounted) -> void:
 		if history.count("gather", "pebble"): field_seen |= Tip.STONE
 		if history.count("shake"): field_seen |= Tip.SHAKE
 		if history.count("chop"): field_seen |= Tip.CHOP
-		if history.count("place", "workbench"): field_seen |= Tip.SLOT | Tip.BENCH
+		if history.count("place", "workbench"): field_seen |= Tip.BENCH
 		if history.count("sell") or history.count("buy"): field_seen |= Tip.SHOP
 		if history.count("harvest") or history.count("gather"): field_seen |= Tip.BAG
+	# 이전 저장에서는 시간 경과나 배치 모드 진입만으로도 SLOT이 기록됐다.
+	if history.count("place", "workbench"):
+		field_seen |= Tip.SLOT
+	else:
+		field_seen &= ~Tip.SLOT
 	# 비로 물주기를 건너뛰어도 첫 수확이 끝나면 안내 전체를 마친다.
 	_tilled = history.count("till") > 0
 	_planted = history.count("plant") > 0
 	_harvested = history.count("harvest") > 0
 	if _harvested:
 		seen = ALL
+		return
+	if not (field_seen & Tip.SLOT):
+		# 이전 버전에서 설치 전에 표시한 안내도 현재 밭 상태에 맞춰 다시 판단한다.
+		seen = Step.SOIL if _tilled else 0
 		return
 	if saved.get("farm_hints") is int:
 		seen = saved.farm_hints & ALL
@@ -169,7 +178,8 @@ func completed(action: String, watered: bool) -> void:
 		"harvest":
 			_harvested = true
 			seen = ALL
-			dismiss()
+			if _tip != Tip.SLOT:
+				dismiss()
 			queue_tip(Tip.BAG)
 
 func advance(delta: float, player: Node2D, available: bool, free := true, suggest_bench := false) -> void:
@@ -185,12 +195,16 @@ func advance(delta: float, player: Node2D, available: bool, free := true, sugges
 		return
 	if visible and _message in [EXHAUSTED, RESTING]:
 		dismiss()
+	# 이동과 작업 중에도 첫 설치 안내를 유지하고, 다른 안내는 설치 후에 처리한다.
+	if suggest_bench:
+		_show_bench_slot()
+		return
+	if _tip == Tip.SLOT:
+		dismiss()
 	if visible:
 		_remaining -= delta
 		modulate.a = smoothstep(0.0, 0.35, _remaining)
 		if _remaining <= 0:
-			if _tip == Tip.SLOT:
-				_learn(Tip.SLOT)
 			hide()
 	var work = player.get_node("Tilling")
 	var idle: bool = free and not player.is_moving and not work.is_working()
@@ -210,9 +224,9 @@ func advance(delta: float, player: Node2D, available: bool, free := true, sugges
 	if target != Tip.NONE:
 		_present_field(target, player, work)
 		return
-	if _tip != Tip.NONE and (not idle or work.field_action != &"" or _tip not in [Tip.SLOT, Tip.SKILL, Tip.BAG] or not visible):
+	if _tip != Tip.NONE and (not idle or work.field_action != &"" or _tip not in [Tip.SKILL, Tip.BAG] or not visible):
 		dismiss()
-	if _tip == Tip.NONE:
+	if _tip == Tip.NONE and field_seen & Tip.SLOT:
 		_update_key(player, work, idle and not _harvested)
 		if not _harvested and not (seen & Step.SOIL and seen & Step.RIPE):
 			_check_farm(player)
@@ -224,13 +238,16 @@ func advance(delta: float, player: Node2D, available: bool, free := true, sugges
 		_present_shortcut(Tip.SKILL, &"skills_toggle", _ui.get_node("%SkillsButton"))
 	elif pending & Tip.BAG:
 		_present_shortcut(Tip.BAG, &"inventory_toggle", _ui.quick_bar)
-	elif suggest_bench and not (field_seen & Tip.SLOT):
-		_show_bench_slot()
 
 func _show_bench_slot() -> void:
 	var slot: int = _ui.inventory.quick_index("workbench")
-	if slot >= 0:
-		_present_shortcut(Tip.SLOT, "quick_slot_%d" % (slot + 1), _ui.quick_slots[slot])
+	if slot < 0:
+		# 가방으로 옮긴 경우 이전 칸을 가리키지 않는다.
+		_start_tip(Tip.SLOT, "")
+		action_key.hide()
+		return
+	action_key.show()
+	_present_shortcut(Tip.SLOT, "quick_slot_%d" % (slot + 1), _ui.quick_slots[slot])
 
 func _field_tip(player: Node2D, work: Node) -> Tip:
 	var tip := Tip.NONE
@@ -255,7 +272,7 @@ func _start_tip(tip: Tip, binding: String) -> void:
 	if _tip == tip:
 		return
 	_tip = tip
-	# 첫 조작 직후 걷거나 메뉴를 열어도 제작대 안내를 한 프레임 만에 소진하지 않는다.
+	# 제작대는 실제 설치가 끝났을 때만 완료로 기록한다.
 	if tip != Tip.SLOT:
 		field_seen |= tip
 	pending &= ~tip
@@ -299,7 +316,7 @@ func _present_shortcut(tip: Tip, action: StringName, target: Control) -> void:
 func _check_farm(player: Node2D) -> void:
 	var grid = player.grid
 	var origin: Vector2i = player.occupied_cell()
-	var soil := false
+	var step := 0
 	for y in range(origin.y - 1, origin.y + 2):
 		for x in range(origin.x - 1, origin.x + 2):
 			var cell := Vector2i(x, y)
@@ -308,12 +325,18 @@ func _check_farm(player: Node2D) -> void:
 			var center: Vector2 = grid.cell_center(cell)
 			if player.position.distance_to(center) > grid.tile_size * 1.25 or grid.crosses_fence(player.position, center):
 				continue
-			if not (seen & Step.RIPE) and grid.can_harvest(cell):
+			if grid.can_harvest(cell):
 				_present(Step.RIPE)
 				return
-			soil = soil or grid.can_till(cell)
-	if soil:
-		_present(Step.SOIL)
+			# 제작대보다 먼저 농사를 지었다면 주변에서 가장 진행된 칸부터 안내한다.
+			if grid.planted_crop(cell) != null:
+				step = maxi(step, Step.WATERED if grid.is_watered(cell) else Step.PLANTED)
+			elif not _planted and grid.can_plant(cell):
+				step = maxi(step, Step.TILLED)
+			elif grid.can_till(cell):
+				step = maxi(step, Step.SOIL)
+	if step:
+		_present(step)
 
 # 4초짜리 문구와 달리 키는 아직 끝내지 않은 첫 작업을 따라간다.
 func _update_key(player: Node2D, work: Node, free: bool) -> void:
@@ -350,7 +373,7 @@ func _point_at(player: Node2D, target: Vector2, gap: float) -> void:
 	action_key.position = Vector2(center.x - action_key.size.x * 0.5, y).round()
 
 func _present(step: int) -> void:
-	if seen & step:
+	if not (field_seen & Tip.SLOT) or seen & step or (step == Step.TILLED and _planted):
 		return
 	seen |= step
 	if _tip != Tip.NONE:

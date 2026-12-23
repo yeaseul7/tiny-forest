@@ -255,11 +255,10 @@ func _refresh_detail() -> void:
 	var quick := _bag_cursor < 0
 	var id := _detail_id()
 	var item: Resource = inventory.catalog.get(id)
-	var hands := quick and item == null
-	%ItemTitle.text = tr(item.display_name) if item else (tr("맨손") if hands else tr("빈 소지품 칸"))
-	%ItemTitle.tooltip_text = %ItemTitle.text
-	%ItemIcon.texture = item.icon if item else (preload("res://assets/ui/harvest_hand.png") if hands else null)
-	%ItemIcon.get_parent().visible = item != null or hands
+	%ItemTitle.text = tr(item.display_name) if item else ""
+	%ItemIcon.texture = item.icon if item else null
+	%ItemIcon.get_parent().visible = item != null
+	%Detail.get_node("Divider").visible = item != null
 	%Owned.text = tr("보유 %d개") % inventory.quantity(id) if item else ""
 	%Owned.visible = item != null
 	%Assign.visible = item != null
@@ -270,12 +269,13 @@ func _refresh_detail() -> void:
 		%Assign.text = tr("1개 선물하기")
 		if item == null:
 			%ItemTitle.text = tr("선물 고르기")
-			%ItemIcon.get_parent().hide()
-			hands = false
+	%ItemTitle.tooltip_text = %ItemTitle.text
 	for child in %Stats.get_children():
 		child.free()
 	%Stats.scroll_vertical = 0
-	var stats := ItemTooltip.new("", item, player.bare_hands_tool if hands else null, ItemTooltip.Context.BAG)
+	if item == null:
+		return
+	var stats := ItemTooltip.new("", item, null, ItemTooltip.Context.BAG)
 	var unlock: String = inventory.unlock_label(id)
 	if not unlock.is_empty():
 		stats.add_theme_constant_override("separation", 1)
@@ -304,7 +304,7 @@ func _refresh_conversion() -> void:
 		%ConvertItem.tooltip_text = tr("체력이 가득 찼어요.") if %ConvertItem.disabled else %ConvertItem.text
 		return
 	var conversion: Dictionary = inventory.bag_conversion(_bag_cursor)
-	%ConvertItem.visible = not conversion.is_empty() and inventory.progression.level(conversion.skill) >= conversion.required_level
+	%ConvertItem.visible = not conversion.is_empty()
 	if not %ConvertItem.visible:
 		return
 	%ConvertItem.text = conversion.title
@@ -550,7 +550,13 @@ func _refresh_skills() -> void:
 
 func _show_skill_xp(skill: String, gain: int) -> void:
 	if is_visible_in_tree() and not player.inventory_open and not player.interaction_blocked:
-		$FieldHUD/FarmingXP.present(player, inventory.progression, skill, gain)
+		var source: Vector2 = player.get_node("Tilling").completing_target
+		if not source.is_finite() and player.placement != null:
+			source = player.placement.placing_target
+		if not source.is_finite():
+			# 생활 시설은 작업 게이지 없이 바라보는 칸에서 즉시 처리한다.
+			source = player.grid.cell_center(player.occupied_cell() + player.facing)
+		$FieldHUD/FarmingXP.present(player, inventory.progression, skill, gain, source)
 
 func _celebrate_skill(id: String, level: int) -> void:
 	if inventory.progression.unread_levels.has(id):

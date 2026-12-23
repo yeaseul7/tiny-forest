@@ -294,7 +294,7 @@ func _refresh_preview() -> void:
 			ghost.scale *= BenchView.ART_SCALE
 			ghost.position += Guide.furniture_lift(grid.tile_size)
 		grid.Chest.ITEM:
-			ghost.texture = ChestView.FRAMES.get_frame_texture(ChestView.FACING_ANIMATIONS[facing_index], 0)
+			ghost.texture = ChestView.frames_for(grid.chests[source]).get_frame_texture(ChestView.FACING_ANIMATIONS[facing_index], 0)
 			ghost.position += grid.CRATE.placement.draw_offset + Guide.furniture_lift(grid.tile_size)
 		grid.BUNDLE_ITEM:
 			ghost.texture = ChestView.BUNDLE

@@ -105,6 +105,7 @@ text = "배치 모드"
 [node name="WorkbenchHint" type="Label" parent="FieldHUD/PlacementOverlay"]
 visible = false
 offset_top = 44.0
+offset_right = 336.0
 mouse_filter = 2
 theme_type_variation = &"FieldShortcutHint"
 horizontal_alignment = 1

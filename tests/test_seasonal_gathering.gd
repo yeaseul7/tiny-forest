@@ -53,6 +53,10 @@ func run() -> void:
 	for index in WILD.size():
 		var id: String = WILD[index]
 		var item: Resource = inv.catalog[id]
+		var reward := preload("res://features/progression/skill_reward.tscn").instantiate()
+		reward.present(inv, inv.progression.skills.foraging, 1, "seasonal_gather")
+		check(reward.get_node("Icon").texture == item.world_texture and reward.route.contains("Space") and reward.route.contains(item.display_name), id + " 숙련도 카드에 제철 필드 원화와 조작 안내 표시")
+		reward.free()
 		var types := {}
 		for entry in grid.forage.values():
 			types[entry.id] = true
@@ -101,6 +105,9 @@ func run() -> void:
 		check(forage.restore_snapshot(previous, inv.catalog) and item not in grid.forage.values() and forage._pending.all(func(r): return r.item != item), id + " 이전 계절의 활성·예약 스냅샷 복원")
 		var state: Dictionary = forage.snapshot()
 		check(forage.restore_snapshot(state, inv.catalog) and item not in grid.forage.values() and inv.quantity(id) == before and chest.store.total(id) == 1, id + " 재로드·보관 수량 보존")
+		for site: Vector2i in grid.forage:
+			if not grid.forage[site].season.is_empty():
+				check(forage._sprites[site].get_node("GatherGlint").is_playing(), id + " 다음 계절의 채집물 표시 복원")
 		var cash: int = inv.money
 		check(inv.sell({id: 1}) and inv.money == cash + item.sell_price, id + " 계절이 지나도 판매")
 	await Fixture.finish_scene(game)

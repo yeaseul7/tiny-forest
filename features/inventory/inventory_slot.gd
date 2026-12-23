@@ -52,11 +52,7 @@ func refresh(id: String, item: Resource, quantity: int, selected: bool) -> void:
 			$Key.theme_type_variation = &"SelectedBagQuickSlotNumber" if selected else &"BagQuickSlotNumber"
 		else:
 			$Key.theme_type_variation = &"SelectedQuickSlotNumber" if selected else &"QuickSlotNumber"
-	if item == null:
-		# 맨손은 필드에서 툴팁을 띄우지 않고, 가방에서는 등록 안내만 보인다.
-		tooltip_text = ((tr("%d번 · 맨손") % int($Key.text)) if quick else tr("빈 소지품 칸")) if controller.panel.visible else ""
-		return
-	tooltip_text = tr(item.display_name)
+	tooltip_text = tr(item.display_name) if item else ""
 
 func flash() -> void:
 	if _pulse:

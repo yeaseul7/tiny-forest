@@ -105,7 +105,7 @@ func check_crop_data(game: Node) -> void:
 	preload("res://tests/work_fixture.gd").advance_to_season(game, "spring")
 	check(season_count == {"spring": 2, "summer": 2, "autumn": 2, "winter": 2}, "Lv.3·4 계절별 두 작물, 총 8종")
 	check(inventory.catalog.pea_seed.crop.min_harvest_grade == 2 and inventory.catalog.chives_seed.crop.min_harvest_grade == 0, "완두콩 괭이 조건 유지, 신규 작물 맨손 수확")
-	check(not inventory.can_purchase("felling_axe") and not inventory.can_purchase("recipe_felling_axe"), "벌목용 도끼의 새 해금·구매 보류")
+	check(not inventory.can_purchase("felling_axe") and not inventory.can_purchase("recipe_felling_axe"), "농장 상점에서 벌목용 도끼와 제작법 구매 차단")
 
 func check_pea_cycles(game: Node) -> void:
 	var grid = game.grid
@@ -289,7 +289,7 @@ func check_seasonal_logging() -> void:
 				work.advance(5.0)
 				cut = inv.quantity("wood") == wood + 3 and grid.felled_cells.has(cell)
 				break
-			check(cut and inv.progression.level("logging") == 1, season.label + "의 수종별 Lv.1 손도끼 벌목")
+			check(cut and not inv.progression.levels.has("logging"), season.label + "의 수종별 손도끼 벌목")
 		await Fixture.finish_scene(game)
 
 func check_logging_clock(game: Node) -> void:
@@ -317,7 +317,7 @@ func check_logging_clock(game: Node) -> void:
 		var elapsed := (Time.get_ticks_usec() - start) / 1000000.0
 		print("손도끼 %d초 작업의 실측 %.3f초" % [seconds, elapsed])
 		check(work.state == work.State.COMPLETED and inv.quantity("wood") == wood + 3, "벌목 완료와 목재 3개")
-		check(inv.progression.level("logging") == 1 and inv.selected_id() == "axe", "장작 실습 전에는 벌목 Lv.1과 손도끼 유지")
+		check(not inv.progression.levels.has("logging") and inv.selected_id() == "axe", "장작 실습 전에 손도끼 유지")
 	player.set_physics_process(false)
 
 func run() -> void:

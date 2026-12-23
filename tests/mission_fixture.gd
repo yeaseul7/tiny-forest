@@ -1,9 +1,9 @@
 extends RefCounted
 
 static func foraging(progress: RefCounted) -> void:
-	progress.record_action("gather", "twig", "", 4)
-	progress.record_action("gather", "vine", "", 3)
-	progress.record_action("gather", "pebble", "", 3)
+	progress.record_action("gather", "twig", "", 36)
+	progress.record_action("gather", "vine", "", 27)
+	progress.record_action("gather", "pebble", "", 27)
 
 static func first_split(progress: RefCounted) -> void:
 	progress.learn_recipe("recipe_chopping_block")

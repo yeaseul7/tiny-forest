@@ -43,6 +43,7 @@ const SeasonCatalog = preload("res://config/season_catalog.gd")
 var state: State = State.IDLE
 var message: String = tr("표시된 대상에 클릭 또는 Space로 작업하세요.")
 var work_cell := Vector2i(-1, -1)
+var completing_target := Vector2.INF
 var tool: Resource
 var active_tool: Resource
 var active_action: String = "till"
@@ -159,8 +160,6 @@ func _action_duration(action: String, cell: Vector2i, equipment: Resource) -> fl
 		return 1.0
 	if action == "chop":
 		var seconds: float = equipment.duration_for(action)
-		if _player.inventory != null and _player.inventory.selected_id() == "axe" and _player.inventory.progression.level("logging") >= 2:
-			seconds = 4.0
 		return seconds * _grid.tree_at(cell).chop_time_scale
 	if action == "harvest":
 		return equipment.harvest_seconds(_grid.planted_crop(cell).harvest_seconds)
@@ -189,20 +188,17 @@ func _in_reach(cell: Vector2i) -> bool:
 		var stump: Vector2 = _grid.stumps[cell]
 		var stump_reach: Vector2 = Vector2(target_tool.work_range.max(Vector2i.ONE)) * _grid.tile_size
 		return ((_player.position - stump) / stump_reach).length_squared() <= 1.00001 and not _grid.crosses_fence(_player.position, stump)
-	if _grid.forage.has(cell) and target_tool == _player.bare_hands_tool:
-		var at: Vector2 = _grid.cell_center(cell)
-		var reach: Vector2 = Vector2(target_tool.work_range) * _grid.tile_size
-		return ((_player.position - at) / reach).length_squared() <= 1.00001 and not _grid.crosses_fence(_player.position, at)
-	if not _grid.is_farmland(cell) or target_tool == null:
+	var gathering: bool = _grid.forage.has(cell) and target_tool == _player.bare_hands_tool
+	if target_tool == null or (not gathering and not _grid.is_farmland(cell)):
 		return false
 	var center: Vector2 = _grid.cell_center(cell)
 	var side: float = _grid.tile_size
 	var reach := Vector2(target_tool.work_range) * side
 	if reach.x <= 0 or reach.y <= 0:
 		return false
-	# 발 바로 밑의 중심만 제외하고, 손이 심는 자리(칸 중앙 ¾)의 어느 부분에든 닿으면 된다.
+	# 중심점에서 조금 비껴 서도 칸 중앙 ¾에 손이 닿으면 된다. 발밑 채집물도 줍는다.
 	var offset: Vector2 = (_player.position - center).abs()
-	if offset.length() < side * 0.125:
+	if not gathering and offset.length() < side * 0.125:
 		return false
 	var gap := (offset - Vector2.ONE * side * 0.375).max(Vector2.ZERO)
 	return (gap / reach).length_squared() <= 1.00001 and not _grid.crosses_fence(_player.position, center)
@@ -360,6 +356,22 @@ func targets_boundary_work() -> bool:
 func targets_forage() -> bool:
 	return _grid != null and _grid.forage.has(selected_cell)
 
+func seasonal_hint() -> String:
+	var placement: Node = _player.placement
+	var cell := selected_cell
+	if field_action == &"" and placement.using_mouse() and placement.can_preview():
+		cell = placement.target_cell()
+	elif field_action != &"work":
+		return ""
+	var item: Resource = _grid.forage.get(cell)
+	if item == null or item.season.is_empty() or placement.selection_cancelled():
+		return ""
+	if not placement.resident_in_talk_range().is_empty() or _player.can_sit_on_bench() or weed_target() != NO_CELL:
+		return ""
+	if cell != selected_cell:
+		return tr("%s · 가까이 다가가세요.") % tr(item.display_name)
+	return action_hint()
+
 ## 작업과 안내 모두 선택한 칸의 잡초를 우선하고, 없으면 바로 앞 칸을 본다.
 func weed_target() -> Vector2i:
 	if selected_cell != NO_CELL and _grid.has_weed(selected_cell):
@@ -482,6 +494,8 @@ func advance(delta: float) -> void:
 		return
 	# 상태를 먼저 확정해 마지막 소모품 소비 신호가 완료 작업을 취소하지 않게 한다.
 	state = State.COMPLETED
+	# 채집·벌목으로 대상이 사라지기 전에 완료 알림에 쓸 위치를 확보한다.
+	completing_target = _grid.tree_feet.get(work_cell, _grid.stumps.get(work_cell, _grid.cell_center(work_cell)))
 	var applied := false
 	var subject := ""
 	var detail := ""
@@ -548,17 +562,18 @@ func advance(delta: float) -> void:
 			seed_planted.emit()
 		if _player.inventory != null and active_action not in ["gather", "harvest", "weed_pull"]:
 			_player.inventory.progression.record_action(active_action, subject, detail, _work_till_cells.size() if active_action == "till" else 1)
-		message = {"weed_pull": tr("잡초 뽑기 완료"), "lift_post": tr("울타리 회수 완료"), "expand": tr("한 칸 개간 완료"), "place_fence": tr("울타리 설치 완료"), "collect_fence": tr("울타리 회수 완료"), "shake": tr("나무 흔들기 완료"), "gather": tr("채집 완료"), "chop": tr("벌목 완료 · 목재 획득"), "split": tr("장작 쪼개기 완료 · 쪼갠 장작 획득"), "uproot": tr("그루터기 제거 완료"), "till": tr("경작 완료"), "water": tr("물 주기 완료"), "fertilize": tr("비료 주기 완료"), "plant": tr("씨앗 심기 완료"), "harvest": tr("수확 완료")}[active_action]
+		message = {"weed_pull": tr("잡초 뽑기 완료"), "lift_post": tr("울타리 회수 완료"), "expand": tr("한 칸 개간 완료"), "place_fence": tr("울타리 설치 완료"), "collect_fence": tr("울타리 회수 완료"), "shake": tr("나무 흔들기 완료"), "gather": tr("채집 완료"), "chop": tr("벌목 완료 · 목재 획득"), "split": tr("장작 쪼개기 완료 · 장작 획득"), "uproot": tr("그루터기 제거 완료"), "till": tr("경작 완료"), "water": tr("물 주기 완료"), "fertilize": tr("비료 주기 완료"), "plant": tr("씨앗 심기 완료"), "harvest": tr("수확 완료")}[active_action]
 		if active_action in ["till", "plant", "water", "harvest"]:
 			field_work_completed.emit(active_action, work_cell)
 		_player.refresh_visual()
 	else:
 		state = State.WORKING
 		cancel()
+	completing_target = Vector2.INF
 
 func _work_cost(resolved: Dictionary, cells: int) -> float:
 	var cost: float = _player.stamina.work_cost(resolved.action, resolved.equipment, cells)
-	if resolved.action == "chop" and _player.inventory.progression.level("logging") >= 3:
+	if resolved.action == "chop" and resolved.equipment.axe_grade >= 2:
 		cost *= 0.8
 	return cost
 
@@ -650,7 +665,7 @@ func action_hint() -> String:
 			return tr("도끼를 들고 장작 받침대에서 목재를 쪼개세요.")
 		if _player.inventory.quantity("wood") < 1:
 			return tr("쪼갤 목재가 없어요.")
-		return tr("쪼갠 장작을 담을 공간이 부족해요.")
+		return tr("장작을 담을 공간이 부족해요.")
 	if resolved.is_empty():
 		if _too_big_to_chop(selected_cell):
 			return tr("%s · 벌목용 도끼가 필요해요") % tr(_grid.tree_at(selected_cell).display_name)
@@ -682,6 +697,8 @@ func action_hint() -> String:
 		return tr("이 대상에서 지금 할 수 있는 작업이 없습니다.")
 	var action: String = resolved.action
 	if action == "gather":
+		if not _player.stamina.can_afford(_work_cost(resolved, 0)):
+			return tr("기력이 부족해요.")
 		return tr("클릭 / Space · %s 줍기") % tr(forage.display_name)
 	if _grid.can_harvest(selected_cell):
 		var crop: Resource = _grid.planted_crop(selected_cell)
@@ -706,7 +723,7 @@ func action_hint() -> String:
 	elif action == "uproot":
 		label = tr("그루터기 캐기")
 	elif action == "split":
-		return tr("클릭 / Space · 장작 쪼개기 · 목재 1개 → 쪼갠 장작 %d개") % _grid.SPLIT_YIELD
+		return tr("클릭 / Space · 장작 쪼개기 · 목재 1개 → 장작 %d개") % _grid.SPLIT_YIELD
 	return tr("클릭 / Space · %s") % label
 
 func on_work_frame_changed() -> void:

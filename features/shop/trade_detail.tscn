@@ -267,3 +267,9 @@ mouse_filter = 2
 unique_name_in_owner = true
 mouse_filter = 2
 theme_override_constants/h_separation = 10
+
+[node name="ServiceMaterials" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+theme_override_constants/separation = 2

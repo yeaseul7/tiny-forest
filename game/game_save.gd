@@ -1,6 +1,8 @@
 extends RefCounted
 
 const VERSION := 4
+const DEFAULT_PATH := "user://farm.save"
+const LEGACY_PATH := "user://calendar.dat"
 const MAX_BYTES := 4 * 1024 * 1024
 const INTERVAL := 5.0
 const OLD_TWIG_BUNDLE := "twig_bundle_5"
@@ -9,6 +11,9 @@ const MAX_SAVED_COUNT := 0x7fff_ffff_ffff_ffff
 # 먼저 임시 파일을 완성하고, 마지막으로 읽은 정상본을 백업에 남긴다.
 var path := ""
 var rotate_primary := false
+
+static func has_progress(primary := DEFAULT_PATH, legacy := LEGACY_PATH) -> bool:
+	return FileAccess.file_exists(primary) or FileAccess.file_exists(primary + ".bak") or FileAccess.file_exists(legacy)
 
 # 삭제된 5개 묶음은 원래 보관함에서 먼저 푼다. 상자에 넘친 가지는 가방으로 보낸다.
 static func migrate_items(bag: Dictionary, farm: Dictionary, quick_slots: int, limit: int) -> bool:

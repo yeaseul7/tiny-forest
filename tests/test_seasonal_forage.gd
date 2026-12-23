@@ -59,13 +59,44 @@ func run() -> void:
 			check(grid.forage.keys().any(func(c): return grid.home.has_point(c) and grid.forage[c].id == common), label + "농장 주변 공통 채집물 " + common)
 		if cells.size() < 2:
 			break
+		for site: Vector2i in cells:
+			var clear: bool = forage._bare_home_sites.has(site) if grid.home.has_point(site) else stream.is_open_grass(site, true)
+			check(clear and not stream.tree_covers_ground(site), label + "바닥 장식과 수관을 피해 생성")
+			var glint = forage._sprites[site].get_node_or_null("GatherGlint")
+			check(glint != null and glint.is_playing() and glint.animation == &"twinkle", label + "제철 채집물 반짝임")
 		player.position = grid.cell_center(grid.bed_rect.get_center() + Vector2i.DOWN * 2)
 		player.refresh_visual()
 		await capture(game, grid.season_id + "_crops")
 		var cell: Vector2i = cells[0]
+		var prompt = game.field_view.prompt
+		player.position = grid.cell_center(cell + Vector2i.RIGHT * 2)
+		game._process(0)
+		Fixture.point_at(game, grid.cell_center(cell))
+		work.update_target()
+		if game.farm_hint.visible:
+			game.field_view._process(0)
+			check(not prompt.visible, label + "첫 채집 후 가방 안내와 접근 안내를 겹치지 않게 표시")
+			game.farm_hint.advance(game.farm_hint.DURATION, player, true)
+		game.field_view._process(0)
+		check(prompt.visible and prompt.text == "%s · 가까이 다가가세요." % item.display_name and not work.try_start(true), label + "먼 채집물은 이름과 접근 안내만 표시")
+		# 칸 중심에서 한 칸 옆으로 이동한 뒤 4px 비껴 서면 예전 중심점 판정에서는 실패했다.
+		player.position = grid.cell_center(cell + Vector2i.RIGHT) + Vector2.DOWN * 4
+		player.facing = Vector2i.LEFT
+		work.clear_mouse_target()
+		player.refresh_visual()
+		game._process(0)
+		game.field_view._process(0)
+		check(prompt.visible and prompt.text == "클릭 / Space · %s 줍기" % item.display_name, label + "한 칸 옆에서 줍기 안내가 필드에 보임")
+		var key := InputEventKey.new()
+		key.physical_keycode = KEY_SPACE
+		key.pressed = true
+		root.push_input(key, true)
+		key.pressed = false
+		root.push_input(key, true)
+		check(work.is_working() and work.work_cell == cell and work.active_action == "gather", label + "중심에서 비껴 서도 시선으로 Space 채집")
+		work.cancel()
 		Fixture.stand_by(player, cell)
 		game._process(0)
-		work.select_cell(cell)
 		await capture(game, grid.season_id + "_forage")
 		player.facing = Vector2i.DOWN
 		work.clear_mouse_target()
@@ -93,6 +124,9 @@ func run() -> void:
 		inv.add_item("wood", filled)
 		work.advance(1)
 		check(grid.forage.has(cell) and not work.is_working() and inv.quantity(id) == 0, label + "가방 포화 시 필드 보존")
+		work.update_target()
+		game.field_view._process(0)
+		check(prompt.visible and prompt.text.contains("인벤토리 공간이 부족해요.") and forage._sprites[cell].has_node("GatherGlint"), label + "가방 포화 안내와 채집물 표시 유지")
 		inv.sell({"wood": filled})
 		for picked: Vector2i in [cell, cells[1]]:
 			Fixture.stand_by(player, picked)
@@ -100,12 +134,19 @@ func run() -> void:
 			work.advance(1)
 			work.advance(1)
 		check(inv.progression.history.count("gather") == prior_count + 2 and inv.quantity(id) == 2, label + "두 번 완료하면 두 개와 채집 기록 두 건")
+		work.update_target()
+		game.field_view._process(0)
+		check(not forage._sprites.has(cell) and not prompt.visible, label + "채집한 자리의 표시와 줍기 안내 해제")
 		if id == "wild_raspberry":
 			check(forage._bushes.has(cell) and forage._bushes[cell].texture == item.picked_texture, label + "빈 덤불 유지")
+			check(not forage._bushes[cell].has_node("GatherGlint"), "열매가 없을 때는 반짝임 없음")
 		var cash: int = inv.money
 		check(inv.sell({id: 2}) and inv.money == cash + 2 * PRICES[index] and inv.purchase("spinach_seed") and inv.money == cash + 2 * PRICES[index] - inv.catalog.spinach_seed.buy_price, label + "두 개 판매 후 시금치 씨앗 구매")
 		forage._process(grid.layout.forage_respawn_seconds)
 		check(grid.forage.values().count(item) == cells.size(), label + "제철 재생성")
+		for site: Vector2i in grid.forage:
+			if grid.forage[site] == item:
+				check(forage._sprites[site].has_node("GatherGlint"), label + "재생성 후 반짝임 복원")
 		if id == "wild_raspberry":
 			check(grid.forage.get(cell) == item and not forage._bushes.has(cell), label + "같은 덤불에 열매 복원")
 		var pending_cell: Vector2i = grid.forage.find_key(item)
@@ -117,7 +158,7 @@ func run() -> void:
 		check(not grid.forage.values().has(item) and forage._pending.all(func(r): return r.item != item), label + "계절 경계·청크 왕복 후 지난 품목 없음")
 		cash = inv.money
 		check(inv.sell({id: 1}) and inv.money == cash + PRICES[index], label + "다음 계절에도 같은 가격에 판매")
-	check(inv.progression.level("foraging") == 2, "네 계절에 세 번씩 채집하면 Lv.2")
+	check(inv.progression.level("foraging") == 1 and inv.progression.xp.foraging == 12, "네 계절에 세 번씩 채집하면 12점으로 Lv.1 유지")
 	await Fixture.finish_scene(game)
 	print("사계절 채집·경제 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(int(failures > 0))

@@ -35,6 +35,29 @@ func check_other_hints(game: Node) -> void:
 	var key: Label = hint.action_key
 	var work = player.get_node("Tilling")
 	var empty: Vector2 = grid.cell_center(grid.bed_rect.get_center() + Vector2i.DOWN * 4)
+	player.position = empty
+	check(not game.get_node("FirstGreeting").shopkeeper_returned, "상점 방문 전에도 제작대 안내 가능")
+	inv.assign_slot(1, "")
+	game._process(0)
+	check(hint.visible and hint.text == Hint.TIPS[Hint.Tip.SLOT] and not key.visible, "제작대를 가방으로 옮기면 빈 칸을 가리키지 않음")
+	inv.assign_slot(1, "workbench")
+	inv.swap_quick_slots(1, 5)
+	game._process(0)
+	var moved_slot: Control = game.get_node("HUD/Inventory").quick_slots[5]
+	check(key.self_modulate.a == 0 and key.get_node("Arrow").is_visible_in_tree() and absf(key.get_node("Arrow").get_global_rect().get_center().x - moved_slot.get_global_rect().get_center().x) < 1, "제작대를 옮긴 6번 칸에 화살표만 표시")
+	inv.select_slot(5)
+	game._process(0)
+	check(not key.visible and not hint.visible, "설치 안내와 단축키 안내 중복 방지")
+	var placement_hint = game.get_node("HUD/Inventory/%PlacementOverlay/WorkbenchHint")
+	check(placement_hint.is_visible_in_tree() and not (hint.field_seen & Hint.Tip.SLOT), "제작대 선택만으로는 설치 안내를 완료하지 않음")
+	var site: Vector2i = grid.bed_rect.end + Vector2i.LEFT
+	check(grid.place_workbench(site, site + Vector2i.DOWN, inv), "제작대 설치")
+	inv.select_slot(0)
+	Fixture.stand_by(player, site, Vector2i.UP)
+	game._process(0)
+	check(not placement_hint.visible and hint.field_seen & Hint.Tip.SLOT, "첫 설치 후 배치 안내 종료")
+	check(key.visible and key.text == "Space" and hint.text == Hint.TIPS[Hint.Tip.BENCH], "두 칸 제작대 열기 안내")
+	check(hint.seen == 0, "별도 안내가 첫 농사 진행에 영향 없음")
 	var twig: Vector2i = grid.forage.find_key(inv.catalog.twig)
 	Fixture.stand_by(player, twig, Vector2i.RIGHT)
 	game._process(0)
@@ -46,7 +69,7 @@ func check_other_hints(game: Node) -> void:
 	Fixture.stand_by(player, pebble, Vector2i.RIGHT)
 	game._process(0)
 	check(key.visible and hint.text == Hint.TIPS[Hint.Tip.STONE] and hint.pending & Hint.Tip.BAG != 0, "돌멩이 조작이 가방보다 우선")
-	game._show_level("logging", 2)
+	game._show_level("foraging", 2)
 	player.position = empty
 	work.clear_mouse_target()
 	game._process(0)
@@ -81,25 +104,6 @@ func check_other_hints(game: Node) -> void:
 	work.clear_mouse_target()
 	game._process(0)
 	check(key.visible and hint.text == Hint.TIPS[Hint.Tip.SHOP], "상점 출입문에서 상점 안내")
-	player.position = empty
-	check(not game.get_node("FirstGreeting").shopkeeper_returned, "상점 방문 전에도 제작대 안내 가능")
-	inv.swap_quick_slots(1, 5)
-	game._process(0)
-	var moved_slot: Control = game.get_node("HUD/Inventory").quick_slots[5]
-	check(key.self_modulate.a == 0 and key.get_node("Arrow").is_visible_in_tree() and absf(key.get_node("Arrow").get_global_rect().get_center().x - moved_slot.get_global_rect().get_center().x) < 1, "제작대를 옮긴 6번 칸에 화살표만 표시")
-	inv.select_slot(5)
-	game._process(0)
-	check(not key.visible and not hint.visible, "설치 안내와 단축키 안내 중복 방지")
-	var placement_hint = game.get_node("HUD/Inventory/%PlacementOverlay/WorkbenchHint")
-	check(placement_hint.is_visible_in_tree() and hint.field_seen & Hint.Tip.SLOT, "제작대 선택으로 단축키 안내를 마치고 설치 조건 표시")
-	var site: Vector2i = grid.bed_rect.end + Vector2i.LEFT
-	check(grid.place_workbench(site, site + Vector2i.DOWN, inv), "제작대 설치")
-	inv.select_slot(0)
-	Fixture.stand_by(player, site, Vector2i.UP)
-	game._process(0)
-	check(not placement_hint.visible, "첫 설치 후 배치 안내 종료")
-	check(key.visible and key.text == "Space" and hint.text == Hint.TIPS[Hint.Tip.BENCH], "두 칸 제작대 열기 안내")
-	check(hint.seen == 0, "별도 안내가 첫 농사 진행에 영향 없음")
 
 func check_weed_hint(game: Node, cell: Vector2i) -> void:
 	var player = game.get_node("Farm/Player")
@@ -160,13 +164,26 @@ func run() -> void:
 	check(absf(arrow.get_global_rect().get_center().x - slot.get_global_rect().get_center().x) < 1, "첫 배치 후에도 화살표가 제작대 칸 중앙을 가리킴")
 	player.is_moving = true
 	game._process(0)
-	check(not hint.visible and not (hint.field_seen & Hint.Tip.SLOT), "걷기로 중단된 제작대 안내는 완료 처리하지 않음")
+	check(hint.visible and arrow.is_visible_in_tree() and hint.text == Hint.TIPS[Hint.Tip.SLOT], "걷는 동안에도 제작대 안내와 화살표 유지")
 	player.is_moving = false
 	player.position = game.grid.cell_center(cell + Vector2i.DOWN * 4)
 	game._process(0)
-	check(hint.visible and hint.action_key.visible and hint.text == Hint.TIPS[Hint.Tip.SLOT], "멈추면 제작대 안내 재개")
+	check(hint.visible and hint.action_key.visible and hint.text == Hint.TIPS[Hint.Tip.SLOT], "멈춰도 제작대 안내 유지")
 	game._process(Hint.DURATION)
-	check(not hint.visible and not hint.action_key.visible and hint.field_seen & Hint.Tip.SLOT, "시간이 지나면 제작대 단축키 안내 종료")
+	check(hint.visible and arrow.is_visible_in_tree() and not (hint.field_seen & Hint.Tip.SLOT), "시간이 지나도 첫 설치 안내 유지")
+	Fixture.stand_by(player, cell)
+	game._process(5)
+	check(hint.visible and hint.text == Hint.TIPS[Hint.Tip.SLOT] and hint.seen == 0 and hint.action_key.self_modulate.a == 0, "밭에 도착해도 경작 안내와 키는 대기")
+	game.inventory.select_slot(1)
+	game._process(0)
+	check(not game.grid.place_workbench(cell, cell + Vector2i.DOWN, game.inventory), "밭 안에서는 설치 실패")
+	game.inventory.select_slot(0)
+	game._process(0)
+	check(hint.visible and arrow.is_visible_in_tree() and not (hint.field_seen & Hint.Tip.SLOT), "설치 실패 후 배치를 취소하면 제작대 안내 복귀")
+	var site: Vector2i = game.grid.bed_rect.end + Vector2i.LEFT
+	game.inventory.select_slot(1)
+	check(game.grid.place_workbench(site, site + Vector2i.DOWN, game.inventory), "밭 밖에 제작대 설치")
+	game.inventory.select_slot(0)
 	Fixture.stand_by(player, cell)
 	game._process(0)
 	check(hint.is_visible_in_tree() and hint.text == Hint.MESSAGES[Hint.Step.SOIL], "빈 밭에 접근")
@@ -230,11 +247,7 @@ func run() -> void:
 	Fixture._use(game)
 	game.get_node("Farm/Player/Tilling").advance(1)
 	check(not game.grid.has_weed(cell) and game.inventory.quantity("weed") == 1, "안내가 끝나도 Space로 잡초만 뽑음")
-	unload_current_scene()
-	for frame in 3: await process_frame
-	for suffix in ["", ".bak", ".tmp"]:
-		if FileAccess.file_exists(path + suffix):
-			DirAccess.remove_absolute(path + suffix)
+	await clear_farm()
 	game = await open_farm()
 	Fixture.finish_first_greeting(game)
 	game.get_node("Farm/Player").set_physics_process(false)
@@ -243,10 +256,69 @@ func run() -> void:
 	check(game._save_game(), "다른 안내 이력도 저장")
 	game = await open_farm()
 	check(game.farm_hint.field_seen == shown and game.farm_hint.seen == 0, "농사 안내와 다른 안내를 독립적으로 복원")
+	await clear_farm()
+	for count in range(1, 5):
+		await check_early_farming(count)
+		await clear_farm()
+	await check_early_farming(3, true)
+	await clear_farm()
+	print("첫 농사 안내 검증 %d개, 실패 %d개" % [checks, failures])
+	quit(int(failures > 0))
+
+func clear_farm() -> void:
 	unload_current_scene()
 	for frame in 3: await process_frame
 	for suffix in ["", ".bak", ".tmp", ".legacy"]:
 		if FileAccess.file_exists(path + suffix):
 			DirAccess.remove_absolute(path + suffix)
-	print("첫 농사 안내 검증 %d개, 실패 %d개" % [checks, failures])
-	quit(int(failures > 0))
+
+func check_early_farming(count: int, ripe := false) -> void:
+	var game = await open_farm()
+	game.get_node("GatherPickup").stream = null
+	game.get_node("PlantingSound").stream = null
+	Fixture.finish_first_greeting(game)
+	var player = game.get_node("Farm/Player")
+	player.set_physics_process(false)
+	var cell: Vector2i = game.grid.bed_rect.get_center()
+	var work = player.get_node("Tilling")
+	var hint = game.farm_hint
+	for index in count:
+		if index == 3:
+			game.grid.advance_growth(300)
+		game.inventory.select_slot([0, 2, 3, 0][index])
+		Fixture.stand_by(player, cell)
+		game._process(0)
+		Fixture._use(game)
+		game._process(0)
+		check(work.is_working() and hint.visible and hint.text == Hint.TIPS[Hint.Tip.SLOT], "설치 전에도 제작대 안내를 유지하며 농사 작업 시작 %d" % index)
+		work.advance(3.0)
+		check(hint.visible and hint.text == Hint.TIPS[Hint.Tip.SLOT], "농사 작업 완료로 설치 안내가 바뀌지 않음 %d" % index)
+	if count == 2:
+		check(game._save_game(), "설치 전 농사 진행 저장")
+		var saved: Dictionary = game._save.read(path)
+		saved.field_hints |= Hint.Tip.SLOT
+		saved.farm_hints = Hint.Step.SOIL | Hint.Step.TILLED | Hint.Step.PLANTED
+		check(game._save.write(saved), "구버전의 제작대 시간 만료 기록 재현")
+		game = await open_farm()
+		player = game.get_node("Farm/Player")
+		player.set_physics_process(false)
+		hint = game.farm_hint
+		game._process(0)
+		check(hint.visible and hint.text == Hint.TIPS[Hint.Tip.SLOT] and not (hint.field_seen & Hint.Tip.SLOT), "실제 설치 기록이 없으면 재접속 후에도 제작대 안내")
+	if ripe:
+		game.grid.advance_growth(300)
+	var site: Vector2i = game.grid.bed_rect.end + Vector2i.LEFT
+	game.inventory.select_slot(1)
+	check(game.grid.place_workbench(site, site + Vector2i.DOWN, game.inventory), "농사 후 제작대 설치")
+	game.inventory.select_slot(0)
+	Fixture.stand_by(player, cell)
+	game._process(0)
+	if count == 4:
+		check(game.inventory.progression.history.count("harvest") == 1 and hint.seen == Hint.ALL, "이미 첫 수확을 마치면 농사 안내 생략")
+		check(hint.visible and hint.text == Hint.TIPS[Hint.Tip.BAG], "설치 전 첫 수확으로 대기 중이던 가방 안내 표시")
+	elif ripe:
+		game._process(0.1)
+		check(hint.visible and hint.text == Hint.MESSAGES[Hint.Step.RIPE] and hint.action_key.visible, "이미 익은 작물은 첫 수확부터 안내")
+	else:
+		var step: int = [Hint.Step.TILLED, Hint.Step.PLANTED, Hint.Step.WATERED][count - 1]
+		check(hint.visible and hint.text == Hint.MESSAGES[step], "먼저 작업한 밭의 상태에 맞게 농사 안내 시작 %d" % step)

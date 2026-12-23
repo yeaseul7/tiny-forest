@@ -4,6 +4,25 @@ const Item := preload("res://config/item_definition.gd")
 const Recipe := preload("res://config/progression/recipe.gd")
 const Shape := preload("res://config/placement_shape.gd")
 
+# 목공소 진열 순서와 완성품 가격. 기존 저장의 제작법 복원을 위해 재료는 남긴다.
+const WOODY_PRICES := {
+	"garden_lamp": 60, "platform": 150, "chest_upgrade": 150,
+	"stall": 300, "pavilion": 600, "market_bell": 500,
+	"chair": 80, "log_bench": 180,
+}
+
+# 도면은 한 번만 구입한다. 강화와 건축은 기존 제작법의 재료에 공임을 더한다.
+const WOODY_RECIPES := {
+	"recipe_felling_axe": 90, "recipe_plank": 50, "recipe_sap_tap": 120,
+	"recipe_kiln": 200, "recipe_beam": 150,
+}
+const WOODY_UPGRADES := {"master_axe": 500}
+const WOODY_BUILDINGS := {"treehouse": 1200}
+const WORKSHOP := {
+	"완성품": WOODY_PRICES, "제작법": WOODY_RECIPES,
+	"도구 강화": WOODY_UPGRADES, "건축 의뢰": WOODY_BUILDINGS,
+}
+
 # 재료가 없는 항목은 필드에서 얻는다.
 const ITEMS := {
 	"nursery": {
@@ -19,55 +38,55 @@ const ITEMS := {
 		"title": "작은 온실", "description": "계절에 관계없이 네 포기를 키워요."
 	},
 	"plank": {
-		"skill": "logging", "level": 2, "kind": "mat", "icon": preload("res://assets/items/life/plank.png"), "materials": {"wood": 2},
+		"kind": "mat", "icon": preload("res://assets/items/life/plank.png"), "materials": {"wood": 2},
 		"title": "판재", "description": "가구를 만드는 넓은 판이에요."
 	},
 	"chair": {
-		"skill": "logging", "level": 2, "kind": "field", "icon": preload("res://assets/items/life/chair.png"), "world": preload("res://assets/structures/life/chair.png"), "materials": {"plank": 2, "vine": 1},
+		"kind": "field", "icon": preload("res://assets/items/life/chair.png"), "world": preload("res://assets/structures/life/chair.png"), "materials": {"plank": 2, "vine": 1},
 		"title": "나무 의자", "description": "앉아서 잠시 기력을 회복해요."
 	},
 	"sap_tap": {
-		"skill": "logging", "level": 3, "kind": "field", "icon": preload("res://assets/items/life/sap_tap.png"), "world": preload("res://assets/structures/life/sap_tap.png"), "materials": {"plank": 1, "vine": 2},
+		"kind": "field", "icon": preload("res://assets/items/life/sap_tap.png"), "world": preload("res://assets/structures/life/sap_tap.png"), "materials": {"plank": 1, "vine": 2},
 		"title": "수액통", "description": "나무에 달면 다음 날 수액이 모여요."
 	},
 	"sap": {
-		"skill": "logging", "level": 3, "kind": "raw", "icon": preload("res://assets/items/life/sap.png"),
+		"kind": "raw", "icon": preload("res://assets/items/life/sap.png"),
 		"title": "나무 수액", "description": "수액통에서 받아 시럽을 만들어요."
 	},
 	"syrup": {
-		"skill": "logging", "level": 3, "kind": "food", "icon": preload("res://assets/items/life/syrup.png"), "stamina": 20,
+		"kind": "food", "icon": preload("res://assets/items/life/syrup.png"), "stamina": 20,
 		"title": "수액 시럽", "description": "모닥불에서 수액을 졸여요."
 	},
 	"hardwood": {
-		"skill": "logging", "level": 4, "kind": "raw", "icon": preload("res://assets/items/life/hardwood.png"),
+		"kind": "raw", "icon": preload("res://assets/items/life/hardwood.png"),
 		"title": "단단한 목재", "description": "큰 나무를 베면 함께 얻어요."
 	},
 	"kiln": {
-		"skill": "logging", "level": 4, "kind": "field", "icon": preload("res://assets/items/life/kiln.png"), "world": preload("res://assets/structures/life/kiln.png"), "materials": {"pebble": 5, "wood": 2},
+		"kind": "field", "icon": preload("res://assets/items/life/kiln.png"), "world": preload("res://assets/structures/life/kiln.png"), "materials": {"pebble": 5, "wood": 2},
 		"title": "숯가마", "description": "목재 2개를 60초 동안 구워 숯 3개를 만들어요."
 	},
 	"charcoal": {
-		"skill": "logging", "level": 4, "kind": "raw", "icon": preload("res://assets/items/life/charcoal.png"),
+		"kind": "raw", "icon": preload("res://assets/items/life/charcoal.png"),
 		"title": "숯", "description": "15분간 타요. 요리 시간은 20% 줄고 음식은 60초 뒤에 타요."
 	},
 	"log_bench": {
-		"skill": "logging", "level": 4, "kind": "field", "icon": preload("res://assets/items/life/log_bench.png"), "world": preload("res://assets/structures/life/log_bench.png"), "materials": {"hardwood": 2, "plank": 2},
+		"kind": "field", "icon": preload("res://assets/items/life/log_bench.png"), "world": preload("res://assets/structures/life/log_bench.png"), "materials": {"hardwood": 2, "plank": 2},
 		"title": "원목 벤치", "description": "야외에서 편히 쉬어요."
 	},
 	"master_axe": {
-		"skill": "logging", "level": 5, "kind": "tool", "icon": preload("res://assets/items/life/master_axe.png"), "materials": {"felling_axe": 1, "hardwood": 2, "vine": 2},
+		"kind": "tool", "icon": preload("res://assets/items/life/master_axe.png"), "materials": {"felling_axe": 1, "hardwood": 2, "vine": 2},
 		"title": "장인의 도끼", "description": "큰 나무 앞에서 E로 긴 원목을 선택해요."
 	},
 	"timber": {
-		"skill": "logging", "level": 5, "kind": "raw", "icon": preload("res://assets/items/life/timber.png"),
+		"kind": "raw", "icon": preload("res://assets/items/life/timber.png"),
 		"title": "긴 원목", "description": "장인의 도끼로 얻는 들보 재료예요."
 	},
 	"beam": {
-		"skill": "logging", "level": 5, "kind": "mat", "icon": preload("res://assets/items/life/beam.png"), "materials": {"timber": 1},
+		"kind": "mat", "icon": preload("res://assets/items/life/beam.png"), "materials": {"timber": 1},
 		"title": "큰 들보", "description": "오두막을 받치는 들보예요."
 	},
 	"treehouse": {
-		"skill": "logging", "level": 5, "kind": "field", "icon": preload("res://assets/items/life/treehouse.png"), "world": preload("res://assets/structures/life/treehouse.png"), "materials": {"beam": 3, "plank": 4, "vine": 3},
+		"kind": "field", "icon": preload("res://assets/items/life/treehouse.png"), "world": preload("res://assets/structures/life/treehouse.png"), "materials": {"beam": 3, "plank": 4, "vine": 3},
 		"title": "나무 위 오두막", "description": "큰 나무나 기둥 위에 짓는 쉼터예요."
 	},
 	"meadow_flower": {
@@ -139,42 +158,48 @@ const ITEMS := {
 		"title": "토종 벌통", "description": "꽃이 피는 계절에 꽃 옆에서 꿀을 얻어요."
 	},
 	"gate": {
-		"skill": "installation", "level": 2, "kind": "field", "icon": preload("res://assets/items/life/gate.png"), "world": preload("res://assets/structures/life/gate.png"), "materials": {"wood": 3, "vine": 1},
+		"kind": "field", "icon": preload("res://assets/items/life/gate.png"), "world": preload("res://assets/structures/life/gate.png"), "materials": {"wood": 3, "vine": 1},
 		"title": "나무 대문", "description": "울타리 사이에 놓는 자동문이에요."
 	},
 	"path_stone": {
-		"skill": "installation", "level": 2, "kind": "field", "icon": preload("res://assets/items/life/path_stone.png"), "world": preload("res://assets/structures/life/path_stone.png"), "materials": {"pebble": 1},
+		"kind": "field", "icon": preload("res://assets/items/life/path_stone.png"), "world": preload("res://assets/structures/life/path_stone.png"), "materials": {"pebble": 1},
 		"title": "디딤돌길", "description": "걸어 다닐 수 있는 돌길이에요."
 	},
 	"platform": {
-		"skill": "installation", "level": 3, "kind": "field", "icon": preload("res://assets/items/life/platform.png"), "world": preload("res://assets/structures/life/platform.png"), "materials": {"wood": 6, "vine": 2},
+		"kind": "field", "icon": preload("res://assets/items/life/platform.png"), "world": preload("res://assets/structures/life/platform.png"), "materials": {"wood": 6, "vine": 2},
 		"title": "등불 평상", "description": "저녁에 불이 켜지는 쉼터예요."
 	},
 	"garden_lamp": {
-		"skill": "installation", "level": 3, "kind": "field", "icon": preload("res://assets/items/life/garden_lamp.png"), "world": preload("res://assets/structures/life/garden_lamp.png"), "materials": {"wood": 2, "pebble": 1},
+		"kind": "field", "icon": preload("res://assets/items/life/garden_lamp.png"), "world": preload("res://assets/structures/life/garden_lamp.png"), "materials": {"wood": 2, "pebble": 1},
 		"title": "정원등", "description": "해가 지면 자동으로 켜져요."
 	},
 	"flowerbed": {
-		"skill": "installation", "level": 3, "kind": "field", "icon": preload("res://assets/items/life/flowerbed.png"), "world": preload("res://assets/structures/life/flowerbed.png"), "materials": {"twig": 3, "weed": 1},
+		"kind": "field", "icon": preload("res://assets/items/life/flowerbed.png"), "world": preload("res://assets/structures/life/flowerbed.png"), "materials": {"twig": 3, "weed": 1},
 		"title": "화단", "description": "농장에 작은 꽃밭을 꾸며요."
 	},
 	"chest_upgrade": {
-		"skill": "installation", "level": 4, "kind": "mat", "icon": preload("res://assets/items/life/chest_upgrade.png"), "materials": {"wood": 6, "vine": 2},
+		"kind": "mat", "icon": preload("res://assets/items/life/chest_upgrade.png"), "materials": {"wood": 6, "vine": 2},
 		"title": "상자 확장", "description": "상자 앞에서 E로 24칸까지 확장해요."
 	},
 	"stall": {
-		"skill": "installation", "level": 4, "kind": "field", "icon": preload("res://assets/items/life/stall.png"), "world": preload("res://assets/structures/life/stall.png"), "materials": {"wood": 6, "vine": 2},
+		"kind": "field", "icon": preload("res://assets/items/life/stall.png"), "world": preload("res://assets/structures/life/stall.png"), "materials": {"wood": 6, "vine": 2},
 		"title": "길가 좌판", "description": "직접 기른 작물을 세 개까지 진열해요."
 	},
 	"pavilion": {
-		"skill": "installation", "level": 5, "kind": "field", "icon": preload("res://assets/items/life/pavilion.png"), "world": preload("res://assets/structures/life/pavilion.png"), "materials": {"wood": 10, "pebble": 4},
+		"kind": "field", "icon": preload("res://assets/items/life/pavilion.png"), "world": preload("res://assets/structures/life/pavilion.png"), "materials": {"wood": 10, "pebble": 4},
 		"title": "정자", "description": "이웃과 함께 쉬는 공간이에요."
 	},
 	"market_bell": {
-		"skill": "installation", "level": 5, "kind": "field", "icon": preload("res://assets/items/life/market_bell.png"), "world": preload("res://assets/structures/life/market_bell.png"), "materials": {"wood": 8, "vine": 4},
+		"kind": "field", "icon": preload("res://assets/items/life/market_bell.png"), "world": preload("res://assets/structures/life/market_bell.png"), "materials": {"wood": 8, "vine": 4},
 		"title": "장터 종", "description": "저녁에 울려 이웃을 초대해요."
 	},
 }
+
+static func service(id: String) -> bool:
+	return WOODY_UPGRADES.has(id) or WOODY_BUILDINGS.has(id)
+
+static func workshop_offer(id: String) -> bool:
+	return WOODY_PRICES.has(id) or WOODY_RECIPES.has(id) or service(id)
 
 static func products() -> Dictionary[String, Resource]:
 	var result: Dictionary[String, Resource] = {}
@@ -187,6 +212,7 @@ static func products() -> Dictionary[String, Resource]:
 			item.held_texture = preload("res://assets/items/life/master_axe_held.png")
 			item.work_texture = preload("res://assets/items/life/master_axe_work.png")
 			item.sprite_frames = preload("res://assets/items/life/master_axe_frames.tres")
+			item.tilling_tool.axe_grade = 3
 			item.tilling_tool.work_duration = 3.0
 			item.tilling_tool.action_durations["split"] = 1.0
 			item.tilling_tool.tool_name = entry.title
@@ -201,6 +227,7 @@ static func products() -> Dictionary[String, Resource]:
 		item.icon = entry.icon
 		item.display_name = entry.title
 		item.description = entry.description
+		item.buy_price = WOODY_PRICES.get(id, 0)
 		item.sell_price = entry.get("price", 0)
 		result[id] = item
 	return result
@@ -215,9 +242,11 @@ static func recipes(items: Dictionary) -> Array[Resource]:
 		recipe.id = "recipe_" + id
 		recipe.product = items[id]
 		recipe.category = "설치물" if entry.kind == "field" else ("벌목 도구" if entry.kind == "tool" else "자원 가공품")
-		recipe.skill = entry.skill
-		recipe.required_level = entry.level
-		recipe.learn_on_level = true
+		recipe.skill = entry.get("skill", "")
+		recipe.required_level = entry.get("level", 1)
+		recipe.learn_on_level = not recipe.skill.is_empty()
+		recipe.available = not WOODY_PRICES.has(id) and not service(id)
+		recipe.initial = recipe.available and not recipe.learn_on_level and not WOODY_RECIPES.has(recipe.id)
 		recipe.listed_in_shop = false
 		recipe.materials.assign(entry.materials)
 		recipe.icon = preload("res://assets/ui/recipe_scroll.png")

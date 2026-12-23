@@ -110,6 +110,10 @@ func run() -> void:
 	game.inventory.progression.levels["farming"] = 2
 	check(await chat(game) == GREETING.REMARK_LINES.farming_level and greeting.headman_remarks.has("farming_level_2"), "새로 오른 농사 레벨을 한 번 칭찬")
 	check(await chat(game) in GREETING.idle_lines(game.grid.season_id), "같은 레벨은 다시 칭찬하지 않음")
+	for day in range(1, 7):
+		game.affinity.daily("headman", "talk", day)
+	game.inventory.progression.levels.farming = 10
+	check(game.affinity.level("headman") >= 3 and await chat(game) == GREETING.REMARK_LINES.farming_level and greeting.headman_remarks.has("farming_level_10"), "전용 대사가 없는 최고 레벨에서 공통 칭찬 사용")
 	await close_farm()
 
 	# 성과 반응이 생기기 전 저장은 이미 이룬 성과를 들은 것으로 본다.

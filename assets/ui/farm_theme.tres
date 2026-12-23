@@ -1,6 +1,7 @@
 [gd_resource type="Theme" format=3 uid="uid://cyse3451rggsg"]
 
 [ext_resource type="Texture2D" path="res://assets/ui/shop_coin.png" id="shop_coin"]
+[ext_resource type="Texture2D" path="res://assets/ui/stamina_sprout.png" id="volume_grip"]
 [ext_resource type="Texture2D" path="res://assets/ui/stamina_fill.png" id="stamina_fill"]
 [ext_resource type="Texture2D" uid="uid://ob6ypdfdynjg" path="res://assets/ui/bag_frame.png" id="bag"]
 [ext_resource type="Texture2D" uid="uid://vv3x8lv56rc" path="res://assets/ui/button_birch.png" id="birch"]
@@ -1065,9 +1066,6 @@ HScrollBar/styles/scroll = SubResource("horizontal_scroll_track")
 HScrollBar/styles/scroll_focus = SubResource("horizontal_scroll_track")
 ExperienceProgress/base_type = &"WorkGaugeComplete"
 ExperienceProgress/styles/background = SubResource("walnut")
-ExperienceGain/base_type = &"HudText"
-ExperienceGain/colors/font_color = Color(1, 0.85, 0.43, 1)
-ExperienceGain/fonts/font = ExtResource("bold")
 HudText/base_type = &"Label"
 HudText/colors/font_color = Color(0.957, 0.867, 0.714, 1)
 HudText/colors/font_outline_color = Color(0.22, 0.157, 0.098, 1)
@@ -1101,6 +1099,9 @@ OfferSlider/styles/slider = SubResource("offer_track")
 OfferSlider/styles/grabber_area = SubResource("offer_fill")
 OfferSlider/styles/grabber_area_highlight = SubResource("fill")
 OfferSlider/styles/focus = SubResource("keyboard_focus")
+VolumeSlider/base_type = &"OfferSlider"
+VolumeSlider/icons/grabber = ExtResource("volume_grip")
+VolumeSlider/icons/grabber_highlight = ExtResource("volume_grip")
 OfferNote/base_type = &"Label"
 OfferNote/colors/font_color = Color(0.471, 0.357, 0.259, 1)
 OfferDivider/base_type = &"VSeparator"
@@ -1212,6 +1213,10 @@ ThinSlot/base_type = &"Panel"
 ThinSlot/styles/panel = SubResource("thin_slot")
 TimeGauge/base_type = &"ProgressBar"
 TimeGauge/styles/fill = SubResource("sand")
+TitleTab/base_type = &"RecipeTab"
+TitleTab/fonts/font = ExtResource("bold")
+TitleTab/styles/focus = SubResource("recipe_tab_active")
+TitleTab/styles/hover = SubResource("recipe_tab_rest")
 TooltipLabel/colors/font_color = Color(0.98, 0.91, 0.773, 1)
 TooltipPanel/styles/panel = SubResource("tooltip")
 TooltipTitle/base_type = &"Label"

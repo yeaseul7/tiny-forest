@@ -179,7 +179,7 @@ func verify(expected_money := 193) -> void:
 	check(game.get_node("Farm/FarmView")._ripe_glints.has(cell), "성숙 표시 재구성")
 	check(inv.money == expected_money and inv.bag_size() == 30 and inv.selected_slot == 1 and inv.selected_id() == "wood", "최종 소지금·확장 가방·선택 퀵슬롯")
 	check(inv.store.count_at(1) == 50 and inv.quantity("wood") == 67 and inv.slot_item(2) == "spinach_seed" and inv.slot_item(3) == "watering_can", "스택·나머지 퀵슬롯 보존")
-	check(inv.progression.level("logging") == 2 and inv.progression.history.count("harvest") == 1 and inv.progression.learned.has("recipe_mattock"), "숙련도·제작법")
+	check(inv.progression.learned.has("recipe_felling_axe") and inv.progression.history.count("harvest") == 1 and inv.progression.learned.has("recipe_mattock"), "숙련도·제작법")
 	check(inv.quantity("fertilizer") == 100 and inv._waiting_rewards.is_empty(), "99개 초과 비료를 중복 지급 없이 복원")
 	check(game.get_node("Farm/Player").position == grid.cell_center(standing) + Vector2(1.25, 2.5) and game.get_node("Farm/Player").facing == Vector2i.LEFT, "플레이어 위치와 방향")
 	check(grid.bench_facing == grid.BenchFacing.WEST and game.get_node("Farm/Workbench").visible and not grid.can_move(Vector2i(8, 6), Vector2i(7, 6)) and inv.quantity("workbench") == 0, "설치한 제작대 표시·충돌·아이템 보존")
@@ -405,6 +405,47 @@ func check_legacy_bag_files() -> void:
 		DirAccess.remove_absolute(path + ".bak")
 	path = original
 
+func check_mastery_save() -> void:
+	var original := path
+	var save := Save.new()
+	var data := save.read(path)
+	path += ".mastery"
+	save.path = path
+	var progress: Dictionary = data.inventory.progression
+	progress.xp_version = 3
+	progress.levels = {"farming": 4, "foraging": 5}
+	progress.farming_xp = 7548
+	progress.foraging_xp = 1020
+	progress.unread_levels = {"foraging": 5}
+	var slots: Array = data.inventory.slots
+	while slots.size() < data.inventory.quick_slot_count + 42:
+		slots.append({})
+	slots[-1] = {"id": "vine", "count": 4}
+	check(save.write(data), "Lv.4 절반과 기존 최고 레벨 저장 준비")
+	var game = await open_farm()
+	var inv = game.inventory
+	check(inv.progression.levels == progress.levels and inv.progression.xp == {"farming": 5300, "foraging": 800}, "이전 레벨·구간 진행률과 Lv.5 시작점으로 이관")
+	check(inv.progression.unread_levels == progress.unread_levels and inv.bag_size() == 42 and inv.bag_item(41) == "vine", "기존 미확인 승급과 가방 마지막 칸 보존")
+	check(game._save_game(), "이관한 저장 기록")
+	unload_current_scene()
+	await process_frame
+	game = await open_farm()
+	inv = game.inventory
+	check(inv.progression.xp == {"farming": 5300, "foraging": 800}, "이관 후 재실행 시 이중 환산 없음")
+	inv.progression.record_action("gather", "twig", "", 3600)
+	inv.progression.record_action("till", "", "", 47200)
+	check(inv.bag_size() == 60 and inv.move_to_bag("vine", 59, -1, 41) and game._save_game(), "두 분야 Lv.10과 소지품 60번째 칸 저장")
+	unload_current_scene()
+	await process_frame
+	game = await open_farm()
+	inv = game.inventory
+	check(inv.progression.levels == {"farming": 10, "foraging": 10} and inv.bag_item(59) == "vine", "최고 레벨과 가방 마지막 칸 복원")
+	unload_current_scene()
+	await process_frame
+	for suffix in ["", ".bak"]:
+		DirAccess.remove_absolute(path + suffix)
+	path = original
+
 func check_old_mattocks() -> void:
 	var original := path
 	var save := Save.new()
@@ -519,8 +560,8 @@ func check_quest_layer_migration() -> void:
 	var progress := preload("res://features/progression/progression.gd").new()
 	progress.restore(bag.progression)
 	check(bag.money == original.inventory.money and bag.paid_request_rewards == original.inventory.paid_request_rewards, "이미 지급한 제작대 10원과 지갑을 보존")
-	check(progress.level("farming") == 4 and progress.level("logging") == 2 and progress.learned.has("recipe_fertilizer"), "기존 레벨을 유지하고 다시 찾아가기 대신 제작법 지급")
-	check(not progress.snapshot().has("completed") and progress.xp.logging == 12, "이전 미션을 정리하고 벌목 레벨에 맞춰 경험치 보존")
+	check(progress.level("farming") == 4 and progress.learned.has("recipe_felling_axe") and progress.learned.has("recipe_fertilizer"), "기존 레벨을 유지하고 다시 찾아가기 대신 제작법 지급")
+	check(not progress.snapshot().has("completed") and not progress.snapshot().has("logging_xp"), "이전 미션과 벌목 경험치 정리")
 	check(migrated.shop_intro == 7 and not migrated.has("shop_wood_request"), "받은 제철 씨앗을 중복 지급하지 않고 옛 목재 의뢰 제거")
 	var waiting := original.duplicate(true)
 	waiting.erase("feast_request")
@@ -625,6 +666,7 @@ func run() -> void:
 		await check_repeat_crop_file()
 		await check_common_crop_file()
 		await check_legacy_bag_files()
+		await check_mastery_save()
 		await check_old_twig_bundles()
 		await check_village_layout_upgrade()
 		await check_old_house_site()

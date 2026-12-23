@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("item")
 id = "split_firewood"
-display_name = "쪼갠 장작"
+display_name = "장작"
 description = "장작 받침대에서 통나무를 쪼개 얻은 장작입니다."
 kind = 5
 icon = ExtResource("icon")

@@ -3,9 +3,10 @@ extends "res://features/greeting/walk_in_room.gd"
 signal furniture_changed
 signal kitchen_requested
 const Home = preload("res://features/cabin/home_build.gd")
+const KitchenView := preload("res://features/cabin/kitchen_view.gd")
 const KITCHEN := "kitchen"
 var home: Home
-var kitchen_sprite: Sprite2D
+var kitchen_sprite: KitchenView
 var preview_side := 1
 var shift := Vector2.ZERO
 const Tent = preload("res://features/cabin/tent_furniture.gd")
@@ -71,27 +72,10 @@ func _prepare_house() -> void:
 	entry_position += shift
 	doorway = Rect2(253, 343, 70, 41)
 	walkable_floor = Rect2(32, 182, 510, 166)
-	# 양쪽 벽과 마루에는 원화의 빈 판재 구역만 사용한다.
-	_wall_bay(42, 91, false)
-	_wall_bay(265, 78, true)
-	_section(background.texture, Rect2(16, 16, 25, 215), Vector2(343, 16)).flip_h = true
-	kitchen_sprite = _section(preload("res://assets/structures/grandmother_room.png"), Rect2(235, 4, 134, 114), Vector2(234, 10))
+	kitchen_sprite = preload("res://features/cabin/kitchen_view.tscn").instantiate()
+	kitchen_sprite.home = home
+	background.add_child(kitchen_sprite)
 	_redraw_items()
-
-func _wall_bay(x: int, width: int, mirror: bool) -> void:
-	# 14px 간격의 판자 이음새를 기둥 양편에서 맞춘다.
-	_section(background.texture, Rect2(42, 29, width, 28), Vector2(x, 57)).flip_h = mirror
-	_section(background.texture, Rect2(149, 85, width, 75), Vector2(x, 85)).flip_h = mirror
-
-func _section(texture: Texture2D, region: Rect2, at: Vector2) -> Sprite2D:
-	var part := Sprite2D.new()
-	part.centered = false
-	part.texture = texture
-	part.region_enabled = true
-	part.region_rect = region
-	part.position = at
-	background.add_child(part)
-	return part
 
 func _kitchen_bounds(side: int) -> Rect2:
 	return Rect2(353 if side > 0 else 37, 104, 186, 82)
@@ -100,9 +84,7 @@ func _kitchen_hit(point: Vector2) -> bool:
 	return kitchen_sprite != null and kitchen_sprite.visible and kitchen_sprite.get_rect().has_point(kitchen_sprite.to_local(layout.to_global(point)))
 
 func _show_kitchen(side: int, ghost := false) -> void:
-	kitchen_sprite.visible = side != 0
-	kitchen_sprite.position.x = 234 if side > 0 else 16
-	kitchen_sprite.flip_h = side < 0
+	kitchen_sprite.place(side)
 	kitchen_sprite.modulate = Color.WHITE
 	if ghost:
 		var blocked := _kitchen_bounds(side).has_point(guest.position)
@@ -273,11 +255,20 @@ func _redraw_items() -> void:
 
 func _set_sprite(sprite: Sprite2D, cell: Vector2i, item: String) -> void:
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.region_enabled = false
 	sprite.texture = Tent.ART[item]
 	var rect := _bounds(cell, item)
 	sprite.position = Vector2(rect.get_center().x, rect.end.y - 4)
 	sprite.offset = Vector2(0, -sprite.texture.get_height() / 2.0)
 	sprite.scale = Vector2(0.86, 1.16) if item == Tent.BED else Vector2(0.9, 1.0)
+	var source := moving if sprite == preview else cell
+	if item == Tent.BOX and tent.boxes.has(source) and tent.boxes[source].is_expanded():
+		# 필드용 프레임의 투명 여백을 제외하고 실내 상자의 바닥선과 크기를 유지한다.
+		sprite.texture = preload("res://assets/structures/chest_expanded_closed.png")
+		sprite.region_enabled = true
+		sprite.region_rect = Rect2(7, 18, 26, 20)
+		sprite.offset = Vector2(0, -10)
+		sprite.scale *= Tent.ART[item].get_size() / sprite.region_rect.size
 
 func _refresh_toolbar() -> void:
 	if inventory == null:
@@ -388,6 +379,7 @@ func _refresh_prompt() -> void:
 		rest_hint.text = tr("Space · 눕기") if tent.items[target] == Tent.BED else tr("클릭 / Space · 나무 상자 열기")
 
 func _storage_closed() -> void:
+	_redraw_items()
 	explore()
 	_refresh_toolbar()
 	furniture_changed.emit()

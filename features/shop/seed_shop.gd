@@ -1,6 +1,8 @@
 extends ColorRect
 
 signal conversation_closed
+signal workshop_closed
+signal plans_requested
 signal sale_settled
 signal bargain_replied(answer: String, first_delivery: bool)
 signal first_order_accepted(answer: String)
@@ -62,6 +64,9 @@ const DAILY_LINES := [
 var inventory: RefCounted
 var player: Node2D
 var page := Page.CLOSED
+var _workshop := false
+var _house_available := false
+const Life := preload("res://config/progression/life_catalog.gd")
 var visited := false
 var _customer_name := ""
 var calendar: RefCounted
@@ -118,6 +123,7 @@ func configure(model: RefCounted, actor: Node2D, request: ShopOrder, game_calend
 	inventory = model
 	player = actor
 	catalog_view.offer_selected.connect(_select)
+	catalog_view.get_node("HousePlans").pressed.connect(_request_plans)
 	catalog_view.get_node("%ListScroll").get_v_scroll_bar().custom_minimum_size.x = 10
 	%DetailScroll.get_v_scroll_bar().custom_minimum_size.x = 8
 	%BuyMenu.pressed.connect(_open_trade.bind(Page.BUY))
@@ -511,6 +517,8 @@ func _confirm_sale() -> void:
 		_cancel_sale()
 		return
 	next_trade_ms = Time.get_ticks_msec() + 300
+	if _workshop:
+		sale_settled.emit()
 	%Chime.play()
 	if rate > 0:
 		_offer_price = paid
@@ -623,7 +631,42 @@ func _close(hold: float) -> void:
 	player.refresh_visual()
 	conversation_closed.emit()
 
+func _request_plans() -> void:
+	if _workshop and _house_available and categories.category == "건축 의뢰":
+		_back()
+		plans_requested.emit()
+
+func open_workshop(house_available := false) -> void:
+	if page != Page.CLOSED:
+		return
+	_workshop = true
+	player.shop_open = true
+	%Dialogue.hide()
+	page = Page.BUY
+	color.a = 0.30
+	trade_tabs.hide()
+	_house_available = house_available
+	categories.set_groups(Life.WORKSHOP.keys())
+	categories.select("완성품", false)
+	header.get_node("%Title").text = "우디의 목공소"
+	header.get_node("%Close").tooltip_text = "닫기 (Esc)"
+	show()
+	%Trade.show()
+	_filter_changed()
+	slots[selected].grab_focus()
+
 func _back() -> void:
+	if _workshop:
+		_workshop = false
+		%Trade.hide()
+		trade_tabs.show()
+		header.get_node("%Title").text = "농장 상점"
+		header.get_node("%Close").tooltip_text = "대화로 돌아가기 (Esc)"
+		page = Page.CLOSED
+		player.shop_open = false
+		hide()
+		workshop_closed.emit()
+		return
 	if page not in [Page.BUY, Page.SELL]:
 		return
 	selling_all = false
@@ -655,6 +698,7 @@ func _open_trade(target: Page) -> void:
 		trade_tabs.get_node("%SellTab").grab_focus()
 
 func _filter_changed() -> void:
+	%DetailScroll.scroll_vertical = 0
 	catalog_view.get_node("%ListScroll").scroll_vertical = 0
 	selected = ""
 	amount = 1
@@ -673,7 +717,7 @@ func refresh_seed_order(_season: String) -> void:
 	if page == Page.BUY and categories.category in [Categories.ALL, "재배"]:
 		_refresh()
 
-func _refresh() -> void:
+func _farm_offers() -> Array[String]:
 	var available: Array[String] = []
 	var offers := {}
 	var products := {}
@@ -707,6 +751,14 @@ func _refresh() -> void:
 			if available.has(preferred[i]):
 				available.erase(preferred[i])
 				available.push_front(preferred[i])
+	return available
+
+func _refresh() -> void:
+	var available: Array[String] = []
+	if _workshop:
+		available.assign(Life.WORKSHOP[categories.category].keys())
+	else:
+		available = _farm_offers()
 	if selected not in available:
 		selling_all = false
 		selected = available[0] if not available.is_empty() else ""
@@ -716,6 +768,7 @@ func _refresh() -> void:
 	%DetailCard.visible = not available.is_empty()
 	%ListCard.size_flags_horizontal = Control.SIZE_EXPAND_FILL if available.is_empty() else Control.SIZE_FILL
 	categories.visible = not %Empty.visible
+	catalog_view.get_node("HousePlans").visible = _workshop and _house_available and categories.category == "건축 의뢰"
 	%Content.visible = not %Empty.visible
 	%Actions.visible = not available.is_empty()
 	%ReturnToBuy.visible = page == Page.SELL
@@ -735,9 +788,9 @@ func _limit() -> int:
 		return 0
 	if page == Page.SELL:
 		return inventory.quantity(selected)
-	if not inventory.can_purchase(selected):
+	if not inventory.can_purchase(selected, 1, _workshop):
 		return 0
-	if inventory.progression.recipes.has(selected):
+	if inventory.progression.recipes.has(selected) or Life.service(selected):
 		return 1
 	var item: Resource = inventory.catalog[selected]
 	return mini(inventory.available(selected), floori(float(inventory.money) / item.buy_price))
@@ -772,11 +825,16 @@ func _show_details() -> void:
 	detail_view.show_recipe(recipe, inventory, learned)
 	if recipe:
 		MaterialList.populate(detail_view.get_node("%Ingredients"), inventory, recipe.materials, MaterialList.Mode.REQUIRED)
-	var unit: int = recipe.price if recipe else (item.buy_price if page == Page.BUY else item.sell_price)
+	var service := _workshop and Life.service(selected)
+	if service:
+		detail_view.show_service(item, inventory)
+	var unit: int = inventory.purchase_price(selected) if page == Page.BUY else item.sell_price
 	var reason := ""
 	if page == Page.BUY and not learned:
-		reason = inventory.purchase_error(selected, amount)
-	controls.present(page == Page.BUY, recipe != null, learned, selling_all, amount, limit, amount * unit, reason)
+		reason = inventory.purchase_error(selected, amount, _workshop)
+	controls.present(page == Page.BUY, recipe != null or service, learned, selling_all, amount, limit, amount * unit, reason)
+	if service:
+		controls.get_node("%Submit").text = tr("강화하기") if Life.WOODY_UPGRADES.has(selected) else tr("의뢰하기")
 
 func _toggle_sell_all() -> void:
 	if page == Page.SELL and not selected.is_empty():
@@ -795,7 +853,7 @@ func _submit() -> void:
 	var buying := page == Page.BUY
 	var success := false
 	if buying:
-		success = inventory.purchase(selected, amount)
+		success = inventory.purchase(selected, amount, _workshop)
 	elif not inventory.bargain_crop({selected: amount}).is_empty():
 		_begin_sale({selected: amount}, false)
 		return
@@ -805,6 +863,8 @@ func _submit() -> void:
 		_show_details()
 		return
 	next_trade_ms = Time.get_ticks_msec() + 300
+	if _workshop:
+		sale_settled.emit()
 	(%PurchaseSound if buying else %Chime).play()
 	if buying and inventory.progression.recipes.has(selected):
 		%Trade.hide()

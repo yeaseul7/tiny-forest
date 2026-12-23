@@ -49,6 +49,7 @@ func visit(topic: String, button: String, points: int) -> void:
 	var before: int = game.affinity.score("woody")
 	game._visit_gap_remaining = 0.0
 	intro.visits.remaining = 0.0
+	Fixture.finish_walk(game)
 	check(game._house_visit() == topic, "방문 조건 " + topic)
 	for i in 60:
 		game._process(0.1)
@@ -91,6 +92,63 @@ func prepare_site() -> void:
 			grid.water(cell)
 	grid._update_boundary()
 
+func check_stove(room: Node, fire: bool, pot: bool, stew: bool, label: String) -> void:
+	await process_frame
+	await process_frame
+	var view = room.kitchen_sprite
+	check(view.is_visible_in_tree() and view.fire.visible == fire and view.pot.visible == pot and view.stew.visible == stew, label)
+	var chimney = game.get_node("Farm/FarmView/StarterCabin/Chimney")
+	check(chimney.visible and chimney._puffs.size() == 3 and chimney._puffs.all(func(p): return p.visible == fire), label + " · 실외 연기 동기화")
+
+func check_kitchen_restore() -> void:
+	var room = game.get_node("HUD/CabinRoom")
+	player.greeting_open = true
+	room.enter()
+	room.explore()
+	room.guest.position = Vector2(296, 263)
+	room.facing = Vector2i.DOWN
+	var stove = room.kitchen_sprite
+	await check_stove(room, true, true, false, "조리 중 저장 복원 시 불과 뚜껑 표시")
+	await shot("cooking")
+	var kitchen = grid.house.kitchen
+	var state: Dictionary = grid.house.snapshot()
+	room._toggle_edit()
+	room._choose_kitchen()
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = room.layout.get_global_transform_with_canvas() * Vector2(80, 170)
+	room.interact(click)
+	room._toggle_edit()
+	state.kitchen_side = -1
+	check(grid.house.snapshot() == state, "조리 중 마우스로 왼쪽 이동 시 연료와 조리 진행 유지")
+	check(stove.fire.global_position.x < room.guest.global_position.x and stove.pot.global_position.x < room.guest.global_position.x, "왼쪽 아궁이에 불과 솥 정렬")
+	await shot("left-cooking")
+	room.guest.position = Vector2(98, 202)
+	room.interact(click)
+	var menu = game.get_node("HUD/Cooking")
+	check(menu.visible, "왼쪽 아궁이 클릭으로 주방 열기")
+	game._advance_house(3.0)
+	await check_stove(room, false, false, true, "조리 창을 연 채 완성되면 음식 표시")
+	menu.close()
+	room.guest.position = Vector2(296, 263)
+	await shot("left-ready")
+	check(kitchen.take_meal(Home.STOVE, bag, false), "주방 수령")
+	await check_stove(room, false, false, false, "수령하면 빈 아궁이로 복귀")
+	bag.add_item("spinach")
+	check(kitchen.start_cooking(Home.STOVE, "roast_spinach", bag), "남은 연료로 다시 조리")
+	kitchen._extinguish(Home.STOVE)
+	await check_stove(room, false, true, false, "불이 꺼지면 솥만 유지")
+	check(stove.pot.region_enabled, "조리 중단 시 수증기 숨김")
+	bag.add_item("split_firewood")
+	kitchen.add_fuel(Home.STOVE, bag, "split_firewood")
+	await check_stove(room, true, true, false, "연료 추가 시 조리 재개")
+	check(not stove.pot.region_enabled, "조리 재개 시 수증기 복원")
+	game._advance_house(40.0)
+	await check_stove(room, false, true, false, "탄 음식은 수령 가능한 완성품과 구분")
+	check(kitchen.discard_burnt(Home.STOVE, bag), "탄 음식 폐기")
+	await check_stove(room, false, false, false, "폐기 후 빈 아궁이")
+
 func run() -> void:
 	await farm()
 	Fixture.finish_first_greeting(game)
@@ -120,6 +178,7 @@ func run() -> void:
 	game.weather = load("res://config/weather/typhoon.tres")
 	check(game._house_visit() == "", "태풍 때 방문 없음")
 	game.weather = load("res://config/weather/clear.tres")
+	check(not game.get_node("HUD/WoodyRoom").blueprint.visible, "건축 제안 전 도면 숨김")
 	await visit("house_offer", "DeclineOffer", -1)
 	check(not grid.house.started() and game.get_node("HUD/WoodyRoom").blueprint.visible, "거절해도 도면 해금")
 	check(not grid.house.can_pay(bag), "부족한 비용과 재료")
@@ -153,11 +212,34 @@ func run() -> void:
 	room.enter()
 	room.explore()
 	room.guest.position = Vector2(166, 124)
+	var plan: Sprite2D = room.blueprint
+	check(plan.texture == preload("res://assets/structures/woody_blueprint.png"), "크림색 설계도 원화")
+	check(is_equal_approx(plan.get_rect().size.x * plan.scale.x, 48.0 * room.background.scale.x), "배경 기준 도면 가로 48px")
+	await shot("blueprint")
+	var shop = game.get_node("HUD/SeedShop")
+	room.shop_requested.emit()
+	shop.categories.select("건축 의뢰")
+	var plans = shop.catalog_view.get_node("HousePlans")
+	check(plans.is_visible_in_tree(), "제안 후 목공소 건축 탭에 주택 도면 표시")
+	plans.pressed.emit()
+	check(ui.visible and not shop.visible and not shop.player.shop_open, "주택 도면에서 기존 계약 화면으로 이동")
+	ui.close()
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = plan.get_global_transform_with_canvas() * Vector2(40, 2)
+	room.interact(click)
+	check(ui.visible, "탁자 위로 나온 도면 윗부분 클릭")
+	ui.close()
+	click.position = room.layout.get_global_transform_with_canvas() * room.DESK.get_center()
+	room.interact(click)
+	check(ui.visible, "기존 탁자 클릭 범위 유지")
+	ui.close()
 	var key := InputEventAction.new()
 	key.action = &"use_tool"
 	key.pressed = true
 	room.interact(key)
-	check(ui.visible, "목공소 도면으로 진입")
+	check(ui.visible, "목공소 탁자 근처 Space로 계약 화면 진입")
 	ui._roof(2)
 	await shot("plans")
 	ui.inspect()
@@ -168,6 +250,7 @@ func run() -> void:
 	ui.confirm()
 	await shot("confirm")
 	ui._sign()
+	check(not plan.visible, "착공 후 도면 숨김")
 	check(not grid.house.sign(grid, bag, player.occupied_cell(), 6, "green", ui.site), "중복 착공 거절")
 	check(grid.house.started() and bag.money == 0 and bag.quantity("wood") == 0 and bag.quantity("pebble") == 0, "계약 차감")
 	check(grid.boundary.extra.size() == 2 and grid._planted_cells.is_empty() and grid._watered_cells.is_empty(), "해당 농지만 제거")
@@ -177,6 +260,7 @@ func run() -> void:
 	check(game._save_game(), "공사 저장")
 	await farm()
 	check(grid.house.contract_day == 6 and bag.sale_income == 1000 and grid.cabin_color == "green", "공사 복원")
+	check(not game.get_node("HUD/WoodyRoom").blueprint.visible, "공사 저장 복원 후 도면 숨김")
 	check(grid.cabin_move_error(grid.cabin_lot.position, grid.cabin_lot.position + Vector2i.RIGHT, player.occupied_cell()) != "", "이동 금지")
 	var camera = game.get_node("Farm/Camera2D")
 	camera.position = grid.cabin_door + Vector2(-12, -36)
@@ -187,8 +271,16 @@ func run() -> void:
 	game._advance_house(0.1)
 	check(grid.woody_building, "맑은 낮 현장 방문")
 	var worker = game.get_node("Farm/FarmView/Woody")
+	var strikes := [0]
+	worker.hammer_struck.connect(func(): strikes[0] += 1)
 	worker.advance_idle(0.3)
 	check(worker._hammer.visible and worker._peg.visible and worker._frame == 2, "망치와 말뚝의 작업 자세 동기화")
+	worker.advance_idle(0.15)
+	check(strikes[0] == 1 and worker._pose.transform.x.x < 0 and worker._chips[0].is_visible_in_tree(), "골조 방향 첫 타격과 파편")
+	worker.advance_idle(0.8)
+	check(strikes[0] == 2 and worker._chips[0].visible, "두 번째 타격과 파편")
+	worker.advance_idle(0.4)
+	check(not worker.is_acting() and not worker._chips[0].visible, "두 번 타격 후 휴식")
 	var view = game.get_node("Farm/FarmView")
 	var cabin: Sprite2D = view.get_node("StarterCabin")
 	var door_before: Vector2 = grid.cabin_door
@@ -207,6 +299,7 @@ func run() -> void:
 	game._advance_house(0.1)
 	check(grid.house.finished and game.tent.upgraded and game.tent.snapshot() == furniture, "가구와 상자 내용 유지")
 	check(not cabin.has_node("Supplies") and cabin.texture == view.art.starter_cabins[2], "완공 후 공사 자재 제거와 선택 지붕 표시")
+	check(not cabin.get_node("Chimney").visible and worker._pose.transform == Transform2D.IDENTITY, "주방 설치 전 굴뚝 숨김과 우디 자세 복원")
 	await visit("house_done", "AcceptOffer", 3)
 	player.position = grid.cabin_door + Vector2.DOWN * 18
 	player.facing = Vector2i.UP
@@ -249,6 +342,8 @@ func run() -> void:
 		press.keycode = code
 		interior.interact(press)
 	check(grid.house.kitchen_side == 1 and interior._near_kitchen(), "오른쪽 벽에 주방 배치")
+	check(interior._kitchen_hit(Vector2(494, 159)) and not interior._kitchen_hit(Vector2(84, 159)), "오른쪽 주방만 클릭 가능")
+	await check_stove(interior, false, false, false, "배치 직후 빈 아궁이")
 	interior.interact(key)
 	check(cooking.visible and not interior.is_physics_processing(), "주방 열기와 실내 이동 잠금")
 	await shot("kitchen")
@@ -274,8 +369,7 @@ func run() -> void:
 	check(grid.house.finished and game.affinity.answered("house_done") and game.tent.snapshot() == furniture, "입주 복원")
 	check(grid.house.kitchen_side == 1, "주방 배치 복원")
 	check(grid.house.kitchen.meals.has(Home.STOVE) and grid.house.kitchen.current_fuel(Home.STOVE) == "charcoal", "조리 상태 보존")
-	game._advance_house(3.0)
-	check(grid.house.kitchen.take_meal(Home.STOVE, bag, false), "주방 수령")
+	await check_kitchen_restore()
 	for event in ["house_offer", "house_done"]:
 		for index in 3:
 			var affinity := preload("res://features/greeting/affinity.gd").new()

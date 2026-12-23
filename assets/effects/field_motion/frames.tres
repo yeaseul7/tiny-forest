@@ -1,0 +1,35 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/effects/field_motion/bee0.png" id="up"]
+[ext_resource type="Texture2D" path="res://assets/effects/field_motion/bee1.png" id="down"]
+[ext_resource type="Texture2D" path="res://assets/effects/field_motion/smoke0.png" id="puff"]
+[ext_resource type="Texture2D" path="res://assets/effects/field_motion/smoke1.png" id="rise"]
+[ext_resource type="Texture2D" path="res://assets/effects/field_motion/smoke2.png" id="drift"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("up")
+}, {
+"duration": 1.0,
+"texture": ExtResource("down")
+}],
+"loop": true,
+"name": &"bee",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("puff")
+}, {
+"duration": 1.0,
+"texture": ExtResource("rise")
+}, {
+"duration": 1.0,
+"texture": ExtResource("drift")
+}],
+"loop": false,
+"name": &"smoke",
+"speed": 0.75
+}]

@@ -12,12 +12,12 @@ const ORDER := preload("res://features/greeting/shop_order.gd")
 const SIZE := 6
 const LIMIT := 2
 const DAYS := 2
-const SKILLS := ["farming", "logging", "foraging", "installation"]
+const GROUPS := ["farming", "logging", "foraging", "craft"]
 const HOSTS := {
 	"farming": ["shop", "eunju", "headman", "seongho", "sundeok"],
 	"logging": ["woody", "headman", "seongho", "shop"],
 	"foraging": ["eunju", "woody", "headman", "seongho", "sundeok"],
-	"installation": ["woody", "seongho", "headman", "eunju"],
+	"craft": ["woody", "seongho", "headman", "eunju"],
 }
 const NAMES := {"sundeok":"순덕 할머니", "shop":"상점 주인", "woody":"우디", "headman":"이장님", "eunju":"은주", "seongho":"성호"}
 const PLACES := {"sundeok":"회관 평상 또는 할머니 댁", "shop":"농장 상점 카운터", "woody":"우디의 목공소", "headman":"이장님 댁", "eunju":"부부네 집", "seongho":"부부네 집"}
@@ -53,10 +53,20 @@ func setup(bag: Inventory, farm: Grid, clock: Calendar) -> void:
 		_pool[id] = {"skill":"foraging", "source":item, "amounts":
 			[2,4,6,8,12] if item.season.is_empty() else [1,2,4,5,6]}
 	for id in BASE:
-		_pool[id] = {"skill":"installation" if bag.progression.product_recipes.has(id) else "logging", "amounts":BASE[id]}
+		_pool[id] = {"skill":"craft" if bag.progression.product_recipes.has(id) else "logging", "amounts":BASE[id]}
 
 func unlocked() -> bool:
 	return inventory.paid_request_amount(ORDER.RECEIPT) > 0
+
+# 벌목·제작 공고 규모는 소지한 최고 도끼로 정한다. 수락한 공고는 그대로 유지한다.
+func _order_level(group: String) -> int:
+	if group in ["logging", "craft"]:
+		return [1, 1, 3, 5][inventory.best_axe_grade()]
+	return inventory.progression.level(group)
+
+# 공고에는 실제 숙련도를 기록하고 수량만 마지막으로 정해진 단계에서 유지한다.
+func _order_amount(spec: Dictionary, level: int) -> int:
+	return spec.amounts[mini(level, spec.amounts.size()) - 1]
 
 func _eligible(id: String) -> bool:
 	var spec: Dictionary = _pool[id]
@@ -75,9 +85,9 @@ func _eligible(id: String) -> bool:
 			return item.can_gather(inventory.progression) and (item.season.is_empty() or item.season == calendar.season_id)
 		"logging":
 			return id != Grid.SPLIT_PRODUCT or not grid.blocks.is_empty()
-		"installation":
+		"craft":
 			var recipe: Resource = inventory.progression.product_recipes[id]
-			return inventory.progression.learned.has(recipe.id) and inventory.required_level(id) <= inventory.progression.level("installation")
+			return inventory.progression.learned.has(recipe.id)
 	return true
 
 func active_count() -> int:
@@ -119,8 +129,8 @@ func _draw(choices: Array, missing: Array, previous: Dictionary, used: Dictionar
 			who = host
 			best = score
 	used[who] = used.get(who,0) + 1
-	var level := inventory.progression.level(skill)
-	var qty: int = _pool[selected].amounts[level-1]
+	var level := _order_level(skill)
+	var qty := _order_amount(_pool[selected], level)
 	if selected != "wooden_chest":
 		qty += _rng.randi_range(0,1)
 	return {"id":selected, "who":who, "level":level, "qty":qty}
@@ -132,7 +142,7 @@ func refresh() -> void:
 	var today := calendar.elapsed_days
 	var previous := {}
 	var used := {}
-	var missing := SKILLS.duplicate()
+	var missing := GROUPS.duplicate()
 	var occupied := {}
 	var gaps: Array[int] = []
 	# 첫 게시판에만 현재 계절의 입문 작물을 상점 주문으로 먼저 배정한다.
@@ -142,7 +152,7 @@ func refresh() -> void:
 			if spec.skill != "farming" or spec.source.planting_level != 1 or spec.source.seasons.size() != 1 or not _eligible(id):
 				continue
 			var level := inventory.progression.level("farming")
-			cards.append({"id":id, "who":"shop", "level":level, "qty":spec.amounts[level-1] + 1})
+			cards.append({"id":id, "who":"shop", "level":level, "qty":_order_amount(spec, level) + 1})
 			day = today
 			break
 	while cards.size() < SIZE:
@@ -153,7 +163,7 @@ func refresh() -> void:
 			previous[c.id] = c.who
 			var skill: String = _pool[c.id].skill
 			var keep: bool = c.get("until",0) > today or (day == today and c.has("paid"))
-			if not c.has("until") and day == today and c.level == inventory.progression.level(skill) and _eligible(c.id):
+			if not c.has("until") and day == today and c.level == _order_level(skill) and _eligible(c.id):
 				keep = true
 			if keep:
 				occupied[c.id] = true
@@ -177,7 +187,7 @@ func accept(index: int) -> bool:
 	if index < 0 or index >= cards.size() or day != calendar.elapsed_days or not unlocked() or active_count() >= LIMIT:
 		return false
 	var c := cards[index]
-	if c.has("paid") or c.has("until") or not _eligible(c.id) or c.level != inventory.progression.level(_pool[c.id].skill):
+	if c.has("paid") or c.has("until") or not _eligible(c.id) or c.level != _order_level(_pool[c.id].skill):
 		return false
 	c.until = day + DAYS
 	changed.emit()
@@ -197,7 +207,7 @@ func available(c: Dictionary) -> int:
 			return count
 		"foraging":
 			count = history.gathered_available(id)
-		"installation":
+		"craft":
 			count = history.count("craft",id) - history.count("deliver",id) - history.count("discard",id)
 		"logging":
 			count = history.count("split","wood") * Grid.SPLIT_YIELD if id == Grid.SPLIT_PRODUCT else history.count("acquire",id)
@@ -208,7 +218,7 @@ func price(c: Dictionary) -> int:
 	if c.has("paid"):
 		return c.paid
 	var base: int = inventory.catalog[c.id].sell_price
-	if skill_of(c) == "installation":
+	if skill_of(c) == "craft":
 		var recipe: Resource = inventory.progression.product_recipes[c.id]
 		var cost := 0
 		for material: String in recipe.materials:
@@ -268,9 +278,11 @@ func restore(data: Variant, today: int) -> bool:
 			return false
 		seen[c.id] = true
 		var spec: Dictionary = _pool[c.id]
-		if not c.get("who") in HOSTS[spec.skill] or not c.get("level") is int or c.level < 1 or c.level > inventory.progression.level(spec.skill):
+		# 옛 벌목·설치 레벨로 받은 수량과 기한은 유지한다. 새 공고는 refresh에서 갱신한다.
+		var max_rank: int = spec.amounts.size() if spec.skill in ["craft", "logging"] else _order_level(spec.skill)
+		if not c.get("who") in HOSTS[spec.skill] or not c.get("level") is int or c.level < 1 or c.level > max_rank:
 			return false
-		var low: int = spec.amounts[c.level-1]
+		var low := _order_amount(spec, c.level)
 		if not c.get("qty") is int or c.qty < low or c.qty > low + (0 if c.id=="wooden_chest" else 1):
 			return false
 		if c.has("until"):

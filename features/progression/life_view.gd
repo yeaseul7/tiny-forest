@@ -1,8 +1,18 @@
 extends Node2D
 
 const Life := preload("res://config/progression/life_catalog.gd")
+const Production := preload("res://features/progression/production_view.gd")
+const SiteMotion := preload("res://features/progression/site_motion.gd")
 const WOODY := preload("res://assets/npcs/woody.png")
 const SUNDEOK := preload("res://assets/npcs/sundeok_front.png")
+const READY_ART := {
+	"hive": preload("res://assets/structures/life/hive_ready.png"),
+	"sap_tap": preload("res://assets/structures/life/sap_tap_full.png"),
+}
+const PICKED_ART := {
+	"berry_bush": preload("res://assets/structures/life/berry_bush_picked.png"),
+	"flower_patch": preload("res://assets/structures/life/flower_patch_picked.png"),
+}
 var game: Node
 var player: Node2D
 var field: RefCounted
@@ -15,15 +25,23 @@ func configure(world: Node) -> void:
 	game = world
 	player = world.get_node("Farm/Player")
 	field = game.grid.field_life
+	field.converted.connect(_on_converted)
 	y_sort_enabled = true
 	prompt.name = "FieldAction"
 	prompt.theme_type_variation = &"HudText"
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	game.get_node("HUD/Inventory/FieldHUD").add_child(prompt)
-	prompt.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	prompt.offset_top = -97
-	prompt.offset_bottom = -75
+	var hud: Control = game.get_node("HUD/Inventory/FieldHUD")
+	hud.add_child(prompt)
+	hud.resized.connect(_fit_prompt)
+	_fit_prompt()
+
+func _fit_prompt() -> void:
+	# 첫 농사 안내와 같은 기준으로 좁은 창에서는 발밑을 비운다.
+	var compact: bool = prompt.get_parent().size.y < 408
+	prompt.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE if compact else Control.PRESET_BOTTOM_WIDE)
+	prompt.offset_top = 48 if compact else -97
+	prompt.offset_bottom = prompt.offset_top + 22
 
 func available() -> bool:
 	return game._world_feedback_visible() and not game.editor.visible and not player.interaction_blocked and not player.is_moving and not player.get_node("Tilling").is_working() and not player.placement.active()
@@ -55,6 +73,13 @@ func use(recover: bool) -> bool:
 	_next_refresh = 0
 	return true
 
+func _on_converted(cell: Vector2i, source: String, product: String) -> void:
+	# 설치 직후 같은 프레임에 조작해도 해당 시설에서만 성공 연출을 시작한다.
+	_display_site(game.grid, game.inventory, game.calendar, cell, field.sites[cell])
+	var view: Production = sprites[cell].get_node("Production")
+	var catalog: Dictionary = game.inventory.catalog
+	view.play_conversion(catalog[source], catalog[product])
+
 func facing_kiln() -> Dictionary:
 	var site: Dictionary = field.sites.get(player.occupied_cell() + player.facing, {})
 	return site if site.get("id") == "kiln" else {}
@@ -76,9 +101,15 @@ func _process(delta: float) -> void:
 	var ready_to_use := available()
 	var action: String = field.target(grid, inv, cell) if ready_to_use else ""
 	var gifting := ready_to_use and not _gift_recipient().is_empty()
-	prompt.visible = gifting or not action.is_empty()
+	var seasonal := ""
+	if ready_to_use and not gifting and not game.farm_hint.visible and (action.is_empty() or action == "berry_bush"):
+		seasonal = player.get_node("Tilling").seasonal_hint()
+	prompt.visible = gifting or not action.is_empty() or not seasonal.is_empty()
 	if gifting:
 		prompt.text = tr("E · %s 선물하기") % tr(inv.selected_item().display_name)
+	elif not seasonal.is_empty():
+		# 산딸기 열매 줍기와 채집 Lv.5의 덤불 채취는 서로 다른 입력이다.
+		prompt.text = seasonal + ("    E · " + tr(inv.catalog[action].display_name) if action == "berry_bush" else "")
 	elif prompt.visible:
 		var title := tr(inv.catalog[action].display_name)
 		prompt.text = tr("E · %s    Shift+E · 회수") % title if field.sites.has(cell) else "E · " + title
@@ -119,11 +150,17 @@ func _process(delta: float) -> void:
 
 func _show_icon(key: Variant, texture: Texture2D, foot: Vector2, edge := 0) -> Sprite2D:
 	_visible_keys[key] = true
+	if sprites.has(key) and sprites[key].texture != texture and sprites[key].has_node("Production"):
+		sprites[key].free()
+		sprites.erase(key)
 	if not sprites.has(key):
 		var sprite := Sprite2D.new()
 		add_child(sprite)
 		sprites[key] = sprite
 	var sprite: Sprite2D = sprites[key]
+	if sprite.texture != texture and sprite.has_node("SiteMotion"):
+		sprite.get_node("SiteMotion").free()
+		sprite.region_enabled = false
 	sprite.position = foot.round()
 	sprite.texture = texture
 	sprite.offset = Vector2.UP * texture.get_height() * 0.5
@@ -132,6 +169,9 @@ func _show_icon(key: Variant, texture: Texture2D, foot: Vector2, edge := 0) -> S
 	return sprite
 
 func _site_foot(grid: RefCounted, pos: Vector2i, id: String) -> Vector2:
+	if id == "sap_tap" and grid.tree_feet.has(pos):
+		# 나무마다 타일 안의 줄기 위치가 다르다. 꼭지 오른쪽 고정부를 줄기에 맞춘다.
+		return grid.tree_feet[pos] + Vector2(-7, 12)
 	var foot: Vector2 = grid.yard_prop_foot(pos)
 	if id == "path_stone":
 		foot.y += 6
@@ -140,24 +180,35 @@ func _site_foot(grid: RefCounted, pos: Vector2i, id: String) -> Vector2:
 func _display_site(grid: RefCounted, inv: RefCounted, clock: RefCounted, pos: Vector2i, site: Dictionary) -> void:
 	var foot := _site_foot(grid, pos, site.id)
 	var art: Texture2D = Life.ITEMS[site.id].world
-	if site.id == "gate" and pos == player.occupied_cell():
+	if field.DAILY.has(site.id):
+		var ready: bool = field.harvest_state(pos, grid.season_id) == field.Harvest.READY
+		art = (READY_ART if ready else PICKED_ART).get(site.id, art)
+	elif site.id == "gate" and pos == player.occupied_cell():
 		art = preload("res://assets/structures/life/gate_open.png")
 	elif site.id == "garden_lamp" and clock.hour >= 18:
 		art = preload("res://assets/structures/life/garden_lamp_lit.png")
 	elif site.id == "stall" and not site.stock.is_empty():
 		art = preload("res://assets/structures/life/stall_full.png")
 	var sprite := _show_icon(pos, art, foot)
-	if site.id == "kiln" and site.next > 0:
-		var key := Vector3i(pos.x, pos.y, 8)
-		if field.kiln_ready(pos, clock.played_seconds):
-			var coal := _show_icon(key, inv.catalog.charcoal.icon, foot + Vector2(16, -27), 18)
-			coal.modulate = Color.WHITE
-			coal.z_index = 2
-		else:
-			var phase := fmod(float(clock.played_seconds), 2.0)
-			var steam := _show_icon(key, preload("res://assets/effects/cooking_steam.png"), foot + Vector2(7 + phase * 2, -25 - phase * 6), 13)
-			steam.modulate = Color(0.85, 0.87, 0.91, 0.6 - phase * 0.28)
-			steam.z_index = 1
+	if site.id in ["hive", "sap_tap"]:
+		var motion := sprite.get_node_or_null("SiteMotion") as SiteMotion
+		if motion == null:
+			motion = SiteMotion.new()
+			motion.setup(site.id == "sap_tap", pos)
+			sprite.add_child(motion)
+		var target := Vector2.ZERO
+		if site.id == "hive" and grid.season_id != "winter":
+			var flowers: Vector2i = field.nearest_flowers(pos)
+			if flowers != field.NOTHING:
+				target = grid.yard_prop_foot(flowers) - foot
+		motion.refresh(sprite, target)
+	if site.id in Production.IDS:
+		var production := sprite.get_node_or_null("Production") as Production
+		if production == null:
+			production = Production.new()
+			production.setup(sprite, site.id)
+		production.refresh(site, inv.catalog, clock.played_seconds)
+		return
 	if site.id == "path_stone":
 		sprite.z_index = -1
 	if grid.tree_feet.has(pos):
@@ -176,17 +227,12 @@ func _display_site(grid: RefCounted, inv: RefCounted, clock: RefCounted, pos: Ve
 			for i in 2:
 				var phase: float = clock.played_seconds * (3 + i)
 				_show_icon(Vector3i(pos.x, pos.y, 6 + i), preload("res://assets/effects/life/moth.png"), foot + Vector2(13 * cos(phase), -15 + 8 * sin(phase)))
-	for i in site.stock.size():
-		var slot: Dictionary = site.stock[i]
-		var item: Resource = inv.catalog[slot.id]
-		var ripe: bool = item.crop != null and clock.played_seconds >= slot.ready
-		var offset := Vector2((i % 2) * 12 - 6, -12 - (i / 2) * 12)
-		if site.id == "stall":
-			offset = Vector2((i - (site.stock.size() - 1) * 0.5) * 10, -32)
-		elif site.id == "greenhouse":
-			offset = Vector2((i % 2) * 14 - 7, -7 - (i / 2) * 13)
-		var icon := _show_icon(Vector3i(pos.x, pos.y, i), item.crop.produce_icon if ripe else item.icon, foot + offset, 11 if site.id == "stall" else 14)
-		icon.z_index = 1
+	if site.id == "stall":
+		for i in site.stock.size():
+			var item: Resource = inv.catalog[site.stock[i].id]
+			var offset := Vector2((i - (site.stock.size() - 1) * 0.5) * 10, -32)
+			var icon := _show_icon(Vector3i(pos.x, pos.y, i), item.icon, foot + offset, 11)
+			icon.z_index = 1
 	var meeting: bool = clock.played_seconds < field.gathering_until
 	var buying: bool = site.id == "stall" and not site.stock.is_empty() and site.next - clock.played_seconds < 5
 	if (meeting and site.id == "market_bell") or buying:

@@ -84,6 +84,15 @@ func run() -> void:
 		await process_frame
 		RenderingServer.force_draw(false)
 		check(root.get_texture().get_image().save_png("res://assets/previews/storage_chest.png") == OK, "보관 화면 캡처")
+	inv.add_item("chest_upgrade", 1)
+	sprite.set_frame_and_progress(1, 0.5)
+	tap(KEY_E)
+	check(sprite.sprite_frames == world.EXPANDED_FRAMES and sprite.animation == &"open_west", "보관 화면에서 확장한 상자 방향 유지")
+	check(sprite.frame == 1 and is_equal_approx(sprite.frame_progress, 0.5) and sprite.is_playing(), "확장 중 뚜껑 진행도 보존")
+	for anim in world.FACING_ANIMATIONS:
+		check(world.EXPANDED_FRAMES.get_frame_count(anim) == 3, "확장 상자 방향별 열기 3단계 " + anim)
+		for i in 3:
+			check(world.EXPANDED_FRAMES.get_frame_texture(anim, i).get_size() == Vector2(40, 40), "확장 상자 프레임 크기")
 	tap(KEY_ESCAPE)
 	check(sprite.animation == &"open_west" and sprite.get_playing_speed() < 0, "같은 방향에서 뚜껑 닫기")
 	check(not ui.visible and not player.interaction_blocked and game.get_node("HUD/Controls").visible, "Esc로 복귀")

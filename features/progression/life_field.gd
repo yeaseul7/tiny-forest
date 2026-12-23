@@ -1,5 +1,7 @@
 extends RefCounted
 
+signal converted(cell: Vector2i, source: String, product: String)
+
 const Life := preload("res://config/progression/life_catalog.gd")
 const FULL := "인벤토리 공간이 부족해요."
 const KILN_SECONDS := 60.0
@@ -7,10 +9,12 @@ const KILN_WOOD := 2
 const KILN_YIELD := 3
 const BLOCKED := "시설과 겹칩니다."
 const NOTHING := Vector2i(-1, -1)
+const HIVE_RADIUS := 3
 const WALKABLE := ["gate", "path_stone"]
 const GROUND := ["path_stone", "flowerbed"]
 const SEATS := ["chair", "log_bench", "platform", "treehouse", "pavilion"]
 const DAILY := {"sap_tap": "sap", "berry_bush": "wild_raspberry", "flower_patch": "meadow_flower", "hive": "honey"}
+enum Harvest { READY, WAIT, WINTER, NO_FLOWERS }
 var sites: Dictionary[Vector2i, Dictionary] = {}
 var picked := {}
 var day := -1
@@ -27,8 +31,9 @@ func blocks(cell: Vector2i) -> bool:
 
 func logs(tree: Resource, inv: RefCounted, cell: Vector2i) -> Dictionary:
 	var result := {tree.product.id: tree.yield_quantity}
-	if tree.size_class >= 2 and inv.progression.level("logging") >= 4:
-		if long_log == cell and inv.selected_id() == "master_axe":
+	var grade: int = inv.axe_grade(inv.selected_id())
+	if tree.size_class >= 2 and grade >= 2:
+		if long_log == cell and grade >= 3:
 			return {"timber": 1}
 		result.hardwood = 1
 	return result
@@ -65,7 +70,7 @@ func target(grid: RefCounted, inv: RefCounted, cell: Vector2i) -> String:
 		return held
 	if grid.campfires.has(cell) and held in ["sap", "charcoal"]:
 		return held
-	if grid.tree_feet.has(cell) and held == "master_axe" and grid.tree_at(cell).size_class >= 2:
+	if grid.tree_feet.has(cell) and inv.axe_grade(held) >= 3 and grid.tree_at(cell).size_class >= 2:
 		return "wood" if long_log == cell else "timber"
 	if Life.ITEMS.get(held, {}).get("kind") == "field":
 		return held
@@ -168,10 +173,14 @@ func _received(inv: RefCounted, items: Dictionary) -> String:
 		names.append(tr(inv.catalog[id].display_name))
 	return tr("획득 · %s") % ", ".join(names)
 
-func _convert(inv: RefCounted, source: String, product: String, count := 1) -> String:
+func _convert(inv: RefCounted, source: String, product: String, count := 1, cell := NOTHING) -> String:
 	if inv.quantity(source) < count:
 		return "%s ×%d" % [tr(inv.catalog[source].display_name), count]
-	return _received(inv, {product: 1}) if inv.exchange({source: count}, {product: 1}) else tr(FULL)
+	if not inv.exchange({source: count}, {product: 1}):
+		return tr(FULL)
+	if cell != NOTHING:
+		converted.emit(cell, source, product)
+	return _received(inv, {product: 1})
 
 func kiln_ready(cell: Vector2i, now: float) -> bool:
 	if not sites.has(cell) or sites[cell].id != "kiln":
@@ -193,17 +202,37 @@ func _kiln(inv: RefCounted, cell: Vector2i, now: float) -> String:
 	site.next = now + KILN_SECONDS
 	return tr("숯 굽는 중 · %d초") % int(KILN_SECONDS)
 
+func nearest_flowers(cell: Vector2i) -> Vector2i:
+	var nearest := NOTHING
+	var best := HIVE_RADIUS * HIVE_RADIUS + 1
+	for y in range(-HIVE_RADIUS, HIVE_RADIUS + 1):
+		for x in range(-HIVE_RADIUS, HIVE_RADIUS + 1):
+			var pos := cell + Vector2i(x, y)
+			var distance := cell.distance_squared_to(pos)
+			if distance < best and sites.has(pos) and sites[pos].id in ["flower_patch", "flowerbed"]:
+				nearest = pos
+				best = distance
+	return nearest
+
+func harvest_state(cell: Vector2i, season: String) -> Harvest:
+	var site := sites[cell]
+	if site.last >= day:
+		return Harvest.WAIT
+	if site.id != "sap_tap" and season == "winter":
+		return Harvest.WINTER
+	if site.id == "hive" and nearest_flowers(cell) == NOTHING:
+		return Harvest.NO_FLOWERS
+	return Harvest.READY
+
 func _use(grid: RefCounted, inv: RefCounted, cell: Vector2i, clock: RefCounted) -> String:
 	var site := sites[cell]
 	var held: String = inv.selected_id()
 	var description := tr(inv.catalog[site.id].description)
 	if DAILY.has(site.id):
-		if site.last >= day:
-			return tr("내일 다시 살펴봐요.")
-		if site.id != "sap_tap" and grid.season_id == "winter":
-			return tr("봄에 다시 자라요.")
-		if site.id == "hive" and not sites.keys().any(func(pos): return cell.distance_to(pos) <= 3 and sites[pos].id in ["flower_patch", "flowerbed"]):
-			return description
+		match harvest_state(cell, grid.season_id):
+			Harvest.WAIT: return tr("내일 다시 살펴봐요.")
+			Harvest.WINTER: return tr("봄에 다시 자라요.")
+			Harvest.NO_FLOWERS: return description
 		var outputs := {DAILY[site.id]: 1}
 		if site.id == "hive":
 			outputs.wax = 1
@@ -211,17 +240,17 @@ func _use(grid: RefCounted, inv: RefCounted, cell: Vector2i, clock: RefCounted) 
 			return tr(FULL)
 		site.last = day
 		if site.id != "sap_tap":
-			inv.progression.record_action("gather", DAILY[site.id])
+			inv.progression.record_action("gather", DAILY[site.id], site.id)
 		return _received(inv, outputs)
 	match site.id:
 		"kiln": return _kiln(inv, cell, clock.played_seconds)
 		"dryer":
 			if held in ["oyster", "shiitake"]:
-				return _convert(inv, held, "dried")
+				return _convert(inv, held, "dried", 1, cell)
 		"seed_press":
 			var crop: Resource = inv._crops_by_produce.get(held)
 			if crop != null and held == crop.id and inv.harvested_quantity(held) >= 2:
-				return _convert(inv, held, held + "_seed", 2)
+				return _convert(inv, held, held + "_seed", 2, cell)
 		"nursery", "greenhouse":
 			return _grow(site, grid, inv, cell, clock.played_seconds)
 		"garden_lamp":

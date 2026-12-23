@@ -71,7 +71,7 @@ func prepare_level_three() -> void:
 	data["feast_request"] = GREETING.Feast.DELIVERED
 	data["fertilizer_lesson"] = GREETING.Lesson.COMPLETE
 	data.inventory.progression.levels["farming"] = 3
-	data.inventory.progression.farming_xp = 216
+	data.inventory.progression.farming_xp = 3576
 	data["headman_remarks"] = ["fertilizer", "farming_level_3"]
 	check(save.write(data), "비료를 제작해 본 농사 Lv.3 농장 준비")
 
@@ -166,7 +166,7 @@ func run() -> void:
 	await process_frame
 	check(speech(game).contains("자네 덕에 맛있겠어"), "전달하면 감사 인사")
 	check(greeting.kimjang == GREETING.Kimjang.DELIVERED and inv.harvested_quantity("scallion") == 0 and inv.quantity("rare_scallion") == 0 and inv.quantity("scallion") == 6, "직접 수확한 일반 다섯 단과 희귀 한 단만 전달하고 받은 쪽파는 보존")
-	check(inv.progression.level("farming") == 4 and inv.progression.farming_xp == 240, "김장 납품 후에도 수확 경험치 유지")
+	check(inv.progression.level("farming") == 4 and inv.progression.farming_xp == 3600, "김장 납품 후에도 수확 경험치 유지")
 	check(game.affinity.score("headman") == initial_affinity + 2, "품질을 섞어 전달해도 한 번만 +2")
 	var reward := 235
 	check(inv.money == money + reward and inv.paid_request_amount(GREETING.KIMJANG_REWARD) == reward, "일반 5단과 희귀 1단의 판매가 154원에 50%를 더하고 5원 단위로 올림")

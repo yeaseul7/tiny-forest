@@ -49,8 +49,8 @@ func check_recipe() -> void:
 	var inv = game.inventory
 	var recipe: Resource = inv.progression.recipes[RECIPE]
 	check(not inv.progression.recipes.has("recipe_twig") and not inv.progression.learned.has("recipe_twig"), "목조 제작대의 나뭇가지 가공 제작법 폐지")
-	check(recipe.skill == "logging" and recipe.required_level == 1 and recipe.price == 0 and recipe.materials == {"wood": 3}, "벌목 Lv.1 · 무료 · 목재 3개")
-	check(inv.mastery_reward_ids("logging", 1).has(BLOCK) and not inv.mastery_reward_ids("logging", 2).has(BLOCK), "Lv.1 장작 받침대")
+	check(recipe.skill.is_empty() and recipe.price == 0 and recipe.materials == {"wood": 3}, "무료 · 목재 3개")
+	check(not recipe.initial and not recipe.listed_in_shop and not recipe.learning_hint.is_empty(), "장작 받침대는 우디에게 전수")
 	check(not inv.purchase(RECIPE) and not inv.progression.learned.has(RECIPE), "상점에서 구매 불가")
 	var greeting = game.get_node("FirstGreeting")
 	inv.progression.record_action("chop", "young_tree", "axe")
@@ -90,6 +90,7 @@ func place_block() -> Vector2i:
 
 func check_split(target: Vector2i) -> void:
 	var inv = game.inventory
+	check(inv.catalog["split_firewood"].display_name == "장작" and inv.catalog["twig"].display_name == "나뭇가지", "장작과 나뭇가지 이름 구분")
 	var player = game.get_node("Farm/Player")
 	var work = player.get_node("Tilling")
 	Fixture.point_at(game, game.grid.cell_center(target))
@@ -104,7 +105,7 @@ func check_split(target: Vector2i) -> void:
 	tap(KEY_SPACE)
 	check(not work.is_working(), "목재 없이 작업 시작 안 함")
 	inv.add_item("wood", 2)
-	check(status() == "클릭 / Space · 장작 쪼개기 · 목재 1개 → 쪼갠 장작 4개", "도끼와 목재가 있으면 쪼개기 안내")
+	check(status() == "클릭 / Space · 장작 쪼개기 · 목재 1개 → 장작 4개", "도끼와 목재가 있으면 쪼개기 안내")
 	var twigs: int = inv.quantity("twig")
 	tap(KEY_SPACE)
 	check(work.is_working() and work.active_action == "split" and is_equal_approx(work._duration, 2.0) and work.work_animation == &"hoe", "손도끼로 2초 쪼개기 · 도끼 동작")
@@ -114,7 +115,7 @@ func check_split(target: Vector2i) -> void:
 	check(work.cancel() and inv.quantity("wood") == 2 and inv.quantity("twig") == twigs and work.progress == 0.0, "취소 시 진행률 초기화와 자원 보존")
 	tap(KEY_SPACE)
 	work.advance(2.0)
-	check(inv.quantity("wood") == 1 and inv.quantity("twig") == twigs and inv.quantity("split_firewood") == 4, "완료 시 목재 1개 → 쪼갠 장작 4개")
+	check(inv.quantity("wood") == 1 and inv.quantity("twig") == twigs and inv.quantity("split_firewood") == 4, "완료 시 목재 1개 → 장작 4개")
 	check(inv.progression.history.count("split", "wood") == 1 and inv.progression.history.count("gather", "twig") == 0, "쪼개기 기록과 채집 기록 구분")
 	work.advance(1.0)
 	check(inv.quantity("wood") == 1 and inv.quantity("twig") == twigs and inv.quantity("split_firewood") == 4, "완료 후 중복 지급 없음")
@@ -126,10 +127,10 @@ func check_split(target: Vector2i) -> void:
 	check(work.is_working() and is_equal_approx(work._duration, 1.5), "벌목용 도끼는 1.5초")
 	tap(KEY_3)
 	check(not work.is_working() and inv.quantity("wood") == 1, "장비 변경 시 취소")
-	# 빈칸을 모두 채워 쪼갠 장작을 담을 수 없게 만든다.
+	# 빈칸을 모두 채워 장작을 담을 수 없게 만든다.
 	inv.add_item("pebble", inv.available("pebble"))
 	inv.add_item("split_firewood", inv.available("split_firewood"))
-	check(status() == "쪼갠 장작을 담을 공간이 부족해요.", "가방이 가득 차면 안내")
+	check(status() == "장작을 담을 공간이 부족해요.", "가방이 가득 차면 안내")
 	tap(KEY_SPACE)
 	check(not work.is_working() and inv.quantity("wood") == 1, "가방이 가득 차면 시작하지 않고 목재 보존")
 	inv.sell({"pebble": inv.quantity("pebble")})
@@ -143,7 +144,7 @@ func check_save(target: Vector2i) -> void:
 	var grid = game.grid
 	var inv = game.inventory
 	check(grid.blocks.size() == 1 and grid.blocks.has(target) and game.get_node("Farm/Chests").block_sprites.has(target), "재실행 후 같은 자리 복원")
-	check(inv.quantity("split_firewood") == 4, "재실행 후 쪼갠 장작 수량 복원")
+	check(inv.quantity("split_firewood") == 4, "재실행 후 장작 수량 복원")
 	check(inv.progression.learned.has(RECIPE), "제작법 습득 저장")
 	check(grid.remove_structure(BLOCK, target, inv, true) and grid.blocks.is_empty() and inv.quantity(BLOCK) == 1, "회수하면 가방으로 돌아옴")
 	var legacy: Dictionary = grid.snapshot()

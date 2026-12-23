@@ -16,6 +16,7 @@ enum WorkMethod { SINGLE_TILE }
 @export var supported_actions: PackedStringArray = PackedStringArray(["till"])
 @export_range(0, 2) var harvest_grade := 0
 @export_range(0.001, 1.0, 0.001) var harvest_time_multiplier := 1.0
+@export_range(0, 3) var axe_grade := 0
 @export_range(1, 10) var max_tree_size := 1
 ## 이 도구로 벤 나무 자리에 그루터기를 남긴다.
 @export var leaves_stump := false

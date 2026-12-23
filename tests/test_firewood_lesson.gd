@@ -35,7 +35,7 @@ func run() -> void:
 		if not work.try_start(): continue
 		work.advance(5.0)
 		if inv.quantity("wood") >= 5: break
-	check(inv.quantity("wood") >= 5 and inv.progression.level("logging") == 1, "첫 벌목과 목재 획득만으로 승급하지 않음")
+	check(inv.quantity("wood") >= 5 and not inv.progression.xp.has("logging"), "벌목 기록과 경험치 분리")
 	player.position = grid.cell_center(grid.cabin_lot.position + Vector2i(1, 3))
 	player.get_node("Tilling").clear_mouse_target()
 	inv.select_slot(9)
@@ -76,9 +76,9 @@ func run() -> void:
 	check(visits.remaining == 30.0, "목공소 전수 대화 종료 후 30초 대기")
 	game.calendar.played_seconds = (16 - game.calendar.START_HOUR) * game.calendar.HOUR_SECONDS
 	game._process(30.0)
-	check(not visits.active(), "16시 이후에도 직접 쪼갠 장작이 없으면 방문 보류")
+	check(not visits.active(), "16시 이후에도 첫 장작 쪼개기 전이면 방문 보류")
 	game.inventory.progression.record_action("split", "wood")
-	check(game.inventory.progression.xp.logging == 9 and not game.get_node("HUD/Inventory/RecipePopup").visible, "첫 장작 실습 후 승급 없이 모닥불 방문 가능")
+	check(not game.inventory.progression.xp.has("logging") and not game.get_node("HUD/Inventory/RecipePopup").visible, "첫 장작 실습 후 승급 없이 모닥불 방문 가능")
 	var four_pm: float = (16 - game.calendar.START_HOUR) * game.calendar.HOUR_SECONDS
 	game.calendar.played_seconds = game.calendar.DAY_SECONDS
 	game._process(0.0)
@@ -105,6 +105,9 @@ func run() -> void:
 	visits.tick(900, false, false)
 	check(not visits.active(), "다른 행동 중 방문 대기")
 	game._process(30.0)
+	check(not visits.active(), "불러온 벌목 이력과 시간 경과만으로 우디 방문이 시작되지 않음")
+	Fixture.finish_walk(game)
+	game._process(0.01)
 	await visit(game, Visits.BLOCK_LINES, "logs")
 	check(inv.progression.learned.has(Visits.BLOCK) and inv.progression.learned.has(Visits.FIRE), "받침대 전수 후에도 기본 모닥불 제작법 유지")
 	check(visits.remaining == 30.0, "받침대 전수와 퇴장 중에는 재방문 간격을 차감하지 않음")
@@ -123,7 +126,7 @@ func run() -> void:
 	work.cancel()
 	var popup = game.get_node("HUD/Inventory/RecipePopup")
 	check(not popup.visible, "장작 패기를 취소하면 승급 제작법을 표시하지 않음")
-	check(inv.progression.level("logging") == 1 and not inv.progression.learned.has("recipe_felling_axe"), "취소 시 승급 없음")
+	check(not inv.progression.learned.has("recipe_felling_axe"), "취소 시 습득 없음")
 	game.calendar.played_seconds = four_pm + game.calendar.HOUR_SECONDS
 	check(game._save_game(), "17시 첫 장작 쪼개기 전 저장")
 	var late_split := path + ".late"
@@ -131,18 +134,9 @@ func run() -> void:
 	work.select_cell(target)
 	work.try_start()
 	work.advance(2.0)
-	check(inv.quantity("split_firewood") == 4 and inv.progression.xp.logging == 9 and not popup.visible, "장작 네 개를 받아도 쪼개기 한 번에 1점")
+	check(inv.quantity("split_firewood") == 4 and not popup.visible, "장작 네 개 입고")
 	inv.progression.record_action("chop", "young_tree", "axe")
-	check(inv.progression.level("logging") == 2 and inv.progression.learned.has("recipe_felling_axe"), "세 번째 벌목으로 승급과 도끼 제작법 습득")
-	check(popup.is_visible_in_tree() and popup.get_node("%RecipeReward/Well/Product").texture == inv.catalog.felling_axe.icon, "승급한 순간에 벌목용 도끼 완성품 표시")
-	var slot: int = inv.selected_slot
-	key(KEY_TAB)
-	key(KEY_3)
-	click(Vector2(5, 5))
-	check(player.interaction_blocked and popup.visible and not game.get_node("HUD/Inventory").panel.visible and inv.selected_slot == slot, "승급 팝업에서 가방·장비 변경과 바깥 클릭 차단")
-	await shot(game, "level-recipe")
-	key(KEY_SPACE)
-	check(not popup.visible and not player.interaction_blocked and not work.is_working() and inv.quantity("split_firewood") == 4, "승급 확인 후 추가 작업 없이 필드 복귀")
+	check(not inv.progression.learned.has("recipe_felling_axe") and not popup.visible and not player.interaction_blocked, "벌목 후 습득 팝업 없이 조작 유지")
 	player.position = grid.cell_center(grid.cabin_lot.position + Vector2i(1, 3))
 	game.calendar.played_seconds = four_pm
 	inv.select_slot(9)
@@ -188,9 +182,7 @@ func check_late_split(target: Vector2i) -> void:
 	work.advance(2.0)
 	game.inventory.progression.record_action("chop", "young_tree", "axe")
 	game._process(0.0)
-	check(not visits.active() and game.get_node("HUD/Inventory/RecipePopup").visible, "승급 팝업 중에는 방문 보류")
-	key(KEY_SPACE)
-	game._process(0.0)
+	check(not game.get_node("HUD/Inventory/RecipePopup").visible, "장작 실습 후 승급 팝업 없음")
 	check(visits.active() and game.inventory.quantity("split_firewood") == 4, "조작 복귀 즉시 장작 소비 없이 방문")
 	await Fixture.finish_scene(game)
 

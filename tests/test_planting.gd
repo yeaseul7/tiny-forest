@@ -124,7 +124,20 @@ func run() -> void:
 	tap(KEY_4)
 	tap(KEY_SPACE)
 	check(work.is_working() and work.active_action == "water", "파종한 칸에 실제 입력으로 물 주기")
+	var splash: Sprite2D = held.get_node("WaterSplash")
+	for frame in 6:
+		body.set_frame_and_progress(frame, 0.5)
+		player.refresh_visual()
+		check(splash.is_visible_in_tree() == (frame >= 2 and frame <= 4), "물줄기가 보이는 동안만 물방울 표시")
+	body.frame = 3
+	check(splash.is_visible_in_tree(), "물주기 중 물방울 표시")
+	work.cancel()
+	check(not splash.is_visible_in_tree() and not grid.is_watered(cell), "물주기 취소 즉시 물방울 제거")
+	tap(KEY_SPACE)
+	body.frame = 3
+	check(splash.is_visible_in_tree(), "다시 물을 주면 물방울도 재생")
 	player._physics_process(1.0)
+	check(not splash.is_visible_in_tree(), "물주기 완료 즉시 물방울 제거")
 	check(grid.is_watered(cell) and grid.planted_seed(cell) == "spinach_seed", "파종 후 물을 줘도 씨앗 상태를 유지한다")
 	check(inventory.quantity("watering_can") == 1 and inventory.quantity("spinach_seed") == after_first_seed, "물 주기는 아이템을 소비하지 않는다")
 	inventory.add_item("fertilizer")

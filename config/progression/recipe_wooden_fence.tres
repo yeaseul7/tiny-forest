@@ -10,7 +10,6 @@ id = "recipe_wooden_fence"
 product = ExtResource("product")
 output_count = 2
 category = "설치물"
-skill = "installation"
 initial = true
 listed_in_shop = false
 materials = {"wood": 1, "twig": 2}

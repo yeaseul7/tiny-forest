@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/title.gd" id="title"]
+[ext_resource type="PackedScene" path="res://game/title_farm.tscn" id="farm"]
+[ext_resource type="PackedScene" path="res://features/ui/controls_help.tscn" id="controls"]
+[ext_resource type="Texture2D" path="res://assets/ui/stamina_sprout.png" id="sprout"]
+[ext_resource type="AudioStream" path="res://assets/audio/sunlit_furrows.mp3" id="spring"]
+
+[node name="Title" type="Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture_filter = 1
+accessibility_name = "Tiny Forest"
+script = ExtResource("title")
+
+[node name="Farm" parent="." instance=ExtResource("farm")]
+
+[node name="Actions" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Play" type="Button" parent="Actions"]
+custom_minimum_size = Vector2(132, 24)
+theme_type_variation = &"TitleTab"
+text = "게임 시작"
+mouse_default_cursor_shape = 2
+
+[node name="Sprout" type="Sprite2D" parent="Actions/Play"]
+unique_name_in_owner = true
+visible = false
+texture = ExtResource("sprout")
+
+[node name="Settings" type="Button" parent="Actions"]
+custom_minimum_size = Vector2(104, 24)
+theme_type_variation = &"TitleTab"
+text = "설정"
+mouse_default_cursor_shape = 2
+
+[node name="Help" type="Button" parent="Actions"]
+custom_minimum_size = Vector2(104, 24)
+theme_type_variation = &"TitleTab"
+text = "도움말"
+mouse_default_cursor_shape = 2
+
+[node name="Quit" type="Button" parent="Actions"]
+custom_minimum_size = Vector2(104, 24)
+theme_type_variation = &"TitleTab"
+text = "게임 종료"
+mouse_default_cursor_shape = 2
+
+[node name="Controls" parent="." instance=ExtResource("controls")]
+title_mode = true
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("spring")
+volume_db = -24.0

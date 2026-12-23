@@ -28,6 +28,7 @@ func _show_slot(id: String, inventory: RefCounted, buying: bool, icons: Dictiona
 	var skill: String = inventory.required_skill(id) if buying else ""
 	var requirement: String = inventory.purchase_lock_reason(id) if buying else ""
 	var learned: bool = recipe != null and inventory.progression.learned.has(id)
-	var price: int = recipe.price if recipe else (item.buy_price if buying else item.sell_price)
+	var price: int = inventory.purchase_price(id) if buying else item.sell_price
 	offer.bind_tooltip(item, recipe, inventory, skill)
-	offer.show_offer(recipe.icon if recipe else icons.get(id, item.icon), price, learned, requirement)
+	var scroll: bool = recipe != null and not inventory.progression.Life.WOODY_RECIPES.has(id)
+	offer.show_offer(recipe.icon if scroll else icons.get(item.id, item.icon), price, learned, requirement)

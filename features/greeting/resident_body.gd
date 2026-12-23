@@ -36,6 +36,9 @@ var _ambient := false
 var _hammer: Sprite2D
 var _peg: Sprite2D
 var _grip: Callable
+const HAMMER_POSES := [0, 0, 1, 1, 2, 2, 2, 3, 4, 4, 4, 5, 5, 5, 0, 0]
+const CHIP_SPEEDS := [Vector2(-22, -72), Vector2(24, -56), Vector2(13, -90)]
+var _chips: Array[Sprite2D] = []
 
 func equip_hammer(source: Node) -> void:
 	if _hammer:
@@ -44,6 +47,12 @@ func equip_hammer(source: Node) -> void:
 	_peg = source.get_node("Build/Peg").duplicate()
 	_pose.add_child(_hammer)
 	_pose.add_child(_peg)
+	for i in CHIP_SPEEDS.size():
+		var chip := Sprite2D.new()
+		chip.texture = preload("res://assets/effects/wood_chip.png")
+		chip.hide()
+		_peg.add_child(chip)
+		_chips.append(chip)
 	_grip = source.position_hammer
 	_hammer.hide()
 	_peg.hide()
@@ -149,13 +158,14 @@ func advance_idle(delta: float, allow_action := true) -> void:
 		play_action()
 
 func _advance(animation: StringName, delta: float) -> void:
+	if animation == &"hammer":
+		_advance_hammer(delta)
+		return
 	_frame_time += delta
 	var length := 1.0 / pose_frames.get_animation_speed(animation)
 	while _frame_time >= length:
 		_frame_time -= length
 		_frame += 1
-		if animation == &"hammer" and _frame == 4:
-			hammer_struck.emit()
 		if _frame >= pose_frames.get_frame_count(animation):
 			if animation == action_animation:
 				_acting = false
@@ -165,6 +175,28 @@ func _advance(animation: StringName, delta: float) -> void:
 				return
 			_frame = 0
 	_show_pose(animation, _frame)
+
+func _advance_hammer(delta: float) -> void:
+	# 두 번 내려친 뒤 잠시 쉰다. 타격음과 파편은 같은 접촉 시점을 사용한다.
+	var previous := _frame_time
+	_frame_time += delta
+	for hit in [0.4, 1.2]:
+		if previous < hit and _frame_time >= hit:
+			hammer_struck.emit()
+	var tick := floori(_frame_time * 20)
+	_frame = HAMMER_POSES[tick % HAMMER_POSES.size()]
+	if tick >= 2 * HAMMER_POSES.size():
+		_acting = false
+		_until_action = 0.4
+		_frame = 0
+	_show_pose(&"hammer", _frame)
+	var elapsed := _frame_time - (1.2 if _frame_time >= 1.2 else 0.4)
+	for i in _chips.size():
+		var chip := _chips[i]
+		chip.visible = elapsed >= 0 and elapsed < 0.3
+		if chip.visible:
+			chip.position = Vector2(7, 0) + CHIP_SPEEDS[i] * elapsed + Vector2.DOWN * 300 * elapsed * elapsed
+			chip.rotation = elapsed * (i + 1) * 4
 
 func face_farmer(farmer: Node2D) -> void:
 	face_direction(farmer.global_position - global_position)
@@ -257,7 +289,12 @@ func _show_pose(animation: StringName, index: int) -> void:
 	_pose.offset = offset + (texture.get_size() - _pose.texture.get_size()) * Vector2(0.5, 1.0)
 	if _hammer:
 		_hammer.visible = animation == &"hammer"
+		# 공사 중인 집의 왼쪽 기둥을 향한다. 대화와 공방 작업에는 원래 기준점을 쓴다.
+		_pose.transform = Transform2D(Vector2.LEFT, Vector2.DOWN, Vector2(-18, -6)) if _hammer.visible else Transform2D.IDENTITY
 		_peg.visible = _hammer.visible
+		if not _hammer.visible or index == 0:
+			for chip in _chips:
+				chip.hide()
 		if _hammer.visible:
 			if index == 4:
 				_pose.offset.x -= 6

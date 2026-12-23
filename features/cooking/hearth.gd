@@ -130,7 +130,7 @@ func add_fuel(cell: Vector2i, inventory: RefCounted, id: String) -> String:
 		return tr("비가 그친 뒤에 불을 피워요.")
 	var charcoal := id == Meal.CHARCOAL
 	if not inventory.remove_item(id, 1):
-		return tr("숯 1개가 필요해요.") if charcoal else tr("쪼갠 장작 1개가 필요해요.")
+		return tr("숯 1개가 필요해요.") if charcoal else tr("장작 1개가 필요해요.")
 	var seconds := CHARCOAL_SECONDS if charcoal else BURN_SECONDS
 	var previous := campfires[cell]
 	if charcoal or fuel_queues.has(cell):

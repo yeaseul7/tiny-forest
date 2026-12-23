@@ -153,12 +153,6 @@ msgstr "Crafting limit reached"
 msgid "인벤토리에 빈칸이 필요합니다."
 msgstr "Free up a bag slot."
 
-msgid "%d번 · 맨손"
-msgstr "Slot %d · Bare hands"
-
-msgid "빈 소지품 칸"
-msgstr "Empty bag slot"
-
 msgid "드래그로 등록 · 우클릭으로 해제"
 msgstr "Drag to assign · Right-click to remove"
 
@@ -276,8 +270,11 @@ msgstr "Seasonal forage"
 msgid "맨손으로 주울 수 있는 재료입니다."
 msgstr "Materials you can gather by hand."
 
-msgid "계절에 따라 숲에서 채집할 수 있습니다."
-msgstr "Found in the forest in season."
+msgid "숲에서 금빛이 보이면 가까이서 클릭 또는 Space"
+msgstr "Move close to a golden sparkle in the forest. Click or press Space."
+
+msgid "%s · 가까이 다가가세요."
+msgstr "%s · Move closer."
 
 msgid "%s %d회"
 msgstr "%s ×%d"
@@ -1559,7 +1556,7 @@ msgstr "Deliver scallions to the village headman"
 msgid "장작 받침대"
 msgstr "Chopping Block"
 
-msgid "밭 밖에 놓고 도끼를 든 채 옆에서 Space를 누르면 목재 1개를 쪼갠 장작 4개로 바꿉니다."
+msgid "밭 밖에 놓고 도끼를 든 채 옆에서 Space를 누르면 목재 1개를 장작 4개로 바꿉니다."
 msgstr "Place it outside the field. Stand next to it with an axe and press Space to split 1 wood into 4 pieces of firewood."
 
 msgid "가공 시설"
@@ -1574,8 +1571,8 @@ msgstr "A chopping block is in the way."
 msgid "장작 쪼개는 중"
 msgstr "Splitting wood"
 
-msgid "장작 쪼개기 완료 · 쪼갠 장작 획득"
-msgstr "Wood split · pieces of firewood collected"
+msgid "장작 쪼개기 완료 · 장작 획득"
+msgstr "Wood split · Firewood collected"
 
 msgid "도끼를 들고 장작 받침대에서 목재를 쪼개세요."
 msgstr "Hold an axe to split wood on the chopping block."
@@ -1583,14 +1580,11 @@ msgstr "Hold an axe to split wood on the chopping block."
 msgid "쪼갤 목재가 없어요."
 msgstr "You have no wood to split."
 
-msgid "쪼갠 장작을 담을 공간이 부족해요."
+msgid "장작을 담을 공간이 부족해요."
 msgstr "Make room for the firewood."
 
-msgid "클릭 / Space · 장작 쪼개기 · 목재 1개 → 쪼갠 장작 %d개"
+msgid "클릭 / Space · 장작 쪼개기 · 목재 1개 → 장작 %d개"
 msgstr "Click / Space · Split wood · 1 wood → %d pieces of firewood"
-
-msgid "쪼갠 장작"
-msgstr "Split firewood"
 
 msgid "장작 받침대에서 통나무를 쪼개 얻은 장작입니다."
 msgstr "Firewood split from a log on a chopping block."
@@ -2019,7 +2013,7 @@ msgid "장작 받침대 설치하기"
 msgstr "Place a chopping block"
 
 msgid "장작 5번 쪼개기"
-msgstr "Split firewood 5 times"
+msgstr "Split wood 5 times"
 
 msgid "그루터기 3개 뽑기"
 msgstr "Pull out 3 stumps"
@@ -2030,8 +2024,8 @@ msgstr "Fell 8 large trees with the felling axe"
 msgid "목재 60개 모으기"
 msgstr "Collect 60 wood"
 
-msgid "쪼갠 장작 10개 팔기"
-msgstr "Sell 10 split firewood"
+msgid "장작 10개 팔기"
+msgstr "Sell 10 pieces of firewood"
 
 msgid "나뭇가지 더미 만들기"
 msgstr "Make a twig bundle"
@@ -2369,9 +2363,6 @@ msgstr "Haggle"
 
 msgid "같은 씨를 심어도 희귀 채소는 좀처럼 안 난다네. 그러니 귀하지."
 msgstr "Even the same seeds seldom yield one. That’s what makes it precious."
-
-msgid "+%d XP"
-msgstr "+%d XP"
 
 msgid "어이쿠, 자네가 오늘 이사 온다는 사람이구먼!"
 msgstr "Well now! You must be our new neighbor!"
@@ -2797,8 +2788,8 @@ msgstr "Hold firewood to add fuel, or use empty hands to put the fire out."
 msgid "맨손으로 불을 붙이세요."
 msgstr "Light the fire with empty hands."
 
-msgid "쪼갠 장작 1개가 필요해요."
-msgstr "You need 1 piece of split firewood."
+msgid "장작 1개가 필요해요."
+msgstr "You need 1 piece of firewood."
 
 msgid "장작을 더했어요. 불이 5분 더 타요."
 msgstr "Added firewood for 5 more minutes."
@@ -2928,6 +2919,9 @@ msgstr "I prefer being alone."
 
 msgid "아… 그렇구나. 알겠어."
 msgstr "Oh… I see. All right."
+
+msgid "%s  이장님이 기다리고 있어요."
+msgstr "%s  The village chief is waiting."
 
 msgid "이장님을 따라 농장으로 가 볼까요?"
 msgstr "Follow the village head to your farm!"
@@ -3215,9 +3209,6 @@ msgstr "Eunju & Seongho’s"
 
 msgid "진행 중"
 msgstr "Active"
-
-msgid "납품 가능"
-msgstr "Ready"
 
 msgid "%s %d포기"
 msgstr "%s ×%d"
@@ -4692,3 +4683,93 @@ msgstr "You can move in tomorrow."
 
 msgid "클릭 / Space · 집 들어가기"
 msgstr "Click / Space · Enter house"
+
+msgid "메뉴"
+msgstr "Menu"
+
+msgid "게임 시작"
+msgstr "Start game"
+
+msgid "이어하기"
+msgstr "Continue"
+
+msgid "설정"
+msgstr "Settings"
+
+msgid "도움말"
+msgstr "Help"
+
+msgid "게임 종료"
+msgstr "Quit"
+
+msgid "기본 조작"
+msgstr "Controls"
+
+msgid "농장 생활"
+msgstr "Farm life"
+
+msgid "언어"
+msgstr "Language"
+
+msgid "한국어"
+msgstr "Korean"
+
+msgid "영어"
+msgstr "English"
+
+msgid "일본어"
+msgstr "Japanese"
+
+msgid "중국어 간체"
+msgstr "Simplified Chinese"
+
+msgid "화면 모드"
+msgstr "Display mode"
+
+msgid "창 모드"
+msgstr "Windowed"
+
+msgid "전체 화면"
+msgstr "Fullscreen"
+
+msgid "전체 음량"
+msgstr "Master volume"
+
+msgid "저장 후 메인 화면"
+msgstr "Save & return to title"
+
+msgid "시설 사용 · 선물"
+msgstr "Use / Give a gift"
+
+msgid "설치물 회수"
+msgstr "Pick up object"
+
+msgid "앉기 · 설치물 회전"
+msgstr "Sit / Rotate"
+
+msgid "모닥불 옆에서 휴식"
+msgstr "Rest by fire"
+
+msgid "완성품 구매"
+msgstr "Buy goods"
+
+msgid "완성품"
+msgstr "Goods"
+
+msgid "도구 강화"
+msgstr "Upgrade"
+
+msgid "목공소 이용"
+msgstr "Workshop"
+
+msgid "주택 설계도 보기"
+msgstr "View house plans"
+
+msgid "강화하기"
+msgstr "Upgrade"
+
+msgid "공임"
+msgstr "Labor"
+
+msgid "큰 나무를 베어 단단한 목재를 얻고 그루터기를 뽑아요."
+msgstr "Fell large trees for hardwood and remove stumps."

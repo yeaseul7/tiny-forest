@@ -240,6 +240,12 @@ func _place_cabin(refresh_cover := true) -> void:
 		var glow := _cabin.get_node("WindowGlow") as Sprite2D
 		glow.position = _cabin.offset + Vector2(24, 52)
 		glow.scale = Vector2(39, 40) / glow.texture.get_size()
+		if not _cabin.has_node("Chimney"):
+			var chimney := preload("res://features/cabin/chimney.gd").new()
+			chimney.name = "Chimney"
+			chimney.home = grid.house
+			chimney.position = _cabin.offset + Vector2(43, 1)
+			_cabin.add_child(chimney)
 	_set_path(_cabin_path, "CabinPath", grid.village_paths.cabin, 0.51)
 	if refresh_cover:
 		if grid.layout.generation == 2:

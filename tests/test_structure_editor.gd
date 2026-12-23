@@ -38,6 +38,8 @@ func run() -> void:
 	equip(grid.Chest.ITEM, 2)
 	check(grid.place_chest(old, standing, inv), "상자 설치")
 	var chest = grid.chests[old]
+	inv.add_item("chest_upgrade", 1)
+	check(chest.expand(inv), "편집 전 24칸 확장")
 	chest.store.put("wood", 3)
 	editor = game.get_node("HUD/Inventory/%StructureEditor")
 	var shortcut: Button = game.get_node("HUD/Inventory/%EditButton")
@@ -65,6 +67,8 @@ func run() -> void:
 	key(KEY_R)
 	editor._process(0)
 	check(editor.facing_index == 1 and editor.guide.allowed and editor.ghost.visible and grid.chests.has(old), "회전된 미리보기와 원본 상자 유지")
+	var expanded := preload("res://assets/structures/chest_expanded_frames.tres")
+	check(editor.ghost.texture == expanded.get_frame_texture(&"open_west", 0), "회전 미리보기에서 철띠 유지")
 	var preview_save: Dictionary = grid.snapshot()
 	check(preview_save.chests[0].x == old.x and preview_save.chests[0].facing == 0, "미리보기 중 저장은 기존 위치·방향")
 	await process_frame
@@ -95,6 +99,8 @@ func run() -> void:
 	hover(screen_at(dest))
 	key(KEY_ENTER)
 	check(chest.facing == 2 and chest.cell == dest, "제자리 회전")
+	var moved: AnimatedSprite2D = game.get_node("Farm/Chests").sprites[dest]
+	check(moved.sprite_frames == expanded and moved.animation == &"open_north", "이동과 제자리 회전 후 철띠 유지")
 	chest.store.take("wood", 3)
 	point_use(dest)
 	await button(editor.get_node("%Discard"))
@@ -153,7 +159,7 @@ func check_other_structures() -> void:
 	check(grid.move_structure(grid.BENCH_ITEM, end, overlap, overlap + Vector2i.DOWN, 0, inv) and grid.structure_kind_at(end).is_empty(), "두 칸 제작대를 기존 점유 칸에 걸쳐 한 칸 밀기")
 	check(inv.progression.history.count("place", grid.BENCH_ITEM) == history and grid.remove_structure(grid.BENCH_ITEM, overlap, inv, true) and grid.can_move(standing, end), "설치 기록 중복 없이 제작대 보관")
 	check(inv.assign_slot(0, grid.BENCH_ITEM) and grid.place_workbench(start, standing, inv), "보관한 제작대 재설치")
-	check(inv.progression.xp.installation == 2 and grid.remove_structure(grid.BENCH_ITEM, start, inv, true), "이동과 보관 후 재설치로 경험치 중복 없음")
+	check(not inv.progression.xp.has("installation") and grid.remove_structure(grid.BENCH_ITEM, start, inv, true), "이동과 보관 후 재설치로 경험치 중복 없음")
 	for id: String in [grid.BUNDLE_ITEM, grid.FENCE_ITEM]:
 		inv.add_item(id)
 		inv.assign_slot(0, id)

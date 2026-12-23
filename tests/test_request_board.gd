@@ -49,14 +49,21 @@ func check_rotation(board: Board) -> void:
 		var saved := board.snapshot()
 		board.refresh()
 		check(board.snapshot() == saved, "새로 고침 후에도 제철 주문 보존")
+	levels.farming = 10
+	levels.foraging = 10
+	board.setup(board.inventory, board.grid, board.calendar)
+	board.refresh()
+	check(board.cards[0].level == 10 and board.cards[0].qty == 11, "최고 레벨 첫 공고는 기존 최대 수량 유지")
+	check(board.accept(0) and board.restore(board.snapshot(), board.day), "최고 레벨 공고 수락과 복원")
 	levels.farming = 1
+	levels.foraging = 1
 	board.setup(board.inventory, board.grid, board.calendar)
 	var offers := {}
 	for day in 150:
 		board.calendar.played_seconds = day * board.calendar.DAY_SECONDS
 		if day >= 50:
-			for i in Board.SKILLS.size():
-				levels[Board.SKILLS[i]] = 1 + (day + i) % 5
+			for i in levels.size():
+				levels[levels.keys()[i]] = 1 + (day + i) % 10
 		board.refresh()
 		var snapshot := board.snapshot()
 		var ids := {}
@@ -67,7 +74,7 @@ func check_rotation(board: Board) -> void:
 			skills[skill] = true
 			ids[c.id] = true
 			hosts[c.who] = hosts.get(c.who, 0) + 1
-			check(c.level == levels[skill] and board._eligible(c.id), "숙련도별 현재 레벨과 해금 조건")
+			check(c.level == (1 if skill in ["logging","craft"] else levels[skill]) and board._eligible(c.id), "숙련도와 기본 도끼 주문량")
 			check(board.price(c) > 0 and board.price(c) % 5 == 0, "양수인 5원 단위 보상")
 			if skill == "farming":
 				var crop: Resource = board._pool[c.id].source
@@ -79,6 +86,26 @@ func check_rotation(board: Board) -> void:
 		if day < 50:
 			offers[hash(board.cards)] = true
 	check(offers.size() > 40, "1레벨 50일간 계속 추첨")
+	# 과거 제작 의뢰는 현재 도끼와 무관하게 수량과 기한을 유지한다.
+	board.refresh()
+	board.inventory.add_item("felling_axe")
+	board.refresh()
+	check(board._order_level("logging") == 3 and board._order_level("craft") == 3, "벌목용 도끼 주문량")
+	board.inventory.add_item("master_axe")
+	board.refresh()
+	check(board._order_level("logging") == 5 and board._order_level("craft") == 5, "최고 등급 도끼 주문량")
+	board.inventory.remove_item("master_axe", 1)
+	board.inventory.remove_item("felling_axe", 1)
+	board.refresh()
+	var legacy := board.snapshot()
+	var index := board.cards.find_custom(func(c): return board.skill_of(c) == "craft")
+	var order: Dictionary = legacy.cards[index]
+	order.level = 5
+	order.qty = 3 if order.id == "wooden_chest" else 9
+	order.until = board.day + 2
+	check(board.restore(legacy, board.day), "구버전 제작 납품 불러오기")
+	board.refresh()
+	check(board.cards[index] == order, "제작 납품 수량과 만료일 유지")
 	levels.farming = 4
 	board.calendar.played_seconds = 240 * board.calendar.DAY_SECONDS
 	board.inventory.add_item("mattock")
@@ -142,6 +169,19 @@ func check_save(game: Node) -> void:
 	for suffix in ["", ".bak", ".tmp"]:
 		if FileAccess.file_exists(path + suffix):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path + suffix))
+
+func check_stamp(ui: CanvasLayer, stamp: Texture2D, caption: String) -> void:
+	var borders := ui.get_node("Backdrop").find_children("*", "NinePatchRect", true, false)
+	var seals := borders.filter(func(n): return n.texture == stamp)
+	check(not seals.is_empty(), "의뢰서 도장 그림 · " + caption)
+	if not seals.is_empty():
+		var labels: Array[Node] = seals[0].get_parent().find_children("*", "Label", false, false)
+		check(labels.size() == 1 and labels[0].text == caption, "도장 문구 · " + caption)
+
+func check_quantity(ui: CanvasLayer, count: int, goal: int, color: Color) -> void:
+	var amount := tr("%d / %d") % [count, goal]
+	var labels := ui.get_node("Backdrop").find_children("*", "Label", true, false)
+	check(labels.any(func(n): return n.text == amount and n.get_theme_color("font_color") == color), "수량 강조 · " + amount)
 
 func run() -> void:
 	var game = Main.instantiate()
@@ -216,6 +256,8 @@ func run() -> void:
 		ui._select(index)
 	click(ui.get_node("Backdrop").get_child(-1).get_child(-1))
 	check(c.has("until") and ui._index == -1, "수락하고 목록 복귀")
+	check_stamp(ui, ui.ACTIVE_STAMP, tr("진행 중"))
+	check_quantity(ui, 0, c.qty, ui.INK)
 	ui.close()
 	var other := (index + 1) % 6
 	check(board.accept(other) and not board.accept((index + 2) % 6) and not board.accept(index), "동시 두 건 및 중복 수락 차단")
@@ -228,9 +270,23 @@ func run() -> void:
 	var price := board.price(c)
 	check(price == Board.Rewards.delivery_price(inv.catalog[c.id].sell_price * (c.qty - 1) + inv.catalog[rare].sell_price), "두 품질 합산 후 올림")
 	check(not board.deliver(index, ["woody"]), "다른 주민에게 납품 불가")
+	for locale in ["en", "ja", "zh_CN", "ko"]:
+		TranslationServer.set_locale(locale)
+		await process_frame
+		press(KEY_B)
+		check_stamp(ui, ui.ACTIVE_STAMP, tr("진행 중"))
+		check_quantity(ui, c.qty, c.qty, ui.READY_INK)
+		ui._select(index)
+		check_stamp(ui, ui.ACTIVE_STAMP, tr("진행 중"))
+		check_quantity(ui, c.qty, c.qty, ui.READY_INK)
+		ui.close()
 	ui.meet([c.who], func(): pass)
 	check(ui.visible and ui._index == index, "해당 주민에게 납품창 표시")
-	ui._submit()
+	check_stamp(ui, ui.ACTIVE_STAMP, tr("진행 중"))
+	var submit: Button = ui.get_node("Backdrop").get_child(-1).get_child(-1)
+	check(submit.text == tr("납품하기"), "수량을 채워 의뢰인을 만나면 납품 가능")
+	click(submit)
+	check_stamp(ui, ui.DONE_STAMP, tr("완료", "request_board"))
 	ui.close()
 	check(c.has("paid") and inv.money == money + price and not board.deliver(index, [c.who]), "한 번만 정산")
 	check(inv.quantity(c.id) == c.qty and inv.quantity(rare) == 0, "수확한 일반·희귀만 차감")
@@ -239,7 +295,7 @@ func run() -> void:
 	invalid.cards[0].qty = 0
 	check(not board.restore(invalid, board.day), "잘못된 수량 복원 차단")
 	var pinned := board.cards[other].duplicate()
-	var skill := board.skill_of(pinned)
+	var skill := "farming"
 	inv.progression.levels[skill] += 1
 	inv.progression.level_up.emit(skill, inv.progression.level(skill))
 	check(board.cards[other] == pinned, "승급해도 수락한 의뢰 보존")

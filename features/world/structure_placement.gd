@@ -13,6 +13,7 @@ const Grid := preload("res://features/farm/farm_grid.gd")
 # 화면 좌표를 보관해야 카메라가 움직여도 같은 마우스 위치의 월드 칸을 찾는다.
 var _pointer := Vector2.INF
 var rotation_index := 0
+var placing_target := Vector2.INF
 var editing := false
 var shopkeeper_away := false
 var _cancelled_item := ""
@@ -306,6 +307,7 @@ func confirm() -> void:
 	if not player.stamina.can_afford(player.stamina.PLACE):
 		return
 	var placed := false
+	placing_target = grid.cell_center(target)
 	match inventory.selected_id():
 		Grid.BENCH_ITEM:
 			placed = grid.place_workbench(target, standing, inventory, rotation_index)
@@ -316,6 +318,9 @@ func confirm() -> void:
 		Grid.BLOCK_ITEM, Grid.CAMPFIRE:
 			placed = grid.place_block(target, standing, inventory)
 		Grid.SPRINKLER_ITEM:
-			placed = grid.place_sprinkler(sprinklers.target_vertex(), standing, inventory)
+			var vertex: Vector2i = sprinklers.target_vertex()
+			placing_target = Vector2(vertex) * grid.tile_size
+			placed = grid.place_sprinkler(vertex, standing, inventory)
+	placing_target = Vector2.INF
 	if placed:
 		player.stamina.spend(player.stamina.PLACE)

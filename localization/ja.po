@@ -153,12 +153,6 @@ msgstr "製作数の上限"
 msgid "인벤토리에 빈칸이 필요합니다."
 msgstr "持ち物を1枠空けてください。"
 
-msgid "%d번 · 맨손"
-msgstr "%d番 · 素手"
-
-msgid "빈 소지품 칸"
-msgstr "空き枠"
-
 msgid "드래그로 등록 · 우클릭으로 해제"
 msgstr "ドラッグで登録 · 右クリックで解除"
 
@@ -276,8 +270,11 @@ msgstr "旬の採集"
 msgid "맨손으로 주울 수 있는 재료입니다."
 msgstr "素手で拾える素材です。"
 
-msgid "계절에 따라 숲에서 채집할 수 있습니다."
-msgstr "季節ごとに森で採集できます。"
+msgid "숲에서 금빛이 보이면 가까이서 클릭 또는 Space"
+msgstr "森で金色に光るものに近づき、クリックか Space"
+
+msgid "%s · 가까이 다가가세요."
+msgstr "%s · 近づいてください。"
 
 msgid "%s %d회"
 msgstr "%s %d回"
@@ -1559,7 +1556,7 @@ msgstr "村長にワケギを届ける"
 msgid "장작 받침대"
 msgstr "薪割り台"
 
-msgid "밭 밖에 놓고 도끼를 든 채 옆에서 Space를 누르면 목재 1개를 쪼갠 장작 4개로 바꿉니다."
+msgid "밭 밖에 놓고 도끼를 든 채 옆에서 Space를 누르면 목재 1개를 장작 4개로 바꿉니다."
 msgstr "畑の外に置き、斧を持って隣でSpaceを押すと木材1個を薪4本に割ります。"
 
 msgid "가공 시설"
@@ -1574,7 +1571,7 @@ msgstr "薪割り台があります。"
 msgid "장작 쪼개는 중"
 msgstr "薪割り中"
 
-msgid "장작 쪼개기 완료 · 쪼갠 장작 획득"
+msgid "장작 쪼개기 완료 · 장작 획득"
 msgstr "薪割り完了 · 薪を入手"
 
 msgid "도끼를 들고 장작 받침대에서 목재를 쪼개세요."
@@ -1583,14 +1580,11 @@ msgstr "斧を持って薪割り台で木材を割りましょう。"
 msgid "쪼갤 목재가 없어요."
 msgstr "割る木材がありません。"
 
-msgid "쪼갠 장작을 담을 공간이 부족해요."
+msgid "장작을 담을 공간이 부족해요."
 msgstr "薪を入れる空きが必要です。"
 
-msgid "클릭 / Space · 장작 쪼개기 · 목재 1개 → 쪼갠 장작 %d개"
+msgid "클릭 / Space · 장작 쪼개기 · 목재 1개 → 장작 %d개"
 msgstr "クリック / Space · 薪割り · 木材1個 → 薪%d本"
-
-msgid "쪼갠 장작"
-msgstr "割り薪"
 
 msgid "장작 받침대에서 통나무를 쪼개 얻은 장작입니다."
 msgstr "薪割り台で丸太を割って作った薪です。"
@@ -2030,8 +2024,8 @@ msgstr "伐採用の斧で大木を8本切る"
 msgid "목재 60개 모으기"
 msgstr "木材を60個集める"
 
-msgid "쪼갠 장작 10개 팔기"
-msgstr "割った薪を10個売る"
+msgid "장작 10개 팔기"
+msgstr "薪を10本売る"
 
 msgid "나뭇가지 더미 만들기"
 msgstr "枝の束を作る"
@@ -2369,9 +2363,6 @@ msgstr "値段交渉"
 
 msgid "같은 씨를 심어도 희귀 채소는 좀처럼 안 난다네. 그러니 귀하지."
 msgstr "同じ種をまいても、めったに育たん。だからこそ貴重なんじゃ。"
-
-msgid "+%d XP"
-msgstr "+%d EXP"
 
 msgid "어이쿠, 자네가 오늘 이사 온다는 사람이구먼!"
 msgstr "おやまあ、あんたが今日越してくる人じゃな！"
@@ -2797,8 +2788,8 @@ msgstr "薪を持ってくべるか、素手で火を消せます。"
 msgid "맨손으로 불을 붙이세요."
 msgstr "素手で火をつけましょう。"
 
-msgid "쪼갠 장작 1개가 필요해요."
-msgstr "割った薪が1本必要です。"
+msgid "장작 1개가 필요해요."
+msgstr "薪が1本必要です。"
 
 msgid "장작을 더했어요. 불이 5분 더 타요."
 msgstr "薪をくべました。あと5分長く燃えます。"
@@ -2928,6 +2919,9 @@ msgstr "私は一人のほうが好きです。"
 
 msgid "아… 그렇구나. 알겠어."
 msgstr "あ…そっか。わかった。"
+
+msgid "%s  이장님이 기다리고 있어요."
+msgstr "%s  村長さんが待っています。"
 
 msgid "이장님을 따라 농장으로 가 볼까요?"
 msgstr "村長について農場へ行きましょう！"
@@ -3215,9 +3209,6 @@ msgstr "夫婦の家"
 
 msgid "진행 중"
 msgstr "進行中"
-
-msgid "납품 가능"
-msgstr "納品可"
 
 msgid "%s %d포기"
 msgstr "%s %d株"
@@ -4692,3 +4683,93 @@ msgstr "明日には住めるよ。"
 
 msgid "클릭 / Space · 집 들어가기"
 msgstr "クリック / Space · 家に入る"
+
+msgid "메뉴"
+msgstr "メニュー"
+
+msgid "게임 시작"
+msgstr "ゲーム開始"
+
+msgid "이어하기"
+msgstr "つづきから"
+
+msgid "설정"
+msgstr "設定"
+
+msgid "도움말"
+msgstr "ヘルプ"
+
+msgid "게임 종료"
+msgstr "ゲーム終了"
+
+msgid "기본 조작"
+msgstr "基本操作"
+
+msgid "농장 생활"
+msgstr "農場の暮らし"
+
+msgid "언어"
+msgstr "言語"
+
+msgid "한국어"
+msgstr "韓国語"
+
+msgid "영어"
+msgstr "英語"
+
+msgid "일본어"
+msgstr "日本語"
+
+msgid "중국어 간체"
+msgstr "中国語（簡体字）"
+
+msgid "화면 모드"
+msgstr "画面モード"
+
+msgid "창 모드"
+msgstr "ウィンドウ"
+
+msgid "전체 화면"
+msgstr "フルスクリーン"
+
+msgid "전체 음량"
+msgstr "全体音量"
+
+msgid "저장 후 메인 화면"
+msgstr "保存してタイトルへ"
+
+msgid "시설 사용 · 선물"
+msgstr "設備を使う・贈る"
+
+msgid "설치물 회수"
+msgstr "設置物を回収"
+
+msgid "앉기 · 설치물 회전"
+msgstr "座る・回転"
+
+msgid "모닥불 옆에서 휴식"
+msgstr "焚き火で休む"
+
+msgid "완성품 구매"
+msgstr "完成品を買う"
+
+msgid "완성품"
+msgstr "完成品"
+
+msgid "도구 강화"
+msgstr "道具強化"
+
+msgid "목공소 이용"
+msgstr "工房を利用"
+
+msgid "주택 설계도 보기"
+msgstr "家の設計図を見る"
+
+msgid "강화하기"
+msgstr "強化する"
+
+msgid "공임"
+msgstr "工賃"
+
+msgid "큰 나무를 베어 단단한 목재를 얻고 그루터기를 뽑아요."
+msgstr "大木を伐って堅木を入手し、切り株も掘り起こせます。"

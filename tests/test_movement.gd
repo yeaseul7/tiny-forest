@@ -284,6 +284,15 @@ func run() -> void:
 		player._physics_process(0.15)
 		check(player.current_cell == grid.bed_rect.get_center() and not player.is_moving, "방향키를 놓으면 칸 안에서도 멈춘다")
 		check(player.input_direction() == Vector2i.ZERO, "방향키를 놓으면 이동 입력이 해제된다")
+		event.physical_keycode = KEY_NONE
+		event.keycode = entry[0]
+		for pressed in [true, false]:
+			event = event.duplicate()
+			event.pressed = pressed
+			Input.parse_input_event(event)
+			Input.flush_buffered_events()
+			check(player.input_direction() == (entry[2] if pressed else Vector2i.ZERO), "물리 키 코드가 없는 방향키 입력과 해제")
+			player._physics_process(1.0 / 60.0)
 	# 한 물리 프레임 사이에 눌렀다 뗀 키도 짧은 이동으로 반영한다.
 	for entry in [[KEY_LEFT, Vector2.LEFT], [KEY_D, Vector2.RIGHT], [KEY_W, Vector2.UP], [KEY_DOWN, Vector2.DOWN]]:
 		player.configure(grid, 5.0, grid.bed_rect.get_center())
@@ -341,19 +350,20 @@ func run() -> void:
 
 	for action in ["move_left", "move_right", "move_up", "move_down"]:
 		var bindings := InputMap.action_get_events(action)
-		check(bindings.size() == 2, "Each direction binds letter and arrow key")
+		check(bindings.size() == 3 and bindings[1].physical_keycode == bindings[2].keycode, "각 방향은 문자 키와 방향키의 물리·논리 입력을 지원")
 		for binding in bindings:
 			var event := InputEventKey.new()
 			event.physical_keycode = binding.physical_keycode
+			event.keycode = binding.keycode
 			event.pressed = true
 			Input.parse_input_event(event)
 			Input.flush_buffered_events()
-			check(Input.is_action_pressed(action), "Physical key activates direction")
+			check(Input.is_action_pressed(action), "이동 키 누름")
 			event = event.duplicate()
 			event.pressed = false
 			Input.parse_input_event(event)
 			Input.flush_buffered_events()
-			check(not Input.is_action_pressed(action), "Physical key release")
+			check(not Input.is_action_pressed(action), "이동 키 해제")
 
 	# 안쪽·바깥쪽 양방향, 긴 프레임, 출입구와 모서리에서 울타리를 검증한다.
 	check(preload("res://tests/work_fixture.gd").restore_fenced_bed(grid, scene.inventory.catalog), "울타리가 설치된 밭에서 이동 검증")

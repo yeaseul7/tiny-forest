@@ -5,3 +5,9 @@
 
 [node name="Catalog" instance=ExtResource("base")]
 script = ExtResource("catalog")
+
+[node name="HousePlans" type="Button" parent="."]
+visible = false
+theme_type_variation = &"RecipeTab"
+mouse_default_cursor_shape = 2
+text = "주택 설계도 보기"

@@ -252,8 +252,9 @@ func check_starter_field_economy() -> void:
 	grid.rarity_rules = grid.rarity_rules.duplicate()
 	grid.rarity_rules.unfertilized_percent = 0
 	game.grid.events.draw = func(): return 100
-	check(inv.money == 0 and inv.quantity("spinach_seed") == 6, "첫 두 작기의 시작 자금과 씨앗")
-	for plot_count: int in [5, 9]:
+	grid.weed_draw = func(): return 100
+	check(inv.money == 0 and inv.quantity("spinach_seed") == 6, "첫 작기의 시작 자금과 씨앗")
+	for plot_count: int in [5, 9, 9, 9, 9]:
 		player.stamina.restore()
 		var cells: Array[Vector2i] = []
 		for i in plot_count:
@@ -278,11 +279,14 @@ func check_starter_field_economy() -> void:
 			work.advance(3.0)
 		check(inv.sell({"spinach": plot_count}), "한 작기의 일반 시금치 전량 판매")
 		if plot_count == 5:
-			check(inv.money == 100 and inv.progression.history.count("harvest") == 5 and inv.can_purchase("strawberry_seed"), "다섯 포기 재배 후 100원과 딸기 구매 자격")
+			check(inv.money == 100 and inv.progression.history.count("harvest") == 5 and inv.progression.level("farming") == 1 and not inv.can_purchase("strawberry_seed"), "다섯 포기 재배 후 100원, 딸기는 아직 잠김")
 			check(inv.purchase("spinach_seed", 9) and inv.assign_slot(2, "spinach_seed") and inv.money == 10, "시금치 아홉 칸에 재투자")
+		elif inv.progression.history.count("harvest") < 41:
+			check(inv.progression.level("farming") == 1 and not inv.can_purchase("strawberry_seed"), "네 번째 작기까지 농사 Lv.1 유지")
+			check(inv.purchase("spinach_seed", 9) and inv.assign_slot(2, "spinach_seed"), "다음 작기 시금치 재구매")
 		else:
-			check(inv.money == 190 and inv.progression.history.count("harvest") == 14 and inv.progression.level("farming") == 3, "한 품종만 반복 재배해도 190원과 농사 Lv.3")
-			check(inv.purchase("strawberry_seed") and inv.purchase("spinach_seed", 2) and inv.money == 146, "해금된 딸기와 시금치 두 봉지 결제")
+			check(inv.money == 460 and inv.progression.level("farming") == 2, "한 품종만 집중 재배해도 다섯 번째 작기에 승급")
+			check(inv.purchase("strawberry_seed") and inv.purchase("spinach_seed", 2) and inv.money == 416, "해금된 딸기와 시금치 두 봉지 결제")
 	game.free()
 
 func check_pea_unlock() -> void:

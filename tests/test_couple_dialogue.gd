@@ -1,6 +1,7 @@
 extends "res://tests/test_mouse_placement.gd"
 
 const Dialogue := preload("res://features/greeting/couple_dialogue.gd")
+const Fixture := preload("res://tests/work_fixture.gd")
 const Save := preload("res://game/game_save.gd")
 var panel: Control
 var speaker: Label
@@ -38,11 +39,23 @@ func run() -> void:
 	check(not game._dinner_due() and home.foot == porch - Vector2.DOWN * 14 * home.pixel and not panel.visible, "14:59에는 평상에서 대기")
 	game._process(minute)
 	check(game.calendar.hour == 15.0 and game._dinner_due() and home.visit_progress() == 0.0, "15시부터 초대 방문 가능")
+	game._process(20.0)
+	check(home.visit_progress() == 0.0 and not panel.visible, "15시를 지나도 이동이나 작업 없이 초대 방문을 시작하지 않음")
+	Fixture.finish_walk(game)
 	game._process(3.0)
 	check(is_equal_approx(home.visit_progress(), 3.0) and not player.interaction_blocked, "첫날 15시부터 부부가 걸어오고 필드 조작은 유지")
 	game._process(20.0)
 	check(home.at_farm_gate() and not home.at_village_bench() and not panel.visible, "멀리 있는 플레이어를 농장 입구에서 기다림")
 	stand(game.grid.boundary.gate_cell() + Vector2i.LEFT)
+	game._process(0.1)
+	check(not panel.visible, "활동이 끊기면 입구에서 기다리는 부부도 대화를 열지 않음")
+	var idle_foot: Vector2 = player.position
+	Input.action_press("move_left")
+	player._physics_process(0.06)
+	game._process(0.06)
+	Input.action_release("move_left")
+	check(player.position != idle_foot and not panel.visible, "실제 이동 입력을 받되 걷는 동안 대화 보류")
+	player._physics_process(0.01)
 	var before_meal := player.position
 	player.greeting_open = true
 	game._process(0.1)
@@ -325,7 +338,8 @@ func check_hesitant() -> void:
 	game.calendar.played_seconds = game.calendar.EVENING_START
 	stand(game.grid.boundary.gate_cell() + Vector2i.RIGHT)
 	var before_meal := player.position
-	game._process(20.0)
+	Fixture.finish_walk(game)
+	game._process(game.VISIT_ACTIVITY_SECONDS - 0.1)
 	check(game.grid.couple_home.waiting_for_player and panel.visible, "플레이어가 도착 지점에 서 있어도 한 걸음 앞에서 초대 시작")
 	for i in Dialogue.STORIES[Dialogue.Topic.INTRO][1].size() - 1:
 		key(KEY_SPACE)
@@ -360,7 +374,8 @@ func check_dinner_decline(save_path: String) -> void:
 	check(not game._couple_dialogue.met and not game.affinity.answered("couple_dinner"), "낮에 인사해도 식사 초대가 남음")
 	stand(game.grid.boundary.gate_cell() + Vector2i.LEFT)
 	game.calendar.played_seconds = game.calendar.EVENING_START
-	game._process(20.0)
+	Fixture.finish_walk(game)
+	game._process(game.VISIT_ACTIVITY_SECONDS - 0.1)
 	for i in Dialogue.STORIES[Dialogue.Topic.INTRO][1].size() - 1:
 		key(KEY_SPACE)
 	await process_frame

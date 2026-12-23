@@ -119,9 +119,10 @@ func _set_max() -> void:
 	_refresh()
 
 func _listed(recipe: Resource) -> bool:
-	if inventory.progression.Life.ITEMS.has(recipe.product.id) and not inventory.progression.learned.has(recipe.id):
-		return false
-	return recipe.available or inventory.progression.learned.has(recipe.id)
+	var progress = inventory.progression
+	if progress.learned.has(recipe.id):
+		return true
+	return recipe.available and not progress.Life.ITEMS.has(recipe.product.id) and not progress.Life.WOODY_RECIPES.has(recipe.id)
 
 func _matches(recipe: Resource) -> bool:
 	return _listed(recipe) and %Tabs.matches(recipe.product)

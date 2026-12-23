@@ -7,6 +7,7 @@ signal open_requested(cell: Vector2i)
 signal bundle_unpacked
 signal notice(text: String)
 const FRAMES := preload("res://assets/structures/chest_frames.tres")
+const EXPANDED_FRAMES := preload("res://assets/structures/chest_expanded_frames.tres")
 const FACING_ANIMATIONS: Array[StringName] = [&"open", &"open_west", &"open_north", &"open_east"]
 const Guide := preload("res://features/world/placement_guide.gd")
 const BUNDLE := preload("res://assets/structures/twig_bundle.png")
@@ -49,6 +50,9 @@ func configure(model: RefCounted, actor: Node2D, items: RefCounted, ground: Node
 func set_loaded(loaded: bool) -> void:
 	_loaded = loaded
 	_sync_sprites()
+
+static func frames_for(chest: RefCounted) -> SpriteFrames:
+	return EXPANDED_FRAMES if chest.is_expanded() else FRAMES
 
 func _sync_sprites() -> void:
 	for cell: Vector2i in fire_sprites.keys():
@@ -102,18 +106,32 @@ func _sync_sprites() -> void:
 			add_child(block)
 			block_sprites[cell] = block
 	for cell: Vector2i in grid.chests:
-		var animation := FACING_ANIMATIONS[grid.chests[cell].facing]
+		var chest: RefCounted = grid.chests[cell]
+		var animation := FACING_ANIMATIONS[chest.facing]
+		var frames := frames_for(chest)
+		if not chest.is_expanded() and not chest.expanded.is_connected(_sync_sprites):
+			chest.expanded.connect(_sync_sprites, CONNECT_ONE_SHOT)
 		var sprite: AnimatedSprite2D = sprites.get(cell)
 		if sprite == null:
 			sprite = AnimatedSprite2D.new()
-			sprite.sprite_frames = FRAMES
-			sprite.offset = -grid.CRATE.placement.foot_offset(FRAMES.get_frame_texture(animation, 0).get_height())
+			sprite.sprite_frames = frames
+			var size := frames.get_frame_texture(animation, 0).get_size()
+			sprite.offset = -grid.CRATE.placement.foot_offset(size.y)
 			sprite.position = _foot(cell) - sprite.offset
-			var size := FRAMES.get_frame_texture(animation, 0).get_size()
 			ObjectLight.apply(sprite, Rect2(sprite.offset - size / 2.0, size))
 			GroundShadow.fit(sprite, Vector2(34, 8), Vector2.ZERO, true)
 			add_child(sprite)
 			sprites[cell] = sprite
+		elif sprite.sprite_frames != frames:
+			# 보관 화면에서 확장해도 열리던 뚜껑을 같은 프레임부터 이어 간다.
+			var frame := sprite.frame
+			var progress := sprite.frame_progress
+			var speed := sprite.get_playing_speed()
+			sprite.sprite_frames = frames
+			sprite.animation = animation
+			if speed != 0:
+				sprite.play(animation, speed)
+			sprite.set_frame_and_progress(frame, progress)
 		if sprite.animation != animation:
 			sprite.stop()
 			sprite.animation = animation

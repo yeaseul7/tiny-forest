@@ -1,6 +1,6 @@
 extends SceneTree
 ## Godot의 실제 이동 속도, 충돌, 작업, 성장 및 재생성 시계를 쓰는 반복 가능한 자동 플레이.
-## -- farming|logging|foraging hands|hoe|axe|mattock|felling_axe [fertilizer|bone_meal] [--patrol]
+## -- farming|logging|foraging hands|hoe|axe|mattock|felling_axe|master_axe [fertilizer|bone_meal] [--patrol]
 
 var game
 var player
@@ -35,8 +35,8 @@ func run() -> void:
 		return
 	skill = args[0]
 	tool = args[1]
-	if skill == "logging" and tool not in ["axe", "felling_axe"]:
-		push_error("벌목 숙련도 측정에는 손도끼 또는 벌목용 도끼가 필요합니다.")
+	if skill == "logging" and tool not in ["axe", "felling_axe", "master_axe"]:
+		push_error("벌목 시간 측정에는 도끼가 필요합니다.")
 		quit(1)
 		return
 	patrol = skill != "farming" and "--patrol" in args

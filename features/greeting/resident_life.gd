@@ -86,8 +86,6 @@ func _ready(tag: String, days := 1) -> bool:
 func _level_up(skill: String, level: int) -> void:
 	if skill == "farming":
 		news("pair.level")
-	elif skill == "logging" and level in [3, 5]:
-		news("woody.logging")
 
 func _action(action: String, item: String, detail: String, amount: int) -> void:
 	var history = bag.progression.history
@@ -133,7 +131,10 @@ func _action(action: String, item: String, detail: String, amount: int) -> void:
 				"wooden_chest":
 					_first("woody.chest")
 					_first("seongho.chest")
-		"chop": _first("woody.chop")
+		"chop":
+			_first("woody.chop")
+			if detail == "master_axe":
+				_first("woody.logging")
 		"split": _first("woody.split")
 		"place":
 			if item == "sprinkler":
@@ -296,7 +297,7 @@ func talk(id: String, inside := false, rain := false, tired := false, priority :
 		if level >= 3 and priority == "rare_harvest":
 			return Lines["headman.rare" + str(level)]
 		if level >= 3 and priority.begins_with("farming_level_"):
-			return Lines["headman.lv" + str(bag.progression.level("farming"))]
+			return Lines.get("headman.lv" + str(bag.progression.level("farming")), "")
 		return ""
 	if affinity.answered("house_done") and not _dates.has("house/" + id):
 		_dates["house/" + id] = today

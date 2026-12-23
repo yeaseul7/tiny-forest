@@ -8,6 +8,14 @@ script = ExtResource("1")
 id = "foraging"
 title = "채집"
 icon = ExtResource("icon")
-level_cap = 5
-xp_thresholds = PackedInt32Array(0, 10, 30, 100, 250)
+level_cap = 10
+xp_thresholds = PackedInt32Array(0, 90, 255, 510, 800, 1200, 1740, 2460, 3300, 4400)
 action_xp = {"gather": 1, "weed_pull": 1}
+gather_xp = {
+"oyster": 2, "shiitake": 2, "honey": 3, "honey/hive": 2,
+"mulberry": 2, "black_raspberry": 2, "wild_grape": 2,
+"glow_mushroom": 3, "evening_primrose": 3,
+"chestnut": 2, "walnut": 2, "pine_nut": 2,
+"deodeok": 3, "balloon_flower_root": 3, "solomons_seal": 3, "reishi": 5,
+"mushroom_log": 2
+}

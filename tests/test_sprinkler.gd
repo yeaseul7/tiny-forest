@@ -71,6 +71,7 @@ func run() -> void:
 	check(not inv.can_purchase(id), "설치 레벨만으로 새로 해금되지 않음")
 	var legacy: Dictionary = inv.progression.snapshot()
 	legacy.erase("sprinkler_access")
+	legacy.levels.installation = 2
 	inv.progression.restore(legacy)
 	check(inv.can_purchase(id), "기존 저장의 구매 자격 보존")
 	inv.progression.restore({"levels": {"farming": 4}})
@@ -176,7 +177,7 @@ func run() -> void:
 		if FileAccess.file_exists(save_path + suffix):
 			DirAccess.remove_absolute(save_path + suffix)
 	await create_timer(0.15).timeout
-	print("설치 Lv.2 스프링클러 · %d건 검증 · 실패 %d건" % [checks, failures])
+	print("농사 Lv.4 스프링클러 · %d건 검증 · 실패 %d건" % [checks, failures])
 	quit(1 if failures else 0)
 
 func check_visible_rotation(head: Sprite2D, player: Node2D, grid: RefCounted) -> void:

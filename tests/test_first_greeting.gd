@@ -196,7 +196,9 @@ func run() -> void:
 	check(0.1 + approach_time + travel_time < 5.5, "회관 첫 방문은 5.5초 안에 도착")
 	check(player.facing == Vector2i.LEFT and intro.phase == GREETING.Phase.ARRIVAL and not npc.get_node("Art/Body")._walk.visible, "이장님이 멈추면 입주 인사 시작")
 	check(intro.get_node("Dialogue/Speech").get_parsed_text() == "어이쿠, 자네가 오늘 이사 온다는 사람이구먼!" and not intro.name_field.is_visible_in_tree(), "첫 페이지에는 이사 온 이웃을 반기는 인사만 표시")
-	check(game._save_game(), "이름을 묻기 전 도착 인사 저장")
+	game._process(game.calendar.DAY_SECONDS * 2.0)
+	check(game.calendar.played_seconds == 0.0 and intro.phase == GREETING.Phase.ARRIVAL and game.poppy.chances == 0, "첫 인사에서 입력 없이 기다려도 날짜와 방문은 진행되지 않음")
+	check(FileAccess.file_exists(path), "첫 인사 중 시계가 멈춰도 자동 저장")
 	game = await open_farm()
 	intro = game.get_node("FirstGreeting")
 	npc = game.get_node("Farm/Headman")
@@ -298,7 +300,7 @@ func run() -> void:
 	player = game.get_node("Farm/Player")
 	npc = game.get_node("Farm/Headman")
 	visit = npc.get_node("Visit")
-	check(intro.get_node("GuideGoal/MoveKey").is_visible_in_tree() and intro.get_node("GuideGoal/MoveKey").text == "W A S D" and not intro.get_node("Dialogue").visible, "따라가기 목표와 이동 키 표시")
+	check(intro.get_node("GuideGoal/MoveKey").is_visible_in_tree() and intro.get_node("GuideGoal/MoveKey").text == "← ↑ ↓ →" and not intro.get_node("Dialogue").visible, "따라가기 목표와 방향키 표시")
 	key(KEY_SPACE)
 	key(KEY_I)
 	key(KEY_3)
@@ -322,9 +324,24 @@ func run() -> void:
 	var move_key: Label = intro.get_node("GuideGoal/MoveKey")
 	check(move_key.is_visible_in_tree() and move_key.get_global_rect().end.y <= head_y - 24.0, "이동 키캡과 이장님 머리 사이에 화살표와 여백 확보")
 	var paused: Vector2 = npc.position
+	var goal: Label = intro.get_node("GuideGoal")
+	var original_goal := goal.text
+	player.position = paused + Vector2.RIGHT * game.grid.tile_size * 5
+	visit.advance(0.5)
+	game._follow_player()
+	intro._process(0.0)
+	check(npc.position == paused and goal.text.contains("←"), "오른쪽으로 벗어나면 이장님이 기다리고 왼쪽을 안내")
+	player.position = paused + Vector2(10, 8) * game.grid.tile_size
+	game._follow_player()
+	intro._process(0.0)
+	check(goal.text.contains("←") and move_key.get_node("Arrow").text == "◀", "화면 모서리 밖에서도 가장자리와 하단의 복귀 방향 일치")
+	player.position = paused + Vector2.DOWN * game.grid.tile_size * 3
+	intro._process(0.0)
+	check(goal.text.contains("↑"), "두 칸 안으로 돌아오기 전까지 이장님 방향 갱신")
 	player.position = paused + Vector2.UP * game.grid.tile_size * 1.75
 	game._follow_player()
 	intro._process(0.0)
+	check(goal.text == original_goal, "다시 합류하면 농장 안내 복구")
 	check(not move_key.visible, "이장님 바로 뒤에서 농부를 덮는 키캡 숨김")
 	player.position = waiting_foot
 	game._follow_player()
@@ -332,6 +349,19 @@ func run() -> void:
 	check(move_key.visible, "농부와 겹치지 않으면 키캡을 다시 표시")
 	visit.advance(0.5)
 	check(paused == npc.position and paused.distance_to(player.position) >= game.grid.tile_size * 3, "뒤처진 플레이어를 멈춰서 기다림")
+	movement_key(KEY_DOWN, true)
+	player._physics_process(1.0 / 60)
+	var before_turn: Vector2 = player.position
+	movement_key(KEY_LEFT, true)
+	movement_key(KEY_LEFT, false)
+	player._physics_process(1.0 / 60)
+	check(player.position.x < before_turn.x and player.position.y > before_turn.y, "아래로 따라가는 중 왼쪽 짧은 입력도 반영")
+	var after_turn: Vector2 = player.position
+	player._physics_process(1.0 / 60)
+	check(player.position.x == after_turn.x and player.position.y > after_turn.y, "다음 프레임에는 누른 방향만 유지")
+	movement_key(KEY_DOWN, false)
+	player.position = waiting_foot
+	player._physics_process(0.0)
 	movement_key(KEY_S, true)
 	player._physics_process(0.45)
 	movement_key(KEY_S, false)

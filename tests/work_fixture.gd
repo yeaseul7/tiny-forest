@@ -1,5 +1,12 @@
 extends RefCounted
 
+# 위치를 직접 지정하는 방문 테스트에서 마지막 이동 프레임과 정지를 구분한다.
+static func finish_walk(game: Node) -> void:
+	var player = game.get_node("Farm/Player")
+	player.is_moving = true
+	game._process(0.0)
+	player.is_moving = false
+
 # 희귀 수확처럼 연출과 함께 사라지는 노드도 포함한다. 반복 음악은 기다리지 않는다.
 static func finish_scene(game: Node) -> void:
 	var tree := game.get_tree()

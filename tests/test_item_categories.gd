@@ -35,11 +35,11 @@ func run() -> void:
 			counts[group][1] += 1
 	for recipe: Resource in inv.progression.recipes.values():
 		var group := Groups.group(recipe.product)
-		counts[group][3] += 1
+		counts[group][3] += int(recipe.available)
 		if recipe.listed_in_shop and recipe.available:
 			counts[group][0] += 1
-	check(counts.values() == [[23, 0, 26, 1], [7, 0, 9, 5], [0, 40, 40, 0], [2, 11, 28, 5], [3, 0, 26, 23], [1, 0, 13, 4]], "구매·판매·가방·제작대 분류별 수량 %s" % str(counts))
-	check(inv.unlock_label("sprinkler") == "농사 Lv.4" and inv.unlock_label("chair") == "벌목 Lv.2" and inv.unlock_label("gate") == "설치 Lv.2", "설치물마다 실제 해금 조건 표시")
+	check(counts.values() == [[23, 0, 26, 1], [7, 0, 9, 4], [0, 40, 40, 0], [2, 11, 28, 5], [3, 0, 26, 14], [1, 0, 13, 4]], "구매·판매·가방·제작대 분류별 수량 %s" % str(counts))
+	check(inv.unlock_label("sprinkler") == "농사 Lv.4" and inv.unlock_label("chair").is_empty() and inv.unlock_label("gate").is_empty(), "설치물마다 실제 해금 조건 표시")
 	check(inv.unlock_label("camp_bed").is_empty() and inv.unlock_label("hoe").is_empty(), "기본 물건과 공통 품목은 조건 생략")
 	for id in ["axe", "spinach", "wood", "vine"]:
 		inv.add_item(id)
@@ -72,11 +72,7 @@ func run() -> void:
 	check(skills.get_node("%Source").is_visible_in_tree() and route.contains("200원") and route.contains("90원") and route.contains("도구"), "괭이 카드 한 장에서 두 가격 확인 " + route)
 	skills.get_node("%Back").pressed.emit()
 	check(skills.get_node("%RewardScroll").visible, "같은 레벨의 목록으로 복귀")
-	skills._choose("logging")
-	check(skills.get_node("%Rewards/log_pile").route.contains("100개"), "가방에서 통나무 더미 제작")
-	skills.turn_page(-1)
-	route = skills.get_node("%Rewards/chopping_block").route
-	check(route.contains("우디") and route.contains("첫 벌목") and not route.contains("0원"), "장작 받침대의 전수 경로")
+	check(not skills.get_node("%Tabs").has_node("logging"), "벌목 탭 없음")
 	bag.set_inventory_open(false)
 	bench.open()
 	tabs = bench.get_node("%Tabs")
@@ -124,7 +120,7 @@ func run() -> void:
 	await shop._leave()
 	for id in inv.progression.skills:
 		inv.progression.xp[id] = inv.progression.skills[id].xp_thresholds[-1]
-	inv.progression._resolve(false)
+	inv.progression.restore({"levels": {"farming": 5, "foraging": 5, "logging": 5}})
 	inv.progression.changed.emit()
 	bag.set_inventory_open(true)
 	check(inv.bag_size() == 42 and bag.get_node("%BagTabs").category == Groups.ALL, "확장한 가방에서 전체로 복귀")
@@ -153,13 +149,13 @@ func run() -> void:
 		for id in bench.slots:
 			if bench.slots[id].visible:
 				by_group.append(id)
-	check(by_group.size() == 38 and by_group.all(func(id): return by_group.count(id) == 1), "38개 제작법의 단일 분류")
+	check(by_group.size() == 32 and by_group.all(func(id): return by_group.count(id) == 1), "32개 제작법의 단일 분류")
 	tabs.select("설치물")
 	check(tabs.filter_menu.visible, "승급 후 설치물 세부 분류 표시")
 	tabs.set_subgroup("가구·보관")
 	check(bench.slots.recipe_chair.visible and bench.slots.recipe_wooden_chest.visible and not bench.slots.recipe_wooden_fence.visible, "벌목과 설치 가구를 함께 표시")
 	bench._select("recipe_chair")
-	check(bench.get_node("%Unlock").visible and bench.get_node("%Unlock").text == "벌목 Lv.2", "배운 제작법도 해금 레벨 확인")
+	check(not bench.get_node("%Unlock").visible, "옛 제작법에 폐지한 레벨을 표시하지 않음")
 	bench.close()
 	game.queue_free()
 	await process_frame

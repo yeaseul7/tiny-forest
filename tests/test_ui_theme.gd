@@ -55,7 +55,7 @@ func check_help(game: Node) -> void:
 	tap(KEY_ESCAPE)
 	check(not popup.visible and button.is_visible_in_tree() and not paused, "Esc로 농장 복귀")
 	click(button)
-	click(popup.get_node("Frame/Close"))
+	click(popup.get_node("Frame/MenuHeader/%Close"))
 	check(not popup.visible and button.is_visible_in_tree() and not paused, "닫기 버튼으로 농장 복귀")
 	tap(KEY_TAB)
 	check(not button.is_visible_in_tree() and game.get_node("HUD/Inventory/InventoryPanel").visible, "도움말을 닫은 뒤 가방 입력 복구")
@@ -144,7 +144,10 @@ func check_world_notices(game: Node) -> void:
 	progress.record_action("chop", "young_tree", "axe", 2)
 	preload("res://tests/mission_fixture.gd").first_split(progress)
 	progress.record_action("chop", "young_tree", "axe")
-	check(tip.text == "벌목 Lv.2 레벨 업!" and progress.unread_levels.has_all(["foraging", "logging"]), "확인 전 두 분야의 승급 기록을 보존")
+	check(not tip.visible and not popup.visible, "벌목은 승급 문구와 도끼 습득 창을 표시하지 않음")
+	progress.record_action("till", "", "", progress.skills.farming.xp_thresholds[1])
+	check(tip.text == "농사 Lv.2 레벨 업!" and progress.unread_levels.has_all(["foraging", "farming"]), "확인 전 두 분야의 승급 기록을 보존")
+	progress.level_recipe_learned.emit(progress.recipes.recipe_felling_axe)
 	check(skill_hint.text == "숙련도" and tip.get_tooltip().is_empty(), "여러 분야가 승급해도 K 키의 툴팁은 기능 이름으로 유지")
 	check(tip.is_visible_in_tree(), "다음 숙련도 달성 때 다시 축하 표시")
 	check(popup.is_visible_in_tree(), "승급으로 실제 제작법을 배울 때 확인 팝업 표시")
@@ -177,7 +180,7 @@ func check_world_notices(game: Node) -> void:
 	click(unread)
 	check(ui.skills_panel.visible, "K 키캡에 겹친 느낌표를 클릭해도 숙련도 창 열림")
 	tap(KEY_K)
-	check(not ui.skills_panel.visible and progress.unread_levels.is_empty() and progress.xp.installation == 4 and not unread.visible, "제작대 설치가 농사 목표 알림을 만들지 않고 마지막 승급 확인 후 느낌표 해제")
+	check(not ui.skills_panel.visible and progress.unread_levels.is_empty() and not progress.xp.has("installation") and not unread.visible, "제작대 설치가 농사 목표 알림을 만들지 않고 마지막 승급 확인 후 느낌표 해제")
 	check(game.inventory.restore_snapshot(game.inventory.snapshot()) and not unread.visible, "확인한 승급은 저장을 복원해도 느낌표가 다시 뜨지 않음")
 	check(game.inventory.restore_snapshot(saved) and not tip.visible and unread.visible, "복원 시 미확인 승급 표시 유지")
 	check(not popup.visible and not ui.player.interaction_blocked, "배운 제작법은 복원 시 팝업을 다시 열지 않음")
@@ -231,6 +234,8 @@ func check_ui_scale(game: Node) -> void:
 			var zoom: float = help.UiScale.factor(index, area)
 			var expected := minf(zoom, minf((area.size.x - 12) / panel.size.x, (area.size.y - 12) / 336.0))
 			check(screen.encloses(root.get_final_transform() * trade.get_global_rect()) and is_equal_approx(trade.scale.x, help.UiScale.fit_panel(area, trade.size, zoom)), "UI 배율 %d · %s 거래창이 화면 안에 들어옴" % [index, resolution])
+			var menu: Control = help.get_node("Popup/Frame")
+			check(screen.encloses(root.get_final_transform() * menu.get_global_rect()), "UI 배율 %d · %s 설정과 도움말이 화면 안에 들어옴" % [index, resolution])
 			check(is_equal_approx(expected, panel.scale.x) and camera.zoom == original_zoom, "가방은 공통 배율에서 창 너비와 높이에 맞게만 축소하고 월드 배율 보존")
 			var bench: Control = game.get_node("HUD/Workbench/Frame")
 			check(screen.encloses(root.get_final_transform() * bench.get_global_rect()), "제작대 카드가 화면 안에 들어옴")
@@ -306,6 +311,14 @@ func run() -> void:
 	check(not shop.categories.filter_menu.visible and not shop.header.has_node("Padding/Row/Filters/Skill"), "전체 탭에는 필터를 표시하지 않음")
 	check(categories.get_child_count() == 6 and categories.size.x == shop.header.size.x, "구매 분류 여섯 개를 헤더 폭에 맞춰 한 줄로 표시")
 	check(shop.header.texture == null and shop.get_node("%Trade/Backing").theme_type_variation == &"WalnutBacking", "상점과 가방의 고동색 바탕 통일")
+	var menu := game.get_node("HUD/Controls/Popup/Frame")
+	var header := menu.get_node("MenuHeader") as NinePatchRect
+	check(header.scene_file_path == bag.get_node("%BagHeader").scene_file_path and header.texture == null, "메뉴에 인벤토리와 같은 제목 띠 없는 공통 헤더")
+	check(menu.get_node("Backing").theme_type_variation == &"WalnutBacking", "설정·도움말 고동색 바탕")
+	for card in ["Preferences", "Guide/Basic", "Guide/Life"]:
+		check(menu.get_node(card).theme_type_variation == &"RecipeDetail", "메뉴 베이지색 카드 " + card)
+	for tab: Button in menu.get_node("Tabs").get_children():
+		check(tab.theme_type_variation == &"RecipeTab", "메뉴의 공통 책갈피 탭 " + tab.text)
 	for card in ["ListCard", "DetailCard", "Empty"]:
 		check(shop.get_node("%" + card).theme_type_variation == &"RecipeDetail", "상점 베이지색 카드 " + card)
 	for tab: Button in categories.get_children():
@@ -313,7 +326,7 @@ func run() -> void:
 		var index := tab.get_index()
 		check(tab.get_rect() == Rect2(index * 84, 0, 80, 22), "구매 분류의 같은 너비와 간격 · " + tab.text)
 	var close_style := left.get_theme_stylebox("normal", &"ShopClose")
-	for control in [shop.header.get_node("%Close"), shop.get_node("%Leave"), bag.get_node("%BagHeader").get_node("%Close")]:
+	for control in [shop.header.get_node("%Close"), shop.get_node("%Leave"), bag.get_node("%BagHeader").get_node("%Close"), header.get_node("%Close")]:
 		check(control.get_theme_stylebox("normal") == close_style, "공통 닫기 명패")
 	check(bag.get_node("InventoryPanel").texture == shop.get_node("%Dialogue").texture, "목조 모달 프레임")
 	check(left.get_theme_font("font") == THEME.get_default_font() and left.get_theme_font_size("font_size") == 12, "런타임 픽셀 글꼴과 크기")

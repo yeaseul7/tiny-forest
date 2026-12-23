@@ -234,11 +234,14 @@ func _spawn_seasonal(item: Resource, previous: Vector2i) -> bool:
 		if grid.couple_home.lot.has_point(cell) or grid.cabin_lot.has_point(cell) or grid.is_headman_site(cell) or grid.is_woody_site(cell) or grid.village_paths.has_resident_path(cell) or grid.is_farmland(cell) or _bushes.has(cell) or grid.forage.has(cell) or grid.has_ground_object(cell) or cell == _player.occupied_cell() or grid.bench_bounds.has_point(grid.cell_center(cell)):
 			continue
 		if grid.home.has_point(cell):
-			if not _home_sites.has(cell) or not _view.is_open_meadow(cell):
+			if not _bare_home_sites.has(cell) or not _view.is_open_meadow(cell):
 				continue
-		elif not stream.is_open_grass(cell) or _standing_tree(cell) or grid.at_shop_door(grid.cell_center(cell)):
+		elif not stream.is_open_grass(cell, true) or _standing_tree(cell) or grid.at_shop_door(grid.cell_center(cell)):
 			continue
 		if grid.cleared_meadow.has(cell) or grid.regrown_trees.has(cell) or grid.felled_cells.has(cell):
+			continue
+		# 나무 아래에서 찾는 열매와 도토리도 앞쪽 나무에 가리지 않는 곳에 둔다.
+		if grid.size != grid.home.size and stream.tree_covers_ground(cell):
 			continue
 		if item.habitat in [&"oak", &"woodland_edge"]:
 			var has_tree := false
@@ -267,8 +270,17 @@ func _refresh_season() -> void:
 			_sprites[cell].get_node("GroundShadow").texture = _view.art.ground_vine
 
 func _place(cell: Vector2i, item: Resource) -> void:
-	_sprites[cell] = _ground_sprite(cell, _view.art.ground_vine if item.id == "vine" else item.world_texture, item.id)
+	var sprite := _ground_sprite(cell, _view.art.ground_vine if item.id == "vine" else item.world_texture, item.id)
+	_sprites[cell] = sprite
 	grid.forage[cell] = item
+	# 빈 덤불은 _ground_sprite만 사용한다. 채집물이 실제로 놓일 때만 표시를 붙인다.
+	var glint := AnimatedSprite2D.new()
+	glint.name = "GatherGlint"
+	glint.sprite_frames = _view.art.ripe_glint
+	glint.position = Vector2(6, -3 if item.id == "acorn" else -9)
+	sprite.add_child(glint)
+	glint.play(&"twinkle")
+	glint.frame = _view.texture_variant(cell) % glint.sprite_frames.get_frame_count(&"twinkle")
 
 func _ground_sprite(cell: Vector2i, texture: Texture2D, kind := "wild_raspberry") -> Sprite2D:
 	var sprite := Sprite2D.new()
@@ -277,13 +289,6 @@ func _ground_sprite(cell: Vector2i, texture: Texture2D, kind := "wild_raspberry"
 	sprite.scale = Vector2.ONE * grid.tile_size / 32.0
 	ObjectLight.apply(sprite, sprite.get_rect())
 	match kind:
-		"wildflower":
-			# 배경에 핀 꽃과 구별할 수 있도록 채집 가능한 꽃만 반짝인다.
-			var glint := AnimatedSprite2D.new()
-			glint.sprite_frames = _view.art.ripe_glint
-			glint.position = Vector2(5, -6)
-			sprite.add_child(glint)
-			glint.play(&"twinkle")
 		"twig", "vine":
 			# 바닥에 누운 가느다란 채집물은 원래 윤곽을 따라 그림자를 붙인다.
 			var shade := Sprite2D.new()
@@ -298,7 +303,8 @@ func _ground_sprite(cell: Vector2i, texture: Texture2D, kind := "wild_raspberry"
 		"acorn":
 			GroundShadow.fit(sprite, Vector2(14, 5), Vector2(0, 10))
 		_:
-			GroundShadow.fit(sprite, Vector2(23, 6), Vector2(0, 9))
+			if kind != "wildflower":
+				GroundShadow.fit(sprite, Vector2(23, 6), Vector2(0, 9))
 	add_child(sprite)
 	return sprite
 

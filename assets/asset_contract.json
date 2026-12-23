@@ -4,6 +4,1674 @@
   "ui_design_reference": "assets/concepts/ui-design-system/reference.jpeg",
   "concepts": [
     {
+      "path": "assets/concepts/steam/hero/tomato-break/bench-parts-source.png",
+      "size": [
+        2172,
+        724
+      ],
+      "sha256": "21a06ba72150db16df8639878e5e496ef944381cdef731d6d68ba8d6434f1004",
+      "source": "내장 ImageGen · 토마토밭 햇살 시안 및 인물 부위 참조 · assets/concepts/steam/hero/tomato-break/README.md",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 수정 요청으로 메인 화면에 반영 · 검토 전",
+      "status": "메인 화면 원본 · 몸통과 팔, 땋은 머리, 주머니"
+    },
+    {
+      "path": "assets/concepts/steam/hero/tomato-break/throw-hands-source.png",
+      "size": [
+        1774,
+        887
+      ],
+      "sha256": "5fdca1147c7657dfbc8c1abb3bdc5c0ae3b9ec3726b016a23b04cc7f402b85dc",
+      "source": "내장 ImageGen · 토마토밭 햇살 시안 및 인물 부위 참조 · assets/concepts/steam/hero/tomato-break/README.md",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 수정 요청으로 메인 화면에 반영 · 검토 전",
+      "status": "메인 화면 원본 · 손가락 다섯 개를 펼치는 두 자세"
+    },
+    {
+      "path": "assets/concepts/steam/hero/tomato-break/lower-hand-source.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "e0f38e8284252671cec7e228dcc9fbff0a4c79c601ce14a391f27c1751e494fd",
+      "source": "내장 ImageGen · 토마토밭 햇살 시안 및 인물 부위 참조 · assets/concepts/steam/hero/tomato-break/README.md",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 수정 요청으로 메인 화면에 반영 · 검토 전",
+      "status": "메인 화면 원본 · 던진 팔 내리기"
+    },
+    {
+      "path": "assets/concepts/steam/hero/tomato-break/throw-poses-source.png",
+      "size": [
+        2172,
+        724
+      ],
+      "sha256": "e6c54e2e2d1339115480e6a930afbfa009a7e3de5192aaf342c55620d9d14835",
+      "source": "내장 ImageGen · 토마토밭 햇살 시안 및 인물 부위 참조 · assets/concepts/steam/hero/tomato-break/README.md",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 수정 요청으로 메인 화면에 반영 · 검토 전",
+      "status": "메인 화면 원본 · 던지기 직전과 주머니에 손 넣기"
+    },
+    {
+      "path": "assets/concepts/steam/hero/tomato-break/pocket-poses-source.png",
+      "size": [
+        2172,
+        724
+      ],
+      "sha256": "470f2aeacbc595196acc6e1d630b028a9ba2ddf72705d4003e7e37a83fd95852",
+      "source": "내장 ImageGen · 토마토밭 햇살 시안 및 인물 부위 참조 · assets/concepts/steam/hero/tomato-break/README.md",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 수정 요청으로 메인 화면에 반영 · 검토 전",
+      "status": "메인 화면 원본 · 주머니에서 토마토 꺼내기"
+    },
+    {
+      "path": "assets/concepts/steam/hero/tomato-break/sun-source.png",
+      "size": [
+        1659,
+        948
+      ],
+      "source": "내장 ImageGen · 토마토밭 원화에 나뭇잎 사이 햇살 추가 · assets/concepts/steam/hero/tomato-break/README.md",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "햇살 버전 메인 화면 적용 승인 및 토마토 동작 추가 요청",
+      "status": "메인 화면 햇살 원본",
+      "sha256": "77c9a6f252737a64fb6b6a4e517591806a6e5cfd370eefd586b4b16df252bb11"
+    },
+    {
+      "path": "assets/concepts/steam/hero/tomato-break/empty-bench-source.png",
+      "size": [
+        1212,
+        1297
+      ],
+      "source": "내장 ImageGen · 햇살 원본에서 소녀 자리를 비운 배경 · assets/concepts/steam/hero/tomato-break/README.md",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 요청으로 메인 화면에 적용 · 새 동작 검토 전",
+      "status": "메인 화면 가려진 배경 원본",
+      "sha256": "86420a545b7b9700bf6bacb47ac9e41186a3c3d6d0a1b3a2739d1e76171106fe"
+    },
+    {
+      "path": "assets/concepts/steam/hero/tomato-break/snack-source.png",
+      "size": [
+        1774,
+        887
+      ],
+      "source": "내장 ImageGen · 햇살 원본에서 소녀의 왼팔 동작 분리 · assets/concepts/steam/hero/tomato-break/README.md",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 요청으로 메인 화면에 적용 · 새 동작 검토 전",
+      "status": "메인 화면 팔 동작 8종 원본",
+      "sha256": "9cf3f7e64ed5a02028c63fb18601a767361379dae4031043fd072b7adda4ca2a"
+    },
+    {
+      "path": "assets/concepts/steam/hero/tomato-break/tiny-forest-main-rain-1232x706.png",
+      "size": [
+        1232,
+        706
+      ],
+      "source": "내장 ImageGen · tomato-break-source.png에서 먼 산과 들판에 성긴 빗줄기를 추가하고 머리와 그늘에 햇살을 표현 · 최근접 크기 조정 후 spring-hanok/tiny-forest-logo.png 배치",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 토마토밭 옆 벤치 시안 · 여우비",
+      "sha256": "232f9f80985d4cde77d4293bceb3566a17c982671505cce9d71ed1ead2a086c3"
+    },
+    {
+      "path": "assets/concepts/steam/hero/tomato-break/tiny-forest-main-sun-1232x706.png",
+      "size": [
+        1232,
+        706
+      ],
+      "source": "내장 ImageGen · tomato-break-source.png에서 머리와 어깨의 가장자리, 벤치와 잔디에 따뜻한 햇살을 표현 · 최근접 크기 조정 후 spring-hanok/tiny-forest-logo.png 배치",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 승인 · 메인 화면 참조",
+      "status": "Steam 토마토밭 옆 벤치 시안 · 나뭇잎 사이 햇살",
+      "sha256": "665145901422470abfaff9226c7bc63dcc040ad88d14bd9958a9055b08dba293"
+    },
+    {
+      "path": "assets/concepts/steam/hero/tomato-break/tomato-break-source.png",
+      "size": [
+        1658,
+        949
+      ],
+      "source": "내장 ImageGen · 게임 원화를 참고해 벤치에 앉은 주인공의 땋은 머리와 토마토 표현 · assets/concepts/steam/hero/tomato-break/README.md",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 토마토밭 옆 벤치 시안 · 생성 원본",
+      "sha256": "1eeb3ab52ef0b229fde42604d3093c7755b288fd408db868eb71c3b366d5cff0"
+    },
+    {
+      "path": "assets/concepts/steam/hero/tomato-break/tiny-forest-main-1232x706.png",
+      "size": [
+        1232,
+        706
+      ],
+      "source": "tomato-break-source.png 최근접 축소 및 2배 확대 후 기존 spring-hanok/tiny-forest-logo.png 배치 · assets/concepts/steam/hero/tomato-break/README.md",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 토마토밭 옆 벤치 시안 · 메인 캡슐",
+      "sha256": "30ab67a5e8c5b3b9d100de1087546c50a711fb12f9c8c3c9e4d9463e6e38b2b0"
+    },
+    {
+      "path": "assets/concepts/steam/hero/spring-hanok/logo-source.png",
+      "size": [
+        2172,
+        724
+      ],
+      "source": "내장 ImageGen · 첨부 배너와 기존 한 줄 로고로 처마 형태의 글씨와 새싹 제작 · assets/concepts/steam/hero/spring-hanok/README.md",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 봄날의 첫 밭 · 로고 생성 원본",
+      "sha256": "274526a7315e602d519bd6a552817ec86ee1d7bb82952e65e1b3c93e8205fdd0"
+    },
+    {
+      "path": "assets/concepts/steam/hero/spring-hanok/header-source.png",
+      "size": [
+        1833,
+        858
+      ],
+      "source": "내장 ImageGen · 첨부 배너와 게임 원화 참조, 이장님 얼굴 보정 · assets/concepts/steam/hero/spring-hanok/README.md",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 봄날의 첫 밭 · 헤더 배경",
+      "sha256": "8945f4ced237d8b335f17dd438df387b196c43eeb950f3f2cc7bd3cdc2f2056c"
+    },
+    {
+      "path": "assets/concepts/steam/hero/spring-hanok/main-source.png",
+      "size": [
+        1657,
+        949
+      ],
+      "source": "내장 ImageGen · 헤더 초안과 주인공, 회관, 이장님, 텐트 참조 · assets/concepts/steam/hero/spring-hanok/README.md",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 봄날의 첫 밭 · 메인 배경",
+      "sha256": "2ca2b37fb57d3a420d4265d7f9d5ee1d49fcfc59cb64324b688d127229396f4e"
+    },
+    {
+      "path": "assets/concepts/steam/hero/spring-hanok/small-source.png",
+      "size": [
+        2042,
+        770
+      ],
+      "source": "내장 ImageGen · 메인 원화와 주인공, 회관, 텐트 참조 · assets/concepts/steam/hero/spring-hanok/README.md",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 봄날의 첫 밭 · 작은 캡슐 배경",
+      "sha256": "573a1e24e89156ba465fb502060e8faf2a05601d373d285768c65d8c79fca182"
+    },
+    {
+      "path": "assets/concepts/steam/hero/spring-hanok/tiny-forest-logo.png",
+      "size": [
+        2019,
+        409
+      ],
+      "source": "logo-source.png 알파 128 기준 정리, (77, 151)부터 2019×409 추출 · assets/concepts/steam/hero/spring-hanok/README.md",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 봄날의 첫 밭 · 공통 투명 로고",
+      "sha256": "3734e1a3628949480b02b30c3984b93a04edb0a8fdfd0eb1c6d889e8f6367a78"
+    },
+    {
+      "path": "assets/concepts/steam/hero/spring-hanok/tiny-forest-header-920x430.png",
+      "size": [
+        920,
+        430
+      ],
+      "source": "header-source.png에 투명 로고 382×77을 (226, 39)에 배치 · assets/concepts/steam/hero/spring-hanok/README.md",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 봄날의 첫 밭 · 헤더 캡슐",
+      "sha256": "63b256c0b07405038eeba85e34cc9bfac2ff5f37d0036157d42afd4d0d4d45c9"
+    },
+    {
+      "path": "assets/concepts/steam/hero/spring-hanok/tiny-forest-main-1232x706.png",
+      "size": [
+        1232,
+        706
+      ],
+      "source": "main-source.png에 투명 로고 646×131을 (291, 54)에 배치 · assets/concepts/steam/hero/spring-hanok/README.md",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 봄날의 첫 밭 · 메인 캡슐",
+      "sha256": "eb1ea4629d31b598fbdb0bc57f998cb5dbfe8aa188c2fdba536b4271e0498b1c"
+    },
+    {
+      "path": "assets/concepts/steam/hero/spring-hanok/tiny-forest-small-462x174.png",
+      "size": [
+        462,
+        174
+      ],
+      "source": "small-source.png에 투명 로고 326×66을 (13, 34)에 배치 · assets/concepts/steam/hero/spring-hanok/README.md",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 봄날의 첫 밭 · 작은 캡슐",
+      "sha256": "4328ece1882cfc8d098618074219fddb583b38868825ec1c55dde830b8d1ea86"
+    },
+    {
+      "path": "assets/concepts/production-states/applied/working-2x.png",
+      "size": [
+        1408,
+        896
+      ],
+      "source": "Godot 4.7.2 · game/main.tscn 생산 시설 동작 검수",
+      "license": "Tiny Forest 자체 게임 화면",
+      "approval": "적용 결과 검증용",
+      "status": "생산 시설 실행 화면",
+      "sha256": "e73fe197c5c4bcea5f3adc465a4c0037bca214f5913c744f4881e7b72c0938a7"
+    },
+    {
+      "path": "assets/concepts/production-states/applied/ready-2x.png",
+      "size": [
+        1408,
+        896
+      ],
+      "source": "Godot 4.7.2 · game/main.tscn 생산 시설 동작 검수",
+      "license": "Tiny Forest 자체 게임 화면",
+      "approval": "적용 결과 검증용",
+      "status": "생산 시설 실행 화면",
+      "sha256": "098d802d49f6da03376399b2bb08f9f813d18c36df533e5f8df2a3ede678c63e"
+    },
+    {
+      "path": "assets/concepts/production-states/applied/field.png",
+      "size": [
+        704,
+        448
+      ],
+      "source": "Godot 4.7.2 · game/main.tscn 생산 시설 동작 검수",
+      "license": "Tiny Forest 자체 게임 화면",
+      "approval": "적용 결과 검증용",
+      "status": "생산 시설 실행 화면",
+      "sha256": "2b57f74af3b3bea5dd794ec1cc2baa9a714d59e67fa814cdb63554510690355b"
+    },
+    {
+      "path": "assets/concepts/production-states/field.png",
+      "size": [
+        1120,
+        656
+      ],
+      "source": "Godot 4.7.2 · 기존 게임 필드와 생산 시설 시안 합성",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 자체 게임 리소스",
+      "approval": "생산 시설 5종 사용자 적용 승인",
+      "status": "생산 시설 5종 승인 시안 · 적용 완료",
+      "sha256": "017981acc811b05ce4cd8316fdec5b314ec5dd971277631cb197d8327e1a876b"
+    },
+    {
+      "path": "assets/concepts/production-states/sources/stations.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "source": "내장 ImageGen · assets/concepts/production-states/sources/prompt.md",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 자체 게임 리소스",
+      "approval": "생산 시설 5종 사용자 적용 승인",
+      "status": "생산 시설 5종 승인 시안 · 적용 완료",
+      "sha256": "94ea1f80ea5d9fa5a3be6421c1340fe97426be4d9d6dc852b743860a23d658c6"
+    },
+    {
+      "path": "assets/concepts/production-states/states.png",
+      "size": [
+        1040,
+        1096
+      ],
+      "source": "Godot 4.7.2 · 기존 게임 필드와 생산 시설 시안 합성",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 자체 게임 리소스",
+      "approval": "생산 시설 5종 사용자 적용 승인",
+      "status": "생산 시설 5종 승인 시안 · 적용 완료",
+      "sha256": "44a8cd665efb881de96e2a90a83633a64535d6a75a9c47de998c76884a268113"
+    },
+    {
+      "path": "assets/concepts/field-motion/preview.png",
+      "size": [
+        1040,
+        880
+      ],
+      "source": "Godot 4.7.2 · 기존 필드와 필드 동작 원화 합성",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 원화",
+      "approval": "필드 생동감 4종 시안 사용자 적용 승인",
+      "status": "필드 동작 시안 · 게임 적용 완료",
+      "sha256": "9f65106ca521ca8b8e684c706874a469ac9777639bb24ddde9dc789e2a25c737"
+    },
+    {
+      "path": "assets/concepts/field-motion/sources/bee.png",
+      "size": [
+        1774,
+        887
+      ],
+      "source": "ImageGen · assets/concepts/field-motion/prompts.json",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화",
+      "approval": "필드 생동감 4종 시안 사용자 적용 승인",
+      "status": "필드 동작 시안 · 게임 적용 완료",
+      "sha256": "0c5b8649e26c4a16cf9692b5074766adec6cf565604332e1f2cc5026c5e0f8a8"
+    },
+    {
+      "path": "assets/concepts/field-motion/sources/chimney.png",
+      "size": [
+        1122,
+        1402
+      ],
+      "source": "ImageGen · assets/concepts/field-motion/prompts.json",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화",
+      "approval": "필드 생동감 4종 시안 사용자 적용 승인",
+      "status": "필드 동작 시안 · 게임 적용 완료",
+      "sha256": "0afe8cb7c4fd8819a218c67d41bdbb0942b623df2a814ea0606c07899f221b5e"
+    },
+    {
+      "path": "assets/concepts/field-motion/sources/smoke.png",
+      "size": [
+        2172,
+        724
+      ],
+      "source": "ImageGen · assets/concepts/field-motion/prompts.json",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화",
+      "approval": "필드 생동감 4종 시안 사용자 적용 승인",
+      "status": "필드 동작 시안 · 게임 적용 완료",
+      "sha256": "6a2b62e15e28270c80e7a4e6e6d211ee9c67e5d012cf70253190cfa9b9a360d9"
+    },
+    {
+      "path": "assets/concepts/home-interior/applied/left-cooking-2x.png",
+      "size": [
+        1408,
+        896
+      ],
+      "source": "Godot 4.7.2 · features/cabin/cabin_room.tscn 주택 내부 검수",
+      "license": "Tiny Forest 자체 게임 화면",
+      "approval": "적용 결과 검증용",
+      "status": "주택 내부 및 좌우 주방 실행 화면",
+      "sha256": "e42a9c431b01351633e0d3db9b0b5df15f4e5030cfc60b429b541a334c9fcc56"
+    },
+    {
+      "path": "assets/concepts/home-interior/applied/left-ready.png",
+      "size": [
+        704,
+        448
+      ],
+      "source": "Godot 4.7.2 · features/cabin/cabin_room.tscn 주택 내부 검수",
+      "license": "Tiny Forest 자체 게임 화면",
+      "approval": "적용 결과 검증용",
+      "status": "주택 내부 및 좌우 주방 실행 화면",
+      "sha256": "e082c23a8fe4787d59c18f06542f499fa6d5e6fa2537cb2a1cfe1287953088b6"
+    },
+    {
+      "path": "assets/concepts/home-interior/applied/right-cooking-2x.png",
+      "size": [
+        1408,
+        896
+      ],
+      "source": "Godot 4.7.2 · features/cabin/cabin_room.tscn 주택 내부 검수",
+      "license": "Tiny Forest 자체 게임 화면",
+      "approval": "적용 결과 검증용",
+      "status": "주택 내부 및 좌우 주방 실행 화면",
+      "sha256": "d431a6a2cab211638d5682eb558621c546eb119f0b38317cd7187d04d5665a05"
+    },
+    {
+      "path": "assets/concepts/home-interior/applied/right-ready.png",
+      "size": [
+        704,
+        448
+      ],
+      "source": "Godot 4.7.2 · features/cabin/cabin_room.tscn 주택 내부 검수",
+      "license": "Tiny Forest 자체 게임 화면",
+      "approval": "적용 결과 검증용",
+      "status": "주택 내부 및 좌우 주방 실행 화면",
+      "sha256": "fd44d5549099d8dc2f17ef06f8d092b3dd891c36843975e6396d615fba5adb30"
+    },
+    {
+      "path": "assets/concepts/life-states/sources/chest_motion.png",
+      "size": [
+        1086,
+        1448
+      ],
+      "source": "내장 ImageGen exec-330350ef-2f61-492e-9594-32687c36e8cb.png · assets/concepts/life-states/chest-motion-prompt.txt",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "승인된 24칸 상자 정면을 기준으로 동작 확장 · 별도 시안 승인 없음",
+      "status": "확장 상자 4방향 동작 원화",
+      "sha256": "be5a3f63b79ea0772e21469380adb9dbe1c8c094d1ab1c57de1d29b7fcdb115e"
+    },
+    {
+      "path": "assets/concepts/life-states/applied/comparison.png",
+      "size": [
+        872,
+        348
+      ],
+      "source": "Godot 4.7.2 · assets/concepts/life-states/README.md",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "적용 결과 검증용",
+      "status": "field-ready.png와 field-collected.png의 같은 위치를 자른 비교판",
+      "sha256": "d9047ceb5ce0ab68859f4c854069dce58d5b10e2106311e5ab1f7dcab9190e72"
+    },
+    {
+      "path": "assets/concepts/life-states/applied/field-collected.png",
+      "size": [
+        1408,
+        896
+      ],
+      "source": "Godot 4.7.2 · assets/concepts/life-states/README.md",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "적용 결과 검증용",
+      "status": "생활 시설 5종 시험 배치 실행 화면",
+      "sha256": "80331ef737a271a72a165dc24eb22f6fff5c007c647ca756b5052977aa5af267"
+    },
+    {
+      "path": "assets/concepts/life-states/applied/field-ready.png",
+      "size": [
+        1408,
+        896
+      ],
+      "source": "Godot 4.7.2 · assets/concepts/life-states/README.md",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "적용 결과 검증용",
+      "status": "생활 시설 5종 시험 배치 실행 화면",
+      "sha256": "622fb6cbc3d1f6d54e0ac6a288f4f711395099cd09136ff62e41b3b2aacb137a"
+    },
+    {
+      "path": "assets/concepts/life-states/applied/sheet.png",
+      "size": [
+        480,
+        640
+      ],
+      "source": "Godot 4.7.2 · assets/concepts/life-states/README.md",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "적용 결과 검증용",
+      "status": "확장 상자 4방향 12프레임 최근접 4배 비교",
+      "sha256": "b8f958f7038f2853d044d08d0f38a9fb684b16cfdc5d505888cea1ef35a53fbb"
+    },
+    {
+      "path": "assets/concepts/life-states/applied/tent-expanded.png",
+      "size": [
+        704,
+        448
+      ],
+      "source": "Godot 4.7.2 · assets/concepts/life-states/README.md",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "적용 결과 검증용",
+      "status": "실내 상자 확장과 이동 실행 화면",
+      "sha256": "db4a3bc2e5199645711811c7b337e21fc2156f351dac8b72886a833ca04eb8f5"
+    },
+    {
+      "path": "assets/concepts/steam/hero/sunlit-meadow/single-line/tiny-forest-logo.png",
+      "size": [
+        1084,
+        208
+      ],
+      "source": "round/tiny-forest-logo.png의 Tiny와 Forest를 같은 발선에 배치 · 새싹 포함 원본 픽셀 유지 · assets/concepts/steam/hero/sunlit-meadow/README.md",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 아침 햇살 시안 · A안 글씨체 한 줄 투명 로고",
+      "sha256": "2b699e6136cc6e62c2b55ff1d6171e8342fe05f3281e93924c33f51674c7167c"
+    },
+    {
+      "path": "assets/concepts/steam/hero/sunlit-meadow/single-line/tiny-forest-hero.png",
+      "size": [
+        1655,
+        950
+      ],
+      "source": "공통 풍경에 한 줄 로고를 (455, 163)에서 795×153으로 배치 · assets/concepts/steam/hero/sunlit-meadow/README.md",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 아침 햇살 시안 · A안 글씨체 한 줄 원본",
+      "sha256": "e7333bd3f91b7c78f6c0743cf3d57130d6a9b243b5b38e1173e76aa2d88a146d"
+    },
+    {
+      "path": "assets/concepts/steam/hero/sunlit-meadow/single-line/tiny-forest-920x430.png",
+      "size": [
+        920,
+        430
+      ],
+      "source": "공통 풍경의 (0, 48)부터 1655×774를 잘라 축소하고 한 줄 로고를 (253, 64)에서 442×85로 배치 · assets/concepts/steam/hero/sunlit-meadow/README.md",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 아침 햇살 시안 · A안 글씨체 한 줄 가로 배너",
+      "sha256": "43a583339ab76125cb0c734c5d44a7164c1a7e688c27c1596916e3177128ad16"
+    },
+    {
+      "path": "assets/concepts/steam/hero/sunlit-meadow/single-line/tiny-forest-1232x706.png",
+      "size": [
+        1232,
+        706
+      ],
+      "source": "공통 풍경 전체를 축소하고 한 줄 로고를 (339, 121)에서 592×114로 배치 · assets/concepts/steam/hero/sunlit-meadow/README.md",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 아침 햇살 시안 · A안 글씨체 한 줄 메인 이미지",
+      "sha256": "25e88e3d2f80cee7cf2b8b896b1d3a6b1aa768d4296126831b0abb1fd6eaba80"
+    },
+    {
+      "path": "assets/concepts/steam/hero/sunlit-meadow/tiny-forest-landscape.png",
+      "size": [
+        1655,
+        950
+      ],
+      "source": "open-meadow/tiny-forest-landscape.png · Godot 4.7.2 맑은 날 오전 9시의 light_shafts.gdshader 및 ripe_glint_frames.tres",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 아침 햇살 시안 · 공통 풍경",
+      "sha256": "1324f85426e16bb3ac46273f4719418e505f760df65236d7cdb7e71bf6faaffe"
+    },
+    {
+      "path": "assets/concepts/steam/hero/sunlit-meadow/round/tiny-forest-logo.png",
+      "size": [
+        616,
+        352
+      ],
+      "source": "내장 ImageGen exec-19206ebe-41bb-48c6-9719-0f8fe08354ce.png · open-meadow/round 편집 · 154×88 도트 4배 확대 · assets/concepts/steam/hero/sunlit-meadow/README.md",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 아침 햇살 시안 · A안 둥근 두 줄 로고",
+      "sha256": "2cb2596bbfd28686a38603528fc5ac1feb0f7227f0f2001244246ed0743e14fa"
+    },
+    {
+      "path": "assets/concepts/steam/hero/sunlit-meadow/round/tiny-forest-hero.png",
+      "size": [
+        1655,
+        950
+      ],
+      "source": "공통 풍경 위에 round 로고를 (550, 109) 554×317 크기로 배치",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 아침 햇살 시안 · A안 둥근 두 줄 원본",
+      "sha256": "33633f2214ccb03fda3c9bb725ddb723e56877a79e735c68179452c272fda6a8"
+    },
+    {
+      "path": "assets/concepts/steam/hero/sunlit-meadow/round/tiny-forest-920x430.png",
+      "size": [
+        920,
+        430
+      ],
+      "source": "공통 풍경의 (0, 48)부터 1655×774 영역을 축소하고 round 로고를 (306, 34) 308×176 크기로 배치",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 아침 햇살 시안 · A안 둥근 두 줄 가로 배너",
+      "sha256": "ede63743eb5fa09d26119bcb94f02503cbebd73bf362a9d463fc890771f9f735"
+    },
+    {
+      "path": "assets/concepts/steam/hero/sunlit-meadow/round/tiny-forest-1232x706.png",
+      "size": [
+        1232,
+        706
+      ],
+      "source": "공통 풍경 전체를 축소하고 round 로고를 (410, 81) 412×235 크기로 배치",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 아침 햇살 시안 · A안 둥근 두 줄 메인 이미지",
+      "sha256": "d5de25611e43b7701d123efff56ea0d90d4f8540fad2eb773c147772f00564eb"
+    },
+    {
+      "path": "assets/concepts/steam/hero/sunlit-meadow/tall/tiny-forest-logo.png",
+      "size": [
+        860,
+        184
+      ],
+      "source": "내장 ImageGen exec-5fa3b352-6a60-49a8-a2fe-1b260c5458f1.png · open-meadow/tall 편집 · 215×46 도트 4배 확대 · assets/concepts/steam/hero/sunlit-meadow/README.md",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 아침 햇살 시안 · B안 한 줄 대문자 로고",
+      "sha256": "9d42e4951bd55cdbe8ea9c4acf1afb9c812b4fb88796c3e1cb5c6087c5b3efd3"
+    },
+    {
+      "path": "assets/concepts/steam/hero/sunlit-meadow/tall/tiny-forest-hero.png",
+      "size": [
+        1655,
+        950
+      ],
+      "source": "공통 풍경 위에 tall 로고를 (468, 156) 774×166 크기로 배치",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 아침 햇살 시안 · B안 한 줄 대문자 원본",
+      "sha256": "99e41dea22a78eb4a41e38c4dda475dd3525ff36b5c9c3ca28674544474eedaa"
+    },
+    {
+      "path": "assets/concepts/steam/hero/sunlit-meadow/tall/tiny-forest-920x430.png",
+      "size": [
+        920,
+        430
+      ],
+      "source": "공통 풍경의 (0, 48)부터 1655×774 영역을 축소하고 tall 로고를 (260, 60) 430×92 크기로 배치",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 아침 햇살 시안 · B안 한 줄 대문자 가로 배너",
+      "sha256": "352a1c204433954e40b7039c8d3b7c86eecb16833ed25f28b367371f66350faf"
+    },
+    {
+      "path": "assets/concepts/steam/hero/sunlit-meadow/tall/tiny-forest-1232x706.png",
+      "size": [
+        1232,
+        706
+      ],
+      "source": "공통 풍경 전체를 축소하고 tall 로고를 (348, 116) 576×123 크기로 배치",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 아침 햇살 시안 · B안 한 줄 대문자 메인 이미지",
+      "sha256": "0372822eadc9994bd0e01c256b442c7ba3cb46df97f13f521f88d08623cca892"
+    },
+    {
+      "path": "assets/concepts/steam/hero/open-meadow/morning-ground.png",
+      "size": [
+        1655,
+        950
+      ],
+      "source": "spring-harmony/clearing.png · Godot 4.7.2 · 작은 나무 2그루를 제외하고 맑은 오전 9시 그림자를 다시 렌더링",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 제목 비교 시안 · 오전 9시 배경",
+      "sha256": "8ca6673cef53ce9bd473163276647bed271ffef096d02d64685899e39e0d60f9"
+    },
+    {
+      "path": "assets/concepts/steam/hero/open-meadow/tiny-forest-landscape.png",
+      "size": [
+        1655,
+        950
+      ],
+      "source": "morning-ground.png · field-assets/layers.json에서 작은 나무 2개와 각 바닥 그림자, 로고를 제외한 57개 레이어",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 제목 비교 시안 · 공통 풍경",
+      "sha256": "77ad6662b0bb21d506f343c7f3c4a280d6805a3a0cb28c9686f53934781a075e"
+    },
+    {
+      "path": "assets/concepts/steam/hero/open-meadow/round/tiny-forest-logo.png",
+      "size": [
+        580,
+        325
+      ],
+      "source": "내장 ImageGen exec-a29f2fc7-fab7-4ed2-92e8-81c9785bb4dd.png · forest-farm/tiny-forest-logo.png의 새싹 사용 · assets/concepts/steam/hero/open-meadow/README.md",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 제목 비교 시안 · A안 둥근 두 줄 로고",
+      "sha256": "e0be6386d991cabd758bb36878c8c42e4f94ed94ae8fcd6dad02a404890f2b60"
+    },
+    {
+      "path": "assets/concepts/steam/hero/open-meadow/round/tiny-forest-hero.png",
+      "size": [
+        1655,
+        950
+      ],
+      "source": "공통 풍경에 round/tiny-forest-logo.png를 (538, 87)에서 580×325로 배치",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 제목 비교 시안 · A안 둥근 두 줄 원본",
+      "sha256": "62aa7bf7a539093b8258140f9437882a2617bdfa6521bbfa8172a3a1a80556d5"
+    },
+    {
+      "path": "assets/concepts/steam/hero/open-meadow/round/tiny-forest-920x430.png",
+      "size": [
+        920,
+        430
+      ],
+      "source": "round/tiny-forest-hero.png의 (0, 48)부터 1655×774를 잘라 축소",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 제목 비교 시안 · A안 둥근 두 줄 가로 배너",
+      "sha256": "732f729a8b3cea5274cf7f3ff1ab9f672dd3508682214a89d57b31dcb14afc4c"
+    },
+    {
+      "path": "assets/concepts/steam/hero/open-meadow/round/tiny-forest-1232x706.png",
+      "size": [
+        1232,
+        706
+      ],
+      "source": "round/tiny-forest-hero.png 전체 축소",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 제목 비교 시안 · A안 둥근 두 줄 메인 이미지",
+      "sha256": "091684a74655c8f14890dee17f5c2044b8401aefba9e5e366f850c8af76792a5"
+    },
+    {
+      "path": "assets/concepts/steam/hero/open-meadow/tall/tiny-forest-logo.png",
+      "size": [
+        1024,
+        230
+      ],
+      "source": "내장 ImageGen exec-19f9fffa-cc30-4d40-bf33-7419385b3a84.png · forest-farm/tiny-forest-logo.png의 새싹 사용 · assets/concepts/steam/hero/open-meadow/README.md",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 제목 비교 시안 · B안 한 줄 대문자 로고",
+      "sha256": "2147c6687f4b0a3e49a1c5ddc41094112ad5393733060b1477d5e19ef5a3058d"
+    },
+    {
+      "path": "assets/concepts/steam/hero/open-meadow/tall/tiny-forest-hero.png",
+      "size": [
+        1655,
+        950
+      ],
+      "source": "공통 풍경에 tall/tiny-forest-logo.png를 (473, 154)에서 732×164로 배치",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 제목 비교 시안 · B안 한 줄 대문자 원본",
+      "sha256": "baa43e40454969bcba393a2a2871451029a4ccf45daf0cba025e433a6a3e3543"
+    },
+    {
+      "path": "assets/concepts/steam/hero/open-meadow/tall/tiny-forest-920x430.png",
+      "size": [
+        920,
+        430
+      ],
+      "source": "tall/tiny-forest-hero.png의 (0, 48)부터 1655×774를 잘라 축소",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 제목 비교 시안 · B안 한 줄 대문자 가로 배너",
+      "sha256": "3ffc7af31adaa1ed895849511927b4aad16b8b913e2df5e823582c9c5ed54a9f"
+    },
+    {
+      "path": "assets/concepts/steam/hero/open-meadow/tall/tiny-forest-1232x706.png",
+      "size": [
+        1232,
+        706
+      ],
+      "source": "tall/tiny-forest-hero.png 전체 축소",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 제목 비교 시안 · B안 한 줄 대문자 메인 이미지",
+      "sha256": "3a6c1b7b827235b4df6b5936e4831f39136507ad19d4832367ebe4fcac75dea8"
+    },
+    {
+      "path": "assets/concepts/steam/hero/spring-harmony/clearing.png",
+      "size": [
+        1655,
+        950
+      ],
+      "source": "내장 ImageGen exec-5cd2b7f7-06ac-4897-a776-a7eb25df8dde.png · field-assets/clearing.png 배경 편집 · assets/concepts/steam/hero/spring-harmony/README.md",
+      "license": "Tiny Forest 프로젝트용 ImageGen 배경 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 봄 배경 조정 시안 · 배경 원화",
+      "sha256": "5a7ba11080b328c144ccb13f7b119653d0157ce982b30bbb6f5c6e46d43e446a"
+    },
+    {
+      "path": "assets/concepts/steam/hero/spring-harmony/morning-ground.png",
+      "size": [
+        1655,
+        950
+      ],
+      "source": "clearing.png · Godot 4.7.2 · features/world/sun_shadow.gdshader · 맑은 오전 9시",
+      "license": "Tiny Forest 프로젝트용 ImageGen 배경 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 봄 배경 조정 시안 · 그림자가 있는 배경",
+      "sha256": "712dc27b9aa51773d0b98f2313cd3f10367f78f7dc36d576a5a50bc663496868"
+    },
+    {
+      "path": "assets/concepts/steam/hero/spring-harmony/tiny-forest-landscape.png",
+      "size": [
+        1655,
+        950
+      ],
+      "source": "morning-ground.png 위에 field-assets/layers.json의 게임 PNG 14종을 같은 위치에 배치",
+      "license": "Tiny Forest 프로젝트용 ImageGen 배경 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 봄 배경 조정 시안 · 제목 없는 풍경",
+      "sha256": "0f33df51a3283fc507bcaddcb212f90a79f99f93d2db1d84982823e51d92f97f"
+    },
+    {
+      "path": "assets/concepts/steam/hero/spring-harmony/tiny-forest-hero.png",
+      "size": [
+        1655,
+        950
+      ],
+      "source": "tiny-forest-landscape.png 위 (538, 105)에 forest-farm/tiny-forest-logo.png를 580×325로 배치",
+      "license": "Tiny Forest 프로젝트용 ImageGen 배경 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 봄 배경 조정 시안 · 원경 히어로",
+      "sha256": "e162c9d01682763f4a7aa48ea2388da8be85fecf81947e1c42eea2b00114efc1"
+    },
+    {
+      "path": "assets/concepts/steam/hero/spring-harmony/tiny-forest-1232x706.png",
+      "size": [
+        1232,
+        706
+      ],
+      "source": "tiny-forest-hero.png 전체 축소",
+      "license": "Tiny Forest 프로젝트용 ImageGen 배경 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 봄 배경 조정 시안 · 메인 이미지",
+      "sha256": "998a8c96249ba6e30809b8e4df2f50a6e632b9fd50a79d7a0fed6f71c2462e6d"
+    },
+    {
+      "path": "assets/concepts/steam/hero/spring-harmony/tiny-forest-920x430.png",
+      "size": [
+        920,
+        430
+      ],
+      "source": "tiny-forest-hero.png에서 (0, 48)부터 1655×774를 잘라 축소",
+      "license": "Tiny Forest 프로젝트용 ImageGen 배경 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 봄 배경 조정 시안 · 가로 배너",
+      "sha256": "e892ee127aa3e7d96e2048d760c9e4c7330bb686e50dca0fa51bec9b9d3808a6"
+    },
+    {
+      "path": "assets/concepts/steam/hero/field-assets/clearing.png",
+      "size": [
+        1655,
+        950
+      ],
+      "source": "내장 ImageGen exec-1a174dbd-21f0-4dac-9164-4e0594282172.png · forest-farm/tiny-forest-landscape.png 개체 제거 · assets/concepts/steam/hero/field-assets/README.md",
+      "license": "Tiny Forest 프로젝트용 ImageGen 배경 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 게임 원화 합성 시안 · 합성용 빈 배경",
+      "sha256": "f276bb4634820d5c2a9cda4d39a380e99ebd6f9ecb4674b320553c397b67804a"
+    },
+    {
+      "path": "assets/concepts/steam/hero/field-assets/tiny-forest-landscape.png",
+      "size": [
+        1655,
+        950
+      ],
+      "source": "clearing.png 위에 게임 PNG 14종을 layers.json 순서대로 배치",
+      "license": "Tiny Forest 프로젝트용 ImageGen 배경 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 게임 원화 합성 시안 · 제목 없는 풍경",
+      "sha256": "74a6651b9703481fb036685764a6b1e0c544c1728c691ef04dfc7b8544b0070d"
+    },
+    {
+      "path": "assets/concepts/steam/hero/field-assets/tiny-forest-hero.png",
+      "size": [
+        1655,
+        950
+      ],
+      "source": "tiny-forest-landscape.png 위 (538, 105)에 forest-farm/tiny-forest-logo.png를 580×325로 배치",
+      "license": "Tiny Forest 프로젝트용 ImageGen 배경 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 게임 원화 합성 시안 · 원경 히어로",
+      "sha256": "cd07468196aff055fbc8ce48049b2566db7cc5d1f02602a8ff9d8bf305de3d87"
+    },
+    {
+      "path": "assets/concepts/steam/hero/field-assets/tiny-forest-1232x706.png",
+      "size": [
+        1232,
+        706
+      ],
+      "source": "tiny-forest-hero.png 전체 축소",
+      "license": "Tiny Forest 프로젝트용 ImageGen 배경 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 게임 원화 합성 시안 · 메인 이미지",
+      "sha256": "18012202a7b14bebc611af91217e52b124319fa42f8cd38f0608f6dc4993b3a8"
+    },
+    {
+      "path": "assets/concepts/steam/hero/field-assets/tiny-forest-920x430.png",
+      "size": [
+        920,
+        430
+      ],
+      "source": "tiny-forest-hero.png에서 (0, 48)부터 1655×774를 잘라 축소",
+      "license": "Tiny Forest 프로젝트용 ImageGen 배경 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 게임 원화 합성 시안 · 가로 배너",
+      "sha256": "b42de4d6cf7ae983bede876a86817de010695171f637158b2595ecf869358db3"
+    },
+    {
+      "path": "assets/concepts/steam/hero/forest-farm/tiny-forest-landscape.png",
+      "size": [
+        1656,
+        950
+      ],
+      "source": "내장 ImageGen exec-2e45da70-9299-4478-9ede-14c6033fc72c.png · assets/concepts/steam/hero/forest-farm/README.md",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 시안 · 배경 원화",
+      "sha256": "1e7a3aa000719bb77dc9fa36beb17b6fc6ab630cd5daade962b9d53a1ac5ff1a"
+    },
+    {
+      "path": "assets/concepts/steam/hero/forest-farm/tiny-forest-logo.png",
+      "size": [
+        705,
+        395
+      ],
+      "source": "lettering/tiny-forest-sprout-source.png 글자와 새싹 분리 · lettering/tiny-forest-berry-source.png 글자 색상 적용",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 시안 · 투명 로고",
+      "sha256": "d63211f91afe39d4cf7985203837d0b1f4c57cbe382b8b1ceeaa468002f68c12"
+    },
+    {
+      "path": "assets/concepts/steam/hero/forest-farm/tiny-forest-hero.png",
+      "size": [
+        1656,
+        950
+      ],
+      "source": "tiny-forest-landscape.png 위 (538, 105)에 tiny-forest-logo.png를 580×325로 배치",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 시안 · 원경 히어로",
+      "sha256": "e58ae50eb74f2f6b724eb3df2204c40832b00e22a95c846ccc54f3c50cc696dc"
+    },
+    {
+      "path": "assets/concepts/steam/hero/forest-farm/tiny-forest-1232x706.png",
+      "size": [
+        1232,
+        706
+      ],
+      "source": "tiny-forest-hero.png 전체 축소",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 시안 · 메인 이미지",
+      "sha256": "b322c70d60fa18317600afc218232c1966e7bcf544ec6b46101de535f7080f4b"
+    },
+    {
+      "path": "assets/concepts/steam/hero/forest-farm/tiny-forest-920x430.png",
+      "size": [
+        920,
+        430
+      ],
+      "source": "tiny-forest-hero.png에서 (0, 48)부터 1656×774를 잘라 축소",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 숲속 농장 시안 · 가로 배너",
+      "sha256": "c771aeb52873a739b8fdb23a0f49317acf477322ac51e36ef91b36f26d5f36a4"
+    },
+    {
+      "path": "assets/concepts/steam/hero/lettering/tiny-forest-sprout-source.png",
+      "size": [
+        1657,
+        949
+      ],
+      "source": "내장 ImageGen exec-340aefb0-1f50-4eba-9890-d22e42125dc2.png 제목 영역과 기존 명도 조정 시안 합성 · assets/concepts/steam/hero/lettering/README.md",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 봄 딸기밭 제목 A안 새싹 · 원화",
+      "sha256": "17f7ff4c2a38e17c2c2d2810b8787a6c8f25743082fd98672c87e66f48d3296b"
+    },
+    {
+      "path": "assets/concepts/steam/hero/lettering/tiny-forest-sprout-1232x706.png",
+      "size": [
+        1232,
+        706
+      ],
+      "source": "tiny-forest-sprout-source.png 전체 축소",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 봄 딸기밭 제목 A안 새싹 · 메인 이미지",
+      "sha256": "479c0d2cc0dc99c6370ce02cd184992910dd3e8afde69bee5a6b3656ec70ad8d"
+    },
+    {
+      "path": "assets/concepts/steam/hero/lettering/tiny-forest-sprout-920x430.png",
+      "size": [
+        920,
+        430
+      ],
+      "source": "tiny-forest-sprout-source.png 왼쪽 위 (0, 63)에서 1657×775 영역을 잘라 축소",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 봄 딸기밭 제목 A안 새싹 · 가로 배너",
+      "sha256": "3c6433731dde4d126e6f1d5c17de4c3eda7239f1ffe1868879ef7f2eccbc5824"
+    },
+    {
+      "path": "assets/concepts/steam/hero/lettering/tiny-forest-berry-source.png",
+      "size": [
+        1657,
+        949
+      ],
+      "source": "내장 ImageGen exec-755547e5-b3d8-4786-a58f-112130508452.png 제목 영역과 기존 명도 조정 시안 합성 · assets/concepts/steam/hero/lettering/README.md",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 봄 딸기밭 제목 B안 딸기 · 원화",
+      "sha256": "2a4ec920bb9fbff8be2247a17a5827c9463ebe150500f3ef49d42c35553e207d"
+    },
+    {
+      "path": "assets/concepts/steam/hero/lettering/tiny-forest-berry-1232x706.png",
+      "size": [
+        1232,
+        706
+      ],
+      "source": "tiny-forest-berry-source.png 전체 축소",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 봄 딸기밭 제목 B안 딸기 · 메인 이미지",
+      "sha256": "6049170f545e8c275ceec0b605c480e14d4c4095af4e2cea0fc1c9eddb90cb98"
+    },
+    {
+      "path": "assets/concepts/steam/hero/lettering/tiny-forest-berry-920x430.png",
+      "size": [
+        920,
+        430
+      ],
+      "source": "tiny-forest-berry-source.png 왼쪽 위 (0, 63)에서 1657×775 영역을 잘라 축소",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 봄 딸기밭 제목 B안 딸기 · 가로 배너",
+      "sha256": "cf0f8c59ee37f791336425834caf2787e1d7ad555ee9a5e13c6ffeff6b3d3703"
+    },
+    {
+      "path": "assets/concepts/steam/hero/soft/tiny-forest-soft-source.png",
+      "size": [
+        1657,
+        949
+      ],
+      "source": "내장 ImageGen exec-0fccd7f9-879a-41e1-a6ea-05dff01958b5.png · assets/concepts/steam/hero/soft/README.md",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 봄 딸기밭 명도 조정 시안 · 원화",
+      "sha256": "df8127ec102a9fa05cc96d8dd021816fb90b0d44b92b8bda2f903cb6cb8418e8"
+    },
+    {
+      "path": "assets/concepts/steam/hero/soft/tiny-forest-soft-1232x706.png",
+      "size": [
+        1232,
+        706
+      ],
+      "source": "tiny-forest-soft-source.png 전체 축소",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 봄 딸기밭 명도 조정 시안 · 메인 이미지",
+      "sha256": "d21538fb55ea08d34f4f645d8d9490f6b642d0e1f3d588a0898153d124de0279"
+    },
+    {
+      "path": "assets/concepts/steam/hero/soft/tiny-forest-soft-920x430.png",
+      "size": [
+        920,
+        430
+      ],
+      "source": "tiny-forest-soft-source.png 왼쪽 위 (0, 63)에서 1657×775 영역을 잘라 축소",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 봄 딸기밭 명도 조정 시안 · 가로 배너",
+      "sha256": "afa7d0971beea29f1c3032549cd7c970905aeda1efee2bf15179368dc10225b7"
+    },
+    {
+      "path": "assets/concepts/steam/hero/tiny-forest-hero-source.png",
+      "size": [
+        1657,
+        949
+      ],
+      "source": "내장 ImageGen exec-64b059f4-22c0-4b76-b3c9-42e0609cad64.png · assets/concepts/steam/hero/README.md",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 봄 딸기밭 시안 · 원화",
+      "sha256": "b8ce78d317eefe298c723c99296a25130c3b272bd20e3b45b195625a777702b3"
+    },
+    {
+      "path": "assets/concepts/steam/hero/tiny-forest-hero-1232x706.png",
+      "size": [
+        1232,
+        706
+      ],
+      "source": "tiny-forest-hero-source.png 전체 축소",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 봄 딸기밭 시안 · 메인 이미지",
+      "sha256": "c7d4c4d1a90b93c1ed2fb755a2a2255cf9541ec7f3ed1d050aa2b8c8ce58396c"
+    },
+    {
+      "path": "assets/concepts/steam/hero/tiny-forest-hero-920x430.png",
+      "size": [
+        920,
+        430
+      ],
+      "source": "tiny-forest-hero-source.png 왼쪽 위 (0, 63)에서 1657×775 영역을 잘라 축소",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 봄 딸기밭 시안 · 가로 배너",
+      "sha256": "19ca75282d38b2963335a0108517d908ce560ef295cf4fa9a4d1821f7ab254ad"
+    },
+    {
+      "path": "assets/concepts/life-states/berry_bush.png",
+      "size": [
+        30,
+        26
+      ],
+      "source": "assets/concepts/life-states/sources/berry_bush.png · 알파 150 이상 유지 · 최근접 축소 및 접지 정렬",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "생활 시설과 채집물 5종 시안 사용자 적용 승인",
+      "status": "생활 시설과 채집물 상태 적용 기준",
+      "sha256": "c470e3ca39cb4a90fbbc2017cf40b50895b357628193051b27508a83ff891c3a"
+    },
+    {
+      "path": "assets/concepts/life-states/chest_closed.png",
+      "size": [
+        40,
+        40
+      ],
+      "source": "assets/concepts/life-states/sources/chest_closed.png · 알파 150 이상 유지 · 최근접 축소 및 접지 정렬",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "생활 시설과 채집물 5종 시안 사용자 적용 승인",
+      "status": "생활 시설과 채집물 상태 적용 기준",
+      "sha256": "3e7f7cec581b596feefb0afdb4087d8b4d681363b9b3a3e95919163ebefbf922"
+    },
+    {
+      "path": "assets/concepts/life-states/compare.png",
+      "size": [
+        1200,
+        660
+      ],
+      "source": "Godot 4.7.2 · 기존 필드 원화 및 상태 시안 · assets/concepts/life-art/applied/field.png",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "생활 시설과 채집물 5종 시안 사용자 적용 승인",
+      "status": "상태 5종 필드 합성 비교판",
+      "sha256": "606d7c2aa24882324c68f3c5641823afcb7fa57928a33d29573857aeea301525"
+    },
+    {
+      "path": "assets/concepts/life-states/flower_patch.png",
+      "size": [
+        30,
+        27
+      ],
+      "source": "assets/concepts/life-states/sources/flower_patch.png · 알파 150 이상 유지 · 최근접 축소 및 접지 정렬",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "생활 시설과 채집물 5종 시안 사용자 적용 승인",
+      "status": "생활 시설과 채집물 상태 적용 기준",
+      "sha256": "04f872bf21075960b535d8a6450e7adb3b331b8d360e786bc9ea52e5d5c61bd7"
+    },
+    {
+      "path": "assets/concepts/life-states/hive.png",
+      "size": [
+        29,
+        30
+      ],
+      "source": "assets/concepts/life-states/sources/hive.png · 알파 150 이상 유지 · 최근접 축소 및 접지 정렬",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "생활 시설과 채집물 5종 시안 사용자 적용 승인",
+      "status": "생활 시설과 채집물 상태 적용 기준",
+      "sha256": "a915db253cd0dda50cb118bedb51bcd373a023d5926394d3b6b79499bcaf38f5"
+    },
+    {
+      "path": "assets/concepts/life-states/sap_tap.png",
+      "size": [
+        20,
+        30
+      ],
+      "source": "assets/concepts/life-states/sources/sap_tap.png · 알파 150 이상 유지 · 최근접 축소 및 접지 정렬",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "생활 시설과 채집물 5종 시안 사용자 적용 승인",
+      "status": "생활 시설과 채집물 상태 적용 기준",
+      "sha256": "10352a5e854a8c0c0c8bcbf37b2d311fe5b0e5d9c3ebd6ff07a8472dbb1df3db"
+    },
+    {
+      "path": "assets/concepts/life-states/sources/berry_bush.png",
+      "size": [
+        1347,
+        1167
+      ],
+      "source": "내장 ImageGen · exec-830fe424-7285-4bcb-9e53-632939d8c250.png · assets/concepts/life-states/prompts.json",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "생활 시설과 채집물 5종 시안 사용자 적용 승인",
+      "status": "생활 시설과 채집물 상태 원본",
+      "sha256": "3c03e77b8b6722a357dfcb8d4c847afa4db48e12d2fc2f1e7d654159b3e26a0e"
+    },
+    {
+      "path": "assets/concepts/life-states/sources/chest_closed.png",
+      "size": [
+        1429,
+        1100
+      ],
+      "source": "내장 ImageGen · exec-f004155e-9a0f-41f5-b621-12d053c828cc.png · assets/concepts/life-states/prompts.json",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "생활 시설과 채집물 5종 시안 사용자 적용 승인",
+      "status": "생활 시설과 채집물 상태 원본",
+      "sha256": "02e8314ec7dbf90871c69c5d998c9cc177e761b57782c92cee12440678e5d432"
+    },
+    {
+      "path": "assets/concepts/life-states/sources/flower_patch.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "source": "내장 ImageGen · exec-a389f687-a1da-48b1-aa87-a8e885461c7b.png · assets/concepts/life-states/prompts.json",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "생활 시설과 채집물 5종 시안 사용자 적용 승인",
+      "status": "생활 시설과 채집물 상태 원본",
+      "sha256": "305ee2cdce04210110d1de47414da7847f595142e9095093408062b16a08edae"
+    },
+    {
+      "path": "assets/concepts/life-states/sources/hive.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "source": "내장 ImageGen · exec-2586bfc7-44fc-469e-b9fc-d3962aae2241.png · assets/concepts/life-states/prompts.json",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "생활 시설과 채집물 5종 시안 사용자 적용 승인",
+      "status": "생활 시설과 채집물 상태 원본",
+      "sha256": "0cd90fefcc0d558c4bef7e31e15d41220018e728f86c16ddc869c066b7ada64b"
+    },
+    {
+      "path": "assets/concepts/life-states/sources/sap_tap.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "source": "내장 ImageGen · exec-fa23fb4a-96a7-431d-9418-f6fdb5d9c753.png · assets/concepts/life-states/prompts.json",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "생활 시설과 채집물 5종 시안 사용자 적용 승인",
+      "status": "생활 시설과 채집물 상태 원본",
+      "sha256": "6a16d290c3ff8d9a19d99d145866b817cbfa8bf96d393fd080f290b76cafb797"
+    },
+    {
+      "path": "assets/concepts/woody-blueprint/cream-size-comparison.png",
+      "size": [
+        1040,
+        320
+      ],
+      "source": "기존 및 축소 도면 1408×896 캡처의 탁자 영역 비교 · assets/concepts/woody-blueprint/README.md",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "크림색 A안 가로 25% 축소 적용 사용자 승인",
+      "status": "목공소 설계도 적용 기준",
+      "sha256": "ef474feb24c6fe197b1bf1b140b0f5147156b463843b0c48596cbee666290e95"
+    },
+    {
+      "path": "assets/concepts/woody-blueprint/cream-small-preview-2x.png",
+      "size": [
+        1408,
+        896
+      ],
+      "source": "Godot 4.7.2 · features/cabin/woody_room.tscn 검수 화면 · assets/concepts/woody-blueprint/README.md",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "크림색 A안 가로 25% 축소 적용 사용자 승인",
+      "status": "목공소 설계도 적용 기준",
+      "sha256": "6d0b4f31af2910c42f517e7ec7e7412f36476bf330b25489f69c507e3175e333"
+    },
+    {
+      "path": "assets/concepts/woody-blueprint/cream-small-preview.png",
+      "size": [
+        704,
+        448
+      ],
+      "source": "Godot 4.7.2 · features/cabin/woody_room.tscn 검수 화면 · assets/concepts/woody-blueprint/README.md",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "크림색 A안 가로 25% 축소 적용 사용자 승인",
+      "status": "목공소 설계도 적용 기준",
+      "sha256": "1669379357b325007c20fa2c2d28c4fc6e238ffd2eeb106118cf10f9e9b8ea93"
+    },
+    {
+      "path": "assets/concepts/woody-blueprint/cream-small.png",
+      "size": [
+        81,
+        37
+      ],
+      "source": "크림색 원본 source.png · 알파 170 이상 유지 · 최근접 축소 · assets/concepts/woody-blueprint/README.md",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "크림색 A안 가로 25% 축소 적용 사용자 승인",
+      "status": "목공소 설계도 적용 기준",
+      "sha256": "8e910e9bb9fbbc5f61db95e0ebe14983fec5d852263caec3a9c8efca5b45c8b4"
+    },
+    {
+      "path": "assets/concepts/woody-blueprint/before-2x.png",
+      "size": [
+        1408,
+        896
+      ],
+      "source": "Godot 4.7.2 · features/cabin/woody_room.tscn 검수 화면 · assets/concepts/woody-blueprint/README.md",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "기존 화면 비교용",
+      "status": "목공소 설계도 비교 시안",
+      "sha256": "4fa57de73499435e93dc43d152fe33624dd5f5670d2e161d8eda3e9ac01aa4d0"
+    },
+    {
+      "path": "assets/concepts/woody-blueprint/before.png",
+      "size": [
+        704,
+        448
+      ],
+      "source": "Godot 4.7.2 · features/cabin/woody_room.tscn 검수 화면 · assets/concepts/woody-blueprint/README.md",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "기존 화면 비교용",
+      "status": "목공소 설계도 비교 시안",
+      "sha256": "a7c2a70ac60ea0c87a1e4766495a7ec7b94d5f143be1f0decb8ad10bbe0a511c"
+    },
+    {
+      "path": "assets/concepts/woody-blueprint/blue-preview-2x.png",
+      "size": [
+        1408,
+        896
+      ],
+      "source": "Godot 4.7.2 · features/cabin/woody_room.tscn 검수 화면 · assets/concepts/woody-blueprint/README.md",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "사용자 검토 전",
+      "status": "목공소 설계도 비교 시안",
+      "sha256": "caddb72c91a7480eaa9bab8b4e683278e7af1b445db1570ab5f4a6635fc6ed84"
+    },
+    {
+      "path": "assets/concepts/woody-blueprint/blue-preview.png",
+      "size": [
+        704,
+        448
+      ],
+      "source": "Godot 4.7.2 · features/cabin/woody_room.tscn 검수 화면 · assets/concepts/woody-blueprint/README.md",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "사용자 검토 전",
+      "status": "목공소 설계도 비교 시안",
+      "sha256": "dc98475f95009b7fef504a2defb38e5d1ba0f6428ec149c596efb03351f15fae"
+    },
+    {
+      "path": "assets/concepts/woody-blueprint/blue-source.png",
+      "size": [
+        1859,
+        846
+      ],
+      "source": "ImageGen exec-94f09a51-fe4f-4ca2-8a5d-a4e327475904.png · assets/concepts/woody-blueprint/README.md",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "사용자 검토 전",
+      "status": "목공소 설계도 비교 시안",
+      "sha256": "9693bef4cdad9764d674187f42c2cf60496a9f5fd0492100597005d665500145"
+    },
+    {
+      "path": "assets/concepts/woody-blueprint/blue.png",
+      "size": [
+        108,
+        46
+      ],
+      "source": "assets/concepts/woody-blueprint/blue-source.png · assets/concepts/woody-blueprint/README.md",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "사용자 검토 전",
+      "status": "목공소 설계도 비교 시안",
+      "sha256": "055857126f5737e43c5bc18a537fdcce543d48fd7563a2818b3329b9386b659d"
+    },
+    {
+      "path": "assets/concepts/woody-blueprint/blueprint.png",
+      "size": [
+        108,
+        49
+      ],
+      "source": "assets/concepts/woody-blueprint/source.png · assets/concepts/woody-blueprint/README.md",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "사용자 검토 전",
+      "status": "목공소 설계도 비교 시안",
+      "sha256": "92498a2478f0dba20b69908c46d5ec5559165b9c1964d45e6cc244b4a22dfa96"
+    },
+    {
+      "path": "assets/concepts/woody-blueprint/compare.png",
+      "size": [
+        1560,
+        320
+      ],
+      "source": "목공소 1408×896 검수 화면 3종에서 탁자 부분 발췌 · assets/concepts/woody-blueprint/README.md",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "사용자 검토 전",
+      "status": "목공소 설계도 비교 시안",
+      "sha256": "2c9508571bb5a59aa24dfb3b6f53620e1911df0e9f17a27760539b0e16e4c5d3"
+    },
+    {
+      "path": "assets/concepts/woody-blueprint/preview-2x.png",
+      "size": [
+        1408,
+        896
+      ],
+      "source": "Godot 4.7.2 · features/cabin/woody_room.tscn 검수 화면 · assets/concepts/woody-blueprint/README.md",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "사용자 검토 전",
+      "status": "목공소 설계도 비교 시안",
+      "sha256": "3c0879fb20ad48ead96ff0d60e4dd1865f2c544609085aea5d2483dd65dc43d6"
+    },
+    {
+      "path": "assets/concepts/woody-blueprint/preview.png",
+      "size": [
+        704,
+        448
+      ],
+      "source": "Godot 4.7.2 · features/cabin/woody_room.tscn 검수 화면 · assets/concepts/woody-blueprint/README.md",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "사용자 검토 전",
+      "status": "목공소 설계도 비교 시안",
+      "sha256": "7b191468f980f3e459166ef56f2c97f1449860de11ea6c880178850a4403aa45"
+    },
+    {
+      "path": "assets/concepts/woody-blueprint/source.png",
+      "size": [
+        1817,
+        866
+      ],
+      "source": "ImageGen exec-97dea4f2-628d-4de0-b2b9-f28a494afc57.png · assets/concepts/woody-blueprint/README.md",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "크림색 A안 가로 25% 축소 적용 사용자 승인",
+      "status": "목공소 설계도 원화",
+      "sha256": "7777c1a6ea606d215eaf02d2a8b09fe301527fc026415edc34eb11321b0718ce"
+    },
+    {
+      "path": "assets/concepts/steam/hill/arrival/journal-medium-source.png",
+      "size": [
+        2172,
+        724
+      ],
+      "source": "ImageGen exec-991c0620-f3b7-4fd0-812f-ae5b51d09f9d.png · journal-source.png 일기체의 획 보강",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 새 출발 시안 · 일기체 굵기 보강 원본",
+      "sha256": "5dc9847de7549e1b2a3851ce33a06fa53a53d720b854cbd8c2cc73c70a880c3a"
+    },
+    {
+      "path": "assets/concepts/steam/hill/arrival/title-journal-medium.png",
+      "size": [
+        484,
+        108
+      ],
+      "source": "journal-medium-source.png (77,148,2000,446) · 알파 가장자리 2px 보강 후 축소, 알파 133 기준 정리",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 새 출발 시안 · 일기체 굵기 보강 투명 로고",
+      "sha256": "dd3c39f6ce220ef62461bfc78a4d5d87a6dd0f7e3397a4f2467c9de2dd26023e"
+    },
+    {
+      "path": "assets/concepts/steam/hill/arrival/arrival-journal-medium-1232x706.png",
+      "size": [
+        1232,
+        706
+      ],
+      "source": "arrival-plain.png + title-journal-medium.png (406,31)",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 새 출발 시안 · 메인 캡슐 · 일기체 굵기 보강",
+      "sha256": "c68fd78a7b9952bbb96f76192923a546097a7019a5dc5693b4e97d5a71a9032d"
+    },
+    {
+      "path": "assets/concepts/steam/hill/arrival/journal-weight-comparison.png",
+      "size": [
+        616,
+        186
+      ],
+      "source": "일기체 기존안과 굵기 보강안 상단 182px를 각각 절반 크기로 배치",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 새 출발 시안 · 일기체 굵기 비교판",
+      "sha256": "ac83f22afd21fd9d31976b08567787d810263c78c0f5bbbe8c92f75cf56d08dd"
+    },
+    {
+      "path": "assets/concepts/steam/hill/arrival/arrival-background-704x448.png",
+      "size": [
+        704,
+        448
+      ],
+      "source": "arrival-plain.png 중앙 1109×706을 최근접 축소",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 새 출발 시안 · 게임 화면 비율 배경 후보",
+      "sha256": "46f3972625cd7a8dcd22144ba07f05732762925eb855655c9552b275ae88e26f"
+    },
+    {
+      "path": "assets/concepts/steam/hill/arrival/arrival-brush-1232x706.png",
+      "size": [
+        1232,
+        706
+      ],
+      "source": "arrival-plain.png + title-brush.png (387,31)",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 새 출발 시안 · 메인 캡슐 · 굵은 붓글씨",
+      "sha256": "9511f05343e958ef5824b7ab36bf55405e18a1f794d93aa41583c08e7cfe0bd9"
+    },
+    {
+      "path": "assets/concepts/steam/hill/arrival/arrival-c-1232x706.png",
+      "size": [
+        1232,
+        706
+      ],
+      "source": "../mist-c-1232x706.png + arrival-plain.png의 주인공 영역 (498,436,125,208)",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 새 출발 시안 · 메인 캡슐 · C안에 주인공 추가",
+      "sha256": "7714638dca6061d41fac022f7c02da4c562cd1b1a7987fbeec5de7254475971d"
+    },
+    {
+      "path": "assets/concepts/steam/hill/arrival/arrival-journal-1232x706.png",
+      "size": [
+        1232,
+        706
+      ],
+      "source": "arrival-plain.png + title-journal.png (406,31)",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 새 출발 시안 · 메인 캡슐 · 일기체",
+      "sha256": "0580875c2878178b316e3148acf7a292729aee0eb47afd2d1607e2e3998352d3"
+    },
+    {
+      "path": "assets/concepts/steam/hill/arrival/arrival-options.png",
+      "size": [
+        616,
+        264
+      ],
+      "source": "일기체, 굵은 붓글씨, C안의 상단 172픽셀을 50%로 축소해 배치",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 새 출발 시안 · 손글씨 비교판",
+      "sha256": "d7a53d784047d8af0681b94a6fe2c4378d9d790bb274a9d435f9439089d9f44c"
+    },
+    {
+      "path": "assets/concepts/steam/hill/arrival/arrival-plain.png",
+      "size": [
+        1232,
+        706
+      ],
+      "source": "../mist-plain.png + farmer-source.png 480×336 축소본 중 (178,78,125,208)을 (498,436)에 배치",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 새 출발 시안 · 주인공과 주민 여섯 명, 뽀삐가 있는 무제 배경",
+      "sha256": "8b0562aa2536ac7b4d0d0705e3856b0a96f9700b4f4eeea06df45721fc37f862"
+    },
+    {
+      "path": "assets/concepts/steam/hill/arrival/brush-source.png",
+      "size": [
+        2172,
+        724
+      ],
+      "source": "ImageGen exec-cd7cdf7e-65e0-4779-a681-96c0a3fee6be.png",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 새 출발 시안 · 굵은 붓글씨 원본",
+      "sha256": "98d13dfc7b3cf04c5e2f99f385884b9341453f4541440f8d23f0fbeea5220041"
+    },
+    {
+      "path": "assets/concepts/steam/hill/arrival/farmer-source.png",
+      "size": [
+        1499,
+        1049
+      ],
+      "source": "ImageGen exec-74849603-2a0f-455d-bcae-c783c1aa5c24.png · mist-c-1232x706.png 중앙 하단과 assets/player/c_farmer/movement.png 참조",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 새 출발 시안 · 주인공 추가 원본",
+      "sha256": "607d7792f9adcc99cc47e8b7cec6e332d314d700a6b5d11c3ca28edd9e6b088f"
+    },
+    {
+      "path": "assets/concepts/steam/hill/arrival/journal-source.png",
+      "size": [
+        2172,
+        724
+      ],
+      "source": "ImageGen exec-e48a7f64-1447-48b8-a4d9-8c8e8e603502.png",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 새 출발 시안 · 일기체 원본",
+      "sha256": "cb2f159d560990463dd644b65553f9a9662b6bce5c57d7a6c8f98b2a54bd5e0c"
+    },
+    {
+      "path": "assets/concepts/steam/hill/arrival/title-brush.png",
+      "size": [
+        492,
+        116
+      ],
+      "source": "brush-source.png (25,136,2125,501) 축소 후 알파 133 기준 정리",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 새 출발 시안 · 굵은 붓글씨 투명 로고",
+      "sha256": "829d4304abcb22655149734faa835e4aebcb5cba69a90c313c90f6db22b8a829"
+    },
+    {
+      "path": "assets/concepts/steam/hill/arrival/title-journal.png",
+      "size": [
+        484,
+        108
+      ],
+      "source": "journal-source.png (77,148,2000,446) 축소 후 알파 133 기준 정리",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 새 출발 시안 · 일기체 투명 로고",
+      "sha256": "6717dd120a0dff2373718099c54ffd85cf057714e7995f8d186b61f9207611f2"
+    },
+    {
+      "path": "assets/concepts/steam/hill/mist-a-1232x706.png",
+      "size": [
+        1232,
+        706
+      ],
+      "source": "mist-plain.png + titles-source.png · 알파 135 이상 불투명 처리 후 최근접 배치 (301,30,650,121)",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 안개 낀 언덕 시안 · 메인 캡슐 A",
+      "sha256": "3622171b2dd7a6d7c49a33151ca31bbec2e102d9654d8302c3ae1239acd6ce89"
+    },
+    {
+      "path": "assets/concepts/steam/hill/mist-b-1232x706.png",
+      "size": [
+        1232,
+        706
+      ],
+      "source": "mist-plain.png + titles-source.png · 알파 135 이상 불투명 처리 후 최근접 배치 (340,22,586,128)",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 안개 낀 언덕 시안 · 메인 캡슐 B",
+      "sha256": "23a50a4844d973101a73e036e9e0ae628c37ece840cbf3d98e09f624358d82c2"
+    },
+    {
+      "path": "assets/concepts/steam/hill/mist-background-704x448.png",
+      "size": [
+        704,
+        448
+      ],
+      "source": "mist-plain.png 중앙 1109×706 최근접 축소",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 안개 낀 언덕 시안 · 게임 화면 비율 배경 후보",
+      "sha256": "24be9ec30a96a0b92d92bf50ab04c9a57ee8ade9841fc1105722314285658a80"
+    },
+    {
+      "path": "assets/concepts/steam/hill/mist-c-1232x706.png",
+      "size": [
+        1232,
+        706
+      ],
+      "source": "mist-plain.png + titles-source.png · 알파 135 이상 불투명 처리 후 최근접 배치 (344,20,564,133)",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 안개 낀 언덕 시안 · 메인 캡슐 C",
+      "sha256": "c400b73a9b786370a2e8b06d47cb2e6c8d0c517c2bada9ce700d6f1e114fd373"
+    },
+    {
+      "path": "assets/concepts/steam/hill/mist-comparison.png",
+      "size": [
+        616,
+        1075
+      ],
+      "source": "mist-a/b/c-1232x706.png 순으로 50% 축소 배치",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 안개 낀 언덕 시안 · 제목 비교판",
+      "sha256": "cee5949b6f0eda4623a39558080c823fc53a379d793d3d467a91b36842c5bedc"
+    },
+    {
+      "path": "assets/concepts/steam/hill/mist-plain.png",
+      "size": [
+        1232,
+        706
+      ],
+      "source": "mist-source.png 중앙 1655×948 최근접 축소 · assets/structures/의 마을회관 5종, 목공소, 부부 집, 이장님 집, 텐트, 상점과 소품, assets/items/log_pile.png, assets/player/shadow.png 배치",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 안개 낀 언덕 시안 · 제목 없는 마을 전경",
+      "sha256": "2de452fd90a53d30c3593d3d2ab00d3fe08ba3a7df692af447b3c1fab35581eb"
+    },
+    {
+      "path": "assets/concepts/steam/hill/mist-source.png",
+      "size": [
+        1655,
+        950
+      ],
+      "source": "ImageGen exec-72f17e74-39b2-4ea1-ace9-063998d507cf.png · hill-source.png에서 건물 자리를 비우고 안개 추가",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 검토 전",
+      "status": "Steam 안개 낀 언덕 시안 · 주민과 산자락 원화",
+      "sha256": "bd5a0d6a2a4e1e30a4a392cd0bec4eedbe0a57d16afcb4d094f3fdbd1b48b50b"
+    },
+    {
       "path": "assets/concepts/home-interior/fire.png",
       "size": [
         18,
@@ -11,8 +1679,8 @@
       ],
       "source": "kitchen-source.png 분리, 알파 경계값 0.5 및 최근접 축소",
       "license": "Tiny Forest용 생성 원화 및 프로젝트 내 검토 자료",
-      "approval": "사용자 검토 대기",
-      "status": "주택 내부와 주방·아궁이 시안 · 적용 전",
+      "approval": "주택 내부·좌우 주방·아궁이 상태 시안 사용자 적용 승인",
+      "status": "주택 내부와 주방·아궁이 적용 기준",
       "sha256": "6e1afcfc8ec6275b058ed59783a0c5287d7cb2bc1daf3d9fbfae82ebff0d47e4"
     },
     {
@@ -23,8 +1691,8 @@
       ],
       "source": "Godot 4.7.2 주방 시안의 꺼짐·조리·완성 화면을 같은 영역으로 잘라 2배로 비교",
       "license": "Tiny Forest용 생성 원화 및 프로젝트 내 검토 자료",
-      "approval": "사용자 검토 대기",
-      "status": "주택 내부와 주방·아궁이 시안 · 적용 전",
+      "approval": "주택 내부·좌우 주방·아궁이 상태 시안 사용자 적용 승인",
+      "status": "주택 내부와 주방·아궁이 적용 기준",
       "sha256": "a183bee0033959e6aa7124900acd09acfe0d5d4e68bd1d714b12ffe9f1a68c8c"
     },
     {
@@ -35,8 +1703,8 @@
       ],
       "source": "내장 ImageGen exec-8f34b7b0-66fb-4d33-a62d-bc38fe8ee93e.png · 새 주택 배경과 할머니 집 주방 참조",
       "license": "Tiny Forest용 생성 원화 및 프로젝트 내 검토 자료",
-      "approval": "사용자 검토 대기",
-      "status": "주택 내부와 주방·아궁이 시안 · 적용 전",
+      "approval": "주택 내부·좌우 주방·아궁이 상태 시안 사용자 적용 승인",
+      "status": "주택 내부와 주방·아궁이 적용 기준",
       "sha256": "cce074107e0e257700c6160c55d44ac1740a3ee3bd099b9394bf1b2b03ad7180"
     },
     {
@@ -47,8 +1715,8 @@
       ],
       "source": "kitchen-source.png 분리, 알파 경계값 0.5 및 최근접 축소",
       "license": "Tiny Forest용 생성 원화 및 프로젝트 내 검토 자료",
-      "approval": "사용자 검토 대기",
-      "status": "주택 내부와 주방·아궁이 시안 · 적용 전",
+      "approval": "주택 내부·좌우 주방·아궁이 상태 시안 사용자 적용 승인",
+      "status": "주택 내부와 주방·아궁이 적용 기준",
       "sha256": "06129c6dd2099751c4de425a1a3dbb1e471ffef633a246218670d16940bf8a97"
     },
     {
@@ -59,8 +1727,8 @@
       ],
       "source": "kitchen-source.png 분리, 알파 경계값 0.5 및 최근접 축소",
       "license": "Tiny Forest용 생성 원화 및 프로젝트 내 검토 자료",
-      "approval": "사용자 검토 대기",
-      "status": "주택 내부와 주방·아궁이 시안 · 적용 전",
+      "approval": "주택 내부·좌우 주방·아궁이 상태 시안 사용자 적용 승인",
+      "status": "주택 내부와 주방·아궁이 적용 기준",
       "sha256": "17458ecc8f27cffb75224f0913649d74b6dda2e1f21cbaf697279eee0275b2bd"
     },
     {
@@ -71,8 +1739,8 @@
       ],
       "source": "Godot 4.7.2 주택 내부에 시안 원화를 임시 배치해 캡처",
       "license": "Tiny Forest용 생성 원화 및 프로젝트 내 검토 자료",
-      "approval": "사용자 검토 대기",
-      "status": "주택 내부와 주방·아궁이 시안 · 적용 전",
+      "approval": "주택 내부·좌우 주방·아궁이 상태 시안 사용자 적용 승인",
+      "status": "주택 내부와 주방·아궁이 적용 기준",
       "sha256": "794e45562435f96e850037fe8fd1dc9c494d09cd211a57481e86a49abf6382c4"
     },
     {
@@ -83,8 +1751,8 @@
       ],
       "source": "Godot 4.7.2 주택 내부에 시안 원화를 임시 배치해 캡처",
       "license": "Tiny Forest용 생성 원화 및 프로젝트 내 검토 자료",
-      "approval": "사용자 검토 대기",
-      "status": "주택 내부와 주방·아궁이 시안 · 적용 전",
+      "approval": "주택 내부·좌우 주방·아궁이 상태 시안 사용자 적용 승인",
+      "status": "주택 내부와 주방·아궁이 적용 기준",
       "sha256": "6522d2daf9ceb9e3976211f8f6df8d83daa49eb261aa5e33389ef24a6502b853"
     },
     {
@@ -95,8 +1763,8 @@
       ],
       "source": "Godot 4.7.2 주택 내부에 시안 원화를 임시 배치해 캡처",
       "license": "Tiny Forest용 생성 원화 및 프로젝트 내 검토 자료",
-      "approval": "사용자 검토 대기",
-      "status": "주택 내부와 주방·아궁이 시안 · 적용 전",
+      "approval": "주택 내부·좌우 주방·아궁이 상태 시안 사용자 적용 승인",
+      "status": "주택 내부와 주방·아궁이 적용 기준",
       "sha256": "0fd34a4c5a1357043290e436d37a85f9c800388dc8a32fc08d81cc84864dbb61"
     },
     {
@@ -107,8 +1775,8 @@
       ],
       "source": "내장 ImageGen exec-3054f3b4-ed6e-49db-8209-d21688f90644.png · 공식 마을 시안과 기존 주택 및 주민 실내 참조",
       "license": "Tiny Forest용 생성 원화 및 프로젝트 내 검토 자료",
-      "approval": "사용자 검토 대기",
-      "status": "주택 내부와 주방·아궁이 시안 · 적용 전",
+      "approval": "주택 내부·좌우 주방·아궁이 상태 시안 사용자 적용 승인",
+      "status": "주택 내부와 주방·아궁이 적용 기준",
       "sha256": "72a3f9df0385bf78d8849a6f6a99c4172333f5873ee9c3c09d3eac2257eca7e1"
     },
     {
@@ -119,8 +1787,8 @@
       ],
       "source": "room-source.png 최근접 축소",
       "license": "Tiny Forest용 생성 원화 및 프로젝트 내 검토 자료",
-      "approval": "사용자 검토 대기",
-      "status": "주택 내부와 주방·아궁이 시안 · 적용 전",
+      "approval": "주택 내부·좌우 주방·아궁이 상태 시안 사용자 적용 승인",
+      "status": "주택 내부와 주방·아궁이 적용 기준",
       "sha256": "386a8fecdb49e11d80e9348317417c84d654bc26bf7fc892c1f09a5ec4dc439d"
     },
     {
@@ -131,8 +1799,8 @@
       ],
       "source": "kitchen-source.png 분리, 알파 경계값 0.5 및 최근접 축소",
       "license": "Tiny Forest용 생성 원화 및 프로젝트 내 검토 자료",
-      "approval": "사용자 검토 대기",
-      "status": "주택 내부와 주방·아궁이 시안 · 적용 전",
+      "approval": "주택 내부·좌우 주방·아궁이 상태 시안 사용자 적용 승인",
+      "status": "주택 내부와 주방·아궁이 적용 기준",
       "sha256": "4503ec43a15568b12f840c46b36fa3c082fb28d254281239cb245489e46697fa"
     },
     {
@@ -3254,6 +4922,441 @@
   ],
   "assets": [
     {
+      "path": "assets/ui/title/tomato_garden.png",
+      "size": [
+        830,
+        512
+      ],
+      "source": "assets/concepts/steam/hero/tomato-break/sun-source.png, empty-bench-source.png · Godot 프레임 정렬과 분리 · assets/ui/README.md",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 요청으로 메인 화면에 적용 · 새 동작 검토 전",
+      "status": "메인 화면 · 벤치와 밭 배경",
+      "sha256": "661a947b6ed3ac9e24f37bf45eac867027fa3a31bdfc558ff3cd5c86538cb937",
+      "category": "ui",
+      "alpha": "hard",
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/ui/title/tomato_title.png",
+      "size": [
+        348,
+        71
+      ],
+      "source": "assets/concepts/steam/hero/tomato-break/../spring-hanok/tiny-forest-logo.png · 최근접 축소 및 레이어 분리 · assets/ui/README.md",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 요청으로 메인 화면에 적용 · 새 동작 검토 전",
+      "status": "메인 화면 · 새싹 로고",
+      "sha256": "f1f5fadb0dcd03e81b92a634a499005ea64f3777813940a121d425fd4cd14e03",
+      "category": "ui",
+      "alpha": "hard",
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/ui/title/bench_head.png",
+      "size": [
+        136,
+        130
+      ],
+      "source": "assets/concepts/steam/hero/tomato-break/sun-source.png · 최근접 축소 및 레이어 분리 · assets/ui/README.md",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 요청으로 메인 화면에 적용 · 새 동작 검토 전",
+      "status": "메인 화면 · 고개 끄덕임",
+      "sha256": "1ba872e7838d5ad0c81ea8f34cc1a69ffe7b34d1517b3f8034bfbb982fb7a3bd",
+      "category": "ui",
+      "alpha": "hard",
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/ui/title/bench_lap.png",
+      "size": [
+        368,
+        128
+      ],
+      "source": "assets/concepts/steam/hero/tomato-break/bench-parts-source.png, sun-source.png · Godot 프레임 정렬과 분리 · assets/ui/README.md",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 요청으로 메인 화면에 적용 · 새 동작 검토 전",
+      "status": "메인 화면 · 몸통, 땋은 머리, 오른팔, 허리 주머니와 장화",
+      "sha256": "10943f1a5cdd1a8da1c58f627fb8fe263f3d2bf383562b656c97ec27d15e6eec",
+      "category": "ui",
+      "alpha": "hard",
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/ui/title/tomato_arms.png",
+      "size": [
+        1664,
+        160
+      ],
+      "source": "assets/concepts/steam/hero/tomato-break/snack-source.png, throw-poses-source.png, throw-hands-source.png, lower-hand-source.png, pocket-poses-source.png · Godot 프레임 정렬과 분리 · assets/ui/README.md",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 요청으로 메인 화면에 적용 · 새 동작 검토 전",
+      "status": "메인 화면 · 먹기, 던지기와 주머니 동작 · 128×160px 13칸 · tomato_arms.tres",
+      "sha256": "e3efa3e293d3d23c178dd2a407bec7420ccdb32128dcc794c040e698d049c84d",
+      "category": "ui",
+      "alpha": "hard",
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/ui/title/tomato_stem.png",
+      "size": [
+        23,
+        19
+      ],
+      "source": "assets/concepts/steam/hero/tomato-break/snack-source.png · 최근접 축소 및 레이어 분리 · assets/ui/README.md",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자 요청으로 메인 화면에 적용 · 새 동작 검토 전",
+      "status": "메인 화면 · 밭으로 던지는 토마토 꼭지",
+      "sha256": "ecce35e48b39a2a91b10390cbe72ac85afd0ba87bfc8be9ad2eb9b509f2a1410",
+      "category": "ui",
+      "alpha": "hard",
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/effects/life/kiln_coals.png",
+      "size": [
+        14,
+        6
+      ],
+      "source": "assets/concepts/production-states/sources/stations.png 2행 3열 · 알파 정리 및 최근접 축소",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 자체 후처리",
+      "approval": "생산 시설 5종 사용자 적용 승인",
+      "status": "생산 시설 필드 표시 적용",
+      "sha256": "81c57820b7603e9778e16875fd169aed4747678d8c08485a2ae331fffefce079",
+      "category": "effects",
+      "alpha": "hard",
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/effects/field_motion/bee0.png",
+      "size": [
+        12,
+        14
+      ],
+      "source": "assets/concepts/field-motion/sources/bee.png",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화·후처리",
+      "approval": "필드 생동감 4종 시안 사용자 적용 승인",
+      "status": "필드 동작 적용",
+      "sha256": "5d90486602cdfc292f307c763e4e0289eed5a730c00a0452ef6de48ed02b98d0",
+      "category": "effects",
+      "alpha": "hard",
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/effects/field_motion/bee1.png",
+      "size": [
+        13,
+        10
+      ],
+      "source": "assets/concepts/field-motion/sources/bee.png",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화·후처리",
+      "approval": "필드 생동감 4종 시안 사용자 적용 승인",
+      "status": "필드 동작 적용",
+      "sha256": "978abd97a040dd07b64b92de01ce89e0032b86ae98458e456007570a3979049f",
+      "category": "effects",
+      "alpha": "hard",
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/effects/field_motion/smoke0.png",
+      "size": [
+        7,
+        7
+      ],
+      "source": "assets/concepts/field-motion/sources/smoke.png",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화·후처리",
+      "approval": "필드 생동감 4종 시안 사용자 적용 승인",
+      "status": "필드 동작 적용",
+      "sha256": "8aadb61287b648327493378bd3234aaaf60a269fb9f8fcc91278667af3f777d5",
+      "category": "effects",
+      "alpha": "hard",
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/effects/field_motion/smoke1.png",
+      "size": [
+        11,
+        8
+      ],
+      "source": "assets/concepts/field-motion/sources/smoke.png",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화·후처리",
+      "approval": "필드 생동감 4종 시안 사용자 적용 승인",
+      "status": "필드 동작 적용",
+      "sha256": "5f74f9485bacfe5b9d796aa486fb54e1c27d23daaf37f105ea01a535f216b45b",
+      "category": "effects",
+      "alpha": "hard",
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/effects/field_motion/smoke2.png",
+      "size": [
+        15,
+        7
+      ],
+      "source": "assets/concepts/field-motion/sources/smoke.png",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화·후처리",
+      "approval": "필드 생동감 4종 시안 사용자 적용 승인",
+      "status": "필드 동작 적용",
+      "sha256": "ae591eee1a9e9aa5cdd2a26ac303d6a29ab9b854707cec0fcfa67e87146bcdd8",
+      "category": "effects",
+      "alpha": "hard",
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/structures/starter_cabin/chimney.png",
+      "size": [
+        12,
+        18
+      ],
+      "source": "assets/concepts/field-motion/sources/chimney.png",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화·후처리",
+      "approval": "필드 생동감 4종 시안 사용자 적용 승인",
+      "status": "필드 동작 적용",
+      "sha256": "9405787db443b1b7ebcb0052f0f4389712a8f304bd53242ccc07e2af5828f50a",
+      "category": "structures",
+      "alpha": "hard",
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/structures/starter_cabin/kitchen.png",
+      "category": "structures",
+      "size": [
+        121,
+        91
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/home-interior/kitchen.png",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
+      "approval": "주택 내부·좌우 주방·아궁이 상태 시안 사용자 적용 승인",
+      "status": "양쪽 벽에 배치하는 주방과 아궁이",
+      "sha256": "06129c6dd2099751c4de425a1a3dbb1e471ffef633a246218670d16940bf8a97"
+    },
+    {
+      "path": "assets/structures/starter_cabin/pot.png",
+      "category": "structures",
+      "size": [
+        38,
+        41
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/home-interior/pot.png",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
+      "approval": "주택 내부·좌우 주방·아궁이 상태 시안 사용자 적용 승인",
+      "status": "조리 중 닫힌 솥과 수증기",
+      "sha256": "17458ecc8f27cffb75224f0913649d74b6dda2e1f21cbaf697279eee0275b2bd"
+    },
+    {
+      "path": "assets/structures/starter_cabin/stew.png",
+      "category": "structures",
+      "size": [
+        38,
+        26
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/home-interior/stew.png",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
+      "approval": "주택 내부·좌우 주방·아궁이 상태 시안 사용자 적용 승인",
+      "status": "조리 완료 후 열린 솥",
+      "sha256": "4503ec43a15568b12f840c46b36fa3c082fb28d254281239cb245489e46697fa"
+    },
+    {
+      "path": "assets/structures/starter_cabin/fire.png",
+      "category": "structures",
+      "size": [
+        18,
+        21
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/home-interior/fire.png",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
+      "approval": "주택 내부·좌우 주방·아궁이 상태 시안 사용자 적용 승인",
+      "status": "가열 중 아궁이 불꽃",
+      "sha256": "6e1afcfc8ec6275b058ed59783a0c5287d7cb2bc1daf3d9fbfae82ebff0d47e4"
+    },
+    {
+      "path": "assets/structures/life/hive_ready.png",
+      "size": [
+        29,
+        30
+      ],
+      "source": "assets/concepts/life-states/hive.png",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "생활 시설과 채집물 5종 시안 사용자 적용 승인",
+      "status": "생활 시설과 채집물 상태 적용",
+      "sha256": "a915db253cd0dda50cb118bedb51bcd373a023d5926394d3b6b79499bcaf38f5",
+      "category": "structures",
+      "alpha": "hard",
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/structures/life/sap_tap_full.png",
+      "size": [
+        20,
+        30
+      ],
+      "source": "assets/concepts/life-states/sap_tap.png",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "생활 시설과 채집물 5종 시안 사용자 적용 승인",
+      "status": "생활 시설과 채집물 상태 적용",
+      "sha256": "10352a5e854a8c0c0c8bcbf37b2d311fe5b0e5d9c3ebd6ff07a8472dbb1df3db",
+      "category": "structures",
+      "alpha": "hard",
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/structures/life/berry_bush_picked.png",
+      "size": [
+        30,
+        26
+      ],
+      "source": "assets/concepts/life-states/berry_bush.png",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "생활 시설과 채집물 5종 시안 사용자 적용 승인",
+      "status": "생활 시설과 채집물 상태 적용",
+      "sha256": "c470e3ca39cb4a90fbbc2017cf40b50895b357628193051b27508a83ff891c3a",
+      "category": "structures",
+      "alpha": "hard",
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/structures/life/flower_patch_picked.png",
+      "size": [
+        30,
+        27
+      ],
+      "source": "assets/concepts/life-states/flower_patch.png",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "생활 시설과 채집물 5종 시안 사용자 적용 승인",
+      "status": "생활 시설과 채집물 상태 적용",
+      "sha256": "04f872bf21075960b535d8a6450e7adb3b331b8d360e786bc9ea52e5d5c61bd7",
+      "category": "structures",
+      "alpha": "hard",
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/structures/chest_expanded_closed.png",
+      "size": [
+        40,
+        40
+      ],
+      "source": "assets/concepts/life-states/chest_closed.png",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "생활 시설과 채집물 5종 시안 사용자 적용 승인",
+      "status": "생활 시설과 채집물 상태 적용",
+      "sha256": "3e7f7cec581b596feefb0afdb4087d8b4d681363b9b3a3e95919163ebefbf922",
+      "category": "structures",
+      "alpha": "hard",
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/structures/chest_expanded_half.png",
+      "size": [
+        40,
+        40
+      ],
+      "source": "assets/concepts/life-states/sources/chest_motion.png 1행 2열 · 기존 상자 프레임에 맞춰 최근접 축소",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "승인된 24칸 상자 정면을 기준으로 동작 확장 · 별도 시안 승인 없음",
+      "status": "확장 상자 방향별 열기 동작",
+      "sha256": "c55ed4c8459b4f857329cb16ddefcba32efb3525eada2e90f63d9a36776b4e6d",
+      "category": "structures",
+      "alpha": "hard",
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/structures/chest_expanded_open.png",
+      "size": [
+        40,
+        40
+      ],
+      "source": "assets/concepts/life-states/sources/chest_motion.png 1행 3열 · 기존 상자 프레임에 맞춰 최근접 축소",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "승인된 24칸 상자 정면을 기준으로 동작 확장 · 별도 시안 승인 없음",
+      "status": "확장 상자 방향별 열기 동작",
+      "sha256": "e18356dcc9dd9a73dd418df2dc507b7002f68ceaab2b1f021538c3f4531f4f59",
+      "category": "structures",
+      "alpha": "hard",
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/structures/chest_expanded_turns.png",
+      "size": [
+        120,
+        120
+      ],
+      "source": "assets/concepts/life-states/sources/chest_motion.png 2~4행 · 기존 상자 프레임에 맞춰 최근접 축소",
+      "license": "Tiny Forest 자체 게임 화면 및 프로젝트용 ImageGen 원화·후처리",
+      "approval": "승인된 24칸 상자 정면을 기준으로 동작 확장 · 별도 시안 승인 없음",
+      "status": "확장 상자 방향별 열기 동작",
+      "sha256": "de85262d879563b2720ab9e89d067bc68d58417ad54aae48d80fc82d8ab22468",
+      "category": "structures",
+      "alpha": "hard",
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/ui/title/meadow.png",
+      "size": [
+        1655,
+        950
+      ],
+      "source": "assets/concepts/steam/hero/spring-harmony/clearing.png · field-assets/layers.json의 정적 원화와 Godot 오전 9시 그림자 · assets/ui/README.md",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자가 요청한 로고 없는 농장 배경과 물 주기·경작 연출에 기존 원화를 재배치",
+      "status": "이전 메인 화면 물주기 배경 보관",
+      "sha256": "7320368d79b12b3cc57d9502b2a3645bc81bacfc088e8bfe37a1ddef76ae95a6",
+      "category": "ui",
+      "alpha": "hard",
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/ui/title/village.png",
+      "size": [
+        1232,
+        706
+      ],
+      "source": "assets/concepts/steam/hill/arrival/arrival-plain.png",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "주민과 주인공이 언덕에서 마을을 바라보는 배경의 메인 화면 적용 사용자 승인",
+      "status": "이전 메인 화면 마을 배경 보관",
+      "sha256": "8b0562aa2536ac7b4d0d0705e3856b0a96f9700b4f4eeea06df45721fc37f862",
+      "category": "ui",
+      "alpha": "hard",
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/ui/title/logo.png",
+      "size": [
+        484,
+        108
+      ],
+      "source": "assets/concepts/steam/hill/arrival/title-journal-medium.png",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "획을 보강한 일기체 로고의 메인 화면 적용 사용자 승인",
+      "status": "이전 메인 화면 일기체 로고 보관",
+      "sha256": "dd3c39f6ce220ef62461bfc78a4d5d87a6dd0f7e3397a4f2467c9de2dd26023e",
+      "category": "ui",
+      "alpha": "hard",
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/structures/woody_blueprint.png",
+      "size": [
+        81,
+        37
+      ],
+      "source": "assets/concepts/woody-blueprint/cream-small.png · 목공소 배경 기준 가로 48px",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "크림색 A안 가로 25% 축소 적용 사용자 승인",
+      "status": "우디 목공소 집 설계도",
+      "sha256": "8e910e9bb9fbbc5f61db95e0ebe14983fec5d852263caec3a9c8efca5b45c8b4",
+      "category": "structures",
+      "alpha": "hard",
+      "mode": "RGBA"
+    },
+    {
       "path": "assets/items/life/beam.png",
       "size": [
         32,
@@ -3916,14 +6019,14 @@
     {
       "path": "assets/structures/life/dryer.png",
       "size": [
-        30,
-        25
+        36,
+        34
       ],
-      "source": "assets/concepts/life-art/sources/farm.png 3행 1열 · prepare.py",
-      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
-      "approval": "생활 숙련도 40종 사용자 적용 승인",
-      "status": "생활 시설 필드 원화",
-      "sha256": "a016c5302fc0c900de08e60fbd0e3857e0448359aaf5e929f4e111d383b5cd9a",
+      "source": "assets/concepts/production-states/sources/stations.png 2행 1열 · 알파 정리 및 최근접 축소",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 자체 후처리",
+      "approval": "생산 시설 5종 사용자 적용 승인",
+      "status": "생산 시설 필드 표시 적용",
+      "sha256": "6e7d2b37154501d2014f80e56784c565eb93213795d1a727ed2ea939666ed706",
       "category": "structures",
       "alpha": "hard",
       "mode": "RGBA"
@@ -4021,14 +6124,14 @@
     {
       "path": "assets/structures/life/greenhouse.png",
       "size": [
-        48,
-        47
+        44,
+        44
       ],
-      "source": "assets/concepts/life-art/sources/farm.png 1행 3열 · prepare.py",
-      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
-      "approval": "생활 숙련도 40종 사용자 적용 승인",
-      "status": "생활 시설 필드 원화",
-      "sha256": "0b3a3e7b8a3bf6bc044e595469e2cff762de60ce904804ca882d3c59a06578f0",
+      "source": "assets/concepts/production-states/sources/stations.png 1행 2열 · 알파 정리 및 최근접 축소",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 자체 후처리",
+      "approval": "생산 시설 5종 사용자 적용 승인",
+      "status": "생산 시설 필드 표시 적용",
+      "sha256": "fb569af3f2233d69ad505b3c0c81beb58ebce993a1d4e415cde89b6dc7b8f445",
       "category": "structures",
       "alpha": "hard",
       "mode": "RGBA"
@@ -4081,14 +6184,14 @@
     {
       "path": "assets/structures/life/nursery.png",
       "size": [
-        30,
-        16
+        40,
+        18
       ],
-      "source": "assets/concepts/life-art/sources/farm.png 1행 1열 · prepare.py",
-      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
-      "approval": "생활 숙련도 40종 사용자 적용 승인",
-      "status": "생활 시설 필드 원화",
-      "sha256": "57918beedb5fa37371c137ee5f85889b32c0f1dafb9d8c401fa1de03b199cdb8",
+      "source": "assets/concepts/production-states/sources/stations.png 1행 1열 · 알파 정리 및 최근접 축소",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 자체 후처리",
+      "approval": "생산 시설 5종 사용자 적용 승인",
+      "status": "생산 시설 필드 표시 적용",
+      "sha256": "6d26cfcaba211e37f781be2171a2d19f34e4964f3d464b5ca6591da097477cb8",
       "category": "structures",
       "alpha": "hard",
       "mode": "RGBA"
@@ -4156,14 +6259,14 @@
     {
       "path": "assets/structures/life/seed_press.png",
       "size": [
-        29,
-        30
+        32,
+        32
       ],
-      "source": "assets/concepts/life-art/sources/farm.png 1행 2열 · prepare.py",
-      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
-      "approval": "생활 숙련도 40종 사용자 적용 승인",
-      "status": "생활 시설 필드 원화",
-      "sha256": "5fb23ff8df320fd3b80070abb96438f98dbc9492336db86e0d4a592bd1c65423",
+      "source": "assets/concepts/production-states/sources/stations.png 2행 2열 · 알파 정리 및 최근접 축소",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 자체 후처리",
+      "approval": "생산 시설 5종 사용자 적용 승인",
+      "status": "생산 시설 필드 표시 적용",
+      "sha256": "a5da950150d4df697e071b3a1813d07b45fbaf81e8d08c73c4b07e364eb179c4",
       "category": "structures",
       "alpha": "hard",
       "mode": "RGBA"
@@ -4261,14 +6364,14 @@
     {
       "path": "assets/structures/life/kiln.png",
       "size": [
-        30,
-        28
+        34,
+        32
       ],
-      "source": "assets/concepts/charcoal-kiln/sources/kiln.png",
-      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
-      "approval": "기존 주머니·항아리와 교체한 필드 및 모닥불 비교 화면 사용자 승인",
-      "status": "숯가마 필드 원화 적용",
-      "sha256": "10fdd9f1624958098d51b12939be83d20c1891595d3cf981e5fc7bd8e036de60",
+      "source": "assets/concepts/production-states/sources/stations.png 1행 3열 · 알파 정리 및 최근접 축소",
+      "license": "Tiny Forest 프로젝트용 ImageGen 원화 및 자체 후처리",
+      "approval": "생산 시설 5종 사용자 적용 승인",
+      "status": "생산 시설 필드 표시 적용",
+      "sha256": "f4d8bf514c9857d06daef20f24bb44268f3792c6b89da349e59f9a66312c9ec1",
       "category": "structures",
       "alpha": "hard",
       "mode": "RGBA"
@@ -5361,16 +7464,20 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "assets/concepts/art-direction-v2/approved-style-sources/rooms.png",
-      "license": "프로젝트용 ImageGen 원화 및 기존 셀·알파 후처리",
-      "approval": "2026-12-13 승인 대표 화풍에 따른 후속 적용",
-      "status": "네 가지 지붕색이 공유하는 기본집 실내. 남쪽 문턱으로 출입한다.",
+      "source": "assets/concepts/home-interior/room.png",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
+      "approval": "주택 내부·좌우 주방·아궁이 상태 시안 사용자 적용 승인",
+      "status": "완공 주택 실내와 중앙 출입구",
+      "sha256": "386a8fecdb49e11d80e9348317417c84d654bc26bf7fc892c1f09a5ec4dc439d",
       "previous_art": {
-        "source": "assets/concepts/starter-cabin/interior.png. 승인 원화에 불투명 알파 채널을 추가했다.",
-        "sha256": "41c56bcec36bc7a87f7b7d6f360aac16e441139ac93fc0d366c11c9547522a38"
-      },
-      "sha256": "f15f5328edc999878fcb3b74b9481bc3a815457bbebf29263aeac75dba979982",
-      "production_rule": "assets/concepts/art-direction-v2/production-regions.json"
+        "source": "assets/concepts/art-direction-v2/approved-style-sources/rooms.png",
+        "sha256": "f15f5328edc999878fcb3b74b9481bc3a815457bbebf29263aeac75dba979982",
+        "production_rule": "assets/concepts/art-direction-v2/production-regions.json",
+        "previous_art": {
+          "source": "assets/concepts/starter-cabin/interior.png. 승인 원화에 불투명 알파 채널을 추가했다.",
+          "sha256": "41c56bcec36bc7a87f7b7d6f360aac16e441139ac93fc0d366c11c9547522a38"
+        }
+      }
     },
     {
       "path": "assets/structures/woody_room.png",

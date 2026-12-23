@@ -177,6 +177,10 @@ func run() -> void:
 	var empty_quick_slot = ui.quick_slots[0]
 	check(empty_quick_slot.tooltip_text.is_empty() and empty_quick_slot._make_custom_tooltip(empty_quick_slot.tooltip_text) == null, "필드의 맨손 슬롯은 툴팁을 띄우지 않는다")
 	check(not held.visible and not ui.panel.visible, "Initial hands empty and bag closed")
+	ui.set_inventory_open(true)
+	check(empty_quick_slot.tooltip_text.is_empty() and ui.bag_slots[0].tooltip_text.is_empty(), "가방과 퀵슬롯 빈칸은 툴팁 없음")
+	check(ui.get_node("%ItemTitle").text.is_empty() and ui.get_node("%ItemIcon").texture == null and ui.get_node("%Stats").get_child_count() == 0, "빈칸은 맨손 이름·그림·작업 정보 없이 표시")
+	ui.set_inventory_open(false)
 	send_key(KEY_SPACE)
 	send_key(KEY_SPACE, false)
 	check(work.is_working() and work.active_tool == player.bare_hands_tool, "새 게임 첫 입력인 Space로 맨손 경작 시작")

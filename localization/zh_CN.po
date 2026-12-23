@@ -153,12 +153,6 @@ msgstr "已达制作上限"
 msgid "인벤토리에 빈칸이 필요합니다."
 msgstr "背包需要一个空格。"
 
-msgid "%d번 · 맨손"
-msgstr "第%d格 · 徒手"
-
-msgid "빈 소지품 칸"
-msgstr "空背包格"
-
 msgid "드래그로 등록 · 우클릭으로 해제"
 msgstr "拖动分配 · 右键移除"
 
@@ -276,8 +270,11 @@ msgstr "时令采集"
 msgid "맨손으로 주울 수 있는 재료입니다."
 msgstr "可以徒手采集的材料。"
 
-msgid "계절에 따라 숲에서 채집할 수 있습니다."
-msgstr "可在相应季节的森林中采集。"
+msgid "숲에서 금빛이 보이면 가까이서 클릭 또는 Space"
+msgstr "靠近森林中闪金光的采集物，点击或按空格键"
+
+msgid "%s · 가까이 다가가세요."
+msgstr "%s · 请靠近一点。"
 
 msgid "%s %d회"
 msgstr "%s %d次"
@@ -1559,8 +1556,8 @@ msgstr "把小葱送给村长"
 msgid "장작 받침대"
 msgstr "劈柴墩"
 
-msgid "밭 밖에 놓고 도끼를 든 채 옆에서 Space를 누르면 목재 1개를 쪼갠 장작 4개로 바꿉니다."
-msgstr "放在田地外，手持斧头站在旁边按空格，可将1块木材劈成4根柴火。"
+msgid "밭 밖에 놓고 도끼를 든 채 옆에서 Space를 누르면 목재 1개를 장작 4개로 바꿉니다."
+msgstr "放在田地外，手持斧头站在旁边按空格，可将1块木材劈成4块木柴。"
 
 msgid "가공 시설"
 msgstr "加工设施"
@@ -1574,8 +1571,8 @@ msgstr "这里有劈柴墩。"
 msgid "장작 쪼개는 중"
 msgstr "正在劈柴"
 
-msgid "장작 쪼개기 완료 · 쪼갠 장작 획득"
-msgstr "劈柴完成 · 获得柴火"
+msgid "장작 쪼개기 완료 · 장작 획득"
+msgstr "劈柴完成 · 获得木柴"
 
 msgid "도끼를 들고 장작 받침대에서 목재를 쪼개세요."
 msgstr "手持斧头在劈柴墩上劈木材吧。"
@@ -1583,17 +1580,14 @@ msgstr "手持斧头在劈柴墩上劈木材吧。"
 msgid "쪼갤 목재가 없어요."
 msgstr "没有可劈的木材。"
 
-msgid "쪼갠 장작을 담을 공간이 부족해요."
-msgstr "需要能装下柴火的空间。"
+msgid "장작을 담을 공간이 부족해요."
+msgstr "没有足够的空间存放木柴。"
 
-msgid "클릭 / Space · 장작 쪼개기 · 목재 1개 → 쪼갠 장작 %d개"
-msgstr "点击 / 空格 · 劈柴 · 1块木材 → %d根柴火"
-
-msgid "쪼갠 장작"
-msgstr "劈好的柴火"
+msgid "클릭 / Space · 장작 쪼개기 · 목재 1개 → 장작 %d개"
+msgstr "点击 / 空格 · 劈柴 · 1块木材 → %d块木柴"
 
 msgid "장작 받침대에서 통나무를 쪼개 얻은 장작입니다."
-msgstr "在劈柴墩上劈开原木得到的柴火。"
+msgstr "在劈柴墩上劈开原木得到的木柴。"
 
 msgid "요새 자네 밭 구경하는 재미가 쏠쏠하다네. 제법 농부 티가 나더구먼."
 msgstr "最近我就爱去瞧瞧你的地。你种地越来越有模有样啦。"
@@ -2030,8 +2024,8 @@ msgstr "用伐木斧砍倒8棵大树"
 msgid "목재 60개 모으기"
 msgstr "收集60块木材"
 
-msgid "쪼갠 장작 10개 팔기"
-msgstr "出售10块劈好的柴"
+msgid "장작 10개 팔기"
+msgstr "出售10块木柴"
 
 msgid "나뭇가지 더미 만들기"
 msgstr "制作树枝捆"
@@ -2369,9 +2363,6 @@ msgstr "讲价"
 
 msgid "같은 씨를 심어도 희귀 채소는 좀처럼 안 난다네. 그러니 귀하지."
 msgstr "同样的种子也难得长出一棵，所以才珍贵啊。"
-
-msgid "+%d XP"
-msgstr "+%d 经验"
 
 msgid "어이쿠, 자네가 오늘 이사 온다는 사람이구먼!"
 msgstr "哎呀，你就是今天要搬来的人吧！"
@@ -2797,8 +2788,8 @@ msgstr "手持木柴添火，空手灭火。"
 msgid "맨손으로 불을 붙이세요."
 msgstr "请空手点火。"
 
-msgid "쪼갠 장작 1개가 필요해요."
-msgstr "需要1块劈好的木柴。"
+msgid "장작 1개가 필요해요."
+msgstr "需要1块木柴。"
 
 msgid "장작을 더했어요. 불이 5분 더 타요."
 msgstr "已添柴，可多燃烧5分钟。"
@@ -2915,7 +2906,7 @@ msgid "그럼 다음에 같이 불멍해요!"
 msgstr "那下次一起看篝火吧！"
 
 msgid "…그래. 장작은 내가 좀 가져올게."
-msgstr "……好。我带点柴火来。"
+msgstr "……好。我带点木柴来。"
 
 msgid "우디도 불멍을 좋아하는군요?"
 msgstr "伍迪也喜欢看着篝火发呆吗？"
@@ -2928,6 +2919,9 @@ msgstr "我更喜欢一个人待着。"
 
 msgid "아… 그렇구나. 알겠어."
 msgstr "啊……这样啊。知道了。"
+
+msgid "%s  이장님이 기다리고 있어요."
+msgstr "%s  村长在等你。"
 
 msgid "이장님을 따라 농장으로 가 볼까요?"
 msgstr "跟着村长去农场吧！"
@@ -3215,9 +3209,6 @@ msgstr "夫妇家"
 
 msgid "진행 중"
 msgstr "进行中"
-
-msgid "납품 가능"
-msgstr "可交付"
 
 msgid "%s %d포기"
 msgstr "%s %d棵"
@@ -4088,7 +4079,7 @@ msgid "숯"
 msgstr "木炭"
 
 msgid "모닥불에서 장작보다 오래 타요."
-msgstr "比柴火更耐烧。"
+msgstr "比木柴更耐烧。"
 
 msgid "원목 벤치"
 msgstr "原木长椅"
@@ -4421,7 +4412,7 @@ msgid "숯을 넣었어요. 15분간 타요."
 msgstr "已加入木炭，可燃烧15分钟。"
 
 msgid "장작이나 숯을 들고 연료를 더하세요."
-msgstr "拿着劈柴或木炭来添加燃料。"
+msgstr "拿着木柴或木炭来添加燃料。"
 
 msgid "숯을 먼저 꺼내 주세요."
 msgstr "请先取出木炭。"
@@ -4692,3 +4683,93 @@ msgstr "明天就能住进去了。"
 
 msgid "클릭 / Space · 집 들어가기"
 msgstr "点击 / Space · 进家"
+
+msgid "메뉴"
+msgstr "菜单"
+
+msgid "게임 시작"
+msgstr "开始游戏"
+
+msgid "이어하기"
+msgstr "继续游戏"
+
+msgid "설정"
+msgstr "设置"
+
+msgid "도움말"
+msgstr "帮助"
+
+msgid "게임 종료"
+msgstr "退出游戏"
+
+msgid "기본 조작"
+msgstr "基本操作"
+
+msgid "농장 생활"
+msgstr "农场生活"
+
+msgid "언어"
+msgstr "语言"
+
+msgid "한국어"
+msgstr "韩语"
+
+msgid "영어"
+msgstr "英语"
+
+msgid "일본어"
+msgstr "日语"
+
+msgid "중국어 간체"
+msgstr "简体中文"
+
+msgid "화면 모드"
+msgstr "显示模式"
+
+msgid "창 모드"
+msgstr "窗口模式"
+
+msgid "전체 화면"
+msgstr "全屏"
+
+msgid "전체 음량"
+msgstr "总音量"
+
+msgid "저장 후 메인 화면"
+msgstr "保存并返回主菜单"
+
+msgid "시설 사용 · 선물"
+msgstr "使用设施或送礼"
+
+msgid "설치물 회수"
+msgstr "收回设施"
+
+msgid "앉기 · 설치물 회전"
+msgstr "坐下或旋转设施"
+
+msgid "모닥불 옆에서 휴식"
+msgstr "在篝火旁休息"
+
+msgid "완성품 구매"
+msgstr "购买成品"
+
+msgid "완성품"
+msgstr "成品"
+
+msgid "도구 강화"
+msgstr "工具强化"
+
+msgid "목공소 이용"
+msgstr "使用木工坊"
+
+msgid "주택 설계도 보기"
+msgstr "查看房屋图纸"
+
+msgid "강화하기"
+msgstr "强化"
+
+msgid "공임"
+msgstr "工费"
+
+msgid "큰 나무를 베어 단단한 목재를 얻고 그루터기를 뽑아요."
+msgstr "砍伐大树获得硬木，也能挖除树桩。"

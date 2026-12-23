@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://features/player/player.gd" id="1"]
 [ext_resource type="Script" path="res://features/player/player_visual.gd" id="2"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://features/tools/hoe_dust.gd" id="6"]
 [ext_resource type="SpriteFrames" path="res://assets/effects/hoe_dust_frames.tres" id="7"]
 [ext_resource type="Script" path="res://features/player/held_item.gd" id="8"]
+[ext_resource type="Texture2D" path="res://assets/effects/weather/rain_splash.png" id="splash"]
 [ext_resource type="Script" path="res://features/player/harvest_visual.gd" id="harvest"]
 [ext_resource type="Texture2D" path="res://assets/items/weed.png" id="weed"]
 
@@ -65,3 +66,11 @@ script = ExtResource("6")
 [node name="HeldItem" type="AnimatedSprite2D" parent="."]
 texture_filter = 1
 script = ExtResource("8")
+
+[node name="WaterSplash" type="Sprite2D" parent="HeldItem"]
+visible = false
+self_modulate = Color(1.4, 1.65, 1.5, 1)
+texture = ExtResource("splash")
+hframes = 4
+offset = Vector2(0, 1.5)
+scale = Vector2(1.75, 1.75)

@@ -101,14 +101,19 @@ func check_big_tree(game: Node, player, work, inv) -> Vector2i:
 	inv.select_slot(5)
 	work.select_cell(cell)
 	var before: int = inv.quantity("wood")
-	var logging_before: int = inv.progression.xp.logging
+	var logging_before: Dictionary = inv.progression.xp.duplicate()
+	for pair in [["axe", 1], ["felling_axe", 2], ["master_axe", 3]]:
+		var equipment: Resource = inv.catalog[pair[0]].tilling_tool
+		var cost: float = player.stamina.work_cost("chop", equipment, 0)
+		var actual: float = work._work_cost({"action": "chop", "equipment": equipment}, 0)
+		check(equipment.axe_grade == pair[1] and is_equal_approx(actual, cost * (1.0 if pair[1] == 1 else 0.8)), "도끼 등급과 날씨 적용 후 기력 " + pair[0])
 	check(work.try_start() and is_equal_approx(work._duration, 5.0) and not blocked_sound.playing, "벌목용 도끼로 오류음 없이 큰 나무를 5초에 벰")
 	work.advance(4.99)
 	check(work.is_working() and inv.quantity("wood") == before, "완료 전에는 큰 나무 보상 보류")
 	work.advance(0.02)
 	check(not grid.tree_feet.has(cell) and inv.quantity("wood") == before + 6 and is_equal_approx(grid.pending_tree_regrowth[cell], 180.0), "큰 나무는 목재 6개와 3분 재생")
 	check(inv.progression.history.count("chop", "big_tree", "felling_axe") == 1, "벌목 기록에 나무 종류와 도구 저장")
-	check(inv.progression.xp.logging == logging_before + 4 and inv.progression.level("logging") == 2, "큰 나무 한 그루의 벌목 경험치는 목재 수량과 무관하게 한 번 지급")
+	check(inv.progression.xp == logging_before and inv.quantity("hardwood") == 1, "큰 나무는 경험치 없이 단단한 목재 한 개 지급")
 	return cell
 
 # 벌목용 도끼만 그루터기를 캐낸다. 벌목용 도끼로 벤 나무는 그루터기를 남기지 않는다.
@@ -493,18 +498,16 @@ func run() -> void:
 	player.facing = Vector2i.RIGHT
 	player.refresh_visual()
 	inv.select_slot(1)
-	inv.progression.levels.logging = 2
-	inv.progression.changed.emit()
 	work.select_cell(fast_cell)
-	check(work.try_start() and is_equal_approx(work._duration, 4.0), "벌목 Lv.2 손도끼는 실제 작업 시간을 4초로 단축")
+	check(work.try_start() and is_equal_approx(work._duration, 5.0), "손도끼는 숙련도와 무관하게 5초")
 	var wood_before_fast: int = inv.quantity("wood")
-	work.advance(2.0)
-	check(is_equal_approx(work.progress, 0.5) and inv.quantity("wood") == wood_before_fast, "4초 작업의 절반 진행과 완료 전 보상 보류")
-	work.advance(1.99)
-	check(work.is_working() and inv.quantity("wood") == wood_before_fast, "Lv.2 벌목 4초 직전에는 나무와 보상 유지")
+	work.advance(2.5)
+	check(is_equal_approx(work.progress, 0.5) and inv.quantity("wood") == wood_before_fast, "절반 진행과 완료 전 보상 보류")
+	work.advance(2.49)
+	check(work.is_working() and inv.quantity("wood") == wood_before_fast, "벌목 5초 직전까지 보상 보류")
 	work.advance(0.01)
-	check(not grid.tree_feet.has(fast_cell) and inv.quantity("wood") == wood_before_fast + 3, "Lv.2 손도끼는 4초에 목재 3개 지급")
-	check(grid.stumps.has(fast_cell), "Lv.2에서도 손도끼로 벤 자리에는 그루터기가 남는다")
+	check(not grid.tree_feet.has(fast_cell) and inv.quantity("wood") == wood_before_fast + 3, "손도끼는 5초에 목재 3개 지급")
+	check(grid.stumps.has(fast_cell), "손도끼로 벤 자리에는 그루터기가 남는다")
 	var big_cell := check_big_tree(game, player, work, inv)
 	await check_stump_uproot(game, cell, foot, saved_stump, big_cell)
 	check_farm_regrowth(game)

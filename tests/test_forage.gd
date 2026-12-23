@@ -36,8 +36,9 @@ func check_level_boundaries() -> void:
 	var seasonal: Vector2i = grid.forage.find_key(inv.catalog.shepherds_purse)
 	var notices: Array[int] = []
 	inv.progression.level_up.connect(func(_skill, level): notices.append(level))
-	for count in range(1, 37):
-		if count == 31:
+	var third: int = inv.progression.skills.foraging.xp_thresholds[2]
+	for count in range(1, third + 2):
+		if count % 30 == 1 and count > 1:
 			player.stamina.rest(90, player.stamina.Rest.BENCH)
 		var common: Resource = inv.catalog[["vine", "twig", "pebble"][(count - 1) % 3]]
 		var cell: Vector2i = grid.forage.find_key(common)
@@ -46,18 +47,18 @@ func check_level_boundaries() -> void:
 		check(work.is_working(), "공통 채집 %d회 시작" % count)
 		work.advance(1)
 		farm.get_node("Farm/Forage")._process(grid.layout.forage_respawn_seconds)
-		if count in [5, 9, 10, 12, 25, 29, 30, 36]:
+		if count in [5, 9, 10, 12, 25, 29, 30, 36, 75, 89, 90, 134, 135, 136, third - 1, third, third + 1]:
 			if count == 12:
 				check(inv.craft("recipe_hoe", 1), "채집한 나뭇가지와 돌멩이로 호미 제작")
-			var level := 1 if count < 10 else (2 if count < 30 else 3)
+			var level := 1 if count < 90 else (2 if count < third else 3)
 			Fixture.stand_by(player, seasonal)
 			check(inv.progression.history.count("gather") == count and inv.progression.xp.foraging == count and inv.progression.level("foraging") == level and inv.bag_size() == 18 + (level - 1) * 6, "%d회 채집 기록·레벨·가방" % count)
 			check(grid.forage.has(seasonal) and work.try_start() and work.active_action == "gather", "%d회 채집 레벨과 무관하게 냉이 채집 시작" % count)
-			if count < 36:
+			if count <= third:
 				work.cancel()
 	work.advance(1)
 	work.advance(1)
-	check(inv.quantity("shepherds_purse") == 1 and inv.progression.history.count("gather") == 37 and notices == [2, 3] and inv.progression.xp.foraging == 37, "냉이는 한 번만 집계하고 승급은 기준점을 넘을 때만 발생")
+	check(inv.quantity("shepherds_purse") == 1 and inv.progression.history.count("gather") == third + 2 and notices == [2, 3] and inv.progression.xp.foraging == third + 2, "냉이는 한 번만 집계하고 승급은 기준점을 넘을 때만 발생")
 	farm.free()
 
 func check_vine_respawn_sites() -> void:
@@ -130,6 +131,8 @@ func run() -> void:
 	for cell: Vector2i in grid.forage:
 		var item: Resource = grid.forage[cell]
 		check(item.id in ["vine", "twig", "pebble", "shepherds_purse"] and item.world_texture != item.icon, "봄 채집물의 월드·가방 원화 구분")
+		var glint := forage._sprites[cell].get_node_or_null("GatherGlint") as AnimatedSprite2D
+		check(glint != null and glint.is_playing() and glint.animation == &"twinkle", item.display_name + " 채집 가능 표시")
 		check(grid.surface_at(cell) == grid.Surface.GRASS and not grid.at_shop_door(grid.cell_center(cell)) and not grid.tree_feet.has(cell), "농지·흙길·출입문·줄기 제외")
 		if grid.home.has_point(cell):
 			check(game.get_node("Farm/FarmView").is_open_meadow(cell), "농장 진입로와 구조물 외부")
@@ -165,6 +168,8 @@ func run() -> void:
 		tap(KEY_ESCAPE)
 		work.advance(1.0)
 		check(grid.forage.has(cell) and inv.quantity(id) == 0 and inv.selected_id() == "watering_can" and player.get_node("HeldItem").visible, "취소하면 채집물을 보존하고 원래 도구 복귀")
+		var mark := forage._sprites[cell].get_node("GatherGlint") as AnimatedSprite2D
+		check(mark.is_visible_in_tree() and mark.is_playing(), "채집을 취소하면 반짝임 유지")
 		tap(KEY_SPACE)
 		work.advance(0.99)
 		check(work.is_working() and grid.forage.has(cell) and inv.quantity(id) == 0, "완료 전 변경 없음")
@@ -178,6 +183,7 @@ func run() -> void:
 		check(inv.progression.history.count("gather") == previous_count + 1 and inv.progression.history.count("chop") == 0, "자연 채집 성공 한 건 기록")
 		check(grid.cleared_meadow.has(cell), "채집을 마친 마을 부지는 자연 재생성에서 제외")
 		check(not grid.forage.has(cell) and inv.quantity(id) == 1 and inv.bag_index(id) >= 0, "완료 시 정확히 한 개 채집")
+		check(not mark.is_visible_in_tree(), "채집이 끝나면 반짝임도 즉시 숨김")
 	forage.set_process(false)
 	check(grid.forage.size() == count - 2, "두 개를 채집하면 월드 개수가 두 개 줄어든다")
 	# 구버전의 덩굴 여덟 자리(이 중 한 자리는 재생성 대기)를 복원한다.
@@ -206,6 +212,7 @@ func run() -> void:
 	check(grid.forage.size() == count - 1 and grid.forage.values().count(inv.catalog.vine) == vines, "30초에는 덩굴만 재생성")
 	forage._process(grid.layout.forage_respawn_seconds - grid.layout.vine_respawn_seconds)
 	check(grid.forage.size() == count, "상한까지 재생성")
+	check(grid.forage.keys().all(func(c): return forage._sprites[c].has_node("GatherGlint")), "저장 복원과 재생성 후 채집물마다 반짝임 유지")
 	var regrown := {}
 	for cell: Vector2i in grid.forage:
 		if not before.has(cell):

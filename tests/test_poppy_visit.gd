@@ -1,6 +1,7 @@
 extends "res://tests/test_mouse_placement.gd"
 
 const Visit := preload("res://features/greeting/poppy_visit.gd")
+const Fixture := preload("res://tests/work_fixture.gd")
 var visit: Visit
 var talk: CanvasLayer
 var clock: RefCounted
@@ -69,6 +70,8 @@ func run() -> void:
 	check(not visit.eligible(0, 12, true) and not visit.eligible(1, 8.9, true), "첫날과 오전 9시 전 제외")
 	check(not visit.eligible(1, 12, false) and visit.chances == 0, "악천후는 기회 미소모")
 	var day := next_clear(2)
+	game._process(20.0)
+	check(visit.chances == 0 and not visit.active(), "입력 없이 기다리는 동안 뽀삐 방문 기회 보존")
 	var seed_before: int = grid.world_seed
 	# 두 번 연속 미당첨이 나오는 월드에서 세 번째 보장을 시험한다.
 	for seed_value in 100:
@@ -83,6 +86,7 @@ func run() -> void:
 	day = next_clear(day + 2)
 	check(visit.eligible(day, 10, true) and visit.chances == 3, "세 번째 확정")
 	game._visit_gap_remaining = 1.0
+	Fixture.finish_walk(game)
 	game._process(0.05)
 	check(not visit.active(), "다른 주민 방문 간격 준수")
 	game._visit_gap_remaining = 0.0
@@ -188,6 +192,7 @@ func check_fenced() -> void:
 	visit.last_day = day - 1
 	visit.chances = 2
 	check(visit.eligible(day, 9, true) and visit.chances == 3, "4개 이상도 세 번째 기회 확정")
+	Fixture.finish_walk(game)
 	game._process(0.05)
 	until_motion(Visit.Motion.SNIFF)
 	game._process(0.28)
@@ -275,6 +280,7 @@ func check_disk(fenced: bool) -> void:
 	grid.plant(plot, "spinach_seed")
 	var inv = game.inventory
 	check(inv.add_item("twig", inv.available("twig")), "가방 채우기")
+	Fixture.finish_walk(game)
 	game._process(0.01)
 	check(farm.get_node("PoppyGrass").visible != fenced, "야생 풀이 없는 미설치 분기에서만 연출용 풀 표시")
 	until_motion(Visit.Motion.TALK)

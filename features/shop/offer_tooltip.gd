@@ -14,7 +14,11 @@ func bind_tooltip(product: Resource, blueprint: Resource, stock: RefCounted, ski
 	required_skill = skill
 	tooltip_text = tr(item.display_name) + tr(" 제작법") if recipe else tr(item.display_name)
 	accessibility_name = tooltip_text
-	$ItemName.text = tooltip_text
+	var id: String = recipe.id if recipe else item.id
+	$ItemName.text = tr(item.display_name) if inventory.progression.Life.WOODY_RECIPES.has(id) else tooltip_text
+	if inventory.progression.Life.workshop_offer(id):
+		$Price.offset_right = -6
+		$ItemName.offset_right = -62
 
 func show_offer(icon: Texture2D, price: int, learned: bool, requirement: String) -> void:
 	$Icon.texture = icon

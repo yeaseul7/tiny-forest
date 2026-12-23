@@ -1,7 +1,7 @@
 extends RefCounted
 
 const WOOD_ID := "wood"
-const CHOPPING_TOOLS: Array[String] = ["axe", "felling_axe"]
+const CHOPPING_TOOLS: Array[String] = ["axe", "felling_axe", "master_axe"]
 
 const RequestRewards := preload("res://config/request_rewards.gd")
 const RECEIPT := "shop_first_order"

@@ -44,8 +44,8 @@ text = "이장님을 따라 농장으로 가 볼까요?"
 
 [node name="MoveKey" parent="GuideGoal" instance=ExtResource("tutorial_key")]
 visible = true
-offset_right = 62.0
-text = "W A S D"
+offset_right = 76.0
+text = "← ↑ ↓ →"
 
 [node name="Dialogue" parent="." instance=ExtResource("frame")]
 visible = false

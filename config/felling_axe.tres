@@ -6,6 +6,7 @@
 script = ExtResource("settings")
 tool_name = "벌목용 도끼"
 purpose = "인접한 나무 벌목"
+axe_grade = 2
 work_duration = 4.0
 max_tree_size = 2
 work_range = Vector2i(1, 1)

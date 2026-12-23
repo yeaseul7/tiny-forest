@@ -1,0 +1,101 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/structures/chest_expanded_closed.png" id="closed"]
+[ext_resource type="Texture2D" path="res://assets/structures/chest_expanded_half.png" id="half"]
+[ext_resource type="Texture2D" path="res://assets/structures/chest_expanded_open.png" id="open"]
+[ext_resource type="Texture2D" path="res://assets/structures/chest_expanded_turns.png" id="turns"]
+
+[sub_resource type="AtlasTexture" id="east_closed"]
+atlas = ExtResource("turns")
+region = Rect2(0, 80, 40, 40)
+
+[sub_resource type="AtlasTexture" id="east_half"]
+atlas = ExtResource("turns")
+region = Rect2(40, 80, 40, 40)
+
+[sub_resource type="AtlasTexture" id="east_open"]
+atlas = ExtResource("turns")
+region = Rect2(80, 80, 40, 40)
+
+[sub_resource type="AtlasTexture" id="north_closed"]
+atlas = ExtResource("turns")
+region = Rect2(0, 40, 40, 40)
+
+[sub_resource type="AtlasTexture" id="north_half"]
+atlas = ExtResource("turns")
+region = Rect2(40, 40, 40, 40)
+
+[sub_resource type="AtlasTexture" id="north_open"]
+atlas = ExtResource("turns")
+region = Rect2(80, 40, 40, 40)
+
+[sub_resource type="AtlasTexture" id="west_closed"]
+atlas = ExtResource("turns")
+region = Rect2(0, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="west_half"]
+atlas = ExtResource("turns")
+region = Rect2(40, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="west_open"]
+atlas = ExtResource("turns")
+region = Rect2(80, 0, 40, 40)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("closed")
+}, {
+"duration": 1.0,
+"texture": ExtResource("half")
+}, {
+"duration": 1.0,
+"texture": ExtResource("open")
+}],
+"loop": 0,
+"name": &"open",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("east_closed")
+}, {
+"duration": 1.0,
+"texture": SubResource("east_half")
+}, {
+"duration": 1.0,
+"texture": SubResource("east_open")
+}],
+"loop": 0,
+"name": &"open_east",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("north_closed")
+}, {
+"duration": 1.0,
+"texture": SubResource("north_half")
+}, {
+"duration": 1.0,
+"texture": SubResource("north_open")
+}],
+"loop": 0,
+"name": &"open_north",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("west_closed")
+}, {
+"duration": 1.0,
+"texture": SubResource("west_half")
+}, {
+"duration": 1.0,
+"texture": SubResource("west_open")
+}],
+"loop": 0,
+"name": &"open_west",
+"speed": 10.0
+}]

@@ -168,7 +168,7 @@ func unlock_and_craft() -> void:
 	check(copy.craft(CHEST, 1), "이전 저장에서 배운 제작법은 설치 Lv.1에서도 사용 가능")
 	var gathering = inv.get_script().new(game.settings.inventory_settings)
 	preload("res://tests/mission_fixture.gd").foraging(gathering.progression)
-	gathering.progression.record_action("gather", "vine", "", 15)
+	gathering.progression.record_action("gather", "vine", "", 155)
 	gathering.progression.record_action("gather", "pebble", "", 10)
 	check(gathering.progression.level("foraging") == 3 and gathering.quantity(BUNDLE) == 0 and not gathering.progression.learned.has(RECIPE), "더미 제작법 습득·제작 없이 채집 Lv.3 도달")
 

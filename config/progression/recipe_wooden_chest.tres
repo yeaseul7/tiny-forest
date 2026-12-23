@@ -10,7 +10,6 @@ id = "recipe_wooden_chest"
 product = ExtResource("product")
 output_count = 1
 category = "설치물"
-skill = "installation"
 initial = true
 listed_in_shop = false
 materials = {"wood": 6, "vine": 2}

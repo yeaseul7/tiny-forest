@@ -1,0 +1,102 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/title/tomato_arms.png" id="sheet"]
+
+[sub_resource type="AtlasTexture" id="Pose_0"]
+atlas = ExtResource("sheet")
+region = Rect2(0, 0, 128, 160)
+
+[sub_resource type="AtlasTexture" id="Pose_1"]
+atlas = ExtResource("sheet")
+region = Rect2(128, 0, 128, 160)
+
+[sub_resource type="AtlasTexture" id="Pose_2"]
+atlas = ExtResource("sheet")
+region = Rect2(256, 0, 128, 160)
+
+[sub_resource type="AtlasTexture" id="Pose_3"]
+atlas = ExtResource("sheet")
+region = Rect2(384, 0, 128, 160)
+
+[sub_resource type="AtlasTexture" id="Pose_4"]
+atlas = ExtResource("sheet")
+region = Rect2(512, 0, 128, 160)
+
+[sub_resource type="AtlasTexture" id="Pose_5"]
+atlas = ExtResource("sheet")
+region = Rect2(640, 0, 128, 160)
+
+[sub_resource type="AtlasTexture" id="Pose_6"]
+atlas = ExtResource("sheet")
+region = Rect2(768, 0, 128, 160)
+
+[sub_resource type="AtlasTexture" id="Pose_7"]
+atlas = ExtResource("sheet")
+region = Rect2(896, 0, 128, 160)
+
+[sub_resource type="AtlasTexture" id="Pose_8"]
+atlas = ExtResource("sheet")
+region = Rect2(1024, 0, 128, 160)
+
+[sub_resource type="AtlasTexture" id="Pose_9"]
+atlas = ExtResource("sheet")
+region = Rect2(1152, 0, 128, 160)
+
+[sub_resource type="AtlasTexture" id="Pose_10"]
+atlas = ExtResource("sheet")
+region = Rect2(1280, 0, 128, 160)
+
+[sub_resource type="AtlasTexture" id="Pose_11"]
+atlas = ExtResource("sheet")
+region = Rect2(1408, 0, 128, 160)
+
+[sub_resource type="AtlasTexture" id="Pose_12"]
+atlas = ExtResource("sheet")
+region = Rect2(1536, 0, 128, 160)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Pose_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Pose_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Pose_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Pose_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Pose_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Pose_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Pose_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Pose_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("Pose_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("Pose_9")
+}, {
+"duration": 1.0,
+"texture": SubResource("Pose_10")
+}, {
+"duration": 1.0,
+"texture": SubResource("Pose_11")
+}, {
+"duration": 1.0,
+"texture": SubResource("Pose_12")
+}],
+"loop": false,
+"name": &"snack",
+"speed": 8.0
+}]
