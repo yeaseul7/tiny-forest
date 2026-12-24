@@ -1,7 +1,0 @@
-[gd_resource type="ShaderMaterial" format=3]
-
-[ext_resource type="Shader" path="res://features/shop/recipe_tint.gdshader" id="tint"]
-
-[resource]
-shader = ExtResource("tint")
-shader_parameter/saturation = 0.42

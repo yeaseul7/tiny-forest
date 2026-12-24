@@ -7,8 +7,10 @@ ROOT = Path(__file__).resolve().parents[1] / "assets"
 source = Image.open(ROOT / "concepts/crafting/source.png").convert("RGBA")
 source.putalpha(source.getchannel("A").point(lambda a: 255 if a >= 180 else 0))
 icons = ["items/mattock", "items/felling_axe", "structures/workbench", "ui/recipe_scroll",
-         "ui/skill_farming", "ui/skill_logging", "ui/skill_foraging"]
+         "ui/skill_farming", None, "ui/skill_foraging"]
 for n, name in enumerate(icons):
+    if name is None:  # 원화의 여섯 번째 칸은 이전 벌목 아이콘 자리다.
+        continue
     x, y = n % 4, n // 4
     w, h = source.size
     crop = source.crop((x*w//4, y*h//2, (x+1)*w//4, (y+1)*h//2))

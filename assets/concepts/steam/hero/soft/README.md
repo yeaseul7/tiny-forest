@@ -1,9 +1,9 @@
 # Tiny Forest 봄 딸기밭 명도 조정 시안
 
-[기존 히어로](../tiny-forest-hero-source.png)와 가로 810px로 축소한 [공식 마을 원화](../../../art-direction-v2/village-reference.png)를 내장 ImageGen에 순서대로 전달했다. 머리카락과 물줄기 주변의 강한 빛을 줄이고 잎과 숲의 명암 차이를 좁혔다. 원래 구도와 두 줄 제목을 유지하면서 일부 픽셀과 세부 묘사가 달라졌다.
+[기존 히어로](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/tiny-forest-hero-source.png)와 가로 810px로 축소한 [공식 마을 원화](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/art-direction-v2/village-reference.png)를 내장 ImageGen에 순서대로 전달했다. 머리카락과 물줄기 주변의 강한 빛을 줄이고 잎과 숲의 명암 차이를 좁혔다. 원래 구도와 두 줄 제목을 유지하면서 일부 픽셀과 세부 묘사가 달라졌다.
 
-- [메인 이미지 1232×706](tiny-forest-soft-1232x706.png)은 [수정 원본 1657×949](tiny-forest-soft-source.png) 전체를 축소했다.
-- [가로 배너 920×430](tiny-forest-soft-920x430.png)는 원본의 (0, 63)부터 1657×775 영역을 잘라 축소했다.
+- [메인 이미지 1232×706](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/soft/tiny-forest-soft-1232x706.png)은 [수정 원본 1657×949](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/soft/tiny-forest-soft-source.png) 전체를 축소했다.
+- [가로 배너 920×430](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/soft/tiny-forest-soft-920x430.png)는 원본의 (0, 63)부터 1657×775 영역을 잘라 축소했다.
 
 ## 편집 프롬프트
 

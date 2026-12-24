@@ -7,7 +7,6 @@
 [ext_resource type="PackedScene" path="res://features/ui/dialogue_frame.tscn" id="frame"]
 [ext_resource type="PackedScene" path="res://features/ui/recipe_popup.tscn" id="popup"]
 [ext_resource type="PackedScene" path="res://features/ui/dialogue_reply.tscn" id="reply"]
-[ext_resource type="Texture2D" path="res://assets/portraits/village_headman.png" id="portrait"]
 
 [ext_resource type="PackedScene" path="res://features/greeting/headman_room.tscn" id="room"]
 [ext_resource type="PackedScene" path="res://features/greeting/active_request_panel.tscn" id="request"]
@@ -59,7 +58,6 @@ offset_left = 13.0
 offset_top = 12.0
 offset_right = 123.0
 offset_bottom = 112.0
-texture = ExtResource("portrait")
 expand_mode = 1
 stretch_mode = 5
 mouse_filter = 2

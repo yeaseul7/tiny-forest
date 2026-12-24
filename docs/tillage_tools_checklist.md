@@ -34,7 +34,7 @@ Godot 4.6.2의 60Hz 물리 틱으로 빈 3×3 밭을 경작했다. 맨손은 1,6
 ## 3차 · 새 도구와 숙련도 연결
 
 - [x] 철제 괭이·쇠스랑·수동 경운기를 공통 경작 동작에 연결한다. 실제 구매한 도구와 기존 도구를 퀵슬롯에서 선택해 경작을 확인했다.
-- [x] [승인된 PNG 시안](../assets/concepts/tillage-tools-v1/comparison.png)을 슬롯과 손에 든 모습에 적용하고, 네 방향의 대기·걷기·작업 프레임을 확인했다. [철제 괭이](../assets/previews/iron_hoe_tilling.png) · [쇠스랑](../assets/previews/pitchfork_tilling.png) · [수동 경운기](../assets/previews/wheel_hoe_tilling.png)
+- [x] [승인된 PNG 시안](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/tillage-tools-v1/comparison.png)을 슬롯과 손에 든 모습에 적용하고, 네 방향의 대기·걷기·작업 프레임을 확인했다. [철제 괭이](../assets/previews/iron_hoe_tilling.png) · [쇠스랑](../assets/previews/pitchfork_tilling.png) · [수동 경운기](../assets/previews/wheel_hoe_tilling.png)
 - [x] 농장 상점에서 농사 Lv.3에 철제 괭이 350원, Lv.4에 쇠스랑 550원, Lv.5에 수동 경운기 850원으로 구매한다. 각 레벨 직전의 구매 거절과 해금 후 한 번의 차감·지급을 검증했다.
 - [x] 숙련도에서 세 도구의 아이콘과 조건을 표시한다. 기존 레벨과 퀵슬롯의 보유 도구를 복원한 뒤에도 같은 구매 조건을 적용한다. Lv.5 구매와 실제 경작은 개발용 농사 레벨로 검증했다.
 - [ ] 농사 Lv.4·5 승급 미션을 결정한다. 현재 승급 미션은 Lv.3까지 있고 저장 가능한 농사 상한은 Lv.4다.

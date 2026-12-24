@@ -1,19 +1,19 @@
 # 우디 목공소의 집 설계도
 
-[크기 비교](cream-size-comparison.png)에서 오른쪽의 크림색 A안 축소본을 승인받아 [게임용 설계도](../../structures/woody_blueprint.png)로 적용했다. 집 모형 왼편에 여백이 남도록 도면의 가로폭을 25% 줄였다. [최초 비교](compare.png)는 왼쪽부터 기존 버튼, 크림색 도면, 청사진이다. 건축 제안 후 착공 전까지 탁자 위에 도면을 표시한다. 도면이나 탁자를 클릭하거나 탁자 근처에서 Space를 누르면 계약 화면이 열린다.
+[크기 비교](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/woody-blueprint/cream-size-comparison.png)에서 오른쪽의 크림색 A안 축소본을 승인받아 [게임용 설계도](../../structures/woody_blueprint.png)로 적용했다. 집 모형 왼편에 여백이 남도록 도면의 가로폭을 25% 줄였다. [최초 비교](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/woody-blueprint/compare.png)는 왼쪽부터 기존 버튼, 크림색 도면, 청사진이다. 건축 제안 후 착공 전까지 탁자 위에 도면을 표시한다. 도면이나 탁자를 클릭하거나 탁자 근처에서 Space를 누르면 계약 화면이 열린다.
 
 | 시안 | 투명 PNG | 704×448 | 1408×896 |
 |---|---|---|---|
-| 기존 버튼 | | [기존 화면](before.png) | [기존 화면](before-2x.png) |
-| 크림색 도면 | [108×49](blueprint.png) | [탁자 위](preview.png) | [탁자 위](preview-2x.png) |
-| 크림색 도면 축소안 | [81×37](cream-small.png) | [탁자 위](cream-small-preview.png) | [탁자 위](cream-small-preview-2x.png) |
-| 청사진 | [108×46](blue.png) | [탁자 위](blue-preview.png) | [탁자 위](blue-preview-2x.png) |
+| 기존 버튼 | | [기존 화면](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/woody-blueprint/before.png) | [기존 화면](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/woody-blueprint/before-2x.png) |
+| 크림색 도면 | [108×49](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/woody-blueprint/blueprint.png) | [탁자 위](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/woody-blueprint/preview.png) | [탁자 위](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/woody-blueprint/preview-2x.png) |
+| 크림색 도면 축소안 | [81×37](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/woody-blueprint/cream-small.png) | [탁자 위](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/woody-blueprint/cream-small-preview.png) | [탁자 위](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/woody-blueprint/cream-small-preview-2x.png) |
+| 청사진 | [108×46](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/woody-blueprint/blue.png) | [탁자 위](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/woody-blueprint/blue-preview.png) | [탁자 위](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/woody-blueprint/blue-preview-2x.png) |
 
 Godot 4.7.2에서 실제 목공소를 실행해 두 해상도 모두 위 축소안과 캡처가 픽셀 단위로 일치하는지 확인했다. 목공소 배경 원본 기준으로 최초 두 시안은 좌상단 (232, 147)에 가로 64px, 축소안은 (239, 153)에 가로 48px로 놓았다. 축소안은 크림색 원본에서 여백을 자른 뒤 최근접 방식으로 81×37px에 맞췄다. 게임의 계약 조건과 클릭·Space 입력은 그대로다.
 
 ## 제작 기록
 
-내장 ImageGen에서 [파란 지붕 집](../../structures/starter_cabin/blue.png)과 [목공소](../../structures/woody_room.png)를 참고해 [크림색 원본](source.png)을 제작했다. 이 원본과 목공소를 참고해 [청사진 원본](blue-source.png)을 제작했다. 두 원본 모두 알파값 170 이상만 남겨 완전 불투명으로 정리하고 투명 여백을 자른 뒤 최근접 방식으로 가로 108px에 맞췄다.
+내장 ImageGen에서 [파란 지붕 집](../../structures/starter_cabin/blue.png)과 [목공소](../../structures/woody_room.png)를 참고해 [크림색 원본](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/woody-blueprint/source.png)을 제작했다. 이 원본과 목공소를 참고해 [청사진 원본](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/woody-blueprint/blue-source.png)을 제작했다. 두 원본 모두 알파값 170 이상만 남겨 완전 불투명으로 정리하고 투명 여백을 자른 뒤 최근접 방식으로 가로 108px에 맞췄다.
 
 ### 크림색 도면 프롬프트
 

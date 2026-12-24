@@ -672,30 +672,6 @@
     "width_cap": 49
   },
   {
-    "path": "assets/npcs/farm_couple.png",
-    "source": "couple",
-    "grid": [
-      3,
-      4
-    ],
-    "size": [
-      48,
-      41
-    ],
-    "foot": [
-      24,
-      41
-    ],
-    "height": 41,
-    "columns": 1,
-    "cycle": 1,
-    "indexes": [
-      1
-    ],
-    "alpha_cutoff": 244,
-    "width_cap": 48
-  },
-  {
     "path": "assets/npcs/farm_couple_porch.png",
     "source": "couple_porchtime",
     "grid": [

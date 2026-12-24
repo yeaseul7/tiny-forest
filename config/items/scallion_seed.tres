@@ -2,15 +2,10 @@
 
 [ext_resource type="Script" uid="uid://fn3qirx6n5ge" path="res://config/item_definition.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://dlysfcfc12v2d" path="res://assets/items/year_round/scallion_seed.png" id="2"]
-[ext_resource type="Texture2D" uid="uid://cjiymx2mg30sq" path="res://assets/items/held_items.png" id="3"]
 [ext_resource type="Resource" path="res://config/planting_tool.tres" id="4"]
 [ext_resource type="Texture2D" uid="uid://b1dgu6honuf27" path="res://assets/items/lettuce_seed_work.png" id="5"]
 [ext_resource type="Resource" path="res://config/crops/scallion.tres" id="crop"]
 [ext_resource type="SpriteFrames" uid="uid://coo60hcb5fpnc" path="res://assets/items/lettuce_seed_frames.tres" id="frames"]
-
-[sub_resource type="AtlasTexture" id="Held"]
-atlas = ExtResource("3")
-region = Rect2(0, 16, 64, 16)
 
 [resource]
 script = ExtResource("1")
@@ -19,7 +14,6 @@ display_name = "씨쪽파"
 kind = 1
 crop = ExtResource("crop")
 icon = ExtResource("2")
-held_texture = SubResource("Held")
 work_texture = ExtResource("5")
 sprite_frames = ExtResource("frames")
 buy_price = 9

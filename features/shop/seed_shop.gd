@@ -9,6 +9,7 @@ signal first_order_accepted(answer: String)
 signal first_order_declined
 signal order_filled(amount_paid: int)
 
+const Portrait := preload("res://features/greeting/portrait_motion.gd")
 const ShopOrder := preload("res://features/greeting/shop_order.gd")
 var first_order: ShopOrder
 
@@ -213,6 +214,7 @@ func _fit_dialogue() -> void:
 	var height := 196 if width < 450 else 176
 	dialogue.scale = Vector2.ONE * ui_scale
 	dialogue.size = Vector2(width, height)
+	%Portrait.offset_top = maxf(12, height - 36 - %Portrait.size.x)
 	dialogue.global_position = Vector2(screen.get_center().x - width * ui_scale * 0.5, screen.end.y - 12 - height * ui_scale).round()
 	if _showing_bargain():
 		dialogue.get_node("Page/Rule").hide()
@@ -255,12 +257,7 @@ func _say(line: String, face: Mood, closing := false) -> void:
 	%Portrait.texture = portrait_for(face)
 
 static func portrait_for(face: Mood) -> AtlasTexture:
-	var sheet: Texture2D = PORTRAITS
-	var region := AtlasTexture.new()
-	region.atlas = sheet
-	var frame_width := sheet.get_width() / 4
-	region.region = Rect2(face * frame_width, 0, frame_width, sheet.get_height())
-	return region
+	return Portrait.face(PORTRAITS, face)
 
 func _choices(enabled: bool) -> void:
 	var deciding := enabled and _conversation == Conversation.OFFER

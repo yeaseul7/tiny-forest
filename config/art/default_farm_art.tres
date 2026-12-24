@@ -4,8 +4,6 @@
 [ext_resource type="Texture2D" uid="uid://31rkbdit4w68" path="res://assets/terrain/terrain.png" id="2"]
 [ext_resource type="Texture2D" uid="uid://cnfevohsa8hrd" path="res://assets/terrain/tilled_natural.png" id="3"]
 [ext_resource type="Texture2D" uid="uid://upfx6p7livyw" path="res://assets/terrain/wet_natural.png" id="4"]
-[ext_resource type="Texture2D" uid="uid://bjbu25qg3486g" path="res://assets/crops/planted_overlay.png" id="5"]
-[ext_resource type="Texture2D" uid="uid://chpov6bnhapii" path="res://assets/crops/wet_planted_overlay.png" id="6"]
 [ext_resource type="Texture2D" uid="uid://cq83pqnq2a5hk" path="res://assets/terrain/fertilizer_overlay.png" id="7"]
 [ext_resource type="Texture2D" uid="uid://cobgx3l4tyhc0" path="res://assets/terrain/untilled.png" id="8"]
 [ext_resource type="Texture2D" uid="uid://bkq1m0mc6vceq" path="res://assets/structures/woodland_trees.png" id="11"]
@@ -95,8 +93,6 @@ shopkeeper_density = 1.5
 terrain = ExtResource("2")
 tilled = ExtResource("3")
 wet_tilled = ExtResource("4")
-planted = ExtResource("5")
-wet_planted = ExtResource("6")
 fertilizer = ExtResource("7")
 ripe_glint = ExtResource("glint")
 sprinkler_head = ExtResource("sprinkler")

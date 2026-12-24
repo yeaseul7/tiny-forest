@@ -14,12 +14,12 @@
 
 ## 실제 실행 화면
 
-- [봄 농장 적용 전·후](runtime-preview/world-before-after.png)
-- [단일·연속·불규칙·물주기 혼합 연결 검수](runtime-preview/farm_connections.png)
+- [봄 농장 적용 전·후](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/art-direction-v2/runtime-preview/world-before-after.png)
+- [단일·연속·불규칙·물주기 혼합 연결 검수](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/art-direction-v2/runtime-preview/farm_connections.png)
 - [사계절 실행 화면](runtime-preview/seasons/)
 - [날씨 효과 실행 화면](runtime-preview/weather/)
-- [기본집 실내](runtime-preview/cabin_interior.png) · [우디 작업실](runtime-preview/woody-room.png)
-- [상점 매대와 아이콘](runtime-preview/seed_shop_ui.png) · [상점 주인 초상화](runtime-preview/shop_dialogue.png)
+- [기본집 실내](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/art-direction-v2/runtime-preview/cabin_interior.png) · [우디 작업실](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/art-direction-v2/runtime-preview/woody-room.png)
+- [상점 매대와 아이콘](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/art-direction-v2/runtime-preview/seed_shop_ui.png) · [상점 주인 초상화](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/art-direction-v2/runtime-preview/shop_dialogue.png)
 
 ## 적용 유보 및 유지
 

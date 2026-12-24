@@ -2,17 +2,17 @@
 
 봄 숲과 밭을 한눈에 볼 수 있도록 나뭇가지 사이에서 내려다본 장면이다. 인물은 밭 오른편에서 물을 주는 작은 전신으로 보인다. 게임 실행 화면에는 연결하지 않은 상점용 시안이다.
 
-- [가로 배너 920×430](tiny-forest-920x430.png)는 [히어로 원본 1656×950](tiny-forest-hero.png)의 (0, 48)부터 1656×774 영역을 잘라 축소했다.
-- [메인 이미지 1232×706](tiny-forest-1232x706.png)은 원본 전체를 축소했다.
-- [제목 없는 풍경](tiny-forest-landscape.png)과 [투명 로고](tiny-forest-logo.png)를 별도로 보관한다.
+- [가로 배너 920×430](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/forest-farm/tiny-forest-920x430.png)는 [히어로 원본 1656×950](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/forest-farm/tiny-forest-hero.png)의 (0, 48)부터 1656×774 영역을 잘라 축소했다.
+- [메인 이미지 1232×706](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/forest-farm/tiny-forest-1232x706.png)은 원본 전체를 축소했다.
+- [제목 없는 풍경](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/forest-farm/tiny-forest-landscape.png)과 [투명 로고](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/forest-farm/tiny-forest-logo.png)를 별도로 보관한다.
 
 ## 제목과 배치
 
-[A안](../lettering/tiny-forest-sprout-source.png)의 두 줄 대문자와 새싹을 (912, 134)부터 705×395 크기로 잘라 숲 배경을 분리했다. 새싹의 두 잎과 줄기는 원래 픽셀을 사용했다. 글자 앞면, 아랫면, 외곽선에 [B안](../lettering/tiny-forest-berry-source.png)의 아이보리, 연녹색, 짙은 녹색을 각각 적용했다. 로고를 최근접 방식으로 580×325 크기로 줄여 배경의 (538, 105)에 놓았다.
+[A안](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/lettering/tiny-forest-sprout-source.png)의 두 줄 대문자와 새싹을 (912, 134)부터 705×395 크기로 잘라 숲 배경을 분리했다. 새싹의 두 잎과 줄기는 원래 픽셀을 사용했다. 글자 앞면, 아랫면, 외곽선에 [B안](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/lettering/tiny-forest-berry-source.png)의 아이보리, 연녹색, 짙은 녹색을 각각 적용했다. 로고를 최근접 방식으로 580×325 크기로 줄여 배경의 (538, 105)에 놓았다.
 
 ## 내장 ImageGen 참조 자료
 
-첫 편집에서 A안 전체와 B안의 대문자 T 중 (1004, 264)에서 자른 79×120 색상 견본을 사용했다. 이어서 원경으로 바꿀 때 [마을 시안](../../tiny-forest-village-1232x706.png)의 밭과 텐트, 첫 편집 결과의 주인공과 물뿌리개, [게임 타이틀 배경](../../../../ui/title/village.png)의 기와집과 산, 첫 편집 결과의 울타리와 참새를 순서대로 참조했다. 최종 배너에는 원경 배경과 분리한 로고를 사용했다.
+첫 편집에서 A안 전체와 B안의 대문자 T 중 (1004, 264)에서 자른 79×120 색상 견본을 사용했다. 이어서 원경으로 바꿀 때 [마을 시안](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/tiny-forest-village-1232x706.png)의 밭과 텐트, 첫 편집 결과의 주인공과 물뿌리개, [게임 타이틀 배경](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/ui/title/village.png)의 기와집과 산, 첫 편집 결과의 울타리와 참새를 순서대로 참조했다. 최종 배너에는 원경 배경과 분리한 로고를 사용했다.
 
 ## 원경 편집 프롬프트
 

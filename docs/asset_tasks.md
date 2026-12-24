@@ -5,7 +5,7 @@
 | 범위 | 상태 | 다음 작업 |
 |---|---|---|
 | 주택·주방·목공소, 생활 품목 40종과 별도 숯·숯가마 | 적용 완료 | 기존 원화와 적용 화면은 아래 1~3절에 보관 |
-| 타이틀 화면 | 게임 연결 완료 | [햇살 시안](../assets/concepts/steam/hero/tomato-break/tiny-forest-main-sun-1232x706.png) · [토마토를 먹는 동작과 날씨 전환](../game/title_farm.tscn) · [동작 시트](../assets/ui/title/tomato_arms.tres) |
+| 타이틀 화면 | 게임 연결 완료 | [햇살 시안](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/tomato-break/tiny-forest-main-sun-1232x706.png) · [토마토를 먹는 동작과 날씨 전환](../game/title_farm.tscn) · [동작 시트](../assets/ui/title/tomato_arms.tres) |
 | 농사·채집 Lv.10 성장 기준 | 적용 완료 | [누적 경험치·가방·기존 저장 이관](growth_missions.md) 유지. 아직 없는 품목은 점수만 설정된 경우가 있다. |
 | 농사·채집 Lv.6~10 신규 콘텐츠 | **제작 대기 10개 묶음** | [품목별 제작 목록과 적용 조건](mastery_content_tasks.md) · 첫 작업은 복숭아나무와 오디를 여름 필드에서 비교하는 시안 |
 
@@ -25,7 +25,7 @@ F는 농사, G는 채집이며 숫자는 해금 레벨이다. 원화 승인, 게
 
 ## 1. 작은 목조 주택 · 신규 원화 5종
 
-**주택 외관 적용 완료** · [초기 시안](../assets/concepts/home-build/stages.png)과 [Godot 4.7.2 적용 화면](../assets/concepts/home-build/applied.png). 착공 당일에는 각목과 기초석을 놓고, 다음 날에는 텐트 양옆에 판자벽을 세우고 오른쪽에 사다리를 둔다.
+**주택 외관 적용 완료** · [초기 시안](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/home-build/stages.png)과 [Godot 4.7.2 적용 화면](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/home-build/applied.png). 착공 당일에는 각목과 기초석을 놓고, 다음 날에는 텐트 양옆에 판자벽을 세우고 오른쪽에 사다리를 둔다.
 
 [건축 설계](game_design.md)와 [건축 진행 상태](../features/cabin/home_build.gd)에 맞춰 계약부터 입주까지 연결했다. 기존 4×3칸 부지, 출입구 위치, 공사 기간을 유지한다.
 
@@ -33,18 +33,18 @@ F는 농사, G는 채집이며 숫자는 해금 레벨이다. 원화 승인, 게
 |---|---|---|---|
 | 1 | 착공 당일 자재 더미 | [각목](../assets/structures/starter_cabin/lumber.png)과 [기초석](../assets/structures/starter_cabin/stones.png) 적용 완료 | 텐트 오른쪽에 자재를 모아 출입구와 우디의 작업 자리를 비운다. |
 | 2 | 다음 날 목조 골조 | [벽체와 사다리](../assets/structures/starter_cabin/walls.png) 적용 완료 | 골조 중앙으로 텐트 입구가 보인다. |
-| 3 | 주택 내부 배경 · [빈집](../assets/concepts/home-interior/preview-empty.png) | [원목 실내](../assets/structures/starter_cabin/interior.png) 적용 완료 | 가구 13×3칸과 중앙 출입구를 유지한다. 침대와 상자는 배경에서 분리한다. |
-| 4 | 주방·아궁이 · [오른쪽](../assets/concepts/home-interior/applied/right-cooking-2x.png)과 [왼쪽](../assets/concepts/home-interior/applied/left-cooking-2x.png) | [주방 씬](../features/cabin/kitchen_view.tscn) 적용 완료 | 아궁이·불꽃·솥을 함께 반전한다. [조리 상태별 모습](../assets/concepts/home-interior/hearth-states.png)을 실제 조리 진행에 맞춰 표시한다. |
-| 5 | 목공소 탁자 위 설계도 · [크림색 A안 25% 축소](../assets/concepts/woody-blueprint/cream-size-comparison.png) | [설계도](../assets/structures/woody_blueprint.png) 적용 완료 | [두 해상도의 목공소 화면](../assets/concepts/woody-blueprint/README.md)에서 집 모형 옆 도면이 승인 시안과 일치한다. |
+| 3 | 주택 내부 배경 · [빈집](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/home-interior/preview-empty.png) | [원목 실내](../assets/structures/starter_cabin/interior.png) 적용 완료 | 가구 13×3칸과 중앙 출입구를 유지한다. 침대와 상자는 배경에서 분리한다. |
+| 4 | 주방·아궁이 · [오른쪽](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/home-interior/applied/right-cooking-2x.png)과 [왼쪽](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/home-interior/applied/left-cooking-2x.png) | [주방 씬](../features/cabin/kitchen_view.tscn) 적용 완료 | 아궁이·불꽃·솥을 함께 반전한다. [조리 상태별 모습](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/home-interior/hearth-states.png)을 실제 조리 진행에 맞춰 표시한다. |
+| 5 | 목공소 탁자 위 설계도 · [크림색 A안 25% 축소](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/woody-blueprint/cream-size-comparison.png) | [설계도](../assets/structures/woody_blueprint.png) 적용 완료 | [두 해상도의 목공소 화면](../assets/concepts/woody-blueprint/README.md)에서 집 모형 옆 도면이 승인 시안과 일치한다. |
 
 - [x] 자재 더미와 골조를 [공사 화면](../features/farm/farm_view.gd)에서 비교한다. 두 단계 모두 텐트에 출입할 수 있고 우디의 망치질이 가려지지 않는지 확인한다.
-- [x] Godot 4.7.2에서 [주택 내부](../features/cabin/cabin_room.gd)의 가구 위치, 상자 내용물, 좌우 배치와 회수, 조리 중 저장 복원과 [완성 화면](../assets/concepts/home-interior/applied/left-ready.png)을 확인했다.
+- [x] Godot 4.7.2에서 [주택 내부](../features/cabin/cabin_room.gd)의 가구 위치, 상자 내용물, 좌우 배치와 회수, 조리 중 저장 복원과 [완성 화면](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/home-interior/applied/left-ready.png)을 확인했다.
 - [x] [목공소](../features/cabin/woody_room.gd)에서 건축 제안 전후 도면 표시와 [계약 화면](../features/cabin/home_contract.gd) 진입을 확인한다.
 - [x] [주택 건축 테스트](../tests/test_home_build.gd)로 저장 후 재개와 계약 이틀 뒤 완공을 확인한다.
 
 ## 2. 생활 숙련도 · 40종 적용 완료
 
-[품목별 전후 비교](../assets/concepts/life-art/review/comparison.png) · [시설과 상태별 모습](../assets/concepts/life-art/review/world.png) · [숙련도 화면](../assets/concepts/life-art/review/skills.png)
+[품목별 전후 비교](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/life-art/review/comparison.png) · [시설과 상태별 모습](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/life-art/review/world.png) · [숙련도 화면](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/life-art/review/skills.png)
 
 아래 수량은 [품목 데이터](../config/progression/life_catalog.gd) 기준이다. [현재 실행 화면](../assets/concepts/life-art/README.md#적용-후-실행-화면)에서 가방, 숙련도, 온실과 벌목을 확인할 수 있다.
 
@@ -56,22 +56,22 @@ F는 농사, G는 채집이며 숫자는 해금 레벨이다. 원화 승인, 게
 ### 적용 및 검증
 
 - [x] [별도 승인된 숯·숯가마](../assets/concepts/charcoal-kiln/README.md)를 유지하고 나머지 40종의 아이콘과 [필드 원화](../features/progression/life_view.gd)를 연결했다.
-- [x] Godot 4.7.2에서 [장인의 도끼](../assets/concepts/life-art/applied/chop1.png)의 손 접점과 대문 개폐, 정원등 점등, 좌판 진열, 밤나방을 확인했다. [생활 시설](../tests/test_life_field.gd), 아트, 에셋 연결, 애니메이션 검사를 통과했다.
+- [x] Godot 4.7.2에서 [장인의 도끼](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/life-art/applied/chop1.png)의 손 접점과 대문 개폐, 정원등 점등, 좌판 진열, 밤나방을 확인했다. [생활 시설](../tests/test_life_field.gd), 아트, 에셋 연결, 애니메이션 검사를 통과했다.
 
 ## 3. 생활 시설 추가 상태와 동작
 
-**생산 시설 5종 적용 완료** · [상태별 승인 시안](../assets/concepts/production-states/states.gif) · [Godot 4.7.2 실행 화면](../assets/concepts/production-states/applied/production.gif)
+**생산 시설 5종 적용 완료** · [상태별 승인 시안](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/production-states/states.gif) · [Godot 4.7.2 실행 화면](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/production-states/applied/production.gif)
 
 - [x] 모종판 한 포기와 온실 네 포기에 실제 작물과 완료 시각을 반영하고 숯가마에 불씨, 연기와 완성된 숯을 표시한다.
 - [x] 건조대와 채종대에서 즉시 교환 성공 시에만 투입물과 결과물을 표시한다. [생활 시설 테스트](../tests/test_life_field.gd)에서 가방 포화, 재사용과 시설 회수를 확인한다.
 
-**생활 시설과 채집물 5종 적용 완료** · [최초 비교판](../assets/concepts/life-states/compare.png) · [실행 전후 비교](../assets/concepts/life-states/applied/comparison.png) · [원화와 표시 규격](../assets/concepts/life-states/README.md)
+**생활 시설과 채집물 5종 적용 완료** · [최초 비교판](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/life-states/compare.png) · [실행 전후 비교](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/life-states/applied/comparison.png) · [원화와 표시 규격](../assets/concepts/life-states/README.md)
 
 - [x] 토종 벌통과 수액통에 채취 가능한 상태를 표시한다.
 - [x] 설치한 산딸기 덤불과 야생화는 수확 후 잎과 줄기만 남긴다.
 - [x] 24칸 상자에 철띠를 두르고 실내 이동과 필드 4방향 열기 동작을 확인한다.
 
-**필드 생동감 4종 적용 완료** · [승인 시안과 표시 규격](../assets/concepts/field-motion/README.md) · [Godot 4.7.2 실행 영상](../assets/concepts/field-motion/applied/motion.gif)
+**필드 생동감 4종 적용 완료** · [승인 시안과 표시 규격](../assets/concepts/field-motion/README.md) · [Godot 4.7.2 실행 영상](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/field-motion/applied/motion.gif)
 
 - [x] 벌통과 가까운 꽃 사이의 꿀벌 두 마리, 수액 꼭지에서 통으로 떨어지는 방울을 표시한다.
 - [x] 우디의 두 번 연속 망치질에 파편과 소리를 맞추고, 주방의 불이 켜진 동안 굴뚝 연기를 표시한다.
@@ -80,6 +80,6 @@ F는 농사, G는 채집이며 숫자는 해금 레벨이다. 원화 승인, 게
 
 기존 [텐트와 가구](../assets/structures/starter_tent/), [완성 주택 지붕 4색](../assets/structures/starter_cabin/), [게시판](../assets/structures/request_board.png)은 유지한다. 열린 대문, 불 켠 정원등, 진열된 좌판은 [생활 시안](../assets/concepts/life-art/README.md)에 포함되어 있다.
 
-- [ ] [공식 마을 시안](../assets/concepts/art-direction-v2/village-reference.png)과 [에셋 규격](../assets/ASSET_SPEC.md)을 참고해 원본과 비교판을 `assets/concepts/`에 보관한다.
+- [ ] [공식 마을 시안](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/art-direction-v2/village-reference.png)과 [에셋 규격](../assets/ASSET_SPEC.md)을 참고해 원본과 비교판을 `assets/concepts/`에 보관한다.
 - [ ] 원화와 주변 환경을 함께 비교해 승인받고 [에셋 계약](../assets/asset_contract.json)에 출처·라이선스·승인 내역·해시를 기록한다.
 - [ ] 승인한 PNG와 관련 SpriteFrames를 연결한 뒤 `tests/test_art.py`, `tests/test_asset_binding.gd`, `tests/test_animation.gd`를 실행한다. 사용한 Godot 버전과 게임 화면 캡처 경로를 해당 항목에 남긴다.

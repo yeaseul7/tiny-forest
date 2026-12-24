@@ -1,15 +1,15 @@
 # Tiny Forest 봄날의 숲속 농장
 
-[이전 시안](../field-assets/tiny-forest-920x430.png)의 구도와 [새싹 로고](../forest-farm/tiny-forest-logo.png), 게임 원화 14종을 유지했다. 잔디의 노란빛을 줄이고 양쪽 나무의 잎과 나무껍질을 게임 원화의 작은 픽셀 묘사에 맞췄다. 그림자는 맑은 날 오전 9시 기준이다. 상점용 시안으로만 보관한다.
+[이전 시안](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/field-assets/tiny-forest-920x430.png)의 구도와 [새싹 로고](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/forest-farm/tiny-forest-logo.png), 게임 원화 14종을 유지했다. 잔디의 노란빛을 줄이고 양쪽 나무의 잎과 나무껍질을 게임 원화의 작은 픽셀 묘사에 맞췄다. 그림자는 맑은 날 오전 9시 기준이다. 상점용 시안으로만 보관한다.
 
-- [가로 배너 920×430](tiny-forest-920x430.png)는 [원본 1655×950](tiny-forest-hero.png)의 왼쪽 위 (0, 48)부터 1655×774 영역을 잘라 축소했다.
-- [메인 이미지 1232×706](tiny-forest-1232x706.png)은 원본 전체를 축소했다.
-- [제목 없는 풍경](tiny-forest-landscape.png)은 로고를 올리기 전의 모습이다.
+- [가로 배너 920×430](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/spring-harmony/tiny-forest-920x430.png)는 [원본 1655×950](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/spring-harmony/tiny-forest-hero.png)의 왼쪽 위 (0, 48)부터 1655×774 영역을 잘라 축소했다.
+- [메인 이미지 1232×706](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/spring-harmony/tiny-forest-1232x706.png)은 원본 전체를 축소했다.
+- [제목 없는 풍경](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/spring-harmony/tiny-forest-landscape.png)은 로고를 올리기 전의 모습이다.
 
 ## 배경과 원화 배치
 
-1. 내장 ImageGen에 [기존 배경](../field-assets/clearing.png), [공식 마을 원화](../../../art-direction-v2/village-reference.png), [농장 실행 화면](../../../art-direction-v2/runtime-preview/farm-1.00.png)을 순서대로 입력해 [빈 배경](clearing.png)을 편집했다.
-2. Godot 4.7.2에서 [게임의 태양 위치 계산](../../../../../features/world/weather_view.gd) `sun_at(9.0, 0.0)`과 [그림자 셰이더](../../../../../features/world/sun_shadow.gdshader)를 사용해 [그림자가 있는 배경](morning-ground.png)을 저장했다. 오전 9시, 10시, 11시를 비교해 텐트와 주인공의 그림자가 잔디에서 잘 보이는 9시를 골랐다.
+1. 내장 ImageGen에 [기존 배경](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/field-assets/clearing.png), [공식 마을 원화](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/art-direction-v2/village-reference.png), [농장 실행 화면](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/art-direction-v2/runtime-preview/farm-1.00.png)을 순서대로 입력해 [빈 배경](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/spring-harmony/clearing.png)을 편집했다.
+2. Godot 4.7.2에서 [게임의 태양 위치 계산](../../../../../features/world/weather_view.gd) `sun_at(9.0, 0.0)`과 [그림자 셰이더](../../../../../features/world/sun_shadow.gdshader)를 사용해 [그림자가 있는 배경](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/spring-harmony/morning-ground.png)을 저장했다. 오전 9시, 10시, 11시를 비교해 텐트와 주인공의 그림자가 잔디에서 잘 보이는 9시를 골랐다.
 3. 그림자가 있는 배경 위에 [기존 배치 목록](../field-assets/layers.json) 순서대로 원본 영역, 크기, 위치, 불투명도를 유지해 최근접 보간으로 게임 원화와 로고를 배치했다. 물체의 위치를 바꿀 때는 빈 배경에서 그림자도 다시 맞춘다.
 
 ## 배경 편집에 사용한 프롬프트

@@ -4,13 +4,13 @@
 
 | 제목 | 가로 배너 | 메인 이미지 | 원본 | 투명 로고 |
 | --- | --- | --- | --- | --- |
-| A안 글씨체 한 줄 | [920×430](single-line/tiny-forest-920x430.png) | [1232×706](single-line/tiny-forest-1232x706.png) | [1655×950](single-line/tiny-forest-hero.png) | [1084×208](single-line/tiny-forest-logo.png) |
-| A안 둥근 두 줄 | [920×430](round/tiny-forest-920x430.png) | [1232×706](round/tiny-forest-1232x706.png) | [1655×950](round/tiny-forest-hero.png) | [616×352](round/tiny-forest-logo.png) |
-| B안 한 줄 대문자 | [920×430](tall/tiny-forest-920x430.png) | [1232×706](tall/tiny-forest-1232x706.png) | [1655×950](tall/tiny-forest-hero.png) | [860×184](tall/tiny-forest-logo.png) |
+| A안 글씨체 한 줄 | [920×430](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/sunlit-meadow/single-line/tiny-forest-920x430.png) | [1232×706](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/sunlit-meadow/single-line/tiny-forest-1232x706.png) | [1655×950](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/sunlit-meadow/single-line/tiny-forest-hero.png) | [1084×208](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/sunlit-meadow/single-line/tiny-forest-logo.png) |
+| A안 둥근 두 줄 | [920×430](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/sunlit-meadow/round/tiny-forest-920x430.png) | [1232×706](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/sunlit-meadow/round/tiny-forest-1232x706.png) | [1655×950](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/sunlit-meadow/round/tiny-forest-hero.png) | [616×352](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/sunlit-meadow/round/tiny-forest-logo.png) |
+| B안 한 줄 대문자 | [920×430](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/sunlit-meadow/tall/tiny-forest-920x430.png) | [1232×706](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/sunlit-meadow/tall/tiny-forest-1232x706.png) | [1655×950](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/sunlit-meadow/tall/tiny-forest-hero.png) | [860×184](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/sunlit-meadow/tall/tiny-forest-logo.png) |
 
 ## 햇빛과 수확 표시
 
-[이전 풍경](../open-meadow/tiny-forest-landscape.png)을 Godot 4.7.2에서 불러와 [날씨 씬](../../../../../features/world/weather_view.tscn)과 [상추와 딸기의 수확 표시](../../../../effects/ripe_glint_frames.tres)를 적용했다. [제목 없는 배경](tiny-forest-landscape.png)은 두 안에 공통으로 쓴다.
+[이전 풍경](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/open-meadow/tiny-forest-landscape.png)을 Godot 4.7.2에서 불러와 [날씨 씬](../../../../../features/world/weather_view.tscn)과 [상추와 딸기의 수확 표시](../../../../effects/ripe_glint_frames.tres)를 적용했다. [제목 없는 배경](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/sunlit-meadow/tiny-forest-landscape.png)은 두 안에 공통으로 쓴다.
 
 그림자와 같은 맑은 날 오전 9시로 설정했다. 배너에서 벚꽃 사이의 햇살이 텐트까지 닿도록 [빛줄기 효과](../../../../../features/world/light_shafts.gdshader)를 높이 120%로 두 겹 겹쳤다. 표시 영역의 왼쪽 위는 (−95, 52), 폭은 510이다. 빛 입자의 순간 위치는 캡처 시각에 따라 달라진다.
 
@@ -22,7 +22,7 @@
 
 ## A안 글씨체 한 줄
 
-내장 ImageGen으로 [A안 로고](round/tiny-forest-logo.png)와 [B안 배너](tall/tiny-forest-920x430.png)를 참고해 배치를 살폈다. 최종 투명 로고는 A안에서 새싹을 포함한 Tiny를 왼쪽으로 84px, Forest를 오른쪽으로 468px, 위로 148px 옮겨 조합했다. 두 단어 사이의 여백은 36px이다. 원본의 불투명 픽셀 122,336개가 모두 일치하며, 배너의 제목 영역 밖은 B안과 동일하다.
+내장 ImageGen으로 [A안 로고](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/sunlit-meadow/round/tiny-forest-logo.png)와 [B안 배너](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/sunlit-meadow/tall/tiny-forest-920x430.png)를 참고해 배치를 살폈다. 최종 투명 로고는 A안에서 새싹을 포함한 Tiny를 왼쪽으로 84px, Forest를 오른쪽으로 468px, 위로 148px 옮겨 조합했다. 두 단어 사이의 여백은 36px이다. 원본의 불투명 픽셀 122,336개가 모두 일치하며, 배너의 제목 영역 밖은 B안과 동일하다.
 
 ### 배치 참고용 프롬프트
 

@@ -265,11 +265,11 @@ TF_REPEAT_HARVEST_FRAMES=/tmp/tiny-forest-lv2 "$GODOT_BIN" --path . --audio-driv
 
 생활 품목 42종은 가방·제작대·목공소·숙련도에서 같은 품목 아이콘을 쓴다. 시설 20종은 설치 미리보기와 필드에서 같은 크기로 보인다. 나무 대문은 통과할 때 열리고, 정원등은 저녁에 켜지며, 길가 좌판은 상품을 진열하면 모습이 바뀐다.
 
-[가방 아이콘 42종](assets/concepts/life-art/applied/bag-all.png) · [채집 숙련도](assets/concepts/life-art/applied/foraging3.png) · [저녁 시설 배치 예시](assets/concepts/life-art/applied/night.png) · [장인의 도끼](assets/concepts/life-art/applied/chop1.png)
+[가방 아이콘 42종](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/life-art/applied/bag-all.png) · [채집 숙련도](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/life-art/applied/foraging3.png) · [저녁 시설 배치 예시](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/life-art/applied/night.png) · [장인의 도끼](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/life-art/applied/chop1.png)
 
 ### 생산 시설
 
-[실제 게임 동작](assets/concepts/production-states/applied/production.gif) · [시설별 원화와 규격](assets/concepts/production-states/README.md)
+[실제 게임 동작](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/production-states/applied/production.gif) · [시설별 원화와 규격](assets/concepts/production-states/README.md)
 
 - **모종판**은 씨앗 한 개를 심으면 새싹과 본잎이 차례로 보인다. 반짝일 때 옆에 갈아 둔 밭이 있으면 E로 옮겨 심는다.
 - **작은 온실**은 계절에 관계없이 네 포기까지 키울 수 있다. 양쪽 창에 심은 작물과 성장 단계가 보이며 다 자란 작물이 있으면 반짝인다.
@@ -288,7 +288,7 @@ TF_REPEAT_HARVEST_FRAMES=/tmp/tiny-forest-lv2 "$GODOT_BIN" --path . --audio-driv
 
 장작과 숯을 섞으면 **먼저 넣은 연료부터** 탄다. 숯불 효과는 숯이 타는 동안에만 적용된다. 연료가 바뀌어도 조리 진행도와 완성 후 쌓인 열은 유지된다. 비가 오거나 직접 불을 끄면 야외 모닥불에 남은 연료는 대기분까지 사라진다.
 
-[숯 굽는 모습](assets/concepts/charcoal-kiln/review/kiln-working.png) · [수령 화면](assets/concepts/charcoal-kiln/review/kiln-ready.png) · [모닥불 요리 화면](assets/concepts/charcoal-kiln/review/firewood-coal-recipe.png) · [조리 규칙](docs/game_design.md#모닥불-요리)
+[숯 굽는 모습](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/charcoal-kiln/review/kiln-working.png) · [수령 화면](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/charcoal-kiln/review/kiln-ready.png) · [모닥불 요리 화면](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/charcoal-kiln/review/firewood-coal-recipe.png) · [조리 규칙](docs/game_design.md#모닥불-요리)
 
 ### 농사 Lv.4 스프링클러
 

@@ -60,6 +60,25 @@ class ArtTests(unittest.TestCase):
                 if spec['category'] == 'items':
                     self.assertIsNotNone(alpha.getbbox(), '아이템 그림이 완전히 투명함')
 
+    def test_dialogue_portraits(self):
+        portraits = ROOT / 'assets/portraits'
+        specs = {entry['path']: entry for entry in CONTRACT['assets']}
+        frames = set()
+        sheets = [portraits / (name + '.png') for name in
+                  ('village_headman', 'shopkeeper', 'woody', 'seongho', 'eunju', 'farmer_thought')]
+        sheets.append(ROOT / 'assets/npcs/sundeok_portrait.png')
+        for path in sheets + sorted(portraits.glob('farm_couple*.png')):
+            with self.subTest(path=path.name), Image.open(path) as sheet:
+                spec = specs[path.relative_to(ROOT).as_posix()]
+                self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), spec['sha256'])
+                width, count = (440, 4) if path in sheets else (560, 1)
+                self.assertEqual(sheet.size, (width * count, 440))
+                for i in range(count):
+                    face = sheet.crop((width * i, 0, width * (i + 1), 440))
+                    self.assertIsNotNone(face.getbbox())
+                    frames.add(face.tobytes())
+        self.assertEqual(len(frames), 32)
+
     def test_couple_front_face_registration(self):
         directory = ROOT / 'assets/npcs'
         with Image.open(directory / 'farm_couple_idle.png') as idle:

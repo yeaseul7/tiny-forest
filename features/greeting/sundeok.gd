@@ -3,6 +3,19 @@ extends AnimatedSprite2D
 const PORTRAIT := preload("res://assets/npcs/sundeok_portrait.png")
 const SPEAKER := "순덕 할머니"
 const LINES := ["아이고, 우리 아가 왔어? 밥은 먹었어?", "난 여기가 참 좋아. 가만히 앉아 있어도 보고 싶은 얼굴들이 다 오잖여."]
+const Daily := preload("res://features/greeting/resident_lines.gd").TEXT
+enum Mood { SMILE, WELCOME, WORRIED, REMINISCE }
+
+static func mood_for(line: String) -> Mood:
+	if line in [LINES[0], Daily["sundeok.5"], Daily["sundeok.home"], Daily["hi.sundeok.5"]]:
+		return Mood.WELCOME
+	if line in [LINES[1], Daily["sundeok.kind"], Daily["sundeok.bench"]]:
+		return Mood.REMINISCE
+	if line in [Daily["sundeok.3"], Daily["sundeok.4"], Daily["sundeok.tired"], Daily["sundeok.often"],
+			Daily["sundeok.rain"], Daily["sundeok.winter"], Daily["sundeok.away"], Daily["sundeok.mark"],
+			"뽀삐야! 안 돼!", "아이고, 미안해서 어쩌나. 우리 뽀삐가 사고를 쳤네."]:
+		return Mood.WORRIED
+	return Mood.SMILE
 
 const YARD_LINES := [
 	"한 바퀴만 더 돌면 누가 오려나?",

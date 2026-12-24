@@ -2,12 +2,12 @@
 
 상점에서 주인공이 딸기밭에 물을 주는 모습과 게임 제목을 한눈에 볼 수 있도록 구성했다. 게임 화면과 별도로 관리하는 검토용 시안이다.
 
-- [가로 배너 920×430](tiny-forest-hero-920x430.png)는 원본의 왼쪽 위 (0, 63)부터 1657×775 영역을 잘라 축소했다.
-- [메인 이미지 1232×706](tiny-forest-hero-1232x706.png)은 [원본 1657×949](tiny-forest-hero-source.png) 전체를 축소했다.
+- [가로 배너 920×430](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/tiny-forest-hero-920x430.png)는 원본의 왼쪽 위 (0, 63)부터 1657×775 영역을 잘라 축소했다.
+- [메인 이미지 1232×706](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/tiny-forest-hero-1232x706.png)은 [원본 1657×949](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/tiny-forest-hero-source.png) 전체를 축소했다.
 
 ## 내장 ImageGen 입력 자료
 
-첫 편집에서는 [기존 포스터](../tiny-forest-main-1232x706.png), [게임 로고](../../../ui/title/logo.png), [마을 전경](../../../ui/title/village.png), [물뿌리개](../../art-direction-v2/approved-style-sources/items.png), [참새](../../art-direction-v2/approved-style-sources/sparrow.png)를 순서대로 참조했다. 물뿌리개는 원화의 (10, 366)에서 319×229 영역만 사용했다. 참새 동작표는 가로 540px로 줄였다.
+첫 편집에서는 [기존 포스터](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/tiny-forest-main-1232x706.png), [게임 로고](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/ui/title/logo.png), [마을 전경](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/ui/title/village.png), [물뿌리개](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/art-direction-v2/approved-style-sources/items.png), [참새](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/art-direction-v2/approved-style-sources/sparrow.png)를 순서대로 참조했다. 물뿌리개는 원화의 (10, 366)에서 319×229 영역만 사용했다. 참새 동작표는 가로 540px로 줄였다.
 
 두 번째 편집에서는 첫 결과와 [주인공 초상화](../../../portraits/farmer_thought.png)를 사용했다. 기존 손글씨를 두 줄로 재해석하고 땋은 머리의 위치를 초상화에 맞췄다.
 

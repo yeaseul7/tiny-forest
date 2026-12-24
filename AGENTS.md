@@ -44,7 +44,7 @@
 
 ## 외부 PNG 에셋 제작·교체 규칙
 
-- 화풍의 우선 기준은 [공식 마을 전체 시안](assets/concepts/art-direction-v2/village-reference.png)이다. 이어서 승인한 종류별 대표 원화, 기존 에셋의 식별 특징, 런타임 연결 규격 순으로 참조한다. 기존 도끼·통나무·그루터기와 인물 비교판은 형태·시점·접점·정체성 참고 자료다. 소재별 색상 기준과 승인 상태는 [아트 디렉션 v2](assets/concepts/art-direction-v2/README.md)에서 관리한다.
+- 화풍의 우선 기준은 [공식 마을 전체 시안](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/art-direction-v2/village-reference.png)이다. 이어서 승인한 종류별 대표 원화, 기존 에셋의 식별 특징, 런타임 연결 규격 순으로 참조한다. 기존 도끼·통나무·그루터기와 인물 비교판은 형태·시점·접점·정체성 참고 자료다. 소재별 색상 기준과 승인 상태는 [아트 디렉션 v2](assets/concepts/art-direction-v2/README.md)에서 관리한다.
 - 신규 원화는 ImageGen 등 이미지 생성 도구나 직접 제작한 픽셀아트를 사용한다. Python·Pillow·SVG·Godot Drawing API 등 코드로 픽셀이나 도형을 조합해 원화를 만들지 않는다. 코드는 크롭·배경 및 알파 정리·프레임 분리와 배치·최근접 리사이징·접점 정렬·규격 검증·비교판 제작에 사용한다. 원화 제작 수단이 없으면 기존 원화를 유지하고 보류 대상을 기록한다.
 - 같은 종류는 승인된 대표 원화를 공통으로 참고해 묶음으로 제작한다. 대표 원화와 환경 조합을 승인받고, 캐릭터는 같은 발선의 정면 비교를 승인받은 뒤 방향별 동작으로 확장한다. 검증한 시트만 게임용 리소스에 연결한다.
 - 캐릭터(player), 지형(terrain), 구조물(structures), 농작물(crops), 아이템(items), UI(ui)를 분리한다. 효과는 effects, 시안은 concepts에 둔다.

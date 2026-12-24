@@ -10,12 +10,9 @@ extends Resource
 @export_range(0.25, 8.0) var shopkeeper_density: float = 1.0
 ## 우디 원본 48×88px을 논리 24×44px로 표시한다.
 @export_range(0.25, 8.0) var woody_density: float = 2.0
-@export_range(0.25, 8.0) var crop_density: float = 1.0
 @export var terrain: Texture2D
 @export var tilled: Texture2D
 @export var wet_tilled: Texture2D
-@export var planted: Texture2D
-@export var wet_planted: Texture2D
 @export var fertilizer: Texture2D
 @export var ripe_glint: SpriteFrames
 @export var sprinkler_head: Texture2D
@@ -66,8 +63,6 @@ func density(texture: Texture2D) -> float:
 		return structure_density
 	if texture == starter_tent or starter_cabins.has(texture) or texture == fence or texture == trees or texture == cherry_trees or texture == christmas_trees or texture == snowman or texture == seed_shop or texture == couple_house or texture == woody_house or texture == headman_house or texture == headman_flag or texture == headman_bench:
 		return structure_density
-	if texture == planted or texture == wet_planted:
-		return crop_density
 	return terrain_density
 
 func starter_home_texture(roof_index: int) -> Texture2D:

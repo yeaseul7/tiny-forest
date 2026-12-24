@@ -27,14 +27,6 @@
     "after": "ad0ab8510354561d18203af7e4773af33d92467d42a27f02c86745242ab87096"
   },
   {
-    "path": "assets/npcs/farm_couple.png",
-    "source": [
-      "assets/concepts/art-direction-v2/character-motion/sources/couple.png"
-    ],
-    "before": "8cb3f905087e9a1f07248be7b10b532060532153b48b58b90bb7aa52522d2a44",
-    "after": "de57b1293361f5d9d5f36bb7eb4b14278878726d3f7f584ce40353ce6737b9ec"
-  },
-  {
     "path": "assets/npcs/farm_couple_porch.png",
     "source": [
       "assets/npcs/farm_couple_idle.png",

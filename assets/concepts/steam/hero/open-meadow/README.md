@@ -1,16 +1,16 @@
 # Tiny Forest 상점 배너 제목 비교
 
-[기존 봄날 시안](../spring-harmony/tiny-forest-920x430.png)에서 텐트 왼쪽의 작은 벚나무와 농부 오른쪽의 작은 초록 나무를 걷어냈다. 두 안 모두 [같은 풍경](tiny-forest-landscape.png)을 쓴다. 큰 나무와 들꽃, 캐릭터, 농장 소품의 위치는 유지했다.
+[기존 봄날 시안](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/spring-harmony/tiny-forest-920x430.png)에서 텐트 왼쪽의 작은 벚나무와 농부 오른쪽의 작은 초록 나무를 걷어냈다. 두 안 모두 [같은 풍경](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/open-meadow/tiny-forest-landscape.png)을 쓴다. 큰 나무와 들꽃, 캐릭터, 농장 소품의 위치는 유지했다.
 
 | 제목 | 가로 배너 | 메인 이미지 | 원본 | 투명 로고 |
 | --- | --- | --- | --- | --- |
-| A안 둥근 두 줄 | [920×430](round/tiny-forest-920x430.png) | [1232×706](round/tiny-forest-1232x706.png) | [1655×950](round/tiny-forest-hero.png) | [580×325](round/tiny-forest-logo.png) |
-| B안 한 줄 대문자 | [920×430](tall/tiny-forest-920x430.png) | [1232×706](tall/tiny-forest-1232x706.png) | [1655×950](tall/tiny-forest-hero.png) | [1024×230](tall/tiny-forest-logo.png) |
+| A안 둥근 두 줄 | [920×430](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/open-meadow/round/tiny-forest-920x430.png) | [1232×706](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/open-meadow/round/tiny-forest-1232x706.png) | [1655×950](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/open-meadow/round/tiny-forest-hero.png) | [580×325](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/open-meadow/round/tiny-forest-logo.png) |
+| B안 한 줄 대문자 | [920×430](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/open-meadow/tall/tiny-forest-920x430.png) | [1232×706](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/open-meadow/tall/tiny-forest-1232x706.png) | [1655×950](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/open-meadow/tall/tiny-forest-hero.png) | [1024×230](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/open-meadow/tall/tiny-forest-logo.png) |
 
 ## 제작 과정
 
-- [기존 배치 목록](../field-assets/layers.json)에서 0부터 세어 2~5번인 두 나무와 바닥 그림자를 제외했다. [기존 배경](../spring-harmony/clearing.png)에 Godot 4.7.2의 [오전 9시 햇빛](../../../../../features/world/weather_view.gd)과 [그림자 셰이더](../../../../../features/world/sun_shadow.gdshader)를 적용해 [나무 두 그루의 그림자를 뺀 배경](morning-ground.png)을 만들었다. 제목을 제외한 57개 레이어를 원래 순서와 크기로 올렸다.
-- 내장 ImageGen으로 각각의 글자를 편집했다. A안은 [기존 로고](../forest-farm/tiny-forest-logo.png)와 나무를 뺀 기존 제목 배너를, B안은 나무를 뺀 기존 제목 배너를 참고했다. 두 시안의 새싹은 이전 로고에서 잘라 다시 배치했다.
+- [기존 배치 목록](../field-assets/layers.json)에서 0부터 세어 2~5번인 두 나무와 바닥 그림자를 제외했다. [기존 배경](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/spring-harmony/clearing.png)에 Godot 4.7.2의 [오전 9시 햇빛](../../../../../features/world/weather_view.gd)과 [그림자 셰이더](../../../../../features/world/sun_shadow.gdshader)를 적용해 [나무 두 그루의 그림자를 뺀 배경](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/open-meadow/morning-ground.png)을 만들었다. 제목을 제외한 57개 레이어를 원래 순서와 크기로 올렸다.
+- 내장 ImageGen으로 각각의 글자를 편집했다. A안은 [기존 로고](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/forest-farm/tiny-forest-logo.png)와 나무를 뺀 기존 제목 배너를, B안은 나무를 뺀 기존 제목 배너를 참고했다. 두 시안의 새싹은 이전 로고에서 잘라 다시 배치했다.
 - A안은 원본 좌표 (538, 87)에 580×325로, B안은 (473, 154)에 732×164로 놓았다. 가로 배너는 (0, 48)에서 1655×774를 잘라 축소했다. 메인 이미지는 원본 전체를 축소했다. 게임 실행용 리소스는 변경하지 않았다.
 
 ## A안 편집 프롬프트
