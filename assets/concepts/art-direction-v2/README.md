@@ -1,6 +1,6 @@
 # Tiny Forest 아트 디렉션 v2
 
-**2026-12-13 아트 디렉션과 대표 시안 승인.** 사용자가 제공한 [마을 전체 시안](village-reference.png)을 최상위 화풍 기준으로 등록했다. 봄 환경과 대표 원화 11종의 방향을 승인받아 같은 기준으로 게임용 원화를 제작한다. 원본 출처, 승인 상태와 해시는 [에셋 계약](../../asset_contract.json)에 기록한다.
+**2026-12-13 아트 디렉션과 대표 시안 승인.** 사용자가 제공한 [마을 전체 시안](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/art-direction-v2/village-reference.png)을 최상위 화풍 기준으로 등록했다. 봄 환경과 대표 원화 11종의 방향을 승인받아 같은 기준으로 게임용 원화를 제작한다. 원본 출처, 승인 상태와 해시는 [에셋 계약](../../asset_contract.json)에 기록한다.
 
 [게임 적용 기록과 실행 화면](runtime-rollout.md)에서 이번 교체 범위와 적용 보류 대상을 확인할 수 있다. 아래는 최초 비교판과 기준 검수 기록이다.
 
@@ -23,10 +23,10 @@
 
 ## 대표 원화와 비교
 
-- [대표 원화 11종 비교판](compare-assets.png)은 각 칸의 위가 기존 원화, 아래가 ImageGen 후보다. 왼쪽 위부터 잔디·길, 마른·젖은 경작토, 집, 상점, 나무·그루터기, 통나무·도끼, 꽃·수풀, 울타리·벤치, 제작대, 주인공 정면, 시금치·씨앗 봉투 순이다. 슬롯마다 보기 좋은 크기로 맞췄다.
-- [주인공 정면 비교](compare-farmer.png)는 좌측 기존 C안과 우측 후보의 양발을 같은 선에 맞췄다. 위는 필드 논리 키로, 아래는 최근접 4배로 배치했다.
-- [봄 마을 화면 비교](compare-spring.png)는 왼쪽이 기존 Godot 실행 화면, 오른쪽이 같은 704×448 프레임에 맞춘 환경 조합 시안이다. 시안은 건물 색과 간판 위치, 빈 공간, 식생 밀도를 검토하는 이미지다. 배치와 명암을 검토한 후 게임용 픽셀 그리드, 충돌과 출입구를 따로 확인한다.
-- [지형·소품 원본](candidates/terrain-and-props.png), [건물·인물·아이콘 원본](candidates/buildings-and-character.png), [봄 조합 원본](candidates/spring-village.png), [제작 프롬프트 원문](generation-prompts.json)을 보관한다. 스크립트는 추출, 참조 조사, 크롭과 비교판 배치에 사용한다.
+- [대표 원화 11종 비교판](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/art-direction-v2/compare-assets.png)은 각 칸의 위가 기존 원화, 아래가 ImageGen 후보다. 왼쪽 위부터 잔디·길, 마른·젖은 경작토, 집, 상점, 나무·그루터기, 통나무·도끼, 꽃·수풀, 울타리·벤치, 제작대, 주인공 정면, 시금치·씨앗 봉투 순이다. 슬롯마다 보기 좋은 크기로 맞췄다.
+- [주인공 정면 비교](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/art-direction-v2/compare-farmer.png)는 좌측 기존 C안과 우측 후보의 양발을 같은 선에 맞췄다. 위는 필드 논리 키로, 아래는 최근접 4배로 배치했다.
+- [봄 마을 화면 비교](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/art-direction-v2/compare-spring.png)는 왼쪽이 기존 Godot 실행 화면, 오른쪽이 같은 704×448 프레임에 맞춘 환경 조합 시안이다. 시안은 건물 색과 간판 위치, 빈 공간, 식생 밀도를 검토하는 이미지다. 배치와 명암을 검토한 후 게임용 픽셀 그리드, 충돌과 출입구를 따로 확인한다.
+- [지형·소품 원본](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/art-direction-v2/candidates/terrain-and-props.png), [건물·인물·아이콘 원본](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/art-direction-v2/candidates/buildings-and-character.png), [봄 조합 원본](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/art-direction-v2/candidates/spring-village.png), [제작 프롬프트 원문](generation-prompts.json)을 보관한다. 스크립트는 추출, 참조 조사, 크롭과 비교판 배치에 사용한다.
 
 건물 후보는 판재와 기둥을 구분하는 따뜻한 명암이 읽힌다. 상점은 간판, 초록 문, 창 진열품의 식별성이 유지되어 두 후보를 기준으로 세부 조정할 수 있다. 경작토 후보는 마른 흙과 젖은 흙의 구분이 잘 보인다. 반복 배치에 들어갈 두둑은 높이와 간격을 다양화하고 대비를 낮춰야 한다. 주인공 후보는 두건과 작업복이 읽히며, 축소 화면에서 땋은 머리 끝과 앞뒤 볼륨은 다시 다듬어야 한다. 봄 조합의 우측 하단 벤치는 현재 밀도와 동선 가독성을 비교하기 위한 소품 예시다.
 
@@ -36,7 +36,7 @@
 
 | 검토 범위 | 기술 계약과 대상 |
 |---|---|
-| 지형·식생·채집 | 지형 PNG 35개와 구조물 시트 내 나무·그루터기 포함. 논리 타일 32×32, 풀과 흙의 좌표별 변형 유지. 마른·젖은 흙의 47종 연결, 경작 8변형, 일반 흙·파종 각 4변형, 밭 테두리 9분할을 검증한다. 계절 설정은 `config/art/default_farm_art.tres`와 연결된 계절 리소스를 참조한다. |
+| 지형·식생·채집 | 지형 PNG 35개와 구조물 시트 내 나무·그루터기 포함. 논리 타일 32×32, 풀과 흙의 좌표별 변형 유지. 마른·젖은 흙의 47종 연결, 경작 8변형, 일반 흙 4변형, 작물 성장 시트 첫 칸의 파종 표시, 밭 테두리 9분할을 검증한다. 계절 설정은 `config/art/default_farm_art.tres`와 연결된 계절 리소스를 참조한다. |
 | 외부 건물·실내·설치물·소품 | 구조물 PNG 38개. 출입구, 문턱, 충돌, 설치 회전, 주민 동선, 가구 앞뒤 순서를 씬과 모델 기준으로 대조한다. 수리 전후 상점 작업대는 둘 다 검토한다. |
 | 주인공·주민·초상화 | 주인공 11개, 주민 19개, 초상화 3개. C안 대기·이동 원본은 48×72에 발점 (24,66), 작업 원본은 72×96에 발점 (36,78), density는 1.5다. 주민별 포즈, 발점과 프레임은 [런타임 규격](../../ASSET_SPEC.md)과 리소스 참조를 함께 본다. 손과 도구는 별도 레이어다. |
 | 작물·씨앗·도구·재료·비료 | 작물 PNG 42개와 아이템 103개. 작물 시트의 32×32 셀, 성장 순서, 반복 수확, 희귀 상태를 유지한다. 수확물·씨앗 봉투·필드 원화는 세 가지 표시 크기에서 대조한다. |
@@ -47,9 +47,9 @@
 
 ## 농지와 카메라
 
-측정 기준은 기본 신작의 64×64 월드와 농장 영역 `(19,24), 26×16`이다. 초기 농지 `(31,31), 3×3`에서 상하좌우로 기존 개간 조건을 적용한 메모리 검수는 **초기 9칸 포함 224칸**에 닿았다. 바운딩 박스는 `(19,24), 18×16`이며, 남서쪽 9×7 잔디 공터에서는 58칸이 이 탐색에 포함됐다. 설치물, 통행로, 채집물과 나무 위치에 따라 실제 개간 가능한 형태가 달라진다. 이 측정과 [배치 확인용 실행 캡처](baseline/village-overview.png)를 바탕으로 메인 길과 고정 장식을 배치하기 전에 확장 동선과 간격을 검토한다.
+측정 기준은 기본 신작의 64×64 월드와 농장 영역 `(19,24), 26×16`이다. 초기 농지 `(31,31), 3×3`에서 상하좌우로 기존 개간 조건을 적용한 메모리 검수는 **초기 9칸 포함 224칸**에 닿았다. 바운딩 박스는 `(19,24), 18×16`이며, 남서쪽 9×7 잔디 공터에서는 58칸이 이 탐색에 포함됐다. 설치물, 통행로, 채집물과 나무 위치에 따라 실제 개간 가능한 형태가 달라진다. 이 측정과 [배치 확인용 실행 캡처](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/art-direction-v2/baseline/village-overview.png)를 바탕으로 메인 길과 고정 장식을 배치하기 전에 확장 동선과 간격을 검토한다.
 
-[세 배율 비교](compare-zoom.png)의 왼쪽부터 [현재 1.00×](baseline/farm-1.00.png), [1.25×](baseline/farm-1.25.png), [1.50×](baseline/farm-1.50.png)이다. 모두 같은 704×448 실행 창이며 상대 비율을 비교한다. 현재 엔진 줌은 이 창에서 약 1.618이다. 1.25×에서는 주인공과 식생이 더 잘 읽히면서 밭 옆 통로가 보인다. 1.50×는 가구와 작물 확인에 유리하고 양쪽 건물 및 길 분기가 더 잘린다. 봄 월드에 반영한 뒤 1.25×를 첫 비교 후보로 재검증한다.
+[세 배율 비교](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/art-direction-v2/compare-zoom.png)의 왼쪽부터 [현재 1.00×](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/art-direction-v2/baseline/farm-1.00.png), [1.25×](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/art-direction-v2/baseline/farm-1.25.png), [1.50×](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/art-direction-v2/baseline/farm-1.50.png)이다. 모두 같은 704×448 실행 창이며 상대 비율을 비교한다. 현재 엔진 줌은 이 창에서 약 1.618이다. 1.25×에서는 주인공과 식생이 더 잘 읽히면서 밭 옆 통로가 보인다. 1.50×는 가구와 작물 확인에 유리하고 양쪽 건물 및 길 분기가 더 잘린다. 봄 월드에 반영한 뒤 1.25×를 첫 비교 후보로 재검증한다.
 
 ## 검증과 후속 적용
 

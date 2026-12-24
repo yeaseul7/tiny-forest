@@ -2,14 +2,9 @@
 
 [ext_resource type="Script" uid="uid://cqrb701prl46i" path="res://config/fertilizer_definition.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://c2ru13wg5a24l" path="res://assets/items/bone_meal.png" id="2"]
-[ext_resource type="Texture2D" uid="uid://cjiymx2mg30sq" path="res://assets/items/held_items.png" id="3"]
 [ext_resource type="Resource" path="res://config/fertilizer_tool.tres" id="4"]
 [ext_resource type="Texture2D" uid="uid://bujjtgpgqoiq2" path="res://assets/items/fertilizer_work.png" id="5"]
 [ext_resource type="SpriteFrames" uid="uid://3a3upkakinyl" path="res://assets/items/fertilizer_frames.tres" id="frames"]
-
-[sub_resource type="AtlasTexture" id="Held"]
-atlas = ExtResource("3")
-region = Rect2(0, 48, 64, 16)
 
 [resource]
 script = ExtResource("1")
@@ -20,7 +15,6 @@ id = "bone_meal"
 display_name = "뼛가루 비료"
 kind = 3
 icon = ExtResource("2")
-held_texture = SubResource("Held")
 work_texture = ExtResource("5")
 sprite_frames = ExtResource("frames")
 buy_price = 10

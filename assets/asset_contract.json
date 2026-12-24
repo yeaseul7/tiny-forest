@@ -1,8 +1,66 @@
 {
   "description": "실제 PNG 조사 결과와 교체 시 검증할 현재 원본 규격. 그림을 생성하는 파일이 아니다.",
   "selected_front_design": "C",
-  "ui_design_reference": "assets/concepts/ui-design-system/reference.jpeg",
+  "archive_commit": "c984770a5cbebc37910c4a968668fa7b3a176d52",
+  "archived_ui_design_reference": "assets/concepts/ui-design-system/reference.jpeg",
   "concepts": [
+    {
+      "path": "assets/concepts/life-art/items/master_axe_frames.tres.template",
+      "source": "기존 벌목용 도끼의 프레임 규격과 master_axe_held.png, master_axe_work.png",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "생활 숙련도 40종 사용자 적용 승인",
+      "status": "장인의 도끼 SpriteFrames 원본",
+      "sha256": "22213e053e1ca434c2c6b30f08de9cecd3d228cd394f159c46e30a84163e73cb"
+    }
+  ],
+  "archived_titles": [
+    {
+      "path": "assets/ui/title/meadow.png",
+      "size": [
+        1655,
+        950
+      ],
+      "source": "assets/concepts/steam/hero/spring-harmony/clearing.png · field-assets/layers.json의 정적 원화와 Godot 오전 9시 그림자 · assets/ui/README.md",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "사용자가 요청한 로고 없는 농장 배경과 물 주기·경작 연출에 기존 원화를 재배치",
+      "status": "이전 메인 화면 물주기 배경 보관",
+      "sha256": "7320368d79b12b3cc57d9502b2a3645bc81bacfc088e8bfe37a1ddef76ae95a6",
+      "category": "ui",
+      "alpha": "hard",
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/ui/title/village.png",
+      "size": [
+        1232,
+        706
+      ],
+      "source": "assets/concepts/steam/hill/arrival/arrival-plain.png",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "주민과 주인공이 언덕에서 마을을 바라보는 배경의 메인 화면 적용 사용자 승인",
+      "status": "이전 메인 화면 마을 배경 보관",
+      "sha256": "8b0562aa2536ac7b4d0d0705e3856b0a96f9700b4f4eeea06df45721fc37f862",
+      "category": "ui",
+      "alpha": "hard",
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/ui/title/logo.png",
+      "size": [
+        484,
+        108
+      ],
+      "source": "assets/concepts/steam/hill/arrival/title-journal-medium.png",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
+      "approval": "획을 보강한 일기체 로고의 메인 화면 적용 사용자 승인",
+      "status": "이전 메인 화면 일기체 로고 보관",
+      "sha256": "dd3c39f6ce220ef62461bfc78a4d5d87a6dd0f7e3397a4f2467c9de2dd26023e",
+      "category": "ui",
+      "alpha": "hard",
+      "mode": "RGBA"
+    }
+  ],
+  "archived_concepts": [
     {
       "path": "assets/concepts/steam/hero/tomato-break/bench-parts-source.png",
       "size": [
@@ -1961,7 +2019,10 @@
     },
     {
       "path": "assets/concepts/steam/tiny-forest-village-source.png",
-      "size": [1654, 951],
+      "size": [
+        1654,
+        951
+      ],
       "source": "ImageGen exec-e87ca7ea-c6d6-4072-bf48-f903d221d221.png · 마을 기준 시안, Steam 1차 시안, 마을회관·텐트·상점 외관 참조",
       "license": "Tiny Forest용 ImageGen 원화",
       "approval": "사용자 검토 전",
@@ -1970,7 +2031,10 @@
     },
     {
       "path": "assets/concepts/steam/tiny-forest-village-1232x706.png",
-      "size": [1232, 706],
+      "size": [
+        1232,
+        706
+      ],
       "source": "assets/concepts/steam/tiny-forest-village-source.png · 중앙 1654×948 영역을 잘라 축소",
       "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
       "approval": "사용자 검토 전",
@@ -1979,7 +2043,10 @@
     },
     {
       "path": "assets/concepts/steam/tiny-forest-source.png",
-      "size": [1655, 950],
+      "size": [
+        1655,
+        950
+      ],
       "source": "ImageGen exec-4625c263-994e-44a0-ad35-2d92fdc77363.png · 마을 기준 시안, 주인공 초상화와 이동 시트, 마을회관과 텐트 외관 참조",
       "license": "Tiny Forest용 ImageGen 원화",
       "approval": "사용자 검토 전",
@@ -1988,7 +2055,10 @@
     },
     {
       "path": "assets/concepts/steam/tiny-forest-main-1232x706.png",
-      "size": [1232, 706],
+      "size": [
+        1232,
+        706
+      ],
       "source": "assets/concepts/steam/tiny-forest-source.png · 상하 각 1px 자른 뒤 축소",
       "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
       "approval": "사용자 검토 전",
@@ -2402,14 +2472,6 @@
       "approval": "생활 숙련도 40종 사용자 적용 승인",
       "status": "생활 숙련도 적용 원화",
       "sha256": "56c235675bec70596d6e1e0d65c6e01f43c03ad5f6c6a95b2e6efd484818f405"
-    },
-    {
-      "path": "assets/concepts/life-art/items/master_axe_frames.tres.template",
-      "source": "기존 벌목용 도끼의 프레임 규격과 master_axe_held.png, master_axe_work.png",
-      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
-      "approval": "생활 숙련도 40종 사용자 적용 승인",
-      "status": "장인의 도끼 SpriteFrames 원본",
-      "sha256": "22213e053e1ca434c2c6b30f08de9cecd3d228cd394f159c46e30a84163e73cb"
     },
     {
       "path": "assets/concepts/life-art/items/master_axe_held.png",
@@ -2941,7 +3003,10 @@
     },
     {
       "path": "assets/concepts/art-direction-v2/character-motion/sources/farmer_ground_rest.png",
-      "size": [2172, 724],
+      "size": [
+        2172,
+        724
+      ],
       "source": "내장 ImageGen exec-576cfcb6-8895-46dc-97ae-ea74497030ce.png. 공식 마을 시안, 농부의 노란 고무줄 정면과 기존 휴식 시트 참조",
       "license": "Tiny Forest용 ImageGen 생성 원화",
       "approval": "승인한 C안 농부의 추가 동작. 사용자 요청으로 제작했으며 새 자세 검토 대기",
@@ -3224,7 +3289,10 @@
     {
       "path": "assets/concepts/starter-tent/camp-bed-side-source.png",
       "category": "concepts",
-      "size": [1254, 1254],
+      "size": [
+        1254,
+        1254
+      ],
       "mode": "RGBA",
       "source": "내장 ImageGen · furniture-source.png의 간이 침대 영역 (394, 383, 162, 206)을 참조해 시점 변경",
       "prompt": "첨부한 간이 침대만 편집해 Tiny Forest 농장 게임의 투명 배경 인벤토리 아이콘 한 개를 제작한다. 원본의 나무 판자와 짧은 각목 다리, 크림 베개 한 개, 접힌 올리브 카키색 담요, 담요 아래쪽의 작은 베이지색 사각 기움 천을 유지한다. 지금의 정면에서 카메라를 수평으로 약 30도만 돌려 머리 쪽이 화면 왼쪽 위, 발치가 오른쪽 아래를 향하게 하고 긴 옆면의 나무 프레임과 다리가 살짝 보이는 입체적인 3/4 시점으로 다시 그린다. 위에서 내려다보는 각도는 유지한다. 가로세로가 비슷한 실루엣. 32×32 논리 픽셀의 매우 작은 게임 스프라이트로 쓸 진짜 저해상도 픽셀아트. 원본에 맞는 짙은 갈색 1픽셀 외곽선, 차분한 올리브와 꿀빛 목재의 큰 명암 덩어리, 좌상단 채광, 굵고 고른 정사각형 픽셀, 단순하고 깔끔한 계단식 윤곽. 전체가 잘림 없이 화면 가운데 크게 들어가게 한다. 바닥과 그림자, 배경, 글자, 테두리 프레임, 다른 사물, 인물은 모두 없앤다. 그라데이션, 안티앨리어싱, 과한 디테일, 3D 렌더링 금지.",
@@ -3250,7 +3318,10 @@
     },
     {
       "path": "assets/concepts/stamina/hud_reference.png",
-      "size": [720, 224],
+      "size": [
+        720,
+        224
+      ],
       "source": "사용자가 첨부한 1570×1002px 시안에서 (40, 80) 기준으로 자른 좌측 상단 HUD",
       "license": "사용자 제공 자료로 Tiny Forest HUD 작업에 사용, 별도 라이선스 미고지",
       "approval": "사용자가 구현 기준으로 지정한 시안",
@@ -5297,51 +5368,6 @@
       "mode": "RGBA"
     },
     {
-      "path": "assets/ui/title/meadow.png",
-      "size": [
-        1655,
-        950
-      ],
-      "source": "assets/concepts/steam/hero/spring-harmony/clearing.png · field-assets/layers.json의 정적 원화와 Godot 오전 9시 그림자 · assets/ui/README.md",
-      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
-      "approval": "사용자가 요청한 로고 없는 농장 배경과 물 주기·경작 연출에 기존 원화를 재배치",
-      "status": "이전 메인 화면 물주기 배경 보관",
-      "sha256": "7320368d79b12b3cc57d9502b2a3645bc81bacfc088e8bfe37a1ddef76ae95a6",
-      "category": "ui",
-      "alpha": "hard",
-      "mode": "RGBA"
-    },
-    {
-      "path": "assets/ui/title/village.png",
-      "size": [
-        1232,
-        706
-      ],
-      "source": "assets/concepts/steam/hill/arrival/arrival-plain.png",
-      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
-      "approval": "주민과 주인공이 언덕에서 마을을 바라보는 배경의 메인 화면 적용 사용자 승인",
-      "status": "이전 메인 화면 마을 배경 보관",
-      "sha256": "8b0562aa2536ac7b4d0d0705e3856b0a96f9700b4f4eeea06df45721fc37f862",
-      "category": "ui",
-      "alpha": "hard",
-      "mode": "RGBA"
-    },
-    {
-      "path": "assets/ui/title/logo.png",
-      "size": [
-        484,
-        108
-      ],
-      "source": "assets/concepts/steam/hill/arrival/title-journal-medium.png",
-      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
-      "approval": "획을 보강한 일기체 로고의 메인 화면 적용 사용자 승인",
-      "status": "이전 메인 화면 일기체 로고 보관",
-      "sha256": "dd3c39f6ce220ef62461bfc78a4d5d87a6dd0f7e3397a4f2467c9de2dd26023e",
-      "category": "ui",
-      "alpha": "hard",
-      "mode": "RGBA"
-    },
-    {
       "path": "assets/structures/woody_blueprint.png",
       "size": [
         81,
@@ -6407,21 +6433,6 @@
       "sha256": "f183856e3f565149b9deb57416c6f14a933064afdcd38f761c7796ab1579fcff"
     },
     {
-      "path": "assets/ui/request_ready.png",
-      "category": "ui",
-      "size": [
-        185,
-        65
-      ],
-      "mode": "RGBA",
-      "alpha": "hard",
-      "source": "내장 ImageGen exec-e8d56cb4-cf1f-47c8-aace-8905a8f4b758.png에서 도장 테두리 분리 및 최근접 축소.",
-      "license": "Tiny Forest용 ImageGen 생성 원화 및 후처리.",
-      "approval": "다국어 도장 시안의 게임 적용 요청.",
-      "status": "의뢰 게시판 납품 가능 도장",
-      "sha256": "40d4960f677e4227e2880c60d474f8abc9533ee8a4d55089050822f93ab4004a"
-    },
-    {
       "path": "assets/ui/request_done.png",
       "category": "ui",
       "size": [
@@ -6844,17 +6855,23 @@
     {
       "path": "assets/npcs/sundeok_portrait.png",
       "size": [
-        72,
-        100
+        1760,
+        440
       ],
-      "source": "assets/concepts/sundeok/approved.png",
-      "license": "Tiny Forest용 생성 원화",
-      "approval": "사용자가 순덕 할머니 시안 확인 후 전신과 초상화 적용을 승인",
-      "status": "마을회관 순덕 할머니",
-      "sha256": "60abab052c0bcb0ec11848d84a378e9aa58652507edec9de8ef6760c155c8ea2",
+      "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · sundeok-0.png, sundeok-1.png, sundeok-2.png, sundeok-3.png",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
+      "approval": "사용자가 이장님 B안과 순덕 할머니 파마머리를 포함한 전체 대화 초상화 32종의 게임 적용을 승인 · 원본 해상도를 유지하고 표시할 때만 축소",
+      "status": "순덕 할머니 · 짧은 은회색 파마와 꽃자수 조끼 · 440×440px 4칸, 왼쪽부터 미소·반가움·걱정·회상",
+      "sha256": "087a7354575695265c216e4b964bed07067994706dc24893c786e18d569a588e",
       "category": "npcs",
       "mode": "RGBA",
-      "alpha": "hard"
+      "alpha": "hard",
+      "source_sha256": [
+        "1956c63b382bac8500838b8fb17039c975ff0e1706a101af9a5e94644a1fb808",
+        "f5a90f790e39b3d0b33c4a2e3ae6247e3854ac681edcd8c50ba5d85b040dd7a7",
+        "cfdc8c86cc0ecc45892aaddb4d6223fcce527c0717c23a78cc1999d63cddfbfd",
+        "95cb2141b4df0c78d1205ef9347d46a3ed8928b0c6ddaf8c6b797ba089e562e9"
+      ]
     },
     {
       "path": "assets/npcs/sundeok_side.png",
@@ -7210,46 +7227,6 @@
       },
       "sha256": "03484d635fc42d8e3927bbaffbbf2b83a6c7776581c3fdba4d9071280d0d24f7",
       "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json"
-    },
-    {
-      "path": "assets/structures/shop_bench_broken.png",
-      "category": "structures",
-      "size": [
-        48,
-        48
-      ],
-      "mode": "RGBA",
-      "alpha": "hard",
-      "source": "assets/concepts/art-direction-v2/approved-style-sources/prop_small.png",
-      "license": "프로젝트용 ImageGen 원화 및 기존 셀·알파 후처리",
-      "approval": "2026-12-13 승인 대표 화풍에 따른 후속 적용",
-      "status": "목재 납품 전 상점 작업대. 오른쪽 앞다리가 부러진 상태.",
-      "previous_art": {
-        "source": "assets/concepts/woody/shop-repair/bench_broken.png",
-        "sha256": "8d8183ee2b90cf8431d24f84f4c53c9224e0b0aedafeb884f2ae963f5920c796"
-      },
-      "sha256": "184ec5bf0ba5298940ba97075289bf5041fc7fee1e7f4c79abeef68fc5f4293b",
-      "production_rule": "assets/concepts/art-direction-v2/production-regions.json"
-    },
-    {
-      "path": "assets/structures/shop_bench_repaired.png",
-      "category": "structures",
-      "size": [
-        48,
-        48
-      ],
-      "mode": "RGBA",
-      "alpha": "hard",
-      "source": "assets/concepts/art-direction-v2/approved-style-sources/prop_small.png",
-      "license": "프로젝트용 ImageGen 원화 및 기존 셀·알파 후처리",
-      "approval": "2026-12-13 승인 대표 화풍에 따른 후속 적용",
-      "status": "목재 납품 후 새 다리와 대각 버팀대를 댄 상점 작업대.",
-      "previous_art": {
-        "source": "assets/concepts/woody/shop-repair/bench_repaired.png",
-        "sha256": "9652d09114a04e2dd899b61bb61baa7bc85bd452a5b92bf7da529410ec6b3cfe"
-      },
-      "sha256": "7d5fb15739481cad7cede9db7207532597cca0366d418d13021bcec769875eeb",
-      "production_rule": "assets/concepts/art-direction-v2/production-regions.json"
     },
     {
       "path": "assets/items/iron_hoe.png",
@@ -7623,151 +7600,191 @@
       "path": "assets/portraits/seongho.png",
       "category": "portraits",
       "size": [
-        128,
-        133
+        1760,
+        440
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "assets/concepts/farm-couple/dialogue-portraits/solo-v2/seongho.png",
-      "license": "Tiny Forest용 ImageGen 원화 및 투명 배경 후처리",
-      "approval": "사용자가 새 은주·성호 단독 일러스트의 게임 적용을 승인",
-      "status": "성호 단독 대화 초상화",
-      "sha256": "bcb93d9db36daa484eadeb8b2e87df19c37a63c3580ea540919ef0b487afc320"
+      "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · seongho-0.png, seongho-1.png, seongho-2.png, seongho-3.png",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
+      "approval": "사용자가 이장님 B안과 순덕 할머니 파마머리를 포함한 전체 대화 초상화 32종의 게임 적용을 승인 · 원본 해상도를 유지하고 표시할 때만 축소",
+      "status": "성호 · 440×440px 4칸, 왼쪽부터 미소·웃음·머쓱함·농담",
+      "sha256": "04d62769d9af4c47307082ff874de2b1c746366ad60a8e384d4d18fbeaa8429c",
+      "source_sha256": [
+        "03c71e6712ef4c734b4a9c30742c955f2b2f05245efc66fbed04022fbc237dc8",
+        "13582f19f895389c16e5a212b929502b27791760bbb1425f90a1ce2c192f50c2",
+        "f0266e02df43440929f7c9392f6dd836bc8fcb1caf58ccbd8705927a6111adb5",
+        "69d29cde7379b8d6057502e942bba625d64f66ff7af12b55b6a663bc235338c7"
+      ]
     },
     {
       "path": "assets/portraits/farmer_thought.png",
       "category": "portraits",
       "size": [
-        70,
-        100
+        1760,
+        440
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "assets/concepts/character-style/farmer-thought.png",
-      "license": "Tiny Forest용 ImageGen 원화 및 검토용 후처리",
-      "approval": "사용자가 100px 속마음 초상화 시안의 게임 적용을 승인",
-      "status": "저녁 초대 후 선물을 고민하는 주인공의 속마음 초상화",
-      "sha256": "2d03ddac273cdf88360999706b6f72629a54b7fa58fac4035dc2aa32f930b7b6"
+      "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · farmer-0.png, farmer-1.png, farmer-2.png, farmer-3.png",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
+      "approval": "사용자가 이장님 B안과 순덕 할머니 파마머리를 포함한 전체 대화 초상화 32종의 게임 적용을 승인 · 원본 해상도를 유지하고 표시할 때만 축소",
+      "status": "주인공 · 앞머리와 땋은 머리 수정본 · 440×440px 4칸, 왼쪽부터 기대·기쁨·호기심·생각",
+      "sha256": "bce542c52275d571cc325ba942e7ab8e0c1f617059dd62c02bbe8b1794c3b790",
+      "source_sha256": [
+        "d9ab6eb8ebb5017c6d043e78d7ae75406bd7eecde5ace4aeab61f05b4e92057f",
+        "9c6e267797ce2781859fc5b26eaccd9c7c498f3394b3317b7952addbf217814c",
+        "db5c4366b76a6d52d5dc2573023335f90be90eb4cc6324209cce3d6ad649882b",
+        "ec485b972cf77f2f2e696f6f3bf28f84f96b9e9091dfaaac7dcdca37c3c8253b"
+      ]
     },
     {
       "path": "assets/portraits/eunju.png",
       "category": "portraits",
       "size": [
-        128,
-        133
+        1760,
+        440
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "assets/concepts/farm-couple/dialogue-portraits/solo-v2/eunju.png",
-      "license": "Tiny Forest용 ImageGen 원화 및 투명 배경 후처리",
-      "approval": "사용자가 새 은주·성호 단독 일러스트의 게임 적용을 승인",
-      "status": "은주 단독 대화 초상화",
-      "sha256": "037500e22230767f5b7d948e57806daff9362fad9e292719a05fbdfe916724d6"
+      "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · eunju-0.png, eunju-1.png, eunju-2.png, eunju-3.png",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
+      "approval": "사용자가 이장님 B안과 순덕 할머니 파마머리를 포함한 전체 대화 초상화 32종의 게임 적용을 승인 · 원본 해상도를 유지하고 표시할 때만 축소",
+      "status": "은주 · 440×440px 4칸, 왼쪽부터 환영·기쁨·서운함·윙크",
+      "sha256": "e4a19afdf49ad4c2becd070e867ac00cb4e40d86acc5b1ca796163bbcd407f14",
+      "source_sha256": [
+        "ef2eede974e88c917ef116311f0fa234adb7d159e0a563a77b14a456cc874e7f",
+        "eda93ebcc2871ff24b3717700bfde3d9df61d8eb2e567bbc236db0e803fc8606",
+        "e26838bbf4f97251f9c8bcc9c5d79de4903ac879678c33516fb56fd90e0afe24",
+        "ecef4ad5c464c3f1e807ef7cb81cd91f79fb7a528249e5e3b6fdbf667965e729"
+      ]
     },
     {
       "path": "assets/portraits/farm_couple.png",
       "category": "portraits",
       "size": [
-        168,
-        133
+        560,
+        440
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "assets/concepts/farm-couple/dialogue-portraits/review/a.png",
-      "license": "Tiny Forest용 ImageGen 원화 및 투명 배경 후처리",
-      "approval": "사용자가 A안을 기본 대화에, B안을 장난치는 대사에 적용하도록 승인",
-      "status": "성호와 은주의 공동 기본 초상화. 화자가 정해진 일반 대화는 단독 초상화 사용",
-      "sha256": "ee36d0218d024ec8dff5c50d973101ba70223e59953a43ac6bf1ae6152e0cfed",
+      "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · couple-0.png",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
+      "approval": "사용자가 이장님 B안과 순덕 할머니 파마머리를 포함한 전체 대화 초상화 32종의 게임 적용을 승인 · 원본 해상도를 유지하고 표시할 때만 축소",
+      "status": "성호와 은주 · 평소",
+      "sha256": "06dfc9a8f917677170ec9b20877cb30ddd7fc02f50d25c28ee0d295042b80574",
       "previous_art": {
         "source": "assets/concepts/farm-couple/dialogue-portraits/couple_shared_source.png",
         "approval": "2026-12-13 사용자가 공동 초상화 시안을 그대로 적용하도록 승인",
         "sha256": "63fc193cf662a36ea70a958ff1b0eaf4aebc8da263cde8b2f35b917397979769"
-      }
+      },
+      "source_sha256": [
+        "09f027b012f106bcb6a4d9d6387e912caa9e73e30aaf7e686e59ea79910c539f"
+      ]
     },
     {
       "path": "assets/portraits/farm_couple_happy.png",
       "category": "portraits",
       "size": [
-        168,
-        133
+        560,
+        440
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "assets/concepts/farm-couple/dialogue-portraits/accept_source.png",
-      "license": "Tiny Forest용 ImageGen 원화 및 투명 배경 후처리",
-      "approval": "사용자 승인 A안을 바탕으로 요청받은 식사 초대 수락 표정 추가",
-      "status": "저녁 초대 수락에 기뻐하는 성호와 은주 대화 초상화",
-      "sha256": "98bc2a5889d13cf970c2ef15d580be07cec3f9654495f61967900c582a11338c"
+      "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · couple-1.png",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
+      "approval": "사용자가 이장님 B안과 순덕 할머니 파마머리를 포함한 전체 대화 초상화 32종의 게임 적용을 승인 · 원본 해상도를 유지하고 표시할 때만 축소",
+      "status": "성호와 은주 · 기쁨",
+      "sha256": "765e54895abd33b741474bdafa711aeae4a3c46d2ab8f93be4c6cda7ea0ea26a",
+      "source_sha256": [
+        "d73131dae1fd1a83440bf1a0ebab21237d4888437548f54f8765ec79039e1e58"
+      ]
     },
     {
       "path": "assets/portraits/farm_couple_disappointed.png",
       "category": "portraits",
       "size": [
-        168,
-        133
+        560,
+        440
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "assets/concepts/farm-couple/dialogue-portraits/decline_source.png",
-      "license": "Tiny Forest용 ImageGen 원화 및 투명 배경 후처리",
-      "approval": "사용자 승인 A안을 바탕으로 요청받은 식사 초대 거절 표정 추가",
-      "status": "저녁 초대 거절에 살짝 아쉬워하는 성호와 은주 대화 초상화",
-      "sha256": "27f9f1cfd7fb6abdd34c922ccb6711475a236252f985a9964ff4784a0a26b25a"
+      "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · couple-2.png",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
+      "approval": "사용자가 이장님 B안과 순덕 할머니 파마머리를 포함한 전체 대화 초상화 32종의 게임 적용을 승인 · 원본 해상도를 유지하고 표시할 때만 축소",
+      "status": "성호와 은주 · 서운함",
+      "sha256": "546084f70513e02d6e3dac065b99a8a5e6351ed96af234e5684192064110fa05",
+      "source_sha256": [
+        "1dda31eb0fb4a8440e623f04543d93294b677969597da816c7463db4112dfea5"
+      ]
     },
     {
       "path": "assets/portraits/farm_couple_playful.png",
       "category": "portraits",
       "size": [
-        168,
-        133
+        560,
+        440
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "assets/concepts/farm-couple/dialogue-portraits/review/b.png",
-      "license": "Tiny Forest용 ImageGen 원화 및 투명 배경 후처리",
-      "approval": "사용자가 A안을 기본 대화에, B안을 장난치는 대사에 적용하도록 승인",
-      "status": "성호와 은주가 장난치는 표정",
-      "sha256": "2109ed00bdc87ef4c187789c57f3f01486b7125ae3984e925e1bf7c1eeee711b"
+      "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · couple-3.png",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
+      "approval": "사용자가 이장님 B안과 순덕 할머니 파마머리를 포함한 전체 대화 초상화 32종의 게임 적용을 승인 · 원본 해상도를 유지하고 표시할 때만 축소",
+      "status": "성호와 은주 · 장난",
+      "sha256": "5eb5032706223e7c4220185e2b57023863c80316b153307d8c9c53a3dad541b1",
+      "source_sha256": [
+        "907a39cfbb391bf453c2cfc227a054b6e6f2ffc7fbac1babbb91b2b56395c06e"
+      ]
     },
     {
       "path": "assets/portraits/woody.png",
       "category": "portraits",
       "size": [
-        512,
-        133
+        1760,
+        440
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "assets/concepts/art-direction-v2/approved-style-sources/portrait_woody_black_hair.png",
-      "license": "프로젝트용 ImageGen 원화 및 기존 셀·알파 후처리",
-      "approval": "2026-12-16 사용자가 흑발 정면을 승인하고 모든 방향·작업과 대화 일러스트 교체를 요청",
-      "status": "128×133px 4칸. 왼쪽부터 기본·기쁨·놀람·걱정. 아래 정렬.",
+      "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · woody-0.png, woody-1.png, woody-2.png, woody-3.png",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
+      "approval": "사용자가 이장님 B안과 순덕 할머니 파마머리를 포함한 전체 대화 초상화 32종의 게임 적용을 승인 · 원본 해상도를 유지하고 표시할 때만 축소",
+      "status": "우디 · 낮게 묶은 머리 · 440×440px 4칸, 왼쪽부터 평소·쑥스러움·놀람·고민",
       "previous_art": {
         "source": "내장 ImageGen exec-28fdf9df-60af-4c2c-a90b-546829113b2c.png. 사용자 제공 우디 설정화, 필드 정면, 이장님과 상점 주인의 초상화를 참조.",
         "sha256": "7e076b4f619308c730dc7a109968320d64cad57a77c0324a5b3988fc6e7f586a"
       },
-      "sha256": "de513e1d9696a4a99b04656c2f23f67062dfb68066076db86a14be7254ec9866",
-      "production_rule": "assets/concepts/art-direction-v2/production-regions.json"
+      "sha256": "221740218d601862960f6493404546a8b9301a7d708fc41bb81533d146b94edc",
+      "source_sha256": [
+        "462f5ab1e58ea9bec9c72b34d02270c5b08647003681ea1f8ac8a33f39850cca",
+        "21409472953eca43f911f6c7d8f18ee8bb5a65da97a39c29fd015800c5465520",
+        "894821d67d97701816dde701bb94c455ac0d12685c7d6d812a9a4fb1735128a4",
+        "797232cac9312f443072bd504f4ad6a4c0f9546199891672076e43f596a334d7"
+      ]
     },
     {
       "path": "assets/portraits/village_headman.png",
       "category": "portraits",
       "size": [
-        128,
-        133
+        1760,
+        440
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "assets/concepts/art-direction-v2/approved-style-sources/portrait_headman.png",
-      "license": "프로젝트용 ImageGen 원화 및 기존 셀·알파 후처리",
-      "approval": "2026-12-13 승인 대표 화풍에 따른 후속 적용",
-      "status": "128×133px 투명 대화 초상화. 남색 모자·둥근 안경·주황 옷깃·장부.",
+      "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · headman-0.png, headman-1.png, headman-2.png, headman-3.png",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
+      "approval": "사용자가 이장님 B안과 순덕 할머니 파마머리를 포함한 전체 대화 초상화 32종의 게임 적용을 승인 · 원본 해상도를 유지하고 표시할 때만 축소",
+      "status": "이장님 B안 · 마른 체형과 그을린 피부 · 440×440px 4칸, 왼쪽부터 평소·웃음·능청·진지함",
       "previous_art": {
         "source": "내장 ImageGen exec-a2c40d23-d645-4039-9602-2eb2562e737c.png · 이장님 기준 정면 참조.",
         "sha256": "7c8a208aeffb39bb72d7c423b83b390b5c56dea27bce9a7fa384597ddeeec08d"
       },
-      "sha256": "255e63345f6e3adc5fc32f2a815c1a244290a7b5103330975b4978ba99704654",
-      "production_rule": "assets/concepts/art-direction-v2/production-regions.json"
+      "sha256": "365ce89e9e6545a3e76aa025b889627aa5f3da3b9d278eb89da64ffae493c9ea",
+      "source_sha256": [
+        "5b04b82cebab558ec967aca1339636fac5ca1645b6110c730b23c91021194943",
+        "d1039ea139ad48f39d072bd04a5ae413b21cdfa46a6fef4bbb16efe3007d7882",
+        "21d31ddaddc6afd38f4e16ce6d05dfc088792eeb36e3c1489aaff2ce02d0fab3",
+        "7f310e7579052945665293631e3872869ac78d3e827fc2a8f0a05799340d4743"
+      ]
     },
     {
       "path": "assets/structures/seasons/winter/christmas_trees.png",
@@ -7966,32 +7983,6 @@
       "production_rule": "assets/concepts/art-direction-v2/production-regions.json"
     },
     {
-      "path": "assets/crops/planted_overlay.png",
-      "category": "crops",
-      "size": [
-        128,
-        32
-      ],
-      "mode": "RGBA",
-      "alpha": "hard",
-      "status": "사용자 제공 참고 이미지의 농지 도안을 적용",
-      "source": "assets/concepts/soil/reference.png",
-      "license": "사용자 제공 이미지. 별도 라이선스 정보 없음."
-    },
-    {
-      "path": "assets/crops/wet_planted_overlay.png",
-      "category": "crops",
-      "size": [
-        128,
-        32
-      ],
-      "mode": "RGBA",
-      "alpha": "hard",
-      "status": "사용자 제공 참고 이미지의 농지 도안을 적용",
-      "source": "assets/concepts/soil/reference.png",
-      "license": "사용자 제공 이미지. 별도 라이선스 정보 없음."
-    },
-    {
       "path": "assets/items/fertilizer.png",
       "category": "items",
       "size": [
@@ -8028,17 +8019,6 @@
       "size": [
         288,
         256
-      ],
-      "mode": "RGBA",
-      "alpha": "hard",
-      "status": "기존 임시 PNG · 승인 에셋으로 교체 대기"
-    },
-    {
-      "path": "assets/items/held_items.png",
-      "category": "items",
-      "size": [
-        64,
-        64
       ],
       "mode": "RGBA",
       "alpha": "hard",
@@ -8167,7 +8147,10 @@
     {
       "path": "assets/player/c_farmer/ground_rest.png",
       "category": "player",
-      "size": [192, 72],
+      "size": [
+        192,
+        72
+      ],
       "mode": "RGBA",
       "alpha": "hard",
       "status": "필드 바닥 휴식 전용 양반다리 4프레임",
@@ -8831,21 +8814,26 @@
       "path": "assets/portraits/shopkeeper.png",
       "category": "portraits",
       "size": [
-        576,
-        224
+        1760,
+        440
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "assets/concepts/art-direction-v2/approved-style-sources/portrait_shop.png",
-      "license": "프로젝트용 ImageGen 원화 및 기존 셀·알파 후처리",
-      "status": "상점·농장 방문 공용. 평상·기쁨·놀람·걱정 순서의 144×224px 초상화.",
-      "approval": "2026-12-13 승인 대표 화풍에 따른 후속 적용",
+      "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · shopkeeper-0.png, shopkeeper-1.png, shopkeeper-2.png, shopkeeper-3.png",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
+      "status": "상점 주인 · 짧은 회색 머리와 파란 앞치마 · 440×440px 4칸, 왼쪽부터 맞이·기쁨·놀람·난처함",
+      "approval": "사용자가 이장님 B안과 순덕 할머니 파마머리를 포함한 전체 대화 초상화 32종의 게임 적용을 승인 · 원본 해상도를 유지하고 표시할 때만 축소",
       "previous_art": {
         "source": "assets/concepts/farm-shop/shopkeeper_pink_moods_source.png. 승인된 초상화를 기준으로 ImageGen에서 네 표정을 제작.",
         "sha256": "79f58fc2062b9a05433744e8d3b16b216fd49991804f2d227f82fcc24d5a5313"
       },
-      "sha256": "51181178a76a137cccaa64e276def488a60b995e89d00cbdb92e4ad5e48a753f",
-      "production_rule": "assets/concepts/art-direction-v2/production-regions.json"
+      "sha256": "e7b34dfa11545ed3f89437f88a0afb678fa4f81ae0eed847666352d0ae9a9a7e",
+      "source_sha256": [
+        "6f6865d5c769b9a1a950c10e7e7bb15581e688f007895322e30d1235cc1d7e9c",
+        "085a55ac33b56788edd1100d9badd02a44bb751cce2e639b19968aa1694ae71e",
+        "c761c1027be99a7278a0affac3fcf6997e11a97068140cb95dee44e1c22388d8",
+        "f0c73a298207104b9a0a022b4f6dbafff8f8c114a210716f66008408090408bc"
+      ]
     },
     {
       "path": "assets/ui/shop_coin.png",
@@ -9673,34 +9661,6 @@
       "license": "프로젝트용 ImageGen 제작 원화.",
       "status": "제작 시스템용 게임 에셋",
       "approval": "괭이·벌목용 도끼·목조 제작대 및 숙련도·레시피 아이콘 신규 제작 요청"
-    },
-    {
-      "path": "assets/ui/skill_logging.png",
-      "category": "ui",
-      "size": [
-        32,
-        32
-      ],
-      "mode": "RGBA",
-      "alpha": "hard",
-      "source": "assets/concepts/crafting/source.png",
-      "license": "프로젝트용 ImageGen 제작 원화.",
-      "status": "제작 시스템용 게임 에셋",
-      "approval": "괭이·벌목용 도끼·목조 제작대 및 숙련도·레시피 아이콘 신규 제작 요청"
-    },
-    {
-      "path": "assets/ui/skill_arm_strength.png",
-      "category": "ui",
-      "size": [
-        24,
-        24
-      ],
-      "mode": "RGBA",
-      "alpha": "hard",
-      "source": "assets/concepts/crafting/arm_strength_source.png",
-      "license": "프로젝트용 ImageGen 제작 원화.",
-      "status": "벌목 Lv.2 팔힘 증가 보상 아이콘",
-      "approval": "굽힌 팔과 알통 픽셀아트 시안에 사용자 ‘이 팔 아이콘으로 적용’ 승인"
     },
     {
       "path": "assets/ui/skill_foraging.png",
@@ -12909,26 +12869,6 @@
       "production_rule": "assets/concepts/art-direction-v2/production-regions.json"
     },
     {
-      "path": "assets/npcs/farm_couple.png",
-      "category": "npcs",
-      "size": [
-        48,
-        41
-      ],
-      "mode": "RGBA",
-      "alpha": "hard",
-      "status": "아트 디렉션 v2 인물·도구 동작",
-      "source": "assets/concepts/art-direction-v2/character-motion/sources/couple.png",
-      "license": "Tiny Forest용 생성 원화와 승인된 도구 원화",
-      "approval": "2026-12-13 사용자가 승인한 아트 디렉션에 맞춘 인물 동작 적용 요청",
-      "motion_art": {
-        "previous_source": "assets/concepts/farm-couple/couple_front.png",
-        "previous_sha256": "8cb3f905087e9a1f07248be7b10b532060532153b48b58b90bb7aa52522d2a44"
-      },
-      "sha256": "de57b1293361f5d9d5f36bb7eb4b14278878726d3f7f584ce40353ce6737b9ec",
-      "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json"
-    },
-    {
       "path": "assets/npcs/farm_couple_idle.png",
       "category": "npcs",
       "size": [
@@ -13182,7 +13122,10 @@
     {
       "path": "assets/ui/stamina_sprout.png",
       "category": "ui",
-      "size": [12, 10],
+      "size": [
+        12,
+        10
+      ],
       "mode": "RGBA",
       "alpha": "hard",
       "status": "프로필 옆 두 잎 새싹",
@@ -13194,7 +13137,10 @@
     {
       "path": "assets/ui/stamina_fill.png",
       "category": "ui",
-      "size": [49, 8],
+      "size": [
+        49,
+        8
+      ],
       "mode": "RGBA",
       "alpha": "hard",
       "status": "기력 막대의 올리브색 채움",

@@ -4,19 +4,19 @@ Steam 상점 검토용 시안이다. 텐트와 회관 사이에 작은 밭을 �
 
 | 용도 | 완성본 | 원본 | 로고 좌상단 | 로고 크기 |
 | --- | --- | --- | --- | --- |
-| 헤더 캡슐 | [920×430](tiny-forest-header-920x430.png) | [1833×858](header-source.png) | (226, 39) | 382×77 |
-| 메인 캡슐 | [1232×706](tiny-forest-main-1232x706.png) | [1657×949](main-source.png) | (291, 54) | 646×131 |
-| 작은 캡슐 | [462×174](tiny-forest-small-462x174.png) | [2042×770](small-source.png) | (13, 34) | 326×66 |
+| 헤더 캡슐 | [920×430](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/spring-hanok/tiny-forest-header-920x430.png) | [1833×858](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/spring-hanok/header-source.png) | (226, 39) | 382×77 |
+| 메인 캡슐 | [1232×706](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/spring-hanok/tiny-forest-main-1232x706.png) | [1657×949](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/spring-hanok/main-source.png) | (291, 54) | 646×131 |
+| 작은 캡슐 | [462×174](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/spring-hanok/tiny-forest-small-462x174.png) | [2042×770](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/spring-hanok/small-source.png) | (13, 34) | 326×66 |
 
 [Steamworks 상점 이미지 규격](https://partner.steamgames.com/doc/store/assets/standard)에 따라 세 비율로 별도 제작했다. 작은 캡슐의 제목은 184×69와 120×45로도 점검했다. [라이브러리 히어로](https://partner.steamgames.com/doc/store/assets)는 3840×1240의 별도 이미지다.
 
 ## 제작과 배치
 
-내장 ImageGen으로 배경 세 장과 로고를 분리 제작했다. [투명 로고](tiny-forest-logo.png)는 [생성 원본](logo-source.png)의 알파를 128 기준으로 정리하고 (77, 151)부터 2019×409 영역을 잘랐다. Godot 4.7.2에서 배경과 투명 로고를 각각 최근접 방식으로 위 표의 크기에 맞춘 뒤 배치했다. 각 배경은 전 영역을 사용했다. 완성본은 투명도 없는 RGB PNG다.
+내장 ImageGen으로 배경 세 장과 로고를 분리 제작했다. [투명 로고](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/spring-hanok/tiny-forest-logo.png)는 [생성 원본](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/spring-hanok/logo-source.png)의 알파를 128 기준으로 정리하고 (77, 151)부터 2019×409 영역을 잘랐다. Godot 4.7.2에서 배경과 투명 로고를 각각 최근접 방식으로 위 표의 크기에 맞춘 뒤 배치했다. 각 배경은 전 영역을 사용했다. 완성본은 투명도 없는 RGB PNG다.
 
 ## 참조 자료
 
-- 사용자가 첨부한 920×430 봄 배너와 [기존 한 줄 로고](../sunlit-meadow/single-line/tiny-forest-logo.png)
+- 사용자가 첨부한 920×430 봄 배너와 [기존 한 줄 로고](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/sunlit-meadow/single-line/tiny-forest-logo.png)
 - [주인공 얼굴](../../../../portraits/farmer_thought.png)과 [필드 동작](../../../../player/c_farmer/movement.png)
 - [마을회관](../../../../structures/village_hall/house.png), [텐트](../../../../structures/starter_tent/exterior.png), [이장님](../../../../npcs/village_headman.png)
 

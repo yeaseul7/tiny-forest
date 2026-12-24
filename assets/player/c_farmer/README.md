@@ -1,6 +1,6 @@
 # C안 게임용 캐릭터
 
-사용자가 선택한 C안을 기반으로 내장 image_gen으로 원본 시트를 제작했다. 이전 도형 생성기의 원화는 사용하지 않았다. sources/의 PNG와 prompts.json은 제작 원본·프롬프트 기록이며 .gdignore로 런타임 임포트에서 제외한다.
+사용자가 선택한 C안을 기반으로 내장 image_gen으로 원본 시트를 제작했다. 이전 도형 생성기의 원화는 사용하지 않았다. 제작에 사용한 [원본 PNG](https://github.com/yeaseul7/tiny-forest/tree/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/player/c_farmer/sources)는 이전 커밋에 보관하고, 제작 프롬프트는 `sources/prompts.json`에 남긴다.
 
 현재 문서는 C안 런타임의 연결 규격이다. v2 동작의 제작·검증과 실행 화면은 [인물 동작과 농기구](../../concepts/art-direction-v2/character-motion/README.md)에 기록한다.
 

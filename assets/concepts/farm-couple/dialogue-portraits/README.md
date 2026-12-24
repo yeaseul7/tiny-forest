@@ -8,16 +8,16 @@
 
 생성 원본의 투명 여백과 알파를 정리하고 128×133px의 동일한 캔버스에 최근접으로 축소했다. 두 초상화의 모자 위쪽과 몸통 아래쪽을 같은 높이에 맞췄다. 실제 Godot 대화창에서 기존 표시와 시안을 비교했다.
 
-[기존·성호·은주 대화 비교](dialogue-comparison.png) · [우디와 이장님을 포함한 초상화 비교](portrait-lineup.png)
+[기존·성호·은주 대화 비교](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/farm-couple/dialogue-portraits/dialogue-comparison.png) · [우디와 이장님을 포함한 초상화 비교](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/farm-couple/dialogue-portraits/portrait-lineup.png)
 
 ## 부부를 나란히 배치한 시안
 
 성호를 왼쪽, 은주를 오른쪽에 같은 높이로 놓은 198×133px 투명 시트다. 이름표와 대사만 화자에 맞춰 바뀌고, 두 사람은 한 화면에 계속 보인다. 704×448과 480×360 창의 실제 대화창에서 네 언어의 본문이 영역 안에 들어오는지 확인했다.
 
-[두 화자의 대화창 비교](together-dialogue-comparison.png)
+[두 화자의 대화창 비교](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/farm-couple/dialogue-portraits/together-dialogue-comparison.png)
 
 ## 한 장면으로 그린 부부 초상화 시안
 
 내장 ImageGen에 공식 마을 시안, 우디 초상화, 성호와 은주의 개별 초상화 원본을 함께 참조했다. 프롬프트는 성호가 왼쪽 반걸음 뒤에 서고 은주가 오른쪽에서 앞치마에 손을 얹은 한 장면이다. 기존 모자와 복장, 허리 위 구도, 좌상단 빛, 짙은 갈색 계단형 외곽선을 유지한다. 바탕은 투명하게 정리해 168×133px로 맞췄다.
 
-[공동 초상화 PNG](couple_shared.png) · [생성 원본](couple_shared_source.png) · [Godot 대화창 시안](couple-shared-dialogue.png)
+[공동 초상화 PNG](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/farm-couple/dialogue-portraits/couple_shared.png) · [생성 원본](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/farm-couple/dialogue-portraits/couple_shared_source.png) · [Godot 대화창 시안](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/farm-couple/dialogue-portraits/couple-shared-dialogue.png)

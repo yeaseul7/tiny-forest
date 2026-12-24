@@ -8,7 +8,7 @@
 
 봄 작물 4종의 승인된 PNG는 `spring/{작물}_stages.png`에 있다. 각 시트는 32×32 셀 5장이며 왼쪽부터 파종·발아·새싹·성장 중·수확 적기 순서다. FarmView는 칸별 성장 단계에 해당하는 셀을 표시한다. 씨앗 주머니와 수확물 아이콘은 각각 `assets/items/spring/{작물}_seed.png`, `{작물}_produce.png`이다. 손에 든 봉투와 작업 애니메이션은 네 씨앗이 공유한다.
  
-성숙 표시는 [별빛 PNG](../effects/ripe_glint.png)와 [반복 애니메이션](../effects/ripe_glint_frames.tres)을 사용한다. 내장 이미지 생성 도구로 만든 [원화](../concepts/effects/ripe_glint.png)를 크기별로 분리해 9×9px 프레임에 맞췄다.
+성숙 표시는 [별빛 PNG](../effects/ripe_glint.png)와 [반복 애니메이션](../effects/ripe_glint_frames.tres)을 사용한다. 내장 이미지 생성 도구로 만든 [원화](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/effects/ripe_glint.png)를 크기별로 분리해 9×9px 프레임에 맞췄다.
 
 원화 제작 요청문은 다음과 같다.
 

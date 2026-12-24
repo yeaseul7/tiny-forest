@@ -1,6 +1,10 @@
 extends RefCounted
 
 enum Topic { INTRO, TEA, GARDEN, SUMMER, RAIN, WINDOW, AFTER_RAIN, WAITING }
+enum EunjuMood { WELCOME, HAPPY, SAD, WINK }
+enum SeonghoMood { SMILE, HAPPY, SHEEPISH, JOKING }
+const Portrait := preload("res://features/greeting/portrait_motion.gd")
+const Daily := preload("res://features/greeting/resident_lines.gd").TEXT
 
 const PORTRAIT := preload("res://assets/portraits/farm_couple.png")
 const EUNJU_PORTRAIT := preload("res://assets/portraits/eunju.png")
@@ -120,9 +124,23 @@ static func portrait_for(line: String, speaker: String) -> Texture2D:
 	if line in DINNER_REPLIES.decline:
 		return DISAPPOINTED_PORTRAIT
 	if speaker == EUNJU:
-		return EUNJU_PORTRAIT
+		var mood := EunjuMood.WELCOME
+		if line in [WELCOME, GIFT_REPLIES.crop[0], GIFT_REPLIES.rare_crop[0], Daily["eunju.crop"]]:
+			mood = EunjuMood.HAPPY
+		elif line in [Daily["eunju.4"], Daily["eunju.away"], Daily["eunju.decline"]]:
+			mood = EunjuMood.SAD
+		elif line in [PACK_LUNCH, PREPARING_DINNER, Daily["eunju.lettuce"]]:
+			mood = EunjuMood.WINK
+		return Portrait.face(EUNJU_PORTRAIT, mood)
 	if speaker == SEONGHO:
-		return SEONGHO_PORTRAIT
+		var mood := SeonghoMood.SMILE
+		if line in [TAKE_HOME, GIFT_REPLIES.crop[1], GIFT_REPLIES.rare_crop[1], Daily["seongho.harvest"]]:
+			mood = SeonghoMood.HAPPY
+		elif line in [OUTDOOR_GREETING[0][1][0], Daily["seongho.fence"], Daily["seongho.chest"]]:
+			mood = SeonghoMood.SHEEPISH
+		elif line in [DINNER[1], Daily["seongho.4"], Daily["seongho.5"], Daily["seongho.water"]]:
+			mood = SeonghoMood.JOKING
+		return Portrait.face(SEONGHO_PORTRAIT, mood)
 	return PORTRAIT
 
 func _gift_kind(inventory: RefCounted, id: String) -> String:

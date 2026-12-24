@@ -2,13 +2,13 @@
 
 ## 승인용 시안
 
-[발선 비교판](comparison.png)의 열은 기존 정면, 대기 첫 자세, 행동 첫 자세 순이다. 세 행은 이장님, 상점 주인, 우디 순이며 우디의 행동 칸에는 실내 대패질이 보인다. [세 주민 동작 미리보기](animation_preview.gif)는 각자의 지정 속도로 대기 한 주기와 행동 한 번을 보여준다. 두 비교 이미지는 필드 논리 배율에서 최근접 3배로 확대했다.
+[발선 비교판](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/npc-idle/comparison.png)의 열은 기존 정면, 대기 첫 자세, 행동 첫 자세 순이다. 세 행은 이장님, 상점 주인, 우디 순이며 우디의 행동 칸에는 실내 대패질이 보인다. [세 주민 동작 미리보기](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/npc-idle/animation_preview.gif)는 각자의 지정 속도로 대기 한 주기와 행동 한 번을 보여준다. 두 비교 이미지는 필드 논리 배율에서 최근접 3배로 확대했다.
 
 | 주민 | 대기 시트 · 게임 배율 GIF | 행동 시트 · 게임 배율 GIF |
 |---|---|---|
-| 이장님 | [숨쉬기](headman_idle.png) · [반복](headman_idle.gif) | [끄덕이기](headman_nod.png) · [1회](headman_nod.gif) |
-| 상점 주인 | [손 모으고 흔들기](shopkeeper_idle.png) · [반복](shopkeeper_idle.gif) | [앞치마 털기](shopkeeper_dust.png) · [1회](shopkeeper_dust.gif) |
-| 우디 | [나무토막 살피기](woody_idle.png) · [반복](woody_idle.gif) | [실내 대패질](../../npcs/woody_plane.png) · [마당 장작 패기](../../npcs/woody_split.png) |
+| 이장님 | [숨쉬기](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/npc-idle/headman_idle.png) · [반복](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/npc-idle/headman_idle.gif) | [끄덕이기](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/npc-idle/headman_nod.png) · [1회](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/npc-idle/headman_nod.gif) |
+| 상점 주인 | [손 모으고 흔들기](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/npc-idle/shopkeeper_idle.png) · [반복](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/npc-idle/shopkeeper_idle.gif) | [앞치마 털기](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/npc-idle/shopkeeper_dust.png) · [1회](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/npc-idle/shopkeeper_dust.gif) |
+| 우디 | [나무토막 살피기](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/npc-idle/woody_idle.png) · [반복](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/npc-idle/woody_idle.gif) | [실내 대패질](../../npcs/woody_plane.png) · [마당 장작 패기](../../npcs/woody_split.png) |
 
 이 폴더의 생성 원본은 각각 2172×724px이며 칸 여백이 일정하지 않다. [변환 스크립트](prepare.py)는 상점 주인과 우디의 각 포즈에서 두 신발 중심으로 움직이는 부분을 정렬하고 최근접으로 축소한다. 이장님의 두 시트는 기존 정면의 셔츠와 머리를 원래 크기에서 정수 픽셀만큼 이동한다. 끄덕임에서 머리는 0·1·2·0px 내려간다. 세 주민 모두 기존 정면의 얼굴·팔레트·발을 재사용하며, 이장님과 상점 주인은 행동을 마치면 대기의 첫 자세로 돌아온다. 우디의 작업 시트는 [목공 동작 제작 스크립트](../woody/work/prepare.py)에서 따로 만든다. 프로젝트 루트에서 `.venv/bin/python assets/concepts/npc-idle/prepare.py`로 시트와 미리보기를 재현할 수 있다.
 
@@ -47,9 +47,9 @@ GPT가 정확한 픽셀 크기로 그리기 어려우면 **칸 크기의 정수�
 
 | 순서 | 공통 | 이장님 | 상점 주인 | 우디 |
 |---|---|---|---|---|
-| 1 | [승인된 화풍 비교판](../farm-shop/shopkeeper_farmer_style_comparison.png) (아래쪽 전신) | | | |
+| 1 | [승인된 화풍 비교판](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/farm-shop/shopkeeper_farmer_style_comparison.png) (아래쪽 전신) | | | |
 | 2 | | [정면 대기](../../npcs/village_headman.png) | [정면 대기](../../npcs/shopkeeper.png) | [정면 대기](../../npcs/woody.png) |
-| 3 | [세 인물 발선 비교판](../character-style/proposed_field_lineup.png) | [걷기 시트](../../npcs/village_headman_walk.png) | [걷기 시트](../../npcs/shopkeeper_walk.png) | [걷기 시트](../../npcs/woody_walk.png) |
+| 3 | [세 인물 발선 비교판](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/character-style/proposed_field_lineup.png) | [걷기 시트](../../npcs/village_headman_walk.png) | [걷기 시트](../../npcs/shopkeeper_walk.png) | [걷기 시트](../../npcs/woody_walk.png) |
 
 ## 복사해서 쓰는 프롬프트
 

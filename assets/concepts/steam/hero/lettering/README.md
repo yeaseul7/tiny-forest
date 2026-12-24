@@ -2,10 +2,10 @@
 
 | 시안 | 가로 배너 | 메인 이미지 | 원본 |
 | --- | --- | --- | --- |
-| A안 새싹 | [920×430](tiny-forest-sprout-920x430.png) | [1232×706](tiny-forest-sprout-1232x706.png) | [1657×949](tiny-forest-sprout-source.png) |
-| B안 딸기 | [920×430](tiny-forest-berry-920x430.png) | [1232×706](tiny-forest-berry-1232x706.png) | [1657×949](tiny-forest-berry-source.png) |
+| A안 새싹 | [920×430](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/lettering/tiny-forest-sprout-920x430.png) | [1232×706](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/lettering/tiny-forest-sprout-1232x706.png) | [1657×949](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/lettering/tiny-forest-sprout-source.png) |
+| B안 딸기 | [920×430](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/lettering/tiny-forest-berry-920x430.png) | [1232×706](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/lettering/tiny-forest-berry-1232x706.png) | [1657×949](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/lettering/tiny-forest-berry-source.png) |
 
-[명도 조정 시안](../soft/tiny-forest-soft-source.png)의 제목을 내장 ImageGen으로 편집했다. 첨부된 상점 화면에서 제목 부분을 잘라 글자의 비율과 획을 참고했다. 참고작의 이미지는 결과물에 합성하지 않았다.
+[명도 조정 시안](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/soft/tiny-forest-soft-source.png)의 제목을 내장 ImageGen으로 편집했다. 첨부된 상점 화면에서 제목 부분을 잘라 글자의 비율과 획을 참고했다. 참고작의 이미지는 결과물에 합성하지 않았다.
 
 - A안은 Stardew Valley, Wish Upon a Llama, Doloc Town의 제목을 순서대로 참고했다. 새싹을 대문자 I 위에 배치했다.
 - B안은 팜 앤 피스트와 Wish Upon a Llama를 참고했다. 딸기 한 알로 소문자 i의 점을 표현했다.

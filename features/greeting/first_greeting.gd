@@ -30,6 +30,13 @@ enum ShopIntro { NOT_STARTED, EXPECTED, HELLO, MARKET, OFFER, SHORTAGE, REQUEST,
 # NONE: 소개 전, INTRODUCED: 소개를 들음, MET: 손도끼를 권함, AXE: 베는 요령을 들음, WOOD: 목재 쓰임새까지 들음.
 enum Woody { NONE, INTRODUCED, MET, AXE, WOOD }
 enum WoodyMood { NEUTRAL, HAPPY, SURPRISED, WORRIED }
+const Portrait := preload("res://features/greeting/portrait_motion.gd")
+const ResidentLines := preload("res://features/greeting/resident_lines.gd").TEXT
+const Sundeok := preload("res://features/greeting/sundeok.gd")
+const HEADMAN := preload("res://assets/portraits/village_headman.png")
+const FARMER := preload("res://assets/portraits/farmer_thought.png")
+enum HeadmanMood { NORMAL, LAUGH, PLAYFUL, SERIOUS }
+enum FarmerMood { EAGER, HAPPY, CURIOUS, THOUGHT }
 const WOODY_PORTRAITS := preload("res://assets/portraits/woody.png")
 const WOODY_HELLO := "응? 새로 왔구나. 난 이 마을 목수 우디야."
 const WOODY_HATCHET_HINT := "작은 나무부터 베어 봐. 다시 자라려면 오래 걸리니 필요한 만큼만 베고."
@@ -132,6 +139,7 @@ const RequestRewards := preload("res://config/request_rewards.gd")
 const KIMJANG_CROP := preload("res://config/crops/scallion.tres")
 const KIMJANG_QUANTITY := 6
 const KIMJANG_REWARD := "headman_deliver_scallion"
+const KIMJANG_THANKS := "허허, 향 한번 좋구먼! 올해 김치는 자네 덕에 맛있겠어."
 const LOOK_SECONDS := 2.0
 const LINES := {
 	Phase.ARRIVAL: "어이쿠, 자네가 오늘 이사 온다는 사람이구먼!",
@@ -262,9 +270,10 @@ var visits := Visits.new()
 var _last_woody_line := ""
 # 이장님이 이미 이야기한 성과. 농사 레벨은 "farming_level_2"처럼 레벨마다 따로 기록한다.
 var headman_remarks: Array[String] = []
-@onready var _headman_portrait: Texture2D = $Dialogue/Portrait.texture
+@onready var _headman_portrait := Portrait.face(HEADMAN)
 
 func _ready() -> void:
+	$Dialogue/Portrait.texture = _headman_portrait
 	set_process(false)
 	set_process_input(false)
 	name_field.text_changed.connect(_update_confirm)
@@ -278,6 +287,13 @@ func _ready() -> void:
 	%Small.pressed.connect(_choose_tent.bind("small"))
 	%ThankHosts.pressed.connect(_choose_gift.bind(false))
 	%PickGift.pressed.connect(_choose_gift.bind(true))
+	for option: Button in [%ThankHosts, %PickGift]:
+		var mood := FarmerMood.EAGER if option == %ThankHosts else FarmerMood.CURIOUS
+		option.mouse_entered.connect(_gift_expression.bind(mood))
+		option.focus_entered.connect(_gift_expression.bind(mood))
+		option.mouse_exited.connect(_gift_expression.bind(FarmerMood.THOUGHT))
+	%ThankHosts.button_down.connect(_gift_expression.bind(FarmerMood.HAPPY))
+	%ThankHosts.button_up.connect(_gift_expression.bind(FarmerMood.EAGER))
 	%JoinDinner.pressed.connect(_choose_dinner.bind("accept"))
 	%HesitateDinner.pressed.connect(_choose_dinner.bind("hesitant"))
 	%RestAlone.pressed.connect(_choose_dinner.bind("decline"))
@@ -494,13 +510,16 @@ func _has_three_replies() -> bool:
 	return phase in [Phase.REASON, Phase.IMPRESSION] or _tent_question or _shop_question \
 		or (_dinner_question and _visit_lines.size() == 1) or not _reply_event().is_empty()
 
+func _gift_expression(mood: FarmerMood) -> void:
+	if _planning_gift:
+		$Dialogue/Portrait.texture = Portrait.face(FARMER, mood)
+
 func ask_gift_plan(done: Callable) -> void:
-	const PORTRAIT := preload("res://assets/portraits/farmer_thought.png")
 	_planning_gift = true
 	_gift_question = true
 	%ThankHosts.text = tr("챙겨 간다")
 	%PickGift.text = tr("빈손으로 간다")
-	guest_dialogue(player_name if not player_name.is_empty() else "나", PORTRAIT, PackedStringArray([Couple.THOUGHT]), done)
+	guest_dialogue(player_name if not player_name.is_empty() else "나", Portrait.face(FARMER, FarmerMood.THOUGHT), PackedStringArray([Couple.THOUGHT]), done)
 
 func ask_dinner_gift(done: Callable) -> void:
 	%ThankHosts.text = tr("초대해 주셔서 감사해요.")
@@ -601,7 +620,7 @@ func _visit_kimjang(inventory: RefCounted) -> void:
 			if payment > 0 and inventory.deliver_harvest(KIMJANG_CROP.id, KIMJANG_QUANTITY, "headman"):
 				_kimjang_payment = payment
 				kimjang = Kimjang.DELIVERED
-				_visit_lines.append("허허, 향 한번 좋구먼! 올해 김치는 자네 덕에 맛있겠어.")
+				_visit_lines.append(KIMJANG_THANKS)
 				kimjang_changed.emit()
 			else:
 				_visit_lines.append("쪽파는 뿌리만 남겨 두면 또 올라온다네. 천천히 거두게나.")
@@ -694,8 +713,10 @@ func _fit_dialogue() -> void:
 	var paired := portrait.texture != null and portrait.texture.get_width() > portrait.texture.get_height()
 	var width := (94 if compact else 144) if paired else (84 if compact else 116)
 	$Dialogue/PortraitWell.offset_right = 10 + width
-	portrait.position = Vector2(13, 12)
-	portrait.size = Vector2(width - 6, panel.size.y - 48)
+	var aspect := portrait.texture.get_size().aspect() if paired else 1.0
+	var portrait_height := minf(floorf((width - 6) / aspect), panel.size.y - 48)
+	portrait.position = Vector2(13, panel.size.y - 36 - portrait_height)
+	portrait.size = Vector2(width - 6, portrait_height)
 	$Dialogue/Nameplate.size.x = width - 8
 	$Dialogue/Page.offset_left = width + 16
 	var left := width + 30
@@ -713,6 +734,23 @@ func _fit_dialogue() -> void:
 	if $Dialogue.visible:
 		_present_speech()
 
+func _headman_mood() -> HeadmanMood:
+	if not _visit_lines.is_empty():
+		var line := _visit_lines[0]
+		if line in [ResidentLines["headman.rare"], ResidentLines["headman.lv5"]]:
+			return HeadmanMood.PLAYFUL
+		if line in [KIMJANG_THANKS, ResidentLines["headman.lv4"], ResidentLines["headman.expand"]]:
+			return HeadmanMood.LAUGH
+		return HeadmanMood.SERIOUS if _offering_kimjang else HeadmanMood.NORMAL
+	match phase:
+		Phase.OWN_FARM, Phase.EAGER, Phase.COMPLIMENT:
+			return HeadmanMood.LAUGH
+		Phase.EASY_LIFE, Phase.UNTIDY, Phase.REMEMBER:
+			return HeadmanMood.PLAYFUL
+		Phase.CITY_LIFE, Phase.UNSURE, Phase.UNTENDED:
+			return HeadmanMood.SERIOUS
+	return HeadmanMood.NORMAL
+
 func _show_line(fit_dialogue := false) -> void:
 	if phase in [Phase.WORKBENCH_GIFT, Phase.SEED_GIFT] and gift_settings != null:
 		var id := "workbench" if phase == Phase.WORKBENCH_GIFT else "spinach_seed"
@@ -727,7 +765,9 @@ func _show_line(fit_dialogue := false) -> void:
 		return
 	if talking_to_woody:
 		$Dialogue/Portrait.texture = woody_portrait(WOODY_MOODS.get(_visit_lines[0], WoodyMood.NEUTRAL))
-	elif _guest_speaker in [Couple.EUNJU, Couple.SEONGHO]:
+	elif not _planning_gift and _guest_speaker == Sundeok.SPEAKER:
+		$Dialogue/Portrait.texture = Portrait.face(Sundeok.PORTRAIT, Sundeok.mood_for(_visit_lines[0]))
+	elif not _planning_gift and _guest_speaker in [Couple.EUNJU, Couple.SEONGHO]:
 		$Dialogue/Portrait.speaking_left = _guest_speaker == Couple.SEONGHO
 		couple_line.emit(_guest_speaker == Couple.SEONGHO)
 		var face := Couple.portrait_for(_visit_lines[0], _guest_speaker)
@@ -735,6 +775,7 @@ func _show_line(fit_dialogue := false) -> void:
 		fit_dialogue = fit_dialogue or $Dialogue/Portrait.texture.get_size() != face.get_size()
 		$Dialogue/Portrait.texture = face
 	elif not _guest_done.is_valid():
+		$Dialogue/Portrait.texture = Portrait.face(HEADMAN, _headman_mood())
 		var body = $Interior.host if $Interior.visible else _headman.get_node("Art/Body")
 		if phase != Phase.DONE:
 			body.start_talking(_farmer)
@@ -768,6 +809,8 @@ func _show_line(fit_dialogue := false) -> void:
 	_present_speech()
 	if _gift_question:
 		%ThankHosts.grab_focus()
+		# 선택지를 처음 열 때 자동 포커스만으로 기대 표정이 되지 않게 한다.
+		_gift_expression(FarmerMood.THOUGHT)
 	elif _shop_question:
 		%Regular.grab_focus()
 	elif _tent_question:
@@ -1104,11 +1147,7 @@ static func has_chopped(inventory: RefCounted) -> bool:
 	return inventory.progression.history.count("chop") > 0
 
 static func woody_portrait(mood: WoodyMood) -> AtlasTexture:
-	var face := AtlasTexture.new()
-	face.atlas = WOODY_PORTRAITS
-	var width := WOODY_PORTRAITS.get_width() / WoodyMood.size()
-	face.region = Rect2(mood * width, 0, width, WOODY_PORTRAITS.get_height())
-	return face
+	return Portrait.face(WOODY_PORTRAITS, mood)
 
 ## 텐트 설치 후에는 장작 이야기와 일상 대화만 진행한다. 예전 농장은 기존 목공 안내를 이어 간다.
 func talk_to_woody(inventory: RefCounted) -> void:

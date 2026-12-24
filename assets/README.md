@@ -4,7 +4,7 @@
 
 - [에셋 목록·프레임·기준점·해상도·교체 절차](ASSET_SPEC.md)
 - [현재 PNG 실측 규격](asset_contract.json)
-- [선택한 C 시안 비교판](concepts/farmer-redesign-v2/front-comparison.png)
+- [선택한 C 시안 비교판](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/farmer-redesign-v2/front-comparison.png)
 - `config/art/`: 캐릭터·농지·구조물 PNG와 표시 배율 설정
 - `config/items/`: 아이콘·손 아이템 프레임 및 원본 기준점
 - `ui/`: 목재 인벤토리 프레임·양피지·일반 및 선택 슬롯 PNG. [원화와 적용 규격](ui/README.md)

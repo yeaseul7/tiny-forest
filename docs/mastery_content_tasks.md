@@ -164,7 +164,7 @@ F는 농사, G는 채집이며 숫자는 해금 레벨이다. 각 묶음은 게�
 
 ## 묶음별 완료 기준
 
-1. **원화** · [공식 마을 시안](../assets/concepts/art-direction-v2/village-reference.png)과 [제작 규격](../assets/ASSET_SPEC.md)을 기준으로 대표 원화와 배치 비교판을 승인받는다. 신규 작물은 씨앗·수확물 아이콘과 파종·발아·새싹·성장·성숙 5단계, 해당하는 재성장·희귀형을 준비한다. 설치물은 아이콘·배치 미리보기·필드 상태를 맞춘다.
+1. **원화** · [공식 마을 시안](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/art-direction-v2/village-reference.png)과 [제작 규격](../assets/ASSET_SPEC.md)을 기준으로 대표 원화와 배치 비교판을 승인받는다. 신규 작물은 씨앗·수확물 아이콘과 파종·발아·새싹·성장·성숙 5단계, 해당하는 재성장·희귀형을 준비한다. 설치물은 아이콘·배치 미리보기·필드 상태를 맞춘다.
 2. **게임 연결** · 승인된 PNG와 필요한 SpriteFrames를 등록하고 [에셋 계약](../assets/asset_contract.json)에 출처·라이선스·승인·해시를 남긴다. 상점·제작대·가방·K 화면에서 해금 전후와 아이콘을 확인한다. 게임 문구는 한국어·영어·일본어·중국어 간체를 함께 반영한다.
 3. **기능 검증** · 획득부터 사용·판매까지 직접 진행한다. 취소·가방 포화·계절 전환·작업 중 저장과 재접속을 확인한다. 경험치 수치는 노출하지 않고 기존 흡수 효과와 K 옆 게이지를 사용한다.
 4. **기록** · 공통 검사는 [원화](../tests/test_art.py), [연결](../tests/test_asset_binding.gd), [동작](../tests/test_animation.gd), [성장](../tests/test_progression.gd), [저장](../tests/test_game_save.gd), [번역](../tests/test_localization.gd)을 포함한다. 각 묶음은 아래 관련 검사에 신규 사례를 추가하고 실행기 버전과 캡처를 남긴다.

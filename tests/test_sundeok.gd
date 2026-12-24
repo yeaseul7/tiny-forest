@@ -45,12 +45,14 @@ func run() -> void:
 			key(KEY_SPACE)
 		check(intro.visible and player.interaction_blocked, "대화 시작 " + locale)
 		check(grandma.animation == &"side" and grandma.flip_h, "왼쪽 주인공 바라보기")
-		check(intro.get_node("Dialogue/Portrait").texture == grandma.PORTRAIT, "승인 초상화")
 		check(intro.get_node("Dialogue/Nameplate/Speaker").text == tr(grandma.SPEAKER), "이름 번역 " + locale)
 		var speaker: Label = intro.get_node("Dialogue/Nameplate/Speaker")
 		check(speaker.get_minimum_size().x <= speaker.get_parent().size.x - 8, "명패 너비 " + locale)
 		for i in 2:
 			var speech = intro.get_node("Dialogue/Speech")
+			var face := intro.get_node("Dialogue/Portrait").texture as AtlasTexture
+			var frame := 1 if i == 0 else 3
+			check(face != null and face.atlas == grandma.PORTRAIT and face.region == Rect2(440 * frame, 0, 440, 440), "반가움에서 회상으로 전환 " + locale)
 			await shot(game,locale+str(i))
 			check(speech.get_parsed_text() == tr(grandma.LINES[i]), "인사 문구 " + locale)
 			check(speech.get_content_height() <= speech.size.y, "대사 높이 " + locale)

@@ -1,6 +1,6 @@
 # Tiny Forest 인물 제작 기준
 
-인물 화풍은 [아트 디렉션 v2의 공식 마을 시안](../art-direction-v2/village-reference.png)을 첫 번째 참조로 쓴다. 같은 종류로 승인받은 전신·초상화 대표 원화가 있으면 함께 사용한다. [기존 비교판](../farm-shop/shopkeeper_farmer_style_comparison.png)과 [필드 발선 비교](proposed_field_lineup.png)는 인물의 특징과 비율을 확인하는 자료다.
+인물 화풍은 [아트 디렉션 v2의 공식 마을 시안](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/art-direction-v2/village-reference.png)을 첫 번째 참조로 쓴다. 같은 종류로 승인받은 전신·초상화 대표 원화가 있으면 함께 사용한다. [기존 비교판](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/farm-shop/shopkeeper_farmer_style_comparison.png)과 [필드 발선 비교](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/character-style/proposed_field_lineup.png)는 인물의 특징과 비율을 확인하는 자료다.
 
 ## 공통으로 맞출 부분
 
@@ -27,18 +27,18 @@
 
 ## 이장님 정면 적용 기록
 
-[현재 세 인물 비교판](proposed_field_lineup.png) · [승인된 19×42px 정면](headman_front_simple.png) · [필드 화면](../../previews/headman_simple_field.png) · [이장님 댁 화면](../../previews/headman_simple_room.png)
+[현재 세 인물 비교판](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/character-style/proposed_field_lineup.png) · [승인된 19×42px 정면](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/character-style/headman_front_simple.png) · [필드 화면](../../previews/headman_simple_field.png) · [이장님 댁 화면](../../previews/headman_simple_room.png)
 
-2026-12-10 [정면 비교판](headman_front_simple_comparison.png)의 오른쪽 시안을 필드와 자택의 대기 자세에 적용했다. 논리 원본은 19×42px이며, 게임용 PNG는 기존 발 기준점 (24,105)에 맞춘 48×105px다. 네 방향 보행과 대화 초상화는 [이전 정면 시안](headman_front_proposal.png)을 참조해 제작했다.
+2026-12-10 [정면 비교판](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/character-style/headman_front_simple_comparison.png)의 오른쪽 시안을 필드와 자택의 대기 자세에 적용했다. 논리 원본은 19×42px이며, 게임용 PNG는 기존 발 기준점 (24,105)에 맞춘 48×105px다. 네 방향 보행과 대화 초상화는 [이전 정면 시안](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/character-style/headman_front_proposal.png)을 참조해 제작했다.
 
 ### 정면 개선 후보
 
-[기존 정면과 개선 후보 비교](headman_front_v2_comparison.png)에서 왼쪽은 현재 적용된 원화, 오른쪽은 개선 후보다. 새 후보는 안경·눈·흰 수염이 작은 표시 크기에서도 구분되도록 다시 생성하고 19×42px로 최근접 축소했다. 아직 게임 적용 전이며, 정면의 색감과 픽셀 밀도 검토를 기다린다. 원본은 [ImageGen 생성 원화](headman_front_v2_source.png), 축소 시안은 [19×42px PNG](headman_front_v2.png)다.
+[기존 정면과 개선 후보 비교](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/character-style/headman_front_v2_comparison.png)에서 왼쪽은 현재 적용된 원화, 오른쪽은 개선 후보다. 새 후보는 안경·눈·흰 수염이 작은 표시 크기에서도 구분되도록 다시 생성하고 19×42px로 최근접 축소했다. 아직 게임 적용 전이며, 정면의 색감과 픽셀 밀도 검토를 기다린다. 원본은 [ImageGen 생성 원화](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/character-style/headman_front_v2_source.png), 축소 시안은 [19×42px PNG](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/character-style/headman_front_v2.png)다.
 
 ### 정면 포즈 개선 후보
 
-[기존 정면·새 포즈·옆 걷기 비교](headman_front_v3_comparison.png)는 왼쪽부터 현재 정면, 팔과 어깨를 자연스럽게 다듬은 48×105px 후보, 기존 옆 걷기다. 정면의 경직된 팔 자세와 좁은 몸통을 부드럽게 바꾸고, 얼굴·안경·크림색 체크 셔츠를 유지했다. 새 후보는 아직 게임에 적용하지 않았다. [생성 원본](headman_front_v3_source.png), [48×105px 후보](headman_front_v3.png), [정렬 스크립트](prepare_headman_front_v3.gd)를 함께 보관한다.
+[기존 정면·새 포즈·옆 걷기 비교](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/character-style/headman_front_v3_comparison.png)는 왼쪽부터 현재 정면, 팔과 어깨를 자연스럽게 다듬은 48×105px 후보, 기존 옆 걷기다. 정면의 경직된 팔 자세와 좁은 몸통을 부드럽게 바꾸고, 얼굴·안경·크림색 체크 셔츠를 유지했다. 새 후보는 아직 게임에 적용하지 않았다. [생성 원본](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/character-style/headman_front_v3_source.png), [48×105px 후보](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/character-style/headman_front_v3.png), [정렬 스크립트](prepare_headman_front_v3.gd)를 함께 보관한다.
 
 ### 이장님 방향별 대기와 걷기 적용
 
-2026-12-13 [방향 비교판](headman_turnaround_comparison.png)의 아래 행을 승인받았다. [방향별 원화](headman_turnaround_source.png)와 [걷기 원화](headman_walk_v2_source.png)는 내장 이미지 생성 도구로 제작했다. 현재 정면과 승인 방향 원화를 참조해 남색 모자, 둥근 안경, 크림색 체크 셔츠, 올리브 바지의 모양과 색을 맞추고 같은 눈높이에서 대기와 걷기 자세를 그리도록 요청했다. [정리 스크립트](prepare_headman_directions.gd)는 투명 여백을 자르고 최근접으로 축소해 대기와 걷기 시트를 기존 발선에 정렬한다.
+2026-12-13 [방향 비교판](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/character-style/headman_turnaround_comparison.png)의 아래 행을 승인받았다. [방향별 원화](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/character-style/headman_turnaround_source.png)와 [걷기 원화](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/character-style/headman_walk_v2_source.png)는 내장 이미지 생성 도구로 제작했다. 현재 정면과 승인 방향 원화를 참조해 남색 모자, 둥근 안경, 크림색 체크 셔츠, 올리브 바지의 모양과 색을 맞추고 같은 눈높이에서 대기와 걷기 자세를 그리도록 요청했다. [정리 스크립트](prepare_headman_directions.gd)는 투명 여백을 자르고 최근접으로 축소해 대기와 걷기 시트를 기존 발선에 정렬한다.

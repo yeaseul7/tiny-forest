@@ -2,7 +2,7 @@
 
 ## 2026-12-11 공통 UI 개편
 
-[공식 시안](../assets/concepts/ui-design-system/reference.jpeg)의 어두운 목재, 양피지, 음각 슬롯 팔레트를 공통 테마에 적용했다. 공통 크기와 검수 절차는 [UI 규격](../assets/ui/README.md)에서 관리한다. 창틀, 헤더, 슬롯, 목록, 수량 조절, 툴팁은 기존 구현을 재사용했다. 보관 상자와 가방의 슬롯은 36px로 통일했다. 상품과 제작법은 아이콘·이름이 함께 보이는 32px 목록으로 바꿨다.
+[공식 시안](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/ui-design-system/reference.jpeg)의 어두운 목재, 양피지, 음각 슬롯 팔레트를 공통 테마에 적용했다. 공통 크기와 검수 절차는 [UI 규격](../assets/ui/README.md)에서 관리한다. 창틀, 헤더, 슬롯, 목록, 수량 조절, 툴팁은 기존 구현을 재사용했다. 보관 상자와 가방의 슬롯은 36px로 통일했다. 상품과 제작법은 아이콘·이름이 함께 보이는 32px 목록으로 바꿨다.
 
 도움말의 배율 설정은 사용자 파일에 저장하며 게임 월드 카메라와 독립적으로 적용된다. UI 검증은 여러 창 크기에서 배율·패널 위치를 점검한다. 상점 검증은 긴 상품명, 대량 견적, 잠금, 빈 목록, 마우스와 스크롤을 확인한다. 비주얼 검수는 기본 한국어, 좁은 영어, 확대 일본어와 중국어 간체 실행 화면을 기준으로 했다.
 
@@ -35,7 +35,7 @@ Godot 4.6.2의 실제 게임 창을 변경 전후에 각각 캡처했다. 비교
 ## 변경 리소스
 
 - [공통 테마](../assets/ui/farm_theme.tres)와 [UI 규격](../assets/ui/README.md)에 역할, 상태, 글꼴, 아이콘, 여백을 정의했다. 버튼 원화에서 호두나무·잎색·자작나무·금색의 48×24px PNG 네 종을 분리했다. 원본과 라이선스·투명도 기록은 [에셋 계약](../assets/asset_contract.json)에 있다.
-- [목조 프레임](../features/ui/wood_frame.tscn)과 [말풍선](../features/ui/speech_frame.tscn)을 상점·인벤토리 씬에서 재사용한다. 프로젝트 기본 테마는 [project.godot](../project.godot)에서 지정한다.
+- [목조 프레임](../features/ui/wood_frame.tscn)과 [공통 대화창](../features/ui/dialogue_frame.tscn)을 사용한다. 프로젝트 기본 테마는 [project.godot](../project.godot)에서 지정한다.
 - [프로젝트 스킬](../.agents/skills/tiny-forest-ui/SKILL.md), [개발 규칙](../AGENTS.md), [에셋 규격](../assets/ASSET_SPEC.md)에 구현과 실행 검증 경로를 연결했다.
 
 ## 검증

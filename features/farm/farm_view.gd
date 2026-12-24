@@ -44,10 +44,6 @@ var TILLED: Texture2D:
 	get: return art.tilled
 var WET_TILLED: Texture2D:
 	get: return art.wet_tilled
-var PLANTED: Texture2D:
-	get: return art.planted
-var WET_PLANTED: Texture2D:
-	get: return art.wet_planted
 var FERTILIZER: Texture2D:
 	get: return art.fertilizer
 var UNTILLED: Texture2D:

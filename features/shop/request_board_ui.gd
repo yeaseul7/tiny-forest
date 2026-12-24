@@ -2,6 +2,7 @@ extends CanvasLayer
 
 signal committed
 
+const Portrait := preload("res://features/greeting/portrait_motion.gd")
 const Board := preload("res://features/shop/request_board.gd")
 const Scale := preload("res://features/ui/ui_scale.gd")
 const Frame := preload("res://features/ui/wood_frame.tscn")
@@ -25,6 +26,7 @@ const HEADS := ["spinach","lettuce","young_radish","bomdong"]
 const BUNCHES := ["scallion","minari","chives"]
 
 var model: Board
+var _portrait_material := ShaderMaterial.new()
 var _shop: Control
 var _index := -1
 var _hosts := []
@@ -35,6 +37,7 @@ var _tutorial := false
 var receipt_line := ""
 
 func configure(board: Board, shop: Control) -> void:
+	_portrait_material.shader = Portrait.PORTRAIT_SHADER
 	model = board
 	_shop = shop
 	$Backdrop.resized.connect(_layout)
@@ -154,12 +157,13 @@ func _text(p: Control, value: String, rect: Rect2, color := INK, font := 0, alig
 		n.size = rect.size
 	return n
 
-func _icon(p: Control, texture: Texture2D, rect: Rect2) -> void:
+func _icon(p: Control, texture: Texture2D, rect: Rect2) -> TextureRect:
 	var n := TextureRect.new()
 	n.texture = texture
 	n.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	n.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_put(p,n,rect)
+	return n
 
 func _button(p: Control, label: String, rect: Rect2, style: StringName, callback: Callable) -> Button:
 	var b := Button.new()
@@ -192,13 +196,8 @@ func _stamp(p: Control, c: Dictionary, right: int) -> int:
 	return width
 
 func _heading(p: Control,c: Dictionary,w: int) -> void:
-	var atlas := AtlasTexture.new()
-	atlas.atlas = Portraits[c.who]
-	match c.who:
-		"shop": atlas.region = Rect2(0,0,144,144)
-		"sundeok": atlas.region = Rect2(0,0,72,72)
-		_: atlas.region = Rect2(8,0,112,112)
-	_icon(p,atlas,Rect2(10,10,32,32))
+	var face := _icon(p, Portrait.face(Portraits[c.who]), Rect2(10,10,32,32))
+	face.material = _portrait_material
 	var width := _stamp(p,c,w-10)
 	var name_label := _text(p,tr(Board.NAMES[c.who]),Rect2(43,10,w-width-55,32),MUTED,1)
 	if name_label.autowrap_mode != TextServer.AUTOWRAP_OFF and " " in name_label.text:

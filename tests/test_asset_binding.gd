@@ -66,7 +66,8 @@ func run() -> void:
 	var region := Rect2(32, 64, 32, 32)
 	check(view.art.source_region(view.TILLED, region) == Rect2(64, 128, 64, 64), "지형의 원본 영역만 배율 변환")
 	check(view.art.source_region(view.FENCE, Rect2(16, 20, 16, 24)) == Rect2(48, 60, 48, 72), "구조물은 지형과 독립 밀도")
-	check(view.art.source_region(view.PLANTED, region) == region, "파종 표시 밀도 독립")
+	var crop: Resource = scene.grid.planted_crop(cell)
+	check(scene.grid.visual_stage(cell) == crop.Stage.SOWN and crop.stages.get_width() >= crop.stages.get_height() * (crop.Stage.MATURE + 1), "젖은 밭도 작물 성장 시트의 첫 칸에서 파종 표시 시작")
 	view.art = original_farm
 	check(scene.grid.fence_rect() == bounds, "PNG 표시 설정은 충돌 경계를 변경하지 않음")
 	check(scene.grid.is_watered(cell) and scene.grid.is_fertilized(cell) and scene.grid.planted_seed(cell) == "lettuce_seed", "표시 설정 교체는 물·비료·파종 상태를 보존")
@@ -78,5 +79,15 @@ func run() -> void:
 				var name := StringName(state + "_" + direction)
 				check(item.sprite_frames.has_animation(name), "방향·상태 납품: " + String(name))
 				check(item.sprite_frames.get_frame_count(name) == (6 if state == "work" else 4), "본체와 도구 프레임 동기화")
+	for item: Resource in scene.inventory.catalog.values():
+		if item.kind not in [item.Kind.SEED, item.Kind.FERTILIZER]:
+			continue
+		var frames: SpriteFrames = item.sprite_frames
+		var ready := frames != null and frames.get_frame_count(&"idle_down") > 0 and frames.get_frame_count(&"work_down") > 0
+		check(ready, item.id + " 휴대·작업 프레임 연결")
+		if ready:
+			var held := frames.get_frame_texture(&"idle_down", 0) as AtlasTexture
+			var work := frames.get_frame_texture(&"work_down", 0) as AtlasTexture
+			check(held != null and held.atlas != null and work != null and work.atlas != null and work.atlas == item.work_texture, item.id + " 휴대·작업 원화 연결")
 	print("Asset binding checks: %d, failures: %d" % [checks, failures])
 	quit(1 if failures else 0)

@@ -74,6 +74,8 @@ func run() -> void:
 			key(KEY_SPACE)
 		var expression := Dialogue.PLAYFUL_PORTRAIT if index in [3, 4] else null
 		check_story(Dialogue.STORIES[Dialogue.Topic.INTRO], index, "첫 만남 · %d번째 대사" % (index + 1), expression)
+		if index == 1 and not OS.get_cmdline_user_args().is_empty():
+			await capture("seongho")
 		check(speaker.text == tr(speakers[index]), "첫 만남의 화자 · " + speakers[index])
 		check(player.interaction_blocked and not game.get_node("HUD").visible, "첫 만남 동안 필드 조작 잠금")
 		check(not game._couple_dialogue.met, "마지막 인사를 닫기 전에는 첫 만남 완료를 기록하지 않음")
@@ -227,9 +229,12 @@ func check_meal(before_meal: Vector2, bring_chest: bool) -> void:
 	var inv = game.inventory
 	check(speech.get_parsed_text() == tr(Dialogue.SEE_YOU), "초대 후 편하게 오라는 은주의 인사")
 	check(panel.get_node("Portrait").texture == Dialogue.HAPPY_PORTRAIT, "두 수락 답변 모두 기쁜 표정으로 초대 인사 마무리")
+	if not OS.get_cmdline_user_args().is_empty():
+		await capture("couple")
 	var profile: Texture2D = game.get_node("HUD/Stamina/%Face").texture
 	key(KEY_SPACE)
-	check(panel.get_node("Portrait").texture == preload("res://assets/portraits/farmer_thought.png"), "속마음 전용 초상화 표시")
+	var thought := panel.get_node("Portrait").texture as AtlasTexture
+	check(thought != null and thought.atlas == preload("res://assets/portraits/farmer_thought.png") and thought.region == Rect2(440 * 3, 0, 440, 440), "속마음 전용 생각 표정 표시")
 	check(game.get_node("HUD/Stamina/%Face").texture == profile, "기력 프로필은 그대로 유지")
 	check(speech.get_parsed_text() == tr(Dialogue.THOUGHT), "선물을 준비할지 고민하는 독백")
 	await process_frame
@@ -239,9 +244,14 @@ func check_meal(before_meal: Vector2, bring_chest: bool) -> void:
 		game._follow_player()
 		await capture("thought")
 	if bring_chest:
+		var hover := InputEventMouseMotion.new()
+		hover.position = panel.get_node("%ThankHosts").get_global_rect().get_center()
+		root.push_input(hover, true)
+		check(panel.get_node("Portrait").texture.region.position.x == 0, "선물을 챙기는 선택지에 마우스를 올리면 기대 표정")
 		click(panel.get_node("%ThankHosts").get_global_rect().get_center())
 	else:
 		key(KEY_DOWN)
+		check(panel.get_node("Portrait").texture.region.position.x == 440 * 2, "빈손으로 가는 선택지에 키보드로 이동하면 호기심 표정")
 		key(KEY_ENTER)
 	for request in game.request_panels:
 		check(request.get_node("Content/Dinner").visible == bring_chest, "선물 준비를 선택한 경우만 의뢰에 표시")
@@ -562,9 +572,12 @@ func check_story(story: Array, index: int, detail: String, expected: Texture2D =
 	check(panel.visible and speaker.text == tr(current) and speech.get_parsed_text() == tr(story[1][index]), detail)
 	var portrait: TextureRect = panel.get_node("Portrait")
 	if expected == null:
-		expected = Dialogue.EUNJU_PORTRAIT if current == Dialogue.EUNJU else Dialogue.SEONGHO_PORTRAIT
-	check(portrait.texture == expected, detail + " · 대사에 맞는 부부 초상화")
-	check(portrait.size.x == (110 if expected.get_width() == 128 else 138), detail + " · 단독과 공동 초상화 폭 전환")
+		var sheet := Dialogue.EUNJU_PORTRAIT if current == Dialogue.EUNJU else Dialogue.SEONGHO_PORTRAIT
+		var face := portrait.texture as AtlasTexture
+		check(face != null and face.atlas == sheet and face.region.size == Vector2(440, 440), detail + " · 화자의 단독 초상화 한 칸")
+	else:
+		check(portrait.texture == expected, detail + " · 대사에 맞는 부부 초상화")
+	check(portrait.size.x == (110 if expected == null else 138), detail + " · 단독과 공동 초상화 폭 전환")
 	check(portrait.get_global_rect().end.x <= speech.get_global_rect().position.x, detail + " · 초상화와 본문 분리")
 
 func check_installation_gifts() -> void:

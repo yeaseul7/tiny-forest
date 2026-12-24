@@ -42,7 +42,7 @@ func speech(game: Node) -> String:
 
 func check_portrait(game: Node, mood: int) -> void:
 	var portrait: AtlasTexture = game.get_node("FirstGreeting/Dialogue/Portrait").texture as AtlasTexture
-	check(portrait != null and portrait.atlas == GREETING.WOODY_PORTRAITS and portrait.region == Rect2(128 * mood, 0, 128, 133), "우디 대사에 맞는 표정 한 칸 표시 · " + speech(game))
+	check(portrait != null and portrait.atlas == GREETING.WOODY_PORTRAITS and portrait.region == Rect2(440 * mood, 0, 440, 440), "우디 대사에 맞는 표정 한 칸 표시 · " + speech(game))
 
 func tasks(game: Node) -> Array:
 	var result := []

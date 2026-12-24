@@ -1,10 +1,10 @@
 # 생산 시설 5종
 
-[상태별 비교](states.gif) · [필드 배치](field.gif) · [원화](sources/stations.png) · [제작 지시문](sources/prompt.md)
+[상태별 비교](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/production-states/states.gif) · [필드 배치](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/production-states/field.gif) · [원화](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/production-states/sources/stations.png) · [제작 지시문](sources/prompt.md)
 
 ## 게임 적용
 
-[실행 영상](applied/production.gif) · [704×448 기본 배율](applied/field.png) · [1408×896 작업 중](applied/working-2x.png) · [1408×896 완료](applied/ready-2x.png)
+[실행 영상](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/production-states/applied/production.gif) · [704×448 기본 배율](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/production-states/applied/field.png) · [1408×896 작업 중](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/production-states/applied/working-2x.png) · [1408×896 완료](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/production-states/applied/ready-2x.png)
 
 사용자 승인 후 다섯 시설의 필드 PNG와 화구의 숯불을 교체했다. 위 두 시안과 달리 실행 영상은 Godot 4.7.2에서 실제 게임 씬에 다섯 시설을 설치해 촬영했다. 검수용으로 카메라를 1.8배 확대하고 게임 시계를 단계별로 넘겼다. 영상은 4초로 압축했다. 기본 배율 화면은 확대하지 않았다.
 
