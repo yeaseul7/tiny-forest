@@ -18,17 +18,6 @@ const UiScale := preload("res://features/ui/ui_scale.gd")
 const DialogueWrap := preload("res://features/ui/dialogue_wrap.gd")
 const CATALOG = preload("res://config/shop/farm_shop.tres")
 const PORTRAITS = preload("res://assets/portraits/shopkeeper.png")
-const SHOP_ICONS = {
-	"lettuce_seed": preload("res://assets/items/shop/lettuce_seed.png"),
-	"spinach_seed": preload("res://assets/items/shop/spinach_seed.png"),
-	"minari_seed": preload("res://assets/items/shop/minari_seed.png"),
-	"young_radish_seed": preload("res://assets/items/shop/young_radish_seed.png"),
-	"pea_seed": preload("res://assets/items/shop/pea_seed.png"),
-	"lettuce": preload("res://assets/items/shop/lettuce_produce.png"),
-	"spinach": preload("res://assets/items/shop/spinach_produce.png"),
-	"young_radish": preload("res://assets/items/shop/young_radish_produce.png"),
-	"pea": preload("res://assets/items/shop/pea_produce.png"),
-}
 enum Page { CLOSED, ENTERING, TALK, BUY, SELL, LEAVING, BARGAIN, BARGAIN_REPLY, BARGAIN_FEEDBACK }
 enum Mood { NEUTRAL, HAPPY, SURPRISED, WORRIED }
 enum Conversation { GREETING, OFFER, DEFERRED, BOARD_GUIDE }
@@ -53,6 +42,7 @@ const REFUSAL_LINES := [
 	"그 가격은 좀 어려워요.",
 	"오늘은 이게 최선이에요!",
 ]
+const ResidentLines := preload("res://features/greeting/resident_lines.gd").TEXT
 const WELCOME_LINE := "어서 오세요! 오늘은 어떤 걸 찾으세요?"
 # 다시 찾아온 손님에게 하는 평소 이야기. 기본 인사와 함께 무작위로 고른다.
 const DAILY_LINES := [
@@ -302,7 +292,7 @@ func _decline_first_order() -> void:
 	_conversation = Conversation.DEFERRED
 	first_order.declined = true
 	first_order_declined.emit()
-	_say(tr("네! 마음이 바뀌시면 언제든 말씀해 주세요."), Mood.HAPPY)
+	_say(tr("네! 마음이 바뀌시면 언제든 말씀해 주세요."), Mood.NEUTRAL)
 	_choices(true)
 
 func _review_first_order() -> void:
@@ -328,7 +318,7 @@ func _accept_first_order(answer: String) -> void:
 	first_order.accepted = true
 	first_order.declined = false
 	if answer == "hesitant":
-		_say(tr("걱정 마세요. 시금치 세 포기만 천천히 준비해 주세요."), Mood.HAPPY, true)
+		_say(tr("걱정 마세요. 시금치 세 포기만 천천히 준비해 주세요."), Mood.NEUTRAL, true)
 	else:
 		_say(tr("역시 부탁드리길 잘했네요! 시금치 기다리고 있을게요."), Mood.HAPPY, true)
 	_close(THANKS_HOLD)
@@ -376,7 +366,7 @@ func _adjust_offer(_value: float) -> void:
 
 func _show_price() -> void:
 	var item: Resource = inventory.catalog[ShopOrder.CROP_ID if _order_sale else _basket.keys().front()]
-	%CropIcon.texture = SHOP_ICONS.get(item.id, item.icon)
+	%CropIcon.texture = item.icon
 	%CropName.text = "%s × %d" % [tr(item.display_name), first_order.count_items(_basket)]
 	%BasePrice.text = tr("기본가 %d원") % _base_price
 	var rate := _selected_rate()
@@ -516,7 +506,8 @@ func _confirm_sale() -> void:
 	next_trade_ms = Time.get_ticks_msec() + 300
 	if _workshop:
 		sale_settled.emit()
-	%Chime.play()
+	if not _order_sale:
+		%Chime.play()
 	if rate > 0:
 		_offer_price = paid
 		var personal: String = life.bargain(rate, paid > _base_price) if regular_bargain else ""
@@ -567,7 +558,12 @@ func _greeting() -> void:
 		_present_order()
 	elif visited:
 		var greeting := tr(_daily_line)
-		_say(greeting % _customer() if greeting.contains("%s") else greeting, Mood.NEUTRAL if _daily_line == WELCOME_LINE else Mood.HAPPY)
+		var mood := Mood.HAPPY
+		if _daily_line in [WELCOME_LINE, ResidentLines["shopkeeper.1"], ResidentLines["shopkeeper.complaint"]]:
+			mood = Mood.NEUTRAL
+		elif _daily_line == ResidentLines["shopkeeper.rare"]:
+			mood = Mood.SURPRISED
+		_say(greeting % _customer() if greeting.contains("%s") else greeting, mood)
 	else:
 		_say(tr("처음 뵙네요! 여기서 농사를 시작하셨나요?"), Mood.SURPRISED)
 
@@ -760,7 +756,7 @@ func _refresh() -> void:
 		selling_all = false
 		selected = available[0] if not available.is_empty() else ""
 		amount = 1
-	catalog_view.show_offers(available, inventory, page == Page.BUY, SHOP_ICONS)
+	catalog_view.show_offers(available, inventory, page == Page.BUY)
 	%Empty.visible = available.is_empty() and page == Page.SELL and not categories.is_filtered()
 	%DetailCard.visible = not available.is_empty()
 	%ListCard.size_flags_horizontal = Control.SIZE_EXPAND_FILL if available.is_empty() else Control.SIZE_FILL
@@ -818,7 +814,7 @@ func _show_details() -> void:
 	var learned: bool = recipe != null and inventory.progression.learned.has(selected)
 	if item == null:
 		return
-	detail_view.show_item(item, inventory, SHOP_ICONS.get(item.id, item.icon), selected if page == Page.BUY else "")
+	detail_view.show_item(item, inventory, selected if page == Page.BUY else "")
 	detail_view.show_recipe(recipe, inventory, learned)
 	if recipe:
 		MaterialList.populate(detail_view.get_node("%Ingredients"), inventory, recipe.materials, MaterialList.Mode.REQUIRED)

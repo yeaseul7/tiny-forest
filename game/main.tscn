@@ -30,6 +30,8 @@
 [ext_resource type="PackedScene" path="res://features/cabin/cabin_room.tscn" id="cabin_room"]
 [ext_resource type="PackedScene" path="res://features/cabin/woody_room.tscn" id="woody_room"]
 [ext_resource type="PackedScene" path="res://features/shop/shop_room.tscn" id="shop_room"]
+[ext_resource type="AudioStream" path="res://assets/audio/money_reward.mp3" id="money_reward"]
+[ext_resource type="AudioStream" path="res://assets/audio/resident_door.mp3" id="resident_door"]
 [ext_resource type="AudioStream" path="res://assets/audio/shop_door_bell.wav" id="shop_bell"]
 [ext_resource type="AudioStream" path="res://assets/audio/jingle-new-day.wav" id="new_day"]
 [ext_resource type="AudioStream" path="res://assets/audio/step-dirt.wav" id="planting"]
@@ -279,12 +281,20 @@ layer = 2
 layer = 4
 script = ExtResource("house_entry")
 
+[node name="DoorSound" type="AudioStreamPlayer" parent="HouseEntry"]
+stream = ExtResource("resident_door")
+volume_db = -13.0
+
 [node name="Mask" type="ColorRect" parent="HouseEntry"]
 visible = false
 material = SubResource("house_entry_mask")
 
 [node name="RequestPayment" type="CanvasLayer" parent="."]
 layer = 5
+
+[node name="RewardSound" type="AudioStreamPlayer" parent="RequestPayment"]
+stream = ExtResource("money_reward")
+volume_db = -13.0
 
 [node name="Receipt" type="HBoxContainer" parent="RequestPayment"]
 visible = false

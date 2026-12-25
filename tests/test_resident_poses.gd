@@ -15,6 +15,7 @@ func check(condition: bool, message: String) -> void:
 
 func run() -> void:
 	check_sheets()
+	check_walk_alignment()
 	var headman: Node2D = load("res://features/greeting/headman.tscn").instantiate()
 	headman.visible = true
 	root.add_child(headman)
@@ -28,6 +29,8 @@ func run() -> void:
 	body._process(0.31)
 	check(pose.texture == poses.get_frame_texture(&"idle", 1), "대기는 프레임 길이만큼 지나면 다음 프레임으로 넘어간다")
 
+	body._process(0.6)
+	check(pose.texture == poses.get_frame_texture(&"idle", 2), "대기 자세별로 지정한 유지 시간 반영")
 	body.play_action()
 	check(body.is_acting() and pose.texture == poses.get_frame_texture(&"action", 0), "가끔 하는 행동을 첫 프레임부터 재생한다")
 	for i in 4:
@@ -118,6 +121,16 @@ func run() -> void:
 	check(not woody._boots.is_visible_in_tree(), "장작을 팰 때 서기 자세의 장화가 겹치지 않는다")
 	woody.walk(0.0, Vector2.LEFT)
 	check(woody_stride.visible and not woody._boots.is_visible_in_tree(), "걸을 때 걷기 시트의 발만 보인다")
+	woody.stand()
+	woody.walk_by(Vector2(10, 0), 32.0)
+	check(woody_stride.animation == &"right" and woody_stride.frame == 1, "우디가 실제로 걸은 거리로 박자를 결정")
+	woody.walk_by(Vector2.ZERO, 32.0)
+	check(woody_stride.frame == 1, "이동하지 않으면 걸음 유지")
+	woody.walk_by(Vector2(0, -10), 32.0)
+	check(woody_stride.animation == &"up" and woody_stride.frame == 2, "길을 꺾어도 두 번째 발로 이어짐")
+	woody.face_direction(Vector2.RIGHT)
+	woody.play_action()
+	check(woody.is_acting(), "걷다 돌아선 뒤 작업을 재개할 수 있음")
 	woody.free()
 	farmer.free()
 	print("주민 평소 동작 검사 %d개, 실패 %d개" % [checks, failures])
@@ -186,3 +199,33 @@ func check_weather(body: Sprite2D) -> void:
 	body._process(0.01)
 	check(body.is_acting(), "비는 가끔 하는 행동을 막지 않는다")
 	view.free()
+
+func check_walk_alignment() -> void:
+	for who in ["village_headman", "shopkeeper", "woody"]:
+		var frames: SpriteFrames = load("res://assets/npcs/%s_frames.tres" % who)
+		for direction in frames.get_animation_names():
+			var top := 26 if who == "woody" else 3
+			var height := 30 if who == "woody" else 40
+			var head := Rect2i(0, top, 64, height)
+			var first := frames.get_frame_texture(direction, 0).get_image().get_region(head)
+			for i in 4:
+				var image := frames.get_frame_texture(direction, i).get_image()
+				var area := head
+				area.position.y += i % 2
+				check(same_visible(first, image.get_region(area)) and image.get_used_rect().end.y == 106, "%s %s %d 얼굴과 발선 유지" % [who, direction, i])
+		if who != "village_headman":
+			var poses: SpriteFrames = load("res://assets/npcs/%s_poses.tres" % who)
+			var blink := poses.get_frame_duration(&"idle", 1) / poses.get_animation_speed(&"idle")
+			check(blink > 0.1 and blink < 0.15, who + " 짧게 눈을 깜박임")
+			var idle := poses.get_frame_texture(&"idle", 0).get_image()
+			var feet := Rect2i(0, idle.get_height() - 12, idle.get_width(), 12)
+			for i in poses.get_frame_count(&"gesture"):
+				var gesture := poses.get_frame_texture(&"gesture", i).get_image()
+				check(same_visible(idle.get_region(feet), gesture.get_region(feet)), "%s 대화 동작 %d 발 위치 유지" % [who, i])
+	var couple := preload("res://features/greeting/couple_motion.gd").new()
+	couple.sprite_frames = preload("res://assets/npcs/farm_couple_frames.tres")
+	couple.play_outside(&"right")
+	couple.set_frame_and_progress(2, 0.5)
+	couple.play_outside(&"up")
+	check(couple.frame == 2 and is_equal_approx(couple.frame_progress, 0.5), "부부는 모퉁이를 돌아도 보행 박자 유지")
+	couple.free()

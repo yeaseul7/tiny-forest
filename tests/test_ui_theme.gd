@@ -346,7 +346,7 @@ func run() -> void:
 	var tip_seasons := seed_tip.find_child("Seasons", true, false)
 	check(tip_text.count("수확 도구 및 계절") == 1 and tip_tools.get_parent() == tip_seasons.get_parent() and tip_tools.get_index() + 1 == tip_seasons.get_index() and tip_seasons.has_node("spring"), "씨앗 툴팁 한 행에 도구 다음 파종 계절 표시")
 	seed_tip.queue_free()
-	shop.detail_view.show_item(seed, bag.inventory, seed.icon, seed.id)
+	shop.detail_view.show_item(seed, bag.inventory, seed.id)
 	var shop_tools: Control = shop.detail_view.get_node("%HarvestTool")
 	var shop_seasons: Control = shop.detail_view.get_node("%PlantingSeasons")
 	check(shop.detail_view.get_node("%HarvestSeasonKey").text == "수확 도구 및 계절" and shop_tools.get_parent() == shop_seasons.get_parent() and shop_tools.get_index() + 1 == shop_seasons.get_index() and shop_seasons.has_node("spring"), "상점 씨앗 상세 한 행에 도구 다음 파종 계절 표시")

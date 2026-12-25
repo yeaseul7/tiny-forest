@@ -5,18 +5,18 @@ signal offer_selected(id: String)
 const OFFER = preload("res://features/shop/offer_row.tscn")
 var slots: Dictionary[String, Button] = {}
 
-func show_offers(available: Array[String], inventory: RefCounted, buying: bool, icons: Dictionary) -> void:
+func show_offers(available: Array[String], inventory: RefCounted, buying: bool) -> void:
 	if slots.keys() != available:
 		for child in %Offers.get_children():
 			%Offers.remove_child(child)
 			child.queue_free()
 		slots.clear()
 	for id in available:
-		_show_slot(id, inventory, buying, icons)
+		_show_slot(id, inventory, buying)
 	%NoOffers.visible = available.is_empty()
 	%ListScroll.visible = not available.is_empty()
 
-func _show_slot(id: String, inventory: RefCounted, buying: bool, icons: Dictionary) -> void:
+func _show_slot(id: String, inventory: RefCounted, buying: bool) -> void:
 	var recipe: Resource = inventory.progression.recipes.get(id)
 	var item: Resource = recipe.product if recipe else inventory.catalog[id]
 	var offer: Button = slots.get(id)
@@ -31,4 +31,4 @@ func _show_slot(id: String, inventory: RefCounted, buying: bool, icons: Dictiona
 	var price: int = inventory.purchase_price(id) if buying else item.sell_price
 	offer.bind_tooltip(item, recipe, inventory, skill)
 	var scroll: bool = recipe != null and not inventory.progression.Life.WOODY_RECIPES.has(id)
-	offer.show_offer(recipe.icon if scroll else icons.get(item.id, item.icon), price, learned, requirement)
+	offer.show_offer(recipe.icon if scroll else item.icon, price, learned, requirement)

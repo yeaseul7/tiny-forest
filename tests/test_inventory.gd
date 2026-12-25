@@ -76,11 +76,11 @@ func drag_slot(source: Control, target: Control) -> void:
 
 func check_storage() -> void:
 	var inv := Inventory.new(Setup)
-	inv.move_to_bag("workbench", 7, 1)
+	inv.move_to_bag("workbench", 7, 4)
 	inv.select_slot(3)
 	var restored := Inventory.new(Setup)
 	check(restored.restore_snapshot(inv.snapshot()), "제작대를 가방에 둔 저장 상태 복원")
-	check(restored.slot_item(1).is_empty() and restored.bag_index("workbench") == 7 and restored.quantity("workbench") == 1 and restored.selected_id() == "watering_can", "저장한 빈 2번·제작대 가방 위치·물뿌리개 선택 보존")
+	check(restored.slot_item(4).is_empty() and restored.bag_index("workbench") == 7 and restored.quantity("workbench") == 1 and restored.selected_id() == "watering_can", "저장한 빈 5번·제작대 가방 위치·물뿌리개 선택 보존")
 	inv.add_item("lettuce", 3)
 	var first_stack := inv.bag_index("lettuce")
 	inv.add_item("lettuce", 2)
@@ -106,6 +106,8 @@ func check_storage() -> void:
 func check_legacy_foraging_bags() -> void:
 	for sample in [[18, 35, 18], [18, 36, 24], [18, 90, 24], [24, 105, 24], [24, 108, 30], [24, 350, 30]]:
 		var old := Inventory.new(Setup)
+		old.remove_item("hoe", 1)
+		old.assign_slot(1, "workbench")
 		old.store.slots.resize(old.SLOT_COUNT + sample[0])
 		old.add_item("wild_raspberry", 2)
 		old.assign_slot(0, "wild_raspberry")
@@ -130,13 +132,13 @@ func run() -> void:
 	var model = Inventory.new(Setup)
 	var other = Inventory.new(Setup)
 	check(model.money == 0 and model.selected_slot == 0, "초기 자금 0원과 첫 슬롯 선택")
-	check(model.slot_item(0) == "" and model.slot_item(1) == "workbench", "1번 맨손과 2번 목조 제작대")
+	check(model.slot_item(0) == "" and model.slot_item(1) == "hoe" and model.slot_item(4) == "workbench", "1번 맨손과 2번 호미, 5번 제작대")
 	check(model.quantity("workbench") == 1 and model.bag_index("workbench") == -1, "지급한 제작대 한 개는 퀵슬롯에만 있다")
 	check(model.slot_item(2) == "spinach_seed" and model.slot_item(3) == "watering_can", "Configured initial layout")
 	check(model.quantity("spinach_seed") == 6 and model.quantity("watering_can") == 1, "Configured item quantities")
-	check(model.quantity("hoe") == 0 and not model.catalog.has("hands"), "No initial hoe or bare hands item")
-	check(model.snapshot().slots.slice(4, Inventory.SLOT_COUNT).all(func(slot): return slot.is_empty()), "새 게임은 5번부터 0번까지 빈 퀵슬롯")
-	check(not model.assign_slot(0, "hoe") and not model.assign_slot(Inventory.SLOT_COUNT, "spinach_seed"), "보유하지 않은 아이템과 범위 밖 등록 거절")
+	check(model.quantity("hoe") == 1 and not model.catalog.has("hands"), "호미 1개와 맨손 구분")
+	check(model.snapshot().slots.slice(5, Inventory.SLOT_COUNT).all(func(slot): return slot.is_empty()), "새 게임은 6번부터 0번까지 빈 퀵슬롯")
+	check(not model.assign_slot(0, "axe") and not model.assign_slot(Inventory.SLOT_COUNT, "spinach_seed"), "보유하지 않은 아이템과 범위 밖 등록 거절")
 	check(not model.select_slot(-1) and not model.select_slot(Inventory.SLOT_COUNT), "범위 밖 선택 거절")
 	for index in range(40):
 		var slot := index % Inventory.SLOT_COUNT
@@ -161,8 +163,8 @@ func run() -> void:
 	check(other.quantity("spinach_seed") == 6 and other.slot_item(2) == "spinach_seed", "Instances do not share runtime state")
 	check(model.add_item("hoe", 2) and not model.add_item("unknown"), "동일 도구 복수 획득과 미등록 품목 거절")
 	check(not model.add_item("spinach_seed", 9223372036854775807), "Huge quantity cannot overflow validation")
-	check(model.add_item("hoe") and model.quantity("hoe") == 3, "호미는 별도 칸에 추가 획득")
-	check(model.add_item("hoe") and model.quantity("hoe") == 4, "도구의 총 보유량 제한 없음")
+	check(model.add_item("hoe") and model.quantity("hoe") == 4, "호미는 별도 칸에 추가 획득")
+	check(model.add_item("hoe") and model.quantity("hoe") == 5, "도구의 총 보유량 제한 없음")
 
 	var scene = load("res://game/main.tscn").instantiate()
 	root.add_child(scene)
@@ -192,7 +194,7 @@ func run() -> void:
 		await process_frame
 		send_key(key, false)
 		check(inventory.selected_slot == slot, "Physical number key selects matching slot")
-		check(held.visible == (slot in [2, 3]), "Held layer matches selected item")
+		check(held.visible == (inventory.slot_item(slot) in ["hoe", "spinach_seed", "watering_can"]), "선택한 호미·씨앗·물뿌리개만 손에 표시")
 		check(ui.quick_slots[slot].get_node("ThinSocket").theme_type_variation == &"SelectedThinSlot", "필드 선택 슬롯의 금테 강조")
 	send_key(KEY_1, true, true)
 	check(inventory.selected_slot == 9, "숫자키 연타 신호가 0번 선택을 바꾸지 않음")
@@ -254,7 +256,6 @@ func run() -> void:
 	check(not work.try_start(), "Already tilled cell rejects bare hands")
 
 	# 호미는 실제 초기 지급이 아니라 획득 이후 동작을 검수하는 fixture다.
-	inventory.add_item("hoe")
 	inventory.assign_slot(1, "hoe")
 	inventory.select_slot(1)
 	player.configure(scene.grid, 5.0, original_cell + Vector2i.LEFT)

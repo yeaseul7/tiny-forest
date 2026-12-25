@@ -50,6 +50,7 @@ func run() -> void:
 		check(iris.mask.visible, "현관 앞 Space 또는 클릭으로 입장")
 		if not iris.mask.visible:
 			break
+		check(iris.get_node("DoorSound").playing, "주민 집 출입 시 문소리 재생")
 		await iris.finished
 		check(room.visible and room.is_physics_processing() and player.interaction_blocked, "실내 이동 및 외부 조작 잠금")
 		check(room.background.texture == preload("res://assets/structures/farm_couple_room.png"), "부부 전용 실내 원화")
@@ -87,6 +88,7 @@ func run() -> void:
 		room.guest.position = room.doorway.get_center()
 		key(KEY_SPACE)
 		if iris.mask.visible:
+			check(iris.get_node("DoorSound").playing, "주민 집 출입 시 문소리 재생")
 			await iris.finished
 		check(not room.visible and not player.interaction_blocked and player.position == porch, "같은 현관으로 퇴장")
 		check(not room.couple.is_playing(), "퇴장 후 보이지 않는 실내 애니메이션 정지")

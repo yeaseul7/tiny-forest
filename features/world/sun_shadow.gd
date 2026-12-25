@@ -33,6 +33,9 @@ func _draw() -> void:
 		rect = Rect2(body.offset, source.size)
 		if body.centered:
 			rect.position -= source.size * 0.5
+		# 평상에 앉는 등 본체를 들어 올린 자세도 그림자의 시작점은 지면에 둔다.
+		if rect.end.y < 0.0:
+			rect.position.y = -rect.size.y
 	else:
 		texture = body.texture
 		if not texture:
@@ -46,6 +49,8 @@ func _draw() -> void:
 			var top := crown.get_rect()
 			top.position += crown.position
 			rect = rect.merge(top)
+		# 그림자 노드는 지면에 있고 원화는 부모 좌표계에 있다.
+		rect.position.y -= position.y
 	# 발선 아래의 투명 여백을 투영하면 발과 그림자 사이가 벌어진다.
 	if rect.end.y > 0.0:
 		if rect.position.y >= 0.0:

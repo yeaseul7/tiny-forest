@@ -78,10 +78,10 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("idle1")
 }, {
-"duration": 1.0,
+"duration": 4.0,
 "texture": SubResource("idle2")
 }, {
-"duration": 1.0,
+"duration": 4.0,
 "texture": SubResource("idle3")
 }],
 "loop": 1,

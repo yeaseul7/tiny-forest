@@ -1,5 +1,7 @@
 # 숯과 숯가마
 
+아래는 이전 제작 기록이다. 현재 숯과 생활 설치물은 [농기구와 씨앗 봉투 및 생활 설치물](../art-direction-v2/README.md#농기구와-씨앗-봉투) 기준을 따른다.
+
 [필드와 모닥불 교체 전후](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/charcoal-kiln/review/comparison.png)를 확인한 사용자가 두 원화의 적용을 승인했다. [가방](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/charcoal-kiln/review/firewood-kiln-bag.png)과 [모닥불](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/charcoal-kiln/review/firewood-coal-recipe.png)에서 아이콘을, [생산 중](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/charcoal-kiln/review/kiln-working.png)과 [생산 완료](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/charcoal-kiln/review/kiln-ready.png) 화면에서 지면과 표시 위치를 확인했다.
 
 ## 제작과 규격

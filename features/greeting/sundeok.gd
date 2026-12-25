@@ -1,5 +1,6 @@
 extends AnimatedSprite2D
 
+const FIELD_SCALE := 0.6
 const PORTRAIT := preload("res://assets/npcs/sundeok_portrait.png")
 const SPEAKER := "순덕 할머니"
 const LINES := ["아이고, 우리 아가 왔어? 밥은 먹었어?", "난 여기가 참 좋아. 가만히 앉아 있어도 보고 싶은 얼굴들이 다 오잖여."]
@@ -12,7 +13,7 @@ static func mood_for(line: String) -> Mood:
 	if line in [LINES[1], Daily["sundeok.kind"], Daily["sundeok.bench"]]:
 		return Mood.REMINISCE
 	if line in [Daily["sundeok.3"], Daily["sundeok.4"], Daily["sundeok.tired"], Daily["sundeok.often"],
-			Daily["sundeok.rain"], Daily["sundeok.winter"], Daily["sundeok.away"], Daily["sundeok.mark"],
+			Daily["sundeok.rain"], Daily["sundeok.winter"], Daily["sundeok.away"], Daily["sundeok.mark"], Daily["sundeok.scold"],
 			"뽀삐야! 안 돼!", "아이고, 미안해서 어쩌나. 우리 뽀삐가 사고를 쳤네."]:
 		return Mood.WORRIED
 	return Mood.SMILE
@@ -50,6 +51,7 @@ static func stays_home(day: int, weather_id: StringName, seed_value: int) -> boo
 const SPEED := 13.0
 const SEATED_SECONDS := 20.0
 const SIT_SECONDS := 0.35
+const SEAT_CLEARANCE := 6.0
 
 var activity := Activity.REST
 var _residents: Node
@@ -72,8 +74,8 @@ func settle(grid: RefCounted, residents: Node) -> void:
 	_pixel = grid.tile_size / 32.0
 	_turn = hall.door + Vector2(-54, 54) * _pixel
 	# 충돌 기준은 평상 바로 앞에 두고 앉은 몸만 상판 위로 올린다.
-	_seat = hall.door + (hall.FEET[&"platform"] + Vector2.DOWN * 6) * _pixel
-	scale = Vector2.ONE * _pixel * 0.5
+	_seat = hall.door + (hall.FEET[&"platform"] + Vector2.DOWN * SEAT_CLEARANCE) * _pixel
+	scale = Vector2.ONE * _pixel * FIELD_SCALE
 	position = _seat
 	_change(Activity.GREENS)
 	_elapsed = SIT_SECONDS
@@ -106,6 +108,10 @@ func advance(delta: float, during_intro := false) -> void:
 func _change(next: Activity) -> void:
 	finish_remark()
 	activity = next
+	# 착석 중에는 신발 위치가 아니라 평상 아래에서 햇빛 그림자가 이어진다.
+	var shadow := get_node_or_null("SunShadow") as Node2D
+	if shadow != null:
+		shadow.position.y = -SEAT_CLEARANCE / FIELD_SCALE if next == Activity.GREENS else 0.0
 	_elapsed = 0.0
 	_distance = 0.0
 	if next == Activity.GREENS:
@@ -142,7 +148,8 @@ func _sort_greens() -> void:
 	animation = &"greens"
 	$Shoes.show()
 	var seated := smoothstep(0, SIT_SECONDS, minf(_elapsed, SEATED_SECONDS - _elapsed))
-	offset.y = -58.0 - roundf(10.0 * seated)
+	# 평상 위 돗자리의 아래쪽은 발 기준점보다 13~18 논리 픽셀 위에 둔다.
+	offset.y = -32.0 - roundf((13.0 + 5.0 * seated) / FIELD_SCALE)
 	$SpeechAnchor.position.y = offset.y - 32.0
 	frame = 1 if _looking_up else floori(_greens_time * sprite_frames.get_animation_speed(animation)) % sprite_frames.get_frame_count(animation)
 
@@ -154,18 +161,21 @@ func _stand() -> void:
 	offset.y = -sprite_frames.get_frame_texture(animation, 0).get_height() / 2.0
 
 func prepare_chase(start: Vector2, tile_size: int) -> void:
-	scale = Vector2.ONE * 0.5 * tile_size / 32.0
+	_pixel = tile_size / 32.0
+	scale = Vector2.ONE * _pixel * FIELD_SCALE
 	position = start
 	_change(Activity.STROLL)
 
 func chase_step(target: Vector2, distance: float) -> void:
 	if position.is_equal_approx(target):
 		return
-	flip_h = target.x < position.x
+	var next := position.move_toward(target, distance)
+	if not is_equal_approx(next.x, position.x):
+		flip_h = next.x < position.x
 	animation = &"walk"
-	position = position.move_toward(target, distance)
-	_distance += distance
-	frame = floori(_distance / (scale.x * 15.0)) % sprite_frames.get_frame_count(animation)
+	_distance += position.distance_to(next) / _pixel
+	position = next
+	frame = floori(_distance / 7.5) % sprite_frames.get_frame_count(animation)
 
 func start_remark() -> void:
 	if _talking:

@@ -100,7 +100,7 @@ func run() -> void:
 	inv = game.inventory
 	await frames()
 	check(not panel.is_visible_in_tree(), "맨손으로 시작할 때 설치 패널 숨김")
-	key(KEY_2)
+	key(KEY_5)
 	await frames()
 	var plaque := panel.get_node("Plaque") as Control
 	var frame := game.get_node("HUD/Inventory/%QuickSlotFrame") as Control
@@ -154,7 +154,7 @@ func run() -> void:
 	check(not overlay.visible and not lattice.visible, "설치 취소 시 범례와 격자 숨김")
 	key(KEY_SPACE)
 	check(not game.grid.bench_bounds.has_area(), "취소한 설치가 이어지지 않음")
-	key(KEY_2)
+	key(KEY_5)
 	await frames()
 	check(panel.visible and bench.is_visible_in_tree(), "같은 슬롯을 다시 선택해 설치 재개")
 	game.get_node("HUD/Controls").open_help()

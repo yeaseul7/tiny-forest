@@ -223,8 +223,20 @@ func _enter(next: int, line := 0) -> void:
 		Step.ASK:
 			_actor.start_talking(_player)
 			_dialogue.ask_shop_visit(Shop.portrait_for(Shop.Mood.HAPPY), _choose)
-		Step.REPLY: _say(ANSWERS[answer], Step.SELL, Shop.Mood.HAPPY)
-		Step.SELL: _say(MARKET, Step.BYE, Shop.Mood.NEUTRAL if page < 3 else Shop.Mood.HAPPY)
+		Step.REPLY:
+			var mood := Shop.Mood.NEUTRAL
+			if answer == "regular":
+				mood = Shop.Mood.HAPPY
+			elif answer == "craft" and page == 0:
+				mood = Shop.Mood.SURPRISED
+			_say(ANSWERS[answer], Step.SELL, mood)
+		Step.SELL:
+			var mood := Shop.Mood.NEUTRAL
+			if page == 3:
+				mood = Shop.Mood.SURPRISED
+			elif page > 3:
+				mood = Shop.Mood.HAPPY
+			_say(MARKET, Step.BYE, mood)
 
 func _say(lines: Array, after: Step, mood: int) -> void:
 	page = clampi(page, 0, lines.size() - 1)

@@ -25,6 +25,7 @@ var _walk := AnimatedSprite2D.new()
 var _pose := Sprite2D.new()
 var _boots: Sprite2D
 var _moving := false
+var _stride_phase := 0.0
 var _acting := false
 var _frame := 0
 var _frame_time := 0.0
@@ -96,7 +97,15 @@ func walk(step: float, direction := Vector2.DOWN) -> void:
 	_acting = false
 	_show_stride(_facing(direction), posmod(floori(step / TAU * 4), 4))
 
+# 우디의 농장 방문과 텐트 안내는 실제 이동한 1.25칸마다 두 걸음을 재생한다.
+func walk_by(motion: Vector2, tile_size: float) -> float:
+	if not motion.is_zero_approx():
+		_stride_phase = fposmod(_stride_phase + motion.length() * TAU / (tile_size * 1.25), TAU)
+		walk(_stride_phase, motion)
+	return _stride_phase
+
 func stand() -> void:
+	_stride_phase = 0.0
 	_moving = false
 	_acting = false
 	_frame = 0
@@ -162,7 +171,8 @@ func _advance(animation: StringName, delta: float) -> void:
 		_advance_hammer(delta)
 		return
 	_frame_time += delta
-	var length := 1.0 / pose_frames.get_animation_speed(animation)
+	var speed := pose_frames.get_animation_speed(animation)
+	var length := pose_frames.get_frame_duration(animation, _frame) / speed
 	while _frame_time >= length:
 		_frame_time -= length
 		_frame += 1
@@ -174,6 +184,7 @@ func _advance(animation: StringName, delta: float) -> void:
 				_show_pose(&"idle" if action_animation == &"action" else action_animation, 0)
 				return
 			_frame = 0
+		length = pose_frames.get_frame_duration(animation, _frame) / speed
 	_show_pose(animation, _frame)
 
 func _advance_hammer(delta: float) -> void:
@@ -202,6 +213,8 @@ func face_farmer(farmer: Node2D) -> void:
 	face_direction(farmer.global_position - global_position)
 
 func face_direction(direction: Vector2) -> void:
+	_moving = false
+	_stride_phase = 0.0
 	_acting = false
 	var facing := _facing(direction)
 	_frame = 0

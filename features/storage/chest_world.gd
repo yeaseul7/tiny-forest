@@ -65,6 +65,8 @@ func _sync_sprites() -> void:
 				var fire := Fire.new()
 				fire.position = grid.cell_center(cell) + Vector2.DOWN * 10
 				add_child(fire)
+				# 불꽃은 직접 빛을 낸다. 돌 테두리에만 접지 그림자를 둔다.
+				GroundShadow.fit(fire, Vector2(30, 8), Vector2(0, -2))
 				fire_sprites[cell] = fire
 			fire_sprites[cell].set_burning(grid.campfires[cell] > 0.0, grid.current_fuel(cell) == "charcoal")
 	for cell: Vector2i in sprites.keys():

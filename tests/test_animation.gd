@@ -3,9 +3,9 @@ extends SceneTree
 var checks := 0
 var failures := 0
 
-# 승인한 farmer-braid-yellow.png에서 추출한 원본 RGBA 영역의 SHA-256.
-const EYES_SHA256 := "722f598ccd3e6b2159067cb15cd1d4b2c5240f7262b919e31e7cfbbd8cac5ed9"
-const TIE_SHA256 := "687f51b744dd8bfd9a6f429064c9eea484921243ad16cb74fd16145adbc1d31e"
+# 승인한 7인 라인업 정면 시트에서 추출한 원본 RGBA 영역의 SHA-256.
+const EYES_SHA256 := "cba09c2de5712dbc610d0902b73e9078098bf91799fc196b7b256d669828a557"
+const TIE_SHA256 := "98dd5bf772f61e264f8b6c49b28f69665c157a5f3586e2fd75170fee05342f2d"
 
 func region_digest(region: Image) -> String:
 	var context := HashingContext.new()
@@ -31,15 +31,16 @@ func run() -> void:
 	visual.update_state(Vector2i.DOWN, false, 5.0)
 	check(visual.animation == &"idle_down" and visual.frame == 3, "정면 정지 시 마지막 대기 프레임 표시")
 	check_ground_rest(player, visual)
+	check_walk_cycle(visual)
 	for direction in [&"idle_down", &"walk_down"]:
 		for index in visual.sprite_frames.get_frame_count(direction):
 			var face := visual.sprite_frames.get_frame_texture(direction, index).get_image()
 			var bob := index % 2 if direction == &"walk_down" else 0
-			var tie := face.get_region(Rect2i(26, 40 + bob, 3, 3))
+			var tie := face.get_region(Rect2i(28, 40 + bob, 4, 5))
 			check(region_digest(tie) == TIE_SHA256, "%s %d 노란 고무줄과 머리 끝 일치" % [direction, index])
 			if direction == &"idle_down" and index == 1:
 				continue # 눈을 감는 프레임
-			var actual := face.get_region(Rect2i(17, 26 + bob, 15, 5))
+			var actual := face.get_region(Rect2i(17, 24 + bob, 15, 5))
 			check(region_digest(actual) == EYES_SHA256, "%s %d 승인 정면과 양쪽 눈 일치" % [direction, index])
 	var farm_view = scene.get_node("Farm/FarmView")
 	check(farm_view.bed_rect.size == Vector2i(3, 3), "Default bed is 3 by 3")
@@ -135,6 +136,11 @@ func run() -> void:
 				var prefix := "water" if id == "watering_can" else "hoe" if id == "hoe" else "plant"
 				var body_state: String = prefix if state == "work" else state
 				visual.animation = StringName(body_state + "_" + entry[1])
+				if state == "walk" and entry[0] == Vector2i.RIGHT:
+					visual.set_frame_and_progress(0, 0.0)
+					held.sync_visual(item, entry[0], true, false, visual)
+					if id in ["hoe", "watering_can"]:
+						check(held.offset == Vector2(16, -34), id + " 오른쪽 첫걸음에서 앞으로 뻗은 손에 정렬")
 				visual.set_frame_and_progress(3, 0.5)
 				held.sync_visual(item, entry[0], state == "walk", state == "work", visual)
 				check(held.animation == StringName(state + "_" + entry[1]), "아이템별 방향·동작 시트를 선택한다")
@@ -190,3 +196,22 @@ func check_ground_frames(visual: AnimatedSprite2D) -> void:
 			for index in frames.get_frame_count(name):
 				var drawn := frames.get_frame_texture(name, index).get_image().get_used_rect()
 				check(drawn.end.y == int(foot.y), "%s %d번 발선" % [name, index])
+
+func check_walk_cycle(visual: AnimatedSprite2D) -> void:
+	var frames := visual.sprite_frames
+	visual.update_state(Vector2i.UP, true, 5.0)
+	visual.set_frame_and_progress(2, 0.6)
+	for direction: Vector2i in [Vector2i.LEFT, Vector2i.DOWN, Vector2i.RIGHT, Vector2i.UP]:
+		visual.update_state(direction, true, 5.0)
+		check(visual.frame == 2 and is_equal_approx(visual.frame_progress, 0.6), "방향 전환 시 보행 박자 유지 · %s" % direction)
+		var idle := StringName(String(visual.animation).replace("walk_", "idle_"))
+		var still := frames.get_frame_texture(idle, 3).get_image()
+		var region := Rect2i(0, 11, 48, 42 if direction == Vector2i.DOWN else 24)
+		var reference := still.get_region(region).get_data()
+		for i in 4:
+			var step := frames.get_frame_texture(visual.animation, i).get_image()
+			var aligned := region
+			aligned.position.y += i % 2 - int(direction != Vector2i.DOWN)
+			check(step.get_region(aligned).get_data() == reference, "%s %d 대기와 보행의 얼굴 및 정면 손 일치" % [visual.animation, i])
+			check(step.get_used_rect().end.y == 66, "%s %d 발선 유지" % [visual.animation, i])
+	visual.update_state(Vector2i.DOWN, false, 5.0)

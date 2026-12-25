@@ -47,7 +47,7 @@ func _init(title: String, item: Item, hands: Resource = null, context: Context =
 					add_stat(FERTILIZER, tr("비료"), tr("필수"))
 		Item.Kind.FOOD:
 			add_stat(preload("res://assets/ui/stamina_bolt.png"), tr("체력 회복"), "+%d" % item.stamina_gain)
-		Item.Kind.MATERIAL, Item.Kind.WORKBENCH:
+		Item.Kind.MATERIAL, Item.Kind.WORKBENCH, Item.Kind.TOOL when item.tilling_tool == null:
 			if item.kind == Item.Kind.MATERIAL and not preload("res://config/progression/life_catalog.gd").ITEMS.has(item.id):
 				_prices(item, context)
 				return

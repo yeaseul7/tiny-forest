@@ -10,7 +10,7 @@
 | 이장님·상점 주인·우디 | 정면 대기, 네 방향 보행, 이장님 끄덕임, 상점 주인 먼지 털기, 우디 대패질과 장작 패기. 대기에서 깜빡임이나 끄덕임이 바뀔 때 장화 부분은 같은 그림을 사용한다. |
 | 귀농 부부 | 정면 대기 원화의 얼굴을 창가·평상·걷기·일어서기 정면에 공통으로 사용한다. 돌아보는 얼굴과 옆·뒷모습은 [방향별 원화](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/farm-couple/directional-heads-source.png)를 사용한다. 평상은 한 칸 48×42px로 가로세로 비율을 유지한다. |
 
-`prepare_body.py`는 ImageGen 원본을 분리하고 캔버스와 발선을 맞춘다. `prepare_tools.py`는 승인된 가방 도구 원화와 생성 물줄기를 이동·회전·최근접 축소하여 [손 접점](grip-points.json)에 배치한다. 두 스크립트의 출력은 개별 검수 후 적용하며 게임 실행과 테스트에서 호출되지 않는다.
+`prepare_body.py`는 ImageGen 원본을 분리하고 캔버스와 발선을 맞춘다. 이전 도구 제작에 사용한 `prepare_tools.py`와 [기존 접점](grip-points.json)은 이력으로 보관한다. 현재 도구는 [농기구 원화](../../field-equipment/tools.png)와 [동작별 접점](../../field-equipment/contacts.json)을 따른다. 두 스크립트의 출력은 개별 검수 후 적용하며 게임 실행과 테스트에서 호출되지 않는다.
 
 문턱 전용 높이 오프셋은 다음 보행 프레임에 전달되지 않도록 초기화한다. SpriteFrames의 방향, 프레임 수와 속도, 발 그림자, 실제 이동·작업 시간, 저장과 자원 판정은 기존 계약을 사용한다.
 

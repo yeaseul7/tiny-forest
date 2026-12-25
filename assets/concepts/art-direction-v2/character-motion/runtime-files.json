@@ -13,18 +13,17 @@
       "assets/items/watering_can.png",
       "assets/player/c_farmer/movement.png"
     ],
-    "before": "7a71906cdecac3d8349101feb0177903a4f81dde04176e2da47b2c86dba9c977",
-    "after": "f831c93614c44b4fa0cae4c1d282aeb7d1072cd9db19cc873fc5dcded5b8e1d0"
+    "before": "f831c93614c44b4fa0cae4c1d282aeb7d1072cd9db19cc873fc5dcded5b8e1d0",
+    "after": "004dfeaab18268a9746fc7692cd75685a492c50cc33f7a748425aa29fdb8ff1a"
   },
   {
     "path": "assets/items/watering_can_work.png",
     "source": [
       "assets/items/watering_can.png",
-      "assets/player/c_farmer/water.png",
-      "assets/concepts/art-direction-v2/character-motion/sources/stream.png"
+      "assets/player/c_farmer/water.png"
     ],
-    "before": "33a9b227a0f6a37349894b3d07a7e21c996d0b960b041b10a0caf96781768361",
-    "after": "ad0ab8510354561d18203af7e4773af33d92467d42a27f02c86745242ab87096"
+    "before": "ad0ab8510354561d18203af7e4773af33d92467d42a27f02c86745242ab87096",
+    "after": "2c0cb99ae5377f21bcd719a80d36a5afef99b045792b1a2c33f0435c2d807015"
   },
   {
     "path": "assets/npcs/farm_couple_porch.png",
@@ -66,7 +65,7 @@
       "assets/concepts/art-direction-v2/character-motion/sources/residents_work.png"
     ],
     "before": "7b38659349097375ad684bf9562ec6d3f168ab6b30f92127da02526c0ea03687",
-    "after": "289695244956cf6874ea82685d607f7391f6ed2fea702746f188bb32c96c9591"
+    "after": "31608b6e67f2493b7e069a8411313efc1607980f9e678686208115b60aa8eb22"
   },
   {
     "path": "assets/npcs/shopkeeper_idle.png",
@@ -82,7 +81,7 @@
       "assets/concepts/art-direction-v2/character-motion/sources/shop_walk.png"
     ],
     "before": "c0711322bfaba418a96f631e365fbb8d685b030de2e84e51101ca54029dfc830",
-    "after": "1743fc771ebd5101be5d81490efe076fb392fb16d2320f90002de8c591d31a2f"
+    "after": "4d9d36d8b4a55630f2c44e017319d9a05a7864ced4d2705faa19124cf09e634a"
   },
   {
     "path": "assets/npcs/village_headman.png",
@@ -98,7 +97,7 @@
       "assets/concepts/art-direction-v2/character-motion/sources/idle_headman.png"
     ],
     "before": "8baee32c4647a28701b9c6fa19f84980e8bce6efc4e86452bc4fa83fa9a286bc",
-    "after": "84b9ed23c1f6d5774fa6d22929d759c61a8638fbb70651359cc30b434b6822ab"
+    "after": "744046a9922f57c6915e51812f0d14967cf0dea0b63d62a80605a81609c6bd4c"
   },
   {
     "path": "assets/npcs/village_headman_nod.png",
@@ -106,7 +105,7 @@
       "assets/concepts/art-direction-v2/character-motion/sources/headman_nod.png"
     ],
     "before": "1cb54698055ee085f26c767213d4f50f3ab20f7f082e770db195f3e284cda348",
-    "after": "35eb308bec67d0b809b3cabed12931ce7eff975032787c76b42538534821473a"
+    "after": "56a52f8d70e7d47fc4f76120daa80106aca14b51d5cb6bb4a239484e80f0cfc5"
   },
   {
     "path": "assets/npcs/village_headman_stand.png",
@@ -122,7 +121,7 @@
       "assets/concepts/art-direction-v2/character-motion/sources/headman_walk.png"
     ],
     "before": "ca9f6b59b3dbf39296b0e0506375f96b9a64e9a54a42eefcd8cedb0516c16bd2",
-    "after": "770040bb5658a7b6ea804cdae7fa2a9e035fbc95572ffdbae4bf2575bd10a960"
+    "after": "67e175d596ac5c78e669257ef8c46a16f7aad7d3710424608811327aa0b735be"
   },
   {
     "path": "assets/npcs/woody.png",
@@ -169,7 +168,7 @@
       "assets/concepts/art-direction-v2/character-motion/sources/woody_walk.png"
     ],
     "before": "8d816a85b54252422e8093f0f36771b76ebb05e783633102f2fe265762ec406f",
-    "after": "03484d635fc42d8e3927bbaffbbf2b83a6c7776581c3fdba4d9071280d0d24f7"
+    "after": "957663969935066f069276d0828737499d416e68c6e9b03197309abe8dd8b80b"
   },
   {
     "path": "assets/player/c_farmer/hands.png",
@@ -205,8 +204,8 @@
       "assets/items/hoe.png",
       "assets/player/c_farmer/movement.png"
     ],
-    "before": "ed95b6e2b77e0b6060b741a41079434a13a307872e82e7379570bb44bab102b4",
-    "after": "67b3ee5275a47c7da0c1c6514e9a7a2253c8bad26f34b5b279cabefefba09614"
+    "before": "67b3ee5275a47c7da0c1c6514e9a7a2253c8bad26f34b5b279cabefefba09614",
+    "after": "a5a12a287d97a1f946e20d2a6083b7da6dfd0489ac5dce87234d3dd55ca3e1bc"
   },
   {
     "path": "assets/player/c_farmer/hoe_tool.png",
@@ -214,8 +213,8 @@
       "assets/items/hoe.png",
       "assets/player/c_farmer/hoe.png"
     ],
-    "before": "5e4cd15e075821495ebbf4eb0c2e5ca06ee174deb699cf9ae3bb749da119101c",
-    "after": "c9f87586c8917d3961a1a44f702cfd0746962935efc49ee2668815e65dffe183"
+    "before": "c9f87586c8917d3961a1a44f702cfd0746962935efc49ee2668815e65dffe183",
+    "after": "77000bea17618fcd0c6b4b46e0392f0893ec5130090f10dac165a39dedbec248"
   },
   {
     "path": "assets/player/c_farmer/movement.png",
@@ -230,7 +229,7 @@
       "assets/concepts/character-style/farmer-braid-yellow.png"
     ],
     "before": "5214576ad98d6f16f88cf1ead500d0a1eb8e4848ad0f5de52e6bd92e95662b3c",
-    "after": "1a132abf9dc4fad90b994713b32c9ddfebb898ddfeb0ac2a04886d180fa6a707"
+    "after": "a77e8c0d7b9910cdc8d8d7a0142d2d26c4b161f6f19a2d581cd720d7eda53ca0"
   },
   {
     "path": "assets/player/c_farmer/plant.png",

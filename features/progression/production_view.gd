@@ -32,7 +32,10 @@ func setup(base: Sprite2D, id: String) -> void:
 	name = "Production"
 	_id = id
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	GroundShadow.fit(base, Vector2(base.texture.get_width() + 2, 6), Vector2(0, -1))
+	# 씨앗 추출기의 오른쪽 손잡이는 공중에 있어 받침 너비에서 제외한다.
+	var base_width := 23 if id == "seed_press" else base.texture.get_width()
+	var base_x := (base_width - base.texture.get_width()) * 0.5
+	GroundShadow.fit(base, Vector2(base_width + 2, 6), Vector2(base_x, -1), true)
 	base.add_child(self)
 	set_process(false)
 	match id:
@@ -53,7 +56,7 @@ func setup(base: Sprite2D, id: String) -> void:
 		"seed_press":
 			# 손잡이만 떼어 축에 고정하고 투입물은 깔때기 뒤로 보낸다.
 			base.region_enabled = true
-			base.region_rect = Rect2(0, 0, 23, 32)
+			base.region_rect = Rect2(0, 0, base_width, 32)
 			_part(base.texture, Vector2(7, -20), 1, Rect2(23, 12, 2, 20))
 			_handle = _part(base.texture, Vector2(7, -17), 1, Rect2(23, 0, 9, 17))
 			_handle.offset = Vector2(0, -15)

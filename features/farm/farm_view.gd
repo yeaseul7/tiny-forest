@@ -3,6 +3,13 @@ extends Node2D
 const ObjectLight := preload("res://features/farm/object_light.gd")
 const GroundShadow := preload("res://features/farm/ground_shadow.gd")
 
+# 회관 원화 하단에서 실제 접지선까지의 논리 픽셀. 본채의 투명 여백과
+# 받침돌·평상 다리·사선 담장의 두께를 제외하고 주민의 발과 비교한다.
+const HALL_BASE_INSET := {
+	&"house": [9], &"jars": [5], &"platform": [3],
+	&"wall_left": [6, 14, 23], &"wall_right": [23, 14, 6],
+}
+
 @export var art: Resource = preload("res://config/art/default_farm_art.tres")
 
 signal season_art_changed
@@ -101,7 +108,8 @@ var _door_open := 0.0
 var _shop_door: Sprite2D
 var _shop_door_open := 0.0
 var shopkeeper: Sprite2D
-var _couple: AnimatedSprite2D
+const CoupleMotion := preload("res://features/greeting/couple_motion.gd")
+var _couple: CoupleMotion
 var _couple_talking := false
 var _couple_direction := Vector2.ZERO
 var _couple_door: Sprite2D
@@ -234,13 +242,13 @@ func _place_cabin(refresh_cover := true) -> void:
 		_cabin.offset = -texture.get_size() * Vector2(0.5, 1)
 		_cabin.scale = Vector2.ONE * grid.cabin_scale * grid.tile_size / 32.0
 		var glow := _cabin.get_node("WindowGlow") as Sprite2D
-		glow.position = _cabin.offset + Vector2(24, 52)
+		glow.position = _cabin.offset + Vector2(25, 53)
 		glow.scale = Vector2(39, 40) / glow.texture.get_size()
 		if not _cabin.has_node("Chimney"):
 			var chimney := preload("res://features/cabin/chimney.gd").new()
 			chimney.name = "Chimney"
 			chimney.home = grid.house
-			chimney.position = _cabin.offset + Vector2(43, 1)
+			chimney.position = _cabin.offset + Vector2(43, 16)
 			_cabin.add_child(chimney)
 	_set_path(_cabin_path, "CabinPath", grid.village_paths.cabin, 0.51)
 	if refresh_cover:
@@ -323,8 +331,10 @@ func _choose_home_cover() -> void:
 		sprite.set_meta("cover_index", index)
 		if index < 0:
 			continue
-		var source := NatureRules.source(index)
-		sprite.texture = art.spring_flowers if source == 2 else art.meadow_details
+		match NatureRules.source(index):
+			NatureRules.ROCK_ATLAS: sprite.texture = art.mossy_rock
+			2: sprite.texture = art.spring_flowers
+			_: sprite.texture = art.meadow_details
 		sprite.region_rect = art.source_region(sprite.texture, Rect2(NatureRules.coords(index) * 32, Vector2i(32, 32)))
 		# 잔디 셀 안에서만 그림을 흔들어 밭이나 길 경계를 넘어가지 않게 한다.
 		var center: Vector2 = grid.cell_center(cell)
@@ -395,6 +405,7 @@ func _refresh_snowman() -> void:
 	_snowman.offset = art.snowman.get_size() / 2.0 - Vector2(16, 38) * art.structure_density
 	_snowman.position = grid.cell_center(nearest)
 	_snowman.self_modulate = art.background_tint
+	GroundShadow.fit(_snowman, Vector2(26, 7) * art.structure_density, Vector2.ZERO, true)
 	_snowman.show()
 
 func _leaf_for(tree: Texture2D) -> Texture2D:
@@ -482,36 +493,20 @@ func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 		if cabin == art.starter_tent:
 			_add_window_glow(_cabin, Vector2(35, 50), Vector2(63, 57))
 		else:
-			_add_window_glow(_cabin, Vector2(24, 52), Vector2(39, 40))
+			_add_window_glow(_cabin, Vector2(25, 53), Vector2(39, 40))
 		_place_cabin(false)
 	else:
 		# 집터가 없는 작은 맵에서도 빈 길을 뷰와 함께 해제한다.
 		_set_path(_cabin_path, "CabinPath", PackedVector2Array(), 0.51)
 	_build_couple_home()
 	_build_grandmother_home()
-	if grid.village_hall.lot.has_area():
-		for key: StringName in grid.village_hall.FEET:
-			var texture: Texture2D = art.village_hall_parts[key]
-			var size: Vector2 = texture.get_size() / art.density(texture)
-			var foot: Vector2 = grid.village_hall.door / pixel_scale + grid.village_hall.FEET[key]
-			var part := _add_scenery(texture, Rect2(Vector2.ZERO, size), foot, Vector2(-size.x / 2, -size.y))
-			if key in [&"house", &"jars", &"platform"]:
-				GroundShadow.fit(part, Vector2(texture.get_width() * 1.1, 16 if key == &"house" else 9), Vector2.ZERO, true)
-			part.name = "VillageHall_" + String(key)
-			if key == &"house":
-				for x in [50, 94, 211, 253]:
-					_add_window_glow(part, Vector2(x, 77), Vector2(64, 63))
+	_build_village_hall(pixel_scale)
 	if grid.woody_lot.has_area():
 		var size: Vector2 = art.woody_house.get_size() / art.density(art.woody_house)
 		var house := _add_scenery(art.woody_house, Rect2(Vector2.ZERO, size), grid.woody_door / pixel_scale, Vector2(-size.x * 0.5, -size.y))
 		house.scale *= grid.woody_house_scale
 		house.name = "WoodyHouse"
-		for x in [26, 71]:
-			_add_window_glow(house, Vector2(x, 57), Vector2(43, 48))
-		if house.material != null:
-			var material := house.material.duplicate() as ShaderMaterial
-			material.set_shader_parameter("woody_roof_tint", Color("bb5948"))
-			house.material = material
+		_add_window_glow(house, Vector2(70, 56), Vector2(36, 30))
 		var block_texture := preload("res://assets/structures/chopping_block.png")
 		var yard_block := _add_scenery(block_texture, Rect2(Vector2.ZERO, block_texture.get_size()), grid.workshop_foot / pixel_scale, Vector2.ZERO)
 		yard_block.name = "WoodyChoppingBlock"
@@ -519,8 +514,11 @@ func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 		var woody := _add_scenery(art.woody, Rect2(Vector2.ZERO, body), grid.woody_foot / pixel_scale, Vector2(-body.x * 0.5, -WOODY_FOOT_Y / art.density(art.woody)))
 		yard_block.region_enabled = false
 		yard_block.scale = woody.scale
-		yard_block.offset = Vector2(17, -20)
-		GroundShadow.fit(yard_block, Vector2(29, 8), Vector2(33, 4), true)
+		# 도끼가 닿는 그림은 그대로 두고 받침대 밑동을 독립된 정렬 기준으로 쓴다.
+		yard_block.position += Vector2(33, 8) * yard_block.scale
+		yard_block.offset = Vector2(-16, -28)
+		ObjectLight.apply(yard_block, yard_block.get_rect())
+		GroundShadow.fit(yard_block, Vector2(29, 8), Vector2.ZERO, true)
 		woody.name = "Woody"
 		woody.enable_sun_shadow()
 		woody.visible = not residents_sheltered
@@ -538,20 +536,23 @@ func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 		var house_size: Vector2 = art.headman_house.get_size() / art.density(art.headman_house)
 		var house := _add_scenery(art.headman_house, Rect2(Vector2.ZERO, house_size), grid.headman_door / pixel_scale, Vector2(-house_size.x / 2, -house_size.y))
 		house.name = "HeadmanHouse"
-		_add_window_glow(house, Vector2(23, 55), Vector2(48, 36))
+		for x in [23, 74]:
+			_add_window_glow(house, Vector2(x, 51), Vector2(32, 32))
 		house.scale *= grid.headman_house_scale
-		_home_door = _add_door(house, Rect2(39, 52, 20, 29), Vector2(36, 51))
+		_home_door = _add_door(house, Rect2(36, 43, 25, 28), Vector2(35, 44))
 		set_headman_door_open(_door_open)
 		if art.headman_flag:
 			var size: Vector2 = art.headman_flag.get_size() / art.density(art.headman_flag)
 			var flag := _add_scenery(art.headman_flag, Rect2(Vector2.ZERO, size), grid.headman_door / pixel_scale + Vector2(-34, 9) * grid.headman_house_scale, Vector2(-2, -size.y))
 			flag.name = "HeadmanFlag"
+			GroundShadow.fit(flag, Vector2(7, 3), Vector2.ZERO, true)
 	if grid.shop_bounds.has_area():
 		var shop_base: Vector2 = grid.shop_bounds.position / pixel_scale + Vector2(0, 113) * grid.shop_scale
 		var shop := _add_scenery(art.seed_shop, Rect2(0, 0, 144, 130), shop_base, Vector2(0, -113))
+		shop.name = "SeedShop"
 		shop.scale *= grid.shop_scale
-		_add_window_glow(shop, Vector2(92, 81), Vector2(85, 60))
-		_shop_door = _add_door(shop, Rect2(41, 65, 19, 46), Vector2(40, 110))
+		_add_window_glow(shop, Vector2(84, 78), Vector2(52, 36))
+		_shop_door = _add_door(shop, Rect2(37, 71, 24, 37), Vector2(36, 105))
 		set_shop_door_open(_shop_door_open)
 		if art.shopkeeper and shopkeeper == null:
 			shopkeeper = _add_scenery(art.shopkeeper, Rect2(0, 0, 32, 48), grid.shop_door / pixel_scale, Vector2(-16, -45))
@@ -588,20 +589,71 @@ func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 		_sync_ripe_glint(cell)
 	queue_redraw()
 
+func _build_village_hall(pixel_scale: float) -> void:
+	var hall = grid.village_hall
+	if not hall.lot.has_area():
+		return
+	for key: StringName in hall.FEET:
+		var texture: Texture2D = art.village_hall_parts[key]
+		var density: float = art.density(texture)
+		var size := texture.get_size() / density
+		var foot: Vector2 = hall.door / pixel_scale + hall.FEET[key]
+		# 사선 담장은 왼쪽·가운데·오른쪽의 접지 높이가 다르다.
+		var insets: Array = HALL_BASE_INSET[key]
+		var width := size.x / insets.size()
+		for i in insets.size():
+			var region := Rect2(width * i, 0, width, size.y)
+			# 원점과 오프셋을 반대로 옮겨 외관과 창문의 월드 좌표를 유지한다.
+			var origin := Vector2.UP * float(insets[i])
+			var offset := Vector2(-size.x / 2, -size.y) - origin
+			var part := _add_scenery(texture, region, foot + origin, offset + region.position)
+			part.name = "VillageHall_" + String(key) + ("" if i == 0 else "_%d" % i)
+			if insets.size() > 1:
+				# 조명은 잘린 영역이 아닌 원화 전체를 기준으로 이어진다.
+				var bounds := part.get_rect().position - region.position * density
+				part.material.set_shader_parameter("frame_bounds", Vector4(bounds.x, bounds.y, texture.get_width(), texture.get_height()))
+			match key:
+				&"house":
+					GroundShadow.fit(part, Vector2(308, 14) * density, Vector2(0, -2) * density, true)
+					for x in [64, 236]:
+						_add_window_glow(part, Vector2(x, 94) * density, Vector2(70, 58) * density)
+				&"jars":
+					GroundShadow.fit(part, Vector2(50, 12) * density, Vector2.ZERO, true)
+				&"platform":
+					GroundShadow.fit(part, Vector2(72, 12) * density, Vector2.ZERO, true)
+
+func _grandmother_part(top: Vector2, region: Rect2, base_y: float) -> Sprite2D:
+	# 한 장에 있는 마루, 개집, 울타리를 각 밑면에서 정렬하되 조명은 원화 전체에 이어진다.
+	var foot := Vector2(region.position.x, base_y)
+	var part := _add_scenery(art.grandmother_house, region, top + foot, region.position - foot)
+	ObjectLight.apply(part, Rect2(-foot * art.density(part.texture), part.texture.get_size()))
+	return part
+
 func _build_grandmother_home() -> void:
 	var home = grid.grandmother_home
 	if not home.lot.has_area():
 		return
 	var pixel: float = grid.tile_size / 32.0
 	var top: Vector2 = home.origin / pixel
-	# 앞 울타리는 마당 안에 선 사람의 발을 가리도록 마루와 따로 정렬한다.
-	var house := _add_scenery(art.grandmother_house, Rect2(0, 0, 192, 129), top + Vector2(0, 93), Vector2(0, -93))
+	var house := _grandmother_part(top, Rect2(0, 0, 192, 72), 93)
 	house.name = "GrandmotherHouse"
-	GroundShadow.cast_sun(house)
-	_add_window_glow(house, Vector2(151, 128), Vector2(93, 72))
+	var density: float = art.density(house.texture)
+	GroundShadow.fit(house, Vector2(137, 10) * density, Vector2(82, 3) * density, true)
+	_add_window_glow(house, Vector2(142, 120), Vector2(93, 72))
+	var porch := _grandmother_part(top, Rect2(18, 72, 114, 57), 93)
+	GroundShadow.cast_sun(porch)
+	porch.get_node("SunShadow").position.y = 3 * density
+	# 개집 지붕 뒤에 안방 벽이 이어져 있다. 벽과 정렬선은 공유하고 그림자만 앞으로 내린다.
+	var kennel := _grandmother_part(top, Rect2(132, 72, 42, 57), 93)
+	kennel.name = "DogHouse"
+	GroundShadow.fit(kennel, Vector2(42, 8) * density, Vector2(21, 16) * density, true)
+	for x in [0, 174]:
+		_grandmother_part(top, Rect2(x, 72, 18, 32), 101)
+		_grandmother_part(top, Rect2(x, 104, 18, 25), 126)
 	for x in [0, 120]:
-		_add_scenery(art.grandmother_house, Rect2(x, 129, 72, 15), top + Vector2(x, 143), Vector2(0, -14))
-	_add_scenery(art.grandmother_house, Rect2(72, 129, 48, 15), top + Vector2(72, 93), Vector2(0, 36))
+		var fence := _grandmother_part(top, Rect2(x, 129, 72, 15), 143)
+		GroundShadow.fit(fence, Vector2(63, 5) * density, Vector2(36, 0) * density, true)
+	_grandmother_part(top, Rect2(72, 129, 48, 15), 93)
 	_grandmother_dog = _add_scenery(art.grandmother_dog, Rect2(24, 0, 24, 24), home.dog_foot / pixel, Vector2(-12, -21))
 	_grandmother_dog.name = "GrandmotherDog"
 	_grandmother_dog.self_modulate = Color.WHITE
@@ -626,8 +678,8 @@ func _build_couple_home() -> void:
 	# 문턱 높이를 중심으로 외관을 확대해 마루에서 현관까지의 좌표를 보존한다.
 	house.scale.y *= home.HOUSE_HEIGHT_SCALE
 	house.name = "CoupleHouse"
-	_add_window_glow(house, Vector2(63, 33), Vector2(74, 38))
-	_couple_door = _add_door(house, Rect2(90, 25, 13, 23), Vector2(89, 40))
+	_add_window_glow(house, Vector2(50, 33), Vector2(74, 32))
+	_couple_door = _add_door(house, Rect2(87, 30, 21, 16), Vector2(86, 40))
 	_couple_door.name = "Door"
 	_couple_door_target = home.at_door()
 	_couple_door.visible = _couple_door_target
@@ -637,7 +689,8 @@ func _build_couple_home() -> void:
 		var edge := Vector2(0 if x == 0 else 144, 82)
 		var fence := _add_scenery(art.couple_house, Rect2(x,64,64,19), top + edge, Vector2(0 if x == 0 else -64,-18))
 		fence.scale.x *= 53.0 / 64.0
-	_couple = preload("res://features/greeting/couple_motion.gd").new()
+		GroundShadow.fit(fence, Vector2(66, 5), Vector2(32 if x == 0 else -32, 0), true)
+	_couple = CoupleMotion.new()
 	_couple.name = "FarmCouple"
 	_couple.sprite_frames = art.couple_frames
 	_couple.centered = false
@@ -653,7 +706,7 @@ func show_couple() -> void:
 	_couple.visible = home.outside()
 	if _couple.visible:
 		_couple.position = home.foot.round()
-		var actor_scale: Vector2 = Vector2.ONE * home.ACTOR_SCALE
+		var actor_scale: Vector2 = Vector2.ONE * home.ACTOR_SCALE / CoupleMotion.DENSITY
 		var facing: StringName = home.facing
 		if _couple_talking and home.at_farm_gate():
 			if absf(_couple_direction.x) > absf(_couple_direction.y):
@@ -665,11 +718,11 @@ func show_couple() -> void:
 				var size := _couple.sprite_frames.get_frame_texture(&"seated", 0).get_size()
 				_couple.offset = Vector2(-size.x * 0.5, -size.y)
 				actor_scale = home.SEATED_SIZE / size
-			&"rise": _couple.offset = Vector2(-26, -43)
+			&"rise": _couple.offset = Vector2(-26, -43) * CoupleMotion.DENSITY
 			&"idle":
-				_couple.offset = Vector2(-24, -41)
+				_couple.offset = Vector2(-24, -41) * CoupleMotion.DENSITY
 			_:
-				_couple.offset = Vector2(-26, -43)
+				_couple.offset = Vector2(-26, -43) * CoupleMotion.DENSITY
 		_couple.scale = actor_scale * home.pixel
 		if home.facing == &"rise":
 			# 같은 여섯 자세를 시간 순서대로 읽는다. 날씨가 다시 바뀌면 그 자리에서 역재생된다.
@@ -682,7 +735,7 @@ func show_couple() -> void:
 			_couple.animation = facing
 			_couple.frame = 1 if facing in [&"left", &"right", &"up"] else 0
 		else:
-			_couple.play(home.facing)
+			_couple.play_outside(home.facing)
 
 func _show_couple_door(open: bool) -> void:
 	if open == _couple_door_target or not is_instance_valid(_couple_door):
@@ -764,12 +817,12 @@ func _add_village_yards() -> void:
 					_set_garden_art(flower)
 			"timber":
 				var pile: Texture2D = preload("res://assets/items/log_pile.png")
-				var logs := _add_scenery(pile, Rect2(Vector2.ZERO, pile.get_size()), foot, Vector2(-16, -29))
-				GroundShadow.fit(logs, Vector2(34, 9), Vector2.ZERO, true)
+				var logs := _add_scenery(pile, Rect2(Vector2.ZERO, pile.get_size()), foot + Vector2.UP * 4, Vector2(-16, -25))
+				GroundShadow.fit(logs, Vector2(30, 8), Vector2.ZERO, true)
 			"block":
 				var block: Texture2D = preload("res://assets/structures/chopping_block.png")
 				var stump := _add_scenery(block, Rect2(Vector2.ZERO, block.get_size()), foot, Vector2(-16, -25))
-				GroundShadow.fit(stump, Vector2(27, 8))
+				GroundShadow.fit(stump, Vector2(29, 8), Vector2(0, 3), true)
 
 func _set_garden_art(sprite: Sprite2D) -> void:
 	sprite.texture = art.spring_flowers if art.spring_flowers != null else art.meadow_details
@@ -902,17 +955,18 @@ func _add_scenery(texture: Texture2D, region: Rect2, foot: Vector2, offset: Vect
 	var density: float = art.density(texture)
 	var width := sprite.region_rect.size.x
 	if texture == art.seed_shop:
-		GroundShadow.fit(sprite, Vector2(147, 19) * density, Vector2(72, 9) * density, true)
+		# 계단은 걸어 올라갈 수 있으므로 정렬점은 문턱에 두고 그림자만 주춧돌에 맞춘다.
+		GroundShadow.fit(sprite, Vector2(132, 13) * density, Vector2(81, 12) * density, true)
 	elif texture == art.couple_house and region.position.y == 0:
-		GroundShadow.fit(sprite, Vector2(151, 11) * density, Vector2(0, 5) * density, true)
+		GroundShadow.fit(sprite, Vector2(128, 10) * density, Vector2(0, 1) * density, true)
 	elif texture == art.starter_tent or texture in art.starter_cabins or texture == art.woody_house or texture == art.headman_house:
-		GroundShadow.fit(sprite, Vector2(width * 1.08, 13 * density), Vector2(0, -2) * density, true)
+		GroundShadow.fit(sprite, Vector2(width, 10 * density), Vector2(0, -2) * density, true)
 	elif texture == art.headman_bench:
 		GroundShadow.fit(sprite, Vector2(width * 1.1, 8 * density), Vector2(0, -2) * density, true)
 	elif texture == art.meadow_details and region.position.x >= 128:
 		GroundShadow.fit(sprite, Vector2(30, 8) * density, Vector2(0, -3) * density)
 	elif texture == FENCE and region.size.x == 16:
-		GroundShadow.fit(sprite, Vector2(18, 6) * density)
+		GroundShadow.fit(sprite, Vector2(13, 5) * density, Vector2(0, -1) * density, true)
 	add_child(sprite)
 	ObjectLight.apply(sprite, sprite.get_rect())
 	_scenery.append(sprite)

@@ -1,311 +1,529 @@
 파일	분류	연결 확인	원본 크기	알파	mipmap	압축 모드	계약 등록	SHA-256	직접 참조하는 리소스·스크립트
-assets/crops/autumn/broccoli_rare.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	566db3c8b316ff1136eb1716404e7cd3054eb9a5ca4e06af05f35fb2faa8a23b	config/crops/broccoli.tres
-assets/crops/autumn/broccoli_stages.png	crops	실행 의존 경로	352×32	투명/불투명	false	0	예	c2e212b2698bb55d999e50c7055e58f765f6c98e78ca8aee16bfa34d25b6de42	config/crops/broccoli.tres
-assets/crops/autumn/red_chard_rare.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	51e15d39eb33f9edf8dee1e99d36aee5fa27c90852bf816adf0d16541fe877c8	config/crops/red_chard.tres
-assets/crops/autumn/red_chard_stages.png	crops	실행 의존 경로	352×32	투명/불투명	false	0	예	78a50f0e0bf066afdd84e4cbab0d2d642ad945ae4ca089c89504a105c4f17689	config/crops/red_chard.tres
-assets/crops/rare/giant_lettuce.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	1c495cfe1ae03854bf2fe16f189dc7b3561223a17e33d6d2ff9094c92b706831	config/crops/lettuce.tres
-assets/crops/rare/golden_pea.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	f7eadf8659a6e4e8313a6a24b73f001162a857e6085f95892481e4b0aa1e094f	config/crops/pea.tres
-assets/crops/rare/rare_autumn_radish.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	7da4fc78bf280edb71101878f304a1f11dc08e55e51df8d3c73e9a4426545f61	config/crops/autumn_radish.tres
-assets/crops/rare/rare_bomdong.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	dcb1599e99db6b3237c41057139cd1254d3a3827a25cd1950c2b130d71360f2d	config/crops/bomdong.tres
-assets/crops/rare/rare_cucumber.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	e27985b5854dd9095e103b297e9f972e84a9e85203f158b6b81dbcb3b73a0dbe	config/crops/cucumber.tres
-assets/crops/rare/rare_scallion.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	a95c365c8f35fd602e6827b37e07d1fd53537f6c0368c16a0fc59c4382e5b9b1	config/crops/scallion.tres
-assets/crops/rare/rare_strawberry.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	f2dbdab6e8b1bf5060f039a05b7a815f4838498c078c9b800e52ad14d79e29f5	config/crops/strawberry.tres
-assets/crops/rare/rare_sweet_potato.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	4920c03cf3f07b27c76a18d9b82c28bc95f99088d36b5c157a3e2277720c614a	config/crops/sweet_potato.tres
-assets/crops/rare/rare_winter_carrot.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	8935b11146741f11a7ae6200382e41082500b5b471742b1934a3cdf5bfd2547a	config/crops/winter_carrot.tres
-assets/crops/rare/rare_zucchini.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	65a916a75900c52849309070777822aa7f8670873dd9d37db40b41f6ec974a7f	config/crops/zucchini.tres
-assets/crops/rare/red_spinach.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	6556be53f738175e6e21a20aeb741db7412cec0b09844570b5db12445a657a6f	config/crops/spinach.tres
-assets/crops/rare/twin_radish.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	9d618c6ed8e7f5fdaefd2614aa9c92e086acd14c42887b7933711b881ddf4105	config/crops/young_radish.tres
-assets/crops/seasonal/strawberry_stages.png	crops	실행 의존 경로	160×32	투명/불투명	false	0	예	1843e6ca15ec19a3f763eb2a9a434b51a56a29b576c785af72477d0f72c118ce	config/crops/strawberry.tres
-assets/crops/seasonal/sweet_potato_stages.png	crops	실행 의존 경로	160×32	투명/불투명	false	0	예	3412bdf27dc23f72beca91500fd544308a4499a002c1fa1736c12b781b82a523	config/crops/sweet_potato.tres
-assets/crops/seasonal/winter_carrot_stages.png	crops	실행 의존 경로	160×32	투명/불투명	false	0	예	86bdb17a0048501d9d9dd0c04b3629364f9516922c249a420290941650ea0447	config/crops/winter_carrot.tres
-assets/crops/seasonal/zucchini_stages.png	crops	실행 의존 경로	160×32	투명/불투명	false	0	예	df3a44fe3b4142fd1e61de901f7924cc7eead8b4dbb615f03570ec7d7672df84	config/crops/zucchini.tres
-assets/crops/spring/chives_rare.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	f2ddca65d4fdc30bfcbe817640d189fc03178f77b0b1552f8518ea2ce329ecad	config/crops/chives.tres
-assets/crops/spring/chives_stages.png	crops	실행 의존 경로	352×32	투명/불투명	false	0	예	d783425f9e91441ed242d08ea5517a27522cd5ec7df1ed5aebb65dd8429b300a	config/crops/chives.tres
-assets/crops/spring/lettuce_stages.png	crops	실행 의존 경로	256×32	투명/불투명	false	0	예	7f1e635be73c5a4c0fc80f3eaf84640bed54fe0a19c63dd49c8e1512e09f1d2d	assets/ui/tooltip_sprout.tres; config/crops/lettuce.tres
-assets/crops/spring/pea_repeat_stages.png	crops	실행 의존 경로	256×32	투명/불투명	false	0	예	9c744e7150d947d5df5bc86863983b2c47eaa15870e8706d1884a2128d108824	config/crops/pea.tres
-assets/crops/spring/spinach_stages.png	crops	실행 의존 경로	160×32	투명/불투명	false	0	예	367021c8024c916f3e0e6edfddf384d33f09defa71ec66757d4de82d3c838e9d	config/crops/spinach.tres
-assets/crops/spring/young_radish_stages.png	crops	실행 의존 경로	160×32	투명/불투명	false	0	예	5599e4a6d73094bba50437adc585988a644860638884262bde74474871de8242	config/crops/young_radish.tres
-assets/crops/summer/cherry_tomato_rare.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	2c3f6c085702fc9659a39d086f632309a8514cac11694e4dc33e2ed2740188c3	config/crops/cherry_tomato.tres
-assets/crops/summer/cherry_tomato_stages.png	crops	실행 의존 경로	352×32	투명/불투명	false	0	예	4b5de89eb3a55ca85457f6cd5a523e98601f3f57e3fd4d413dbf3736c2373aa5	config/crops/cherry_tomato.tres
-assets/crops/summer/eggplant_rare.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	a9a4f91ded2754581f1c6d555b6eee1efbefaa5b88e9efda87a0dd456cd88431	config/crops/eggplant.tres
-assets/crops/summer/eggplant_stages.png	crops	실행 의존 경로	352×32	투명/불투명	false	0	예	c93065e1d7ea8cd15ece0154e0254f927185bba23cfd70ef9be5bf96b9cd6b6b	config/crops/eggplant.tres
-assets/crops/winter/kale_rare.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	82393b77c4edab555ccbc8bc1b1087464534c7aa9ce04bf04a696fa523100a22	config/crops/kale.tres
-assets/crops/winter/kale_stages.png	crops	실행 의존 경로	352×32	투명/불투명	false	0	예	78b8b94307e282124af284187630cac03e3f1a97b214fdef41521146e3f116c0	config/crops/kale.tres
-assets/crops/winter/winter_leek_rare.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	647f75115f9e4cbbc14a62a5d5a0dae585192af43667773269f1ce10c0b1a926	config/crops/winter_leek.tres
-assets/crops/winter/winter_leek_stages.png	crops	실행 의존 경로	352×32	투명/불투명	false	0	예	52d42738608ec94b85ab0dccf920dba7788b0405796367b8153a06f36c6366e8	config/crops/winter_leek.tres
-assets/crops/year_round/autumn_radish_stages.png	crops	실행 의존 경로	160×32	투명/불투명	false	0	예	d2c21b79b6de36b02ead5be5955e5b180bed3350890af5b60028ed27cfee896c	config/crops/autumn_radish.tres
-assets/crops/year_round/bomdong_stages.png	crops	실행 의존 경로	160×32	투명/불투명	false	0	예	f9911b99c5f3687fafb8c17264a0bb7ded74816bd2119b49e96e1d21dccf5d00	config/crops/bomdong.tres
-assets/crops/year_round/cucumber_stages.png	crops	실행 의존 경로	160×32	투명/불투명	false	0	예	c6990c0697f22e3b2bdcf0934c929c5c9d11750da5664e9253083f33ff060b42	config/crops/cucumber.tres
-assets/crops/year_round/minari_rare.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	dcc4a2f4df555e9044fd106006f9e88c9777fe63a437eed05f2b8f79f85ee6d9	config/crops/minari.tres
-assets/crops/year_round/minari_stages.png	crops	실행 의존 경로	352×32	투명/불투명	false	0	예	676e420f99b459f0dd066a6babc9ebb2e45f212db8a1c746f657beb3ef2e6db3	config/crops/minari.tres
-assets/crops/year_round/scallion_stages.png	crops	실행 의존 경로	352×32	투명/불투명	false	0	예	1da92064e531371c780b628bf068d421db7c67203121aef1a28177fb773561e1	config/crops/scallion.tres
-assets/effects/cherry_petal.png	effects	실행 의존 경로	4×3	투명/불투명	false	0	예	c5b85e3a804433e43805c6681822d473f963184a9cd30697ae117201bb0de3ad	config/art/default_farm_art.tres
-assets/effects/hoe_dust.png	effects	실행 의존 경로	192×32	투명/불투명	false	0	예	0e3f10ded23bdcb18dbea41a0b3bfa4d7c45dc75f0a9f2790a7455bff0b21202	assets/effects/hoe_dust_frames.tres
-assets/effects/oak_leaf.png	effects	실행 의존 경로	4×3	투명/불투명	false	0	예	eedc28ce5b900f26af5849f461c496a47916ef1590883629e4e9a58794fe28c1	config/art/default_farm_art.tres; features/farm/falling_tree.tscn
-assets/effects/ripe_glint.png	effects	실행 의존 경로	36×9	투명/불투명	false	0	예	cf886601c36c71bb73a094166e505ff39e81ee46c71b84b9bae683ec338bc157	assets/effects/ripe_glint_frames.tres
-assets/effects/seasons/autumn/cherry_petal.png	effects	실행 의존 경로	4×3	투명/불투명	false	0	예	91f0d48da62a66b7b87e3693f67eda39513819ef233c28973541e388cec43ff3	config/art/default_farm_art.tres
-assets/effects/seasons/autumn/oak_leaf.png	effects	실행 의존 경로	4×3	투명/불투명	false	0	예	3868448ad739e18d8744dc165ab204fdc32e2b535bb32ff93453b62815b15475	config/art/default_farm_art.tres; config/weather/typhoon.tres
-assets/effects/seasons/summer/cherry_petal.png	effects	실행 의존 경로	4×3	투명/불투명	false	0	예	d39d40cfbb8320fdede88217fd35634354604b3f50d743d138058f7657241d78	config/art/default_farm_art.tres
-assets/effects/seasons/summer/oak_leaf.png	effects	실행 의존 경로	4×3	투명/불투명	false	0	예	0e827efcdbbb75a81f04331a205a47edee0ab301697f8b2e24f4350640649ff6	config/art/default_farm_art.tres
-assets/effects/seasons/winter/cherry_petal.png	effects	실행 의존 경로	4×3	투명/불투명	false	0	예	04c375a0cf9c4f478c64a80afc3626657a3f28206ea848f59c6255460c962b56	config/art/default_farm_art.tres
-assets/effects/seasons/winter/oak_leaf.png	effects	실행 의존 경로	4×3	투명/불투명	false	0	예	3f1f465f6f8a0c02c0c918d09fd7b44d88f982315a1d141f87a7805d902187f6	config/art/default_farm_art.tres
+assets/crops/autumn/broccoli_rare.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	86850c0c0e0e2ab30c2ed0111f960b929f4050de889d5549eae5f3dd36e21d4d	config/crops/broccoli.tres
+assets/crops/autumn/broccoli_stages.png	crops	실행 의존 경로	352×32	투명/불투명	false	0	예	cbcb17527384f4ba226ae2fcf12d8b07ab233b13aec444f1c63aa8dddca11237	config/crops/broccoli.tres
+assets/crops/autumn/red_chard_rare.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	c43d15a8a0bf7af56c53a22964f2108555ebd0723f37dbf41b0e0a9095c19c4a	config/crops/red_chard.tres
+assets/crops/autumn/red_chard_stages.png	crops	실행 의존 경로	352×32	투명/불투명	false	0	예	421e0c32303151b6b642388811c28b54ecd7f00bf5761dbb6726addae8107219	config/crops/red_chard.tres
+assets/crops/rare/giant_lettuce.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	0818820a2cf9d2544275cbeda875b94d4ccbbccd22951e9231cfed401624dbff	config/crops/lettuce.tres
+assets/crops/rare/golden_pea.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	967a13aba015196689a7149c5e25dc0430b888c0fd91a249383519cbf744331b	config/crops/pea.tres
+assets/crops/rare/rare_autumn_radish.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	3b4e429b2293fc56868379f544278f0bbf5b26d878e835de2a5fe191067cb513	config/crops/autumn_radish.tres
+assets/crops/rare/rare_bomdong.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	60e733c8ade0ae89fa72c5a5a9729c774b13369016fc4bb211d5f3a57c0e7751	config/crops/bomdong.tres
+assets/crops/rare/rare_cucumber.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	a52a46bfe593e54df7fc329efa9b6ecb5ae146228e4858a48ce20a59f43881ed	config/crops/cucumber.tres
+assets/crops/rare/rare_scallion.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	8126a5250168314117be314a6d82dec13deaea1af26e681740ce66462b3bb331	config/crops/scallion.tres
+assets/crops/rare/rare_strawberry.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	cc44f4bdb9f99fffd708b599370bfbd23133c8a682ab96332bef469cd1c3e235	config/crops/strawberry.tres
+assets/crops/rare/rare_sweet_potato.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	da90f1dc73d99573af14669bdcd11718859454787f40accde5bf55c24bd8757f	config/crops/sweet_potato.tres
+assets/crops/rare/rare_winter_carrot.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	4196a7b030517a440cc2e783b3800f71861e0018dd29abd71be8572222b653af	config/crops/winter_carrot.tres
+assets/crops/rare/rare_zucchini.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	ccb6cf894557a9f5527dcce6cd58de859149d0227a62892fc0763a03dc320b55	config/crops/zucchini.tres
+assets/crops/rare/red_spinach.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	8d4e67b3f6d14891a0ff5ec74e331cb340c025f4a1dd22cff2ba980fb1438658	config/crops/spinach.tres
+assets/crops/rare/twin_radish.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	5158ec357e0493921c724f435d9f710f90c182328ea823e3cfffb17458c60a55	config/crops/young_radish.tres
+assets/crops/seasonal/strawberry_stages.png	crops	실행 의존 경로	160×32	투명/불투명	false	0	예	647e638819f23f69397b86bc2c1f9a21a5368e9112c0cadfb0641c9d793bc13a	config/crops/strawberry.tres
+assets/crops/seasonal/sweet_potato_stages.png	crops	실행 의존 경로	160×32	투명/불투명	false	0	예	417fb8a7829d6c25f41f8229e51b94be4a4bb3de2ccceb3047b6cbb55f9edc21	config/crops/sweet_potato.tres
+assets/crops/seasonal/winter_carrot_stages.png	crops	실행 의존 경로	160×32	투명/불투명	false	0	예	a5dbe65f01f08a07c44a3edda40446cd236a308f207641a2ebadf4fd1fa80f00	config/crops/winter_carrot.tres
+assets/crops/seasonal/zucchini_stages.png	crops	실행 의존 경로	160×32	투명/불투명	false	0	예	5a54db9ff06dcd129e7f0c0b9771e6ca597aac7b43b72244154a649558dcca15	config/crops/zucchini.tres
+assets/crops/spring/chives_rare.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	42b4f4158a8bd7ed2ed9477baeeba46816c11ef88d2436ff2c6bc41e34dc34f2	config/crops/chives.tres
+assets/crops/spring/chives_stages.png	crops	실행 의존 경로	352×32	투명/불투명	false	0	예	3b8a95c17cafdfcf4bffe301f3560638ab94ccae6151a6307167bc44d4459887	config/crops/chives.tres
+assets/crops/spring/lettuce_stages.png	crops	실행 의존 경로	256×32	투명/불투명	false	0	예	feb38d30a588213c17237dc4b78f41010a922394e1e14fb79ec4054cbf8fdb3d	assets/ui/tooltip_sprout.tres; config/crops/lettuce.tres
+assets/crops/spring/pea_repeat_stages.png	crops	실행 의존 경로	256×32	투명/불투명	false	0	예	b7cfae58a174a571d5eed0cef6612803d37d843a40a2bc4560a3f1d281d92754	config/crops/pea.tres
+assets/crops/spring/spinach_stages.png	crops	실행 의존 경로	160×32	투명/불투명	false	0	예	a462658c870037404f81b39e5172ea2bc0c43ff4ab00a97d4cca7451fbf8f2d7	config/crops/spinach.tres
+assets/crops/spring/young_radish_stages.png	crops	실행 의존 경로	160×32	투명/불투명	false	0	예	f048d89ee5478aa28600960404789deb258bf07d9ba41f790dbecc4d426cd52d	config/crops/young_radish.tres
+assets/crops/summer/cherry_tomato_rare.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	bb77dcfbbd355d512cb77fd1035fe2d5d32bf2a34ed7b7d487f424626bd891d5	config/crops/cherry_tomato.tres
+assets/crops/summer/cherry_tomato_stages.png	crops	실행 의존 경로	352×32	투명/불투명	false	0	예	17e7e4b323432736fccd248fc604958915cdb71af8f95d5bc6e4f24ba2ec959d	config/crops/cherry_tomato.tres
+assets/crops/summer/eggplant_rare.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	34c315163e813551bdc3deac0db79973a954712ff2194dd5e2ff7684f2b320a3	config/crops/eggplant.tres
+assets/crops/summer/eggplant_stages.png	crops	실행 의존 경로	352×32	투명/불투명	false	0	예	871edac3c57bd8a7959dbd6c040a1cfcec8546a77974a3db5665107de65e48e4	config/crops/eggplant.tres
+assets/crops/winter/kale_rare.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	d58ae0d9abef07fc8f72d75f9786fe7c4564b7f2614a6b8e0ef10701b65a6832	config/crops/kale.tres
+assets/crops/winter/kale_stages.png	crops	실행 의존 경로	352×32	투명/불투명	false	0	예	712c0aebdb2a06073b66b58a45848c0acb4dc587db759f06e7c8a98e50295aff	config/crops/kale.tres
+assets/crops/winter/winter_leek_rare.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	2af7cb6c79ea2acaeb796c864f3f09c86fcc6bc0b0db8fa28ad22e0fa93bb811	config/crops/winter_leek.tres
+assets/crops/winter/winter_leek_stages.png	crops	실행 의존 경로	352×32	투명/불투명	false	0	예	b4d10a8109987ed61ce1761d8bbdecbb60d4209c68e7c7e5fa4935309b766d8e	config/crops/winter_leek.tres
+assets/crops/year_round/autumn_radish_stages.png	crops	실행 의존 경로	160×32	투명/불투명	false	0	예	d0e904d8acc088c29d630bccea1068bc0a5b84ad8fabad92d0cdf491b3ac0bab	config/crops/autumn_radish.tres
+assets/crops/year_round/bomdong_stages.png	crops	실행 의존 경로	160×32	투명/불투명	false	0	예	47fd65d8e234482b9e4b511ce7b89249412dcd4580d040b1485b4341c50491e2	config/crops/bomdong.tres
+assets/crops/year_round/cucumber_stages.png	crops	실행 의존 경로	160×32	투명/불투명	false	0	예	bcccb058c3fc4b98d4697cc21ba6104572e333ec8284eb59642cc977b1d92132	config/crops/cucumber.tres
+assets/crops/year_round/minari_rare.png	crops	실행 의존 경로	32×32	투명/불투명	false	0	예	9905be4ccdd063c89eab224e6585a06205c786bae9b279d74cea6f52a9ccf542	config/crops/minari.tres
+assets/crops/year_round/minari_stages.png	crops	실행 의존 경로	352×32	투명/불투명	false	0	예	f16156af2c5fadbe8276dcb5cc0dad73914d86816523ae059b31144bc03cd72e	config/crops/minari.tres
+assets/crops/year_round/scallion_stages.png	crops	실행 의존 경로	352×32	투명/불투명	false	0	예	eae2560d587abcf72c0134bcfe10d59c19f8f4d8ec92445ef9de3f19d2ac7e23	config/crops/scallion.tres
+assets/effects/cherry_petal.png	effects	실행 의존 경로	4×3	투명/불투명	false	0	예	b4e7d26e7a751633c6ba3348ad8ec6f4aa746767c808ca5a3c5683293948907a	config/art/default_farm_art.tres
+assets/effects/cooking_steam.png	effects	실행 의존 경로	11×10	투명/불투명	false	0	예	1e0aefbd11d6998f4461bec8b1cce302d69c5dd58b9a4b8110b9c9611b6daf65	features/storage/campfire_view.gd
+assets/effects/field_motion/bee0.png	effects	실행 의존 경로	12×14	투명/불투명	false	0	예	5d90486602cdfc292f307c763e4e0289eed5a730c00a0452ef6de48ed02b98d0	assets/effects/field_motion/frames.tres
+assets/effects/field_motion/bee1.png	effects	실행 의존 경로	13×10	투명/불투명	false	0	예	978abd97a040dd07b64b92de01ce89e0032b86ae98458e456007570a3979049f	assets/effects/field_motion/frames.tres
+assets/effects/field_motion/smoke0.png	effects	실행 의존 경로	7×7	투명/불투명	false	0	예	8aadb61287b648327493378bd3234aaaf60a269fb9f8fcc91278667af3f777d5	assets/effects/field_motion/frames.tres
+assets/effects/field_motion/smoke1.png	effects	실행 의존 경로	11×8	투명/불투명	false	0	예	5f74f9485bacfe5b9d796aa486fb54e1c27d23daaf37f105ea01a535f216b45b	assets/effects/field_motion/frames.tres
+assets/effects/field_motion/smoke2.png	effects	실행 의존 경로	15×7	투명/불투명	false	0	예	ae591eee1a9e9aa5cdd2a26ac303d6a29ab9b854707cec0fcfa67e87146bcdd8	assets/effects/field_motion/frames.tres
+assets/effects/hoe_dust.png	effects	실행 의존 경로	192×32	투명/불투명	false	0	예	0e3f10ded23bdcb18dbea41a0b3bfa4d7c45dc75f0a9f2790a7455bff0b21202	assets/effects/hoe_dust_frames.tres; features/storage/campfire_view.gd
+assets/effects/life/kiln_coals.png	effects	실행 의존 경로	14×6	투명/불투명	false	0	예	81c57820b7603e9778e16875fd169aed4747678d8c08485a2ae331fffefce079	features/progression/production_view.gd
+assets/effects/life/moth.png	effects	실행 의존 경로	10×7	투명/불투명	false	0	예	a7c27d46eb74ac9de0f5c3139044fa474ef844fd065b523aef7ad6ce2f332d5c	features/progression/life_view.gd
+assets/effects/oak_leaf.png	effects	실행 의존 경로	4×3	투명/불투명	false	0	예	742928d38544f6049d58c439dc0df325768845bb5e3c546f5d91c38d750699a4	config/art/default_farm_art.tres; features/farm/falling_tree.tscn
+assets/effects/ripe_glint.png	effects	실행 의존 경로	36×9	투명/불투명	false	0	예	cf886601c36c71bb73a094166e505ff39e81ee46c71b84b9bae683ec338bc157	assets/effects/ripe_glint_frames.tres; features/ui/recipe_reward.tscn
+assets/effects/seasons/autumn/cherry_petal.png	effects	실행 의존 경로	4×3	투명/불투명	false	0	예	cd663938ba58bb4fa4ee1063a5c329f48333a1925fe0c64f0b65830437dbcb9a	config/art/default_farm_art.tres
+assets/effects/seasons/autumn/oak_leaf.png	effects	실행 의존 경로	4×3	투명/불투명	false	0	예	1aee427c2b108aa2e581c8ceee42bb768137a31ae545d2b1a8fd8b5575bfd1ae	config/art/default_farm_art.tres; config/weather/typhoon.tres
+assets/effects/seasons/summer/cherry_petal.png	effects	실행 의존 경로	4×3	투명/불투명	false	0	예	dca2a0f1969c56ccac5a3d76749db897f67b2e173c0ca8f2f744a60d4faa6a05	config/art/default_farm_art.tres
+assets/effects/seasons/summer/oak_leaf.png	effects	실행 의존 경로	4×3	투명/불투명	false	0	예	954fafd5c3ba0c6cc4999ed3719e1e43e92d71a83482723cc67b66813a071404	config/art/default_farm_art.tres
+assets/effects/seasons/winter/cherry_petal.png	effects	실행 의존 경로	4×3	투명/불투명	false	0	예	e1156da05a17995338343834e2e47849eb46aef69316afc3e9597613937eeea9	config/art/default_farm_art.tres
+assets/effects/seasons/winter/oak_leaf.png	effects	실행 의존 경로	4×3	투명/불투명	false	0	예	45b52219b225f4867cbceb9bef4229d5c72750365ad9596e43c3c520a6ef52c4	config/art/default_farm_art.tres
 assets/effects/sprinkler_spray.png	effects	실행 의존 경로	192×20	투명/불투명	false	0	예	042c0fee31bd6d8f0da3d7c2732a3f3055ee96059676557ebd2d65b45cb50c4e	assets/effects/sprinkler_frames.tres
 assets/effects/weather/drought_cracks.png	effects	실행 의존 경로	32×32	투명/불투명	false	0	예	c50747435062a50edff1f8d6a1fde6de9072b4f8766f2358104082d92616363b	config/weather/drought.tres
 assets/effects/weather/dust_motes.png	effects	실행 의존 경로	6×2	투명/불투명	false	0	예	9c323aad75910e424edbb4a58bb5724dac23cd97e22d29af416148a67a23c549	config/weather/drought.tres
-assets/effects/weather/rain_splash.png	effects	실행 의존 경로	32×4	투명/불투명	false	0	예	f766afaedf312c5e13f31670c36897883fac3a7163e6f0f76df996f65b228d19	config/weather/rain.tres; config/weather/thunderstorm.tres
-assets/effects/weather/rain_streak.png	effects	실행 의존 경로	8×8	투명/불투명	false	0	예	72c25d1a18e44abae5af24235ef70c3bc2c29ebcb0380068a9b0a9749d564eb5	config/weather/rain.tres
+assets/effects/weather/rain_splash.png	effects	실행 의존 경로	32×4	투명/불투명	false	0	예	f766afaedf312c5e13f31670c36897883fac3a7163e6f0f76df996f65b228d19	config/weather/rain.tres; config/weather/thunderstorm.tres; features/player/player.tscn
+assets/effects/weather/rain_streak.png	effects	실행 의존 경로	8×8	투명/불투명	false	0	예	72c25d1a18e44abae5af24235ef70c3bc2c29ebcb0380068a9b0a9749d564eb5	config/weather/rain.tres; game/title_farm.tscn
 assets/effects/weather/snowflakes.png	effects	실행 의존 경로	15×5	투명/불투명	false	0	예	950607afb253f665dccb9c7f23e0433ab5f2b0dd1fb5e9291293c827c1718de2	config/weather/snow.tres
 assets/effects/weather/storm_streak.png	effects	실행 의존 경로	8×8	투명/불투명	false	0	예	068104fb5b073f97b6295bfaf9bd47942c563685b89b0a55aa619c8bece211f8	config/weather/thunderstorm.tres; config/weather/typhoon.tres
-assets/effects/wood_chip.png	effects	실행 의존 경로	4×3	투명/불투명	false	0	예	72fccd38d1557face4586bd28eafe62766ee4a77cf9be1c29466b2ed335224ef	features/farm/falling_tree.tscn; features/tools/wood_hit.tscn
-assets/field_events/field_weed.png	field_events	실행 의존 경로	16×16	투명/불투명	false	0	예	7f8c428d90073591311ea2cbd0693c3af85102dd3cc300b2180eb558d30df276	features/farm/farm_view.gd
+assets/effects/wood_chip.png	effects	실행 의존 경로	4×3	투명/불투명	false	0	예	72fccd38d1557face4586bd28eafe62766ee4a77cf9be1c29466b2ed335224ef	features/farm/falling_tree.tscn; features/greeting/resident_body.gd; features/tools/wood_hit.tscn
+assets/field_events/field_weed.png	field_events	실행 의존 경로	16×16	투명/불투명	false	0	예	7f8c428d90073591311ea2cbd0693c3af85102dd3cc300b2180eb558d30df276	features/farm/farm_view.gd; game/main.tscn
 assets/field_events/green_strawberry.png	field_events	실행 의존 경로	32×32	투명/불투명	false	0	예	57c1361996c9063fe4733605231df3ad03f1226602bda483930a63d50e909366	features/farm/farm_view.gd
 assets/field_events/sparrow.png	field_events	실행 의존 경로	256×32	투명/불투명	false	0	예	468fbe73a9588ed522821c3f5938e34ddfa5897fd710cd155ca6dd4e9abca049	assets/field_events/sparrow.tres
-assets/items/axe.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	808856fd7892faf8d0b660be44fb7ca10f113b69b88008277621ebe7997216c6	config/items/axe.tres
-assets/items/axe_held.png	items	실행 의존 경로	384×256	투명/불투명	false	0	예	5745467d0616d2c111a545d11669fa4aba365af7f4b697c733f019732595fece	assets/items/axe_frames.tres; config/items/axe.tres
-assets/items/axe_work.png	items	실행 의존 경로	288×256	투명/불투명	false	0	예	eb5fdd3b2dd28a6daa6b0c564beec6b9bba86e1adcbb30eccead7048d0819f87	assets/items/axe_frames.tres; config/items/axe.tres
-assets/items/bat_guano.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	b80ef56f455bc55093b678f231286f02adc26e1d37852d848e14cc2df7f7a298	config/items/bat_guano.tres
-assets/items/bone_meal.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	d3a356ded884e1c94dbae44c53d705937ea06bfb06dfdc1832a81c017aa5e34a	config/items/bone_meal.tres
-assets/items/chopping_block.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	cd7e6e4ddba8f4c7bbd6b546df74aff5587eecc32994ea4ac8266f338b847aa3	config/items/chopping_block.tres
-assets/items/cow_manure.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	43afc3c92832b183f20d436fb58ac6cd36bee0e17d1f562af2a8256084e13049	config/items/fertilizer.tres
-assets/items/felling_axe.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	1c3ac92ae9427427bddd5e3032ed82d4880c51c38782b4f28177cb966f00c7a2	config/items/felling_axe.tres
-assets/items/felling_axe_held.png	items	실행 의존 경로	384×256	투명/불투명	false	0	예	5cf79cd3d109fad50033b5c347541c65bc22200bebe1cba670e95bdad58afee1	assets/items/felling_axe_frames.tres; config/items/felling_axe.tres
-assets/items/felling_axe_work.png	items	실행 의존 경로	288×256	투명/불투명	false	0	예	1ab539de75168c011c451796dd51d85a58cf12a56a5a0fd99a1ac95a09d38338	assets/items/felling_axe_frames.tres; config/items/felling_axe.tres
-assets/items/fertilizer.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	91286a04b7ae200f647f7d10f69a4aa6a2de948826a7457d688b3a90c63edd18	config/items/pesticide.tres; features/inventory/item_tooltip.gd
-assets/items/fertilizer_held.png	items	실행 의존 경로	384×256	투명/불투명	false	0	예	48d3b5ad3c4f54e8593b5b4f5d45f7367af3f8a40d929e7241d35a5f0a9e1f78	assets/items/fertilizer_frames.tres
-assets/items/fertilizer_work.png	items	실행 의존 경로	288×256	투명/불투명	false	0	예	d2d6918332e3009811f51d18351aff59407f88a4360b3c0dc8f6c714d7dc519f	assets/items/fertilizer_frames.tres; config/items/bat_guano.tres; config/items/bone_meal.tres; config/items/fertilizer.tres
-assets/items/forage/acorn.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	399e0b0aa5930f3bdecbee26eb83d7da0b3afa410ef7b8d5aefc3a2559e5523c	config/items/acorn.tres
-assets/items/forage/pebble.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	1b941b560fac43116d76ae83013f6943ec9a540d78535f227dda6c40f9b559d9	config/items/pebble.tres
-assets/items/forage/shepherds_purse.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	00f518a851347a319a0bbb4b4d991edc663db47d6d7c7fa629d89e3f242be447	config/items/shepherds_purse.tres
-assets/items/forage/silvergrass.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	024206fd80435abf17a66d15442d7810aff4a566f08dee09df5d2f8e157d7c42	config/items/silvergrass.tres
-assets/items/forage/wild_raspberry.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	165cf6806b33ff0cbbdd5cc51e09731c1699b6c4c3513f91c237f6fd8f402414	config/items/wild_raspberry.tres
-assets/items/hoe.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	1bbcd782dacf65542a4adfbf42e4bcd8fc13d6425fc05cf1ebb11fac057ff0b7	config/items/hoe.tres
-assets/items/iron_hoe.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	8d5a485e93ce926b41b90bfd574b921c894adc949c6b04b57ff9317f822d3192	config/items/iron_hoe.tres
-assets/items/iron_hoe_held.png	items	실행 의존 경로	1280×512	투명/불투명	false	0	예	6bfcf3774a7e9e06085c7db592dbe6631a5a169ed8cda87678fedca2938edeed	assets/items/iron_hoe_frames.tres; config/items/iron_hoe.tres
-assets/items/iron_hoe_work.png	items	실행 의존 경로	960×512	투명/불투명	false	0	예	bc6e5335b047354b391a8a25e73841574b28f6072cfa0897a4cd3784154dce12	assets/items/iron_hoe_frames.tres; config/items/iron_hoe.tres
-assets/items/lettuce_seed_held.png	items	실행 의존 경로	384×256	투명/불투명	false	0	예	cdfd5d0bcb05f5838c5176465a93e6e9abc124feba824b469e1468ebcc1241f2	assets/items/lettuce_seed_frames.tres
-assets/items/lettuce_seed_work.png	items	실행 의존 경로	288×256	투명/불투명	false	0	예	ef525d50c1e6ec7121c40983b63750102550f071a6777b3cf56c1d3f42bf1200	assets/items/lettuce_seed_frames.tres; config/items/autumn_radish_seed.tres; config/items/bomdong_seed.tres; config/items/broccoli_seed.tres; config/items/cherry_tomato_seed.tres; config/items/chives_seed.tres; config/items/cucumber_seed.tres; config/items/eggplant_seed.tres; config/items/kale_seed.tres; config/items/lettuce_seed.tres; config/items/minari_seed.tres; config/items/pea_seed.tres; config/items/red_chard_seed.tres; config/items/scallion_seed.tres; config/items/spinach_seed.tres; config/items/strawberry_seed.tres; config/items/sweet_potato_seed.tres; config/items/winter_carrot_seed.tres; config/items/winter_leek_seed.tres; config/items/young_radish_seed.tres; config/items/zucchini_seed.tres
-assets/items/log_pile.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	3a77f28a7d1a5d52579e3cc5db9480305c0a8ae7386ae4787d42bc63a33dbfa5	config/items/log_pile.tres; features/farm/farm_view.gd
-assets/items/mattock.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	b5c93ffaaf2237a46f9c2277c268734ea5fd69909f4307a011526ef24bb72b45	config/items/mattock.tres
-assets/items/mattock_held.png	items	실행 의존 경로	384×256	투명/불투명	false	0	예	62fbe6ee36a4e96820d640687f632002041e0e65d8a37a0cfdb10be29828dbd8	assets/items/mattock_frames.tres; config/items/mattock.tres
-assets/items/mattock_work.png	items	실행 의존 경로	288×256	투명/불투명	false	0	예	f68d7a120dd5005f1ce4a2ce6352a485590d11391faf1ca78eaf6603f11c386b	assets/items/mattock_frames.tres; config/items/mattock.tres
-assets/items/pitchfork.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	b5aacaa7d50ef8e88f0b5dfeff45f8a13b4494021bc2d75b59ed8013c97113b3	config/items/pitchfork.tres
-assets/items/pitchfork_held.png	items	실행 의존 경로	1280×512	투명/불투명	false	0	예	8bae60c4776e6615b69ca008b59cf43e5d41ce27a92ee19d3ddf8a0f95b81a3f	assets/items/pitchfork_frames.tres; config/items/pitchfork.tres
-assets/items/pitchfork_work.png	items	실행 의존 경로	960×512	투명/불투명	false	0	예	28680d2db3a622bd19c5d16260a0f6dcec5907f86772b3c4981c0b8af9f04d5c	assets/items/pitchfork_frames.tres; config/items/pitchfork.tres
-assets/items/seasonal/broccoli_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	33112e8618b2067937c354e2c2dba43e01e716d7c756a1fae82df6df2de1e5ea	config/crops/broccoli.tres
-assets/items/seasonal/broccoli_rare_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	a2a75abe8ed74e6e2f1b2c98b6b3efb1dd7387f28aad9ef0e8c9048623595144	config/crops/broccoli.tres
-assets/items/seasonal/broccoli_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	f3cd06e00891abba7219871c073f41d3c26e1d963c54e3437e0a84deaeb17190	config/items/broccoli_seed.tres
-assets/items/seasonal/cherry_tomato_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	c8eb72b0c0529503d6d59af65f9209be01c4af01a929e8b1132068d15e1a4906	config/crops/cherry_tomato.tres
-assets/items/seasonal/cherry_tomato_rare_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	ecce05ff043a05ef52143ceddc4c60e97aad3c5c2ab6eaa6e11cc2bbc2631be8	config/crops/cherry_tomato.tres
-assets/items/seasonal/cherry_tomato_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	e8f2b6a7aef781aa91f092808ae5e3cde1a50730f6d36a2cb374bcbb8eb80ebb	config/items/cherry_tomato_seed.tres
-assets/items/seasonal/chives_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	f3daca4ec0ed4d1925d540afbcb5729055f1e947c13c05faedcee617be02c357	config/crops/chives.tres
-assets/items/seasonal/chives_rare_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	58459108dd7b48bee23cabfd3fb0d51c15dc70b60951dc16438d1af3e0d7fc2a	config/crops/chives.tres
-assets/items/seasonal/chives_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	fcb09e7cd6d274c170e1bd72921ada28768adec8d3687b8a6f933c176c44d997	config/items/chives_seed.tres
-assets/items/seasonal/eggplant_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	51bdee7d88eb06ac68de80ae4987ddb1488ea66b3f60ed93fa76a5ea745375cb	config/crops/eggplant.tres
-assets/items/seasonal/eggplant_rare_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	d6e172120987cfe3017026a65850621234d7d41b9875788078b2034331421ace	config/crops/eggplant.tres
-assets/items/seasonal/eggplant_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	b373cf30f58e3f72005e6e27a3c7ea52ded9cb5d39c3c75b7e683937e44a98f5	config/items/eggplant_seed.tres
-assets/items/seasonal/kale_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	575f33c40888bbf348adc41c19c1679ffa8a75b0a3431d8390a239a15207946b	config/crops/kale.tres
-assets/items/seasonal/kale_rare_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	d020763765f7e3de3ac696f6acb6bce3c7d0d05ff5a8839af0ecdee121c45985	config/crops/kale.tres
-assets/items/seasonal/kale_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	517c9ec49e68067a0f58c5f0e15f1ab0d8ed3d11d7a551ad955c9236063a72cf	config/items/kale_seed.tres
-assets/items/seasonal/red_chard_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	45c5a53ccbd7ce554a08abafcfea11b5367f8c9f495693a939d9d12be0bfab0d	config/crops/red_chard.tres
-assets/items/seasonal/red_chard_rare_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	2350460e6e1ff93b3faf811c0a0e5ce64993732da596b112dd03250433b22dfa	config/crops/red_chard.tres
-assets/items/seasonal/red_chard_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	7021f5928836dc80796a4db6f0caf6ca7b9a102cfef793bb35285d359cc06267	config/items/red_chard_seed.tres
-assets/items/seasonal/strawberry_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	8f351fec738061c6dd670ad1d72cd561ce10626b79e552cf1293aba31e821209	config/crops/strawberry.tres
-assets/items/seasonal/strawberry_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	9bb7b5354b69c46881dde0aa4e0eb290c7b863ce234e8549ab2c130bbb335a7d	config/items/strawberry_seed.tres
-assets/items/seasonal/sweet_potato_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	3c5a4c75a648fab5715c5f127cc31becfd9181d6d812b5b0ddafc20b64989ded	config/crops/sweet_potato.tres
-assets/items/seasonal/sweet_potato_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	d041976a22914e0fccadab20e4f23c7dec17875bf57fbda8e98cfc0928e259a2	config/items/sweet_potato_seed.tres
-assets/items/seasonal/winter_carrot_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	8a91fbfba34f7c8efaec4463680c3d902005aa25320bd2d516b54de65081bdd8	config/crops/winter_carrot.tres
-assets/items/seasonal/winter_carrot_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	ced6323e98f188822d4d4de5ee9e41a3ac6fcd12fe64d1999cc50310c802b6be	config/items/winter_carrot_seed.tres
-assets/items/seasonal/winter_leek_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	61e73ee4bd57576f4fc9c510e7a45f3e179c3228fa9388d3ab9aa2c4dd9e33b2	config/crops/winter_leek.tres
-assets/items/seasonal/winter_leek_rare_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	0e4eaa4bf942f1c92b15299df3aeb4fe2a626b420a8eeb19ada69033b1ce9596	config/crops/winter_leek.tres
-assets/items/seasonal/winter_leek_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	339e10a3f56adf6bda4fb456508e5953ad31da287b9422266ba466ee63df6955	config/items/winter_leek_seed.tres
-assets/items/seasonal/zucchini_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	9b4758d2dc982d219bd0a1a617c8ee485d588a648e52c20ba6104812211e2972	config/crops/zucchini.tres
-assets/items/seasonal/zucchini_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	db7b55135fcd3a420e06b3fb52efcd5895bd2ddd95b06207d148a9d44225c88f	config/items/zucchini_seed.tres
-assets/items/shop/lettuce_produce.png	items	실행 의존 경로	192×192	투명/불투명	false	0	예	535881cf0baa66cfdf6aa40ec4036ba0d02ee22459140c91431b80a1ebaa1382	features/shop/seed_shop.gd
-assets/items/shop/lettuce_seed.png	items	실행 의존 경로	192×192	투명/불투명	false	0	예	bd3fd15e7fb1b914bdcaaf89240d5483d3bf2236ecd4b476e9e11292cc56ea5d	features/shop/seed_shop.gd
-assets/items/shop/minari_seed.png	items	실행 의존 경로	192×192	투명/불투명	false	0	예	57cf2ccd07638880d268308e8f533dae3453d73ce4b3c9814e24138503207e57	features/shop/seed_shop.gd
-assets/items/shop/pea_produce.png	items	실행 의존 경로	192×192	투명/불투명	false	0	예	fd454bfa2e613f541516bd4eed7a3bea60bce1a01b0dd78565492934dc3ea841	features/shop/seed_shop.gd
-assets/items/shop/pea_seed.png	items	실행 의존 경로	192×192	투명/불투명	false	0	예	afbf19a456e8ce9b561be4b9045876de7d031088f1933b771c057e38552a99df	features/shop/seed_shop.gd
-assets/items/shop/spinach_produce.png	items	실행 의존 경로	192×192	투명/불투명	false	0	예	d1017e0c814f5992417749e5521cc589ada7697e14a1ee859b4ffe1147df7e93	features/shop/seed_shop.gd
-assets/items/shop/spinach_seed.png	items	실행 의존 경로	192×192	투명/불투명	false	0	예	788134d1face7c1ec5ed025a5e9b4c3a0783b3b624f69c797617ec4719f6f50b	features/shop/seed_shop.gd
-assets/items/shop/young_radish_produce.png	items	실행 의존 경로	192×192	투명/불투명	false	0	예	4b92c61879227a755559f52ebc6a98b0e4d75c24c7b747ad6ec0ac070ae66927	features/shop/seed_shop.gd
-assets/items/shop/young_radish_seed.png	items	실행 의존 경로	192×192	투명/불투명	false	0	예	aa112720ccd81b7f9db439e843afc0657403cca8885c57d8f11513b1ba02149b	features/shop/seed_shop.gd
-assets/items/split_firewood.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	4e581c8cbac217c7d3758a9c9ba034d3922b06249ae0891f6970d485ea05c1a1	config/items/split_firewood.tres
-assets/items/spring/lettuce_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	395e8931ef0084f77e12441196609eee1ad627dfc545eaa4ae0b7b39f8f3f476	config/crops/lettuce.tres
-assets/items/spring/lettuce_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	88cafea194b788a9aa59abbb1c2c1eebfd40c3d9350be67c851ea8db5ed54d55	config/items/lettuce_seed.tres
-assets/items/spring/pea_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	f3e244d3abbb3322aed8cea42c19b863c6a5fd76b0d617f486650761968c363d	config/crops/pea.tres
-assets/items/spring/pea_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	dd78d9aa7db3f66e404d0c98224027ec7b1af37f2f7c7cf287c6374c80ef3ae2	config/items/pea_seed.tres
-assets/items/spring/spinach_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	de787592c4b44bf11f8e5e377dca5c62b828b31802a4fffd22df8ee0684c4a35	config/crops/spinach.tres
-assets/items/spring/spinach_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	0ffe8c0f171397b2988bb91edc9811a1e29074832dab14695920838ce620519a	config/items/spinach_seed.tres
-assets/items/spring/young_radish_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	623d2cd8a7b06828f15da321f1d0ff5da90a453dc5be7890221f7f3a7d89ca3d	config/crops/young_radish.tres
-assets/items/spring/young_radish_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	1c4efc127e8c9ca2ed2c2e1a48145989357f724d38e1d901cc109bb14a0fbee7	config/items/young_radish_seed.tres
-assets/items/sprinkler.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	573f4108de7b239516b2f72ce626745e24abfe2fade7ecf983ea4729cc9a500f	config/items/sprinkler.tres
-assets/items/twig.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	7e166610d41311d15dff63e14494dc7b19174825d6b6b78c9bef298adf21ce34	config/items/twig.tres
-assets/items/twig_bundle.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	d5b53663dd35c9818996d3a31652c85ae435e3ec9a58a645692fc50736dcc75d	config/items/twig_bundle.tres
-assets/items/vine.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	f6f210408b0ddbbd103331931ec64dd244aa47340f113563b20e127526b390e6	config/items/vine.tres
-assets/items/watering_can.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	eddcc9e1e64f6a1da85d4d648195e93cd0f679f8e9034e8718de26557dd3ce19	config/items/watering_can.tres
-assets/items/watering_can_held.png	items	실행 의존 경로	576×384	투명/불투명	false	0	예	7a71906cdecac3d8349101feb0177903a4f81dde04176e2da47b2c86dba9c977	assets/items/watering_can_frames.tres; config/items/watering_can.tres
-assets/items/watering_can_work.png	items	실행 의존 경로	288×256	투명/불투명	false	0	예	33a9b227a0f6a37349894b3d07a7e21c996d0b960b041b10a0caf96781768361	assets/items/watering_can_frames.tres; config/items/watering_can.tres
-assets/items/weed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	ae6b0141b4f806c295af53bc24e77c61b2cac8374513a0f03eee73b196af8ce9	config/items/weed.tres; features/player/player.tscn
-assets/items/wheel_hoe.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	8e208673e7fa6ad5707a1d7c194767ab62a56f3c31c5914d92be8b2add018158	config/items/wheel_hoe.tres
-assets/items/wheel_hoe_held.png	items	실행 의존 경로	1280×512	투명/불투명	false	0	예	85a96c377bd0adea51fed85c6734d1346cf3ab79f0e854708989889f5a353c08	assets/items/wheel_hoe_frames.tres; config/items/wheel_hoe.tres
-assets/items/wheel_hoe_work.png	items	실행 의존 경로	960×512	투명/불투명	false	0	예	2bc51a4a899f58a5524e8fee00f9e02f92cf570cf7d30b3820b5d8c119aeb56b	assets/items/wheel_hoe_frames.tres; config/items/wheel_hoe.tres
-assets/items/wood.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	18f84658b3deb933f041529661b05e71b7445f1cb21bf6bbbae8e4dade9493cc	config/items/wood.tres
-assets/items/wooden_chest.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	3c2767cea2bf6344b2771fcfb7ba46feb484ff6924f366d241666acc40ab4c8a	config/items/wooden_chest.tres
-assets/items/year_round/autumn_radish_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	40df3e8de0337cc70d95132912f562e8c3046e0ee091c3cc58597e3ec467d707	config/crops/autumn_radish.tres
-assets/items/year_round/autumn_radish_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	8a2085fd97d35d3bd8b632bbb855ee239122f5da03d96d08fd2330658e8e8527	config/items/autumn_radish_seed.tres
-assets/items/year_round/bomdong_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	5e9c9894922afb742803c412084721d81ffad2cecae2cdcd86bc3a96062e7c5d	config/crops/bomdong.tres
-assets/items/year_round/bomdong_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	427089271fcbf2806107f143d59f773d0d06ee161f71b1564b067cf443dd30a8	config/items/bomdong_seed.tres
-assets/items/year_round/cucumber_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	1e0226172b6eb176ea371c2fad202cb922c1891c69123228883964af0183628e	config/crops/cucumber.tres
-assets/items/year_round/cucumber_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	b4c2c08de545dd50d41a270542969368493a9193a2131f4a20803f28ccf3d2c1	config/items/cucumber_seed.tres
-assets/items/year_round/minari_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	0afe8531257fde06f94d7143fac9a8ab41efae66b0b036d0582055ee245baabb	config/crops/minari.tres
-assets/items/year_round/minari_rare_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	73d3dec408fb670159a7e7722fa165875c00eb80affd8a4a4b67f9dbdd6994a7	config/crops/minari.tres
-assets/items/year_round/minari_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	8957cde0c17c67d907d85c00a6ac62d27033fea9a9527a7afc2e8915ac498889	config/items/minari_seed.tres
-assets/items/year_round/scallion_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	5ffe167ce5ae82bf04c05531ef7305ad6907c9645ed0ca24b6f139e7644a0ab7	config/crops/scallion.tres
-assets/items/year_round/scallion_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	c53e0b54b4d0df34fc9e93ef5ea584de50328fd853a61db64136c43a9fde9dda	config/items/scallion_seed.tres
-assets/npcs/farm_couple_porch.png	npcs	실행 의존 경로	192×59	투명/불투명	false	0	예	f2b614609b80a699cfaa68023e3494cd31076804e17999acf9128e9d0086212f	assets/npcs/farm_couple_frames.tres
-assets/npcs/farm_couple_rise.png	npcs	실행 의존 경로	312×44	투명/불투명	false	0	예	6d480d0a21cf638d2a0a37dd939a2a674875e51108a4e8716f210410dee211c0	assets/npcs/farm_couple_frames.tres
-assets/npcs/farm_couple_tea.png	npcs	실행 의존 경로	192×41	투명/불투명	false	0	예	42ea97cafbdc75ce7dba67faec85caa9cf614472d66dc2fcda0ff55b8e887ac6	assets/npcs/farm_couple_frames.tres
-assets/npcs/farm_couple_walk.png	npcs	실행 의존 경로	156×176	투명/불투명	false	0	예	f912a8f965058ef5533838a78b0dd9ba9151db527b2c17ac407e0448c81e4428	assets/npcs/farm_couple_frames.tres
-assets/npcs/shopkeeper.png	npcs	실행 의존 경로	48×72	투명/불투명	false	0	예	ab67ea405db7ea288ffd3e9506f84758eec14f0cd34ebc7a828bbe70378a1059	config/art/default_farm_art.tres; features/greeting/village_feast.gd; features/shop/shop_room.tscn
-assets/npcs/shopkeeper_dust.png	npcs	실행 의존 경로	288×72	투명/불투명	false	0	예	7b38659349097375ad684bf9562ec6d3f168ab6b30f92127da02526c0ea03687	assets/npcs/shopkeeper_poses.tres
-assets/npcs/shopkeeper_idle.png	npcs	실행 의존 경로	192×72	투명/불투명	false	0	예	58a7105922191e62103547e655eebd2d87cbe92974396ff18008d03d425af45f	assets/npcs/shopkeeper_poses.tres
-assets/npcs/shopkeeper_walk.png	npcs	실행 의존 경로	256×432	투명/불투명	false	0	예	c0711322bfaba418a96f631e365fbb8d685b030de2e84e51101ca54029dfc830	assets/npcs/shopkeeper_frames.tres
-assets/npcs/village_headman.png	npcs	실행 의존 경로	48×105	투명/불투명	false	0	예	9f789ad4e0c760a938f5ea69bff97dfe0e53d6c7e2b92f69a515f07f3c188ce3	features/greeting/headman.tscn; features/greeting/headman_room.tscn; features/greeting/village_feast.gd
-assets/npcs/village_headman_idle.png	npcs	실행 의존 경로	192×105	투명/불투명	false	0	예	8baee32c4647a28701b9c6fa19f84980e8bce6efc4e86452bc4fa83fa9a286bc	assets/npcs/village_headman_poses.tres
-assets/npcs/village_headman_nod.png	npcs	실행 의존 경로	192×105	투명/불투명	false	0	예	1cb54698055ee085f26c767213d4f50f3ab20f7f082e770db195f3e284cda348	assets/npcs/village_headman_poses.tres
-assets/npcs/village_headman_stand.png	npcs	실행 의존 경로	256×105	투명/불투명	false	0	예	cf63b389a572695c9660fced6dabf6a2e9d480e7a212ee041b1462797e335451	assets/npcs/village_headman_poses.tres
-assets/npcs/village_headman_walk.png	npcs	실행 의존 경로	256×432	투명/불투명	false	0	예	ca9f6b59b3dbf39296b0e0506375f96b9a64e9a54a42eefcd8cedb0516c16bd2	assets/npcs/village_headman_frames.tres
-assets/npcs/woody.png	npcs	실행 의존 경로	48×88	투명/불투명	false	0	예	9d041f454b6b79bc7b49a164e3fb65a3fa5a140340dccbc4fce070bef3f8b89d	config/art/default_farm_art.tres; features/cabin/woody_room.tscn; features/greeting/village_feast.gd
-assets/npcs/woody_idle.png	npcs	실행 의존 경로	192×88	투명/불투명	false	0	예	f47457c5f22eba5fff1c169d7200b8b41b396e30703d86f6cb3119adcc3f100b	assets/npcs/woody_poses.tres
-assets/npcs/woody_plane.png	npcs	실행 의존 경로	512×116	투명/불투명	false	0	예	0de1d02a2e1e25171fdfd2e2dc7151060cae7f233b019bf2442e96f35e28e067	assets/npcs/woody_poses.tres
-assets/npcs/woody_split.png	npcs	실행 의존 경로	768×116	투명/불투명	false	0	예	9ccf4cf5854e44487a6a09f6d328604f191a46bfa90378de1192d9cd35ae7062	assets/npcs/woody_poses.tres
-assets/npcs/woody_walk.png	npcs	실행 의존 경로	256×432	투명/불투명	false	0	예	b551ee3a8e0a941a3881e73ea1a5e308c26a90ba8415fdabb30ced53f63bd56b	assets/npcs/woody_frames.tres; assets/npcs/woody_poses.tres
-assets/player/c_farmer/hands.png	player	실행 의존 경로	432×384	투명/불투명	false	0	예	586995e6279625f2b77fe74459ec8bc0642901da6bb018dbc09e214391e33014	assets/player/c_farmer/frames.tres
-assets/player/c_farmer/hoe.png	player	실행 의존 경로	432×384	투명/불투명	false	0	예	b14525c97b654da03b5f4a5eeb65573cd3a42a7c1c9ec9addc13094e0c3a2342	assets/player/c_farmer/frames.tres
-assets/player/c_farmer/hoe_carry.png	player	실행 의존 경로	576×384	투명/불투명	false	0	예	ed95b6e2b77e0b6060b741a41079434a13a307872e82e7379570bb44bab102b4	assets/player/c_farmer/hoe_tool_frames.tres; config/items/hoe.tres
-assets/player/c_farmer/hoe_tool.png	player	실행 의존 경로	432×384	투명/불투명	false	0	예	5e4cd15e075821495ebbf4eb0c2e5ca06ee174deb699cf9ae3bb749da119101c	assets/player/c_farmer/hoe_tool_frames.tres; config/items/hoe.tres
-assets/player/c_farmer/movement.png	player	실행 의존 경로	384×288	투명/불투명	false	0	예	5214576ad98d6f16f88cf1ead500d0a1eb8e4848ad0f5de52e6bd92e95662b3c	assets/player/c_farmer/frames.tres
-assets/player/c_farmer/plant.png	player	실행 의존 경로	432×384	투명/불투명	false	0	예	77b4cf5a20075dcd5e4a3ed34e48a08b91b4091a5eb28aa751fa0062d2b260f7	assets/player/c_farmer/frames.tres
-assets/player/c_farmer/seated.png	player	실행 의존 경로	48×72	투명/불투명	false	0	예	0470bc2edac9731dbd48390facb0c0b8467c3f8dbeb6e64f7d3c6a0c3c43c1af	assets/player/c_farmer/frames.tres
-assets/player/c_farmer/shake.png	player	실행 의존 경로	144×384	투명/불투명	false	0	예	9deaad543a9cbb06016447ad1ca2578e2097aeff4020829a323d8432994b4adc	assets/player/c_farmer/frames.tres
-assets/player/c_farmer/sources/hands.png	player	직접 연결 미확인	1536×1024	반투명 포함				8b27aed2c2650f4782241248617c13b72697d108bbd7aa07d929bd1c203dac4a	—
-assets/player/c_farmer/sources/hoe.png	player	직접 연결 미확인	1536×1024	반투명 포함				7006fa6dc592f778f26c765ba312ba58659552cf56ec93a4aea0d343695d1e63	—
-assets/player/c_farmer/sources/movement.png	player	직접 연결 미확인	1536×1024	반투명 포함				a03ef8069745208440798d493b7c7a25f7eead93d7e25e78b5b0a883c182a06f	—
-assets/player/c_farmer/sources/plant.png	player	직접 연결 미확인	1536×1024	반투명 포함				59c293580281d10bcd788a550f6f898c0656f42ce59a95f6df3438d76247bc84	—
-assets/player/c_farmer/sources/reference_C.png	player	직접 연결 미확인	345×590	알파 없음				ea49afcdff7858a837f1c0c112cca936b9e31bcb571d53da98d815c76d161c85	—
-assets/player/c_farmer/sources/shake.png	player	직접 연결 미확인	1024×1536	반투명 포함				d1b6ee722f7b58ea27ab16d2f5305b8928b2e350d56c1dad00f1844b85002cf2	—
-assets/player/c_farmer/sources/water.png	player	직접 연결 미확인	1536×1024	반투명 포함				39c73ab99513a679ad8a92c395ede04584ab37437be558330f043643c9935d42	—
-assets/player/c_farmer/water.png	player	실행 의존 경로	432×384	투명/불투명	false	0	예	fdefa45f6f6936fa55106e5318c30e6e26c17870758e68bbc97478b2f8c22e10	assets/player/c_farmer/frames.tres
-assets/player/c_farmer/weed_pull.png	player	실행 의존 경로	432×384	투명/불투명	false	0	예	6e50d7056a0504e9b0082c7b5326f929333502354b0e502e3ab8ee357f666edb	assets/player/c_farmer/frames.tres
-assets/player/shadow.png	player	실행 의존 경로	32×48	반투명 포함	false	0	예	d579c4746f2f95c69d4af804d6c6252491ab848c89794ba18a5b700ddefb99d3	config/art/default_character_art.tres; features/cabin/woody_room.tscn; features/farm/falling_tree.tscn; features/greeting/headman.tscn
-assets/portraits/shopkeeper.png	portraits	실행 의존 경로	576×224	투명/불투명	false	0	예	51181178a76a137cccaa64e276def488a60b995e89d00cbdb92e4ad5e48a753f	features/shop/seed_shop.gd
-assets/portraits/village_headman.png	portraits	실행 의존 경로	128×133	투명/불투명	false	0	예	255e63345f6e3adc5fc32f2a815c1a244290a7b5103330975b4978ba99704654	features/greeting/first_greeting.tscn; features/greeting/village_feast.gd
-assets/portraits/woody.png	portraits	실행 의존 경로	128×133	투명/불투명	false	0	예	5cfb99784d0f7fddf2dfef2aa7a296a287d34a5231382c7e27ccdb0aa91d5af2	features/greeting/first_greeting.gd; features/greeting/village_feast.gd
-assets/structures/cherry_blossom_trees.png	structures	실행 의존 경로	192×112	투명/불투명	false	0	예	626b3aa65b142c5f691667803f189967a251fff7347ffe1701bffb40b1b73fc0	config/art/default_farm_art.tres
-assets/structures/chest_closed.png	structures	실행 의존 경로	40×40	투명/불투명	false	0	예	02962e44483cf24546d867dfe0a49c54f9803952becc78a2f7fc3644f0e57a4f	assets/structures/chest_frames.tres
-assets/structures/chest_half.png	structures	실행 의존 경로	40×40	투명/불투명	false	0	예	c9b841129bdb987af5248f73fb4ab1308a847238b1ad71f4ec09488068e5ab2c	assets/structures/chest_frames.tres
-assets/structures/chest_open.png	structures	실행 의존 경로	40×40	투명/불투명	false	0	예	85728ebdb24c0e34c783b3220245f67ea1b3e6fd65cc1f1d1259d699e6900a69	assets/structures/chest_frames.tres
-assets/structures/chest_turns.png	structures	실행 의존 경로	120×120	투명/불투명	false	0	예	f1e6284e2edc8dbdd2f2b6db30d0953c48d742c46c7fcb0f108b8b0b414cc9b6	assets/structures/chest_frames.tres
-assets/structures/chopping_block.png	structures	실행 의존 경로	32×32	투명/불투명	false	0	예	2b9c4dbad04e1540232e127a6909dcc1e36db5f171e36ab29a0c21b3edea73a7	features/farm/farm_view.gd; features/storage/chest_world.gd
-assets/structures/farm_couple_house.png	structures	실행 의존 경로	144×83	투명/불투명	false	0	예	dba8f6c6c873685795e5e847674af8285826b799f3ceb4e5cc9b8cede62b008d	config/art/default_farm_art.tres
-assets/structures/farm_couple_room.png	structures	실행 의존 경로	384×256	불투명	false	0	예	abb1beab5003e18a481e019bcb92e27d8e38771ce0fcf4b4e73c99a944f49ad5	features/cabin/couple_room.tscn
-assets/structures/headman_bench.png	structures	실행 의존 경로	32×19	투명/불투명	false	0	예	cafa8d31fc8b529cdf2f49e733542941321b9c50c8eb0ac91f82cf7da9239d54	config/art/default_farm_art.tres; features/greeting/village_feast.gd
-assets/structures/headman_flag.png	structures	실행 의존 경로	23×31	투명/불투명	false	0	예	691cc12b8627975e3cba7e2842f786ed922ae3d8c480a5c2858873039f1b9a8e	config/art/default_farm_art.tres
-assets/structures/headman_house.png	structures	실행 의존 경로	96×86	투명/불투명	false	0	예	2fa4d88247afe64ceb278de399b1bf5cfae88e6a51bd706a6b26014ab5c78eb3	config/art/default_farm_art.tres
-assets/structures/headman_room.png	structures	실행 의존 경로	384×256	불투명	false	0	예	99634720209a42ab031ae09bac9adfa3ef06a73d99f2ea0471020b2e740f27c7	features/greeting/headman_room.tscn
-assets/structures/seasons/autumn/cherry_blossom_trees.png	structures	실행 의존 경로	192×112	투명/불투명	false	0	예	2636cbaf3d54e2d143a804dfa3ca7047a135b0f10c3dd771a3a10d6db25e1db2	config/art/default_farm_art.tres
-assets/structures/seasons/autumn/woodland_trees.png	structures	실행 의존 경로	192×112	투명/불투명	false	0	예	04013d640f6f1087579d22a36a60694b77bede5ff021e3524e773a0951e051df	config/art/default_farm_art.tres
-assets/structures/seasons/summer/cherry_blossom_trees.png	structures	실행 의존 경로	192×112	투명/불투명	false	0	예	4ba130adce2b9b1e403a63597c17efd8b364a46cb7e389db66273cb70b17907c	config/art/default_farm_art.tres
-assets/structures/seasons/summer/woodland_trees.png	structures	실행 의존 경로	192×112	투명/불투명	false	0	예	ce25c3c5066467769637b7395319f5b857789c7a6b412f1933468f500402c4ce	config/art/default_farm_art.tres
-assets/structures/seasons/winter/cherry_blossom_trees.png	structures	실행 의존 경로	192×112	투명/불투명	false	0	예	5b7745221880c746679fc49567f6c7bfc7c0065e7462c762cebd80273c942393	config/art/default_farm_art.tres
-assets/structures/seasons/winter/christmas_trees.png	structures	실행 의존 경로	192×112	투명/불투명	false	0	예	706d4bc69e499874044855c7c5cb705aba76e9e5b6f7253ab1c64cb01b54a4d6	config/art/default_farm_art.tres
-assets/structures/seasons/winter/snowman.png	structures	실행 의존 경로	32×40	투명/불투명	false	0	예	4de3a03e2a0d3f2e9103c37c3d36d1e3820d4ae5ac62ad5ff62415b04116592b	config/art/default_farm_art.tres
-assets/structures/seasons/winter/woodland_trees.png	structures	실행 의존 경로	192×112	투명/불투명	false	0	예	dfa8c6ca97f8c6d0ca5481dded82e45f0f8416697ee2f766db0978f8c81f9506	config/art/default_farm_art.tres
-assets/structures/seed_shop.png	structures	실행 의존 경로	144×130	투명/불투명	false	0	예	956e26ce3074f8d908aa89fa3d2d8dcb8c06e2b939116e40595a65d5b8214f45	config/art/default_farm_art.tres
-assets/structures/shop_room.png	structures	실행 의존 경로	384×300	불투명	false	0	예	3f4cbdf3356b8a3dd678aa78db6ffea75b9c1eb02b55674456359ab950ef90dd	features/shop/shop_room.tscn
-assets/structures/sprinkler.png	structures	실행 의존 경로	12×7	투명/불투명	false	0	예	4d4081da67bcd43563bcffe68356daed958357d291d0d9ae614bfdfd6fd04b26	config/art/default_farm_art.tres
-assets/structures/starter_cabin/blue.png	structures	실행 의존 경로	70×80	투명/불투명	false	0	예	8c2701ebe65b7279ad9ec86df0f9695a781350625212a28c0c03fb70afd42a72	config/art/default_farm_art.tres
-assets/structures/starter_cabin/green.png	structures	실행 의존 경로	70×80	투명/불투명	false	0	예	408094a067def3c25c64b22f64a2b3ff7dae4f3952cc40e805e404cff72308d7	config/art/default_farm_art.tres
-assets/structures/starter_cabin/interior.png	structures	실행 의존 경로	384×256	불투명	false	0	예	f15f5328edc999878fcb3b74b9481bc3a815457bbebf29263aeac75dba979982	features/cabin/cabin_room.tscn
-assets/structures/starter_cabin/red.png	structures	실행 의존 경로	70×80	투명/불투명	false	0	예	408f19f1d7a2d94827d16dfb59a209caadfc0014deacafe01132317d401110a7	config/art/default_farm_art.tres
-assets/structures/starter_cabin/yellow.png	structures	실행 의존 경로	70×80	투명/불투명	false	0	예	dbe2b8fe007f02a4ed4bb6efaaba56853ceedb042e3f835f91dd2e52918d7bc5	config/art/default_farm_art.tres
-assets/structures/tree_stump.png	structures	실행 의존 경로	34×12	투명/불투명	false	0	예	3eade7feb54f4e83659ab64a35871a263b79a6627be19cb58fff72350c1f5021	features/farm/falling_tree.gd
-assets/structures/twig_bundle.png	structures	실행 의존 경로	32×32	투명/불투명	false	0	예	53e664ec7528a46b1f04c83ced3a0145ab2429289fff3a7b056c306d13e0ec71	features/storage/chest_world.gd
-assets/structures/wooden_fence.png	structures	실행 의존 경로	64×72	투명/불투명	false	0	예	2f4ca10b138b6580571e33054c84c3c1f98c472535098013836f31c60ed2f2d5	config/art/default_farm_art.tres; config/items/wooden_fence.tres; config/progression/installation.tres
-assets/structures/woodland_trees.png	structures	실행 의존 경로	192×112	투명/불투명	false	0	예	0b2cdf0b94a448c520b8b06dcdb8fbf3d7b8385420877a232b23ef569c0da413	config/art/default_farm_art.tres
-assets/structures/woody_house.png	structures	실행 의존 경로	96×92	투명/불투명	false	0	예	f1f70d170a1e913beeef675b0d73cd39638fcb806d3d963a911f0e2a3ec3d76b	config/art/default_farm_art.tres
-assets/structures/woody_room.png	structures	실행 의존 경로	384×256	불투명	false	0	예	05506aa8f3abf06721b7b166276f48a7dbf4d66d4d60e94ee30bbe68ed102e8f	features/cabin/woody_room.tscn
-assets/structures/workbench.png	structures	실행 의존 경로	48×48	투명/불투명	false	0	예	892d1a6cbc445284923b3433ae70bfd05ded1d86c68861af2a930ae2094ba2af	config/items/workbench.tres
-assets/structures/workbench_views.png	structures	실행 의존 경로	256×72	투명/불투명	false	0	예	fb6e59cf8882414d392730179a4c586dea389751753d3dc1499df9eacc835893	assets/structures/workbench_views.tres
+assets/items/axe.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	36c686cca56f09fe9312a584b7da5886af905df2e02ff4207b068c31a7cf4db0	config/items/axe.tres
+assets/items/axe_held.png	items	실행 의존 경로	384×256	투명/불투명	false	0	예	be7791b82013d60dcf5ec27d703384be2d6cd1e9c5d6ac072f8770c5dd150a61	assets/items/axe_frames.tres; config/items/axe.tres
+assets/items/axe_work.png	items	실행 의존 경로	288×256	투명/불투명	false	0	예	168d2d04f2f3407a219a140f7c6883786374d06d0bb204b59c72a45a21a38766	assets/items/axe_frames.tres; config/items/axe.tres
+assets/items/bat_guano.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	4a1ae8b03f6d8976235d09d5256ed9cbaccd8464a565dd7bd610ca6189ccbcc0	config/items/bat_guano.tres
+assets/items/bone_meal.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	779da268d1041bc17718a063773a7757e2828ced54eebe33e5898bbf432e1009	config/items/bone_meal.tres
+assets/items/camp_bed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	1dcbd4d7186e66a7b810db80af041c51317a7fe299e16102fe9976e26ecfda53	config/items/camp_bed.tres
+assets/items/campfire.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	b1021aa0984f1c3de331a3ce1d481574d8eba5c14634b98fd7a45c3ef8e53323	config/items/campfire.tres
+assets/items/chopping_block.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	953e218ec6845816bb0b77075aae7bddb9c3b757cadcf32ab1d39d12635076e3	config/items/chopping_block.tres
+assets/items/cooking/roast_autumn_radish.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	36011ee4cba9eca5079e1f4c8e0c7372f6643eae964cfa7ea0c90aae1829091d	config/items/roast_autumn_radish.tres
+assets/items/cooking/roast_spinach.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	05f01db14698f9293da02b26c537d5b314b1f18ba83a6da2a90c34ba4f8f681f	config/items/roast_spinach.tres
+assets/items/cooking/roast_sweet_potato.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	41acb1e6d56f6186c9a72b82c8f6eaf445a07d7cec3964f9801f4efd2166eeca	config/items/roast_sweet_potato.tres
+assets/items/cooking/roast_winter_carrot.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	7adb249e4936271735d08b12610102defcc99e1f734eecb66e12c27e07c8d4e7	config/items/roast_winter_carrot.tres
+assets/items/cooking/roast_young_radish.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	20db40878f8e3d4b471deefbc3f93305905e65c2dd6d5072d188d81f948984c7	config/items/roast_young_radish.tres
+assets/items/cooking/roast_zucchini.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	07db8ddca2ae5ed3986f5e3a8f557f966da33d9f69bdbea52f7c077cad280848	config/items/roast_zucchini.tres
+assets/items/cow_manure.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	b451d0f69b4fe1f3d28fbc04aa4182c3acda6950f51c88d41b51e992b65d4408	config/items/fertilizer.tres
+assets/items/felling_axe.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	3012878bf0477f51be442d507a23e077e09881a74ed66ca959f17e0fe6d8bed6	config/items/felling_axe.tres
+assets/items/felling_axe_held.png	items	실행 의존 경로	384×256	투명/불투명	false	0	예	ef57e5bf775b13318a65293cf39bd8d8ec8a531080c4382051701eea5e7c84df	assets/items/felling_axe_frames.tres; config/items/felling_axe.tres
+assets/items/felling_axe_work.png	items	실행 의존 경로	288×256	투명/불투명	false	0	예	988cfd4a4512f488a3303644d6e4fc694a0314c86f2317d34ba277937c8b4d08	assets/items/felling_axe_frames.tres; config/items/felling_axe.tres
+assets/items/fertilizer.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	0e15cddca37f1eb76638bc5a3083f8fad81a880820a920f0fae1a899fcbd7bde	config/items/pesticide.tres; features/crafting/workbench.gd; features/inventory/item_tooltip.gd
+assets/items/fertilizer_held.png	items	실행 의존 경로	384×256	투명/불투명	false	0	예	a12e36d76e09f0692782a1ae1ab16b3e88a2ab7b821f2e65abb24b26092344b7	assets/items/fertilizer_frames.tres
+assets/items/fertilizer_work.png	items	실행 의존 경로	288×256	투명/불투명	false	0	예	f3fd2a467d8d1fb2a8d95f9b941859047d11f0e6dcd46237854c11712d683e2f	assets/items/fertilizer_frames.tres; config/items/bat_guano.tres; config/items/bone_meal.tres; config/items/fertilizer.tres
+assets/items/forage/acorn.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	73965cac05d31523a2511ecb92c4b70e976ae1d60ac97a00801144a8957d6848	config/items/acorn.tres
+assets/items/forage/pebble.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	9c0337896f876fac8691c44b19608baf770a3f3e397816b70ef6ec4f43521ae4	config/items/pebble.tres
+assets/items/forage/shepherds_purse.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	0a7ab5834ddcd469f046bc649abcf6ba5366a9190eb19ca2381bbbf07a7db941	config/items/shepherds_purse.tres
+assets/items/forage/silvergrass.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	10d06d98b94ed76048825c895c7a6bf08b7c69b7438bce508ab2ae7640457673	config/items/silvergrass.tres
+assets/items/forage/wild_raspberry.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	364dc56e264c1859288cbd401bf6de6ee8d91f399165053b435a7ff587283ef5	config/items/wild_raspberry.tres
+assets/items/forage/wildflower.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	02648eeca1da14c9867332d100813048eee447da199c79a14733fa9607938072	config/items/wildflower.tres
+assets/items/hoe.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	5d1c69405a521a5999a5e542d049d8c29d141888e8cf342f086d3a0cf64ab488	config/items/hoe.tres; features/crafting/workbench.gd
+assets/items/iron_hoe.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	495f2f61d14badf93b4d949d2227bd3e933f7d3ebf9e13b092d16c83a180cea0	config/items/iron_hoe.tres
+assets/items/iron_hoe_held.png	items	실행 의존 경로	1280×512	투명/불투명	false	0	예	ff4304678df31ab9b8a5d0551a1ff0fcbdb084628372c7690a669dc166d0129b	assets/items/iron_hoe_frames.tres; config/items/iron_hoe.tres
+assets/items/iron_hoe_work.png	items	실행 의존 경로	960×512	투명/불투명	false	0	예	81f2cbe8118f30cc77e2e3a5318e06f6e6810d9b753da446a5504b3d2d81d42c	assets/items/iron_hoe_frames.tres; config/items/iron_hoe.tres
+assets/items/lettuce_seed_held.png	items	실행 의존 경로	384×256	투명/불투명	false	0	예	1988180e8d42ccbe72ca4f9c978b228385e0e7a3738f13baa3e51c0b3fc5b694	assets/items/lettuce_seed_frames.tres
+assets/items/lettuce_seed_work.png	items	실행 의존 경로	288×256	투명/불투명	false	0	예	b323eab1b59c6f923389bbe4f8823ba69512c50cb4f3cdfac4dfdc0e91194183	assets/items/lettuce_seed_frames.tres; config/items/autumn_radish_seed.tres; config/items/bomdong_seed.tres; config/items/broccoli_seed.tres; config/items/cherry_tomato_seed.tres; config/items/chives_seed.tres; config/items/cucumber_seed.tres; config/items/eggplant_seed.tres; config/items/kale_seed.tres; config/items/lettuce_seed.tres; config/items/minari_seed.tres; config/items/pea_seed.tres; config/items/red_chard_seed.tres; config/items/scallion_seed.tres; config/items/spinach_seed.tres; config/items/strawberry_seed.tres; config/items/sweet_potato_seed.tres; config/items/winter_carrot_seed.tres; config/items/winter_leek_seed.tres; config/items/young_radish_seed.tres; config/items/zucchini_seed.tres
+assets/items/life/apple.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	74433630e1abd4ca98dc0f88216be6e332c45a7bd9bc1745cc92a310ba5a9011	config/progression/life_catalog.gd
+assets/items/life/apple_sapling.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	c0d46f1b03e7cf0308616a1cdfe3b96bec5ef9875b16021e929b689ed6cf5b35	config/progression/life_catalog.gd
+assets/items/life/beam.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	858debd909f760c75d8f0493c94b76f647f6e49a73193669864a9d98da1961d0	config/progression/life_catalog.gd
+assets/items/life/berry_bush.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	ec6cb6d9610dd7337e97a9ecd937f1390fcb23f69804284186b13c33c3d75d57	config/progression/life_catalog.gd
+assets/items/life/black_raspberry.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	a1f79cd342f3f122b87392ad60a3e63b6bfee4a083d7d1a1fbbb91294bfe878a	config/progression/life_catalog.gd
+assets/items/life/bouquet.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	3592f0b65dcaf29e0c146d10e0dbce9823c498b29409cfef5d6c8417aed1ea02	config/progression/life_catalog.gd
+assets/items/life/candle.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	ab0fae183162532be6e17022de07ee6b7274bc7ccdd023dfc57949ac9831cdb2	config/progression/life_catalog.gd
+assets/items/life/candy.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	f008e50957a034efc044b1a53f3fbbc308e85fa1177188ab9fb6cc42283575ce	config/progression/life_catalog.gd
+assets/items/life/chair.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	824e50a350a4978c033a51e53c83ce53c9b4a47c00bd237600be1193ed0ff8c9	config/progression/life_catalog.gd
+assets/items/life/charcoal.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	cdf6055e363a99df313dcef484b076f4f3afa7a635391a4e07af6ed9d7e53a02	config/progression/life_catalog.gd
+assets/items/life/chest_upgrade.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	b94a3501c3e94d4b08cdf7777b151bf5dd213b40cc8a0dc8ff11383665951b81	config/progression/life_catalog.gd
+assets/items/life/dried.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	52367207d638920fcd1464e61c2d4f57e1634cb2bae6b1efe7b3d49b6c477ee1	config/progression/life_catalog.gd
+assets/items/life/dryer.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	3eb7792959c0e4d4acb1c4f682d534f5900e352f4493816548380941d8cac109	config/progression/life_catalog.gd
+assets/items/life/flower_patch.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	facae7295a91763bf234fa4e001950d2816b4089a524e0c8cbe18c6290908d5e	config/progression/life_catalog.gd
+assets/items/life/flowerbed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	1bc8b3603ba362aa5256f625dddb0e1e8a123f106e66eef317c946872d5ec4ef	config/progression/life_catalog.gd
+assets/items/life/forage_basket.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	425e045db4d2b53833790213c82b2781e67929865ebf6e6101548e716776f6bb	assets/items/life/forage_basket_frames.tres; config/progression/life_catalog.gd
+assets/items/life/forage_basket_empty.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	fcd317f43449887dab6bd378f0b3cbfa44fde80a8fb22708a59bd18ffc5afa68	assets/items/life/forage_basket_frames.tres
+assets/items/life/fruit_basket.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	e1864c2657ef28c365532ad350761af486f6ac994b78c11118418b28e095b44b	assets/items/life/fruit_basket_frames.tres; config/progression/life_catalog.gd
+assets/items/life/fruit_basket_empty.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	89e6caf4a3031dbb88b2c87b3afc07548d7f175b96e17b0c23564d3679542458	assets/items/life/fruit_basket_frames.tres
+assets/items/life/fruit_pole.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	02288fba1ffa293e37c43bc0bd02cf875652002c6d005262e8679551b2c3bbbf	config/progression/life_catalog.gd
+assets/items/life/fruit_pole_held.png	items	실행 의존 경로	16×64	투명/불투명	false	0	예	0a2896b066c8369092ba9a9c2b914279e1a3cdec3aee5b6da6836ea87dadf134	assets/items/life/fruit_pole_frames.tres
+assets/items/life/garden_lamp.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	1a87f7610e73c6eaa140ad706366fbb2dc9fde8aa2a273e1d5fbe7cf95c0e769	config/progression/life_catalog.gd
+assets/items/life/gate.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	5477b9c67f2eb2ad55f3c27e350b44af2c2829c9d9b856730caf806874a1c1c4	config/progression/life_catalog.gd
+assets/items/life/greenhouse.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	48820ef61229aaabb23e8a09e37b0b25cabbc8326eb70bbdd8fc043a9fc3be08	config/progression/life_catalog.gd
+assets/items/life/hardwood.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	55299ebd692cb959ab3ae804eb8181c40f9777ac4d6432c54d0c7ecf12c96662	config/progression/life_catalog.gd
+assets/items/life/herb.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	13881ab6120767f2fb51745edb4b89cf05cce82f4bf7b783ef6d4c34b7d93c57	config/progression/life_catalog.gd
+assets/items/life/hive.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	01e3aec085cdc466b4e4570bdd3048dbbd9f5596e4607d6ad750aef386738289	config/progression/life_catalog.gd
+assets/items/life/honey.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	c1caf2cb1c881459983eb2ccebd8fe60fffe7ea6312321a412bafcdd8b50e14f	config/progression/life_catalog.gd
+assets/items/life/honey_cookie.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	8b82ad61d1990fe9486f8ca943412c03d39b1b531ddc3b9722f3746cbd063821	config/progression/life_catalog.gd
+assets/items/life/kiln.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	13e97b9137236f18b3fd4276501a5f4d57d6862d8fc0110ca44c6a66d5cacd66	config/progression/life_catalog.gd
+assets/items/life/log_bench.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	5f8cee9942de121a66d473e7cc948a01d8cc8e4cd36a4573637d19cfa4dfc617	config/progression/life_catalog.gd
+assets/items/life/market_bell.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	acb371e2d488ede0ffd4a13f59118902d2c95bc821c3064643f3a3d9a246b7bf	config/progression/life_catalog.gd
+assets/items/life/master_axe.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	40cf9052b88d7300d02d04d43511ff61117c811e0a97c991133eaaea44bf80cc	config/progression/life_catalog.gd
+assets/items/life/master_axe_held.png	items	실행 의존 경로	384×256	투명/불투명	false	0	예	3cad3061400cda6564fc461e5217f3effde3bc5bbe19882374a025dc6e64243f	assets/items/life/master_axe_frames.tres; config/progression/life_catalog.gd
+assets/items/life/master_axe_work.png	items	실행 의존 경로	288×256	투명/불투명	false	0	예	bf8526fcf4c14747a793c8a74a306ebe0a4f5bea7d357a333e08e1fe9854a491	assets/items/life/master_axe_frames.tres; config/progression/life_catalog.gd
+assets/items/life/meadow_flower.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	e0584bd135a42a28e5972e5544109ca3cfa9961f26abea5ec35c8a1598fe9388	config/progression/life_catalog.gd
+assets/items/life/mulberry.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	0e203f7c175a052ce0ae05aad16236c0f6dc7d9279b374da4f9c64bbd973d902	config/progression/life_catalog.gd
+assets/items/life/nursery.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	b0cf036eb2bcb8201dd1366bec5d0c2c61114ab894002a7173a9c9b16295df0d	config/progression/life_catalog.gd
+assets/items/life/oyster.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	7a9013090965a90efc02832e131314830eab9419ce49c6a2e75ed49fb6e788ef	config/progression/life_catalog.gd
+assets/items/life/path_stone.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	aa9896d150de172e71f21a706e5fe85e97590e98d5b24c9c2af5f428521608d0	config/progression/life_catalog.gd
+assets/items/life/pavilion.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	44fcba8292ce42afce0eb4cd4e9293815f50ffe6c10667a452eb4df3ab00f7d2	config/progression/life_catalog.gd
+assets/items/life/peach.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	1d71c7673cea75c2ee6d9129fddf3316ccab6368eda196f050697544cd2c3ee1	config/progression/life_catalog.gd
+assets/items/life/peach_sapling.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	87c9063f1380c79df280b79b94734bd894a260095a057500d0e854758c2efcfe	config/progression/life_catalog.gd
+assets/items/life/persimmon.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	878435a0d86464e3ac1e6cf9ff3909658e00ad520c2b27abc2fbb427cacf9b68	config/progression/life_catalog.gd
+assets/items/life/persimmon_sapling.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	33ce4e651b179fb726175bab25cfc4506dbfc5e2e80ed3175aac48641b77fa70	config/progression/life_catalog.gd
+assets/items/life/plank.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	1503ab399db45da5fb53ce9866b4353c514a5e5b145ba56239fcd6655827e0b7	config/progression/life_catalog.gd
+assets/items/life/platform.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	99c5d2d394d736f0d6d3774b802772ff833842fe32596317ea7e713590ca1082	config/progression/life_catalog.gd
+assets/items/life/plum.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	899940391d4b6512d5d2d160ee54d23b59da7cd51e424b886c1f570e2d877fb1	config/progression/life_catalog.gd
+assets/items/life/plum_sapling.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	c51202c727af484f28785913f3b6a12d9f67a98806ca4c306762f9afc7ce41ab	config/progression/life_catalog.gd
+assets/items/life/rosehip.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	7952099a541d6d7cbb70c2e8b0320f84e69aa507aa491585d5e10b9038b87996	config/progression/life_catalog.gd
+assets/items/life/sap.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	d9f52b5fef960eec4b09f54a1090ef006a3b372478a37140bc574c215474b4af	config/progression/life_catalog.gd
+assets/items/life/sap_tap.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	16ed485e4d2385003618bdee9291a2b89762c12c53a5d21af424f93518c38090	config/progression/life_catalog.gd
+assets/items/life/seed_press.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	49cf03aa25ebf1afe3ec2cee71f11119af5e7108eecb1c66027de88bb5d2cc61	config/progression/life_catalog.gd
+assets/items/life/shiitake.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	039acbdcca9fb81bf63f0090b3beed633bda6b1f18e02fc48ae6663bbeed3014	config/progression/life_catalog.gd
+assets/items/life/skewer.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	3eab5f3126431366c5b405a70dad3e3a6e309319d0ba014f573c2d02acb70aaf	config/progression/life_catalog.gd
+assets/items/life/stall.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	60a3dd1a7b2a9ea56bed81324b5849ef9675ba8005ec830827f68128f8ae2c02	config/progression/life_catalog.gd
+assets/items/life/syrup.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	58895f1ea8cdf01103806b727fd57a5601433db7fb6c7554ccee153d4e59eb3b	config/progression/life_catalog.gd
+assets/items/life/tea.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	d153ad8eef811ee4f387861283b329e6afc6163cd6090ac9ba2e0ed272de0cbc	config/progression/life_catalog.gd
+assets/items/life/timber.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	ac2e0fe877323d9232c4ea503f956c77c4280f5e290c894157f3e228fa7dd626	config/progression/life_catalog.gd
+assets/items/life/treehouse.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	cc09ec138261fe1e53f97cacda33e8a35bff4ef7e96fb9286e143e7ade3e8198	config/progression/life_catalog.gd
+assets/items/life/wax.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	ff2c97aa2be954e9eb01acb0cc6245432b856509479a9cb40b96920ff5bfdbfc	config/progression/life_catalog.gd
+assets/items/life/wild_cherry.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	b07d461cd1b3c92d26dcb1710f0adfb09d7fdbdf22eb493399f502ae091c572b	config/progression/life_catalog.gd
+assets/items/life/wild_grape.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	6dc21ee44f5165dbdbb69c8bee7b0351b4690a23b8a731bb9eb7c7aaca03cdec	config/progression/life_catalog.gd
+assets/items/life/yuzu.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	bbd4796ceb8039c445df456bcc32d6673cb79d63af8eb41b4ca5654f21e1dbba	config/progression/life_catalog.gd
+assets/items/life/yuzu_sapling.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	8078768f0869817a4cba1878b92321dbaa208bdd07a9d112483595905fc9e4fc	config/progression/life_catalog.gd
+assets/items/log_pile.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	37c6ba7c4c1e44dca28b49d8d53508fe7adad840bbc757f48df06ec995d0d16c	config/items/log_pile.tres; features/farm/farm_view.gd
+assets/items/lunchbox.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	5c8210c37779606a658f9ca6bdc7baf959e5dd8aeb4438686a06fc68b699bb5c	config/items/lunchbox.tres
+assets/items/mattock.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	ea001b1ec78b6e54a62a45307b59535181a70c8cff23eb9e54d5b68da59ffe57	config/items/mattock.tres
+assets/items/mattock_held.png	items	실행 의존 경로	384×256	투명/불투명	false	0	예	465d97808eb85871c37ba552739889fc8f916bc599e471ce0b465670ef432b96	assets/items/mattock_frames.tres; config/items/mattock.tres
+assets/items/mattock_work.png	items	실행 의존 경로	288×256	투명/불투명	false	0	예	81d0ed228e843f967b6db9bf129cd73d9f94502cdd0b416d227b915835d43f13	assets/items/mattock_frames.tres; config/items/mattock.tres
+assets/items/pitchfork.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	9ad0919308099bb3b1879e2f248c093bc4252fdc1ce7fbe6c5da887365f615c1	config/items/pitchfork.tres
+assets/items/pitchfork_held.png	items	실행 의존 경로	1280×512	투명/불투명	false	0	예	ec2c41ab0f8aff9124647f4c58507fa3ebaed824261d3f91c7a5a5d978228bbe	assets/items/pitchfork_frames.tres; config/items/pitchfork.tres
+assets/items/pitchfork_work.png	items	실행 의존 경로	960×512	투명/불투명	false	0	예	c7fa7ab6438a23ae7802cfb12739f3ac347ac0aa092efb5736bd209676714c97	assets/items/pitchfork_frames.tres; config/items/pitchfork.tres
+assets/items/seasonal/broccoli_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	b13126ac63ed2d808f00121cbd8c4d57c1365cceaf2e4a249761ea18917827b4	config/crops/broccoli.tres
+assets/items/seasonal/broccoli_rare_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	62594bf2e82c4c6c462fd8134f67620fef10b516f1b8d42753583a31d47123ab	config/crops/broccoli.tres
+assets/items/seasonal/broccoli_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	5aeffa16adcd87d0ca1388a619121d1e2e93030fa1b7d4a9c5d997ed8c034dc8	config/items/broccoli_seed.tres
+assets/items/seasonal/cherry_tomato_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	4a881a4e4f824551d6ab4cb7fa120c9963f7fc6bdf97cf09337d3a24266e0bc8	config/crops/cherry_tomato.tres
+assets/items/seasonal/cherry_tomato_rare_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	83dc63d65ab395373888f9d1268004423844d308d2ef2635dee1542c23ee075a	config/crops/cherry_tomato.tres
+assets/items/seasonal/cherry_tomato_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	6262df9473ef4b8b381a0a57bafdf27eb6a7e41c9f9cc33a974141539c4d02a9	config/items/cherry_tomato_seed.tres
+assets/items/seasonal/chives_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	9480aef36950eb93734cce2fec0514d3f4f6f387fecddd939b19fed43bce58e9	config/crops/chives.tres
+assets/items/seasonal/chives_rare_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	72168800458895356d443dafcbdebe4e5b2fa08f753bc577ea189620af027904	config/crops/chives.tres
+assets/items/seasonal/chives_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	d9bb5a053480a60d0a65fc4d8c0854ce0021dcedf8e59af5a21f42e1e739b8b5	config/items/chives_seed.tres
+assets/items/seasonal/eggplant_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	0cdaaefd9bfe4562f5682d32ae5aafc4285d9cbfe71a4b96f04f7869b59515a2	config/crops/eggplant.tres
+assets/items/seasonal/eggplant_rare_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	e378c12c46e96a1fc5e903e71013d70adbb1758be8aa07f60b0339ccecbf36df	config/crops/eggplant.tres
+assets/items/seasonal/eggplant_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	118b4f19fa60b584f25ed0199440a38fa305234dd989d4b43048ee89e6c8e60e	config/items/eggplant_seed.tres
+assets/items/seasonal/kale_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	b14ab3222f81e79ce97bfeb8bf6eb5b99956857dc20110ab780d791ccea96ea1	config/crops/kale.tres
+assets/items/seasonal/kale_rare_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	ab0890c386c1394890ecaef3a203c257538ed801dd04c0b871764a3661fd86cf	config/crops/kale.tres
+assets/items/seasonal/kale_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	76deef46d64bc0146faa52dc0591529a518809da96fb26bc47017c3050fa02b6	config/items/kale_seed.tres
+assets/items/seasonal/red_chard_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	e5bdf77a7953e2a7317b3dad8399f6c7a988fec155b22e62220ef1618ee2ec89	config/crops/red_chard.tres
+assets/items/seasonal/red_chard_rare_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	724fbec3d448260005d4b580081e379435771e2a9d95a63510c1a8f30c93eb5b	config/crops/red_chard.tres
+assets/items/seasonal/red_chard_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	75eb310a4724490c53793903d202e32c5daac2cd40e3fa4e454799367f68138d	config/items/red_chard_seed.tres
+assets/items/seasonal/strawberry_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	41667ecf47e02df33a4cb3e93d53b342832fae2596f4aecb808d60eeaf7b499d	config/crops/strawberry.tres
+assets/items/seasonal/strawberry_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	893bc58feb534f0723b105ee71cac8eebdc2caa439b8db81341c4ce7e88d5ed8	config/items/strawberry_seed.tres
+assets/items/seasonal/sweet_potato_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	b8cca30ed3a8a30a773e0bf4d49029da9111ab34bd73ea9a8fa896dab1ee0cf4	config/crops/sweet_potato.tres
+assets/items/seasonal/sweet_potato_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	d0c98258e81576a6e94620458e5e29d8cad99d5aab50564fce24e965e83497ea	config/items/sweet_potato_seed.tres
+assets/items/seasonal/winter_carrot_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	233933baefe1226d48ee874639875d61c3bce16e701924a362a56cbf28872933	config/crops/winter_carrot.tres
+assets/items/seasonal/winter_carrot_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	7fc4dbad908e3943f52f382aea737def2140c477cbda87303413f663dc2868c9	config/items/winter_carrot_seed.tres
+assets/items/seasonal/winter_leek_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	1d415ff2e5a6da69ba8c7c600503ea6722840abeb7bba835ff19fda6cc896563	config/crops/winter_leek.tres
+assets/items/seasonal/winter_leek_rare_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	bd78c54fffc2c380def156bf55cbecc390cb1251b629ba4f96153714e8ebdfa9	config/crops/winter_leek.tres
+assets/items/seasonal/winter_leek_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	50cf26e49e3d23c41467e2aebfb712aea004a623f17d664b1f300315e8a83428	config/items/winter_leek_seed.tres
+assets/items/seasonal/zucchini_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	41dc3ff221f3d815116cee0f5b0d9decaf7b47e5afb9f0821075bbf9b6eb8d27	config/crops/zucchini.tres
+assets/items/seasonal/zucchini_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	4820d9009a75850441a3b0f18c00fa2c06fe0eec7b471002fafc3f039f10251c	config/items/zucchini_seed.tres
+assets/items/snack.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	6efb96b3b8370c2a01dd81754ce403eb5d07d4ad959196c2a367e0542e77c64e	config/items/snack.tres; features/crafting/workbench.gd
+assets/items/split_firewood.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	5123e36be9088cc3271b9985a81d2527b00671f85acf1eec4a5fced2fd15d510	config/items/split_firewood.tres
+assets/items/spring/lettuce_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	c82cceda5a62daceb141b15dcce9f0fa1836372e17b969dffc70bdf22e98cfe5	config/crops/lettuce.tres
+assets/items/spring/lettuce_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	99df41c438e026734b0d877feb5d40f551180eeba36ea1b1e2f00f03f7760485	config/items/lettuce_seed.tres
+assets/items/spring/pea_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	f601414bf088cd41a5585081e9817e3f408eabfa46768e79650b5e9a4fce2199	config/crops/pea.tres
+assets/items/spring/pea_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	b1c21bc60124313bb7ea1db2ef9acfeb604ac306967c4d964d9ae970e02b62ca	config/items/pea_seed.tres
+assets/items/spring/spinach_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	79b054d13d96e6152559ca90b53d65fe1958b3ec048aa3b1fe7771d18da1be2c	config/crops/spinach.tres
+assets/items/spring/spinach_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	4d83211783cf152a31af144d4fcbd650d74851c641852c409f652f7805a5e800	config/items/spinach_seed.tres
+assets/items/spring/young_radish_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	13678e7e66213264d39c00ed9a34de86b66da352312088da80708f9c7acb60b5	config/crops/young_radish.tres
+assets/items/spring/young_radish_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	10bf34c3e0ef417d460f5f779bf54aa5f3cf936121847bf7a9770ad915b5dd99	config/items/young_radish_seed.tres
+assets/items/sprinkler.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	f02510af1a2c273f8795d9849f5ab8be6909ab088fe1fde5c62bf7fd002b02e0	config/items/sprinkler.tres
+assets/items/twig.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	6c0228eaa28cfda61c06a8523e7012d90241eea4713f63fde2a81282a03ec547	config/items/twig.tres
+assets/items/twig_bundle.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	748faaa315613ba756134b2abfe8e4e3e46c38b5c577a0e858eae66fc285e082	config/items/twig_bundle.tres
+assets/items/vine.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	6a406a54f5f295ccacc1e149e185cc6e9b32d3ca05e69cbe1b48c05f9147adc1	config/items/vine.tres
+assets/items/watering_can.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	6c0322e5e46bff30e3420fb17581bab725480156ae10678c62f27ba1eb9c2bf1	config/items/watering_can.tres
+assets/items/watering_can_held.png	items	실행 의존 경로	576×384	투명/불투명	false	0	예	004dfeaab18268a9746fc7692cd75685a492c50cc33f7a748425aa29fdb8ff1a	assets/items/watering_can_frames.tres; config/items/watering_can.tres
+assets/items/watering_can_work.png	items	실행 의존 경로	432×384	투명/불투명	false	0	예	2c0cb99ae5377f21bcd719a80d36a5afef99b045792b1a2c33f0435c2d807015	assets/items/watering_can_frames.tres; config/items/watering_can.tres
+assets/items/weed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	927286bae9cb7c8232b592f554b52729cd895da4d82344fe0c2fe4c722aca38c	config/items/weed.tres; features/player/player.tscn
+assets/items/wheel_hoe.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	17b43fe962afec42399448e0c5eea3fdaf714c3c4c9d0f2052df5fea9bc1cbd1	config/items/wheel_hoe.tres
+assets/items/wheel_hoe_held.png	items	실행 의존 경로	1280×512	투명/불투명	false	0	예	4912701c1260964094566d106fcf394a821b50e260a79c529ce4011325ae48f6	assets/items/wheel_hoe_frames.tres; config/items/wheel_hoe.tres
+assets/items/wheel_hoe_work.png	items	실행 의존 경로	960×512	투명/불투명	false	0	예	ace7147f5bec18badf55321fe86a2a7152935ca3563b07491d8642831b1eba03	assets/items/wheel_hoe_frames.tres; config/items/wheel_hoe.tres
+assets/items/wood.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	03eef73e2a1ff617c5a4132636dc11b5729e7d2b7b841b51e2a54acddbe87aeb	config/items/wood.tres; features/crafting/workbench.gd
+assets/items/wooden_chest.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	36564fd2ce655291c7f1d66061276ee6d1e9f6262f426b411cb4b4bdf84f3274	config/items/wooden_chest.tres; features/crafting/workbench.gd
+assets/items/year_round/autumn_radish_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	5bfb6e31860cd55a1fa31cf543be833f2a045472fea2202f7b3379e047cc9e87	config/crops/autumn_radish.tres
+assets/items/year_round/autumn_radish_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	a3ef1b9caf02b4a1cf7e7db72512ac6374b9f0624ffb7bfd6b3a80418084d22a	config/items/autumn_radish_seed.tres
+assets/items/year_round/bomdong_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	9449c6c7b7d6f915bcb8109bedeea3023a33a53d16cc1353de83a19be3a2313d	config/crops/bomdong.tres
+assets/items/year_round/bomdong_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	35865b5cef4cc79125a2a4f0702bab2d713aa1505e2a3d253b87cdabbe3ab162	config/items/bomdong_seed.tres
+assets/items/year_round/cucumber_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	9ed06e8cebcc7bce44d938312066f2e68f9be73117bf55f71393ce919b0257a7	config/crops/cucumber.tres
+assets/items/year_round/cucumber_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	83c25204932df41f9e2075645b4dc508dfc206f1a092d0cae57d52b9a7c7cb89	config/items/cucumber_seed.tres
+assets/items/year_round/minari_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	a9f2e37f37a6093ca4002580bc214e9d82a3b1d35cae6e3c8bec198fb718f888	config/crops/minari.tres
+assets/items/year_round/minari_rare_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	34ec585b534683af264fcefed740c377ff81045e664a2c40b1da2fcf7aebcc06	config/crops/minari.tres
+assets/items/year_round/minari_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	bf9303ed83cfcb82c0ba85c0b085048dd254c04b335b5071e232f03377f9fe2a	config/items/minari_seed.tres
+assets/items/year_round/scallion_produce.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	3cd5fab5049382cc28ddacd48084b42071fe2ab112f74417e064bd960ede530c	config/crops/scallion.tres
+assets/items/year_round/scallion_seed.png	items	실행 의존 경로	32×32	투명/불투명	false	0	예	ec5d02a73ab4bdb27092fb7ca712f88441e2ee41ed58ac42873464b72889ce60	config/items/scallion_seed.tres
+assets/npcs/farm_couple_idle.png	npcs	실행 의존 경로	384×82	투명/불투명	false	0	예	3a904c5685382d3f10505b2b4ba6d1c5a8289f6725c1a4e9cd068e61a24421cd	assets/npcs/farm_couple_frames.tres; features/greeting/speech_motion.gd
+assets/npcs/farm_couple_porch.png	npcs	실행 의존 경로	384×84	투명/불투명	false	0	예	c7c0fb5044a64fd79cb1ae15dc886febc4155c2b8637b699bc6eb811183d2f31	assets/npcs/farm_couple_frames.tres
+assets/npcs/farm_couple_rise.png	npcs	실행 의존 경로	624×88	투명/불투명	false	0	예	3e45bb15ba42f834e9c792810b38027f1a15f3d00371b683112c17ac57a8b805	assets/npcs/farm_couple_frames.tres
+assets/npcs/farm_couple_tea.png	npcs	실행 의존 경로	384×82	투명/불투명	false	0	예	90809265b482fa1e514ab1314077f521f9828e44a17c570f24d43745dacd8ce1	assets/npcs/farm_couple_frames.tres
+assets/npcs/farm_couple_walk.png	npcs	실행 의존 경로	312×352	투명/불투명	false	0	예	7cb86f30a522cc3b1aee30b4cd5686fe7c0884773914e83e7a1db012b09efa08	assets/npcs/farm_couple_frames.tres
+assets/npcs/grandmother_dog.png	npcs	실행 의존 경로	384×96	투명/불투명	false	0	예	492bb80580d1e16e7529eed1a395663e8aff3f9b37eb941ddd1ab5b4a3b526bb	config/art/default_farm_art.tres; features/cabin/grandmother_room.tscn
+assets/npcs/shopkeeper.png	npcs	실행 의존 경로	48×72	투명/불투명	false	0	예	6996ffc58ae1f12df715761c6296342aa2c47ba268157c7c609e1dab1748e050	config/art/default_farm_art.tres; features/shop/shop_room.tscn
+assets/npcs/shopkeeper_dust.png	npcs	실행 의존 경로	288×72	투명/불투명	false	0	예	31608b6e67f2493b7e069a8411313efc1607980f9e678686208115b60aa8eb22	assets/npcs/shopkeeper_poses.tres
+assets/npcs/shopkeeper_gesture.png	npcs	실행 의존 경로	144×72	투명/불투명	false	0	예	d0103c99a61a5cab74909e1d0db32c32cba0c79c3383247a1ab2466d8cce2bb4	assets/npcs/shopkeeper_poses.tres
+assets/npcs/shopkeeper_idle.png	npcs	실행 의존 경로	192×72	투명/불투명	false	0	예	74cfcd47b9073b2bd595eb87910690b5c69bbd737ab7b92117658efa16c737b8	assets/npcs/shopkeeper_poses.tres
+assets/npcs/shopkeeper_walk.png	npcs	실행 의존 경로	256×432	투명/불투명	false	0	예	4d9d36d8b4a55630f2c44e017319d9a05a7864ced4d2705faa19124cf09e634a	assets/npcs/shopkeeper_frames.tres
+assets/npcs/sundeok_front.png	npcs	실행 의존 경로	38×72	투명/불투명	false	0	예	fefd0e1894dc825b5fe9d1726a0cd529b4c050e3ad1073cf0820df2682b23e00	assets/npcs/sundeok_frames.tres; features/cabin/grandmother_room.tscn; features/progression/life_view.gd
+assets/npcs/sundeok_greens.png	npcs	실행 의존 경로	288×64	투명/불투명	false	0	예	870437c80dcff61af7a8ba4359257f6b0a585a4bf7c8a4230624248124a78cf4	assets/npcs/sundeok_frames.tres
+assets/npcs/sundeok_portrait.png	npcs	실행 의존 경로	1760×440	투명/불투명	false	0	예	087a7354575695265c216e4b964bed07067994706dc24893c786e18d569a588e	features/greeting/sundeok.gd; features/shop/request_board_ui.gd
+assets/npcs/sundeok_shoes.png	npcs	실행 의존 경로	16×10	투명/불투명	false	0	예	0e7d6b6436dfb1ba7b97241dfb9467a2c546003e1b15313b467724e522a445f7	game/main.tscn
+assets/npcs/sundeok_side.png	npcs	실행 의존 경로	30×72	투명/불투명	false	0	예	e7ee06ec7bc217e90aa91abe2782df2bfe423b2431d5add828e21849cee8c89f	assets/npcs/sundeok_frames.tres
+assets/npcs/sundeok_walk.png	npcs	실행 의존 경로	120×72	투명/불투명	false	0	예	6adbb6de53498e2c49870815bfdd6090cdeb7338527eba66ca266019b61a2734	assets/npcs/sundeok_frames.tres
+assets/npcs/village_headman.png	npcs	실행 의존 경로	48×105	투명/불투명	false	0	예	f2436300f1e615f3b372c8bc43e3e5ea2026f5f401221230cf538bf8f56cf9b1	features/greeting/headman.tscn; features/greeting/headman_room.tscn
+assets/npcs/village_headman_idle.png	npcs	실행 의존 경로	192×105	투명/불투명	false	0	예	744046a9922f57c6915e51812f0d14967cf0dea0b63d62a80605a81609c6bd4c	assets/npcs/village_headman_poses.tres
+assets/npcs/village_headman_nod.png	npcs	실행 의존 경로	192×105	투명/불투명	false	0	예	56a52f8d70e7d47fc4f76120daa80106aca14b51d5cb6bb4a239484e80f0cfc5	assets/npcs/village_headman_poses.tres
+assets/npcs/village_headman_stand.png	npcs	실행 의존 경로	256×105	투명/불투명	false	0	예	5f1ded4dfedd26a099fee1caee17f20065e0769db6cf2f87c8f4cfc137f4800e	assets/npcs/village_headman_poses.tres
+assets/npcs/village_headman_walk.png	npcs	실행 의존 경로	256×432	투명/불투명	false	0	예	67e175d596ac5c78e669257ef8c46a16f7aad7d3710424608811327aa0b735be	assets/npcs/village_headman_frames.tres
+assets/npcs/woody.png	npcs	실행 의존 경로	48×88	투명/불투명	false	0	예	6b347fca0f353497aed48f09b0f6fe21ab65bb17218d963a2280562517bf8414	config/art/default_farm_art.tres; features/cabin/woody_room.tscn; features/greeting/small_home.tscn; features/progression/life_view.gd
+assets/npcs/woody_gesture.png	npcs	실행 의존 경로	144×88	투명/불투명	false	0	예	58a7f2fc0b45b81326b70db7f775c0b9b70a03097a5cfca8ed5b7f4201bc67f2	assets/npcs/woody_poses.tres
+assets/npcs/woody_hammer_grip.png	npcs	실행 의존 경로	768×116	투명/불투명	false	0	예	79aced5f7cfc854401514bcee8c1259eca6576a672f4fa00f355464b845754ed	assets/npcs/woody_poses.tres
+assets/npcs/woody_idle.png	npcs	실행 의존 경로	192×88	투명/불투명	false	0	예	dcee3f993b7b1578ba7932fd28dcb49e323a1150a853c3513d83700d08d2fb0d	assets/npcs/woody_poses.tres
+assets/npcs/woody_plane.png	npcs	실행 의존 경로	512×116	투명/불투명	false	0	예	2df38440811c5d07b380d41f0fa3c77ceb17086f77a6b38fd36fcdc2ae47d817	assets/npcs/woody_poses.tres
+assets/npcs/woody_split.png	npcs	실행 의존 경로	768×116	투명/불투명	false	0	예	27b4ef42ce169acb9880969d82edd36cb013f53dc4b588c96f763c69f38999b7	assets/npcs/woody_poses.tres
+assets/npcs/woody_walk.png	npcs	실행 의존 경로	256×432	투명/불투명	false	0	예	957663969935066f069276d0828737499d416e68c6e9b03197309abe8dd8b80b	assets/npcs/woody_frames.tres; assets/npcs/woody_poses.tres
+assets/player/c_farmer/fire_cook.png	player	실행 의존 경로	37×54	투명/불투명	false	0	예	9b3d1e04795b60daee009aefd0291a7dafe9794b092d9eb5d1a6c949deef33be	features/player/player.tscn
+assets/player/c_farmer/ground_rest.png	player	실행 의존 경로	192×72	투명/불투명	false	0	예	d6fd816cf2b4005f34ce51e10a30c937fccee18aa5afb38c7811ec175404c8f0	assets/player/c_farmer/frames.tres
+assets/player/c_farmer/hands.png	player	실행 의존 경로	432×384	투명/불투명	false	0	예	0897879a2f5ff9dfc0df04e961849c19f7c09c8bc40c05897f50e50e57c60428	assets/player/c_farmer/frames.tres; features/ui/stamina_view.tscn
+assets/player/c_farmer/hoe.png	player	실행 의존 경로	432×384	투명/불투명	false	0	예	4e43fbdbe8f928d090fdd1e172f1b2fd132a90000d79803fff3e17cac7c0a7db	assets/player/c_farmer/frames.tres
+assets/player/c_farmer/hoe_carry.png	player	실행 의존 경로	576×384	투명/불투명	false	0	예	a5a12a287d97a1f946e20d2a6083b7da6dfd0489ac5dce87234d3dd55ca3e1bc	assets/player/c_farmer/hoe_tool_frames.tres; config/items/hoe.tres
+assets/player/c_farmer/hoe_tool.png	player	실행 의존 경로	432×384	투명/불투명	false	0	예	77000bea17618fcd0c6b4b46e0392f0893ec5130090f10dac165a39dedbec248	assets/player/c_farmer/hoe_tool_frames.tres; config/items/hoe.tres
+assets/player/c_farmer/movement.png	player	실행 의존 경로	384×288	투명/불투명	false	0	예	a77e8c0d7b9910cdc8d8d7a0142d2d26c4b161f6f19a2d581cd720d7eda53ca0	assets/player/c_farmer/frames.tres; features/ui/stamina_view.tscn
+assets/player/c_farmer/plant.png	player	실행 의존 경로	432×384	투명/불투명	false	0	예	3685567ebdb94db20078db636d5d24bf17b17ebbea55dc809d4c861687232ecb	assets/player/c_farmer/frames.tres
+assets/player/c_farmer/rest.png	player	실행 의존 경로	384×72	투명/불투명	false	0	예	ea25eeaa00539c90f5ae150d0d39566af6be8565dacdde35e330acdff9770f0b	assets/player/c_farmer/frames.tres; assets/player/c_farmer/rest_frames.tres
+assets/player/c_farmer/seated.png	player	실행 의존 경로	48×72	투명/불투명	false	0	예	08f9efdd9ad58a684b701db48702be4e36e2f53b815d2bb1dd998377440c63c2	assets/player/c_farmer/frames.tres
+assets/player/c_farmer/shake.png	player	실행 의존 경로	144×384	투명/불투명	false	0	예	cec5cf29343f7c9a9af65e57ceaaa8409b8f53518143da3616ce507133cc9480	assets/player/c_farmer/frames.tres
+assets/player/c_farmer/water.png	player	실행 의존 경로	432×384	투명/불투명	false	0	예	966162b7bcbcaec47f143b9ffb010dd4116c38673949977a3b97a848e93eeea5	assets/player/c_farmer/frames.tres
+assets/player/c_farmer/weed_pull.png	player	실행 의존 경로	432×384	투명/불투명	false	0	예	c06e4ed446492f993e7b7ad6e69cc2fe02426250b8fc3df8c795c37b58da3d4f	assets/player/c_farmer/frames.tres
+assets/player/shadow.png	player	실행 의존 경로	32×48	반투명 포함	false	0	예	d579c4746f2f95c69d4af804d6c6252491ab848c89794ba18a5b700ddefb99d3	config/art/default_character_art.tres; features/cabin/woody_room.tscn; features/farm/falling_tree.tscn; features/farm/ground_shadow.gd; features/greeting/headman.tscn
+assets/portraits/eunju.png	portraits	실행 의존 경로	1760×440	투명/불투명	false	0	예	e4a19afdf49ad4c2becd070e867ac00cb4e40d86acc5b1ca796163bbcd407f14	features/greeting/couple_dialogue.gd; features/shop/request_board_ui.gd
+assets/portraits/farm_couple.png	portraits	실행 의존 경로	560×440	투명/불투명	false	0	예	06dfc9a8f917677170ec9b20877cb30ddd7fc02f50d25c28ee0d295042b80574	features/greeting/couple_dialogue.gd
+assets/portraits/farm_couple_disappointed.png	portraits	실행 의존 경로	560×440	투명/불투명	false	0	예	546084f70513e02d6e3dac065b99a8a5e6351ed96af234e5684192064110fa05	features/greeting/couple_dialogue.gd
+assets/portraits/farm_couple_happy.png	portraits	실행 의존 경로	560×440	투명/불투명	false	0	예	765e54895abd33b741474bdafa711aeae4a3c46d2ab8f93be4c6cda7ea0ea26a	features/greeting/couple_dialogue.gd
+assets/portraits/farm_couple_playful.png	portraits	실행 의존 경로	560×440	투명/불투명	false	0	예	5eb5032706223e7c4220185e2b57023863c80316b153307d8c9c53a3dad541b1	features/greeting/couple_dialogue.gd
+assets/portraits/farmer_thought.png	portraits	실행 의존 경로	1760×440	투명/불투명	false	0	예	bce542c52275d571cc325ba942e7ab8e0c1f617059dd62c02bbe8b1794c3b790	features/greeting/first_greeting.gd
+assets/portraits/seongho.png	portraits	실행 의존 경로	1760×440	투명/불투명	false	0	예	04d62769d9af4c47307082ff874de2b1c746366ad60a8e384d4d18fbeaa8429c	features/greeting/couple_dialogue.gd; features/shop/request_board_ui.gd
+assets/portraits/shopkeeper.png	portraits	실행 의존 경로	1760×440	투명/불투명	false	0	예	e7b34dfa11545ed3f89437f88a0afb678fa4f81ae0eed847666352d0ae9a9a7e	features/shop/request_board_ui.gd; features/shop/seed_shop.gd
+assets/portraits/village_headman.png	portraits	실행 의존 경로	1760×440	투명/불투명	false	0	예	365ce89e9e6545a3e76aa025b889627aa5f3da3b9d278eb89da64ffae493c9ea	features/greeting/first_greeting.gd; features/shop/request_board_ui.gd
+assets/portraits/woody.png	portraits	실행 의존 경로	1760×440	투명/불투명	false	0	예	221740218d601862960f6493404546a8b9301a7d708fc41bb81533d146b94edc	features/greeting/first_greeting.gd; features/shop/request_board_ui.gd
+assets/structures/campfire.png	structures	실행 의존 경로	224×32	투명/불투명	false	0	예	5ceba2a446e5edd8e267a0da2a85a6d99024d77487a66879dcf9c83b310d6e90	assets/structures/campfire_frames.tres
+assets/structures/cherry_blossom_trees.png	structures	실행 의존 경로	192×112	투명/불투명	false	0	예	70bceac2ba33d03ed95cffcc54611d0f2b79d791e57cfb615195556296e985e7	config/art/default_farm_art.tres
+assets/structures/chest_closed.png	structures	실행 의존 경로	40×40	투명/불투명	false	0	예	7993cb1533681298870a7a86811acf2604fd47e6621161d4dce6358b68967fc5	assets/structures/chest_frames.tres
+assets/structures/chest_expanded_closed.png	structures	실행 의존 경로	40×40	투명/불투명	false	0	예	5ef066933243c4dcd3863fb675b1fd4eb9478e906e5b76fcc9cb8c04bab3d513	assets/structures/chest_expanded_frames.tres; features/cabin/cabin_room.gd
+assets/structures/chest_expanded_half.png	structures	실행 의존 경로	40×40	투명/불투명	false	0	예	c6841ba586e77526a40cb1aaeafa8e211fcef4c397b641436c5447475783b0fe	assets/structures/chest_expanded_frames.tres
+assets/structures/chest_expanded_open.png	structures	실행 의존 경로	40×40	투명/불투명	false	0	예	8bd89f23c043e3d2ecf9ed7c50db72522ac02a8e489722b91d3874d3c36fe298	assets/structures/chest_expanded_frames.tres
+assets/structures/chest_expanded_turns.png	structures	실행 의존 경로	120×120	투명/불투명	false	0	예	61b89beb87e2e3e5f67fd3d803ad8c2a74e2dc034ccfd6f8fbc30075f35712cd	assets/structures/chest_expanded_frames.tres
+assets/structures/chest_half.png	structures	실행 의존 경로	40×40	투명/불투명	false	0	예	7b2a99e35868794ccd529ed88f97791c60f8ea316ae207c0adb8b14be5eebd34	assets/structures/chest_frames.tres
+assets/structures/chest_open.png	structures	실행 의존 경로	40×40	투명/불투명	false	0	예	e399f2bd0e2c60c4f9b3b46f2dc3783a105561b10a5dec481a00ee5e7d85bfea	assets/structures/chest_frames.tres
+assets/structures/chest_turns.png	structures	실행 의존 경로	120×120	투명/불투명	false	0	예	97dd3e3d99d4b3e3dd6bd8e33811f34671f313baa9826c1938b3c8828d042868	assets/structures/chest_frames.tres
+assets/structures/chopping_block.png	structures	실행 의존 경로	32×32	투명/불투명	false	0	예	8fa121ac2c6090a10c00d6191a0f923965ac920aa8e528f01c0ac5dc55085d00	features/farm/farm_view.gd; features/storage/chest_world.gd
+assets/structures/cooking_skewer.png	structures	실행 의존 경로	21×3	투명/불투명	false	0	예	0a1a3e36dbbf8d866f36bc615e9bcc7714f8b24d247ac94535f5fd50e2ede74a	features/storage/campfire_view.gd
+assets/structures/farm_couple_house.png	structures	실행 의존 경로	144×83	투명/불투명	false	0	예	2a5059005f3f965c1a4a97921ffd1cf38858917e02ef3a819b31247d195ce28f	config/art/default_farm_art.tres
+assets/structures/farm_couple_room.png	structures	실행 의존 경로	384×256	불투명	false	0	예	8d606de9935cd7396a01b6a543a9a1358fc442bb21ad826396bd86ec35d4e72d	features/cabin/couple_room.tscn
+assets/structures/grandmother_house.png	structures	실행 의존 경로	384×288	투명/불투명	false	0	예	7c866433127fe40f5fc55a74ba7a09beebc1284fed0bf972b18e6e6ddeae6c05	config/art/default_farm_art.tres
+assets/structures/grandmother_room.png	structures	실행 의존 경로	384×256	투명/불투명	false	0	예	d045adea6cd08aafd7466e4eb668c660eef55a3fc6c7582dbd45257f653d2c7b	features/cabin/grandmother_room.tscn
+assets/structures/headman_bench.png	structures	실행 의존 경로	32×19	투명/불투명	false	0	예	bc0ddffd19a35770370dbc0996b27600cfc121d32ed3279e57f40250a96e55a0	config/art/default_farm_art.tres
+assets/structures/headman_flag.png	structures	실행 의존 경로	23×31	투명/불투명	false	0	예	8f5486706976d6ea4294bd693b0c4fc12611b27d9e5601996968e21092ec37f1	config/art/default_farm_art.tres
+assets/structures/headman_house.png	structures	실행 의존 경로	96×86	투명/불투명	false	0	예	dc69395c411d1689bfd649737f086b6c8997e9cc10146c16e443797bb3c5d9fa	config/art/default_farm_art.tres
+assets/structures/headman_room.png	structures	실행 의존 경로	384×256	불투명	false	0	예	2e225a5578a0db116da79273355f40bfa51680fc45dd4eec5b1f5a2277d445ec	features/greeting/headman_room.tscn
+assets/structures/life/apple_sapling.png	structures	실행 의존 경로	25×30	투명/불투명	false	0	예	dce1f586767f66eb83f02d75fd4d19e9eb7a9710062b56333042706b988766a4	config/progression/life_catalog.gd; features/progression/life_view.gd
+assets/structures/life/berry_bush.png	structures	실행 의존 경로	30×26	투명/불투명	false	0	예	e9024c27af8b141cffd3285185e72690d11a3f0c4ba5723d57680ffa0584baaf	config/progression/life_catalog.gd
+assets/structures/life/berry_bush_picked.png	structures	실행 의존 경로	30×26	투명/불투명	false	0	예	3fb564fd6feaa966f56447f35f598a408b79d03e4300b26d202ac161cc6c52d3	features/progression/life_view.gd
+assets/structures/life/chair.png	structures	실행 의존 경로	21×30	투명/불투명	false	0	예	5b8a2db0c9bf8e86c6076ff0625a868392856d39b84077bde3cfa7b25c8cade1	config/progression/life_catalog.gd
+assets/structures/life/dryer.png	structures	실행 의존 경로	36×34	투명/불투명	false	0	예	4430310c21f7c538621f867aec082d940001098077576424273c3f3d5759fbca	config/progression/life_catalog.gd
+assets/structures/life/flower_patch.png	structures	실행 의존 경로	30×27	투명/불투명	false	0	예	357e1a7b905e9ba044b824b6e1843894d18fb0d0291a55afd7f76ed1e705d4b5	config/progression/life_catalog.gd
+assets/structures/life/flower_patch_picked.png	structures	실행 의존 경로	30×27	투명/불투명	false	0	예	6b88377e3d7b5bb6bb4d1a07934ff477cc8269e2d9676aff5ec7580b95e718d9	features/progression/life_view.gd
+assets/structures/life/flowerbed.png	structures	실행 의존 경로	30×21	투명/불투명	false	0	예	bfafdcbfefa300a2dded4a11cb7b1b3cf9502d410f374835946aebf1b30eb396	config/progression/life_catalog.gd
+assets/structures/life/garden_lamp.png	structures	실행 의존 경로	16×30	투명/불투명	false	0	예	e4be118aa3e72efcacaebf3d4861a63e6f53c60a702f0041f9f0a13c03390c91	config/progression/life_catalog.gd
+assets/structures/life/garden_lamp_lit.png	structures	실행 의존 경로	16×30	투명/불투명	false	0	예	20d986daed38438eb9a01c97b6872c1b6171a2f6ad350283534b5819bde30b4d	features/progression/life_view.gd
+assets/structures/life/gate.png	structures	실행 의존 경로	30×25	투명/불투명	false	0	예	2b8516b06a4c42c4093097d707d6e7a03a7f8c7cfc72dddc1a6eb7acc7e7f687	config/progression/life_catalog.gd
+assets/structures/life/gate_open.png	structures	실행 의존 경로	30×26	투명/불투명	false	0	예	6a36ce86a103627dea0a92db261cfa3517ee1dfeee8fd5f2371cc960e4f78f6c	features/progression/life_view.gd
+assets/structures/life/greenhouse.png	structures	실행 의존 경로	44×44	투명/불투명	false	0	예	0dc73dcf9f02546a8f402db974bff2c6868943611a48ee03ce95086f3e2e6e58	config/progression/life_catalog.gd
+assets/structures/life/hive.png	structures	실행 의존 경로	29×30	투명/불투명	false	0	예	9f75103721086b78f65460a83e28fce0ea363dbaa18677d3c195b243f256de08	config/progression/life_catalog.gd
+assets/structures/life/hive_ready.png	structures	실행 의존 경로	29×30	투명/불투명	false	0	예	5e2e67475c10e4953e168e63f2f5d693a0341ad3dbd1b07ef01668f114e4ac02	features/progression/life_view.gd
+assets/structures/life/kiln.png	structures	실행 의존 경로	34×32	투명/불투명	false	0	예	8b5ae85426c89b6da7f681317290d172273f917cc05cad856f326bc35d079fdb	config/progression/life_catalog.gd
+assets/structures/life/log_bench.png	structures	실행 의존 경로	30×16	투명/불투명	false	0	예	ffab13b7491c1c9a87575f3cbb1d0ed5a406306d9f79286898263167a238139b	config/progression/life_catalog.gd
+assets/structures/life/market_bell.png	structures	실행 의존 경로	28×30	투명/불투명	false	0	예	febbd76f790e55955ae9e640cec10ef8b6488f0d0b84b4134c6e1f09a6a398f4	config/progression/life_catalog.gd
+assets/structures/life/nursery.png	structures	실행 의존 경로	40×18	투명/불투명	false	0	예	cc7a9fc32a0486d198725bd51eb878852d5ce632c33cfd65ebfffd96127d4477	config/progression/life_catalog.gd
+assets/structures/life/path_stone.png	structures	실행 의존 경로	30×23	투명/불투명	false	0	예	63d60c3c6565998224e16c4baf571caba540309fe9670476474fc853c924a5fd	config/progression/life_catalog.gd
+assets/structures/life/pavilion.png	structures	실행 의존 경로	48×48	투명/불투명	false	0	예	3fd23f3b9bf26472574c89eb353652edbb31b7d54934fd58da2dcb23c43d6232	config/progression/life_catalog.gd
+assets/structures/life/peach_sapling.png	structures	실행 의존 경로	26×30	투명/불투명	false	0	예	cdf84ecaca71efaef801644f732c94f466345de86b8d62317f8607ebcb2641bc	config/progression/life_catalog.gd; features/progression/life_view.gd
+assets/structures/life/persimmon_sapling.png	structures	실행 의존 경로	23×30	투명/불투명	false	0	예	b0aaecabe3b5e8c817ac31cec09e05c56901632f8d8ea7f85e57371e7d837722	config/progression/life_catalog.gd; features/progression/life_view.gd
+assets/structures/life/platform.png	structures	실행 의존 경로	30×25	투명/불투명	false	0	예	66767d3a0d1a8412e95e6952d82ff6adfdc9853705a9818086dc6a2750dafc11	config/progression/life_catalog.gd
+assets/structures/life/plum_sapling.png	structures	실행 의존 경로	25×30	투명/불투명	false	0	예	f8d8780d05e830c062ad88a3e25b3b440d72e9a22b80624c9fd74a55a3695f76	config/progression/life_catalog.gd; features/progression/life_view.gd
+assets/structures/life/sap_tap.png	structures	실행 의존 경로	20×30	투명/불투명	false	0	예	f757dddfd7ea63e81b5fb456f5afb9400448753b158f50cd1e680b5c04f60015	config/progression/life_catalog.gd
+assets/structures/life/sap_tap_full.png	structures	실행 의존 경로	20×30	투명/불투명	false	0	예	888b3852b82654fbbb0481dbae312a8fc8cf29f1a13536a7c6dc96365d5e5890	features/progression/life_view.gd
+assets/structures/life/seed_press.png	structures	실행 의존 경로	32×32	투명/불투명	false	0	예	35becb559d361c764f384f3567a4759f3880652a14ee9b1f690bf8e472ee81c1	config/progression/life_catalog.gd
+assets/structures/life/stall.png	structures	실행 의존 경로	30×28	투명/불투명	false	0	예	c50f8b1b13cdc8a155d54e87eff998de87cf91211e8ce7b4f2072c612b0bf437	config/progression/life_catalog.gd
+assets/structures/life/stall_full.png	structures	실행 의존 경로	30×28	투명/불투명	false	0	예	b107e2553fbd3b5f1e6fafd36d37e51d56e2de82a39b97127dc4ea338d22b885	features/progression/life_view.gd
+assets/structures/life/treehouse.png	structures	실행 의존 경로	40×48	투명/불투명	false	0	예	0322193ac9d7918833d08edebec426d1ab0d16932f4d4f0ddf6e923972b84c10	config/progression/life_catalog.gd
+assets/structures/life/yuzu_sapling.png	structures	실행 의존 경로	25×30	투명/불투명	false	0	예	82c771ddb0582bcd1d4af6337a686ef58941cd7c9a50f4dfc95f5bf4cb79f152	config/progression/life_catalog.gd; features/progression/life_view.gd
+assets/structures/orchard/apple_mature.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	f9340aa64812034c12e96dac217d9608369c5e3fa121975cf344af07c7e58530	features/progression/life_view.gd
+assets/structures/orchard/apple_picked.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	8d6fe4dab942f85ca80bb8f77f663b3a356b22be0a349060392c56f76da3d447	features/progression/life_view.gd
+assets/structures/orchard/apple_ripe.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	798a6dd515696b82beb734a37d4b6180e622044e7c1f703a91236e3e707d5ced	features/progression/life_view.gd
+assets/structures/orchard/apple_spring.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	70d7a3d010d3a397a9b4bd7e22d67c81672594c9d3ae33ab5b8b760540c15dfe	features/progression/life_view.gd
+assets/structures/orchard/apple_winter.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	0a34525fc9a7efd303805a80e519f84defab4546541a191bb5dac07fab6e57cc	features/progression/life_view.gd
+assets/structures/orchard/apple_young.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	1825fbc67600a1dc56febcb2559db27f099922c0a8b749243d7358acc8a0d74e	features/progression/life_view.gd
+assets/structures/orchard/mulberry_autumn.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	fb4b269903ddb7ae719d04c463ffa5d668f0cf68584d158dcab21317b576f245	features/progression/life_view.gd
+assets/structures/orchard/mulberry_picked.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	9e192d2b1794473ab6e7b0e795a571593d33256d79dc6f403c312b2f80e2ad2c	features/progression/life_view.gd
+assets/structures/orchard/mulberry_ripe.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	f0fd82ec4d2b7fe8c1437cc4f1f6eaca155d1c96c1045871e7f899c74dd2e8a1	features/progression/life_view.gd
+assets/structures/orchard/mulberry_sapling.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	a1755915a2d3a8c3b34fbd1189a06fa389a8ced4f702a33b3a3a2a61cac00677	features/progression/life_view.gd
+assets/structures/orchard/mulberry_spring.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	32f7c84104268a3e695435eed25fdbad8c3367d68c7c05eb2331f20accc41269	features/progression/life_view.gd
+assets/structures/orchard/mulberry_winter.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	62e9acf617c1322d85c48d96925ec755c948ff3403cdd4784c762533dce05508	features/progression/life_view.gd
+assets/structures/orchard/mulberry_young.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	20cb2ad1f5bc31fe9bce27b18f308c6077b266da06be16a9333d5b88b3acaa73	features/progression/life_view.gd
+assets/structures/orchard/peach_autumn.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	0cebee0a2c52b3378257a22870c5808afd720534c637e46248e5b5c6b7a87b12	features/progression/life_view.gd
+assets/structures/orchard/peach_bud.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	20badf9430a8ee38682b1b15edb23f526a973d745aa6d3a1a7b33ef50f8abf0d	features/progression/life_view.gd
+assets/structures/orchard/peach_mature.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	0a7ccece03af10bf6c5f7684dd5c6899279bf45167f8d533a17ebebc3b3b5219	features/progression/life_view.gd
+assets/structures/orchard/peach_picked.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	016285ec07f2adfd041c223d49e3007e99defc3c865a5cac9fdcec38f9c7ff8e	features/progression/life_view.gd
+assets/structures/orchard/peach_ripe.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	d012be93e898e8a6a3fe05258f8ce8d5ecdc7373b88171b7e93811205a417b75	features/progression/life_view.gd
+assets/structures/orchard/peach_spring.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	8ebd7d7410f31406d7b341f1b1452e289f1979a1134c06c16102f7dc68ba5fc7	features/progression/life_view.gd
+assets/structures/orchard/peach_winter.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	eb09f2c7535c4d6b5aa3e3d87ca1c77fb1f6b19979924c5992c9444838e3d013	features/progression/life_view.gd
+assets/structures/orchard/peach_young.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	881d7abeac91c20722b26118f9576bb0e0766d7a1b478fd3436ca2b808eef527	features/progression/life_view.gd
+assets/structures/orchard/persimmon_mature.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	712a11b5303f3f7305e1468827ccf713d9c3ff4bf2f8f850601e8f08daf9451a	features/progression/life_view.gd
+assets/structures/orchard/persimmon_picked.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	84cdbc3f770c6a24d59cce1a7dc7e016ab04c802dc209b5b2410e0743fb350cf	features/progression/life_view.gd
+assets/structures/orchard/persimmon_ripe.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	bc9c01d03acee4a1fd39595f249f6d7ab1363e098801ffe2d34a5c89cb9d0ce4	features/progression/life_view.gd
+assets/structures/orchard/persimmon_spring.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	e57e7ed626beb0d968d6e5c3897869fbeaca211ddf727cdb36144dbc8eccf139	features/progression/life_view.gd
+assets/structures/orchard/persimmon_winter.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	66c5e2b3636e22132b5a16ff770d9c6ef5d1ff22f7b542dde1492cfbe4a69529	features/progression/life_view.gd
+assets/structures/orchard/persimmon_young.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	ee15aef043da809cdedbf2ce7f902945174034853af42e452d97b8e3a4278bb3	features/progression/life_view.gd
+assets/structures/orchard/plum_autumn.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	e39c36bc439d2abdc158ba2379032b371da95f5607ca69f6efaea8003cc21c5b	features/progression/life_view.gd
+assets/structures/orchard/plum_mature.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	b8e653836dee555aa6e252bf77225e55615729a1c97b5d34444023b4b369ed6a	features/progression/life_view.gd
+assets/structures/orchard/plum_picked.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	5bb4afa510e087bd4bd124ae63c1cdb4893ef5b0e96343203d705928a48cfb83	features/progression/life_view.gd
+assets/structures/orchard/plum_ripe.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	2af57c6123f41643b36951f04dd04c77678a205f4400400ff669fa7be8bbcc28	features/progression/life_view.gd
+assets/structures/orchard/plum_spring.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	0126e14d3c8258f4f70cb7accdbb1ff6380d69112d2516125b1210445dcd4293	features/progression/life_view.gd
+assets/structures/orchard/plum_winter.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	09bcd03ee06286c345433e0d1e0161d362580b9b72918ca0a7ce57e426cc151f	features/progression/life_view.gd
+assets/structures/orchard/plum_young.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	3442171a7425d28668b0a95a72054691ee9693e1aae14378681b42816be09ba9	features/progression/life_view.gd
+assets/structures/orchard/yuzu_autumn.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	474e2502b101ba9de88f261525881501113c9a25939da129f3936257bbc835cf	features/progression/life_view.gd
+assets/structures/orchard/yuzu_mature.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	445d3bb4aab6ef383835076002343d3a29939ada479e869c28625b071679b35b	features/progression/life_view.gd
+assets/structures/orchard/yuzu_picked.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	6ca08c237d5412ab5f89ba8fa5eadd7d12ad43bfafa1f9d9fbf0c88d047045c2	features/progression/life_view.gd
+assets/structures/orchard/yuzu_ripe.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	235ba60e222201f1d0dbbedd578f3205de47db2b2b6e8edb123db9d9c8d23c3d	features/progression/life_view.gd
+assets/structures/orchard/yuzu_spring.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	893af0ce00c1a3dbda602ca7dbd56c227f4a123534d260e3098d4b22b7a7a3c7	features/progression/life_view.gd
+assets/structures/orchard/yuzu_young.png	structures	실행 의존 경로	108×108	투명/불투명	false	0	예	27beb0f96185ee8aa46c25baf2925430f04bb7eb73b0012dd75f6fb51f4b78e1	features/progression/life_view.gd
+assets/structures/request_board.png	structures	실행 의존 경로	80×52	투명/불투명	false	0	예	88d40dc23261e0f2c703a61325ec31d1fc1f0d302079ea3b19677fcdcf5d2b96	features/shop/request_board_ui.gd; features/shop/shop_room.tscn
+assets/structures/seasons/autumn/cherry_blossom_trees.png	structures	실행 의존 경로	192×112	투명/불투명	false	0	예	21e7e3224070a320bd512c4e6b883e5fa816f8f9914767c00d6ddb2eb86a093e	config/art/default_farm_art.tres
+assets/structures/seasons/autumn/woodland_trees.png	structures	실행 의존 경로	192×112	투명/불투명	false	0	예	2e2e23140eb004268de982990aafaafa38fea46fdd7c42f5191a5be4aaad9ac0	config/art/default_farm_art.tres
+assets/structures/seasons/summer/cherry_blossom_trees.png	structures	실행 의존 경로	192×112	투명/불투명	false	0	예	9d84f412193f6d70275c78cc74d24cad3c9babd7f0c80a20750d351fefc2b2d6	config/art/default_farm_art.tres
+assets/structures/seasons/summer/woodland_trees.png	structures	실행 의존 경로	192×112	투명/불투명	false	0	예	167317522700a8252908ffb624f6d3c9d17cf19de3db8c7c2c9270804c900b4c	config/art/default_farm_art.tres
+assets/structures/seasons/winter/cherry_blossom_trees.png	structures	실행 의존 경로	192×112	투명/불투명	false	0	예	b6c0cd35c7e081d597f98761890079c23c60667cadd292f530c43f0bc4010654	config/art/default_farm_art.tres
+assets/structures/seasons/winter/christmas_trees.png	structures	실행 의존 경로	192×112	투명/불투명	false	0	예	139ce02393e28442d40e3bb4138e1566d7fc22fd0d5787502d3982035fa04857	config/art/default_farm_art.tres
+assets/structures/seasons/winter/snowman.png	structures	실행 의존 경로	32×40	투명/불투명	false	0	예	9ee7631d21205abd9c2287510fc0b0083554041a9e418289f350d4e5349cfa74	config/art/default_farm_art.tres
+assets/structures/seasons/winter/woodland_trees.png	structures	실행 의존 경로	192×112	투명/불투명	false	0	예	d94c3bdc993852e02af6676e4025380530967862c38071d29ef420fa56ab4743	config/art/default_farm_art.tres
+assets/structures/seed_shop.png	structures	실행 의존 경로	144×130	투명/불투명	false	0	예	1512cf27bfe3cef25ef63e60b75d5d18bc0903c2405c0d0bfe856c05da1f0f92	config/art/default_farm_art.tres
+assets/structures/shop_room.png	structures	실행 의존 경로	384×300	불투명	false	0	예	4f41a747144f637b860433d587808e83094b18b0224d591cc181637c636c748f	features/shop/shop_room.tscn
+assets/structures/sprinkler.png	structures	실행 의존 경로	12×7	투명/불투명	false	0	예	e0ae112705ac287e21fffcf596249e278e86013f5161e8e9aebb00591cc6ca7d	config/art/default_farm_art.tres
+assets/structures/starter_cabin/blue.png	structures	실행 의존 경로	70×80	투명/불투명	false	0	예	3a2c156587004a36f87dee51fb9a16e171c45eb5adfce871bc99d439e8586c22	config/art/default_farm_art.tres
+assets/structures/starter_cabin/chimney.png	structures	실행 의존 경로	12×18	투명/불투명	false	0	예	9405787db443b1b7ebcb0052f0f4389712a8f304bd53242ccc07e2af5828f50a	features/cabin/chimney.gd
+assets/structures/starter_cabin/fire.png	structures	실행 의존 경로	18×21	투명/불투명	false	0	예	6e1afcfc8ec6275b058ed59783a0c5287d7cb2bc1daf3d9fbfae82ebff0d47e4	features/cabin/kitchen_view.tscn
+assets/structures/starter_cabin/green.png	structures	실행 의존 경로	70×80	투명/불투명	false	0	예	86152d0f925b48ac63ab035e8faca9d329bdb1608ad539ae25f2d5e11ae59888	config/art/default_farm_art.tres
+assets/structures/starter_cabin/interior.png	structures	실행 의존 경로	384×256	불투명	false	0	예	554b34d51f387bdef12fdaf9fc0ea5aa8a68a114dd2d172f7e6826982e42a4c6	features/cabin/cabin_room.gd
+assets/structures/starter_cabin/kitchen.png	structures	실행 의존 경로	121×91	투명/불투명	false	0	예	fe73c5e9d077090109107de06bc1d3475f8c3b9db2193d3b300b9398dcf93f7c	features/cabin/kitchen_view.tscn
+assets/structures/starter_cabin/lumber.png	structures	실행 의존 경로	36×20	투명/불투명	false	0	예	af24a1d441e5201d7479af305fac598146d4d3f3a50fbb2cfaf26f0dd552afb3	config/art/default_farm_art.tres
+assets/structures/starter_cabin/pot.png	structures	실행 의존 경로	38×41	투명/불투명	false	0	예	17458ecc8f27cffb75224f0913649d74b6dda2e1f21cbaf697279eee0275b2bd	features/cabin/kitchen_view.tscn
+assets/structures/starter_cabin/red.png	structures	실행 의존 경로	70×80	투명/불투명	false	0	예	ff4f59d2bd58fdb27482bbe56c7db32a003b77ccc936387e0bb647b17330de92	config/art/default_farm_art.tres
+assets/structures/starter_cabin/stew.png	structures	실행 의존 경로	38×26	투명/불투명	false	0	예	4503ec43a15568b12f840c46b36fa3c082fb28d254281239cb245489e46697fa	features/cabin/kitchen_view.tscn
+assets/structures/starter_cabin/stones.png	structures	실행 의존 경로	27×14	투명/불투명	false	0	예	3900470e047f418c370c18b3d2203eb9eb543bc9f34787f9d4232d86df2d4210	config/art/default_farm_art.tres
+assets/structures/starter_cabin/walls.png	structures	실행 의존 경로	84×92	투명/불투명	false	0	예	f4e990ce4bb9c627955e377ad09210859aa528b2bf738bf6c3c04123f5268a82	config/art/default_farm_art.tres
+assets/structures/starter_cabin/yellow.png	structures	실행 의존 경로	70×80	투명/불투명	false	0	예	bfc617906fccb71b0a5adc17463e18e66482b10ae55afb004542d2830213c6ff	config/art/default_farm_art.tres
+assets/structures/starter_tent/camp_bed.png	structures	실행 의존 경로	36×50	투명/불투명	false	0	예	c52649bb381167b3556d1263ef892b54d13dde265afa702db11d1d8f74c981fa	features/cabin/tent_furniture.gd
+assets/structures/starter_tent/canopy.png	structures	실행 의존 경로	70×64	투명/불투명	false	0	예	0bf02b37e3b794e813fc366b7ca7a0a7527f37c631cde565496fbc09d9694f28	features/greeting/small_home.gd
+assets/structures/starter_tent/exterior.png	structures	실행 의존 경로	70×64	투명/불투명	false	0	예	f506c6194309b554a8de234dbf4b525c87a9cc0b681fd51eaccebadf33c343f0	config/art/default_farm_art.tres
+assets/structures/starter_tent/interior.png	structures	실행 의존 경로	384×256	불투명	false	0	예	1654fb7602c5e25d70a964679e6b2497e75cc109592da844715ee66807bb2e15	features/cabin/cabin_room.tscn
+assets/structures/starter_tent/plank_chest.png	structures	실행 의존 경로	36×27	투명/불투명	false	0	예	747665f8b8802aed0b7586e3f04fc0466ad371118f0f81d1dd468c880a18d047	features/cabin/tent_furniture.gd
+assets/structures/starter_tent/pole.png	structures	실행 의존 경로	70×64	투명/불투명	false	0	예	1126fd31be831a1799d8f1007a34706ef5f70b35fccf50c303c51efdb5f58362	features/greeting/small_home.gd
+assets/structures/starter_tent/roll.png	structures	실행 의존 경로	38×16	투명/불투명	false	0	예	a005ba069a0152650ea5bdd4e7b0d25a4775a7349e7c088f3097d050d4248779	features/greeting/small_home.tscn
+assets/structures/starter_tent/spread.png	structures	실행 의존 경로	70×64	투명/불투명	false	0	예	ea1f3a313c9145b4c3e0d83ab9c11abb02fe8f5cec9e6366687ce0bbf84e425e	features/greeting/small_home.gd
+assets/structures/tree_stump.png	structures	실행 의존 경로	34×12	투명/불투명	false	0	예	a2d34aabd140766d25a3cdb8e045aa9112b4c619a47731639f6acf85bb6e0e04	features/farm/falling_tree.gd; features/player/player.tscn
+assets/structures/twig_bundle.png	structures	실행 의존 경로	32×32	투명/불투명	false	0	예	ba1e1d3bf69cca89004c9583c58be03ef872bfcb3979f8e2c89a4f41e88add0b	features/storage/chest_world.gd
+assets/structures/village_hall/house.png	structures	실행 의존 경로	304×161	투명/불투명	false	0	예	5093485ad49dc902c88e0b09a209d3634e71793c3e04212d7ccfcf2eb67741ce	config/art/default_farm_art.tres
+assets/structures/village_hall/jars.png	structures	실행 의존 경로	47×37	투명/불투명	false	0	예	f4e90291ad97959bce3140db6b3bd9933b515737d154efd44649375374f59552	config/art/default_farm_art.tres
+assets/structures/village_hall/platform.png	structures	실행 의존 경로	68×28	투명/불투명	false	0	예	03ff9ca75677fe7a4888c05d61dd62f685b3e524fa2449d0e5bd97cafc4991a0	config/art/default_farm_art.tres
+assets/structures/village_hall/wall_left.png	structures	실행 의존 경로	39×42	투명/불투명	false	0	예	f0edb82ab077466dfd534f04a0b6d1ca9ee5258795e274ce1aca1501b777b67d	config/art/default_farm_art.tres
+assets/structures/village_hall/wall_right.png	structures	실행 의존 경로	39×42	투명/불투명	false	0	예	32f1cebb567fb17f85455f9ba8619017d7c45c2fa463e64d0987322a07cfed81	config/art/default_farm_art.tres
+assets/structures/wildflower_vase.png	structures	실행 의존 경로	18×27	투명/불투명	false	0	예	683b7c3cb5acfee8f277d0e6a9e68ab02f20a8ca73d3282fae536586ca8ed66b	features/cabin/couple_room.tscn
+assets/structures/wooden_fence.png	structures	실행 의존 경로	64×72	투명/불투명	false	0	예	923ae4d59c664719b6706103db91cee82b2ea43d9e5d6c46de2e8f969bfda086	config/art/default_farm_art.tres; config/items/wooden_fence.tres; features/greeting/small_home.tscn
+assets/structures/woodland_trees.png	structures	실행 의존 경로	192×112	투명/불투명	false	0	예	97d83698521970f861a8d0c1824a250a011303be1f2a2fe3969829035eb26471	config/art/default_farm_art.tres
+assets/structures/woody_blueprint.png	structures	실행 의존 경로	81×37	투명/불투명	false	0	예	8e910e9bb9fbbc5f61db95e0ebe14983fec5d852263caec3a9c8efca5b45c8b4	features/cabin/woody_room.tscn
+assets/structures/woody_house.png	structures	실행 의존 경로	96×92	투명/불투명	false	0	예	3626e8a214b3d592bdfc54c3ffa1cfea2de62c441cf43cf68f2acdaeac576425	config/art/default_farm_art.tres
+assets/structures/woody_room.png	structures	실행 의존 경로	384×256	불투명	false	0	예	38a3022bcafe9a48aa0dfeaaeb9d30ba674c254b30b216d8df0d27016b6cd2c9	features/cabin/woody_room.tscn
+assets/structures/workbench.png	structures	실행 의존 경로	48×48	투명/불투명	false	0	예	46054b611e206a0ca395738b2bae22e28bcb000c8e4f782ccc30c9346441ebf9	config/items/workbench.tres
+assets/structures/workbench_views.png	structures	실행 의존 경로	256×72	투명/불투명	false	0	예	16c0a35e76f7d3e903baa088571ecc06cdce56795984ef342c8b4544fb6b5562	assets/structures/workbench_views.tres
 assets/terrain/bed_rim.png	terrain	실행 의존 경로	96×96	투명/불투명	false	0	예	392602f8ee08781fe8324f64f8ba19716adaef8637eb444acb559740fbbd5a01	config/art/default_farm_art.tres
 assets/terrain/fertilizer_overlay.png	terrain	실행 의존 경로	128×32	투명/불투명	false	0	예	c7be70e502015d0373ad57837c92ac523df73ccff3a0b5a7e224f9670e37f130	config/art/default_farm_art.tres
-assets/terrain/footpath.png	terrain	실행 의존 경로	128×32	투명/불투명	false	0	예	a285040b64d9cdb9edc1bea78dac100419e40bb2f45096a05e6606dac88c726e	config/art/default_farm_art.tres
-assets/terrain/forage/acorn.png	terrain	실행 의존 경로	32×32	투명/불투명	false	0	예	c143c511b1e9cdd9375801008b604e2dfcecc087dfb7d92d9672ac43b82c0219	config/items/acorn.tres
-assets/terrain/forage/pebble.png	terrain	실행 의존 경로	32×32	투명/불투명	false	0	예	8994a05777d870ba27c821c529148de561bbb47ca43e15808323ba055d86f059	config/items/pebble.tres
-assets/terrain/forage/raspberry_bush.png	terrain	실행 의존 경로	32×32	투명/불투명	false	0	예	4521cb85bcf0afdc95304f2aeff063d10ec891ae37ee3d714903b9fb489ce290	config/items/wild_raspberry.tres
-assets/terrain/forage/seasons/autumn/vine.png	terrain	실행 의존 경로	32×32	투명/불투명	false	0	예	a7bb6798bc6535db8a0a3805ce05c24d4ce0f26f90124cdaec3085cd18355e17	config/art/default_farm_art.tres
-assets/terrain/forage/seasons/summer/vine.png	terrain	실행 의존 경로	32×32	투명/불투명	false	0	예	8ad86a14d962b20fb71dd50ae387912e2185313039b1a9e74f9332b19772ac4d	config/art/default_farm_art.tres
-assets/terrain/forage/seasons/winter/vine.png	terrain	실행 의존 경로	32×32	투명/불투명	false	0	예	9c93677b53883f697887f9b3b6304bf7a3b7a79aeb0ab2753c7a74a064e30032	config/art/default_farm_art.tres
-assets/terrain/forage/shepherds_purse.png	terrain	실행 의존 경로	32×32	투명/불투명	false	0	예	f4d9b0e48642cb1d02dbc705c607c2a5197ea6bd4cccb9af1fd29e0c9e4efd87	config/items/shepherds_purse.tres
-assets/terrain/forage/silvergrass.png	terrain	실행 의존 경로	32×32	투명/불투명	false	0	예	a28633baf8f8152d390c3a74cc9ca6f9a3f6ee31d2c848677be5ee746b86e34c	config/items/silvergrass.tres
-assets/terrain/forage/twig.png	terrain	실행 의존 경로	32×32	투명/불투명	false	0	예	c4a576a46598d196dd2f337615c1c3f39a41823dfa3c1856a62793950da12236	config/items/twig.tres
-assets/terrain/forage/vine.png	terrain	실행 의존 경로	32×32	투명/불투명	false	0	예	2141f0ac83bf2a3c49d87b9d86f31ef22b190a40503a7aca17faf010a4d48988	config/art/default_farm_art.tres; config/items/vine.tres
-assets/terrain/forage/wild_raspberry.png	terrain	실행 의존 경로	32×32	투명/불투명	false	0	예	1b68d0ea8667faa03ee3467e3d0d103f58b76f8dd05555b71c3d9e2e1cd567f4	config/items/wild_raspberry.tres
-assets/terrain/meadow_details.png	terrain	실행 의존 경로	192×32	투명/불투명	false	0	예	13941022b2a8972204553026e8efa8a374d6635dcd618606d67e82b3863a2a20	config/art/default_farm_art.tres
+assets/terrain/footpath.png	terrain	실행 의존 경로	128×32	투명/불투명	false	0	예	4a1d385ebc10866f82edfa5745a6d70f2f39000c872cdddd2f73f3ffd158d946	config/art/default_farm_art.tres
+assets/terrain/forage/acorn.png	terrain	실행 의존 경로	32×32	투명/불투명	false	0	예	ec39af2e30a1909d9a17db1273e54b2a2efc9c7e412c8f8df4864b34a94d8e2e	config/items/acorn.tres
+assets/terrain/forage/black_raspberry.png	terrain	실행 의존 경로	36×36	투명/불투명	false	0	예	2b24bb3d8d55be5f39362ee45e6c9719870bb011f15cdaf3d15f59e4d105ff7b	features/progression/life_view.gd
+assets/terrain/forage/black_raspberry_picked.png	terrain	실행 의존 경로	36×36	투명/불투명	false	0	예	914f2b2c7f8163a0c004ba156543462ea57c52e6169d5b3d1872b57655742d42	features/progression/life_view.gd
+assets/terrain/forage/pebble.png	terrain	실행 의존 경로	32×32	투명/불투명	false	0	예	7dd787cb033a3c1a5558498eca915be668bd1bafcc05167f1300df87f69e0ee8	config/items/pebble.tres
+assets/terrain/forage/raspberry_bush.png	terrain	실행 의존 경로	32×32	투명/불투명	false	0	예	1881666a942028879ebb3f8123903879e3905c80844aca5d57bfad4c6618cdbe	config/items/wild_raspberry.tres
+assets/terrain/forage/rosehip.png	terrain	실행 의존 경로	36×36	투명/불투명	false	0	예	bf7fe4b6373a1917240e45ed8ae1f4769fc036d934b1a140e612fb340ed7fa7a	features/progression/life_view.gd
+assets/terrain/forage/rosehip_picked.png	terrain	실행 의존 경로	36×36	투명/불투명	false	0	예	d8ff30fbeaec305fd00f4693707a9057783db73e198efdcc85b9dd9ad7dc9223	features/progression/life_view.gd
+assets/terrain/forage/seasons/autumn/vine.png	terrain	실행 의존 경로	32×32	투명/불투명	false	0	예	0153e51f4f3714622031d73206d8bb5b176177d7e0cb6b4bb6d321b5869b9e31	config/art/default_farm_art.tres
+assets/terrain/forage/seasons/summer/vine.png	terrain	실행 의존 경로	32×32	투명/불투명	false	0	예	e893278d22d4425173ff6cf4aa77622474884251311ad320054aa0e69f5d28f0	config/art/default_farm_art.tres
+assets/terrain/forage/seasons/winter/vine.png	terrain	실행 의존 경로	32×32	투명/불투명	false	0	예	5c7fd56247593c373c73e19d8b94716539e6c6b069db0f57df9141e1d401184e	config/art/default_farm_art.tres
+assets/terrain/forage/shepherds_purse.png	terrain	실행 의존 경로	32×32	투명/불투명	false	0	예	9387cb9734c8e1be92e0e4c74f3c0e2b5da6def28a63cf690c1a188decefbf29	config/items/shepherds_purse.tres
+assets/terrain/forage/silvergrass.png	terrain	실행 의존 경로	32×32	투명/불투명	false	0	예	17f9e8eea861117308e17710a922040bb8891ed7e430b83fdc8d6d54f46d2b1a	config/items/silvergrass.tres
+assets/terrain/forage/twig.png	terrain	실행 의존 경로	32×32	투명/불투명	false	0	예	4c3a246f339aff85ad2146dae16ee75c31527f421f20e780656abf42dc4f9caf	config/items/twig.tres
+assets/terrain/forage/vine.png	terrain	실행 의존 경로	32×32	투명/불투명	false	0	예	f6df73b28e682f461c830ea6b8e6d2b8b7bdef55c600a74f92aef0011554a0cb	config/art/default_farm_art.tres; config/items/vine.tres
+assets/terrain/forage/wild_cherry.png	terrain	실행 의존 경로	45×45	투명/불투명	false	0	예	36d5f72f8174478231fdb85040ad0b7d941d94e14122831bfc7c89edd6e03b08	features/progression/life_view.gd
+assets/terrain/forage/wild_cherry_picked.png	terrain	실행 의존 경로	45×45	투명/불투명	false	0	예	5561e78e2df51fa6f38edbe66db0dd2c81230a72adf89f6bcaab4f8c934b2cde	features/progression/life_view.gd
+assets/terrain/forage/wild_grape.png	terrain	실행 의존 경로	42×42	투명/불투명	false	0	예	84969377274e8940f62e7ac8f6a5b83363c8b65b6126470caec709dc1e33aaa7	features/progression/life_view.gd
+assets/terrain/forage/wild_grape_picked.png	terrain	실행 의존 경로	42×42	투명/불투명	false	0	예	cff9d80df07264f60875f566d874f947d68209f818f8b4c585a4216f4dacaafb	features/progression/life_view.gd
+assets/terrain/forage/wild_raspberry.png	terrain	실행 의존 경로	32×32	투명/불투명	false	0	예	d64f240df62ea43bcb6af6509640284de0978175a71a6d7e0af6abc0df5c796d	config/items/wild_raspberry.tres
+assets/terrain/forage/wildflower.png	terrain	실행 의존 경로	32×32	투명/불투명	false	0	예	1231a6dbd67601d00bd00d90d91842c9183d3a5c7aa79388a61fa44c73f8afbf	config/items/wildflower.tres
+assets/terrain/meadow_details.png	terrain	실행 의존 경로	192×32	투명/불투명	false	0	예	498544ae58dfb2e5af3c4e41fefe6f4e43cefa8afcf6c40b0a1c9f6545e12f96	config/art/default_farm_art.tres
+assets/terrain/mossy_rock.png	terrain	실행 의존 경로	32×32	투명/불투명	false	0	예	d78926add1466661a536b659b9d6f3a22a7a3dd36eb211b51958df7c2dee804f	config/art/default_farm_art.tres
 assets/terrain/seasons/autumn/bed_rim.png	terrain	실행 의존 경로	96×96	투명/불투명	false	0	예	00173e88c89494aa29c129344bc797f6a2c01cbe16d6abb2c17e901d0846a4fa	config/art/default_farm_art.tres
-assets/terrain/seasons/autumn/footpath.png	terrain	실행 의존 경로	128×32	투명/불투명	false	0	예	7842b02d8fa4acbb3d8d77ac6911578aa189a4c28e09da79eab9794758ef669c	config/art/default_farm_art.tres
-assets/terrain/seasons/autumn/meadow_details.png	terrain	실행 의존 경로	192×32	투명/불투명	false	0	예	0008af65de265fba81570d7cde69507dc928716f9ac0c62bf1e1476032c0e373	config/art/default_farm_art.tres
-assets/terrain/seasons/autumn/spring_wildflowers.png	terrain	실행 의존 경로	128×32	투명/불투명	false	0	예	8b3e76646170d8e8ab13e01a6a1c714b4761ec263f20b21cf834683ad75658a0	config/art/default_farm_art.tres
-assets/terrain/seasons/autumn/terrain.png	terrain	실행 의존 경로	128×96	불투명	false	0	예	8fc25d037eadf5dbbc5929aa482073f7db4d295f44039a95d53b6fe77d55fe86	config/art/default_farm_art.tres
+assets/terrain/seasons/autumn/footpath.png	terrain	실행 의존 경로	128×32	투명/불투명	false	0	예	1dfe40c916e7a63ad72eb41620fc1ec71a31b2941dce87373945eecec7e53da6	config/art/default_farm_art.tres
+assets/terrain/seasons/autumn/meadow_details.png	terrain	실행 의존 경로	192×32	투명/불투명	false	0	예	24cd00cfd34fe552e59e78a8386ddf3f027ab009c394d3c13a902f225e092d21	config/art/default_farm_art.tres
+assets/terrain/seasons/autumn/spring_wildflowers.png	terrain	실행 의존 경로	128×32	투명/불투명	false	0	예	c947439a76fb9ad88bc250012e6ffecb30585c180bcd4058e75e0a4b110b544f	config/art/default_farm_art.tres
+assets/terrain/seasons/autumn/terrain.png	terrain	실행 의존 경로	128×96	불투명	false	0	예	98e483889d6afc3bbb0ed8550b9f24306ce274c6c651ae39f34aac01ffe7fdf2	config/art/default_farm_art.tres
 assets/terrain/seasons/summer/bed_rim.png	terrain	실행 의존 경로	96×96	투명/불투명	false	0	예	61c39e0a11a69d56a9a071eaf569d713a05e4241e9584a983163feb358947357	config/art/default_farm_art.tres
-assets/terrain/seasons/summer/footpath.png	terrain	실행 의존 경로	128×32	투명/불투명	false	0	예	ea71327a7bedab21a9f2d28248c20a316d0e2acaf2cf8a19b3eed4c2b1218c2c	config/art/default_farm_art.tres
-assets/terrain/seasons/summer/meadow_details.png	terrain	실행 의존 경로	192×32	투명/불투명	false	0	예	34c3c722e02efd07e25ed2105e5eaf2632750a8e164b7ccc9aab60e6454a9846	config/art/default_farm_art.tres
-assets/terrain/seasons/summer/spring_wildflowers.png	terrain	실행 의존 경로	128×32	투명/불투명	false	0	예	2edb1d986624a9cd77eded6d01ddd3d95eb88a9bff60b8e4a7f4456d4fde3079	config/art/default_farm_art.tres
-assets/terrain/seasons/summer/terrain.png	terrain	실행 의존 경로	128×96	불투명	false	0	예	f29f96c4868b9a860c7fe0218ea38ec4f2b23dbb237accf296385bef56881135	config/art/default_farm_art.tres
+assets/terrain/seasons/summer/footpath.png	terrain	실행 의존 경로	128×32	투명/불투명	false	0	예	f72922165578476e3aa47cc4add788f128e2258f5c24f2d7cd3bd170f455aa6b	config/art/default_farm_art.tres
+assets/terrain/seasons/summer/meadow_details.png	terrain	실행 의존 경로	192×32	투명/불투명	false	0	예	2587d1c333f4399d9383c823af5e293411a4152b90c574cc1398f5fc99c937e5	config/art/default_farm_art.tres
+assets/terrain/seasons/summer/spring_wildflowers.png	terrain	실행 의존 경로	128×32	투명/불투명	false	0	예	9d9957fa11730d1d5476b27428dce12c56f60a7524661ca5bc99fda2dffacc74	config/art/default_farm_art.tres
+assets/terrain/seasons/summer/terrain.png	terrain	실행 의존 경로	128×96	불투명	false	0	예	0391f48b7644d0ce83274f656fb2b0b3c07529dbd7418e2b54f8044a784c4ae8	config/art/default_farm_art.tres
 assets/terrain/seasons/winter/bed_rim.png	terrain	실행 의존 경로	96×96	투명/불투명	false	0	예	3cc61e7c82e3c7c575a10f0dadefd293435b9fea58b350e040740f854d6eaed3	config/art/default_farm_art.tres
-assets/terrain/seasons/winter/footpath.png	terrain	실행 의존 경로	128×32	투명/불투명	false	0	예	f7630b197df05a39df1bf732081113c7e398a16c149a2d536317f2fd3bc2be30	config/art/default_farm_art.tres
-assets/terrain/seasons/winter/meadow_details.png	terrain	실행 의존 경로	192×32	투명/불투명	false	0	예	76b69d902a462655461fcc28e563927751202da5b814259feabe313b09f9172a	config/art/default_farm_art.tres
-assets/terrain/seasons/winter/spring_wildflowers.png	terrain	실행 의존 경로	128×32	투명/불투명	false	0	예	85b66e87ab45c7e7ba441fd6019a45218165c0b06d36b738db9eebe55254f09e	config/art/default_farm_art.tres
-assets/terrain/seasons/winter/terrain.png	terrain	실행 의존 경로	128×96	불투명	false	0	예	cd27ab0b80078536c411d8ab8cb2da8a910d4493db8564bd1df8d2336eb9f495	config/art/default_farm_art.tres
-assets/terrain/spring_wildflowers.png	terrain	실행 의존 경로	128×32	투명/불투명	false	0	예	573f788f117068ea061b4348b55734358d0b3fd7b415fb3393d39ed5ce6cf9d1	config/art/default_farm_art.tres
-assets/terrain/terrain.png	terrain	실행 의존 경로	128×96	불투명	false	0	예	7cf2e8fa0aab9aabbe4fd936fca65de20dcaea2a5648e6066154b374b58f9af5	config/art/default_farm_art.tres
-assets/terrain/tilled_natural.png	terrain	실행 의존 경로	256×1536	투명/불투명	false	0	예	e7e0e983eb34afcc3d05c4b0242b067a381c39561db817b51d6fd3582797c6d0	config/art/default_farm_art.tres
+assets/terrain/seasons/winter/footpath.png	terrain	실행 의존 경로	128×32	투명/불투명	false	0	예	cc238daf6023b50b1d75b133ea47a1993a103ad2cd6859450c29c2a213254dc1	config/art/default_farm_art.tres
+assets/terrain/seasons/winter/meadow_details.png	terrain	실행 의존 경로	192×32	투명/불투명	false	0	예	9ace507ba942a1ae64eede718d0c9c22dac7ad48463a7edfef9578680e8c3252	config/art/default_farm_art.tres
+assets/terrain/seasons/winter/spring_wildflowers.png	terrain	실행 의존 경로	128×32	투명/불투명	false	0	예	2dde2f90e4fcbefe9b93b8acc66267f7944462071d3ae0b7a5998b1e473a8f11	config/art/default_farm_art.tres
+assets/terrain/seasons/winter/terrain.png	terrain	실행 의존 경로	128×96	불투명	false	0	예	f2eea95bd44c8c65ff86927590d8bea121fca4c64500e66d5cb212bbdb963680	config/art/default_farm_art.tres
+assets/terrain/spring_wildflowers.png	terrain	실행 의존 경로	128×32	투명/불투명	false	0	예	bd39376db0ea486257b11c724f7de3ff5c9809791278f25000551db38641d200	config/art/default_farm_art.tres
+assets/terrain/terrain.png	terrain	실행 의존 경로	128×96	불투명	false	0	예	7e5cb43ede21c2625cbe4e316854ecf1eb0fe718a00d7a6c31484815a625b6ce	config/art/default_farm_art.tres
+assets/terrain/tilled_natural.png	terrain	실행 의존 경로	256×1536	투명/불투명	false	0	예	1ff07d96958a7e4147f7f0a3350cf8db468d356d522bab34765b76d03d374690	config/art/default_farm_art.tres
 assets/terrain/untilled.png	terrain	실행 의존 경로	128×32	불투명	false	0	예	e3f05aae600e951c7c89660551a5f3dbd0835a82922286bcf89c5bd87b5e5d0b	config/art/default_farm_art.tres
 assets/terrain/wet_natural.png	terrain	실행 의존 경로	256×1536	투명/불투명	false	0	예	6cb8b123f7da7cbc6e94c8573be2d5a4c0b8ce15b86b0c2e1db4157822d8303d	config/art/default_farm_art.tres
-assets/ui/bag_frame.png	ui	실행 의존 경로	64×64	투명/불투명	false	0	예	2c02b6ac9b373aa72ee2f42b4b7a84f5049362e9dd1136770997b39c5986b428	assets/ui/farm_theme.tres; features/inventory/inventory_ui.gd; features/ui/wood_frame.tscn
-assets/ui/button_birch.png	ui	실행 의존 경로	48×24	투명/불투명	false	0	예	45fb5e4ffc347927aaa7e10fab4e0b8d9562ddeb76168fa59ec31dd1a9794b1c	assets/ui/farm_theme.tres
-assets/ui/button_gold.png	ui	실행 의존 경로	48×24	투명/불투명	false	0	예	57c7531a2721de2f72e7667a3aea332d5888eafbede466b3464d0e9211bcfbab	assets/ui/farm_theme.tres
-assets/ui/button_leaf.png	ui	실행 의존 경로	48×24	투명/불투명	false	0	예	533d7207e51323a1f0b2d755a70287ee96f6079e70c7d8eb76c81965c4bf671e	assets/ui/farm_theme.tres
-assets/ui/button_wood.png	ui	실행 의존 경로	48×24	투명/불투명	false	0	예	cbf4432d91d6b61b5743010da8dbf651082a662e18f7af1f327b7ffe89694d3f	assets/ui/farm_theme.tres
-assets/ui/crafting_lock.png	ui	실행 의존 경로	14×17	투명/불투명	false	0	예	46cd55b42446fbfb15883acb0f90edbda5caa7a78c842f1ad7639bd9fd4d7494	features/crafting/recipe_card.tscn; features/progression/skill_level.tscn; features/progression/skill_reward.tscn; features/shop/offer_row.tscn
+assets/ui/affinity_drop.png	ui	실행 의존 경로	11×14	투명/불투명	false	0	예	7b938e1628a741aa882e18fc65ecf83c19d0c4017a1643b729b4624c875a3ce2	features/greeting/affinity_feedback.gd
+assets/ui/affinity_heart.png	ui	실행 의존 경로	13×12	투명/불투명	false	0	예	87de0a790e5223a6f06f78d47061ed7f4c0c002fbf2ef630c2ba2841d9e5b341	features/greeting/affinity_feedback.gd
+assets/ui/bag_frame.png	ui	실행 의존 경로	64×64	투명/불투명	false	0	예	6316f0609951b952d196835336be35a3cc53d1f04d4a0aa24268c8e3789383e4	assets/ui/farm_theme.tres; features/inventory/inventory_ui.gd; features/ui/wood_frame.tscn
+assets/ui/button_birch.png	ui	실행 의존 경로	48×24	투명/불투명	false	0	예	b5536dbbdd58260997366ded7e7be73895a72ad777de77286b8cb32e02157fef	assets/ui/farm_theme.tres
+assets/ui/button_gold.png	ui	실행 의존 경로	48×24	투명/불투명	false	0	예	0b4682414ed58da15ab326614a972b8ed42364557e2de5e2bbdc7eed55c4af12	assets/ui/farm_theme.tres
+assets/ui/button_leaf.png	ui	실행 의존 경로	48×24	투명/불투명	false	0	예	e658e904b7a26b499502329477cf76b4028c591064172db79b5b79e4ecbe6e26	assets/ui/farm_theme.tres
+assets/ui/button_wood.png	ui	실행 의존 경로	48×24	투명/불투명	false	0	예	507269270c7db25a3bd7da8c52ec51d7073df212b95665d21102de67c60627fb	assets/ui/farm_theme.tres
+assets/ui/crafting_lock.png	ui	실행 의존 경로	14×17	투명/불투명	false	0	예	46cd55b42446fbfb15883acb0f90edbda5caa7a78c842f1ad7639bd9fd4d7494	features/crafting/recipe_card.tscn; features/progression/mission_row.tscn; features/progression/skill_row.tscn; features/shop/offer_row.tscn
 assets/ui/empty_basket.png	ui	실행 의존 경로	40×40	투명/불투명	false	0	예	a503f53830b8293e184808cba651ce3e41d4a4b8623436c0815b72cf06584f01	features/shop/seed_shop.tscn
 assets/ui/harvest_hand.png	ui	실행 의존 경로	16×16	투명/불투명	false	0	예	5e836303c0e066531e795cad79728a50a7f03c0bc5e1a810872036674161ce3e	features/ui/harvest_tool_icons.gd
-assets/ui/nameplate.png	ui	실행 의존 경로	48×32	투명/불투명	false	0	예	c31626bc200592ce2a944fab0f16d7e30b5936c2fb52cc8d639cc67269a43470	assets/ui/farm_theme.tres; features/greeting/first_greeting.tscn; features/inventory/inventory_ui.gd; features/inventory/inventory_ui.tscn; features/progression/skill_row.tscn; features/shop/trade_header.tscn; features/ui/catalog_header.tscn
+assets/ui/nameplate.png	ui	실행 의존 경로	48×32	투명/불투명	false	0	예	1e406e07154f212f3f8c7a0651e582d4088ca8081af11c5fd61c7577809ef783	assets/ui/farm_theme.tres; features/progression/skill_row.tscn; features/ui/catalog_header.tscn; features/ui/dialogue_frame.tscn
 assets/ui/placement_discard.png	ui	실행 의존 경로	16×16	투명/불투명	false	0	예	72f68197a072d2a200b2c98e6cb52c2e6e13a9e985eb945eb77e77eb95ee2a9e	features/ui/structure_editor.tscn
 assets/ui/placement_mouse.png	ui	실행 의존 경로	14×20	투명/불투명	false	0	예	1e351fd66093a510b8c1a80d17cb6f6e679c8727f7b45b5e7b5193b9325abba7	features/ui/placement_action.gd; features/ui/placement_panel.tscn
 assets/ui/placement_move.png	ui	실행 의존 경로	16×16	투명/불투명	false	0	예	07a90d05069631f3979dbde271043043c75587bf96b0f684c94e1cdff114ed5a	features/ui/structure_editor.tscn
 assets/ui/placement_rotate.png	ui	실행 의존 경로	18×18	투명/불투명	false	0	예	21f4c49b5b192ae9fc19141018e2a12f7aca5fe8608fb7d573b873c24a20a729	features/ui/placement_panel.tscn
-assets/ui/recipe_check.png	ui	실행 의존 경로	16×12	투명/불투명	false	0	예	94e3f244363f86a82599582b6e345c52a93e703d0386c311c613bc99441d379a	features/crafting/recipe_card.tscn; features/progression/mission_row.tscn; features/shop/offer_row.tscn; features/shop/trade_controls.tscn; features/ui/structure_editor.tscn
-assets/ui/recipe_scroll.png	ui	실행 의존 경로	32×32	투명/불투명	false	0	예	ea4441c3109fed09df462530e33d15f09cac9f1b65d3011f6c407dc76519b4ca	config/progression/recipe_axe.tres; config/progression/recipe_chopping_block.tres; config/progression/recipe_felling_axe.tres; config/progression/recipe_fertilizer.tres; config/progression/recipe_hoe.tres; config/progression/recipe_mattock.tres; config/progression/recipe_twig_bundle.tres; config/progression/recipe_wooden_chest.tres; config/progression/recipe_wooden_fence.tres; features/greeting/first_greeting.tscn
-assets/ui/season_calendar_paper.png	ui	실행 의존 경로	104×26	투명/불투명	false	0	예	5c2c3068309379c0babc36dc2b75ee76d9cb6396bcf209391b1b3c12e773b705	assets/ui/farm_theme.tres
+assets/ui/recipe_check.png	ui	실행 의존 경로	16×12	투명/불투명	false	0	예	94e3f244363f86a82599582b6e345c52a93e703d0386c311c613bc99441d379a	features/progression/mission_row.tscn; features/shop/offer_row.tscn; features/shop/seed_shop.tscn; features/shop/trade_controls.tscn; features/ui/structure_editor.tscn
+assets/ui/recipe_scroll.png	ui	실행 의존 경로	32×32	투명/불투명	false	0	예	ea4441c3109fed09df462530e33d15f09cac9f1b65d3011f6c407dc76519b4ca	config/progression/life_catalog.gd; config/progression/recipe_axe.tres; config/progression/recipe_campfire.tres; config/progression/recipe_chopping_block.tres; config/progression/recipe_felling_axe.tres; config/progression/recipe_fertilizer.tres; config/progression/recipe_hoe.tres; config/progression/recipe_mattock.tres; config/progression/recipe_twig_bundle.tres; config/progression/recipe_wooden_chest.tres; config/progression/recipe_wooden_fence.tres
+assets/ui/request_active.png	ui	실행 의존 경로	147×64	투명/불투명	false	0	예	f183856e3f565149b9deb57416c6f14a933064afdcd38f761c7796ab1579fcff	features/shop/request_board_ui.gd
+assets/ui/request_done.png	ui	실행 의존 경로	109×66	투명/불투명	false	0	예	ff9afda4cf6b895a132025890b42f8356154010d145c2e23bbc7b45e2544ff05	features/shop/request_board_ui.gd
+assets/ui/season_calendar_paper.png	ui	실행 의존 경로	104×26	투명/불투명	false	0	예	beffc445369382a25004a7f1b8bf1083dae76cda06b22e98db52096de84266b6	assets/ui/farm_theme.tres
 assets/ui/seasons/autumn.png	ui	실행 의존 경로	16×16	투명/불투명	false	0	예	c51a084885c8311687e5ea6c6feabdeef77c5f19c8ffc02c4febe73561207b2d	features/ui/season_icons.gd
 assets/ui/seasons/spring.png	ui	실행 의존 경로	16×16	투명/불투명	false	0	예	124e2e527d30b0818096d88fa3aa452964478c6b9562f0125e5187e35ccca800	features/ui/season_icons.gd
 assets/ui/seasons/summer.png	ui	실행 의존 경로	16×16	투명/불투명	false	0	예	00f03d2c9ad5b4deed59bdf397395c10df7466320bd4b58f9f9d4e2a76011645	features/ui/season_icons.gd
 assets/ui/seasons/winter.png	ui	실행 의존 경로	16×16	투명/불투명	false	0	예	3171df08626ef6867126b647ffac22a5f37880707c184908175c7193301789a2	features/ui/season_icons.gd
-assets/ui/shop_bubble.png	ui	실행 의존 경로	192×48	투명/불투명	false	0	예	f33d6d2bfaabc383703093492d95afd8963b161576050367071de28075ce915c	assets/ui/farm_theme.tres; features/greeting/couple_ambient_bubble.tscn
-assets/ui/shop_clock.png	ui	실행 의존 경로	16×18	투명/불투명	false	0	예	4042efa6339b03172775aebf9f1b1bf64627e08218088dafc35c0e1ea400b8cc	features/inventory/item_tooltip.gd; features/shop/trade_detail.tscn
-assets/ui/shop_coin.png	ui	실행 의존 경로	16×16	투명/불투명	false	0	예	6fe1a8254744afad438d40c49db493ab2b64ebe5cfb2646f496e2394caa2dc6a	features/inventory/item_tooltip.gd; features/shop/offer_row.tscn; features/shop/trade_detail.tscn; features/shop/trade_header.tscn; game/main.tscn
+assets/ui/shop_bubble.png	ui	실행 의존 경로	192×48	투명/불투명	false	0	예	79f3c49764e2538769a68fe618df638327316018c500b003183ffd1f46aa3ae3	assets/ui/farm_theme.tres; features/greeting/couple_ambient_bubble.tscn
+assets/ui/shop_clock.png	ui	실행 의존 경로	16×18	투명/불투명	false	0	예	4042efa6339b03172775aebf9f1b1bf64627e08218088dafc35c0e1ea400b8cc	features/cooking/cooking.tscn; features/inventory/item_tooltip.gd; features/shop/request_board_ui.gd; features/shop/trade_detail.tscn
+assets/ui/shop_coin.png	ui	실행 의존 경로	16×16	투명/불투명	false	0	예	6fe1a8254744afad438d40c49db493ab2b64ebe5cfb2646f496e2394caa2dc6a	assets/ui/farm_theme.tres; features/inventory/item_tooltip.gd; features/shop/offer_row.tscn; features/shop/request_board_ui.gd; features/shop/seed_shop.tscn; features/shop/trade_detail.tscn; features/shop/trade_header.tscn; game/main.tscn
 assets/ui/skill_farming.png	ui	실행 의존 경로	32×32	투명/불투명	false	0	예	4faac2b2dc0466ff98e129685066d101e766f14e547b8e94cd2f51b33af7f30f	config/progression/farming.tres
 assets/ui/skill_foraging.png	ui	실행 의존 경로	32×32	투명/불투명	false	0	예	120b42acd4b3cde13e2545099e08d6a0fd23186c6ff9ceab98a20491244add1a	config/progression/foraging.tres
-assets/ui/skill_unread_bubble.png	ui	실행 의존 경로	10×12	투명/불투명	false	0	예	c0c67fe765f15655218681d9eda9db83e8517f40cb4f1a0c35c1945f93dfc60a	features/farm/farm_view.gd; features/greeting/headman.tscn; features/greeting/headman_room.tscn; features/greeting/village_feast.gd; features/inventory/inventory_ui.tscn
-assets/ui/slot.png	ui	실행 의존 경로	48×48	투명/불투명	false	0	예	cfe796b653a2eb9528df2a3e11a18aae03d884b3e2c4de5e9d91eab5e7d50299	assets/ui/farm_theme.tres; features/crafting/recipe_card.gd; features/crafting/tool_slot.tscn; features/inventory/inventory_slot.gd; features/inventory/inventory_slot.tscn; features/inventory/item_tooltip.gd; features/shop/trade_detail.tscn
-assets/ui/slot_gold.png	ui	실행 의존 경로	48×48	투명/불투명	false	0	예	bc2b142384084827691f5a6d66c42ab8039a90ad909a66a42161aae350821c3f	assets/ui/farm_theme.tres; features/crafting/recipe_card.gd; features/inventory/inventory_slot.gd
+assets/ui/skill_unread_bubble.png	ui	실행 의존 경로	10×12	투명/불투명	false	0	예	c0c67fe765f15655218681d9eda9db83e8517f40cb4f1a0c35c1945f93dfc60a	features/farm/farm_view.gd; features/greeting/headman.tscn; features/greeting/headman_room.tscn; features/inventory/inventory_ui.tscn
+assets/ui/slot.png	ui	실행 의존 경로	48×48	투명/불투명	false	0	예	c316b25e5e9e11e54f75df3012f69eed9308fefe7844719bad2a8e07e13228d4	features/inventory/inventory_slot.gd; features/inventory/inventory_slot.tscn; features/inventory/item_tooltip.gd; features/shop/trade_detail.tscn
+assets/ui/slot_gold.png	ui	실행 의존 경로	48×48	투명/불투명	false	0	예	e63d05d8d30b5b6817904151c9f9943716e7f313a334fe36f78fdeb4feac558f	features/inventory/inventory_slot.gd; features/ui/recipe_reward.tscn
+assets/ui/stamina_bolt.png	ui	실행 의존 경로	10×15	투명/불투명	false	0	예	1393d7ccc50e17e9e11851087d3d613fc1a8dd8e256909a0a79a7845a7ce6107	features/inventory/item_tooltip.gd
+assets/ui/stamina_fill.png	ui	실행 의존 경로	49×8	투명/불투명	false	0	예	91182d3ab35fedd9d1575c9f6aa25a2da8b351026a672b55906a6b5201dbecbf	assets/ui/farm_theme.tres
+assets/ui/stamina_sprout.png	ui	실행 의존 경로	12×10	투명/불투명	false	0	예	a1d7be45cc9ae1aad146da50cd258c13de75edc7ba2b36695f90a2e483379507	assets/ui/farm_theme.tres; features/cooking/cooking.tscn; features/ui/stamina_view.tscn; game/title.tscn
 assets/ui/storage_deposit.png	ui	실행 의존 경로	32×32	투명/불투명	false	0	예	1e914bb16925a23a3b27021da144832067c4a469b6800227d3f48de936ddb8d9	features/storage/storage_ui.tscn; features/ui/structure_editor.tscn
 assets/ui/storage_expand.png	ui	실행 의존 경로	32×32	투명/불투명	false	0	예	1cdde6c24f18b2b112bf71eedb260f3974f97a6494618f8ea6a07ba994702657	features/progression/skill_reward_view.gd
 assets/ui/storage_sort.png	ui	실행 의존 경로	32×32	투명/불투명	false	0	예	6d9dba45d5397da2aacf5c51ab79366f92b873190c74f75e10f8f0e5c8a64f3c	features/storage/storage_ui.tscn
+assets/ui/title/bench_head.png	ui	실행 의존 경로	136×130	투명/불투명	false	0	예	1ba872e7838d5ad0c81ea8f34cc1a69ffe7b34d1517b3f8034bfbb982fb7a3bd	game/title_farm.tscn
+assets/ui/title/bench_lap.png	ui	실행 의존 경로	368×128	투명/불투명	false	0	예	10943f1a5cdd1a8da1c58f627fb8fe263f3d2bf383562b656c97ec27d15e6eec	game/title_farm.tscn
+assets/ui/title/tomato_arms.png	ui	실행 의존 경로	1664×160	투명/불투명	false	0	예	e3efa3e293d3d23c178dd2a407bec7420ccdb32128dcc794c040e698d049c84d	assets/ui/title/tomato_arms.tres
+assets/ui/title/tomato_garden.png	ui	실행 의존 경로	830×512	불투명	false	0	예	661a947b6ed3ac9e24f37bf45eac867027fa3a31bdfc558ff3cd5c86538cb937	game/title_farm.tscn
+assets/ui/title/tomato_stem.png	ui	실행 의존 경로	23×19	투명/불투명	false	0	예	ecce35e48b39a2a91b10390cbe72ac85afd0ba87bfc8be9ad2eb9b509f2a1410	game/title_farm.tscn
+assets/ui/title/tomato_title.png	ui	실행 의존 경로	348×71	투명/불투명	false	0	예	f1f5fadb0dcd03e81b92a634a499005ea64f3777813940a121d425fd4cd14e03	game/title_farm.tscn
 assets/ui/weather/clear.png	ui	실행 의존 경로	16×16	투명/불투명	false	0	예	408a0cf6252a0537a60b15203cfb4690949368585bd32ea1789f0037383ae8eb	config/weather/clear.tres
 assets/ui/weather/drought.png	ui	실행 의존 경로	16×16	투명/불투명	false	0	예	bdced7055a52b816cda91b73036b0e22abd903816fe31dae128927662607f837	config/weather/drought.tres
 assets/ui/weather/rain.png	ui	실행 의존 경로	16×16	투명/불투명	false	0	예	3c1adfee95b6ffe0e3b3bf1121fbf7af5850d1cd1ecb73922106d000d96308d8	config/weather/rain.tres
 assets/ui/weather/snow.png	ui	실행 의존 경로	16×16	투명/불투명	false	0	예	5e39f25282f128cd0a9158eb9fcf19b5cd563cd766d268638b81a811441ed1c5	config/weather/snow.tres
 assets/ui/weather/thunderstorm.png	ui	실행 의존 경로	16×16	투명/불투명	false	0	예	f7c35380f4701e3294c0ebaa0a0ea94ab64fb9b7c02f2653c360f5629e3673dc	config/weather/thunderstorm.tres
 assets/ui/weather/typhoon.png	ui	실행 의존 경로	16×16	투명/불투명	false	0	예	d4b1c79a0e348f6194946f6c7d7921b2208227286db2ba13248a4534a816fa74	config/weather/typhoon.tres
+assets/ui/workbench_grid.png	ui	실행 의존 경로	16×16	투명/불투명	false	0	예	8e78520aaa2120fb011be4e932987618eb3b9f34f6a2e6207b21adaaf5228fc5	features/crafting/workbench.gd
+assets/ui/workbench_hammer.png	ui	실행 의존 경로	20×20	투명/불투명	false	0	예	1d15c33a1762df953af90a1f5271c73c7c1108762110358874538da698127d31	features/crafting/workbench.gd; features/greeting/small_home.tscn; features/ui/recipe_popup.tscn

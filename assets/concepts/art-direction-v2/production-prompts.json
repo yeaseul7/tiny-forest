@@ -7,10 +7,6 @@
       "terrain-and-props",
       "Landscape 4 columns by 3 rows of transparent cutouts, exactly one isolated sprite per equal cell, in this precise order. Row one: oak park bench front, small fresh chopped tree stump with roots, chopped oak log side view, simple iron hand axe handle diagonally toward bottom left. Row two: scattered violet spring wildflowers, scattered white daisies, small rose-flowered bush, rounded mossy stone. Row three: handful of curled olive vine tendrils on the ground, small fallen forked twig, gathered weed clump, small flat round pebble. No black drop shadows."
     ],
-    "buildings": [
-      "buildings-and-character",
-      "Landscape 3 columns by 2 rows on transparent backdrop, exactly one isolated building in each equal cell. Row one left to right: player's small timber cabin green gabled shingle roof and flat front with door on right and window on left, seed shop with orange-red roof and emerald door on the LEFT and display window on the RIGHT, mayor house with charcoal-blue roof and modest front centered door. Row two: Woody's woodworking cottage honey wood and low brown roof with wide front porch, farm couple house amber roof with centered door, spare small cabin same green-roof design with blue shingles. Preserve flat front elevation and existing entry position, use upright wall and clean continuous base. No trees or furniture obscuring door. Shapes must be readable ~100 logical pixels wide."
-    ],
     "items": [
       "buildings-and-character",
       "Landscape 5 columns by 3 rows in an exact evenly spaced atlas on transparent background, isolated 32x32 game inventory sprites with wide gutters. Row 1: rough unpeeled oak log, rusty iron hand axe with simple wooden handle, larger lumber axe with broad iron blade, wooden shaft field hoe with short narrow iron head, heavy mattock with pointed pick and flat blade. Row 2: teal watering can with long spout left and handle right, tiny pouch of cow dung fertilizer dark brown, light ivory ground bone powder in paper bag, dark purple bat guano in small tied pouch, unused cardboard packet with leaf mark for pesticide. Row 3: spinach seed envelope with green spinach mark, lettuce seed envelope with pale green round leaf mark, scallion seed envelope with slender green sprig mark, a loose spinach bunch (rich olive green), a loose pale-green lettuce head."
@@ -18,10 +14,6 @@
     "produce": [
       "buildings-and-character",
       "Landscape 4 columns by 4 rows of exact isolated market produce inventory icon atlas, transparent backdrop and evenly divided cells. All sprites should read at 32 logical pixels and sit centrally. Row 1 left to right: round curly lettuce head, upright scallion bunch with white stems, water dropwort wild leafy herb bunch with fine leaflets and trimmed stems, spinach bunch with rich pointed smooth leaves. Row 2: white baby radish with pink tips and lobed leaves, green pods of peas, dark green bumpy cucumber, vivid red strawberry. Row 3: striped green zucchini, thick white fall radish with dense leaves, sweet potato reddish purple, winter carrot in subdued amber yellow. Row 4: compact yellow-green winter cabbage, dark green broccoli head, ruby red stalk Swiss chard cluster, dark forest green kale fronds. Only food, no plates, backgrounds, or labels."
-    ],
-    "season_props": [
-      "terrain-and-props",
-      "Landscape 4 columns by 3 rows of an exactly aligned transparent-backdrop atlas of isolated top-down nature decoration for Tiny Forest. Row one: spring mature oak with irregular olive canopy and visible trunk, same oak summer full rich dark green, same oak autumn amber rust gold, same oak winter bare branches with white snow. Row two: spring cherry tree layers of muted soft pink blossoms, same cherry tree with summer foliage, same cherry tree with autumn red-orange foliage, same cherry tree dormant with sparse snow. Row three: small cream blooms cluster in spring olive grass blades, mixed summer white field flower cluster, autumn gold low flowers and grass cluster, small winter grey-blue shrub with snow. Every tree has one common centered trunk and flat foot line, no background, similar size."
     ],
     "ground": [
       "terrain-and-props",
@@ -51,10 +43,6 @@
       "terrain-and-props",
       "Transparent exact four columns by two rows atlas of isolated clean small pixel-art visual-effect reference sprites for Tiny Forest. Row 1: medium curled olive oak leaf, single pink cherry petal, orange curled autumn oak leaf, single ivory winter petal; Row 2: subtle four-point tiny harvest spark warm gold, tiny white-gold harvest spark, small dry ochre dust puff with 3 localized flecks, small crescent cyan-blue water splash. Single isolated sprite per cell centered, no highlights beyond opaque native pixel steps. Readable at logical 8 to 16 px, no shadows, text, background or divisions."
     ],
-    "cabins": [
-      "buildings-and-character",
-      "Transparent background 4-column by 1-row game asset atlas, four versions of the exact same small wood player cabin in the referenced approved Tiny Forest pixel art. Fully identical short amber wooden building, window left and door right, equal perspective, roof angle, position and proportions. The roof shingle colors are in order terracotta red, warm honey yellow, olive leaf green, and deep blue gray. Only color of roof differs. Every cabin isolated in its cell, all same foot position. Carefully shaded 16-bit shallow top down, thin warm brown outlines, sparse natural pixel cluster. No grass, flowers, background, drop shadows, signs, props, or text."
-    ],
     "furniture": [
       "terrain-and-props",
       "Transparent 4 columns by 2 rows. Tiny Forest game inventory and field woodworking sprites. Top row 4 rotations of the same honey oak woodworking table with steel blue vise for a square grid: front/south, left/west viewed from side, back/north, right/east viewed from side. One per cell, anchored to the same common floor. Bottom row left to right: a tied low bundle of brown branches, a low end-grain chopping block, stacked pile of split firewood, outdoor wood fence corner with wide horizontal rail and single central post. Absolutely no background, visual effects, ground or legends. Same apparent wood grain and upper left light as approved reference."
@@ -79,21 +67,9 @@
       "shopkeeper",
       "Output a 4-column × 1-row precisely separated continues four-portrait sprite sheet with transparent cells. The authentic shopkeeper wears no hat or headband, has chestnut hair tied up in a bun, a dusty pink collared shirt, chestnut bib apron and warm cheeks. Keep her fully recognizable, face turned slightly viewer right as in original. Preserve original sheet expressions in exact order, neutral gentle smile, happy closed-eyes smile, surprised open mouth and eyes, contented closed eyes."
     ],
-    "shop_exact": [
-      "assets/structures/seed_shop.png",
-      "The second image is the exact Tiny Forest shop building exterior sprite to redraw. KEEP layout of its four categories of collision-props and the recognizable front view: left shrub at bottom near frame, green entry door left of middle with three wooden steps in front, display products and bins below window, right barrel and potted plant. Every part stays close to its original position and overall dimensions. Terracotta tiled gable and warm amber wood in the new art direction, slightly simpler pixel clusters and soft olive greens through solid hard-edge pixels. Door and doorway physically stay in the same place, not centered. One isolated facade with genuine transparency; scenery, side walls, and text prohibited."
-    ],
     "winter_props": [
       "assets/structures/seasons/winter/christmas_trees.png",
       "Create an exact 4 columns × 2 rows transparent isolated sprite atlas. Top row: a small snowman with olive scarf and warm carrot nose; two distinct winter holiday spruce silhouettes with modest amber decorations and light snow; a ground-level rolled cordwood log bundle. Bottom row: honey oak wooden storage box closed with iron clasp, the same chest 35 percent open, the same chest fully open, and simple wooden village sign with no letters. Pixel game units at 32×32 logical, same material style as the village reference and clear foot lines, no shadows, labels, frames or extra objects."
-    ],
-    "flora_rare": [
-      "assets/concepts/art-direction-v2/candidates/buildings-and-character.png",
-      "Create EXACTLY 4x4 separated transparent atlas of Tiny Forest rare market produce. One crop asset per uniform cell, clean colors for rare silhouettes. First row: rich ruby-pointed red spinach leaves, large ruffled lime golden lettuce, tall scallions bundled with lilac flower, water-dropwort leafy bunch with white flower clusters. Second row: two little white-and-pink forked radishes, brilliant golden pea pods, giant curved forest-green cucumber with little pale blooms, powder pink strawberry with white speckles. Third row: elongated amber zucchini with flower, broad snow-white thick fall radish with very leafy top, violet sweet potato pair, amber winter carrot with split root. Fourth row: a bronze-yellow winter cabbage, white green broccoli crown, rich ruby red Swiss chard with green leaves, four tall crinkled dark purple kale fronds. Separate each with substantial clear gap. Same 16-bit native game palettes and upper-left light. No packaging, extras or ground."
-    ],
-    "wild_foraging": [
-      "assets/concepts/art-direction-v2/candidates/terrain-and-props.png",
-      "Exact 4x2 transparent pixel sprite atlas of tiny Tiny Forest wild forage. Row 1: a tidy connected slender curly tendril vine on the ground with olive leaves, a bundled connected clump of the same greenery winter browner coloration, connected winter dry grass ears of silver grass, an open leafy spring shepherd's purse with tiny pale flowers. Row 2: few deep-red raspberries with green leaves, harvestable raspberry bush with several obvious ripe red fruits, same leafy raspberry bush without fruit, and a pair of olive brown acorns. All have clean outlines and no floating pixels or contact shadow. No text or borders."
     ],
     "character_motion": [
       "assets/concepts/art-direction-v2/candidates/buildings-and-character.png",
@@ -143,14 +119,6 @@
       "winter/kale",
       "cold season crinkly deep olive dark-green kale with veined leaves; mature regrowth fans out smaller new leaves around the original crown"
     ],
-    "chest_turns": [
-      "assets/structures/chest_turns.png",
-      "An exactly 3 columns by 3 rows transparent PNG atlas of one same classic rectangular wood chest with same honey oak wood, dark iron hinges and side details. Rows are west-facing (left end on front left), north-facing (back long side toward viewer, hinges visible), east-facing (right end on front right). Within every row closed / part-open / fully open with a fixed common foot. Storage chest compact just 40 logic pixels. Align center and bottom for all 9 sprites. Leave generous transparent gutters, no perspective shifts between states, no text or other object."
-    ],
-    "fence_parts": [
-      "assets/structures/wooden_fence.png",
-      "Create an exact 2 columns by 3 rows modular sprite atlas. Row 1 two wooden horizontal square-cut rails, same 32x8 logical footprint, show the top and front face of warm stained square wood beam; simple with flat continuous silhouette and no iron hinge pins. Row 2 two vertical screen-direction corresponding wooden rail halves as seen from top, same 12x32 footprint; shaded left edge and tiny top highlights. Row 3, left low square fence post with taller body and beveled top seen from slightly above, right same post with broader base. Treat the second reference as reference for technical part sizes. Use transparent background for each separate piece, no grass, ground shadows or unconnected corners."
-    ],
     "animal_care": [
       "assets/field_events/green_strawberry.png",
       "An exact four-columns by two-rows transparent sheet of small woodland farm accents. Row 1: unripe light green strawberry plant with leaf, tiny bright plant pest beetle brown top-down, dark golden wood chip shard, finely curled yellow-green dry oak leaf. Row 2: soft olive dry summer small fallen leaf, flat pink cherry blossom single petal in deep pink, rust orange autumn cherry petal, icy tiny bare winter leaf. One shape each cell, readable at tiny sizes 4 pixels for chip, 24 for berries. Warm limited pixel colors, sharp deliberate edge and no background shadows."
@@ -180,14 +148,9 @@
       "Exactly a four columns by two rows game prop atlas with transparent backdrop. Row 1: small stand sprinkler with aged iron cap and blue-gray brass stem, dark plum cloth village flag on wood pole, wooden workbench damaged with one broken leg, the same wood workbench after repair with restored leg. Row 2: cherry tomato rare cluster with a golden stem and red-orange fruit, white-lavender rare eggplant on leafy plant, a winter leek tall pale stems and frost-green flower at top, flowering purple chive bunch small compact stems. Same warm 16-bit palette and contact line. Readable at 32 or 48 logical pixels. No ground, signs or extras."
     ],
     "misc_icons": "A transparent 4 columns by 3 rows game item icon atlas. Start top row iron hoe with a compact Korean pointed square gray blade, tall wood pitchfork with three short steel tines, wheel hoe with wooden long U handle and one iron wheel, a few split firewood pieces with bright golden cut. Second row cherry tomatoes on vine, eggplant pair, trimmed slender chives bunch, dark green winter leek with white roots. Third row gold cherry tomato, pale lavender eggplant, purple flowering chive bunch, frost pale winter leek. Single centered sprite in each cell, transparent gutter, 32px icons, no ground. Use authentic Tiny Forest official warm amber wood, cooled gray metal, olive plants. Restrained deliberate 16-bit pixel clusters and warm upper left light.",
-    "seasonal_extras": "A transparent 4 columns x 3 rows native pixel sprites atlas. Row 1 four discrete spring wildflower clusters: tiny yellow wildflowers, white dandelion fluff, purple crocus, warm pink wildflowers. Row 2 four isolated different summer or fall plant clusters: white daisies, lavender, amber autumn flower, darker rust tiny fall blooms. Row 3 pale winter branches with slight snow, small winter white ground cover flowers, pale bluish snowbed tufts, white withered winter crop branch. Small readable clumps for logical 32 pixel cells, seedlings without ground, no shadows nor text. Cohesive Tiny Forest mature olive spring, deep summer, amber autumn and snowy winter. Hard edge opaque pixels with real transparency.",
     "pea_growth": [
       "assets/crops/spring/pea_repeat_stages.png",
       "Original compact Tiny Forest pea farm crop atlas. Exactly 4 columns × 2 rows of genuinely transparent artwork, with large clear gutters and one sprite per cell. Row 1 tiny round pea seeds, one germinated pea cotyledon, seedling with two broad pea leaves, young plant with tendrils. Row 2 mature green pea vine with several bulging green pods, small remaining stem after picking, moderate regrowth with two white blossoms, mature second vine with pods. Shared bottom root line. Native earthy olive/green 32px palette, compact hard opaque pixel clusters and no soil, props, plant stand, shadow, letter, label, or any backdrop."
-    ],
-    "couple_house": [
-      "assets/structures/farm_couple_house.png",
-      "Faithfully redraw the exact provided second-image game atlas. Preserve the small straight-on Korean country house under the long muted adobe-red roof, the right offset amber front door around 66% width, open broad central window, and the tiny seat platform beneath it. IMPORTANT the lower band has isolated left and right little timber fence segments with central gap, aligned to original sprite atlas dimensions and where the gate is. Keep geometry, clearance and transparency as original. European fantasy ornament, extra scenery, text, and any perspective change are prohibited. Draw only the original subject. Tiny Forest original new subdued warm wood and careful block lighting from official first reference."
     ],
     "weather_marks": [
       "assets/effects/weather/drought_cracks.png",

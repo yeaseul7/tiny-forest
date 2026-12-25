@@ -14,8 +14,20 @@ const MESSAGES := {
 }
 
 # 첫 수확 이벤트가 사용하는 seen과 분리해 다른 안내가 방문 시점을 바꾸지 않게 한다.
-enum Tip { NONE = 0, TWIG = 1, STONE = 2, SHAKE = 4, CHOP = 8, SLOT = 16, BENCH = 32, SHOP = 64, BAG = 128, SKILL = 256, WEED = 512 }
+enum Tip { NONE = 0, TWIG = 1, STONE = 2, SHAKE = 4, CHOP = 8, SLOT = 16, BENCH = 32, SHOP = 64, BAG = 128, SKILL = 256, WEED = 512, AXE = 1024, CRAFT = 2048, FARM_SLOT = 4096 }
+const Greeting := preload("res://features/greeting/first_greeting.gd")
+const FARM_SLOTS := {
+	Step.SOIL: "hoe", Step.TILLED: "spinach_seed", Step.PLANTED: "watering_can", Step.RIPE: "hoe",
+}
+const SELECT := {
+	Step.SOIL: "호미를 꺼내 볼까요?",
+	Step.TILLED: "시금치 씨앗을 골라 주세요.",
+	Step.PLANTED: "물뿌리개를 꺼내 볼까요?",
+	Step.RIPE: "다 자랐어요! 호미로 거둬 볼까요?",
+}
 const TIPS := {
+	Tip.AXE: "손도끼 재료로 나뭇가지 %d개와 돌멩이 %d개를 모아 봐요!",
+	Tip.CRAFT: "제작대의 ‘도구’에서 손도끼를 만들어 봐요!",
 	Tip.TWIG: "떨어진 나뭇가지를 주워 볼까요?",
 	Tip.STONE: "돌멩이도 주워 두면 쓸모가 많아요!",
 	Tip.SHAKE: "나무를 살짝 흔들어 볼까요?",
@@ -29,6 +41,7 @@ const TIPS := {
 }
 var field_seen := 0
 var pending := 0
+var _slot_step := 0
 var _tip := Tip.NONE
 var _ui: Control
 var _space := ""
@@ -51,7 +64,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		language = preload("res://features/ui/dialogue_wrap.gd").language()
 		if not _message.is_empty():
-			text = tr(_message)
+			_refresh_text()
 
 func _binding(action: StringName) -> String:
 	for event in InputMap.action_get_events(action):
@@ -72,8 +85,8 @@ func configure(ui: Control, grid: RefCounted, bench: Control, shop: Control) -> 
 	var work := ui.player.get_node("Tilling") as Node
 	# 첫인사 직후에는 슬롯 배치가 안내보다 늦게 끝날 수 있다.
 	ui.quick_bar.sort_children.connect(func():
-		if _tip == Tip.SLOT:
-			_show_bench_slot()
+		if _tip in [Tip.SLOT, Tip.FARM_SLOT]:
+			_show_slot(_slot_step)
 	)
 	work.weed_collected.connect(func(_cell, _icon): _learn(Tip.WEED))
 	work.tree_shaken.connect(func(_cell): _learn(Tip.SHAKE))
@@ -105,8 +118,8 @@ func dismiss() -> void:
 func fit_panel(compact: bool) -> void:
 	_compact = compact
 	# 단축키 안내는 좁은 화면에서도 퀵슬롯 바로 위에 붙인다.
-	var slot_gap := 40 if _tip == Tip.BAG else 20 if _tip == Tip.SLOT else 0
-	var top := compact and _tip not in [Tip.SLOT, Tip.SKILL, Tip.BAG, Tip.SHOP]
+	var slot_gap := 40 if _tip == Tip.BAG else 20 if _tip in [Tip.SLOT, Tip.FARM_SLOT] else 0
+	var top := compact and _tip not in [Tip.SLOT, Tip.FARM_SLOT, Tip.SKILL, Tip.BAG, Tip.SHOP]
 	grow_vertical = Control.GROW_DIRECTION_END if top else Control.GROW_DIRECTION_BEGIN
 	var field: Control = get_parent().get_parent()
 	var requests: Control = field.get_node("RequestCorner")
@@ -122,7 +135,7 @@ func fit_panel(compact: bool) -> void:
 
 func restore(saved: Dictionary, history: RefCounted) -> void:
 	if saved.get("field_hints") is int:
-		field_seen = saved.field_hints & ((Tip.WEED << 1) - 1)
+		field_seen = saved.field_hints & (Tip.FARM_SLOT - 1)
 		if saved.get("pending_hints") is int:
 			pending = saved.pending_hints & (Tip.BAG | Tip.SKILL) & ~field_seen
 	elif not saved.is_empty():
@@ -146,10 +159,6 @@ func restore(saved: Dictionary, history: RefCounted) -> void:
 	if _harvested:
 		seen = ALL
 		return
-	if not (field_seen & Tip.SLOT):
-		# 이전 버전에서 설치 전에 표시한 안내도 현재 밭 상태에 맞춰 다시 판단한다.
-		seen = Step.SOIL if _tilled else 0
-		return
 	if saved.get("farm_hints") is int:
 		seen = saved.farm_hints & ALL
 		return
@@ -165,16 +174,18 @@ func completed(action: String, watered: bool) -> void:
 		"till":
 			_tilled = true
 			seen |= Step.SOIL
-			_present(Step.TILLED)
+			if not _planted:
+				dismiss()
 		"plant":
 			_planted = true
 			if watered:
 				# 비 또는 먼저 준 물로 이미 성장 중인 칸이다.
 				_present(Step.WATERED)
-			else:
-				_present(Step.PLANTED)
+			elif not (seen & Step.WATERED):
+				dismiss()
 		"water":
-			_present(Step.WATERED)
+			if watered:
+				_present(Step.WATERED)
 		"harvest":
 			_harvested = true
 			seen = ALL
@@ -195,13 +206,7 @@ func advance(delta: float, player: Node2D, available: bool, free := true, sugges
 		return
 	if visible and _message in [EXHAUSTED, RESTING]:
 		dismiss()
-	# 이동과 작업 중에도 첫 설치 안내를 유지하고, 다른 안내는 설치 후에 처리한다.
-	if suggest_bench:
-		_show_bench_slot()
-		return
-	if _tip == Tip.SLOT:
-		dismiss()
-	if visible:
+	if visible and _tip not in [Tip.SLOT, Tip.FARM_SLOT]:
 		_remaining -= delta
 		modulate.a = smoothstep(0.0, 0.35, _remaining)
 		if _remaining <= 0:
@@ -219,17 +224,50 @@ func advance(delta: float, player: Node2D, available: bool, free := true, sugges
 			else:
 				dismiss()
 			return
-	# 현장 작업이 우선이고, 가방·승급은 다른 안내가 끝난 뒤 빈 순간에만 꺼낸다.
+	# 첫 포기가 자라기 전에는 농사를, 익은 뒤에는 수확을 먼저 안내한다.
+	var crop: Vector2i = player.grid.first_crop_cell() if not _harvested else Vector2i(-1, -1)
+	var ripe: bool = crop.x >= 0 and player.grid.can_harvest(crop)
+	var growing: bool = crop.x >= 0 and player.grid.is_watered(crop)
+	if not _harvested and (ripe or not growing):
+		var step := Step.TILLED if _tilled else Step.SOIL
+		if crop.x >= 0:
+			step = Step.RIPE if ripe else Step.PLANTED
+		if _tip not in [Tip.NONE, Tip.FARM_SLOT]:
+			dismiss()
+		if not work.is_working() and _ui.inventory.selected_id() != FARM_SLOTS[step] and _ui.inventory.quick_index(FARM_SLOTS[step]) >= 0:
+			_show_slot(step)
+			return
+		if _tip == Tip.FARM_SLOT:
+			dismiss()
+		_update_key(player, work, idle)
+		if idle:
+			_present(step)
+		return
+	if _tip == Tip.FARM_SLOT:
+		dismiss()
+	if _tip == Tip.NONE:
+		action_key.hide()
+	if growing and not (seen & Step.WATERED):
+		_present(Step.WATERED)
+	if visible and _message == MESSAGES[Step.WATERED]:
+		return
+	if suggest_bench:
+		_show_slot(0)
+		return
+	if _tip == Tip.SLOT:
+		dismiss()
 	var target := _field_tip(player, work) if idle else Tip.NONE
 	if target != Tip.NONE:
 		_present_field(target, player, work)
 		return
 	if _tip != Tip.NONE and (not idle or work.field_action != &"" or _tip not in [Tip.SKILL, Tip.BAG] or not visible):
 		dismiss()
-	if _tip == Tip.NONE and field_seen & Tip.SLOT:
-		_update_key(player, work, idle and not _harvested)
-		if not _harvested and not (seen & Step.SOIL and seen & Step.RIPE):
-			_check_farm(player)
+	if idle and not visible and field_seen & Tip.SLOT and not Greeting.has_hatchet(player.inventory):
+		var tip := _axe_tip(player.inventory)
+		if not (field_seen & tip):
+			field_seen |= tip
+			_show_message(TIPS[tip])
+			return
 	if not idle or visible or action_key.visible or work.field_action != &"":
 		return
 	if _ui.get_node("%SkillTip").visible:
@@ -239,21 +277,34 @@ func advance(delta: float, player: Node2D, available: bool, free := true, sugges
 	elif pending & Tip.BAG:
 		_present_shortcut(Tip.BAG, &"inventory_toggle", _ui.quick_bar)
 
-func _show_bench_slot() -> void:
-	var slot: int = _ui.inventory.quick_index("workbench")
+func _show_slot(step: int) -> void:
+	var tip := Tip.FARM_SLOT if step else Tip.SLOT
+	if _slot_step != step:
+		dismiss()
+	_slot_step = step
+	var slot: int = _ui.inventory.quick_index(FARM_SLOTS.get(step, "workbench"))
 	if slot < 0:
-		# 가방으로 옮긴 경우 이전 칸을 가리키지 않는다.
-		_start_tip(Tip.SLOT, "")
+		_start_tip(tip, "")
 		action_key.hide()
 		return
 	action_key.show()
-	_present_shortcut(Tip.SLOT, "quick_slot_%d" % (slot + 1), _ui.quick_slots[slot])
+	_present_shortcut(tip, "quick_slot_%d" % (slot + 1), _ui.quick_slots[slot])
+
+func _axe_tip(inventory: RefCounted) -> Tip:
+	var materials: Dictionary = inventory.progression.recipes["recipe_axe"].materials
+	for id in materials:
+		if inventory.quantity(id) < materials[id]:
+			return Tip.AXE
+	return Tip.CRAFT
 
 func _field_tip(player: Node2D, work: Node) -> Tip:
 	var tip := Tip.NONE
 	match work.field_action:
 		&"shop": tip = Tip.SHOP
-		&"bench": tip = Tip.BENCH
+		&"bench":
+			if not Greeting.has_hatchet(player.inventory) and not (field_seen & Tip.BENCH):
+				return _axe_tip(player.inventory)
+			tip = Tip.BENCH
 		&"work":
 			if not player.grid.tree_feet.has(work.selected_cell) and not player.grid.forage.has(work.selected_cell):
 				return Tip.NONE
@@ -273,14 +324,14 @@ func _start_tip(tip: Tip, binding: String) -> void:
 		return
 	_tip = tip
 	# 제작대는 실제 설치가 끝났을 때만 완료로 기록한다.
-	if tip != Tip.SLOT:
+	if tip not in [Tip.SLOT, Tip.FARM_SLOT]:
 		field_seen |= tip
 	pending &= ~tip
 	# 퀵슬롯과 숙련도 버튼에는 이미 단축키가 있어 자식 화살표만 보인다.
-	action_key.self_modulate.a = 0.0 if tip in [Tip.SLOT, Tip.SKILL] else 1.0
+	action_key.self_modulate.a = 0.0 if tip in [Tip.SLOT, Tip.FARM_SLOT, Tip.SKILL] else 1.0
 	action_key.text = binding
 	action_key.show()
-	_show_message(TIPS[tip])
+	_show_message(SELECT[_slot_step] if tip == Tip.FARM_SLOT else TIPS[tip])
 
 func _present_field(tip: Tip, player: Node2D, work: Node) -> void:
 	_start_tip(tip, _space)
@@ -291,7 +342,7 @@ func _present_field(tip: Tip, player: Node2D, work: Node) -> void:
 		Tip.SHAKE, Tip.CHOP:
 			target = grid.tree_feet[work.selected_cell]
 			gap = 40.0
-		Tip.BENCH:
+		Tip.BENCH, Tip.AXE, Tip.CRAFT:
 			target = grid.bench_bounds.get_center()
 			gap = 32.0
 		Tip.SHOP:
@@ -312,31 +363,6 @@ func _present_shortcut(tip: Tip, action: StringName, target: Control) -> void:
 		arrow.text = "▼"
 		arrow.position = Vector2(0, 20)
 		action_key.position = Vector2(box.get_center().x - action_key.size.x * 0.5, box.position.y - 36).round()
-
-func _check_farm(player: Node2D) -> void:
-	var grid = player.grid
-	var origin: Vector2i = player.occupied_cell()
-	var step := 0
-	for y in range(origin.y - 1, origin.y + 2):
-		for x in range(origin.x - 1, origin.x + 2):
-			var cell := Vector2i(x, y)
-			if not grid.is_farmland(cell) or grid.has_weed(cell):
-				continue
-			var center: Vector2 = grid.cell_center(cell)
-			if player.position.distance_to(center) > grid.tile_size * 1.25 or grid.crosses_fence(player.position, center):
-				continue
-			if grid.can_harvest(cell):
-				_present(Step.RIPE)
-				return
-			# 제작대보다 먼저 농사를 지었다면 주변에서 가장 진행된 칸부터 안내한다.
-			if grid.planted_crop(cell) != null:
-				step = maxi(step, Step.WATERED if grid.is_watered(cell) else Step.PLANTED)
-			elif not _planted and grid.can_plant(cell):
-				step = maxi(step, Step.TILLED)
-			elif grid.can_till(cell):
-				step = maxi(step, Step.SOIL)
-	if step:
-		_present(step)
 
 # 4초짜리 문구와 달리 키는 아직 끝내지 않은 첫 작업을 따라간다.
 func _update_key(player: Node2D, work: Node, free: bool) -> void:
@@ -373,7 +399,7 @@ func _point_at(player: Node2D, target: Vector2, gap: float) -> void:
 	action_key.position = Vector2(center.x - action_key.size.x * 0.5, y).round()
 
 func _present(step: int) -> void:
-	if not (field_seen & Tip.SLOT) or seen & step or (step == Step.TILLED and _planted):
+	if seen & step or (step == Step.TILLED and _planted):
 		return
 	seen |= step
 	if _tip != Tip.NONE:
@@ -382,8 +408,15 @@ func _present(step: int) -> void:
 
 func _show_message(message: String) -> void:
 	_message = message
-	text = tr(message)
+	_refresh_text()
 	fit_panel(_compact)
 	_remaining = DURATION
 	modulate.a = 1.0
 	show()
+
+
+func _refresh_text() -> void:
+	text = tr(_message)
+	if _message == TIPS[Tip.AXE]:
+		var materials: Dictionary = _ui.inventory.progression.recipes["recipe_axe"].materials
+		text = text % [materials.twig, materials.pebble]

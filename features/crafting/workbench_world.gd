@@ -56,6 +56,7 @@ func _show_installed() -> void:
 	ObjectLight.apply(self, self.get_rect())
 	GroundShadow.fit(self, Vector2(texture.get_width() * 1.06, 16), Vector2.ZERO, true)
 	$GroundShadow.show()
+	$SunShadow.show()
 	_overlay.hide()
 	show()
 
@@ -106,6 +107,7 @@ func _clear_preview() -> void:
 	if not grid.bench_bounds.has_area():
 		if has_node("GroundShadow"):
 			$GroundShadow.hide()
+			$SunShadow.hide()
 		hide()
 		_reason_label.hide()
 		_invalidate_cells()

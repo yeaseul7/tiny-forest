@@ -1,16 +1,18 @@
 extends Resource
 
-# 0~19는 제거한 장식 시트, 20~23은 들꽃, 24~25는 덤불, 26은 낮은 풀이다.
+# 0~19는 제거한 장식 시트, 20~23은 들꽃, 24~25는 덤불, 26은 낮은 풀, 27은 이끼 바위다.
 const FLOWERS := 20
 const BUSHES := 24
 const SHORT_GRASS := 26
+const MOSSY_ROCK := 27
+const ROCK_ATLAS := 4
 const ROOT := 11
 const LOW := [0, 1, 2, SHORT_GRASS]
 const TALL := [4, 5, 6]
 const WEEDS := [3, 7, 8, 9]
 const SHRUB := [10, 24, 25]
 const BLOOMS := [20, 21, 22, 23]
-const ROCK := [16, 17, 18]
+const ROCK := [MOSSY_ROCK, 17, 18]
 const GROUPS := [LOW, TALL, WEEDS, BLOOMS, [], SHRUB, ROCK]
 
 @export var cover: Dictionary[String, int]
@@ -36,9 +38,13 @@ func choose(cell: Vector2i, seed_value: int, season: String, patch: float, near_
 static func source(index: int) -> int:
 	if index < FLOWERS:
 		return -1
+	if index == MOSSY_ROCK:
+		return ROCK_ATLAS
 	return 2 if index < BUSHES else 1
 
 static func coords(index: int) -> Vector2i:
+	if index == MOSSY_ROCK:
+		return Vector2i.ZERO
 	if index < FLOWERS:
 		return Vector2i(index % 4, index / 4)
 	if index < BUSHES:

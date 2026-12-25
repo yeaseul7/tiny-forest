@@ -6,6 +6,8 @@
 [ext_resource type="Texture2D" path="res://assets/npcs/woody_hammer_grip.png" id="hammer"]
 [ext_resource type="Texture2D" uid="uid://ccamm77leshvw" path="res://assets/npcs/woody_walk.png" id="walk"]
 
+[ext_resource type="Texture2D" path="res://assets/npcs/woody_gesture.png" id="gesture"]
+
 [sub_resource type="AtlasTexture" id="boots"]
 atlas = ExtResource("idle")
 region = Rect2(6, 62, 36, 22)
@@ -117,8 +119,34 @@ atlas = ExtResource("walk")
 region = Rect2(72, 346, 48, 62)
 margin = Rect2(0, 0, 0, 26)
 
+[sub_resource type="AtlasTexture" id="gesture0"]
+atlas = ExtResource("gesture")
+region = Rect2(0, 0, 48, 88)
+
+[sub_resource type="AtlasTexture" id="gesture1"]
+atlas = ExtResource("gesture")
+region = Rect2(48, 0, 48, 88)
+
+[sub_resource type="AtlasTexture" id="gesture2"]
+atlas = ExtResource("gesture")
+region = Rect2(96, 0, 48, 88)
+
 [resource]
 animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("gesture0")
+}, {
+"duration": 1.0,
+"texture": SubResource("gesture1")
+}, {
+"duration": 1.0,
+"texture": SubResource("gesture2")
+}],
+"loop": 0,
+"name": &"gesture",
+"speed": 6.0
+}, {
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("boots")
@@ -137,16 +165,16 @@ animations = [{
 "speed": 1.0
 }, {
 "frames": [{
-"duration": 1.0,
+"duration": 4.0,
 "texture": SubResource("idle0")
 }, {
-"duration": 1.0,
+"duration": 0.43,
 "texture": SubResource("idle1")
 }, {
-"duration": 1.0,
+"duration": 3.0,
 "texture": SubResource("idle2")
 }, {
-"duration": 1.0,
+"duration": 4.0,
 "texture": SubResource("idle3")
 }],
 "loop": 1,

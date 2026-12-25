@@ -11,6 +11,7 @@ func run() -> void:
 	var platform: Vector2 = hall.door + (hall.FEET[&"platform"] + Vector2.DOWN * 6) * game.grid.tile_size / 32.0
 	check(grandma.position == platform and grandma.animation == &"greens" and grandma.get_node("Shoes").visible, "새 게임 첫 장면부터 평상에서 나물 손질")
 	var seated_offset: Vector2 = grandma.offset
+	check(is_equal_approx((-seated_offset.y - 32) * grandma.scale.y, 18.0 * game.grid.tile_size / 32.0), "확대 후에도 돗자리 아래쪽을 평상에 고정")
 	var first_frame: int = grandma.frame
 	game._process(0.7)
 	check(grandma.frame != first_frame and grandma.offset == seated_offset, "이장님이 다가오는 동안 앉은 자세로 손만 움직임")
@@ -24,6 +25,10 @@ func run() -> void:
 	game._follow_player()
 	check(grandma.visible and game.grid.village_hall.yard.has_point(grandma.position), "회관 마당 배치")
 	check(grandma.animation == &"front" and grandma.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "정면 대기와 최근접 필터")
+	var front: Texture2D = grandma.sprite_frames.get_frame_texture(&"front", 0)
+	check(front.get_size() == Vector2(38, 72) and front.get_image().get_used_rect() == Rect2i(0, 0, 38, 72), "순덕 정면은 승인 원화 비율로 좌우 여백 없이 정렬")
+	check(game.get_node("HUD/GrandmotherRoom/Layout/Actors/Host").offset == Vector2(-front.get_width() * 0.5, -front.get_height()), "실내에서도 정면 발 중심 유지")
+	check(is_equal_approx(grandma.scale.y * 72, 43.2 * game.grid.tile_size / 32.0), "필드에서 순덕 할머니의 키는 주인공보다 약간 작다")
 	check(player.residents.blocking_feet(player).has(grandma.position), "주민 충돌 등록")
 	game._process(0.0)
 	await shot(game,"front")

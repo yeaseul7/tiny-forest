@@ -4773,3 +4773,153 @@ msgstr "工费"
 
 msgid "큰 나무를 베어 단단한 목재를 얻고 그루터기를 뽑아요."
 msgstr "砍伐大树获得硬木，也能挖除树桩。"
+
+msgid "복숭아 묘목"
+msgstr "桃树苗"
+
+msgid "5일이면 자라요. 여름에는 3일마다 복숭아가 열려요."
+msgstr "5天长成，夏季每3天结一次桃子。"
+
+msgid "복숭아"
+msgstr "桃子"
+
+msgid "여름에 나무에서 딴 복숭아예요."
+msgstr "夏天从树上摘下的桃子。"
+
+msgid "오디"
+msgstr "桑葚"
+
+msgid "여름에 뽕나무 아래에서 주워요."
+msgstr "夏天在桑树下拾取。"
+
+msgid "E · 복숭아 따기"
+msgstr "E · 摘桃子"
+
+msgid "E · 오디 줍기"
+msgstr "E · 拾取桑葚"
+
+msgid "Shift+E · 묘목 회수"
+msgstr "Shift+E · 收回树苗"
+
+msgid "매실"
+msgstr "青梅"
+
+msgid "매실 묘목"
+msgstr "青梅树苗"
+
+msgid "5일이면 자라요. 봄에는 3일마다 열매가 열려요."
+msgstr "5天长成，春季每3天结果一次。"
+
+msgid "봄에 나무에서 딴 매실이에요."
+msgstr "春季从树上摘下的青梅。"
+
+msgid "사과"
+msgstr "苹果"
+
+msgid "사과 묘목"
+msgstr "苹果树苗"
+
+msgid "7일이면 자라요. 가을에는 3일마다 열매가 열려요."
+msgstr "7天长成，秋季每3天结果一次。"
+
+msgid "가을에 나무에서 딴 사과예요."
+msgstr "秋季从树上摘下的苹果。"
+
+msgid "감"
+msgstr "柿子"
+
+msgid "감 묘목"
+msgstr "柿子树苗"
+
+msgid "7일이면 자라요. 가을에는 4일마다 열매가 열려요."
+msgstr "7天长成，秋季每4天结果一次。"
+
+msgid "가을에 나무에서 딴 감이에요."
+msgstr "秋季从树上摘下的柿子。"
+
+msgid "유자"
+msgstr "柚子"
+
+msgid "유자 묘목"
+msgstr "柚子树苗"
+
+msgid "7일이면 자라요. 겨울에는 4일마다 열매가 열려요."
+msgstr "7天长成，冬季每4天结果一次。"
+
+msgid "겨울에 나무에서 딴 유자예요."
+msgstr "冬季从树上摘下的柚子。"
+
+msgid "E · %s 따기"
+msgstr "E · 摘%s"
+
+msgid "과일 바구니"
+msgstr "水果篮"
+
+msgid "과일 따는 장대"
+msgstr "采果杆"
+
+msgid "E로 상하좌우의 익은 과일을 한 번에 따요."
+msgstr "按 E 一次采摘上下左右的成熟果实。"
+
+msgid "E로 앞 두 칸 안의 가까운 과일을 따요."
+msgstr "按 E 采摘正前方两格内最近的成熟果实。"
+
+msgid "E · 과수 %d그루 수확"
+msgstr "E · 采摘%d棵果树"
+
+msgid "채집 바구니"
+msgstr "采集篮"
+
+msgid "E로 상하좌우의 산과일을 한 번에 담아요."
+msgstr "按 E 一次收集上下左右的野果。"
+
+msgid "E · 산과일 %d곳 채집"
+msgstr "E · 采集%d处野果"
+
+msgid "E · %s 채집"
+msgstr "E · 采集%s"
+
+msgid "산벚 열매"
+msgstr "山樱桃"
+
+msgid "봄에 숲 가장자리의 가지에 열려요."
+msgstr "春天结在林边的枝头。"
+
+msgid "복분자"
+msgstr "黑覆盆子"
+
+msgid "여름에 덤불 속에서 검게 익어요."
+msgstr "夏天在灌木丛中成熟变黑。"
+
+msgid "머루"
+msgstr "山葡萄"
+
+msgid "가을에 숲속 덩굴에 송이로 열려요."
+msgstr "秋天成串地结在林间藤蔓上。"
+
+msgid "찔레 열매"
+msgstr "野蔷薇果"
+
+msgid "겨울에 눈 쌓인 가시덤불에서 찾아요."
+msgstr "冬天可在覆雪的荆棘丛中找到。"
+
+msgid "내가 쓰던 호미일세. 아직 쓸 만하니 잘 쓰게나."
+msgstr "这是我用过的手锄，还结实着呢。拿去用吧。"
+
+msgid "호미를 꺼내 볼까요?"
+msgstr "拿出手锄试试吧！"
+
+msgid "시금치 씨앗을 골라 주세요."
+msgstr "选中菠菜种子吧。"
+
+msgid "물뿌리개를 꺼내 볼까요?"
+msgstr "拿出洒水壶吧！"
+
+msgid "다 자랐어요! 호미로 거둬 볼까요?"
+msgstr "成熟啦！用手锄收获吧！"
+
+msgid "손도끼 재료로 나뭇가지 %d개와 돌멩이 %d개를 모아 봐요!"
+msgstr "收集%d根树枝和%d颗石子来做手斧吧！"
+
+msgid "제작대의 ‘도구’에서 손도끼를 만들어 봐요!"
+msgstr "在工作台的“工具”里制作手斧吧！"

@@ -1,5 +1,12 @@
 extends "res://tests/test_firewood_lesson.gd"
 
+func check_fire_audio(game: Node, cell: Vector2i, cooking: bool, message: String) -> void:
+	var world := game.get_node("Farm/Chests")
+	world._process(0.0)
+	var fire = world.fire_sprites[cell]
+	var sound: AudioStreamPlayer = fire.crackle
+	check(sound.playing and sound.stream == (fire.COOKING_SOUND if cooking else fire.FIRE_SOUND), message)
+
 func press(button: Button) -> void:
 	await process_frame
 	click(button.get_global_rect().get_center())
@@ -42,6 +49,7 @@ func run() -> void:
 		key(KEY_I)
 	key(KEY_SPACE)
 	check(grid.campfires.get(target) == 300.0, "최초 Space 점화")
+	check_fire_audio(game, target, false, "점화만 하면 기존 불소리")
 	grid.advance_campfires(78)
 	key(KEY_SPACE)
 	check(ui.visible and ui.get_node("Menu").visible and player.crafting_open, "불 옆 Space 메뉴 열기")
@@ -72,6 +80,16 @@ func run() -> void:
 		quit(1)
 		return
 	check(not grid.start_cooking(target, "roast_spinach", inv), "동시 조리 차단")
+	check_fire_audio(game, target, true, "조리 시작 시 전용 소리로 전환")
+	var fire = game.get_node("Farm/Chests").fire_sprites[target]
+	check(fire.COOKING_SOUND.loop, "긴 요리도 조리음 반복")
+	var playback = fire.crackle.get_stream_playback()
+	check_fire_audio(game, target, true, "조리 중 소리 유지")
+	check(fire.crackle.get_stream_playback() == playback, "화면 갱신으로 재생 위치 초기화 방지")
+	playback = null
+	fire.set_audible(false, 180.0)
+	check(not fire.crackle.playing, "가청 범위 밖에서는 조리음 정지")
+	check_fire_audio(game, target, true, "가까이 돌아오면 조리음 재개")
 	player.stamina.restore(40)
 	player.get_node("Tilling").clear_mouse_target()
 	player.refresh_visual()
@@ -81,6 +99,14 @@ func run() -> void:
 	game._process(6.0)
 	check(player.by_fire and player.stamina.current == 76 and grid.meals[target].elapsed == 6.0, "조리와 휴식 병행")
 	await shot(game, "cook-rest")
+	var pose = player.get_node("CookingPose")
+	player.refresh_visual()
+	check(pose.visible and pose.flip_h, "오른쪽 불을 향해 꼬치 들기")
+	player.position = grid.cell_center(target + Vector2i.RIGHT)
+	player.refresh_visual()
+	check(pose.visible and not pose.flip_h, "왼쪽 불을 향해 꼬치 들기")
+	player.position = grid.cell_center(standing)
+	player.refresh_visual()
 	key(KEY_SPACE)
 	var work = player.get_node("Tilling")
 	var plot = grid.bed_rect.get_center()
@@ -93,6 +119,8 @@ func run() -> void:
 	grid.set_raining(true)
 	grid.advance_campfires(15)
 	check(is_equal_approx(grid.meals[target].elapsed, 9.1) and grid.campfires[target] == 0, "비로 중단")
+	game.get_node("Farm/Chests")._process(0.0)
+	check(not fire.crackle.playing, "비로 소화되면 조리음 정지")
 	check(not grid.remove_structure("campfire", target, inv, true), "조리 중 회수 금지")
 	grid.set_raining(false)
 	player.position = grid.cell_center(standing)
@@ -103,6 +131,7 @@ func run() -> void:
 	check(ui.visible, "꺼진 화로의 요리 관리")
 	await press(ui.get_node("%Toggle"))
 	check(grid.campfires[target] > 0 and not ui.visible, "메뉴에서 재점화")
+	check_fire_audio(game, target, true, "재점화하면 조리음 재개")
 	check(game._save_game(), "요리 저장")
 	game = await open_farm()
 	game.set_process(false)
@@ -114,11 +143,13 @@ func run() -> void:
 	if not grid.meals.has(target):
 		quit(1)
 		return
+	check_fire_audio(game, target, true, "저장한 요리의 조리음 복원")
 	grid.advance_campfires(5.8)
 	check(not grid.take_meal(target, inv, false), "완료 전 수령 불가")
 	grid.advance_campfires(0.11)
 	check(grid.meals[target].ready and not grid.take_meal(target, inv, true), "완료 순간 취소 거절")
 	game._process(0.0)
+	check_fire_audio(game, target, false, "완성되면 기존 불소리로 복귀")
 	await shot(game, "cook-ready")
 	check(player.get_node("Visual").visible and not player.get_node("CookingPose").visible, "조리 자세 종료")
 	player.get_node("Tilling").clear_mouse_target()

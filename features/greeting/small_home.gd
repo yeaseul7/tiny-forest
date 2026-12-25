@@ -40,8 +40,8 @@ const WALK_SPEED := 3.7
 const STROKE := 0.72
 const STROKES := 3
 # 128×116 작업 프레임의 발선 (64, 112) 기준 손잡이와 망치 방향.
-const GRIPS := [Vector2(-13, -26), Vector2(-18, -40), Vector2(-6, -72),
-	Vector2(-26, -37), Vector2(-17, -21), Vector2(-13, -26)]
+const GRIPS := [Vector2(-14, -25), Vector2(-17, -42), Vector2(-12, -59),
+	Vector2(-17, -42), Vector2(-18, -19), Vector2(-14, -25)]
 const ANGLES := [2.73, 3.12, -1.13, 3.15, 0.0, 2.73]
 const PEG_TOP := Vector2(-34, -18)
 const DRIVE := 3.0
@@ -126,10 +126,11 @@ func _enter(next: int, line := 0) -> void:
 	_time = 0
 	$Woody.stop_talking()
 	$Woody.stand()
+	_stride = 0.0
 	$Woody.face_farmer(_player)
 	$Kit.visible = step <= Step.BUILD
 	$Kit.position = _meeting + FLOOR * _tile
-	$Kit.z_index = 0
+	$Kit.offset = Vector2.ZERO
 	$Kit.rotation = 0.0
 	if step in [Step.ARRIVE, Step.INTRODUCE]:
 		_carry(false)
@@ -237,28 +238,31 @@ func _process(delta: float) -> void:
 		target = _player.position
 	focus = focus.lerp(target, 1.0 - exp(-delta * 6.0))
 
-# 뒷모습은 어깨 위, 옆모습은 몸 뒤로 말아 둔 천이 보인다.
+# 꾸러미는 우디의 발 근처에서 앞뒤를 정하고, 그림만 어깨까지 올린다.
+# 별도 Z층을 쓰면 집이나 나무 뒤에서 꾸러미만 앞으로 튀어나온다.
+func _position_roll(center: Vector2, in_front: bool) -> void:
+	var kit: Sprite2D = $Kit
+	kit.position = $Woody.position + (Vector2.DOWN if in_front else Vector2.UP)
+	kit.offset = kit.transform.affine_inverse() * center
+
 func _carry(back: bool) -> void:
 	var offset := Vector2(0, -0.68) if back else SHOULDER
-	$Kit.z_index = 0 if back else -1
 	$Kit.rotation = 0.0 if back else 1.36
 	var bob := 0.025 * absf(sin(_stride)) if step in [Step.WALK, Step.ARRIVE] else 0.0
-	$Kit.position = $Woody.position + (offset + Vector2.UP * bob) * _tile
+	_position_roll($Woody.position + (offset + Vector2.UP * bob) * _tile, back)
 
 func _lower_roll(ground: Vector2, t: float) -> void:
 	var weight := smoothstep(0.0, 1.0, t)
-	$Kit.z_index = -1 if weight < 0.36 else 0
 	$Kit.rotation = 1.36 * (1.0 - weight)
-	$Kit.position = ($Woody.position + SHOULDER * _tile).lerp(ground, weight)
-	$Kit.position.y -= sin(weight * PI) * 0.10 * _tile
+	var center: Vector2 = ($Woody.position + SHOULDER * _tile).lerp(ground, weight)
+	_position_roll(center + Vector2.UP * sin(weight * PI) * 0.10 * _tile, weight >= 0.36)
 
 func _follow_trail(delta: float) -> void:
 	var end := _trail.get_baked_length() - _gap
 	_distance = minf(end, _distance + WALK_SPEED * _tile * delta)
 	var lead := _trail.sample_baked(_distance + _gap)
-	_stride += delta * 10.0
 	var direction: Vector2 = lead - $Woody.position
-	$Woody.walk(_stride, direction)
+	_stride = $Woody.walk_by(direction, _tile)
 	$Woody.position = lead
 	_carry(direction.y < -absf(direction.x))
 	_player.walk_with_guide(_trail.sample_baked(_distance))
@@ -312,11 +316,10 @@ func _build_tent() -> void:
 		_tent.texture = PITCH[maxi(0, stroke if phase >= HIT else stroke - 1)]
 
 func _walk(delta: float) -> void:
-	var direction: Vector2 = _route[0] - $Woody.position
+	var previous: Vector2 = $Woody.position
 	var speed := _tile * WALK_SPEED
 	$Woody.position = $Woody.position.move_toward(_route[0], speed * delta)
-	_stride += delta * 10.0
-	$Woody.walk(_stride, direction)
+	_stride = $Woody.walk_by($Woody.position - previous, _tile)
 	if step == Step.EXIT:
 		$Woody.modulate.a = 1.0 - smoothstep(0.95, 1.42, _time)
 	if $Woody.position == _route[0]:

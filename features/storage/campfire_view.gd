@@ -1,5 +1,9 @@
 extends AnimatedSprite2D
 
+const FIRE_SOUND := preload("res://assets/audio/campfire.wav")
+const COOKING_SOUND := preload("res://assets/audio/campfire_cooking.mp3")
+
+var _cooking := false
 var burning := false
 var charcoal := false
 var embers := AnimatedSprite2D.new()
@@ -29,7 +33,7 @@ func _ready() -> void:
 	finish.stream = preload("res://assets/audio/result_reward.wav")
 	finish.volume_db = -14.0
 	add_child(finish)
-	crackle.stream = preload("res://assets/audio/campfire.wav")
+	crackle.stream = FIRE_SOUND
 	add_child(crackle)
 	smoke.texture = preload("res://assets/effects/hoe_dust.png")
 	smoke.hframes = 5
@@ -70,10 +74,14 @@ func _process(delta: float) -> void:
 	smoke.modulate = Color(0.64, 0.7, 0.78, maxf(0.0, 0.4 - cycle * 0.25))
 
 func set_audible(audible: bool, distance: float) -> void:
-	if not audible:
+	if not audible or not burning:
 		if crackle.playing:
 			crackle.stop()
 		return
+	# 같은 재생기를 써서 불소리가 겹치거나 매 프레임 처음부터 재생되지 않게 한다.
+	var sound: AudioStream = COOKING_SOUND if _cooking else FIRE_SOUND
+	if crackle.stream != sound:
+		crackle.stream = sound
 	crackle.volume_db = linear_to_db(maxf(0.0001, (0.12 if charcoal else 0.24) * (1.0 - distance / 180.0)))
 	if not crackle.playing:
 		crackle.play()
@@ -109,6 +117,7 @@ func _prepare_meal_view() -> void:
 	glint.play(&"twinkle")
 
 func show_meal(meal: Meal, cook: Node2D) -> void:
+	_cooking = meal != null and not meal.ready
 	if dish == null:
 		if meal == null:
 			return

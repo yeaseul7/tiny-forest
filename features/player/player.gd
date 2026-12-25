@@ -331,7 +331,8 @@ func refresh_visual() -> void:
 	$Visual.visible = not roasting
 	if roasting:
 		$CookingPose.scale = $Visual.scale
-		$CookingPose.flip_h = _rest_fire.x < occupied_cell().x
+		# 조리 원화의 손은 왼쪽을 향한다.
+		$CookingPose.flip_h = _rest_fire.x > occupied_cell().x
 	$FireSeat.visible = by_fire and not roasting
 	$Shadow.visible = not _bench_approach.is_finite()
 	# 일어나는 중에도 이동과 작업은 즉시 시작할 수 있다.

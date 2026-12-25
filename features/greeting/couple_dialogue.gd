@@ -116,16 +116,19 @@ var _last_waiting_topic := -1
 var _visit_index := 0
 
 static func portrait_for(line: String, speaker: String) -> Texture2D:
-	# 조심스럽게 수락한 뒤에도 성호의 농담 한 마디는 장난스러운 표정으로 한다.
-	if line in [TEASE_EUNJU, EUNJU_LAUGHS, TOO_MUCH_FOOD]:
+	# 두 사람의 장난스러운 초상화에서는 은주가 윙크한다. 성호의 농담은 단독 표정으로 보여 준다.
+	if line == EUNJU_LAUGHS:
 		return PLAYFUL_PORTRAIT
-	if line in DINNER_REPLIES.accept or line in DINNER_REPLIES.hesitant:
+	if line == DINNER_REPLIES.hesitant[0]:
+		return PORTRAIT
+	if line in DINNER_REPLIES.accept:
 		return HAPPY_PORTRAIT
 	if line in DINNER_REPLIES.decline:
 		return DISAPPOINTED_PORTRAIT
 	if speaker == EUNJU:
 		var mood := EunjuMood.WELCOME
-		if line in [WELCOME, GIFT_REPLIES.crop[0], GIFT_REPLIES.rare_crop[0], Daily["eunju.crop"]]:
+		if line in [WELCOME, GIFT_REPLIES.crop[0], GIFT_REPLIES.rare_crop[0], GIFT_REPLIES.installation[0],
+				Daily["eunju.crop"], Daily["eunju.rare_crop"]]:
 			mood = EunjuMood.HAPPY
 		elif line in [Daily["eunju.4"], Daily["eunju.away"], Daily["eunju.decline"]]:
 			mood = EunjuMood.SAD
@@ -134,11 +137,11 @@ static func portrait_for(line: String, speaker: String) -> Texture2D:
 		return Portrait.face(EUNJU_PORTRAIT, mood)
 	if speaker == SEONGHO:
 		var mood := SeonghoMood.SMILE
-		if line in [TAKE_HOME, GIFT_REPLIES.crop[1], GIFT_REPLIES.rare_crop[1], Daily["seongho.harvest"]]:
+		if line in [TAKE_HOME, GIFT_REPLIES.crop[1], GIFT_REPLIES.rare_crop[1], GIFT_REPLIES.installation[1], Daily["seongho.harvest"]]:
 			mood = SeonghoMood.HAPPY
-		elif line in [OUTDOOR_GREETING[0][1][0], Daily["seongho.fence"], Daily["seongho.chest"]]:
+		elif line in [OUTDOOR_GREETING[0][1][0], Daily["seongho.fence"], Daily["seongho.chest"], Daily["seongho.installation"]]:
 			mood = SeonghoMood.SHEEPISH
-		elif line in [DINNER[1], Daily["seongho.4"], Daily["seongho.5"], Daily["seongho.water"]]:
+		elif line in [TEASE_EUNJU, TOO_MUCH_FOOD, DINNER[1], Daily["seongho.4"], Daily["seongho.5"], Daily["seongho.water"]]:
 			mood = SeonghoMood.JOKING
 		return Portrait.face(SEONGHO_PORTRAIT, mood)
 	return PORTRAIT

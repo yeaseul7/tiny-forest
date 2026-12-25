@@ -1,11 +1,14 @@
 extends "res://tests/test_mouse_placement.gd"
 
+const WOODY_TRACK := preload("res://assets/audio/the_carpenter_s_bench.mp3")
+
 func run() -> void:
 	root.size = Vector2i(704, 448)
 	start_game()
 	await process_frame
 	await create_timer(0.3).timeout
 	var room = game.get_node("HUD/WoodyRoom")
+	var bgm: AudioStreamPlayer = game.get_node("SeasonMusic")
 	var iris = game.get_node("HouseEntry")
 	var greeting = game.get_node("FirstGreeting")
 	var door: Vector2 = game.grid.woody_door
@@ -47,6 +50,7 @@ func run() -> void:
 	for rainy in [false, true]:
 		if rainy:
 			game._process(900)
+		var outdoor_track := bgm.stream
 		player.position = porch
 		player.facing = Vector2i.UP
 		work.clear_mouse_target()
@@ -60,7 +64,9 @@ func run() -> void:
 		check(iris.mask.visible, "맑은 날 문 앞 Space와 비 오는 날 문 클릭으로 입장")
 		if not iris.mask.visible:
 			break
+		check(iris.get_node("DoorSound").playing, "주민 집 출입 시 문소리 재생")
 		await iris.finished
+		check(bgm.stream == WOODY_TRACK and WOODY_TRACK.loop, "목공소 입장 시 전용 배경음 반복")
 		check(room.is_visible_in_tree() and room.is_physics_processing() and player.interaction_blocked and not game.get_node("HUD/Inventory").visible, "실내에서만 조작")
 		check(room.background.texture == preload("res://assets/structures/woody_room.png"), "목공소 전용 실내 원화 표시")
 		check(room.host.is_visible_in_tree() == rainy and farm.get_node("FarmView").find_child("Woody", true, false).visible != rainy, "날씨에 따라 우디는 실내외 한쪽에서만 보인다")
@@ -89,7 +95,9 @@ func run() -> void:
 		check(iris.mask.visible, "실내 문 클릭과 Space로 퇴장")
 		if not iris.mask.visible:
 			break
+		check(iris.get_node("DoorSound").playing, "주민 집 출입 시 문소리 재생")
 		await iris.finished
+		check(bgm.stream == outdoor_track, "목공소 퇴장 시 계절 배경음 복귀")
 		check(not room.visible and player.position == porch and player.facing == Vector2i.DOWN and not player.interaction_blocked and game.get_node("HUD/Inventory").visible, "나오면 같은 현관에서 농장 조작을 재개한다")
 	await preload("res://tests/work_fixture.gd").finish_scene(game)
 	print("우디 목공소 검증 %d개, 실패 %d개" % [checks, failures])
@@ -140,6 +148,7 @@ func check_rainy_visit(room: Control, greeting: Node) -> void:
 	game.weather = rain
 	click(room.layout.get_global_transform_with_canvas() * (room.host.position + Vector2.UP * 14))
 	check(not ambient.visible, "직접 말을 걸면 혼잣말을 즉시 닫는다")
+	check(game.get_node("SeasonMusic").stream == WOODY_TRACK, "우디와 대화 중 목공소 배경음 유지")
 	check(greeting.talking_to_woody and room.is_visible_in_tree() and not room.is_physics_processing() and not room.request_marker.is_visible_in_tree(), "우디를 누르면 목공소에서 대화하고 이동을 멈춘다")
 	check(not body.is_acting() and body._pose.texture == body.pose_frames.get_frame_texture(&"idle", 0) and not body._boots.is_visible_in_tree() and not body.is_processing(), "대패질 중 말을 걸면 평소 정면 모습으로 손님을 맞는다")
 	await create_timer(0.4).timeout
@@ -185,6 +194,7 @@ func check_workshop(room: Control) -> void:
 	click(room.get_node("ShopSign").get_global_rect().get_center())
 	await process_frame
 	check(shop.visible and not room.is_physics_processing() and shop.slots.keys() == prices.keys(), "우디가 외출해도 명패로 완성품 여덟 종 구매")
+	check(game.get_node("SeasonMusic").stream == WOODY_TRACK, "거래 중 목공소 배경음 유지")
 	for id: String in prices:
 		check(shop.slots[id].get_node("Price/Value").text == tr("%d원") % prices[id], "목공소 진열 가격 " + id)
 	check(shop.categories.visible and shop.categories.get_child_count() == 4 and not shop.trade_tabs.visible and shop.controls.get_node("%Submit").disabled, "농장 상점 탭 숨김과 잔액 부족")

@@ -6,7 +6,7 @@
 script = ExtResource("1")
 max_markup_percent = 20
 buy_kinds = PackedInt32Array(0, 1, 3, 6, 8)
-extra_offers = PackedStringArray("weed", "twig_bundle", "sprinkler", "wooden_fence")
+extra_offers = PackedStringArray("weed", "twig_bundle", "sprinkler", "wooden_fence", "peach_sapling", "plum_sapling", "apple_sapling", "persimmon_sapling", "yuzu_sapling")
 excluded = PackedStringArray("felling_axe")
 required_skills = {"iron_hoe": "farming", "pitchfork": "farming", "wheel_hoe": "farming", "sprinkler": "farming", "fertilizer": "farming", "bone_meal": "farming", "bat_guano": "farming"}
 required_levels = {"iron_hoe": 3, "pitchfork": 4, "wheel_hoe": 5, "sprinkler": 4, "fertilizer": 1, "bone_meal": 2, "bat_guano": 3}

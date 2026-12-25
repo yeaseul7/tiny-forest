@@ -20,6 +20,8 @@ const SEASON_MUSIC := {
 	"winter": preload("res://assets/audio/fireside_carol.mp3"),
 }
 const DEFAULT_MUSIC := preload("res://assets/audio/sunlight_on_the_furrows.mp3")
+const HEADMAN_MUSIC := preload("res://assets/audio/sunlight_on_the_floorboards.mp3")
+const WOODY_MUSIC := preload("res://assets/audio/the_carpenter_s_bench.mp3")
 const WEATHER_FORECAST := preload("res://config/weather/forecast.tres")
 
 @export var settings: Resource = preload("res://config/default_settings.tres")
@@ -97,12 +99,14 @@ func _ready() -> void:
 		_new_models()
 	if fresh_farm:
 		# 시작 소지품 중 이장님의 선물은 농장에서 한 가지씩 받는다.
-		for id in ["workbench", "spinach_seed"]:
+		for id in Greeting.INTRO_GIFTS.values():
 			inventory.remove_item(id, settings.inventory_settings.initial_quantities[id])
 	grid.season_id = calendar.season_id
 	inventory.season_id = calendar.season_id
 	$HUD/Calendar.present(calendar)
 	calendar.season_changed.connect(_update_season_music)
+	for room in [$FirstGreeting/Interior, $HUD/WoodyRoom]:
+		room.visibility_changed.connect(func(): _update_season_music(calendar.season_id))
 	_update_season_music(calendar.season_id)
 	calendar.season_changed.connect(func(id: String):
 		grid.season_id = id
@@ -152,7 +156,7 @@ func _ready() -> void:
 	inventory.progression.history.recorded.connect(_on_field_action)
 	$Farm/Player/Tilling.field_work_completed.connect(func(action: String, cell: Vector2i):
 		if $FirstGreeting.phase == Greeting.Phase.DONE:
-			farm_hint.completed(action, grid.is_watered(cell))
+			farm_hint.completed(action, grid.planted_crop(cell) != null and grid.is_watered(cell))
 	)
 	$Farm/Player/Tilling.seed_planted.connect($PlantingSound.play.bind(0.0))
 	$Farm/Player/Tilling.wood_collected.connect($Farm/FarmView.show_wood_pickup)
@@ -293,7 +297,6 @@ func _ready() -> void:
 		if child.owner == null:
 			child.free()
 	guest.name = "WoodyGuest"
-	guest.z_index = 3
 	guest.scale = Vector2.ONE * 0.5 * grid.tile_size / 32.0
 	$Farm.add_child(guest)
 	# 방문용 우디를 복제한 후 야외에서 쓰는 본체에만 그림자를 연결한다.
@@ -451,6 +454,7 @@ func _on_shop_order_filled(amount_paid: int) -> void:
 	_show_request_payment(amount_paid)
 
 func _show_request_payment(amount_paid: int) -> void:
+	$RequestPayment/RewardSound.play()
 	$RequestPayment/Receipt/Amount.text = tr("이벤트 보상 +%d원") % amount_paid
 	$RequestPayment/Receipt.show()
 	$RequestPayment/Timer.start()
@@ -624,6 +628,10 @@ func _close_headman_conversation() -> void:
 func _update_season_music(season_id: String) -> void:
 	var music: AudioStreamPlayer = $SeasonMusic
 	var track: AudioStream = SEASON_MUSIC.get(season_id, DEFAULT_MUSIC)
+	if $FirstGreeting/Interior.is_visible_in_tree():
+		track = HEADMAN_MUSIC
+	elif $HUD/WoodyRoom.is_visible_in_tree():
+		track = WOODY_MUSIC
 	if music.stream == track:
 		return
 	music.stream = track
@@ -683,7 +691,7 @@ func _load_game() -> Dictionary:
 			if path == save_path:
 				damaged_primary = true
 			continue
-		if data.has("first_greeting") and (not data.first_greeting is int or data.first_greeting < Greeting.Phase.DONE or data.first_greeting > Greeting.Phase.GOODBYE):
+		if data.has("first_greeting") and (not data.first_greeting is int or data.first_greeting < Greeting.Phase.DONE or data.first_greeting > Greeting.Phase.HOE_GIFT):
 			if path == save_path:
 				damaged_primary = true
 			continue
@@ -1070,7 +1078,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if work.field_action == &"couple_home" and _can_start_dinner():
 				_begin_dinner_visit()
 			else:
-				$HouseEntry.play(room.enter, room.explore)
+				$HouseEntry.play(room.enter, room.explore, _uses_resident_door(room))
 		&"shop": _enter_shop()
 		&"headman": _meet_headman(false)
 		&"woody": _meet_woody()
@@ -1078,12 +1086,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		&"sundeok": _meet_sundeok()
 		&"headman_home":
 			player.greeting_open = true
-			$HouseEntry.play(_open_headman_conversation.bind(true))
+			$HouseEntry.play(_open_headman_conversation.bind(true), Callable(), true)
 		&"work": work.try_start(clicked)
 	get_viewport().set_input_as_handled()
 
+func _uses_resident_door(room: Control) -> bool:
+	return room == $HUD/WoodyRoom or room == $HUD/CoupleRoom
+
 func _exit_cabin(room: Control) -> void:
-	$HouseEntry.play(_return_from_cabin.bind(room), $Farm/Player.finish_dialogue)
+	$HouseEntry.play(_return_from_cabin.bind(room), $Farm/Player.finish_dialogue, _uses_resident_door(room))
 
 func _return_from_cabin(room: Control) -> void:
 	if room == $HUD/CabinRoom:
@@ -1275,7 +1286,7 @@ func _close_woody_conversation() -> void:
 	_save_game()
 
 func _exit_headman_house() -> void:
-	$HouseEntry.play(_return_to_door)
+	$HouseEntry.play(_return_to_door, Callable(), true)
 	await $HouseEntry.finished
 	$Farm/Player.finish_dialogue()
 	# 이장님이 이미 이야기한 성과를 남겨 다음 방문에 되풀이하지 않는다.
@@ -1341,6 +1352,7 @@ func _update_sundeok_location(initial := false) -> void:
 	room.set_present(indoors)
 
 func _on_board_delivery(host: String, item: String) -> void:
+	$RequestPayment/RewardSound.play()
 	$RequestBoard.receipt_line = life.deliver(host, item)
 
 func _meet_sundeok() -> void:
@@ -1484,7 +1496,7 @@ func _begin_dinner_visit() -> void:
 	_couple_chat_open = true
 	_clear_couple_ambient()
 	_clear_resident_ambient()
-	$HouseEntry.play(_enter_dinner, _welcome_to_dinner)
+	$HouseEntry.play(_enter_dinner, _welcome_to_dinner, not $HUD/CoupleRoom.visible)
 
 func _enter_dinner() -> void:
 	grid.couple_home.prepare_dinner()
@@ -1540,7 +1552,7 @@ func _give_lunch() -> void:
 	$FirstGreeting.show_lunch(inventory.catalog.lunchbox, waiting > 0, _leave_dinner)
 
 func _leave_dinner() -> void:
-	$HouseEntry.play(_return_from_dinner, _finish_dinner_visit)
+	$HouseEntry.play(_return_from_dinner, _finish_dinner_visit, true)
 
 func _finish_dinner_visit() -> void:
 	_complete_couple_meeting()
@@ -1940,6 +1952,8 @@ func _process(delta: float) -> void:
 	else:
 		calendar.advance(delta)
 	_advance_house(delta)
+	grid.field_life.refresh_day(grid, calendar.elapsed_days)
+	grid.field_life.update_orchard(grid, inventory, $Farm/Player.occupied_cell())
 	if _world_feedback_visible() and not grid.field_life.sites.is_empty():
 		var income: int = grid.field_life.sell_ready(inventory, calendar.played_seconds)
 		if income:

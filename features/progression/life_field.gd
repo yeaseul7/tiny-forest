@@ -1,8 +1,10 @@
 extends RefCounted
 
+signal fruit_picked(tool: String, distance: int)
 signal converted(cell: Vector2i, source: String, product: String)
 
 const Life := preload("res://config/progression/life_catalog.gd")
+const Orchard := preload("res://features/progression/orchard.gd")
 const FULL := "인벤토리 공간이 부족해요."
 const KILN_SECONDS := 60.0
 const KILN_WOOD := 2
@@ -17,11 +19,18 @@ const DAILY := {"sap_tap": "sap", "berry_bush": "wild_raspberry", "flower_patch"
 enum Harvest { READY, WAIT, WINTER, NO_FLOWERS }
 var sites: Dictionary[Vector2i, Dictionary] = {}
 var picked := {}
+var _wild_check := -1
 var day := -1
 var wet_day := -2
 var market_day := -1
 var gathering_until := 0.0
 var long_log := NOTHING
+
+func update_orchard(grid: RefCounted, inv: RefCounted, standing: Vector2i) -> void:
+	if _wild_check != day and inv.progression.level("foraging") >= 6:
+		_wild_check = day
+		Orchard.grow_wild(grid, sites, standing, day)
+		Orchard.refresh_bushes(grid, sites, standing, day)
 
 func seat(cell: Vector2i) -> bool:
 	return sites.has(cell) and sites[cell].id in SEATS
@@ -65,7 +74,12 @@ func wild_at(grid: RefCounted, cell: Vector2i, rank: int) -> String:
 func target(grid: RefCounted, inv: RefCounted, cell: Vector2i) -> String:
 	var held: String = inv.selected_id()
 	if sites.has(cell):
-		return sites[cell].id
+		var site := sites[cell]
+		if Orchard.TREES.has(site.id):
+			if Orchard.stage(site, day, grid.season_id) != "ripe":
+				return ""
+			return Orchard.TREES[site.id].fruit
+		return site.id
 	if grid.chests.has(cell) and held == "chest_upgrade":
 		return held
 	if grid.campfires.has(cell) and held in ["sap", "charcoal"]:
@@ -81,10 +95,20 @@ func interact(grid: RefCounted, player: Node, clock: RefCounted, recover: bool) 
 	var standing: Vector2i = player.occupied_cell()
 	var cell: Vector2i = standing + player.facing
 	refresh_day(grid, clock.elapsed_days)
+	if recover and Orchard.cultivated(sites.get(cell, {}).get("id", "")):
+		return _recover(inv, cell)
+	if not recover:
+		var targets := Orchard.targets(sites, day, grid.season_id, standing, player.facing, inv.selected_id())
+		if not targets.is_empty():
+			return _pick(player, targets, inv.selected_id())
 	var id := target(grid, inv, cell)
 	if id.is_empty():
 		return ""
 	if sites.has(cell):
+		if Orchard.TREES.has(sites[cell].id):
+			if recover:
+				return ""
+			return _pick(player, [cell], "")
 		if recover:
 			return _recover(inv, cell)
 		if seat(cell):
@@ -130,9 +154,33 @@ func interact(grid: RefCounted, player: Node, clock: RefCounted, recover: bool) 
 	inv.progression.record_action("gather", id)
 	return _received(inv, outputs)
 
+func _pick(player: Node, cells: Array[Vector2i], tool: String) -> String:
+	var inv: RefCounted = player.inventory
+	var wild := Orchard.wild_fruit(sites[cells[0]].id)
+	var cost: float = player.stamina.work_cost("gather" if wild else "harvest", null, 1) * cells.size()
+	if not player.stamina.can_afford(cost):
+		return tr("기력이 부족해요.")
+	var outputs := {}
+	for cell in cells:
+		var fruit: String = Orchard.TREES[sites[cell].id].fruit
+		outputs[fruit] = outputs.get(fruit, 0) + 1
+	# 묶음 전체가 들어갈 때만 마지막 수확일과 기력을 변경한다.
+	if not inv.exchange({}, outputs):
+		return tr(FULL)
+	for cell in cells:
+		sites[cell].last = day
+	player.stamina.spend(cost)
+	for fruit: String in outputs:
+		inv.progression.record_action("gather" if wild else "harvest_fruit_tree", fruit, "", outputs[fruit])
+	if not tool.is_empty():
+		fruit_picked.emit(tool, int(cells[0].distance_to(player.occupied_cell())))
+	return _received(inv, outputs)
+
 func place(grid: RefCounted, inv: RefCounted, standing: Vector2i, cell: Vector2i, id: String) -> String:
 	if standing.distance_squared_to(cell) != 1 or sites.has(cell) or Life.ITEMS.get(id, {}).get("kind") != "field" or not grid.contains(cell):
 		return tr(BLOCKED)
+	if Orchard.cultivated(id) and inv.progression.level("farming") < 6:
+		return inv.purchase_lock_reason(id)
 	if id == "greenhouse" and sites.values().any(func(site): return site.id == "greenhouse"):
 		return tr("온실은 한 동만 지을 수 있어요.")
 	if id == "sap_tap" or (id == "treehouse" and grid.tree_feet.has(cell)):
@@ -144,6 +192,14 @@ func place(grid: RefCounted, inv: RefCounted, standing: Vector2i, cell: Vector2i
 			return reason
 	if not inv.remove_item(id, 1):
 		return tr("재료 부족")
+	if Orchard.cultivated(id):
+		sites[cell] = Orchard.site_at(id, day)
+		var history = inv.progression.history
+		if history.count("recover", id) > history.count("replant", id):
+			inv.progression.record_action("replant", id)
+		else:
+			inv.progression.record_action("plant_fruit_tree", id)
+		return ""
 	sites[cell] = {"id": id, "last": day, "stock": [], "lit": false, "next": 0.0}
 	if id not in GROUND:
 		inv.progression.record_action("place", id)
@@ -338,7 +394,14 @@ func restore(data: Variant, grid: RefCounted, catalog: Dictionary) -> bool:
 	var greenhouses := 0
 	for cell in saved:
 		var site: Variant = saved[cell]
-		if not cell is Vector2i or not grid.contains(cell) or not site is Dictionary or Life.ITEMS.get(site.get("id"), {}).get("kind") != "field":
+		if not cell is Vector2i or not grid.contains(cell) or not site is Dictionary or not site.get("id") is String or (not Orchard.wild_fruit(site.get("id", "")) and Life.ITEMS.get(site.get("id"), {}).get("kind") != "field"):
+			return false
+		if Orchard.TREES.has(site.id):
+			if not site.get("planted") is int or site.planted < 0 or site.planted > data.get("day", -1):
+				return false
+			if not site.get("last") is int or (site.last != -1 and (site.last < site.planted + Orchard.TREES[site.id].grow or site.last > data.day)):
+				return false
+		if not catalog.has(site.id):
 			return false
 		if not site.get("last") is int or not site.get("lit") is bool or not site.get("next") is float or not is_finite(site.next) or not site.get("stock") is Array:
 			return false
@@ -362,6 +425,7 @@ func restore(data: Variant, grid: RefCounted, catalog: Dictionary) -> bool:
 	for cell in data.get("picked", {}):
 		if not cell is Vector2i or not grid.contains(cell) or not data.picked[cell] is bool:
 			return false
+	_wild_check = -1
 	sites.assign(saved.duplicate(true))
 	picked = data.get("picked", {}).duplicate()
 	day = data.get("day", -1)

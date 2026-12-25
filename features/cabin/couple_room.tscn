@@ -46,7 +46,8 @@ texture_filter = 1
 sprite_frames = ExtResource("residents")
 animation = &"window_tea"
 centered = false
-offset = Vector2(-24, -41)
+scale = Vector2(0.5, 0.5)
+offset = Vector2(-48, -82)
 
 [node name="TalkHint" type="Label" parent="."]
 visible = false

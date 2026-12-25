@@ -25,6 +25,93 @@ const WORKSHOP := {
 
 # 재료가 없는 항목은 필드에서 얻는다.
 const ITEMS := {
+	"forage_basket": {
+		"skill": "foraging", "level": 6, "kind": "tool", "category": "농기구",
+		"materials": {"twig": 4, "vine": 2}, "icon": preload("res://assets/items/life/forage_basket.png"),
+		"frames": preload("res://assets/items/life/forage_basket_frames.tres"),
+		"title": "채집 바구니", "description": "E로 상하좌우의 산과일을 한 번에 담아요."
+	},
+	"wild_cherry": {
+		"skill": "foraging", "level": 6, "kind": "mat", "price": 6,
+		"icon": preload("res://assets/items/life/wild_cherry.png"),
+		"title": "산벚 열매", "description": "봄에 숲 가장자리의 가지에 열려요."
+	},
+	"black_raspberry": {
+		"skill": "foraging", "level": 6, "kind": "mat", "price": 6,
+		"icon": preload("res://assets/items/life/black_raspberry.png"),
+		"title": "복분자", "description": "여름에 덤불 속에서 검게 익어요."
+	},
+	"wild_grape": {
+		"skill": "foraging", "level": 6, "kind": "mat", "price": 6,
+		"icon": preload("res://assets/items/life/wild_grape.png"),
+		"title": "머루", "description": "가을에 숲속 덩굴에 송이로 열려요."
+	},
+	"rosehip": {
+		"skill": "foraging", "level": 6, "kind": "mat", "price": 6,
+		"icon": preload("res://assets/items/life/rosehip.png"),
+		"title": "찔레 열매", "description": "겨울에 눈 쌓인 가시덤불에서 찾아요."
+	},
+	"fruit_basket": {
+		"skill": "farming", "level": 6, "kind": "tool", "category": "농기구",
+		"materials": {"twig": 4, "vine": 2}, "icon": preload("res://assets/items/life/fruit_basket.png"),
+		"frames": preload("res://assets/items/life/fruit_basket_frames.tres"),
+		"title": "과일 바구니", "description": "E로 상하좌우의 익은 과일을 한 번에 따요."
+	},
+	"fruit_pole": {
+		"skill": "farming", "level": 6, "kind": "tool", "category": "농기구",
+		"materials": {"wood": 2, "vine": 1}, "icon": preload("res://assets/items/life/fruit_pole.png"),
+		"frames": preload("res://assets/items/life/fruit_pole_frames.tres"),
+		"title": "과일 따는 장대", "description": "E로 앞 두 칸 안의 가까운 과일을 따요."
+	},
+	"peach_sapling": {
+		"skill": "farming", "level": 6, "kind": "field", "buy": 100,
+		"icon": preload("res://assets/items/life/peach_sapling.png"), "world": preload("res://assets/structures/life/peach_sapling.png"),
+		"title": "복숭아 묘목", "description": "5일이면 자라요. 여름에는 3일마다 복숭아가 열려요."
+	},
+	"peach": {
+		"kind": "mat", "price": 30, "icon": preload("res://assets/items/life/peach.png"),
+		"title": "복숭아", "description": "여름에 나무에서 딴 복숭아예요."
+	},
+	"plum_sapling": {
+		"skill": "farming", "level": 6, "kind": "field", "buy": 100,
+		"icon": preload("res://assets/items/life/plum_sapling.png"), "world": preload("res://assets/structures/life/plum_sapling.png"),
+		"title": "매실 묘목", "description": "5일이면 자라요. 봄에는 3일마다 열매가 열려요."
+	},
+	"plum": {
+		"kind": "mat", "price": 30, "icon": preload("res://assets/items/life/plum.png"),
+		"title": "매실", "description": "봄에 나무에서 딴 매실이에요."
+	},
+	"apple_sapling": {
+		"skill": "farming", "level": 6, "kind": "field", "buy": 100,
+		"icon": preload("res://assets/items/life/apple_sapling.png"), "world": preload("res://assets/structures/life/apple_sapling.png"),
+		"title": "사과 묘목", "description": "7일이면 자라요. 가을에는 3일마다 열매가 열려요."
+	},
+	"apple": {
+		"kind": "mat", "price": 30, "icon": preload("res://assets/items/life/apple.png"),
+		"title": "사과", "description": "가을에 나무에서 딴 사과예요."
+	},
+	"persimmon_sapling": {
+		"skill": "farming", "level": 6, "kind": "field", "buy": 100,
+		"icon": preload("res://assets/items/life/persimmon_sapling.png"), "world": preload("res://assets/structures/life/persimmon_sapling.png"),
+		"title": "감 묘목", "description": "7일이면 자라요. 가을에는 4일마다 열매가 열려요."
+	},
+	"persimmon": {
+		"kind": "mat", "price": 30, "icon": preload("res://assets/items/life/persimmon.png"),
+		"title": "감", "description": "가을에 나무에서 딴 감이에요."
+	},
+	"yuzu_sapling": {
+		"skill": "farming", "level": 6, "kind": "field", "buy": 100,
+		"icon": preload("res://assets/items/life/yuzu_sapling.png"), "world": preload("res://assets/structures/life/yuzu_sapling.png"),
+		"title": "유자 묘목", "description": "7일이면 자라요. 겨울에는 4일마다 열매가 열려요."
+	},
+	"yuzu": {
+		"kind": "mat", "price": 30, "icon": preload("res://assets/items/life/yuzu.png"),
+		"title": "유자", "description": "겨울에 나무에서 딴 유자예요."
+	},
+	"mulberry": {
+		"skill": "foraging", "level": 6, "kind": "mat", "price": 6, "icon": preload("res://assets/items/life/mulberry.png"),
+		"title": "오디", "description": "여름에 뽕나무 아래에서 주워요."
+	},
 	"nursery": {
 		"skill": "farming", "level": 3, "kind": "field", "icon": preload("res://assets/items/life/nursery.png"), "world": preload("res://assets/structures/life/nursery.png"), "materials": {"wood": 3, "vine": 1},
 		"title": "모종판", "description": "씨앗을 맡겨 미리 키워요."
@@ -217,6 +304,11 @@ static func products() -> Dictionary[String, Resource]:
 			item.tilling_tool.action_durations["split"] = 1.0
 			item.tilling_tool.tool_name = entry.title
 			item.buy_price = 0
+		elif entry.kind == "tool":
+			item.kind = Item.Kind.TOOL
+			item.sprite_frames = entry.frames
+			item.held_texture = item.sprite_frames.get_frame_texture(&"carry", 0)
+			item.work_texture = item.sprite_frames.get_frame_texture(&"pick", 0)
 		elif entry.kind == "food":
 			item.kind = Item.Kind.FOOD
 			item.stamina_gain = entry.stamina
@@ -227,7 +319,7 @@ static func products() -> Dictionary[String, Resource]:
 		item.icon = entry.icon
 		item.display_name = entry.title
 		item.description = entry.description
-		item.buy_price = WOODY_PRICES.get(id, 0)
+		item.buy_price = WOODY_PRICES.get(id, entry.get("buy", 0))
 		item.sell_price = entry.get("price", 0)
 		result[id] = item
 	return result
@@ -241,7 +333,7 @@ static func recipes(items: Dictionary) -> Array[Resource]:
 		var recipe := Recipe.new()
 		recipe.id = "recipe_" + id
 		recipe.product = items[id]
-		recipe.category = "설치물" if entry.kind == "field" else ("벌목 도구" if entry.kind == "tool" else "자원 가공품")
+		recipe.category = "설치물" if entry.kind == "field" else (entry.get("category", "벌목 도구") if entry.kind == "tool" else "자원 가공품")
 		recipe.skill = entry.get("skill", "")
 		recipe.required_level = entry.get("level", 1)
 		recipe.learn_on_level = not recipe.skill.is_empty()

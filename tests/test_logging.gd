@@ -234,6 +234,8 @@ func run() -> void:
 		var name_dir: String = {Vector2i.RIGHT: "right", Vector2i.LEFT: "left", Vector2i.UP: "up", Vector2i.DOWN: "down"}[direction]
 		if direction != Vector2i.RIGHT:
 			player.position = foot - Vector2(direction) * grid.tile_size * 0.8
+			# 위치를 직접 옮기면 직전 방향의 잡초가 Space 입력을 먼저 받는다.
+			player.facing = direction
 			work.select_cell(cell)
 			tap(KEY_SPACE)
 		check(visual.animation == StringName("shake_" + name_dir) and not player.get_node("HeldItem").visible, name_dir + " 두 손으로 줄기 잡기")

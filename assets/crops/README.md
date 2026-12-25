@@ -6,8 +6,8 @@
 
 외부 PNG 제작을 위한 [상추 파종·성장·수확 에셋 설계](LETTUCE_ART_SPEC.md)에 단계별 형태와 시트 규격을 정리했다.
 
-봄 작물 4종의 승인된 PNG는 `spring/{작물}_stages.png`에 있다. 각 시트는 32×32 셀 5장이며 왼쪽부터 파종·발아·새싹·성장 중·수확 적기 순서다. FarmView는 칸별 성장 단계에 해당하는 셀을 표시한다. 씨앗 주머니와 수확물 아이콘은 각각 `assets/items/spring/{작물}_seed.png`, `{작물}_produce.png`이다. 손에 든 봉투와 작업 애니메이션은 네 씨앗이 공유한다.
- 
+작물 20종의 시트와 수확물 경로는 `config/crops/*.tres`에서 관리한다. 32×32px 셀은 왼쪽부터 파종·발아·새싹·성장 중·수확 적기 순이다. 반복 수확 작물은 수확할 때마다 밑동·재성장·재성숙 3장이 이어지며 총 5장, 8장 또는 11장을 사용한다. 기존 파종·발아·새싹과 수확 직후 밑동을 유지하고 [새 원화](../concepts/art-direction-v2/README.md#채집물과-농작물)로 성장 중과 수확 적기, 희귀형과 수확물 아이콘을 교체했다. 쪽파는 각 프레임의 가로·세로 중심을 칸 중앙에 맞춘다.
+
 성숙 표시는 [별빛 PNG](../effects/ripe_glint.png)와 [반복 애니메이션](../effects/ripe_glint_frames.tres)을 사용한다. 내장 이미지 생성 도구로 만든 [원화](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/effects/ripe_glint.png)를 크기별로 분리해 9×9px 프레임에 맞췄다.
 
 원화 제작 요청문은 다음과 같다.

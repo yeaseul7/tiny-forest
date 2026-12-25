@@ -72,7 +72,7 @@ func run() -> void:
 	for index in speakers.size():
 		if index > 0:
 			key(KEY_SPACE)
-		var expression := Dialogue.PLAYFUL_PORTRAIT if index in [3, 4] else null
+		var expression := Dialogue.PLAYFUL_PORTRAIT if index == 4 else null
 		check_story(Dialogue.STORIES[Dialogue.Topic.INTRO], index, "첫 만남 · %d번째 대사" % (index + 1), expression)
 		if index == 1 and not OS.get_cmdline_user_args().is_empty():
 			await capture("seongho")
@@ -151,7 +151,7 @@ func run() -> void:
 	var iris = game.get_node("HouseEntry")
 	check(iris.mask.visible, "비 오는 날 현관 Space로 입장")
 	if iris.mask.visible:
-		await iris.finished
+		await finish_transition(iris)
 		check(room.guest.position == room.entry_position and not room.get_node("TalkHint").is_visible_in_tree(), "현관에서 시작하면 창가가 아직 대화 범위 밖")
 		walk(room, &"move_up", 46)
 		check(room.get_node("TalkHint").is_visible_in_tree(), "창가 가까이에서 대화 안내")
@@ -179,7 +179,7 @@ func run() -> void:
 		check(room.doorway.has_point(room.guest.position), "대화 후 창가에서 현관까지 걸어 돌아옴")
 		key(KEY_SPACE)
 		if iris.mask.visible:
-			await iris.finished
+			await finish_transition(iris)
 		check(not room.visible and not player.interaction_blocked, "대화 후 현관을 통해 퇴장")
 
 	var save_path: String = game._save.path
@@ -220,6 +220,13 @@ func run() -> void:
 			DirAccess.remove_absolute(save_path + suffix)
 	print("부부 대화 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(int(failures > 0))
+
+func finish_transition(iris: Node) -> void:
+	await iris.finished
+	# 전환 직후 다음 입력이나 씬 해제가 이어져도 직전 문소리가 남지 않게 한다.
+	var door: AudioStreamPlayer = iris.get_node("DoorSound")
+	while door.playing:
+		await process_frame
 
 func check_meal(before_meal: Vector2, bring_chest: bool) -> void:
 	var room = game.get_node("HUD/CoupleRoom")
@@ -279,7 +286,7 @@ func check_meal(before_meal: Vector2, bring_chest: bool) -> void:
 		game.calendar.played_seconds = game.calendar.EVENING_START - game.calendar.HOUR_SECONDS / 60.0
 		key(KEY_SPACE)
 		if iris.mask.visible:
-			await iris.finished
+			await finish_transition(iris)
 		check(room.visible and not room.dining and room.is_physics_processing(), "17:59에 들어가도 식사 없이 집을 둘러봄")
 		walk(room, &"move_up", 46)
 		key(KEY_SPACE)
@@ -289,10 +296,11 @@ func check_meal(before_meal: Vector2, bring_chest: bool) -> void:
 		game._process(game.calendar.HOUR_SECONDS / 60.0)
 		check(game.calendar.hour == 18.0 and not room.dining, "18시가 되어도 강제로 식사하지 않음")
 	key(KEY_SPACE)
+	check(iris.get_node("DoorSound").playing == bring_chest, "식사 시작 시 현관을 통과할 때만 문소리 재생")
 	check(iris.mask.visible, "저녁에 현관 입장 또는 실내 대화로 식사에 참석")
 	if not iris.mask.visible:
 		return
-	await iris.finished
+	await finish_transition(iris)
 	check(room.dining and room.is_visible_in_tree() and room.host.visible and not room.is_physics_processing(), "식탁에서 세 사람이 식사하며 이동 잠금")
 	await process_frame
 	check(panel.get_node("%ThankHosts").has_focus() and panel.get_node("%PickGift").is_visible_in_tree(), "감사 인사가 기본 선택")
@@ -317,6 +325,11 @@ func check_meal(before_meal: Vector2, bring_chest: bool) -> void:
 	var answer := "installation" if bring_chest else "none"
 	for i in Dialogue.GIFT_REPLIES[answer].size():
 		check_story([Dialogue.EUNJU, Dialogue.GIFT_REPLIES[answer]], i, "선물에 맞는 인사")
+		var face := panel.get_node("Portrait").texture as AtlasTexture
+		var mood: int = Dialogue.EunjuMood.WELCOME
+		if bring_chest:
+			mood = Dialogue.EunjuMood.HAPPY if i == 0 else Dialogue.SeonghoMood.HAPPY
+		check(face != null and face.region.position.x == face.region.size.x * mood, "상자를 받으면 둘 다 기뻐하고 빈손이면 반갑게 맞이함")
 		key(KEY_SPACE)
 	check_story([Dialogue.EUNJU, Dialogue.DINNER], 0, "은주가 쪽파전을 권함")
 	key(KEY_SPACE)
@@ -329,7 +342,7 @@ func check_meal(before_meal: Vector2, bring_chest: bool) -> void:
 	check(inv.quantity("lunchbox") == 1 and player.stamina.current == 65, "식사와 답례 중복 방지")
 	key(KEY_SPACE)
 	if iris.mask.visible:
-		await iris.finished
+		await finish_transition(iris)
 	check(not room.visible and not panel.visible and not player.interaction_blocked and player.position == doorstep, "식사 후 현관 앞에서 조작 복귀")
 	key(KEY_TAB)
 	bag.choose(bag.bag_slots[inv.bag_index("lunchbox")])
@@ -360,7 +373,7 @@ func check_hesitant() -> void:
 	check(game.affinity.answer_for("couple_dinner") == "hesitant" and game.affinity.score("eunju") == 0 and game.affinity.score("seongho") == 0, "조심스럽게 수락하면 둘 다 중립")
 	check(game.get_node("AffinityFeedback").get_child_count() == 0, "중립은 호감 효과 없음")
 	for i in 2:
-		var expression := Dialogue.PLAYFUL_PORTRAIT if i == 1 else Dialogue.HAPPY_PORTRAIT
+		var expression := Dialogue.PORTRAIT if i == 0 else null
 		check_story([Dialogue.EUNJU, Dialogue.DINNER_REPLIES.hesitant], i, "조심스러운 수락에 부담을 덜어 주는 반응", expression)
 		key(KEY_SPACE)
 	await check_meal(before_meal, true)
@@ -487,7 +500,7 @@ func check_saved_gift(save_path: String) -> void:
 	key(KEY_SPACE)
 	var iris = game.get_node("HouseEntry")
 	if iris.mask.visible:
-		await iris.finished
+		await finish_transition(iris)
 	await process_frame
 	key(KEY_DOWN)
 	key(KEY_ENTER)
@@ -515,7 +528,7 @@ func check_saved_gift(save_path: String) -> void:
 	key(KEY_SPACE)
 	iris = game.get_node("HouseEntry")
 	if iris.mask.visible:
-		await iris.finished
+		await finish_transition(iris)
 	await process_frame
 	check(game.get_node("FirstGreeting/Dialogue/Speech").get_parsed_text() == tr(Dialogue.GIFT_REPLIES.rare_crop[0]), "재방문 시 선물을 또 요구하지 않고 반응부터 재개")
 	check(game.affinity.score("seongho") == 5 and game.get_node("AffinityFeedback").get_child_count() == 0, "선물 효과는 다시 적용하지 않음")
@@ -575,6 +588,8 @@ func check_story(story: Array, index: int, detail: String, expected: Texture2D =
 		var sheet := Dialogue.EUNJU_PORTRAIT if current == Dialogue.EUNJU else Dialogue.SEONGHO_PORTRAIT
 		var face := portrait.texture as AtlasTexture
 		check(face != null and face.atlas == sheet and face.region.size == Vector2(440, 440), detail + " · 화자의 단독 초상화 한 칸")
+		if story[1][index] in [Dialogue.TEASE_EUNJU, Dialogue.TOO_MUCH_FOOD]:
+			check(face != null and face.region.position.x == face.region.size.x * Dialogue.SeonghoMood.JOKING, "성호가 농담할 때 성호의 장난스러운 표정")
 	else:
 		check(portrait.texture == expected, detail + " · 대사에 맞는 부부 초상화")
 	check(portrait.size.x == (110 if expected == null else 138), detail + " · 단독과 공동 초상화 폭 전환")

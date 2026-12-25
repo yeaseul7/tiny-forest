@@ -15,6 +15,9 @@ extends Resource
 @export var weed_contacts := PackedVector2Array([Vector2(1, -3), Vector2(-3, -3), Vector2(5, -2), Vector2(-8, -8)])
 @export var weed_recoils := PackedVector2Array([Vector2(-8, -13), Vector2(6, -11), Vector2(-7, -12), Vector2(-4, -8)])
 
+## 원본 시트 기준 오른쪽 첫걸음에서 앞으로 뻗은 도구 손잡이의 보정량.
+@export var right_stride_grip := Vector2.ZERO
+
 ## 논리 픽셀. 기존 손 아이템 시트를 새 본체 손 위치에 맞추는 방향별 이동량.
 @export var carry_grip_shifts := PackedVector2Array()
 @export var work_grip_shifts: Dictionary[StringName, PackedVector2Array] = {}

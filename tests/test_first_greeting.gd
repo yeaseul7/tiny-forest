@@ -96,6 +96,7 @@ func click(at := Vector2(300, 360)) -> void:
 func finish_entry(game: Node) -> void:
 	var entry = game.get_node("HouseEntry")
 	check(entry.mask.visible, "현관 입력으로 원형 전환 시작")
+	check(entry.get_node("DoorSound").playing, "이장님 댁 출입 시 문소리 재생")
 	if entry.mask.visible:
 		await entry.finished
 
@@ -288,7 +289,7 @@ func run() -> void:
 	hint = intro.get_node("%Next")
 	check(game.affinity.score("headman") == 2 and game.get_node("AffinityFeedback").get_child_count() == 0, "이어서 할 때 호감도 중복 반영과 하트 재생 없음")
 	check(intro.phase == GREETING.Phase.OWN_FARM and not intro.get_node("%Reasons").visible and hint.is_visible_in_tree(), "재개하면 재선택 없이 같은 반응부터 표시")
-	check(game.inventory.quantity("workbench") == 0 and game.inventory.quantity("spinach_seed") == 0, "회관에서는 선물을 아직 받지 않음")
+	check(game.inventory.quantity("hoe") == 0 and game.inventory.quantity("workbench") == 0 and game.inventory.quantity("spinach_seed") == 0, "회관에서는 선물을 아직 받지 않음")
 	var dialogue_screen: Vector2
 	for expected in [GREETING.Phase.OWN_FARM_REPLY, GREETING.Phase.CHAT, GREETING.Phase.FOLLOW, GREETING.Phase.GUIDE]:
 		if expected == GREETING.Phase.GUIDE:
@@ -393,19 +394,19 @@ func run() -> void:
 	game = await open_farm()
 	intro = game.get_node("FirstGreeting")
 	check(intro.phase == GREETING.Phase.EAGER and game.affinity.score("headman") == 4 and not intro.get_node("%Impressions").visible, "농장 첫인상 답변 저장 후 다시 선택하지 않음")
-	for expected in [GREETING.Phase.EAGER_REPLY, GREETING.Phase.REMEMBER, GREETING.Phase.PRESENT, GREETING.Phase.WORKBENCH_GIFT]:
+	for expected in [GREETING.Phase.EAGER_REPLY, GREETING.Phase.REMEMBER, GREETING.Phase.PRESENT, GREETING.Phase.HOE_GIFT]:
 		key(KEY_SPACE)
 		check(intro.phase == expected, "첫인상 반응과 입주 선물 순서 · %s" % expected)
-	check(game.inventory.quantity("workbench") == 1 and game.inventory.quantity("spinach_seed") == 0 and game.inventory.slot_item(1) == "workbench", "제작대만 먼저 지급")
-	check_gift_popup(game, "workbench", "목조 제작대 1개 획득")
+	check(game.inventory.quantity("hoe") == 1 and game.inventory.quantity("spinach_seed") == 0 and game.inventory.slot_item(1) == "hoe", "호미만 먼저 지급")
+	check_gift_popup(game, "hoe", "호미 1개 획득")
 	click(Vector2(4, 4))
 	key(KEY_SPACE, true)
-	check(intro.phase == GREETING.Phase.WORKBENCH_GIFT and game.inventory.quantity("spinach_seed") == 0, "바깥 클릭과 키 반복으로 씨앗을 받지 않음")
-	check(game._save_game(), "제작대 선물 팝업에서 저장")
+	check(intro.phase == GREETING.Phase.HOE_GIFT and game.inventory.quantity("spinach_seed") == 0, "바깥 클릭과 키 반복으로 씨앗을 받지 않음")
+	check(game._save_game(), "호미 선물 팝업에서 저장")
 	game = await open_farm()
 	intro = game.get_node("FirstGreeting")
-	check(intro.phase == GREETING.Phase.WORKBENCH_GIFT and intro.player_name == "[b]나리" and game.inventory.quantity("workbench") == 1, "제작대 중복 지급 없이 복원")
-	check_gift_popup(game, "workbench", "목조 제작대 1개 획득")
+	check(intro.phase == GREETING.Phase.HOE_GIFT and intro.player_name == "[b]나리" and game.inventory.quantity("hoe") == 1, "호미 중복 지급 없이 복원")
+	check_gift_popup(game, "hoe", "호미 1개 획득")
 	await process_frame
 	click(intro.get_node("RecipePopup/%RecipeConfirm").get_global_rect().get_center())
 	check(intro.phase == GREETING.Phase.SEED_GIFT and game.inventory.quantity("spinach_seed") == 6, "확인을 누르면 다음 선물만 지급")
@@ -413,10 +414,13 @@ func run() -> void:
 	check(game._save_game(), "씨앗 선물 팝업에서 저장")
 	game = await open_farm()
 	intro = game.get_node("FirstGreeting")
-	check(intro.phase == GREETING.Phase.SEED_GIFT and game.inventory.quantity("spinach_seed") == 6 and game.inventory.quantity("workbench") == 1, "씨앗 선물 단계와 두 수량을 재실행 후 복원")
+	check(intro.phase == GREETING.Phase.SEED_GIFT and game.inventory.quantity("spinach_seed") == 6 and game.inventory.quantity("hoe") == 1, "씨앗 선물 단계와 두 수량을 재실행 후 복원")
 	check_gift_popup(game, "spinach_seed", "시금치 씨앗 6개 획득")
 	check(not game.active_request.is_visible_in_tree(), "부탁 대화가 끝나기 전에는 패널 숨김")
 	hint = intro.get_node("%Next")
+	key(KEY_SPACE)
+	check(intro.phase == GREETING.Phase.WORKBENCH_GIFT and game.inventory.slot_item(4) == "workbench", "마지막 선물은 5번 제작대")
+	check_gift_popup(game, "workbench", "목조 제작대 1개 획득")
 	key(KEY_SPACE)
 	check(intro.phase == GREETING.Phase.FIRST_CROP and game.inventory.slot_item(2) == "spinach_seed" and not intro.get_node("RecipePopup").visible and intro.get_node("Dialogue").visible, "씨앗 등록 후 Space로 대화 복귀")
 	key(KEY_SPACE)
@@ -466,11 +470,11 @@ func run() -> void:
 	check(not game.active_request.is_visible_in_tree(), "첫인사 직후 의뢰 패널 숨김")
 	await process_frame
 	origin = npc.position
-	click(bag.quick_slots[1].get_global_rect().get_center())
+	click(bag.quick_slots[4].get_global_rect().get_center())
 	game._process(0)
 	var placement_plaque: Control = bag.get_node("%PlacementPanel/Plaque")
 	var placement_hint: Label = bag.get_node("%PlacementOverlay/WorkbenchHint")
-	check(game.inventory.selected_slot == 1 and placement_plaque.is_visible_in_tree() and not placement_plaque.tooltip_text.is_empty(), "슬롯 클릭으로 설치 조작 표시")
+	check(game.inventory.selected_slot == 4 and placement_plaque.is_visible_in_tree() and not placement_plaque.tooltip_text.is_empty(), "슬롯 클릭으로 설치 조작 표시")
 	check(placement_hint.is_visible_in_tree() and placement_hint.mouse_filter == Control.MOUSE_FILTER_IGNORE, "마우스를 올리지 않아도 첫 설치 조건 표시")
 	check(not npc.visible and not keeper.visible, "첫 설치 모드에 들어간 즉시 두 주민을 함께 숨김")
 	check_placement_directions(game)
@@ -503,7 +507,7 @@ func run() -> void:
 	game = await open_farm()
 	check(not game.get_node("FirstGreeting").visible and game.get_node("Farm/Player").position.distance_to(saved_foot) < 1.0, "일반 저장은 기존 위치에서 재개")
 	check(not game.active_request.is_visible_in_tree() and not game.get_node("Farm/Headman/RequestMarker").visible, "설치 전 저장에서 의뢰와 느낌표 숨김 유지")
-	game.inventory.select_slot(1)
+	game.inventory.select_slot(4)
 	var actor = game.get_node("Farm/Player")
 	actor.get_node("Tilling").clear_mouse_target()
 	npc = game.get_node("Farm/Headman")
@@ -746,12 +750,16 @@ func check_request_chain(game: Node) -> void:
 	visitor.wait_at_home()
 	var player = game.get_node("Farm/Player")
 	var threshold: Vector2 = game.grid.headman_door
+	var bgm: AudioStreamPlayer = game.get_node("SeasonMusic")
+	var outdoor_track := bgm.stream
+	var room_track := preload("res://assets/audio/sunlight_on_the_floorboards.mp3")
 	player.position = threshold
 	player.facing = Vector2i.UP
 	player.get_node("Tilling").clear_mouse_target()
 	key(KEY_SPACE)
 	await finish_entry(game)
 	var interior = greeting.get_node("Interior")
+	check(bgm.stream == room_track and room_track.loop, "이장님 댁 입장 시 전용 배경음 반복")
 	await finish_dialogue(greeting)
 	check(interior.is_visible_in_tree() and interior.is_physics_processing(), "현관에서 이장님 댁에 들어가면 마루를 걸을 수 있음")
 	var ambient = greeting.get_node("AmbientBubble")
@@ -775,6 +783,7 @@ func check_request_chain(game: Node) -> void:
 	check(not skip.is_visible_in_tree() and not decline.is_visible_in_tree(), "평소 대화에 의뢰 선택지 없음")
 	await finish_dialogue(greeting)
 	check(greeting.get_node("Interior").host._talk_motion == null, "실내 대화를 닫으면 끄덕임 정리")
+	check(bgm.stream == room_track, "실내 대화 후에도 이장님 댁 배경음 유지")
 	check(not game.get_node("Farm/FarmView").shopkeeper.visible, "제작법을 배워도 상점 주인은 밭에 오지 않음")
 	walk_in_room(interior, &"move_down", 56)
 	check(interior.doorway.has_point(interior.guest.position), "이장님 곁에서 걸어서 현관으로 돌아옴")
@@ -782,6 +791,7 @@ func check_request_chain(game: Node) -> void:
 	await finish_entry(game)
 	await process_frame
 	check(not interior.visible and not player.interaction_blocked and player.position == threshold, "같은 현관으로 나와서 농장 조작 복귀")
+	check(bgm.stream == outdoor_track, "이장님 댁 퇴장 시 계절 배경음 복귀")
 	inv.add_item("spinach", 2, "spinach")
 	inv.add_item("red_spinach", 1, "spinach")
 	check(inv.quantity("spinach") == 2 and inv.quantity("red_spinach") == 1 and inv.money == 0 and not greeting.can_report_request(inv), "세 포기를 수확해도 보고나 정산 없음")
@@ -897,6 +907,7 @@ func check_request_chain(game: Node) -> void:
 	check(shop.page == shop.Page.BARGAIN and inv.paid_request_amount(GREETING.ShopOrder.RECEIPT) == 0, "첫 주문도 확정 전에는 미정산")
 	check(game.affinity.score("shopkeeper") == initial_affinity, "처음 거절한 뒤 재수락·일반 판매·가격 제안으로 점수를 얻지 않음")
 	shop.get_node("%AcceptPrice").pressed.emit()
+	check(game.get_node("RequestPayment/RewardSound").playing and not shop.get_node("%Chime").playing, "첫 납품은 일반 판매음과 겹치지 않고 보상음만 재생")
 	check(game.affinity.score("shopkeeper") == initial_affinity + 2, "첫 납품 정산 시 상점 주인 호감도 +2")
 	check(inv.paid_request_amount(GREETING.ShopOrder.RECEIPT) == 120, "카운터에서 일반 두 포기와 붉은 시금치 한 포기 납품")
 	check(not deliver.is_visible_in_tree() and shop.get_node("%Speech").text == "싱싱하네요! 고마워요, 나리님!", "납품 직후 채소 감사 인사 표시")

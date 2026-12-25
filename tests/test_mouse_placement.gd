@@ -125,7 +125,7 @@ func check_bed_side_workbench() -> void:
 	stand(edge)
 	player.facing = Vector2i.DOWN
 	work.clear_mouse_target()
-	key(KEY_2)
+	key(KEY_5)
 	key(KEY_SPACE)
 	check(grid.bench_bounds.has_point(grid.cell_center(bench)) and grid.at_workbench(player.position), "농지에 서서 바로 옆 잔디에 제작대 설치")
 	player.facing = Vector2i.UP
@@ -257,7 +257,7 @@ func check_path_placement() -> void:
 		return
 	var standing := road + Vector2i.DOWN * 2
 	stand(standing)
-	key(KEY_2)
+	key(KEY_5)
 	key(KEY_R)
 	var bench = farm.get_node("Workbench")
 	hover(screen_at(road))
@@ -308,7 +308,7 @@ func run() -> void:
 	var bench = farm.get_node("Workbench")
 	var standing := Vector2i(7, 7)
 	stand(standing)
-	key(KEY_2)
+	key(KEY_5)
 	var target := standing + Vector2i.RIGHT
 	hover(screen_at(target))
 	bench._process(0)

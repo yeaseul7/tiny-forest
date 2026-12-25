@@ -19,6 +19,9 @@ const FIRE_LINES := [
 	"불 피우게 되면 나도 한번 불러 줘.",
 	"…그냥, 장작불 보는 걸 좋아하거든.",
 ]
+const HOUSE_RAIN := "……물은 안 새고?"
+const HOUSE_TENT := "……아직도 여기서 자는 거야?"
+const HOUSE_DONE := ["……다 됐어.", "문도 잘 닫히고, 비가 와도 물은 안 샐 거야.", "네 짐은 안에 옮겨 뒀어.", "어때? 마음에 들어?"]
 enum Step { IDLE, ARRIVE, TALK, LEAVE }
 var step := Step.IDLE
 var remaining := 0.0
@@ -34,7 +37,6 @@ var _dialogue: CanvasLayer
 var _start: Vector2
 var _end: Vector2
 var _lines: Array
-var _time := 0.0
 var _retry := 0.0
 signal started
 signal finished
@@ -110,16 +112,15 @@ func tick(delta: float, available: bool, fire_visit_time: bool) -> void:
 	elif house_topic != "":
 		visiting_house = true
 		if house_topic == "house_offer":
-			_lines = ["……물은 안 새고?" if grid.raining else "……아직도 여기서 자는 거야?", "여기서 계속 지낼 생각이면 슬슬 집을 짓는 게 좋을 것 같은데."]
+			_lines = [HOUSE_RAIN if grid.raining else HOUSE_TENT, "여기서 계속 지낼 생각이면 슬슬 집을 짓는 게 좋을 것 같은데."]
 		else:
-			_lines = ["……다 됐어.", "문도 잘 닫히고, 비가 와도 물은 안 샐 거야.", "네 짐은 안에 옮겨 뒀어.", "어때? 마음에 들어?"]
+			_lines = HOUSE_DONE
 	else:
 		return
 	if not _find_space(grid, here):
 		_retry = 0.5
 		return
 	step = Step.ARRIVE
-	_time = 0.0
 	_player.greeting_open = true
 	_player.face_guide(_end)
 	actor.position = _start
@@ -152,12 +153,12 @@ func _find_space(grid: RefCounted, here: Vector2i) -> bool:
 	return false
 
 func _advance(delta: float) -> void:
-	_time += delta
 	match step:
 		Step.ARRIVE, Step.LEAVE:
 			var target := _end if step == Step.ARRIVE else _start
-			actor.walk(_time * 10.0, target - actor.position)
+			var previous := actor.position
 			actor.position = actor.position.move_toward(target, _player.grid.tile_size * 2.7 * delta)
+			actor.walk_by(actor.position - previous, _player.grid.tile_size)
 			actor.modulate.a = minf(1.0, actor.position.distance_to(_start) / (_player.grid.tile_size * 0.6))
 			if actor.position == target:
 				if step == Step.LEAVE:
@@ -176,9 +177,8 @@ func _say() -> void:
 		pending_reply = "fire_reply"
 	actor.start_talking(_player)
 	_player.face_guide(actor.position)
-	_dialogue.guest_dialogue("우디", _dialogue.woody_portrait(_dialogue.WoodyMood.HAPPY), PackedStringArray(_lines), _leave)
+	_dialogue.guest_dialogue("우디", _dialogue.WOODY_PORTRAITS, PackedStringArray(_lines), _leave)
 
 func _leave() -> void:
 	actor.stop_talking()
 	step = Step.LEAVE
-	_time = 0.0

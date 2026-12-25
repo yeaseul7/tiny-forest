@@ -25,6 +25,7 @@ extends Resource
 @export var bed_rim: Texture2D
 @export var footpath: Texture2D
 @export var meadow_details: Texture2D
+@export var mossy_rock: Texture2D
 @export var snowman: Texture2D
 @export var christmas_trees: Texture2D
 @export var cherry_trees: Texture2D

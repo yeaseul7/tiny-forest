@@ -18,7 +18,7 @@ func run() -> void:
 	woody.advance_idle(2.0)
 	check(woody._talk_motion != null and not woody.is_acting(), "도끼를 내려놓고 뒷머리를 긁는다")
 	woody._talk_motion._process(0.6)
-	check(woody._talk_motion._hand.visible and woody.position == foot, "우디의 손만 올리고 발은 고정")
+	check(woody._pose.texture == woody.pose_frames.get_frame_texture(&"gesture", 2) and woody.position == foot, "우디의 손만 올리고 발은 고정")
 	player.position = foot + Vector2.DOWN * 160
 	game._update_resident_ambient(0.1)
 	check(woody._talk_motion == null and woody._pose.material == null, "플레이어가 떠나면 제스처와 말풍선 함께 제거")
@@ -27,6 +27,10 @@ func run() -> void:
 	shop.explore()
 	game._update_resident_ambient(2.6)
 	check(shop.host._talk_motion._kind == Speech.Kind.WAVE, "계산대에서 말풍선과 손 흔들기")
+	shop.host._talk_motion._process(0.6)
+	check(shop.host._pose.texture == shop.host.pose_frames.get_frame_texture(&"gesture", 2), "사장님이 전용 프레임으로 손을 흔든다")
+	shop.host._talk_motion._process(1.2)
+	check(shop.host._pose.texture == shop.host.pose_frames.get_frame_texture(&"idle", 0), "한 번 인사하고 대기로 복귀")
 	game._talk_at_shop_counter()
 	check(shop.host._talk_motion != null and not shop.host._ambient, "직접 말하면 인사 동작으로 전환")
 	await create_timer(0.65).timeout

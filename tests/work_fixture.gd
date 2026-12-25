@@ -11,9 +11,12 @@ static func finish_walk(game: Node) -> void:
 static func finish_scene(game: Node) -> void:
 	var tree := game.get_tree()
 	for sound in game.find_children("*", "AudioStreamPlayer", true, false):
-		if not is_instance_valid(sound) or not sound.stream is AudioStreamWAV:
+		if not is_instance_valid(sound):
 			continue
-		if sound.stream.loop_mode != AudioStreamWAV.LOOP_DISABLED:
+		if sound.stream is AudioStreamWAV:
+			if sound.stream.loop_mode != AudioStreamWAV.LOOP_DISABLED:
+				continue
+		elif not sound.stream is AudioStreamMP3 or sound.stream.loop:
 			continue
 		while is_instance_valid(sound) and sound.playing and not sound.stream_paused:
 			await tree.process_frame

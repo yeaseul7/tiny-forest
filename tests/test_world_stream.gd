@@ -133,6 +133,9 @@ func check_tree_activation() -> void:
 	check(not tree.is_inside_tree() and not grid.tree_feet.has(cell) and not view.forest_trees.has(cell), "생성 중인 나무의 충돌과 벌목 대상 비활성")
 	stream._build_rows(key, stream.chunk_size / 2)
 	check(tree.is_visible_in_tree() and grid.tree_feet.has(cell) and view.forest_trees[cell] == tree, "표시 프레임에 줄기 충돌과 벌목 대상 활성")
+	check(stream.y_sort_enabled and chunk.y_sort_enabled and tree.z_index == game.get_node("Farm/Player").z_index, "숲 청크의 나무도 주민·플레이어와 같은 발선 정렬")
+	var contact := tree.get_node("GroundShadow") as Sprite2D
+	check((contact.transform * contact.get_rect()).has_point(Vector2.ZERO) and contact.position.y == tree.get_node("SunShadow").position.y, "숲의 뿌리와 두 그림자의 접점 일치")
 	var foot := tree.position
 	var pixel: float = grid.tile_size / 32.0
 	var start := foot + Vector2(-18, -6) * pixel

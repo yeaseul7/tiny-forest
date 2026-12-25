@@ -4773,3 +4773,153 @@ msgstr "Labor"
 
 msgid "큰 나무를 베어 단단한 목재를 얻고 그루터기를 뽑아요."
 msgstr "Fell large trees for hardwood and remove stumps."
+
+msgid "복숭아 묘목"
+msgstr "Peach sapling"
+
+msgid "5일이면 자라요. 여름에는 3일마다 복숭아가 열려요."
+msgstr "Grows in 5 days. Bears peaches every 3 days in summer."
+
+msgid "복숭아"
+msgstr "Peach"
+
+msgid "여름에 나무에서 딴 복숭아예요."
+msgstr "A peach picked in summer."
+
+msgid "오디"
+msgstr "Mulberry"
+
+msgid "여름에 뽕나무 아래에서 주워요."
+msgstr "Gather under mulberry trees in summer."
+
+msgid "E · 복숭아 따기"
+msgstr "E · Pick peach"
+
+msgid "E · 오디 줍기"
+msgstr "E · Gather mulberries"
+
+msgid "Shift+E · 묘목 회수"
+msgstr "Shift+E · Recover sapling"
+
+msgid "매실"
+msgstr "Green plum"
+
+msgid "매실 묘목"
+msgstr "Green plum sapling"
+
+msgid "5일이면 자라요. 봄에는 3일마다 열매가 열려요."
+msgstr "Grows in 5 days. Bears fruit every 3 days in spring."
+
+msgid "봄에 나무에서 딴 매실이에요."
+msgstr "Picked fresh in spring."
+
+msgid "사과"
+msgstr "Apple"
+
+msgid "사과 묘목"
+msgstr "Apple sapling"
+
+msgid "7일이면 자라요. 가을에는 3일마다 열매가 열려요."
+msgstr "Grows in 7 days. Bears fruit every 3 days in autumn."
+
+msgid "가을에 나무에서 딴 사과예요."
+msgstr "Picked fresh in autumn."
+
+msgid "감"
+msgstr "Persimmon"
+
+msgid "감 묘목"
+msgstr "Persimmon sapling"
+
+msgid "7일이면 자라요. 가을에는 4일마다 열매가 열려요."
+msgstr "Grows in 7 days. Bears fruit every 4 days in autumn."
+
+msgid "가을에 나무에서 딴 감이에요."
+msgstr "Picked fresh in autumn."
+
+msgid "유자"
+msgstr "Yuzu"
+
+msgid "유자 묘목"
+msgstr "Yuzu sapling"
+
+msgid "7일이면 자라요. 겨울에는 4일마다 열매가 열려요."
+msgstr "Grows in 7 days. Bears fruit every 4 days in winter."
+
+msgid "겨울에 나무에서 딴 유자예요."
+msgstr "Picked fresh in winter."
+
+msgid "E · %s 따기"
+msgstr "E · Pick %s"
+
+msgid "과일 바구니"
+msgstr "Fruit basket"
+
+msgid "과일 따는 장대"
+msgstr "Fruit picker"
+
+msgid "E로 상하좌우의 익은 과일을 한 번에 따요."
+msgstr "Press E to pick ripe fruit on all four sides."
+
+msgid "E로 앞 두 칸 안의 가까운 과일을 따요."
+msgstr "Press E to pick the nearest fruit up to 2 tiles ahead."
+
+msgid "E · 과수 %d그루 수확"
+msgstr "E · Harvest trees ×%d"
+
+msgid "채집 바구니"
+msgstr "Foraging basket"
+
+msgid "E로 상하좌우의 산과일을 한 번에 담아요."
+msgstr "Press E to gather wild fruit on all four sides."
+
+msgid "E · 산과일 %d곳 채집"
+msgstr "E · Gather wild fruit ×%d"
+
+msgid "E · %s 채집"
+msgstr "E · Gather %s"
+
+msgid "산벚 열매"
+msgstr "Wild cherry"
+
+msgid "봄에 숲 가장자리의 가지에 열려요."
+msgstr "Grows at the forest edge in spring."
+
+msgid "복분자"
+msgstr "Black raspberry"
+
+msgid "여름에 덤불 속에서 검게 익어요."
+msgstr "Ripens to black in summer brambles."
+
+msgid "머루"
+msgstr "Wild grape"
+
+msgid "가을에 숲속 덩굴에 송이로 열려요."
+msgstr "Grows in clusters on forest vines in autumn."
+
+msgid "찔레 열매"
+msgstr "Rose hip"
+
+msgid "겨울에 눈 쌓인 가시덤불에서 찾아요."
+msgstr "Found on snowy thornbushes in winter."
+
+msgid "내가 쓰던 호미일세. 아직 쓸 만하니 잘 쓰게나."
+msgstr "Here’s my old hand hoe. It’s got plenty of life left!"
+
+msgid "호미를 꺼내 볼까요?"
+msgstr "Let’s take out the hand hoe!"
+
+msgid "시금치 씨앗을 골라 주세요."
+msgstr "Select the spinach seeds."
+
+msgid "물뿌리개를 꺼내 볼까요?"
+msgstr "Let’s get the watering can!"
+
+msgid "다 자랐어요! 호미로 거둬 볼까요?"
+msgstr "It’s ripe! Try the hand hoe."
+
+msgid "손도끼 재료로 나뭇가지 %d개와 돌멩이 %d개를 모아 봐요!"
+msgstr "Gather %d twigs and %d pebbles for a hatchet."
+
+msgid "제작대의 ‘도구’에서 손도끼를 만들어 봐요!"
+msgstr "Make a hatchet under Tools at the workbench!"

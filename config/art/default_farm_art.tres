@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://cobgx3l4tyhc0" path="res://assets/terrain/untilled.png" id="8"]
 [ext_resource type="Texture2D" uid="uid://bkq1m0mc6vceq" path="res://assets/structures/woodland_trees.png" id="11"]
 [ext_resource type="Texture2D" uid="uid://bxtylx6xsmvic" path="res://assets/structures/wooden_fence.png" id="12"]
+[ext_resource type="Texture2D" path="res://assets/terrain/mossy_rock.png" id="mossy_rock"]
 [ext_resource type="Texture2D" uid="uid://fj006ihxl8v4" path="res://assets/terrain/meadow_details.png" id="13"]
 [ext_resource type="Texture2D" uid="uid://nkubs737jp0d" path="res://assets/terrain/seasons/autumn/bed_rim.png" id="autumn_bed_rim"]
 [ext_resource type="Texture2D" uid="uid://onvawswjisbh" path="res://assets/effects/seasons/autumn/cherry_petal.png" id="autumn_cherry_leaf"]
@@ -83,7 +84,6 @@ shader = ExtResource("building_tone")
 shader_parameter/saturation = 0.78
 shader_parameter/shadow_color = Color(0.065, 0.052, 0.03, 1)
 shader_parameter/highlight_color = Color(0.96, 0.94, 0.85, 1)
-shader_parameter/woody_roof_tint = Color(0, 0, 0, 0)
 
 [resource]
 script = ExtResource("1")
@@ -144,6 +144,7 @@ seasonal_textures = Dictionary[String, Dictionary]({
 bed_rim = ExtResource("rim")
 footpath = ExtResource("path")
 meadow_details = ExtResource("13")
+mossy_rock = ExtResource("mossy_rock")
 cherry_trees = ExtResource("cherry")
 spring_flowers = ExtResource("flowers")
 trees = ExtResource("11")

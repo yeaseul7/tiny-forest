@@ -26,7 +26,7 @@ func check_first_walk() -> void:
 	root.add_child(game)
 	var player = game.get_node("Farm/Player")
 	var preview = game.get_node("Farm/Workbench")
-	tap(KEY_2)
+	tap(KEY_5)
 	Input.action_press("move_left")
 	for frame in 20:
 		player._physics_process(1.0 / 60.0)
@@ -47,12 +47,12 @@ func check_gate() -> void:
 	var reason: Label = game.get_node("HUD/PlacementReason")
 	var post: Vector2i = grid.bed_rect.end + Vector2i.LEFT
 	game.inventory.add_item(grid.FENCE_ITEM)
-	game.inventory.assign_slot(4, grid.FENCE_ITEM)
-	game.inventory.select_slot(4)
+	game.inventory.assign_slot(5, grid.FENCE_ITEM)
+	game.inventory.select_slot(5)
 	check(grid.install_fence(post, post + Vector2i.DOWN, game.inventory), "제작대와 겹칠 울타리 직접 설치")
 	player.position = grid.cell_center(grid.bed_rect.end + Vector2i(-1, 1))
 	player.facing = Vector2i.UP
-	tap(KEY_2)
+	tap(KEY_5)
 	preview._process(0)
 	check(not preview._allowed and reason.visible and reason.text == "울타리와 겹칩니다.", "입구 오른쪽 울타리의 빨간 테두리와 사유")
 	game._process(0)
@@ -115,8 +115,8 @@ func check_placement(look: Vector2i, rotation: int) -> void:
 	var standing := Vector2i(7, 7)
 	player.position = grid.cell_center(standing)
 	player.facing = look
-	tap(KEY_2)
-	check(not player.inventory_open and inv.selected_slot == 1 and inv.selected_id() == grid.BENCH_ITEM, "가방을 열지 않고 숫자 2로 시작 제작대 선택")
+	tap(KEY_5)
+	check(not player.inventory_open and inv.selected_slot == 4 and inv.selected_id() == grid.BENCH_ITEM, "가방을 열지 않고 숫자 5로 시작 제작대 선택")
 	for turn in rotation:
 		tap(KEY_R)
 	var first := standing + look
@@ -147,7 +147,7 @@ func check_placement(look: Vector2i, rotation: int) -> void:
 	tap(KEY_1)
 	preview._process(0)
 	check(not preview.visible and inv.quantity(grid.BENCH_ITEM) == 1, label + "슬롯 전환으로 설치 취소·수량 보존")
-	tap(KEY_2)
+	tap(KEY_5)
 	preview._process(0)
 	var frame: Texture2D = preview.texture
 	check(frame == preview._views.get_frame_texture(&"default", rotation), label + "R 회전 원화")
@@ -156,12 +156,17 @@ func check_placement(look: Vector2i, rotation: int) -> void:
 	tap(KEY_SPACE)
 	check(grid.bench_bounds == bounds and inv.quantity(grid.BENCH_ITEM) == 0, label + "Space 설치 위치와 소비")
 	check(player.stamina.current == 99, label + "성공한 설치 한 번만 기력 차감")
-	check(inv.slot_item(1).is_empty() and inv.bag_index(grid.BENCH_ITEM) == -1, label + "설치 후 2번 슬롯과 가방에 제작대가 남지 않는다")
+	check(inv.slot_item(4).is_empty() and inv.bag_index(grid.BENCH_ITEM) == -1, label + "설치 후 5번 슬롯과 가방에 제작대가 남지 않는다")
 	check(preview.texture == frame and preview.position + preview.offset * preview.scale == bounds.get_center() and not preview._overlay.visible, label + "설치 후 원화와 중심 유지")
+	check(preview.z_index == player.z_index and preview.position.y <= bounds.end.y, label + "제작대 앞에 설 때 가려지지 않음")
+	check(preview.get_node("GroundShadow").visible and preview.get_node("SunShadow").visible, label + "설치된 제작대의 두 그림자 표시")
 	for cell: Vector2i in [first, second]:
 		check(not grid.can_move(cell + side, cell), label + "설치 후 두 칸에 진입 차단")
 	check(grid.can_move(first + side, second + side), label + "제작대 옆 두 칸은 통행 가능")
 	check_installed_focus(game, [first, second], label)
+	grid.bench_bounds = Rect2()
+	grid.workbench_changed.emit()
+	check(not preview.get_node("GroundShadow").visible and not preview.get_node("SunShadow").visible, label + "회수 후 미리보기에 그림자가 남지 않음")
 	game.free()
 
 func check(condition: bool, message: String) -> void:

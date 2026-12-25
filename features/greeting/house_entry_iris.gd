@@ -8,9 +8,11 @@ func _ready() -> void:
 	set_process_input(false)
 	get_viewport().size_changed.connect(_fit_mask)
 
-func play(change_location: Callable, on_arrival := Callable()) -> void:
+func play(change_location: Callable, on_arrival := Callable(), play_door := false) -> void:
 	if mask.visible:
 		return
+	if play_door:
+		$DoorSound.play()
 	_fit_mask()
 	_set_aperture(1.0)
 	mask.show()

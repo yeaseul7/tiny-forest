@@ -19,8 +19,9 @@ enum Phase {
 	ARRIVAL = 13, REASON, CITY_LIFE, OWN_FARM, FRESH_START,
 	EASY_LIFE, OWN_FARM_REPLY, CITY_REPLY, EASY_REPLY, CHAT, FOLLOW, GUIDE,
 	FARM, UNTENDED, LOOK, SOIL, IMPRESSION, EAGER, EAGER_REPLY, UNSURE, UNSURE_REPLY,
-	UNTIDY, UNTIDY_REPLY, REMEMBER, PRESENT, TASTE, THREE, LEAVE, GOODBYE,
+	UNTIDY, UNTIDY_REPLY, REMEMBER, PRESENT, TASTE, THREE, LEAVE, GOODBYE, HOE_GIFT,
 }
+const INTRO_GIFTS := {Phase.HOE_GIFT: "hoe", Phase.SEED_GIFT: "spinach_seed", Phase.WORKBENCH_GIFT: "workbench"}
 # 구버전 저장 판독 전용
 enum Feast { NOT_OFFERED, ACTIVE, DELIVERED }
 # 이장님의 김장 이벤트는 농사 경험치와 별도로 진행한다.
@@ -77,6 +78,13 @@ const Visits := preload("res://features/greeting/woody_visits.gd")
 const WOODY_MOODS := {
 	Visits.BLOCK_LINES[0]: WoodyMood.SURPRISED,
 	Visits.FIRE_LINES[0]: WoodyMood.HAPPY,
+	Visits.HOUSE_RAIN: WoodyMood.WORRIED,
+	Visits.HOUSE_TENT: WoodyMood.WORRIED,
+	Visits.HOUSE_DONE[0]: WoodyMood.HAPPY,
+	Visits.HOUSE_DONE[-1]: WoodyMood.HAPPY,
+	ResidentLines["woody.tent"]: WoodyMood.WORRIED,
+	ResidentLines["woody.praise"]: WoodyMood.HAPPY,
+	ResidentLines["woody.together"]: WoodyMood.HAPPY,
 	WOODY_HELLO: WoodyMood.HAPPY,
 	WOODY_AXE_REACTION: WoodyMood.SURPRISED,
 	WOODY_FIRST_CHOP: WoodyMood.SURPRISED,
@@ -166,6 +174,7 @@ const LINES := {
 	Phase.UNTIDY_REPLY: "그래도 한 고랑씩 손을 보다 보면 금세 정이 들 걸세.",
 	Phase.REMEMBER: "아차, 내 정신 좀 보게.",
 	Phase.PRESENT: "자네 주려고 챙겨 온 게 있다네.",
+	Phase.HOE_GIFT: "내가 쓰던 호미일세. 아직 쓸 만하니 잘 쓰게나.",
 	Phase.WORKBENCH_GIFT: "이것저것 만들 일이 많을 테니 요긴하게 쓰게나.",
 	Phase.SEED_GIFT: "아, 시금치 씨앗도 좀 챙겨 왔네.",
 	Phase.FIRST_CROP: "시금치는 처음 농사짓는 사람도 기르기 수월하다네.",
@@ -222,42 +231,44 @@ var gift_settings: Resource
 var _window_size := Vector2i.ZERO
 var _visit_lines := PackedStringArray()
 var _offering_kimjang := false
+var _reply_mood := -1
 
+# 답변 ID, 선택지, 반응 대사, 해당 주민의 첫 반응 표정. 호감도 점수와는 별개다.
 const REPLIES := {
 	"poppy": [
-		["kind", "괜찮아요. 뽀삐도 나물이 좋은가 봐요!", "아이고, 내 옆에서 나물 다듬는 걸 하도 봐서 그런가 봐. 허허."],
-		["worried", "다음엔 작물도 먹을까 봐 걱정돼요.", "그렇지. 애써 키운 걸 한입에 꿀꺽하면 어쩐대."],
-		["scold", "강아지 단속 좀 하세요.", "…그래. 내가 잘 살폈어야 했는데. 미안하구나."],
+		["kind", "괜찮아요. 뽀삐도 나물이 좋은가 봐요!", "아이고, 내 옆에서 나물 다듬는 걸 하도 봐서 그런가 봐. 허허.", Sundeok.Mood.WELCOME],
+		["worried", "다음엔 작물도 먹을까 봐 걱정돼요.", "그렇지. 애써 키운 걸 한입에 꿀꺽하면 어쩐대.", Sundeok.Mood.WORRIED],
+		["scold", "강아지 단속 좀 하세요.", "…그래. 내가 잘 살폈어야 했는데. 미안하구나.", Sundeok.Mood.WORRIED],
 	],
 	"poppy_fenced": [
-		["kind", "뽀삐는 언제든 놀러 와도 돼요!", "그 말 들었니, 뽀삐야? 다음엔 할미랑 같이 오자꾸나."],
-		["worried", "울타리를 세워 두길 잘했네요.", "그러게. 밭은 무사한데 울타리가 봉변을 당했네. 허허."],
-		["scold", "강아지 단속 좀 하세요.", "…그래. 내가 잘 살폈어야 했는데. 미안하구나."],
+		["kind", "뽀삐는 언제든 놀러 와도 돼요!", "그 말 들었니, 뽀삐야? 다음엔 할미랑 같이 오자꾸나.", Sundeok.Mood.WELCOME],
+		["worried", "울타리를 세워 두길 잘했네요.", "그러게. 밭은 무사한데 울타리가 봉변을 당했네. 허허.", Sundeok.Mood.SMILE],
+		["scold", "강아지 단속 좀 하세요.", "…그래. 내가 잘 살폈어야 했는데. 미안하구나.", Sundeok.Mood.WORRIED],
 	],
 	"kimjang": [
-		["accept", "그럼요! 제가 준비할게요.", "허허, 자네가 있으니 한시름 놓이는구먼."],
-		["hesitant", "조금 걸려도 해 볼게요.", "급할 것 없네. 김장이야 다 같이 하는 거지."],
-		["decline", "이번에는 어려울 것 같아요.", "괜찮네. 자네 밭부터 잘 돌보게나."],
+		["accept", "그럼요! 제가 준비할게요.", "허허, 자네가 있으니 한시름 놓이는구먼.", HeadmanMood.LAUGH],
+		["hesitant", "조금 걸려도 해 볼게요.", "급할 것 없네. 김장이야 다 같이 하는 거지.", HeadmanMood.NORMAL],
+		["decline", "이번에는 어려울 것 같아요.", "괜찮네. 자네 밭부터 잘 돌보게나.", HeadmanMood.NORMAL],
 	],
 	"house_offer": [
-		["kind", "우디가 지어 줄 수 있어?", "……뭐, 그런 게 내 일이니까."],
-		["wait", "아직은 텐트도 괜찮아.", "그래. 천천히 생각해 봐."],
-		["rude", "집 지으라고 영업하러 온 거야?", "……그냥 걱정돼서 온 건데."],
+		["kind", "우디가 지어 줄 수 있어?", "……뭐, 그런 게 내 일이니까.", WoodyMood.SURPRISED],
+		["wait", "아직은 텐트도 괜찮아.", "그래. 천천히 생각해 봐.", WoodyMood.NEUTRAL],
+		["rude", "집 지으라고 영업하러 온 거야?", "……그냥 걱정돼서 온 건데.", WoodyMood.WORRIED],
 	],
 	"house_done": [
-		["thanks", "정말 마음에 들어. 고마워!", "……그래? 다행이네."],
-		["home", "이제야 내 집이 생겼네.", "응. 이제 네 집이야."],
-		["rude", "생각보다 별거 없네.", "……나름 신경 썼는데."],
+		["thanks", "정말 마음에 들어. 고마워!", "……그래? 다행이네.", WoodyMood.HAPPY],
+		["home", "이제야 내 집이 생겼네.", "응. 이제 네 집이야.", WoodyMood.NEUTRAL],
+		["rude", "생각보다 별거 없네.", "……나름 신경 썼는데.", WoodyMood.WORRIED],
 	],
 	"block_reply": [
-		["praise", "우디는 정말 못 만드는 게 없네요!", "어? 뭐… 이 정도는 별거 아니야."],
-		["thanks", "고마워요. 잘 써 볼게요.", "응. 손 조심하고."],
-		["simple", "생각보다 간단하네요.", "…보기엔 그렇지."],
+		["praise", "우디는 정말 못 만드는 게 없네요!", "어? 뭐… 이 정도는 별거 아니야.", WoodyMood.SURPRISED],
+		["thanks", "고마워요. 잘 써 볼게요.", "응. 손 조심하고.", WoodyMood.NEUTRAL],
+		["simple", "생각보다 간단하네요.", "…보기엔 그렇지.", WoodyMood.NEUTRAL],
 	],
 	"fire_reply": [
-		["together", "그럼 다음에 같이 불멍해요!", "…그래. 장작은 내가 좀 가져올게."],
-		["curious", "우디도 불멍을 좋아하는군요?", "응. 가만히 보고 있으면 마음이 편해져."],
-		["alone", "저는 혼자 있는 게 더 좋아요.", "아… 그렇구나. 알겠어."],
+		["together", "그럼 다음에 같이 불멍해요!", "…그래. 장작은 내가 좀 가져올게.", WoodyMood.HAPPY],
+		["curious", "우디도 불멍을 좋아하는군요?", "응. 가만히 보고 있으면 마음이 편해져.", WoodyMood.NEUTRAL],
+		["alone", "저는 혼자 있는 게 더 좋아요.", "아… 그렇구나. 알겠어.", WoodyMood.WORRIED],
 	],
 }
 
@@ -493,6 +504,8 @@ func ask_poppy(grandma: Node, saved_answer: String, done: Callable, fenced := fa
 		for reply: Array in REPLIES[topic]:
 			if reply[0] == saved_answer:
 				lines = PackedStringArray([reply[2]])
+				_reply_mood = reply[3]
+				break
 	guest_dialogue(grandma.SPEAKER, grandma.PORTRAIT, lines, done, "", true)
 
 func _reply_event() -> String:
@@ -737,23 +750,23 @@ func _fit_dialogue() -> void:
 func _headman_mood() -> HeadmanMood:
 	if not _visit_lines.is_empty():
 		var line := _visit_lines[0]
-		if line in [ResidentLines["headman.rare"], ResidentLines["headman.lv5"]]:
+		if line in [ResidentLines["headman.rare"], ResidentLines["headman.lv5"], ResidentLines["headman.untidy"]]:
 			return HeadmanMood.PLAYFUL
-		if line in [KIMJANG_THANKS, ResidentLines["headman.lv4"], ResidentLines["headman.expand"]]:
+		if line in [KIMJANG_THANKS, ResidentLines["headman.kimjang"], ResidentLines["headman.lv4"], ResidentLines["headman.expand"]]:
 			return HeadmanMood.LAUGH
-		return HeadmanMood.SERIOUS if _offering_kimjang else HeadmanMood.NORMAL
+		return HeadmanMood.NORMAL
 	match phase:
 		Phase.OWN_FARM, Phase.EAGER, Phase.COMPLIMENT:
 			return HeadmanMood.LAUGH
 		Phase.EASY_LIFE, Phase.UNTIDY, Phase.REMEMBER:
 			return HeadmanMood.PLAYFUL
-		Phase.CITY_LIFE, Phase.UNSURE, Phase.UNTENDED:
+		Phase.UNTENDED:
 			return HeadmanMood.SERIOUS
 	return HeadmanMood.NORMAL
 
 func _show_line(fit_dialogue := false) -> void:
-	if phase in [Phase.WORKBENCH_GIFT, Phase.SEED_GIFT] and gift_settings != null:
-		var id := "workbench" if phase == Phase.WORKBENCH_GIFT else "spinach_seed"
+	if phase in INTRO_GIFTS and gift_settings != null:
+		var id: String = INTRO_GIFTS[phase]
 		$Dialogue.hide()
 		$RecipePopup.present_gift(_farmer.inventory.catalog[id], gift_settings.initial_quantities[id], LINES[phase])
 		return
@@ -763,10 +776,12 @@ func _show_line(fit_dialogue := false) -> void:
 		$Dialogue.hide()
 		$RecipePopup.present(visits.inventory, visits.inventory.progression.recipes[Visits.BLOCK])
 		return
-	if talking_to_woody:
-		$Dialogue/Portrait.texture = woody_portrait(WOODY_MOODS.get(_visit_lines[0], WoodyMood.NEUTRAL))
+	if talking_to_woody or visits.step == Visits.Step.TALK:
+		var mood: int = _reply_mood if _reply_mood >= 0 else WOODY_MOODS.get(_visit_lines[0], WoodyMood.NEUTRAL)
+		$Dialogue/Portrait.texture = woody_portrait(mood)
 	elif not _planning_gift and _guest_speaker == Sundeok.SPEAKER:
-		$Dialogue/Portrait.texture = Portrait.face(Sundeok.PORTRAIT, Sundeok.mood_for(_visit_lines[0]))
+		var mood := _reply_mood if _reply_mood >= 0 else Sundeok.mood_for(_visit_lines[0])
+		$Dialogue/Portrait.texture = Portrait.face(Sundeok.PORTRAIT, mood)
 	elif not _planning_gift and _guest_speaker in [Couple.EUNJU, Couple.SEONGHO]:
 		$Dialogue/Portrait.speaking_left = _guest_speaker == Couple.SEONGHO
 		couple_line.emit(_guest_speaker == Couple.SEONGHO)
@@ -775,7 +790,7 @@ func _show_line(fit_dialogue := false) -> void:
 		fit_dialogue = fit_dialogue or $Dialogue/Portrait.texture.get_size() != face.get_size()
 		$Dialogue/Portrait.texture = face
 	elif not _guest_done.is_valid():
-		$Dialogue/Portrait.texture = Portrait.face(HEADMAN, _headman_mood())
+		$Dialogue/Portrait.texture = Portrait.face(HEADMAN, _reply_mood if _reply_mood >= 0 else _headman_mood())
 		var body = $Interior.host if $Interior.visible else _headman.get_node("Art/Body")
 		if phase != Phase.DONE:
 			body.start_talking(_farmer)
@@ -958,6 +973,7 @@ func _answer_offer(index: int) -> void:
 	else:
 		visits.pending_reply = ""
 	_visit_lines = PackedStringArray([reply[2]])
+	_reply_mood = reply[3]
 	if topic == "house_offer":
 		_visit_lines.append("마음이 정해지면 목공소에 와. 내가 없어도 탁자에 도면을 펼쳐 둘게.")
 	elif topic == "house_done":
@@ -1016,6 +1032,7 @@ func _advance() -> void:
 	if not _reply_event().is_empty():
 		return
 	if not _visit_lines.is_empty():
+		_reply_mood = -1
 		_visit_lines.remove_at(0)
 		if not _visit_lines.is_empty():
 			if not _guest_other_speaker.is_empty():
@@ -1081,13 +1098,14 @@ func _advance() -> void:
 		Phase.REMEMBER:
 			phase = Phase.PRESENT
 		Phase.PRESENT:
-			phase = Phase.WORKBENCH_GIFT
-			gift_received.emit("workbench")
-		Phase.WORKBENCH_GIFT:
+			phase = Phase.HOE_GIFT
+		Phase.HOE_GIFT:
 			phase = Phase.SEED_GIFT
-			gift_received.emit("spinach_seed")
 		Phase.SEED_GIFT:
-			phase = Phase.FIRST_CROP
+			# 이전 인사에서는 제작대를 씨앗보다 먼저 받았다.
+			phase = Phase.FIRST_CROP if _farmer.inventory.quantity("workbench") else Phase.WORKBENCH_GIFT
+		Phase.WORKBENCH_GIFT:
+			phase = Phase.FIRST_CROP if _farmer.inventory.quantity("spinach_seed") else Phase.SEED_GIFT
 		Phase.FIRST_CROP:
 			phase = Phase.LEAVE
 		Phase.LEAVE:
@@ -1097,8 +1115,10 @@ func _advance() -> void:
 			return
 		_:
 			return
+	if phase in INTRO_GIFTS:
+		gift_received.emit(INTRO_GIFTS[phase])
 	_show_line()
-	if phase in [Phase.WORKBENCH_GIFT, Phase.SEED_GIFT]:
+	if phase in INTRO_GIFTS:
 		intro_answered.emit()
 
 func _finish_intro() -> void:

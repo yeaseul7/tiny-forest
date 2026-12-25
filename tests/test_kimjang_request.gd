@@ -171,6 +171,7 @@ func run() -> void:
 	var reward := 235
 	check(inv.money == money + reward and inv.paid_request_amount(GREETING.KIMJANG_REWARD) == reward, "일반 5단과 희귀 1단의 판매가 154원에 50%를 더하고 5원 단위로 올림")
 	var receipt: Control = game.get_node("RequestPayment/Receipt")
+	check(game.get_node("RequestPayment/RewardSound").playing, "김장 보상 지급과 함께 금화 소리 재생")
 	check(receipt.visible and receipt.get_node("Coin").visible and receipt.get_node("Amount").text == "이벤트 보상 +%d원" % reward, "전달 순간 금화와 보상 금액 표시")
 	check(inv.purchase_lock_reason("minari_seed").is_empty() and inv.purchase_lock_reason("chives_seed").is_empty(), "Lv.4 반복 수확 씨앗 해금")
 	await finish_talk(game)
@@ -187,6 +188,7 @@ func run() -> void:
 	greeting = game.get_node("FirstGreeting")
 	inv = game.inventory
 	money = inv.money
+	check(not game.get_node("RequestPayment/RewardSound").playing, "이미 받은 보상은 불러올 때 무음")
 	check(money == balance and inv.paid_request_amount(GREETING.KIMJANG_REWARD) == reward, "불러온 지갑과 김장 지급 기록 보존")
 	check(greeting.kimjang == GREETING.Kimjang.DELIVERED and inv.progression.level("farming") == 4 and not greeting.is_request_ready(inv), "재접속해도 Lv.4와 완료 상태 유지")
 	await talk(game)

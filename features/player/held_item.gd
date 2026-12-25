@@ -11,9 +11,56 @@ var _direction: int:
 	get: return ["down", "left", "right", "up"].find(String(animation).get_slice("_", 1))
 
 var _item: Resource
+const Orchard := preload("res://features/progression/orchard.gd")
+const PICK_SECONDS := 0.42
+var _pick_left := 0.0
+var _reach := 1
+var _pick_direction := Vector2i.ZERO
+
+func pick_fruit(tool: String, distance: int) -> void:
+	if _item == null or _item.id != tool:
+		return
+	_pick_left = PICK_SECONDS
+	_reach = distance
+	_pick_direction = get_parent().facing
+
+func _physics_process(delta: float) -> void:
+	_pick_left = maxf(0.0, _pick_left - delta)
+
+func _orchard_pose(direction: Vector2i, moving: bool, body: AnimatedSprite2D) -> void:
+	if moving or direction != _pick_direction:
+		_pick_left = 0.0
+	var pick := sin(PI * _pick_left / PICK_SECONDS)
+	var basket: bool = _item.id in [Orchard.BASKET, Orchard.FORAGE_BASKET]
+	animation = &"pick" if _pick_left > 0 else &"carry"
+	pause()
+	var unit: float = body.display_scale
+	var hand := Vector2(6, -11)
+	match direction:
+		Vector2i.UP: hand.x = -6
+		Vector2i.LEFT: hand.x = -1
+		Vector2i.RIGHT: hand.x = 1
+	if moving and body.frame % 2 == 0:
+		hand += Vector2(-direction.x * 5, -1)
+	position = body.position + (hand * unit).round()
+	if basket:
+		offset = Vector2(0 if _item.id == Orchard.FORAGE_BASKET else 2, 11)
+		scale = Vector2.ONE * unit * 0.51
+		position.y -= roundf(pick * 5 * unit)
+	else:
+		var side := float(direction.x if direction.x != 0 else -1 if direction.y < 0 else 1)
+		rotation = side * lerpf(0.55 if direction.x else 0.28, (1.05 if _reach == 2 else 0.68) if direction.x else 0.12, pick)
+		offset = Vector2(0, -23)
+		scale = Vector2(unit * 0.7, unit * lerpf(0.64, 1.15 if _reach == 2 else 0.84, pick))
+	var actor := get_parent()
+	if (get_index() < body.get_index()) != (direction == Vector2i.UP):
+		actor.move_child(self, body.get_index())
 
 func sync_visual(item: Resource, direction: Vector2i, moving: bool, working: bool, body: AnimatedSprite2D) -> void:
 	$WaterSplash.hide()
+	if item != _item or working:
+		_pick_left = 0.0
+	rotation = 0.0
 	_item = item
 	visible = item != null
 	if not visible:
@@ -22,6 +69,12 @@ func sync_visual(item: Resource, direction: Vector2i, moving: bool, working: boo
 	sprite_frames = item.sprite_frames
 	if sprite_frames == null:
 		hide()
+		return
+	if item.id in [Orchard.BASKET, Orchard.POLE, Orchard.FORAGE_BASKET]:
+		if working:
+			hide()
+		else:
+			_orchard_pose(direction, moving, body)
 		return
 	var facing := "down"
 	match direction:
@@ -41,6 +94,9 @@ func sync_visual(item: Resource, direction: Vector2i, moving: bool, working: boo
 	# 호미와 물뿌리개는 새 손 접점을 원화에 반영했다. 기존 시트는 표시 위치만 보정한다.
 	if item.id not in ["hoe", "watering_can"]:
 		offset += _grip_shift(body, working) * density
+	# 씨앗과 비료 봉투는 이미 앞손을 기준으로 그려졌다.
+	if animation == &"walk_right" and frame == 0 and item.kind == item.Kind.TOOL:
+		offset += body.art.right_stride_grip * density / body.art.density
 	var actor := get_parent()
 	var behind := direction == Vector2i.UP
 	if (get_index() < body.get_index()) != behind:

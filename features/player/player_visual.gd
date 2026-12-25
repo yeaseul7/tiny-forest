@@ -60,7 +60,13 @@ func update_state(direction: Vector2i, moving: bool, tiles_per_second: float, wo
 		animation = next_animation
 		frame = sprite_frames.get_frame_count(next_animation) - 1
 		return
-	if animation != next_animation or not is_playing():
+	if moving and not working and animation != next_animation and String(animation).begins_with("walk_") and is_playing():
+		# 방향만 틀었을 때 내딛고 있던 발과 도구의 박자를 이어 간다.
+		var step := frame
+		var progress := frame_progress
+		play(next_animation)
+		set_frame_and_progress(step, progress)
+	elif animation != next_animation or not is_playing():
 		play(next_animation)
 
 func weed_contact(direction: Vector2i) -> Vector2:

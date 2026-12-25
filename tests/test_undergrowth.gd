@@ -36,12 +36,15 @@ func run() -> void:
 					visible_count += 1
 					kinds[index] = true
 		counts[season] = visible_count
+		check(kinds.has(RULES.MOSSY_ROCK), season + "의 바위 배치 후보")
 		check(visible_count < 48 * 48 and kinds.size() >= 25, season + "에 빈 곳과 다양한 원화가 모두 있다")
 		check(not kinds.has(11), "뿌리는 실제 나무 밑에만 배치한다")
 		check(season != "summer" or not kinds.has(19), "여름 물가 전용 수초를 일반 초지에서 제외한다")
 	check(counts.summer > counts.spring and counts.spring > counts.autumn and counts.autumn > counts.winter, "같은 후보에서 여름은 무성하고 겨울은 성기다")
 	print("2,304개 동일 후보에서 계절별 표시 수 ", counts)
 	check(not stream._tiles.has_source(3), "제거한 장식 시트는 숲 타일셋에 등록되지 않는다")
+	var rocks: TileSetAtlasSource = stream._tiles.get_source(RULES.source(RULES.MOSSY_ROCK))
+	check(rocks.texture == view.art.mossy_rock and rocks.has_tile(RULES.coords(RULES.MOSSY_ROCK)), "숲과 농장의 이끼 바위 연결")
 	for chunk in stream.chunks.values():
 		check(not chunk.details.collision_enabled and not chunk.details.navigation_enabled, "숲 장식은 이동·충돌 대상이 아니다")
 		for cell: Vector2i in chunk.details.get_used_cells():

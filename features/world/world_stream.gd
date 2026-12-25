@@ -70,6 +70,7 @@ func configure(grid: RefCounted, view: Node2D, reserved := {}) -> void:
 	_tiles.tile_size = Vector2i.ONE * roundi(32 * art.terrain_density)
 	_add_atlas(0, art.terrain, 4)
 	_add_atlas(1, art.meadow_details, 6)
+	_add_atlas(NatureRules.ROCK_ATLAS, art.mossy_rock, 1)
 	if art.spring_flowers != null:
 		_add_atlas(2, art.spring_flowers, 4)
 	_original_home_trees.assign(grid.tree_feet)

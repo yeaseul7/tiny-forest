@@ -3,7 +3,8 @@ extends "res://features/greeting/walk_in_room.gd"
 const WINDOW_SPOT := Vector2(141, 83)
 const WINDOW_LEFT := Vector2(110, 86)
 const WINDOW_FRONT := Vector2(144, 107)
-@onready var couple: AnimatedSprite2D = $Layout/Actors/Host/Couple
+const CoupleMotion := preload("res://features/greeting/couple_motion.gd")
+@onready var couple: CoupleMotion = $Layout/Actors/Host/Couple
 var dining := false
 var _dialogue_scale := 1.0
 var _quiet := false
@@ -52,10 +53,10 @@ func end_dinner() -> void:
 func fit(screen: Rect2) -> void:
 	super(screen)
 	# 창가의 작은 눈이 한쪽만 두꺼워지지 않도록 가까운 정수 배율에 맞춘다.
-	var pixel := layout.scale.x * host.scale.x
+	var pixel := layout.scale.x * host.scale.x / CoupleMotion.DENSITY
 	if pixel > 0.0:
 		var ratio := roundf(pixel) / pixel
-		couple.scale = Vector2.ONE * (ratio if absf(ratio - 1.0) <= 0.1 else 1.0)
+		couple.scale = Vector2.ONE / CoupleMotion.DENSITY * (ratio if absf(ratio - 1.0) <= 0.1 else 1.0)
 
 func set_couple_present(present: bool, quiet: bool) -> void:
 	if present == host.visible and quiet == _quiet:

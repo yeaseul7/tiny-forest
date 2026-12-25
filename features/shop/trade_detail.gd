@@ -10,7 +10,7 @@ func growth_time(seconds: int) -> String:
 		return tr("%d분") % (seconds / 60)
 	return tr("%d분 %d초") % [seconds / 60, seconds % 60]
 
-func show_item(item: Resource, inventory: RefCounted, texture: Texture2D, purchase_id: String) -> void:
+func show_item(item: Resource, inventory: RefCounted, purchase_id: String) -> void:
 	var seed: Resource = item
 	var produce: Resource
 	if item.kind == item.Kind.CROP:
@@ -26,8 +26,8 @@ func show_item(item: Resource, inventory: RefCounted, texture: Texture2D, purcha
 	elif item.crop != null:
 		produce = inventory.catalog.get(String(item.crop.id))
 
-	%DetailIcon.texture = texture
-	%DetailIcon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED if texture != item.icon else TextureRect.STRETCH_KEEP_CENTERED
+	%DetailIcon.texture = item.icon
+	%DetailIcon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	%DetailName.text = tr(item.display_name)
 	var equipment: Resource = item.tilling_tool if item.kind == item.Kind.TOOL else null
 	%Owned.text = tr("보유 %d개") % inventory.quantity(item.id)

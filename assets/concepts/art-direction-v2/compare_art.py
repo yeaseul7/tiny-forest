@@ -50,7 +50,7 @@ def asset_comparison():
         (pair(asset("structures/wooden_fence.png", (0, 0, 32, 32)), asset("structures/headman_bench.png")), terrain.crop((893, 446, 1324, 855))),
         (asset("structures/workbench.png"), terrain.crop((1326, 442, 1774, 855))),
         (asset("player/c_farmer/movement.png", (0, 0, 48, 72)), buildings.crop((521, 530, 1008, 1024))),
-        (pair(asset("items/shop/spinach_produce.png"), asset("items/shop/spinach_seed.png")), buildings.crop((1020, 538, 1536, 1024))),
+        (pair(asset("items/spring/spinach_produce.png"), asset("items/spring/spinach_seed.png")), buildings.crop((1020, 538, 1536, 1024))),
     ]
     cell_width, cell_height = 198, 170
     canvas = Image.new("RGBA", (cell_width * 4, cell_height * 3), "#261d18")

@@ -36,7 +36,7 @@ func run() -> void:
 	for item: Resource in game.inventory.catalog.values():
 		if item.crop == null:
 			continue
-		detail.show_item(item, game.inventory, item.icon, item.id)
+		detail.show_item(item, game.inventory, item.id)
 		var row = detail.get_node("%PlantingSeasons")
 		check(row.visible and row.get_child_count() == item.crop.seasons.size(), item.id + "의 실제 파종 계절 수")
 		for season: String in item.crop.seasons:
@@ -46,7 +46,7 @@ func run() -> void:
 	var icons = tip.find_child("Seasons", true, false)
 	check(icons.get_child_count() == 4 and icons.get_child(0).name == "spring" and icons.get_child(3).name == "winter", "사계절 툴팁은 봄부터 겨울까지 네 아이콘")
 	tip.free()
-	detail.show_item(game.inventory.catalog.hoe, game.inventory, game.inventory.catalog.hoe.icon, "hoe")
+	detail.show_item(game.inventory.catalog.hoe, game.inventory, "hoe")
 	check(not detail.get_node("%HarvestSeasonFact").visible, "씨앗에서 도구로 전환하면 수확 도구와 계절 행 숨김")
 	var reward = preload("res://features/progression/skill_reward.tscn").instantiate()
 	root.add_child(reward)

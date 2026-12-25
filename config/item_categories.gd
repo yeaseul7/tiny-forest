@@ -17,7 +17,7 @@ const BAG := [ALL, "재배", "도구", "수확물", "재료", "설치물", "음�
 
 static func subgroup(item: Resource) -> String:
 	match item.id:
-		"berry_bush", "flower_patch": return "씨앗·모종"
+		"berry_bush", "flower_patch", "peach_sapling", "plum_sapling", "apple_sapling", "persimmon_sapling", "yuzu_sapling": return "씨앗·모종"
 		"pesticide": return "비료·약제"
 		"axe", "felling_axe", "master_axe": return "벌목 도구"
 		"wood", "hardwood", "timber", "plank", "beam", "split_firewood", "charcoal": return "목재·연료"

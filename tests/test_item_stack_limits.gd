@@ -20,6 +20,7 @@ func verify_stacks(inv: RefCounted) -> void:
 
 func _initialize() -> void:
 	var inv := Inventory.new(Setup)
+	check(inv.remove_item("hoe", 1), "구매 수량 검증 전 기본 호미 제거")
 	var expected_seeds: int = inv.quantity("spinach_seed") + 120
 	inv.money = 100000
 	check(inv.purchase("hoe", 3) and inv.quantity("hoe") == 3, "동일 도구 여러 개 구매")
@@ -66,7 +67,7 @@ func _initialize() -> void:
 	var crowded: Array = [{"id": "hoe", "count": 2}, {"id": "wood", "count": 50}]
 	check(old_chest.separated_tools(crowded) == crowded, "구버전 도구를 풀 공간이 없으면 수량을 버리지 않는다")
 	var crafting := Inventory.new(Setup)
-	crafting.add_item("hoe", 2)
+	crafting.add_item("hoe", 1)
 	crafting.add_item("twig", 6)
 	crafting.add_item("pebble", 3)
 	var before_craft := crafting.snapshot()

@@ -1147,6 +1147,16 @@ func fertilize(cell: Vector2i, item: Fertilizer = COW_MANURE) -> bool:
 	notify_tile_updated(cell)
 	return true
 
+func first_crop_cell() -> Vector2i:
+	# 여러 포기를 심었으면 수확 가능 → 성장 중 → 급수 대기 순으로 안내한다.
+	var target := Vector2i(-1, -1)
+	for cell in _planted_cells:
+		if can_harvest(cell):
+			return cell
+		if target.x < 0 or is_watered(cell):
+			target = cell
+	return target
+
 func planted_seed(cell: Vector2i) -> String:
 	return _planted_cells.get(cell, "")
 

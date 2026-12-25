@@ -11,10 +11,55 @@ CONTRACT = json.loads((ROOT / 'assets/asset_contract.json').read_text())
 
 
 class ArtTests(unittest.TestCase):
+    def test_winter_decoration_anchors(self):
+        winter = ROOT / 'assets/structures/seasons/winter'
+        with Image.open(winter / 'christmas_trees.png') as sheet:
+            self.assertEqual(sheet.size, (192, 112))
+            left, right = (sheet.crop((x, 0, x + 96, 112)) for x in (0, 96))
+            self.assertNotEqual(left.tobytes(), right.tobytes())
+            for tree in (left, right):
+                # 수관 절단선 양쪽과 접지점 사이에 투명한 틈이 없어야 한다.
+                self.assertTrue(all(tree.getpixel((48, y))[3] == 255 for y in range(93, 103)))
+        with Image.open(winter / 'snowman.png') as snowman:
+            self.assertEqual(snowman.getchannel('A').getbbox()[3], 38)
+
+    def test_campfire_frames(self):
+        with Image.open(ROOT / 'assets/structures/campfire.png') as sheet, \
+                Image.open(ROOT / 'assets/items/campfire.png') as icon:
+            self.assertEqual(sheet.size, (224, 32))
+            frames = [sheet.crop((x, 0, x + 32, 32)) for x in range(0, 224, 32)]
+            self.assertEqual(frames[0].tobytes(), icon.tobytes())
+            self.assertEqual(len({f.crop((0, 18, 32, 32)).tobytes() for f in frames}), 1)
+            self.assertEqual(len({f.tobytes() for f in frames}), 7)
+
+    def test_life_site_icons(self):
+        sites = ROOT / 'assets/structures/life'
+        icons = ROOT / 'assets/items/life'
+        for path in sites.glob('*.png'):
+            if path.stem.endswith(('_ready', '_full', '_picked', '_lit', '_open')):
+                continue
+            with self.subTest(site=path.name), Image.open(path) as site, Image.open(icons / path.name) as icon:
+                scale = 28 / max(site.size)
+                size = tuple(round(n * scale) for n in site.size)
+                x, y = ((32 - n) // 2 for n in size)
+                body = icon.crop((x, y, x + size[0], y + size[1]))
+                expected = site.resize(size, Image.Resampling.NEAREST)
+                self.assertEqual(body.tobytes(), expected.tobytes())
+
+    def test_seed_packets(self):
+        items = ROOT / 'assets/items'
+        packets = list(items.glob('*/*_seed.png'))
+        self.assertEqual(len(packets), len({p.name for p in packets}))
+        self.assertGreaterEqual(len(packets), 20)
+        for path in packets:
+            with self.subTest(path=path), Image.open(path) as icon:
+                self.assertEqual(icon.size, (32, 32))
+                self.assertEqual(icon.getchannel('A').getbbox(), (4, 2, 28, 30))
+
     def test_couple_front(self):
         folder = ROOT / 'assets/npcs'
         with Image.open(folder / 'farm_couple_idle.png') as front:
-            face = front.crop((0, 0, 48, 18)).tobytes()
+            face = front.crop((0, 0, 96, 36)).tobytes()
             for action, count, step, offset, foot in [
                 ('rise', 6, 52, 2, 43), ('walk', 3, 52, 2, 43),
                 ('tea', 4, 48, 0, 41), ('porch', 1, 48, 0, 42),
@@ -23,30 +68,30 @@ class ArtTests(unittest.TestCase):
                 with Image.open(folder / f'farm_couple_{action}.png') as sheet:
                     for index in range(count):
                         with self.subTest(action=action, frame=index):
-                            x = index * step + offset
-                            frame = sheet.crop((x, 0, x + 48, 44 if action == "walk" else sheet.height))
+                            x = (index * step + offset) * 2
+                            frame = sheet.crop((x, 0, x + 96, 88 if action == "walk" else sheet.height))
                             _, top, _, bottom = frame.getchannel('A').getbbox()
-                            self.assertEqual(bottom, foot)
+                            self.assertEqual(bottom, foot * 2)
                             if action == 'tea' and index in (2, 3):
                                 # 찻잔이 입을 가리는 두 자세는 해당 인물이 눈을 감은 정면과 비교한다.
-                                left = (1 if index == 2 else 3) * 48
-                                self.assertEqual(frame.crop((0, top, 48, top + 16)).tobytes(),
-                                                 front.crop((left, 0, left + 48, 16)).tobytes())
+                                left = (1 if index == 2 else 3) * 96
+                                self.assertEqual(frame.crop((0, top, 96, top + 36)).tobytes(),
+                                                 front.crop((left, 0, left + 96, 36)).tobytes())
                             else:
-                                self.assertEqual(frame.crop((0, top, 48, top + 18)).tobytes(), face)
+                                self.assertEqual(frame.crop((0, top, 96, top + 36)).tobytes(), face)
 
     def test_couple_rise(self):
         with Image.open(ROOT / 'assets/npcs/farm_couple_rise.png') as sheet:
             for index in range(6):
                 with self.subTest(frame=index):
-                    frame = sheet.crop((52 * index, 0, 52 * index + 52, 44))
+                    frame = sheet.crop((104 * index, 0, 104 * index + 104, 88))
                     left, top, right, bottom = frame.getchannel('A').getbbox()
-                    self.assertEqual(bottom, 43)
-                    self.assertGreaterEqual(right - left, 42)
-                    self.assertGreaterEqual(bottom - top, 34)
+                    self.assertEqual(bottom, 86)
+                    self.assertGreaterEqual(right - left, 84)
+                    self.assertGreaterEqual(bottom - top, 68)
             with Image.open(ROOT / 'assets/npcs/farm_couple_walk.png') as walk:
-                self.assertEqual(sheet.crop((260, 0, 312, 44)).tobytes(),
-                                 walk.crop((0, 0, 52, 44)).tobytes())
+                self.assertEqual(sheet.crop((520, 0, 624, 88)).tobytes(),
+                                 walk.crop((0, 0, 104, 88)).tobytes())
 
     def test_png_contract(self):
         for spec in CONTRACT['assets']:
@@ -82,15 +127,15 @@ class ArtTests(unittest.TestCase):
     def test_couple_front_face_registration(self):
         directory = ROOT / 'assets/npcs'
         with Image.open(directory / 'farm_couple_idle.png') as idle:
-            face = idle.crop((0, 0, 48, 19)).tobytes()
+            face = idle.crop((0, 0, 96, 38)).tobytes()
         for pose, width, count, x, y in [('tea', 48, 2, 0, 0), ('porch', 48, 1, 0, 1),
                                          ('walk', 52, 3, 2, 1)]:
             with Image.open(directory / f'farm_couple_{pose}.png') as sheet:
                 for i in range(count):
-                    left = i * width + x
-                    top = y + int(pose == 'walk' and i == 1)
+                    left = (i * width + x) * 2
+                    top = (y + int(pose == 'walk' and i == 1)) * 2
                     with self.subTest(pose=pose, frame=i):
-                        self.assertEqual(sheet.crop((left, top, left + 48, top + 19)).tobytes(), face)
+                        self.assertEqual(sheet.crop((left, top, left + 96, top + 38)).tobytes(), face)
 
     def test_atlas_regions_fit_source(self):
         resources = list((ROOT / 'assets/player').rglob('*.tres')) + list((ROOT / 'assets/npcs').glob('*_frames.tres')) + list((ROOT / 'assets/items').rglob('*_frames.tres')) + list((ROOT / 'assets/field_events').glob('*.tres')) + list((ROOT / 'assets/effects').glob('*.tres'))
@@ -134,6 +179,15 @@ class ArtTests(unittest.TestCase):
             self.assertIsNotNone(box)
             self.assertGreaterEqual(box[1], 42)
             self.assertTrue(any(0 < a < 255 for a in shadow.getchannel('A').getdata()))
+
+    def test_forage_ground_contact(self):
+        folder = ROOT / 'assets/terrain/forage'
+        # 채집물 중심에서 아래로 4px, 10px, 9px 떨어진 지면 그림자와 맞닿는다.
+        for name, offset in [('pebble', 4), ('acorn', 10), ('wild_raspberry', 9), ('raspberry_bush', 9)]:
+            with self.subTest(name=name), Image.open(folder / (name + '.png')) as sprite:
+                left, _, right, bottom = sprite.getchannel('A').getbbox()
+                self.assertLessEqual(abs(left + right - sprite.width), 1)
+                self.assertLessEqual(abs(bottom - sprite.height // 2 - offset), 2)
 
     def test_scallion_stage_alignment(self):
         with Image.open(ROOT / 'assets/crops/year_round/scallion_stages.png') as sheet:
@@ -206,8 +260,8 @@ class ArtTests(unittest.TestCase):
 
     def test_common_crop_base_frames_match_art_record(self):
         sheets = {
-            'spring/lettuce_stages.png': '99bd3b605941f6b1903c539f55275d1062a1f2d2421a07ae906878ad51159bf1',
-            'year_round/scallion_stages.png': '32c77e117e70c55beeb9927b01621f79bc53a8a41ef131b97290f33a55c4fcd9',
+            'spring/lettuce_stages.png': '26fa32bdfa25114d9509bc814b3754adda7db5146b2844bed72e2e25e2496fbf',
+            'year_round/scallion_stages.png': '8e35d6383545eb1f79bef2a68d59f9fdc6dd775446c9ed1fcb575008a0d69c4a',
         }
         for path, expected in sheets.items():
             with self.subTest(path=path), Image.open(ROOT / 'assets/crops' / path) as sheet:

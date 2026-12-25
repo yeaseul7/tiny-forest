@@ -101,6 +101,7 @@ func check_hoe_purchase(scene: Node) -> void:
 	var shop = scene.get_node("HUD/SeedShop")
 	var bag = scene.get_node("HUD/Inventory")
 	var hoe: Resource = inv.catalog.hoe
+	check(inv.remove_item("hoe", 1), "기본 호미를 비우고 재구매 검증")
 	await preload("res://tests/work_fixture.gd").visit_shop(scene)
 	click(shop.get_node("%BuyMenu"))
 	await process_frame
@@ -313,6 +314,8 @@ func check_pea_unlock() -> void:
 	check(red != ink and unlock.text == "농사 Lv.4" and unlock.get_theme_color("font_color") == red, "구매 레벨이 부족하면 필요 레벨만 빨간색으로 표시")
 	check(harvest_tool.has_node("mattock") and harvest_tool.get_node("mattock").self_modulate == red, "도구가 없으면 필요한 괭이 PNG를 붉은색으로 표시")
 	shop._select("spinach_seed")
+	check(shop.catalog_view.slots["spinach_seed"].get_node("Icon").texture == inv.catalog.spinach_seed.icon, "상점 목록과 가방 그림 일치 · spinach_seed")
+	check(shop.detail_view.get_node("%DetailIcon").texture == inv.catalog.spinach_seed.icon, "상점 상세와 가방 그림 일치 · spinach_seed")
 	check(harvest_tool.has_node("hands") and harvest_tool.get_node("hands").self_modulate == Color.WHITE, "맨손 작물로 전환하면 손 PNG를 원래 색으로 표시")
 	shop._select("pea_seed")
 	inv.add_item("mattock")
@@ -568,14 +571,14 @@ func run() -> void:
 		check(not shop.controls.get_node("%" + control).is_visible_in_tree(), "빈 판매 화면 거래 조작 숨김 " + control)
 	await capture("shop_empty")
 	click(shop.get_node("%ReturnToBuy"))
-	check(shop.slots.size() == 36, "구매 전체에 실물 34종과 제작법 2종 표시")
+	check(shop.slots.size() == 41 and shop.slots.has("peach_sapling"), "구매 전체에 실물 39종과 제작법 2종 표시")
 	shop.categories.select("재배")
 	shop.categories.set_subgroup("씨앗·모종")
 	var seed_count := 0
 	for item in inv.catalog.values():
-		if item.kind == item.Kind.SEED and shop.CATALOG.offers(item):
+		if (item.kind == item.Kind.SEED or item.id.ends_with("_sapling")) and shop.CATALOG.offers(item):
 			seed_count += 1
-	check(inv.money == 0 and shop.slots.size() == seed_count and shop.header.get_node("%Funds").text == "0원", "등록된 씨앗 전체와 초기 자금")
+	check(inv.money == 0 and shop.slots.size() == seed_count and shop.header.get_node("%Funds").text == "0원", "등록된 씨앗·묘목 전체와 초기 자금")
 	await process_frame
 	var frame: Rect2 = shop.get_node("%Trade").get_global_rect()
 	var header: Rect2 = shop.get_node("%Header").get_global_rect()
@@ -849,6 +852,8 @@ func run() -> void:
 		await shop._enter()
 	shop._open_trade(shop.Page.SELL)
 	shop._select("spinach")
+	check(shop.catalog_view.slots["spinach"].get_node("Icon").texture == inv.catalog.spinach.icon, "상점 목록과 가방 그림 일치 · spinach")
+	check(shop.detail_view.get_node("%DetailIcon").texture == inv.catalog.spinach.icon, "상점 상세와 가방 그림 일치 · spinach")
 	shop.controls.get_node("%SellAll").pressed.emit()
 	var quote: int = 2 * inv.catalog.spinach.sell_price
 	var funds: int = inv.money

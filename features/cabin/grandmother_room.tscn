@@ -25,7 +25,7 @@ visible = false
 visible = false
 position = Vector2(119, 102)
 texture = ExtResource("sundeok")
-offset = Vector2(-15.5, -72)
+offset = Vector2(-19, -72)
 scale = Vector2(0.5, 0.5)
 pose_frames = null
 

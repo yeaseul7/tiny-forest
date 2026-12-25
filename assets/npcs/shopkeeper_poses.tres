@@ -3,6 +3,8 @@
 [ext_resource type="Texture2D" uid="uid://dvxv7og1y0pif" path="res://assets/npcs/shopkeeper_dust.png" id="action"]
 [ext_resource type="Texture2D" uid="uid://pom7nomdehfc" path="res://assets/npcs/shopkeeper_idle.png" id="idle"]
 
+[ext_resource type="Texture2D" path="res://assets/npcs/shopkeeper_gesture.png" id="gesture"]
+
 [sub_resource type="AtlasTexture" id="action0"]
 atlas = ExtResource("action")
 region = Rect2(0, 0, 48, 72)
@@ -43,8 +45,34 @@ region = Rect2(96, 0, 48, 72)
 atlas = ExtResource("idle")
 region = Rect2(144, 0, 48, 72)
 
+[sub_resource type="AtlasTexture" id="gesture0"]
+atlas = ExtResource("gesture")
+region = Rect2(0, 0, 48, 72)
+
+[sub_resource type="AtlasTexture" id="gesture1"]
+atlas = ExtResource("gesture")
+region = Rect2(48, 0, 48, 72)
+
+[sub_resource type="AtlasTexture" id="gesture2"]
+atlas = ExtResource("gesture")
+region = Rect2(96, 0, 48, 72)
+
 [resource]
 animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("gesture0")
+}, {
+"duration": 1.0,
+"texture": SubResource("gesture1")
+}, {
+"duration": 1.0,
+"texture": SubResource("gesture2")
+}],
+"loop": 0,
+"name": &"gesture",
+"speed": 6.0
+}, {
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("action0")
@@ -69,16 +97,16 @@ animations = [{
 "speed": 6.6667
 }, {
 "frames": [{
-"duration": 1.0,
+"duration": 5.0,
 "texture": SubResource("idle0")
 }, {
-"duration": 1.0,
+"duration": 0.52,
 "texture": SubResource("idle1")
 }, {
-"duration": 1.0,
+"duration": 4.0,
 "texture": SubResource("idle2")
 }, {
-"duration": 1.0,
+"duration": 4.0,
 "texture": SubResource("idle3")
 }],
 "loop": 1,

@@ -327,11 +327,12 @@ func check_rules(harvest_id: String) -> void:
 		var output := 2 if r.id == "recipe_wooden_fence" else 1
 		var job := preload("res://features/crafting/craft_job.gd").new()
 		job.inventory = fresh
+		var before_craft: int = fresh.quantity(r.product.id)
 		check(job.start(r.id, 1), r.id + " 지정한 재료로 제작 시작")
 		job.advance(2.99 if r.id == "recipe_campfire" else 1.99)
-		check(job.recipe_id == r.id and fresh.quantity(r.product.id) == 0, r.id + " 완료 전에 완성품을 지급하지 않는다")
+		check(job.recipe_id == r.id and fresh.quantity(r.product.id) == before_craft, r.id + " 완료 전에 완성품을 지급하지 않는다")
 		job.advance(0.01)
-		check(job.recipe_id.is_empty() and fresh.quantity(r.product.id) == output, r.id + " 정해진 시간에 한 회분 완성")
+		check(job.recipe_id.is_empty() and fresh.quantity(r.product.id) == before_craft + output, r.id + " 정해진 시간에 한 회분 완성")
 		for id: String in materials:
 			check(fresh.quantity(id) == 0, r.id + " 정확한 재료 차감")
 		var cost: int = r.price
@@ -668,7 +669,7 @@ func check_capacity() -> void:
 	check(test_job.start("recipe_hoe",1), "제작 시작 시 재료 충족")
 	changed_bag.sell({"pebble":1})
 	test_job.advance(2.1)
-	check(changed_bag.quantity("wood") == 2 and changed_bag.quantity("twig") == 2 and changed_bag.quantity("hoe") == 0, "완료 직전 재료 변동 시 부분 차감 없음")
+	check(changed_bag.quantity("wood") == 2 and changed_bag.quantity("twig") == 2 and changed_bag.quantity("hoe") == 1, "완료 직전 재료 변동 시 기본 호미와 남은 재료 보존")
 	var bag := Inventory.new(INITIAL)
 	bag.progression.restore({"levels":{},"recipes":["recipe_felling_axe"]})
 	for id in ["wood","twig","vine"]:
