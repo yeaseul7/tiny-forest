@@ -46,8 +46,12 @@ func check_footer(title: Node) -> void:
 	var actions := title.get_node("%Actions") as HBoxContainer
 	var tab := title.get_node("Controls/%SettingsTab") as Button
 	check(actions.get_parent() == title and not title.has_node("Footer"), "메인 하단은 별도 틀 없이 버튼만 표시")
+	var play := actions.get_node("Play") as Button
+	check(play.size == Vector2(132, 40) and play.get_theme_font_size("font_size") == 16, "시작 버튼의 기존 너비와 상하 여백")
 	for button: Button in actions.get_children():
-		check(button.size.y >= 24 and button.size.x >= 104, "메인 버튼 최소 크기 " + button.name)
+		if button != play:
+			check(button.size == Vector2(104, 40) and button.get_theme_font_size("font_size") == 12, "보조 버튼의 기존 너비와 상하 여백 " + button.name)
+			check(button.get_rect().get_center().y == play.get_rect().get_center().y, "시작 버튼과 세로 중심 정렬 " + button.name)
 		check(button.get_theme_stylebox("normal") == tab.get_theme_stylebox("normal"), "메인과 설정의 같은 책갈피 바탕 " + button.name)
 		check(button.get_theme_stylebox("hover") == button.get_theme_stylebox("normal"), "포커스와 별개로 호버가 남지 않음 " + button.name)
 		check(button.get_theme_stylebox("focus") == tab.get_theme_stylebox("pressed"), "선택한 책갈피 강조 " + button.name)
@@ -56,23 +60,48 @@ func check_footer(title: Node) -> void:
 		await process_frame
 		await process_frame
 		var bounds := root.get_final_transform() * actions.get_global_rect()
+		if resolution == Vector2i(640, 360) or resolution == Vector2i(704, 448):
+			check(bounds.size.y == 40, "기본 배율에서 하단 버튼 높이 유지 %s" % resolution)
 		check(Rect2(Vector2.ZERO, resolution).encloses(bounds), "메인 하단 버튼 잘림 방지 %s" % resolution)
 		check(absf(bounds.get_center().x - resolution.x * 0.5) <= 1, "메인 메뉴 가운데 정렬 %s" % resolution)
 		check(resolution.y - bounds.end.y >= resolution.y * 0.04, "메인 하단 여백 확보 %s" % resolution)
-		var farm := title.get_node("Farm") as Sprite2D
-		var art := root.get_final_transform() * farm.global_transform
+		var farm := title.get_node("%Farm") as Sprite2D
+		var illustration := title.get_node("Illustration") as SubViewportContainer
+		var canvas := farm.get_viewport() as SubViewport
+		var screen := root.get_final_transform() * illustration.get_global_transform()
+		check(canvas.size == Vector2i(illustration.size) and illustration.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "시작 원화를 논리 픽셀에 합성한 뒤 최근접 확대 %s" % resolution)
+		if illustration.size.x >= 680 and illustration.size.y >= 436:
+			check(farm.scale == Vector2.ONE and farm.position == farm.position.round(), "배경과 인물의 원본 격자 유지 %s" % resolution)
+		var art := screen * farm.global_transform
 		var image := (art * farm.get_rect()).grow(1.0)
 		# 정수 확대 시 창 가장자리의 레터박스는 게임 뷰포트 밖에 있다.
 		var viewport := root.get_final_transform() * root.get_visible_rect()
 		check(image.encloses(viewport.intersection(Rect2(Vector2.ZERO, resolution))), "농장 배경이 뷰포트를 채움 %s" % resolution)
 		check((art * Vector2(535, 435)).y < bounds.position.y, "벤치와 하단 메뉴 분리 %s" % resolution)
 		var logo := farm.get_node("Logo") as Sprite2D
-		var title_bounds := root.get_final_transform() * logo.global_transform * logo.get_rect()
+		var title_bounds := screen * logo.global_transform * logo.get_rect()
 		check(Rect2(Vector2.ZERO, resolution).encloses(title_bounds), "로고 잘림 방지 %s" % resolution)
 		check(title_bounds.end.x < (art * Vector2(470, 200)).x, "로고와 땋은 머리 분리 %s" % resolution)
+		check(title_bounds.end.y < (art * Vector2(380, 180)).y, "꼭지 궤적과 로고 분리 %s" % resolution)
+		if resolution == Vector2i(1408, 896) and DisplayServer.get_name() != "headless":
+			await check_pixel_grid(farm)
+
+func check_pixel_grid(farm: Sprite2D) -> void:
+	farm.set_process(false)
+	for moment in [0.74, 5.97, 8.15]:
+		farm._show_moment(moment)
+		await process_frame
+		await RenderingServer.frame_post_draw
+		# 메뉴 위쪽의 실제 화면에서 모든 2×2 묶음이 단색인지 검사한다.
+		var image := root.get_texture().get_image().get_region(Rect2i(0, 0, 1408, 760))
+		var pixels := image.get_data()
+		image.resize(704, 380, Image.INTERPOLATE_NEAREST)
+		image.resize(1408, 760, Image.INTERPOLATE_NEAREST)
+		check(pixels == image.get_data(), "회전 중에도 2×2 픽셀 격자 유지 · %.2f초" % moment)
+	farm.set_process(true)
 
 func check_farm_loop(title: Node) -> void:
-	var farm = title.get_node("Farm")
+	var farm = title.get_node("%Farm")
 	var body: Node2D = farm.get_node("Body")
 	var arm: AnimatedSprite2D = body.get_node("Arm")
 	var head: Sprite2D = body.get_node("Head")
@@ -172,6 +201,9 @@ func check_sprout(title: Node) -> void:
 	actions.get_node("Play").grab_focus()
 
 func run() -> void:
+	# 창 크기가 바뀌어도 실제 포인터와 키 입력이 테스트의 버튼 선택에 섞이지 않게 한다.
+	root.mouse_passthrough = true
+	root.unfocusable = true
 	root.size = Vector2i(704, 448)
 	TranslationServer.set_locale("ko")
 	var title = await open_title()
@@ -185,7 +217,7 @@ func run() -> void:
 	tap(KEY_ENTER)
 	await process_frame
 	check(menu.get_node("%Preferences").is_visible_in_tree() and not title.get_node("%Actions").visible, "키보드로 설정 열기")
-	check(not title.get_node("Farm").is_processing() and title.get_node("Farm/Rain").speed_scale == 0.0, "메뉴를 열면 동작과 날씨 일시 정지")
+	check(not title.get_node("%Farm").is_processing() and title.get_node("%Farm/Rain").speed_scale == 0.0, "메뉴를 열면 동작과 날씨 일시 정지")
 	for i in [1, 2, 3, 0]:
 		click(menu.get_node("%LanguageOptions").get_child(i))
 		await process_frame
@@ -199,7 +231,7 @@ func run() -> void:
 	check(menu.get_node("%Guide").is_visible_in_tree() and not menu.get_node("%Preferences").visible, "도움말 전환")
 	tap(KEY_ESCAPE)
 	check(title.get_node("%Actions/Settings").has_focus() and not paused, "설정 버튼으로 복귀")
-	check(title.get_node("Farm").is_processing() and title.get_node("Farm/Rain").speed_scale == 1.0, "메뉴를 닫으면 동작과 날씨 재개")
+	check(title.get_node("%Farm").is_processing() and title.get_node("%Farm/Rain").speed_scale == 1.0, "메뉴를 닫으면 동작과 날씨 재개")
 	click(play)
 	await scene_changed
 	var farm = current_scene

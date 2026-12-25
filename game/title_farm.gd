@@ -37,17 +37,22 @@ func _ready() -> void:
 	_show_moment(0.0)
 
 func fit(area: Rect2) -> void:
-	# 벤치 아래에 버튼 자리를 남긴다. 넓은 창에서도 머리와 로고를 자르지 않는다.
+	# 기본 창은 원화 한 칸을 화면 한 칸에 맞춘다. 머리와 메뉴가 겹치는 작은 창에서만 축소한다.
 	var art := texture.get_size()
-	var zoom := clampf(area.size.x / art.x, area.size.y / art.y, area.size.y / 436.0)
+	var zoom := minf(1.0, minf(area.size.x / 680.0, area.size.y / 436.0))
 	scale = Vector2.ONE * zoom
 	var view := area.size / zoom
-	var pad := maxf(0.0, ceilf((view.x - art.x) / 2.0))
-	offset.x = -pad
-	region_rect = Rect2(-pad, 0, art.x + pad * 2.0, art.y)
-	position = (area.end - Vector2((area.size.x + art.x * zoom) * 0.5, art.y * zoom)).round()
-	$Logo.scale = Vector2.ONE * minf(1.0, view.x / 740.0)
-	$Logo.position = ((art - view) * Vector2(0.5, 1.0) + view * Vector2(0.076, 0.16)).round()
+	var pad := ((view - art).max(Vector2.ZERO) * 0.5).ceil()
+	offset = -pad
+	region_rect = Rect2(-pad, art + pad * 2.0)
+	var origin := (view - art) * 0.5
+	origin.x = maxf(origin.x, -36.0)
+	origin.y = minf(origin.y, view.y - art.y)
+	position = (origin * zoom).round()
+	# 꼭지가 포물선의 꼭대기를 지날 때도 로고 하단과 간격을 남긴다.
+	var logo_at := view * Vector2(0.06, 0.14) - position / zoom
+	logo_at.y = minf(logo_at.y, 102.0)
+	$Logo.position = logo_at.round()
 
 func set_menu_open(opened: bool) -> void:
 	set_process(not opened)

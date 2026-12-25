@@ -13,7 +13,19 @@ texture_filter = 1
 accessibility_name = "Tiny Forest"
 script = ExtResource("title")
 
-[node name="Farm" parent="." instance=ExtResource("farm")]
+[node name="Illustration" type="SubViewportContainer" parent="."]
+texture_filter = 1
+mouse_filter = 2
+stretch = true
+
+[node name="Canvas" type="SubViewport" parent="Illustration"]
+disable_3d = true
+handle_input_locally = false
+canvas_item_default_texture_filter = 0
+size = Vector2i(704, 448)
+
+[node name="Farm" parent="Illustration/Canvas" instance=ExtResource("farm")]
+unique_name_in_owner = true
 
 [node name="Actions" type="HBoxContainer" parent="."]
 unique_name_in_owner = true
@@ -21,8 +33,8 @@ theme_override_constants/separation = 8
 alignment = 1
 
 [node name="Play" type="Button" parent="Actions"]
-custom_minimum_size = Vector2(132, 24)
-theme_type_variation = &"TitleTab"
+custom_minimum_size = Vector2(132, 40)
+theme_type_variation = &"TitlePlay"
 text = "게임 시작"
 mouse_default_cursor_shape = 2
 
@@ -32,19 +44,19 @@ visible = false
 texture = ExtResource("sprout")
 
 [node name="Settings" type="Button" parent="Actions"]
-custom_minimum_size = Vector2(104, 24)
+custom_minimum_size = Vector2(104, 40)
 theme_type_variation = &"TitleTab"
 text = "설정"
 mouse_default_cursor_shape = 2
 
 [node name="Help" type="Button" parent="Actions"]
-custom_minimum_size = Vector2(104, 24)
+custom_minimum_size = Vector2(104, 40)
 theme_type_variation = &"TitleTab"
 text = "도움말"
 mouse_default_cursor_shape = 2
 
 [node name="Quit" type="Button" parent="Actions"]
-custom_minimum_size = Vector2(104, 24)
+custom_minimum_size = Vector2(104, 40)
 theme_type_variation = &"TitleTab"
 text = "게임 종료"
 mouse_default_cursor_shape = 2

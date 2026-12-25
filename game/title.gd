@@ -35,8 +35,12 @@ func _layout() -> void:
 	var area := UiScale.safe_area(get_viewport(), get_window())
 	if not area.has_area():
 		return
-	$Farm.fit(area)
-	var grass := roundf(area.size.y * 0.13)
+	# 회전하는 팔과 머리까지 논리 해상도로 합성한 다음 한 번만 정수 확대한다.
+	$Illustration.position = area.position
+	$Illustration.size = area.size.ceil()
+	%Farm.fit(Rect2(Vector2.ZERO, $Illustration.size))
+	# 360px 높이에서도 버튼 40px과 하단 여백, 벤치와의 간격을 확보한다.
+	var grass := roundf(area.size.y * 0.165)
 	var actions := %Actions as HBoxContainer
 	actions.size = actions.get_combined_minimum_size()
 	var margin := roundf(area.size.y * 0.045)
@@ -85,7 +89,7 @@ func _popup_changed() -> void:
 	var opened: bool = $Controls/Popup.visible
 	_hide_sprout()
 	%Actions.visible = not opened
-	$Farm.set_menu_open(opened)
+	%Farm.set_menu_open(opened)
 	if not opened and _return_focus:
 		_return_focus.grab_focus(true)
 
