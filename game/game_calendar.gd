@@ -2,20 +2,42 @@ extends RefCounted
 
 signal season_changed(new_season_id: String)
 
-const DAY_SECONDS := 15 * 60
 const START_HOUR := 6
 const END_HOUR := 22
-const HOUR_SECONDS := float(DAY_SECONDS) / (END_HOUR - START_HOUR)
-const DINNER_INVITATION_START := (15 - START_HOUR) * HOUR_SECONDS
-const EVENING_START := (18 - START_HOUR) * HOUR_SECONDS
+enum Period { MORNING, DAY, AFTERNOON, EVENING, NIGHT }
+const PERIOD_LABELS := ["아침", "낮", "오후", "저녁", "밤"]
+# 각 시간대의 실제 플레이 길이를 누적한다. 저장은 종전처럼 총 플레이 초를 사용한다.
+const DAYLIGHT_START := 3 * 60
+const AFTERNOON_START := DAYLIGHT_START + 4 * 60
+const EVENING_START := AFTERNOON_START + 150
+const NIGHT_START := EVENING_START + 150
+const DAY_SECONDS := NIGHT_START + 3 * 60
+const PERIOD_EDGES := [0, DAYLIGHT_START, AFTERNOON_START, EVENING_START, NIGHT_START, DAY_SECONDS]
+const HOUR_EDGES := [START_HOUR, 10, 15, 18, 20, END_HOUR]
 const DAYS_PER_SEASON := 30
 const SeasonCatalog = preload("res://config/season_catalog.gd")
 
 var played_seconds := 0.0
+var seconds_today: float:
+	get: return fposmod(played_seconds, DAY_SECONDS)
 var minute_of_day: float:
-	get: return START_HOUR * 60 + fposmod(played_seconds, DAY_SECONDS) * 60.0 / HOUR_SECONDS
+	get: return hour * 60.0
 var hour: float:
-	get: return minute_of_day / 60.0
+	get:
+		# 햇빛과 그림자는 구간별로 연속해서 움직이고 시간대 경계에 정확히 도착한다.
+		var i := period
+		var progress := inverse_lerp(PERIOD_EDGES[i], PERIOD_EDGES[i + 1], seconds_today)
+		return lerpf(HOUR_EDGES[i], HOUR_EDGES[i + 1], progress)
+var period: Period:
+	get:
+		var today := seconds_today
+		if today >= NIGHT_START: return Period.NIGHT
+		if today >= EVENING_START: return Period.EVENING
+		if today >= AFTERNOON_START: return Period.AFTERNOON
+		if today >= DAYLIGHT_START: return Period.DAY
+		return Period.MORNING
+var evening_or_night: bool:
+	get: return period >= Period.EVENING
 var elapsed_days: int:
 	get: return floori(played_seconds / DAY_SECONDS)
 var day: int:

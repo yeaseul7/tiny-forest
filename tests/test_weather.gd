@@ -17,6 +17,53 @@ func check(ok: bool, description: String) -> void:
 		failures += 1
 		push_error(description)
 
+func check_storm_sound(game, view) -> void:
+	var sound: AudioStreamPlayer = view.get_node("Thunderstorm")
+	var storm: Resource = FORECAST.by_id(&"thunderstorm")
+	var rain: Resource = FORECAST.by_id(&"rain")
+	check(sound.stream == preload("res://assets/audio/thunderstorm.mp3") and sound.stream.loop, "뇌우 녹음 반복 재생 설정")
+	for weather: Resource in FORECAST.weathers:
+		if weather != storm:
+			view.present(weather)
+			check(not sound.playing, "%s 날씨에는 뇌우 환경음 없음" % weather.id)
+	view.present(storm)
+	check(sound.playing and sound.volume_linear < 0.0001, "뇌우가 시작될 때 무음에서 출발")
+	var fade: Tween = view._storm_fade
+	fade.custom_step(0.75)
+	var rising := sound.volume_linear
+	view.present(storm)
+	check(view._storm_fade == fade and rising > 0, "같은 날씨를 다시 표시해도 소리가 끊기지 않음")
+	fade.custom_step(1.0)
+	check(sound.volume_linear > rising and is_equal_approx(sound.volume_db, -23.0), "뇌우는 작은 배경음으로 유지")
+	var cabin = game.get_node("HUD/CabinRoom")
+	cabin.enter()
+	view._storm_fade.custom_step(0.3)
+	check(sound.playing and sound.volume_db > -28.0 and sound.volume_db < -23.0, "입장 시 뇌우를 멈추지 않고 서서히 줄인다")
+	game._update_daylight()
+	view._storm_fade.custom_step(0.31)
+	check(is_equal_approx(sound.volume_db, -28.0), "실내에서는 뇌우가 5dB 작게 들린다")
+	cabin.hide()
+	view._storm_fade.custom_step(0.61)
+	check(sound.playing and is_equal_approx(sound.volume_db, -23.0), "밖으로 나오면 뇌우 음량 복원")
+	view.present(rain)
+	view._storm_fade.custom_step(0.75)
+	var falling := sound.volume_linear
+	check(sound.playing and falling > 0 and falling < db_to_linear(-23.0), "일반 비로 바뀌면 뇌우가 잦아듦")
+	view.present(storm)
+	check(is_equal_approx(sound.volume_linear, falling), "뇌우가 다시 오면 현재 음량에서 이어짐")
+	view._storm_fade.custom_step(2.0)
+	view.present(rain)
+	view._storm_fade.custom_step(2.0)
+	check(not sound.playing, "뇌우가 끝나면 반복 재생 정지")
+	cabin.enter()
+	view.present(storm)
+	view._storm_fade.custom_step(2.0)
+	check(sound.playing and is_equal_approx(sound.volume_db, -28.0), "실내에서 시작된 뇌우에도 실내 음량 적용")
+	view.present(rain)
+	cabin.hide()
+	view._storm_fade.custom_step(2.0)
+	check(not sound.playing, "뇌우가 그치는 중에 나와도 재생을 다시 시작하지 않는다")
+
 func run() -> void:
 	var ids: Array[StringName] = []
 	for weather: Resource in FORECAST.weathers:
@@ -54,6 +101,7 @@ func run() -> void:
 	var shafts: ColorRect = view.get_node("Daylight/Shafts")
 	check(shafts.visible and shafts.mouse_filter == Control.MOUSE_FILTER_IGNORE, "첫날 햇살은 필드 입력을 막지 않는다")
 	check(shafts.get_canvas_layer_node().layer < icon.get_canvas_layer_node().layer, "빛줄기는 HUD와 실내 아래에 표시")
+	check_storm_sound(game, view)
 	for weather: Resource in FORECAST.weathers:
 		view.present(weather)
 		var clear_sky: bool = weather.id in [&"clear", &"drought"]

@@ -14,8 +14,12 @@ func run() -> void:
 	var porch := door + Vector2.DOWN * 27
 	var capture_dir := OS.get_cmdline_user_args()
 	var seat_foot: Vector2 = home.foot
-	var cabin_height: float = 80 * game.grid.cabin_scale * home.pixel
-	check(absf(house.get_rect().size.y * house.scale.y - cabin_height) <= 5.0 * home.pixel, "부부 집과 시작집의 외관 높이가 비슷하다")
+	var entrance := house.get_node("Door") as Sprite2D
+	var opening := entrance.region_rect.size * house.scale
+	check(opening.y >= 32 * home.pixel and opening.x >= 24 * home.pixel, "현관은 주인공이 통과할 수 있는 높이와 폭")
+	var threshold: Vector2 = house.position + (house.offset + home.DOOR) * house.scale
+	check(threshold.is_equal_approx(door), "집을 확대해도 그림의 문턱과 실제 출입점이 일치")
+	check(absf(entrance.global_position.x + opening.x * 0.5 - house.to_global(house.offset + home.DOOR).x) < 3 * home.pixel, "열리는 문 중앙과 출입점 정렬")
 	for rainy in [false, true]:
 		if rainy:
 			game.calendar.advance(899.9 - game.calendar.played_seconds)

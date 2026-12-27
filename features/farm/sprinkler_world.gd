@@ -1,5 +1,8 @@
 extends Node2D
 
+const PlotArt := preload("res://features/farm/plot_art.gd")
+const SPRAY := preload("res://assets/structures/vines/spray.tres")
+var sprays: Dictionary[Vector2i, AnimatedSprite2D] = {}
 const GroundShadow := preload("res://features/farm/ground_shadow.gd")
 
 const Guide := preload("res://features/world/placement_guide.gd")
@@ -26,7 +29,30 @@ func configure(model: RefCounted, actor: Node2D, items: RefCounted, graphics: Re
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	player.placement.preview_cleared.connect(_clear_preview)
 	grid.sprinklers_changed.connect(_sync_heads)
+	grid.plot_sprayed.connect(_spray_plot)
+	grid.tile_updated.connect(_check_spray)
 	_sync_heads()
+
+func _check_spray(cell: Vector2i) -> void:
+	if sprays.has(cell) and grid.plot_items.get(cell) != "advanced_sprinkler":
+		_finish_spray(cell)
+
+func _finish_spray(cell: Vector2i) -> void:
+	sprays[cell].queue_free()
+	sprays.erase(cell)
+
+func _spray_plot(cell: Vector2i) -> void:
+	if sprays.has(cell):
+		return
+	var spray := AnimatedSprite2D.new()
+	spray.sprite_frames = SPRAY
+	var rect := PlotArt.bounds(grid, cell, "advanced_sprinkler")
+	spray.position = rect.get_center()
+	spray.scale = rect.size / 32.0
+	sprays[cell] = spray
+	add_child(spray)
+	spray.animation_finished.connect(_finish_spray.bind(cell), CONNECT_ONE_SHOT)
+	spray.play(&"spray")
 
 func _sync_heads() -> void:
 	for vertex: Vector2i in heads.keys():
@@ -38,7 +64,7 @@ func _sync_heads() -> void:
 			continue
 		var head = HEAD.instantiate()
 		head.position = Vector2(vertex) * grid.tile_size
-		head.scale = preview.scale
+		head.scale = Vector2.ONE * grid.tile_size / 32.0
 		add_child(head)
 		head.configure(art)
 		GroundShadow.fit(head, Vector2(16, 5), Vector2(0, 3))
@@ -72,11 +98,23 @@ func _process(delta: float) -> void:
 	if inventory == null:
 		return
 	_update_sprays(delta)
-	var placing: bool = inventory.selected_id() == grid.SPRINKLER_ITEM and player.placement.active() and player.placement.can_preview()
+	var id: String = inventory.selected_id()
+	if id in grid.PLOT_ITEMS and player.placement.active() and player.placement.can_preview():
+		var cell: Vector2i = player.placement.target_cell()
+		var valid: bool = grid.plot_placement_error(id, cell, inventory).is_empty()
+		PlotArt.position_sprite(preview, grid, id, cell)
+		preview.modulate.a = 0.7
+		preview.show()
+		guide.present(grid.plot_area(id, cell), grid.tile_size, valid)
+		return
+	var placing: bool = id == grid.SPRINKLER_ITEM and player.placement.active() and player.placement.can_preview()
 	if not placing:
 		preview.hide()
 		guide.hide()
 		return
+	preview.texture = art.sprinkler_head
+	preview.scale = Vector2.ONE * grid.tile_size / 32.0
+	preview.modulate.a = 1.0
 	var vertex := target_vertex()
 	var allowed: bool = grid.sprinkler_placement_error(vertex, player.occupied_cell(), inventory).is_empty()
 	var pos := Vector2(vertex) * float(grid.tile_size)

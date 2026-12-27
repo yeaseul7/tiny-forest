@@ -129,6 +129,7 @@ func configure(model: RefCounted, actor: Node2D, request: ShopOrder, game_calend
 	controls.get_node("%Quantity/%Max").pressed.connect(_set_max)
 	controls.get_node("%SellAll").pressed.connect(_toggle_sell_all)
 	controls.get_node("%Submit").pressed.connect(_submit)
+	controls.get_node("%Bargain").pressed.connect(_submit.bind(true))
 	$RecipePopup.confirmed.connect(_resume_purchase)
 	inventory.changed.connect(_inventory_changed)
 	inventory.progression.changed.connect(_inventory_changed)
@@ -276,7 +277,8 @@ func _present_order() -> void:
 	var count := first_order.count_items(first_order.basket(inventory))
 	if count == ShopOrder.QUANTITY:
 		var crop: Resource = inventory.catalog[ShopOrder.CROP_ID]
-		%DeliverOrder.text = tr("%s 건네기") % tr(crop.display_name).to_lower()
+		%DeliveryIcon.texture = crop.icon
+		%DeliveryAmount.text = "%s × %d" % [tr(crop.display_name), count]
 		_say(tr("어머, 이 싱싱한 것 좀 봐요! 이 정도면 내놓자마자 동나겠어요."), Mood.HAPPY)
 	else:
 		var line := tr("한 포기만 더 있으면 돼요. 이만큼 싱싱하면 제값 받겠어요!") if count == ShopOrder.QUANTITY - 1 else tr("시금치는 천천히 가져오세요. 세 포기 모이면 그때 뵐게요!")
@@ -325,12 +327,12 @@ func _accept_first_order(answer: String) -> void:
 	first_order_accepted.emit(answer)
 
 func _deliver_order() -> void:
-	if page != Page.TALK or not %DeliveryChoices.visible:
+	if page != Page.TALK or not %DeliveryChoices.visible or not first_order.ready_to_deliver(inventory):
 		return
 	_begin_sale(first_order.basket(inventory), true)
 
 func _begin_sale(items: Dictionary, delivery: bool) -> void:
-	if inventory.bargain_crop(items).is_empty():
+	if not inventory.can_bargain(items):
 		return
 	_basket = items.duplicate()
 	_order_sale = delivery
@@ -373,7 +375,9 @@ func _show_price() -> void:
 	var choosing := page == Page.BARGAIN
 	%Adjust.visible = choosing
 	%Deal.visible = choosing
-	%SaleDone.visible = not choosing
+	%AcceptPrice.text = tr("납품 확정") if _order_sale else tr("거래하기")
+	var show_risk := choosing and rate > 0 and not _order_sale
+	%SaleDone.visible = not choosing or show_risk
 	%BargainReplies.visible = page == Page.BARGAIN_REPLY
 	%BottomRule.visible = page != Page.BARGAIN_FEEDBACK
 	%CropIcon.custom_minimum_size = Vector2(28, 28) if page == Page.BARGAIN_REPLY else Vector2(48, 48)
@@ -391,14 +395,22 @@ func _show_price() -> void:
 	else:
 		%Quote.custom_minimum_size.x = 0
 	%OfferTotal.text = tr("%d원") % _offer_price
-	var accepted := _offer_price > _base_price
-	if not choosing:
-		%SaleDone.get_node("Check").visible = accepted
-		%Receipt.text = tr("흥정 성공") if accepted else tr("기본가 판매")
-		%Receipt.theme_type_variation = &"OfferGain" if accepted else &"OfferDeclined"
-	%BasePrice.visible = not choosing and accepted
-	%Extra.visible = accepted
-	%Extra.text = "+" + tr("%d원") % (_offer_price - _base_price)
+	var difference := _offer_price - _base_price
+	var accepted := difference > 0
+	%SaleDone.get_node("Check").visible = not choosing and accepted
+	%Receipt.theme_type_variation = &"OfferGain" if not choosing and accepted else &"OfferDeclined"
+	if show_risk:
+		%Receipt.text = tr("실패 시 %d원") % inventory.failed_bargain_total(_base_price, rate)
+	elif not choosing:
+		if accepted:
+			%Receipt.text = tr("흥정 성공")
+		else:
+			%Receipt.text = tr("기본가 판매") if _order_sale else tr("흥정 실패")
+	# 정산 후 기본가는 차감이 발생한 경우에만 비교용으로 남긴다.
+	%BasePrice.visible = not choosing and difference < 0
+	%Extra.visible = difference != 0
+	%Extra.theme_type_variation = &"OfferGain" if accepted else &"OfferDeclined"
+	%Extra.text = ("+" if accepted else "-") + tr("%d원") % absi(difference)
 	# 긴 품명과 큰 금액은 실수령액과 차액을 우선한다.
 	if %BasePrice.visible and %CropName.get_parent().get_minimum_size().x > _bargain_width():
 		%BasePrice.hide()
@@ -471,7 +483,7 @@ func _react(line: String, face: Mood) -> void:
 	%Portrait.texture = portrait_for(face)
 
 func _sale_valid() -> bool:
-	if calendar.elapsed_days != _offer_day or inventory.bargain_crop(_basket).is_empty():
+	if calendar.elapsed_days != _offer_day or not inventory.can_bargain(_basket):
 		return false
 	return not _order_sale or (first_order.active(inventory) and first_order.basket(inventory) == _basket)
 
@@ -815,7 +827,7 @@ func _show_details() -> void:
 	if item == null:
 		return
 	detail_view.show_item(item, inventory, selected if page == Page.BUY else "")
-	detail_view.show_recipe(recipe, inventory, learned)
+	detail_view.show_recipe(recipe, learned)
 	if recipe:
 		MaterialList.populate(detail_view.get_node("%Ingredients"), inventory, recipe.materials, MaterialList.Mode.REQUIRED)
 	var service := _workshop and Life.service(selected)
@@ -825,7 +837,8 @@ func _show_details() -> void:
 	var reason := ""
 	if page == Page.BUY and not learned:
 		reason = inventory.purchase_error(selected, amount, _workshop)
-	controls.present(page == Page.BUY, recipe != null or service, learned, selling_all, amount, limit, amount * unit, reason)
+	var negotiable: bool = page == Page.SELL and inventory.can_bargain({selected: amount})
+	controls.present(page == Page.BUY, recipe != null or service, learned, selling_all, amount, limit, amount * unit, reason, negotiable)
 	if service:
 		controls.get_node("%Submit").text = tr("강화하기") if Life.WOODY_UPGRADES.has(selected) else tr("의뢰하기")
 
@@ -840,16 +853,17 @@ func _resume_purchase() -> void:
 	if slots.has(selected):
 		slots[selected].grab_focus()
 
-func _submit() -> void:
+func _submit(bargain := false) -> void:
 	if $RecipePopup.visible or page not in [Page.BUY, Page.SELL] or selected.is_empty() or Time.get_ticks_msec() < next_trade_ms:
 		return
 	var buying := page == Page.BUY
 	var success := false
+	if bargain:
+		if not buying:
+			_begin_sale({selected: amount}, false)
+		return
 	if buying:
 		success = inventory.purchase(selected, amount, _workshop)
-	elif not inventory.bargain_crop({selected: amount}).is_empty():
-		_begin_sale({selected: amount}, false)
-		return
 	else:
 		success = inventory.sell({selected: amount})
 	if not success:
@@ -862,7 +876,7 @@ func _submit() -> void:
 	if buying and inventory.progression.recipes.has(selected):
 		%Trade.hide()
 		color.a = 0.0
-		$RecipePopup.present(inventory, inventory.progression.recipes[selected])
+		$RecipePopup.present(inventory.progression.recipes[selected])
 		return
 	if page == Page.SELL and selected.is_empty():
 		if %Empty.visible:

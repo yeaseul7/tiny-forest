@@ -1,0 +1,18 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/cooked_food.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/items/cooking/wild_berry_tea.png" id="icon"]
+
+[resource]
+script = ExtResource("item")
+id = "wild_berry_tea"
+display_name = "야생 열매차"
+description = "찔레 열매를 따뜻하게 우려낸 새콤한 차예요."
+kind = 8
+sell_price = 16
+icon = ExtResource("icon")
+consumable = true
+stamina_gain = 15
+ingredient = "rosehip"
+cook_seconds = 6
+foraging_level = 6

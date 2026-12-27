@@ -7,19 +7,15 @@ var _refresh: Callable
 func _ready() -> void:
 	%RecipeConfirm.pressed.connect(_confirm)
 
-func present(inventory: RefCounted, recipe: Resource) -> void:
-	$Frame/Station.show()
-	$Frame/GiftSource.hide()
-	_refresh = %RecipeReward.present.bind(inventory, recipe, false)
+func present(recipe: Resource) -> void:
+	_refresh = %RecipeReward.present.bind(recipe, false)
 	show()
-	%RecipeReward.present(inventory, recipe)
+	%RecipeReward.present(recipe)
 
-func present_gift(item: Resource, count: int, message: String) -> void:
-	$Frame/Station.hide()
-	$Frame/GiftSource.show()
-	_refresh = %RecipeReward.present_gift.bind(item, count, message, false)
+func present_gift(item: Resource, count: int, waiting := 0) -> void:
+	_refresh = %RecipeReward.present_gift.bind(item, count, false, waiting)
 	show()
-	%RecipeReward.present_gift(item, count, message)
+	%RecipeReward.present_gift(item, count, true, waiting)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and visible and _refresh.is_valid():

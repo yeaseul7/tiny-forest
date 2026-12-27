@@ -74,21 +74,21 @@ func run() -> void:
 	visits = game.get_node("FirstGreeting").visits
 	check(visits.pending_reply.is_empty() and game.affinity.score("woody") == initial_affinity + 1 and game.affinity.answer_for("block_reply") == "thanks", "답변 직후 재접속 시 추가 질문과 중복 점수 없음")
 	check(visits.remaining == 30.0, "목공소 전수 대화 종료 후 30초 대기")
-	game.calendar.played_seconds = (16 - game.calendar.START_HOUR) * game.calendar.HOUR_SECONDS
+	game.calendar.played_seconds = game.calendar.AFTERNOON_START
 	game._process(30.0)
-	check(not visits.active(), "16시 이후에도 첫 장작 쪼개기 전이면 방문 보류")
+	check(not visits.active(), "오후에도 첫 장작 쪼개기 전이면 방문 보류")
 	game.inventory.progression.record_action("split", "wood")
 	check(not game.inventory.progression.xp.has("logging") and not game.get_node("HUD/Inventory/RecipePopup").visible, "첫 장작 실습 후 승급 없이 모닥불 방문 가능")
-	var four_pm: float = (16 - game.calendar.START_HOUR) * game.calendar.HOUR_SECONDS
+	var afternoon: float = game.calendar.AFTERNOON_START
 	game.calendar.played_seconds = game.calendar.DAY_SECONDS
 	game._process(0.0)
 	check(not visits.active(), "22시가 지나 다음 날 아침이 되면 방문 보류")
-	game.calendar.played_seconds += four_pm - game.calendar.HOUR_SECONDS / 60.0
+	game.calendar.played_seconds += afternoon - 1.0
 	game._process(0.0)
-	check(not visits.active(), "다음 날 15:59에는 모닥불 방문 보류")
-	game.calendar.played_seconds += game.calendar.HOUR_SECONDS / 60.0
+	check(not visits.active(), "다음 날 낮이 끝나기 직전에는 모닥불 방문 보류")
+	game.calendar.played_seconds += 1.0
 	game._process(0.0)
-	check(visits.active() and visits._lines == Visits.FIRE_LINES, "장작을 미리 쪼개면 다음 날 16:00부터 모닥불 방문")
+	check(visits.active() and visits._lines == Visits.FIRE_LINES, "장작을 미리 쪼개면 다음 날 오후부터 모닥불 방문")
 	unload_current_scene()
 	await process_frame
 	clean_files()
@@ -127,7 +127,7 @@ func run() -> void:
 	var popup = game.get_node("HUD/Inventory/RecipePopup")
 	check(not popup.visible, "장작 패기를 취소하면 승급 제작법을 표시하지 않음")
 	check(not inv.progression.learned.has("recipe_felling_axe"), "취소 시 습득 없음")
-	game.calendar.played_seconds = four_pm + game.calendar.HOUR_SECONDS
+	game.calendar.played_seconds = afternoon + 100.0
 	check(game._save_game(), "17시 첫 장작 쪼개기 전 저장")
 	var late_split := path + ".late"
 	check(DirAccess.copy_absolute(path, late_split) == OK, "17시 작업 분기 복사")
@@ -138,7 +138,7 @@ func run() -> void:
 	inv.progression.record_action("chop", "young_tree", "axe")
 	check(not inv.progression.learned.has("recipe_felling_axe") and not popup.visible and not player.interaction_blocked, "벌목 후 습득 팝업 없이 조작 유지")
 	player.position = grid.cell_center(grid.cabin_lot.position + Vector2i(1, 3))
-	game.calendar.played_seconds = four_pm
+	game.calendar.played_seconds = afternoon
 	inv.select_slot(9)
 	work.clear_mouse_target()
 	game._process(20.0)
@@ -161,9 +161,7 @@ func run() -> void:
 	await visit(game, Visits.FIRE_LINES, "warm")
 	check(inv.progression.learned.has(Visits.FIRE) and inv.money == 0, "모닥불 대화 후 기본 제작법과 자금 유지")
 	await campfire_practice(game)
-	unload_current_scene()
-	# 장면이 해제된 뒤 오디오 서버가 반복 재생하던 모닥불 소리를 정리할 시간을 준다.
-	await create_timer(0.15).timeout
+	await Fixture.finish_scene(current_scene)
 	clean_files()
 	print("우디 방문과 모닥불 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(int(failures > 0))
@@ -217,14 +215,13 @@ func visit(game: Node, lines: Array, tag: String) -> void:
 			var reward = intro.get_node("RecipePopup/%RecipeReward")
 			var recipe = game.inventory.progression.recipes[Visits.BLOCK]
 			var frame: Control = intro.get_node("RecipePopup/Frame")
-			check(reward.is_visible_in_tree() and frame.get_node("Station").visible and not intro.get_node("Dialogue").visible, "대화창을 숨기고 제작법 팝업만 표시")
+			check(reward.is_visible_in_tree() and not frame.has_node("Station") and not intro.get_node("Dialogue").visible, "대화창을 숨기고 제작법 팝업만 표시")
 			check(frame.get_global_rect().get_center().distance_to(root.get_visible_rect().get_center()) <= 1.0, "제작법 팝업 화면 중앙 정렬")
 			click(Vector2(4, 4))
 			key(KEY_SPACE, true)
 			check(frame.is_visible_in_tree() and intro._visit_lines[0] == text, "바깥 클릭과 키 반복으로 제작법을 넘기지 않음")
 			check(reward.get_node("Well/Product").texture == recipe.product.icon and reward.get_node("Info/Title").text == "%s 제작법" % recipe.product.display_name, "우디 전수 완성품과 제작법 이름")
-			for item in recipe.materials:
-				check(reward.get_node("Info/Materials/Items/" + item + "/Count").text == "×%d" % recipe.materials[item], "실제 제작 재료 수량 " + item)
+			check(reward.get_node("Info").get_child_count() == 1, "제작법 획득창에는 재료 설명 없이 제목만 표시")
 			await shot(game, tag + "-gift")
 			if tag == "logs":
 				click(intro.get_node("RecipePopup/%RecipeConfirm").get_global_rect().get_center())

@@ -22,6 +22,14 @@ const INK := Color("432815")
 const MUTED := Color("785b42")
 const LIGHT := Color("fff0c5")
 const READY_INK := Color("0b6329")
+const REQUEST_LINES := {
+	"shop": "손님이 찾는 물건이에요! 좀 나눠 주실래요?",
+	"headman": "회관에 모일 이웃들과 나누려 하네.",
+	"woody": "목공소에 좀 필요해. 여분 있으면 부탁할게.",
+	"sundeok": "평상에 오는 이웃들 몫도 챙겨 두려고.",
+	"eunju": "저녁에 손님이 와요. 조금 나눠 주실래요?",
+	"seongho": "농장 일이 바빠서요. 조금 부탁드려요.",
+}
 const HEADS := ["spinach","lettuce","young_radish","bomdong"]
 const BUNCHES := ["scallion","minari","chives"]
 
@@ -50,11 +58,8 @@ func open() -> void:
 	_focus = 0
 	_tutorial = not model.tutorial_seen
 	_start()
-	if _tutorial:
-		model.tutorial_seen = true
-		committed.emit()
 
-# 납품은 해당 주민과 대화할 때만 가능하다. 거절하면 원래 대화가 이어진다.
+# 의뢰인을 직접 만났을 때는 그 주민의 공고만 제안하고, 거절하면 원래 대화를 이어간다.
 func meet(hosts: Array, talk: Callable) -> void:
 	if visible or get_tree().paused:
 		return
@@ -68,8 +73,9 @@ func meet(hosts: Array, talk: Callable) -> void:
 
 func _start() -> void:
 	_owns_pause = true
-	get_tree().paused = true
+	# 배경음이 일시 정지되기 전에 게시판 표시를 알린다.
 	show()
+	get_tree().paused = true
 	_redraw()
 
 func _exit_tree() -> void:
@@ -79,14 +85,14 @@ func _exit_tree() -> void:
 func close() -> void:
 	if not visible:
 		return
+	_owns_pause = false
+	get_tree().paused = false
 	hide()
 	_tutorial = false
 	receipt_line = ""
 	_hosts = []
 	_talk = Callable()
 	_index = -1
-	_owns_pause = false
-	get_tree().paused = false
 
 func _back() -> void:
 	if _index >= 0 and _hosts.is_empty():
@@ -222,7 +228,16 @@ func _progress(paper: Control, c: Dictionary, rect: Rect2, prefix := "") -> Stri
 	var offset := ceilf(font.get_string_size(item, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x) + 5
 	var two_rows := offset + font.get_string_size(amount, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > rect.size.x
 	var numbers := rect
-	if two_rows:
+	var body := paper.get_theme_font("font", "Label")
+	var body_size := paper.get_theme_font_size("font_size", "Label")
+	if two_rows and body.get_string_size(item, HORIZONTAL_ALIGNMENT_LEFT, -1, body_size).x > rect.size.x:
+		# 두 줄짜리 품목명 옆에 진행 수량 전용 열을 확보한다.
+		amount = amount.replace(" / ", "/")
+		var count_width := ceilf(Emphasis.get_string_size(amount, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x) + 4
+		rect.size.x -= count_width
+		numbers.position.x = rect.end.x + 2
+		numbers.size.x = count_width - 2
+	elif two_rows:
 		rect.size.y = floorf(rect.size.y / 2)
 		numbers.position.y += rect.size.y
 		numbers.size.y -= rect.size.y
@@ -243,13 +258,18 @@ func _time(c: Dictionary) -> String:
 	return tr("1일 남음") if days==1 else tr("%d일 남음") % days
 
 func _select(i: int) -> void:
+	receipt_line = ""
 	_index = i
 	_focus = i
 	_redraw()
 
 func _show_notices() -> void:
+	if not _tutorial:
+		return
 	_tutorial = false
+	model.tutorial_seen = true
 	_redraw()
+	committed.emit()
 
 func _guide() -> void:
 	var f := _frame(388, 248)
@@ -261,7 +281,7 @@ func _guide() -> void:
 	var tips := [
 		tr("공고를 골라 한 번에 %d건까지 수락하세요.") % Board.LIMIT,
 		tr("수락한 다음 날까지 물건을 직접 준비하세요."),
-		tr("의뢰인과 대화할 때 ‘납품하기’를 누르세요."),
+		tr("‘완료하기’를 누르거나 의뢰인에게 건네세요."),
 	]
 	for i in titles.size():
 		var y := 14 + 47 * i
@@ -292,8 +312,10 @@ func _list() -> void:
 			var notice := tr("%s 매입") if c.who == "shop" else tr("%s 구함")
 			title = amount if c.has("paid") else notice % amount
 			var label := _text(paper,title,rect,INK,2)
+			if label.get_line_count() > 2:
+				label.text = amount
 			# 긴 품목은 공고 표현을 둘째 줄에 온전히 표시한다.
-			if not c.has("paid") and label.autowrap_mode != TextServer.AUTOWRAP_OFF and notice.begins_with("%s "):
+			if label.text != amount and label.autowrap_mode != TextServer.AUTOWRAP_OFF and notice.begins_with("%s "):
 				var body_width := label.get_theme_font("font").get_string_size(amount, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
 				if body_width <= label.size.x:
 					label.text = notice.replace("%s ", "%s\n") % amount
@@ -309,43 +331,65 @@ func _list() -> void:
 			hit.grab_focus()
 
 func _submit() -> void:
-	var success := model.accept(_index) if _hosts.is_empty() else model.deliver(_index,_hosts)
-	if success:
-		committed.emit()
-		if _hosts.is_empty():
-			_index = -1
+	if _index < 0 or _index >= model.cards.size():
+		return
+	if not _hosts.is_empty():
+		if not model.deliver(_index, _hosts):
+			return
+	elif model.cards[_index].has("until"):
+		if not model.complete(_index):
+			return
+	elif model.accept(_index):
+		_index = -1
+	else:
+		return
+	committed.emit()
 	_redraw()
 
 func _detail() -> void:
 	var c := model.cards[_index]
-	var f := _frame(328,192)
-	var paper := _panel(f,&"SeasonCalendar",Rect2(11,10,306,136))
+	var special := model.is_special(c)
+	var note := ""
+	var extra := 0
+	if c.has("paid"):
+		if not receipt_line.is_empty():
+			note = tr(receipt_line)
+			extra = 23
+	elif special:
+		note = tr(REQUEST_LINES[c.who])
+		extra = 34
+	var f := _frame(328,169 + extra)
+	var paper := _panel(f,&"SeasonCalendar",Rect2(11,10,306,113 + extra))
 	_heading(paper,c,306)
 	var source: String = {"farming":tr("직접 기른"),"foraging":tr("직접 채집한"),"craft":tr("직접 만든"),
 		"logging":tr("직접 벤") if c.id=="wood" else tr("직접 쪼갠")}[model.skill_of(c)]
+	if special:
+		source = "%s Lv.%d" % [tr(model.inventory.progression.skills[model.skill_of(c)].title), model.minimum_level(c)]
 	_icon(paper,model.inventory.catalog[c.id].icon,Rect2(15,49,26,26))
 	var rect := Rect2(49,42,247,39)
 	if c.has("until"):
 		_progress(paper, c, rect, source + " · ")
 	else:
 		_text(paper,source+" · "+_amount(c),rect,INK,2)
-	var note := tr("납품처")+" · "+tr(Board.PLACES[c.who])
-	if c.has("paid") and not _hosts.is_empty() and not receipt_line.is_empty():
-		note = tr(receipt_line)
-	_text(paper,note,Rect2(16,81,277,21),INK,1)
-	_icon(paper,Coin,Rect2(16,106,16,16))
-	_text(paper,tr("%d원")%model.price(c),Rect2(37,104,110,19),INK,1)
-	_text(paper,_time(c),Rect2(155,104,132,19),MUTED,0,HORIZONTAL_ALIGNMENT_RIGHT)
+	if not note.is_empty():
+		_text(paper,note,Rect2(16,80,277,extra),INK,1 if c.has("paid") else 0)
+	_icon(paper,Coin,Rect2(16,83 + extra,16,16))
+	_text(paper,tr("%d원")%model.price(c),Rect2(37,81 + extra,110,19),INK,1)
+	_text(paper,_time(c),Rect2(155,81 + extra,132,19),MUTED,0,HORIZONTAL_ALIGNMENT_RIGHT)
 	var offer := not c.has("until") and not c.has("paid")
 	var delivery := not _hosts.is_empty() and model.ready(c, _hosts)
+	var accepted := _hosts.is_empty() and c.has("until")
+	var has_action := offer or accepted or delivery
 	var left := _button(f,tr("대화하기") if delivery else (tr("닫기") if not _hosts.is_empty() else tr("목록으로")),
-		Rect2(24 if delivery or offer else 97,152,134,24),&"DialogueChoice",_continue_talk if delivery else _back)
+		Rect2(24 if has_action else 97,129 + extra,134,24),&"DialogueChoice",_continue_talk if delivery else _back)
 	left.grab_focus()
-	if offer or delivery:
-		var limit := offer and model.active_count()>=Board.LIMIT
-		var caption := tr("수락 한도 2건") if limit else (tr("수락하기") if offer else tr("납품하기"))
-		var submit := _button(f,caption,Rect2(170,152,134,24),&"TradeButton",_submit)
-		submit.disabled = limit
+	if has_action:
+		var limit := offer and model.active_count() >= Board.LIMIT
+		var caption := tr("완료하기") if accepted else tr("납품하기")
+		if offer:
+			caption = tr("수락 한도 2건") if limit else tr("수락하기")
+		var submit := _button(f,caption,Rect2(170,129 + extra,134,24),&"TradeButton",_submit)
+		submit.disabled = limit or (accepted and not model.can_complete(c))
 
 func _redraw() -> void:
 	if not visible:

@@ -98,8 +98,8 @@ func _complete() -> void:
 	_affinity.complete_delivery("poppy")
 
 # 플레이어가 아침에 실내에 있어도 날짜당 추첨은 한 번이다. 다른 방문이 끝나야 연출을 시작한다.
-func eligible(day: int, hour: float, clear: bool) -> bool:
-	if day < 1 or not clear or hour < 9.0 or stage == Stage.FENCE:
+func eligible(day: int, clear: bool) -> bool:
+	if day < 1 or not clear or stage == Stage.FENCE:
 		return false
 	if stage in [Stage.DUE, Stage.BITTEN, Stage.AT_FENCE]:
 		return true
@@ -124,10 +124,10 @@ func _roll(day: int, key: String, percent: int) -> bool:
 	return rng.randi_range(1, 100) <= percent
 
 func try_start(clear: bool, free: bool, delta: float) -> void:
-	if _dog == null or motion != Motion.HOME:
+	if _dog == null or motion != Motion.HOME or _grid.grandmother_home.dog_in_kennel:
 		return
 	_retry = maxf(0.0, _retry - delta)
-	if _retry > 0.0 or not eligible(_clock.elapsed_days, _clock.hour, clear) or not free:
+	if _retry > 0.0 or not eligible(_clock.elapsed_days, clear) or not free:
 		return
 	var player_cell: Vector2i = _grid.cell_at(_player.position)
 	if not _grid.home.has_point(player_cell) or player_cell.distance_to(_grid.bed_rect.get_center()) > 7.0:

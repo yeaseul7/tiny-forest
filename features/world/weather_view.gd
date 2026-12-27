@@ -1,9 +1,16 @@
 extends Node2D
-## 오늘 날씨의 월드 색조·파티클과 가뭄 밭 갈라짐을 표시한다. 농사 상태는 바꾸지 않는다.
+## 오늘 날씨의 월드 색조·파티클·환경음과 가뭄 밭 갈라짐을 담당한다. 농사 상태는 바꾸지 않는다.
+
+const STORM_DB := -23.0
+const STORM_INDOOR_DB := -28.0
+const STORM_FADE_SECONDS := 1.5
 
 var grid: RefCounted
 var weather: Resource
 var _hour := 13.0
+var _indoors := false
+var _storm_fade: Tween
+@onready var _storm: AudioStreamPlayer = $Thunderstorm
 @onready var _tint: CanvasModulate = $Tint
 @onready var _sky: Node2D = $Sky
 @onready var _field: ColorRect = $Daylight/Field
@@ -53,7 +60,11 @@ func bind(farm_grid: RefCounted) -> void:
 func present(next: Resource) -> void:
 	if next == weather:
 		return
+	var was_storm: bool = weather != null and weather.id == &"thunderstorm"
 	weather = next
+	var is_storm: bool = weather != null and weather.id == &"thunderstorm"
+	if was_storm != is_storm:
+		_fade_storm(is_storm)
 	_shafts.visible = weather == null or weather.id in [&"clear", &"drought"]
 	_tint.color = weather.tint if weather != null else Color.WHITE
 	_field.material.set_shader_parameter("overcast", 1.0 - smoothstep(0.55, 1.0, _tint.color.r))
@@ -66,6 +77,25 @@ func present(next: Resource) -> void:
 			_sky.add_child(_emitter(layer))
 	_follow_view()
 	queue_redraw()
+
+func set_indoors(indoors: bool) -> void:
+	if _indoors == indoors:
+		return
+	_indoors = indoors
+	if weather != null and weather.id == &"thunderstorm":
+		_fade_storm(true, 0.6)
+
+func _fade_storm(active: bool, seconds := STORM_FADE_SECONDS) -> void:
+	if _storm_fade:
+		_storm_fade.kill()
+	if active and not _storm.playing:
+		_storm.volume_linear = 0.0
+		_storm.play()
+	_storm_fade = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	var target_db := STORM_INDOOR_DB if _indoors else STORM_DB
+	_storm_fade.tween_property(_storm, "volume_linear", db_to_linear(target_db) if active else 0.0, seconds)
+	if not active:
+		_storm_fade.tween_callback(_storm.stop)
 
 func _process(_delta: float) -> void:
 	_follow_view()

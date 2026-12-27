@@ -10,9 +10,9 @@
 [ext_resource type="AudioStream" path="res://assets/audio/ui-click.wav" id="selection_sound"]
 [ext_resource type="PackedScene" path="res://features/ui/field_shortcut_hint.tscn" id="shortcut_hint"]
 [ext_resource type="PackedScene" path="res://features/progression/skill_panel.tscn" id="skills"]
-[ext_resource type="Texture2D" path="res://assets/ui/skill_unread_bubble.png" id="unread"]
+[ext_resource type="Texture2D" path="res://assets/ui/skill_gold_badge.png" id="unread"]
 
-[ext_resource type="Script" path="res://features/progression/skill_notice.gd" id="notice"]
+
 
 [ext_resource type="PackedScene" path="res://features/inventory/discard_menu.tscn" id="discard"]
 
@@ -31,6 +31,7 @@ mouse_filter = 2
 script = ExtResource("ui")
 
 [node name="SelectionSound" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
 stream = ExtResource("selection_sound")
 volume_db = -13.0
 
@@ -234,30 +235,18 @@ mouse_filter = 2
 [node name="Hint" parent="FieldHUD/FieldShortcuts/Rows/SkillsButton" instance=ExtResource("shortcut_hint")]
 text = "숙련도"
 
-[node name="Unread" type="TextureRect" parent="FieldHUD/FieldShortcuts/Rows/SkillsButton"]
+[node name="Unread" type="TextureButton" parent="FieldHUD/FieldShortcuts/Rows/SkillsButton"]
 visible = false
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -10
-offset_bottom = 12
-texture = ExtResource("unread")
-mouse_filter = 2
-
-[node name="NoticeAnchor" type="Control" parent="FieldHUD/FieldShortcuts"]
-mouse_filter = 2
-
-[node name="SkillTip" type="Button" parent="FieldHUD/FieldShortcuts/NoticeAnchor"]
-unique_name_in_owner = true
-visible = false
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -120
-offset_top = -48
-offset_bottom = -12
+offset_left = -9
+offset_top = -1
+offset_right = 5
+offset_bottom = 15
+texture_normal = ExtResource("unread")
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_type_variation = &"SkillTip"
-script = ExtResource("notice")
+accessibility_name = "숙련도"
 
 [node name="FieldMount" type="Control" parent="FieldHUD/QuickSlotFrame"]
 unique_name_in_owner = true
@@ -398,20 +387,14 @@ offset_bottom = 40
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Summary" type="VBoxContainer" parent="InventoryPanel/BagPage/Paper/Detail/Product"]
-size_flags_horizontal = 3
-alignment = 1
-theme_override_constants/separation = 2
-
-[node name="ItemTitle" type="Label" parent="InventoryPanel/BagPage/Paper/Detail/Product/Summary"]
+[node name="ItemTitle" type="Label" parent="InventoryPanel/BagPage/Paper/Detail/Product"]
 unique_name_in_owner = true
+size_flags_horizontal = 3
+size_flags_vertical = 4
 theme_type_variation = &"PageTitle"
 autowrap_mode = 3
 max_lines_visible = 2
 text_overrun_behavior = 3
-
-[node name="Owned" type="Label" parent="InventoryPanel/BagPage/Paper/Detail/Product/Summary"]
-unique_name_in_owner = true
 
 [node name="Divider" type="HSeparator" parent="InventoryPanel/BagPage/Paper/Detail"]
 theme_type_variation = &"RecipeDivider"

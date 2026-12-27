@@ -26,6 +26,10 @@ func show_offer(icon: Texture2D, price: int, learned: bool, requirement: String)
 	$Price.visible = not learned
 	$LearnedCheck.visible = learned
 	$Locked.visible = not learned and not requirement.is_empty()
+	if $Locked.visible:
+		# 목공소도 잠긴 의뢰는 가격 오른쪽에 자물쇠 자리를 남긴다.
+		$Price.offset_right = -18
+		$ItemName.offset_right = -75
 	if learned:
 		accessibility_name += tr(", 습득 완료")
 	elif $Locked.visible:

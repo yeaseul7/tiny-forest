@@ -1,0 +1,18 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/cooked_food.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/items/cooking/black_raspberry_syrup.png" id="icon"]
+
+[resource]
+script = ExtResource("item")
+id = "black_raspberry_syrup"
+display_name = "복분자청"
+description = "잘 익은 복분자로 만든 향긋한 청이에요."
+kind = 8
+sell_price = 16
+icon = ExtResource("icon")
+consumable = true
+stamina_gain = 24
+ingredient = "black_raspberry"
+cook_seconds = 12
+foraging_level = 6

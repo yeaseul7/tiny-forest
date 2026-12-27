@@ -60,7 +60,7 @@ func run() -> void:
 	var held = player.get_node("HeldItem")
 	var dust = player.get_node("HoeDust")
 	var planting_sound: AudioStreamPlayer = scene.get_node("PlantingSound")
-	check(planting_sound.stream.resource_path == "res://assets/audio/step-dirt.wav", "파종에 흙 효과음을 연결한다")
+	check(planting_sound.stream.resource_path == "res://assets/audio/pouring_seeds.mp3" and not planting_sound.stream.loop, "파종에 씨앗 뿌리는 효과음을 연결한다")
 	var cell: Vector2i = player.current_cell
 	Fixture.stand_by(player, cell)
 	grid.tile_updated.connect(func(target: Vector2i): updates.append(target))
@@ -112,7 +112,7 @@ func run() -> void:
 	check(work.state == Work.State.COMPLETED and grid.planted_seed(cell) == "spinach_seed", "1초 파종 완료")
 	check(inventory.quantity("spinach_seed") == after_first_seed and ui.quick_slots[2].get_node("Count").text == str(after_first_seed), "완료 시 씨앗 하나만 소비하고 UI 갱신")
 	check(updates == [cell] and not grid.is_watered(cell), "파종은 수분과 독립적이며 한 번만 반영")
-	check(planting_sound.playing, "파종이 완료되면 흙 효과음을 재생한다")
+	check(planting_sound.playing, "파종이 완료되면 씨앗 뿌리는 효과음을 재생한다")
 	planting_sound.stop()
 	work.advance(100.0)
 	tap(KEY_3)

@@ -2,12 +2,15 @@ extends RefCounted
 
 # 집 그림의 왼쪽 위를 기준으로 문턱, 열린 대문, 앞길을 왕복한다.
 const LOT_SIZE := Vector2i(5, 4)
-const HOUSE_HEIGHT_SCALE := 1.35
+# 마당과 문턱은 고정하고 건물만 확대한다.
+const HOUSE_SCALE := Vector2(1.25, 2.0)
+const HOUSE_CENTER := Vector2(72, 53)
 const ACTOR_SCALE := 1.0
 const SEATED_SIZE := Vector2(48, 42)
 # 평상의 발선에서 마루 앞으로 내려와 현관 쪽으로 함께 걷는다.
 const SEAT := Vector2(56, 58)
 const DOOR := Vector2(96, 53)
+const HOUSE_FOOT := DOOR + (HOUSE_CENTER - DOOR) * HOUSE_SCALE
 const RISE_SECONDS := 0.625
 const WALK_SECONDS := 3.15
 const TRIP_END := RISE_SECONDS + WALK_SECONDS
@@ -16,8 +19,7 @@ const TIMES := [0.0, RISE_SECONDS, RISE_SECONDS + 0.45, RISE_SECONDS + 2.45, TRI
 const PARTNER_OFFSET := 12.0
 const OUTING_SPEED := 42.0
 const BENCH_STEP_SECONDS := 0.45
-const OUTING_START := 45.0
-const OUTING_END := 120.0
+const Calendar := preload("res://game/game_calendar.gd")
 var lot := Rect2i()
 var origin := Vector2.ZERO
 var pixel := 1.0
@@ -134,10 +136,10 @@ func rise_progress() -> float:
 		return 1.0 - clampf((_outing_time - _walk_end - BENCH_STEP_SECONDS) / RISE_SECONDS, 0.0, 1.0)
 	return (_outing_time if _walk.point_count > 0 else time) / RISE_SECONDS
 
-func wants_village_bench(elapsed_days: int, seconds_today: float, clear: bool) -> bool:
+func wants_village_bench(elapsed_days: int, period: Calendar.Period, clear: bool) -> bool:
 	# 첫날은 마을 안내와 동선이 겹치지 않도록 저녁 초대 전까지 평상에 머문다.
 	return clear and elapsed_days > 0 and elapsed_days % 3 == 0 \
-		and seconds_today >= OUTING_START and seconds_today < OUTING_END
+		and period == Calendar.Period.MORNING
 
 func _place(at: float) -> void:
 	time = at

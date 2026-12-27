@@ -1,0 +1,18 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/cooked_food.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/items/cooking/raspberry_jam.png" id="icon"]
+
+[resource]
+script = ExtResource("item")
+id = "raspberry_jam"
+display_name = "산딸기 잼"
+description = "산딸기를 졸여 새콤달콤한 잼을 만들었어요."
+kind = 8
+sell_price = 16
+icon = ExtResource("icon")
+consumable = true
+stamina_gain = 20
+ingredient = "wild_raspberry"
+cook_seconds = 10
+foraging_level = 6

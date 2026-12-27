@@ -147,7 +147,7 @@ func _enter(next: int, line := 0) -> void:
 		Step.REPLY:
 			var mood := Greeting.WoodyMood.NEUTRAL
 			if answer == "kind":
-				mood = Greeting.WoodyMood.SURPRISED if page == 0 else Greeting.WoodyMood.HAPPY
+				mood = Greeting.WoodyMood.SHY
 			elif answer == "small":
 				mood = Greeting.WoodyMood.WORRIED
 			_say(ANSWERS[answer], Step.PLAN_SITE, mood)
@@ -183,7 +183,12 @@ func _enter(next: int, line := 0) -> void:
 			$Woody.show()
 			_tent.texture = _finished_canvas
 			_tent.show()
-			_say(BUILT, Step.PAUSE, Greeting.WoodyMood.HAPPY if page == 0 else Greeting.WoodyMood.NEUTRAL)
+			var mood := Greeting.WoodyMood.NEUTRAL
+			if page == 0:
+				mood = Greeting.WoodyMood.HAPPY
+			elif page == BUILT.size() - 1:
+				mood = Greeting.WoodyMood.SHY
+			_say(BUILT, Step.PAUSE, mood)
 		Step.GOODBYE:
 			$Woody.face_direction(Vector2.RIGHT)
 			_say(["그럼, 갈게."], Step.EXIT)

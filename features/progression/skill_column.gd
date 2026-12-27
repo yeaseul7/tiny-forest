@@ -19,17 +19,19 @@ func present(inventory: RefCounted, skill: Resource, level: int) -> void:
 	_fit_rewards()
 
 func _fit_rewards() -> void:
-	# 한 줄에 일곱 품목까지 배치한다. 보상이 적으면 긴 제작법 이름에 여백을 더 준다.
-	var count := clampi(get_child_count(), 1, 7)
+	# 한 줄에 아홉 품목까지 배치한다. 보상이 적으면 긴 제작법 이름에 여백을 더 준다.
+	var total := maxi(1, get_child_count())
+	var count := ceili(float(total) / ceilf(total / 9.0))
+	add_theme_constant_override("h_separation", 2 if count >= 9 else 4)
 	var room := size.x - get_theme_constant("h_separation") * (count - 1)
-	var width := clampf(floorf(room / count), 52, 100 if count >= 4 else 146)
+	var width := clampf(floorf(room / count), 44 if count >= 8 else 52, 100 if count >= 4 else 146)
 	for reward: Control in get_children():
 		reward.custom_minimum_size.x = width
 		var label: Label = reward.get_node("Caption")
 		# 좁은 칸에서는 마지막 단어를 통째로 내려 한 글자만 아래에 남지 않게 한다.
 		var caption := label.text.replace("\n", " ")
 		var split := caption.rfind(" ")
-		if count >= 7 and split > 0 and TranslationServer.get_locale().begins_with("ko"):
+		if (count >= 7 or reward.name == &"truss_tomato_seed") and split > 0 and TranslationServer.get_locale().begins_with("ko"):
 			label.text = caption.left(split) + "\n" + caption.substr(split + 1)
 		var font := label.get_theme_font("font")
 		var point := get_theme_font_size("font_size", "Label")
@@ -49,6 +51,14 @@ func _reward_ids(inventory: RefCounted, skill: String, level: int) -> Array[Stri
 	if level > inventory.progression.skills[skill].level_cap:
 		return items
 	if skill == "foraging":
+		if level == inventory.Bundles.LEVEL:
+			items.append("material_bundles")
+		if level == 10:
+			items.append("forest_guide")
+		if level == 7:
+			items.append("night_guide")
+		if not inventory.cooking_unlocks(level).is_empty():
+			items.append("berry_dishes")
 		if not inventory.forage_unlocks(level, false).is_empty():
 			items.append("basic_gather")
 		if not inventory.forage_unlocks(level, true).is_empty():

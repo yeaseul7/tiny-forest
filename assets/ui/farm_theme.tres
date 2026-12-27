@@ -15,6 +15,8 @@
 [ext_resource type="Texture2D" uid="uid://du0kfjig4lygk" path="res://assets/ui/nameplate.png" id="plaque"]
 [ext_resource type="FontFile" uid="uid://5xcnkjp74br7" path="res://assets/fonts/Galmuri11.ttf" id="regular"]
 [ext_resource type="Texture2D" uid="uid://cshdprof7fmwq" path="res://assets/ui/button_wood.png" id="wood"]
+[ext_resource type="Texture2D" uid="uid://dt23dikrh2b24" path="res://assets/ui/title/menu_plank.png" id="menu_plank"]
+[ext_resource type="Texture2D" uid="uid://g6sct3iwi8v0" path="res://assets/ui/title/play_plank.png" id="play_plank"]
 
 [sub_resource type="StyleBoxFlat" id="bag_slot"]
 bg_color = Color(0.6, 0.4, 0.26, 1)
@@ -500,6 +502,37 @@ corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 corner_detail = 1
 anti_aliasing = false
+
+[sub_resource type="StyleBoxTexture" id="menu_plank_normal"]
+content_margin_bottom = 3.0
+texture = ExtResource("menu_plank")
+
+[sub_resource type="StyleBoxTexture" id="menu_plank_focus"]
+content_margin_bottom = 3.0
+texture = ExtResource("menu_plank")
+modulate_color = Color(1.18, 1.2, 1.12, 1)
+
+[sub_resource type="StyleBoxTexture" id="menu_plank_pressed"]
+content_margin_bottom = 3.0
+texture = ExtResource("menu_plank")
+modulate_color = Color(0.82, 0.8, 0.76, 1)
+
+[sub_resource type="StyleBoxTexture" id="play_plank_normal"]
+content_margin_bottom = 3.0
+texture = ExtResource("play_plank")
+expand_margin_top = 7.0
+
+[sub_resource type="StyleBoxTexture" id="play_plank_focus"]
+content_margin_bottom = 3.0
+texture = ExtResource("play_plank")
+expand_margin_top = 7.0
+modulate_color = Color(1.18, 1.2, 1.12, 1)
+
+[sub_resource type="StyleBoxTexture" id="play_plank_pressed"]
+content_margin_bottom = 3.0
+texture = ExtResource("play_plank")
+expand_margin_top = 7.0
+modulate_color = Color(0.82, 0.8, 0.76, 1)
 
 [sub_resource type="StyleBoxFlat" id="recipe_tab_rest"]
 content_margin_left = 4.0
@@ -1064,8 +1097,6 @@ FieldShortcutHint/colors/font_color = Color(0.98, 0.91, 0.773, 1)
 FieldShortcutHint/styles/normal = SubResource("tooltip")
 HScrollBar/styles/scroll = SubResource("horizontal_scroll_track")
 HScrollBar/styles/scroll_focus = SubResource("horizontal_scroll_track")
-ExperienceProgress/base_type = &"WorkGaugeComplete"
-ExperienceProgress/styles/background = SubResource("walnut")
 HudText/base_type = &"Label"
 HudText/colors/font_color = Color(0.957, 0.867, 0.714, 1)
 HudText/colors/font_outline_color = Color(0.22, 0.157, 0.098, 1)
@@ -1189,15 +1220,6 @@ ShopClose/styles/hover = SubResource("ShopClose_hover")
 ShopClose/styles/hover_pressed = SubResource("ShopClose_pressed")
 ShopClose/styles/normal = SubResource("ShopClose_normal")
 ShopClose/styles/pressed = SubResource("ShopClose_pressed")
-SkillTip/base_type = &"SocketButton"
-SkillTip/colors/font_color = Color(1, 0.85, 0.43, 1)
-SkillTip/colors/font_hover_color = Color(1, 0.85, 0.43, 1)
-SkillTip/colors/font_hover_pressed_color = Color(1, 0.85, 0.43, 1)
-SkillTip/colors/font_outline_color = Color(0.22, 0.157, 0.098, 1)
-SkillTip/colors/font_pressed_color = Color(1, 0.85, 0.43, 1)
-SkillTip/constants/outline_size = 2
-SkillTip/font_sizes/font_size = 16
-SkillTip/fonts/font = ExtResource("bold")
 SlotNumber/base_type = &"Label"
 SlotNumber/font_sizes/font_size = 8
 SlotNumber/fonts/font = ExtResource("digits")
@@ -1215,10 +1237,25 @@ TimeGauge/base_type = &"ProgressBar"
 TimeGauge/styles/fill = SubResource("sand")
 TitlePlay/base_type = &"TitleTab"
 TitlePlay/font_sizes/font_size = 16
-TitleTab/base_type = &"RecipeTab"
+TitlePlay/styles/disabled = SubResource("play_plank_pressed")
+TitlePlay/styles/focus = SubResource("play_plank_focus")
+TitlePlay/styles/hover = SubResource("play_plank_normal")
+TitlePlay/styles/hover_pressed = SubResource("play_plank_pressed")
+TitlePlay/styles/normal = SubResource("play_plank_normal")
+TitlePlay/styles/pressed = SubResource("play_plank_pressed")
+TitleTab/base_type = &"Button"
+TitleTab/colors/font_color = Color(0.254902, 0.12549, 0.058824, 1)
+TitleTab/colors/font_focus_color = Color(0.254902, 0.12549, 0.058824, 1)
+TitleTab/colors/font_hover_color = Color(0.254902, 0.12549, 0.058824, 1)
+TitleTab/colors/font_hover_pressed_color = Color(0.254902, 0.12549, 0.058824, 1)
+TitleTab/colors/font_pressed_color = Color(0.254902, 0.12549, 0.058824, 1)
 TitleTab/fonts/font = ExtResource("bold")
-TitleTab/styles/focus = SubResource("recipe_tab_active")
-TitleTab/styles/hover = SubResource("recipe_tab_rest")
+TitleTab/styles/disabled = SubResource("menu_plank_pressed")
+TitleTab/styles/focus = SubResource("menu_plank_focus")
+TitleTab/styles/hover = SubResource("menu_plank_normal")
+TitleTab/styles/hover_pressed = SubResource("menu_plank_pressed")
+TitleTab/styles/normal = SubResource("menu_plank_normal")
+TitleTab/styles/pressed = SubResource("menu_plank_pressed")
 TooltipLabel/colors/font_color = Color(0.98, 0.91, 0.773, 1)
 TooltipPanel/styles/panel = SubResource("tooltip")
 TooltipTitle/base_type = &"Label"
@@ -1261,6 +1298,12 @@ UiPalette/colors/wood_base = Color(0.545, 0.349, 0.22, 1)
 UiPalette/colors/wood_dark = Color(0.396, 0.251, 0.173, 1)
 UiPalette/colors/wood_light = Color(0.729, 0.533, 0.333, 1)
 UiPalette/colors/wood_shadow = Color(0.286, 0.188, 0.145, 1)
+ResolutionList/base_type = &"PopupMenu"
+ResolutionList/colors/font_color = Color(0.22, 0.145, 0.114, 1)
+ResolutionList/colors/font_hover_color = Color(0.22, 0.145, 0.114, 1)
+ResolutionList/constants/v_separation = 6
+ResolutionList/styles/panel = SubResource("recipe_detail")
+ResolutionList/styles/hover = SubResource("CategoryTab_pressed")
 UiScaleOptions/base_type = &"OptionButton"
 UiScaleOptions/colors/font_color = Color(0.22, 0.145, 0.114, 1)
 UiScaleOptions/colors/font_focus_color = Color(0.22, 0.145, 0.114, 1)

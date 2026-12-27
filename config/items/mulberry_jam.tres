@@ -1,0 +1,18 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/cooked_food.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/items/cooking/mulberry_jam.png" id="icon"]
+
+[resource]
+script = ExtResource("item")
+id = "mulberry_jam"
+display_name = "오디 잼"
+description = "잘 익은 오디의 달콤함이 가득한 잼이에요."
+kind = 8
+sell_price = 16
+icon = ExtResource("icon")
+consumable = true
+stamina_gain = 20
+ingredient = "mulberry"
+cook_seconds = 10
+foraging_level = 6

@@ -80,9 +80,43 @@
 [ext_resource type="Resource" path="res://config/items/roast_sweet_potato.tres" id="roast_sweet_potato"]
 [ext_resource type="Resource" path="res://config/items/roast_winter_carrot.tres" id="roast_winter_carrot"]
 
+[ext_resource type="Resource" path="res://config/items/raspberry_jam.tres" id="raspberry_jam"]
+[ext_resource type="Resource" path="res://config/items/mulberry_jam.tres" id="mulberry_jam"]
+[ext_resource type="Resource" path="res://config/items/black_raspberry_syrup.tres" id="black_raspberry_syrup"]
+[ext_resource type="Resource" path="res://config/items/wild_grape_syrup.tres" id="wild_grape_syrup"]
+[ext_resource type="Resource" path="res://config/items/wild_berry_tea.tres" id="wild_berry_tea"]
+[ext_resource type="Resource" path="res://config/items/kidney_bean_seed.tres" id="kidney_bean_seed"]
+[ext_resource type="Resource" path="res://config/items/watermelon_seed.tres" id="watermelon_seed"]
+[ext_resource type="Resource" path="res://config/items/korean_melon_seed.tres" id="korean_melon_seed"]
+[ext_resource type="Resource" path="res://config/items/grape_seed.tres" id="grape_seed"]
+[ext_resource type="Resource" path="res://config/items/winter_pea_seed.tres" id="winter_pea_seed"]
+
+[ext_resource type="Resource" path="res://config/items/bamboo_stake.tres" id="bamboo_stake"]
+[ext_resource type="Resource" path="res://config/items/grape_trellis.tres" id="grape_trellis"]
+[ext_resource type="Resource" path="res://config/items/bird_net.tres" id="bird_net"]
+[ext_resource type="Resource" path="res://config/items/advanced_sprinkler.tres" id="advanced_sprinkler"]
+
+[ext_resource type="Resource" path="res://config/items/garlic_seed.tres" id="garlic_seed"]
+[ext_resource type="Resource" path="res://config/items/onion_seed.tres" id="onion_seed"]
+[ext_resource type="Resource" path="res://config/items/napa_cabbage_seed.tres" id="napa_cabbage_seed"]
+[ext_resource type="Resource" path="res://config/items/winter_spinach_seed.tres" id="winter_spinach_seed"]
+[ext_resource type="Resource" path="res://config/items/seolhyang_strawberry_seed.tres" id="seolhyang_strawberry_seed"]
+
+[ext_resource type="Resource" path="res://config/items/sweet_winter_spinach_seed.tres" id="sweet_winter_spinach_seed"]
+[ext_resource type="Resource" path="res://config/items/honey_strawberry_seed.tres" id="honey_strawberry_seed"]
+[ext_resource type="Resource" path="res://config/items/chestnut_sweet_potato_seed.tres" id="chestnut_sweet_potato_seed"]
+[ext_resource type="Resource" path="res://config/items/truss_tomato_seed.tres" id="truss_tomato_seed"]
+[ext_resource type="Resource" path="res://config/items/green_skirt_lettuce_seed.tres" id="green_skirt_lettuce_seed"]
+[ext_resource type="Resource" path="res://config/items/roast_chestnut_sweet_potato.tres" id="roast_chestnut_sweet_potato"]
+[ext_resource type="Resource" path="res://config/items/honey_strawberry_dessert.tres" id="honey_strawberry_dessert"]
+[ext_resource type="Resource" path="res://config/items/mixed_fruit_syrup.tres" id="mixed_fruit_syrup"]
+[ext_resource type="Resource" path="res://config/items/chestnut_roast.tres" id="chestnut_roast"]
+[ext_resource type="Resource" path="res://config/items/mushroom_jeon.tres" id="mushroom_jeon"]
+[ext_resource type="Resource" path="res://config/items/honey_yuzu_tea.tres" id="honey_yuzu_tea"]
+
 [resource]
 script = ExtResource("1")
-items = Array[Resource]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("axe"), ExtResource("wood"), ExtResource("vine"), ExtResource("weed"), ExtResource("mattock"), ExtResource("iron_hoe"), ExtResource("pitchfork"), ExtResource("wheel_hoe"), ExtResource("felling_axe"), ExtResource("twig"), ExtResource("5"), ExtResource("bone_meal"), ExtResource("bat_guano"), ExtResource("pesticide"), ExtResource("spinach"), ExtResource("young_radish"), ExtResource("pea"), ExtResource("chest"), ExtResource("bundle"), ExtResource("bench"), ExtResource("scallion_seed"), ExtResource("minari_seed"), ExtResource("bomdong_seed"), ExtResource("cucumber_seed"), ExtResource("strawberry_seed"), ExtResource("zucchini_seed"), ExtResource("sweet_potato_seed"), ExtResource("winter_carrot_seed"), ExtResource("autumn_radish_seed"), ExtResource("shepherds_purse"), ExtResource("wild_raspberry"), ExtResource("acorn"), ExtResource("silvergrass"), ExtResource("pebble"), ExtResource("chives"), ExtResource("eggplant"), ExtResource("cherry_tomato"), ExtResource("broccoli"), ExtResource("red_chard"), ExtResource("winter_leek"), ExtResource("kale"), ExtResource("log_pile"), ExtResource("sprinkler"), ExtResource("fence"), ExtResource("chopping_block"), ExtResource("campfire"), ExtResource("wildflower"), ExtResource("snack"), ExtResource("lunchbox"), ExtResource("firewood"), ExtResource("cot"), ExtResource("roast_spinach"), ExtResource("roast_young_radish"), ExtResource("roast_zucchini"), ExtResource("roast_autumn_radish"), ExtResource("roast_sweet_potato"), ExtResource("roast_winter_carrot")])
+items = Array[Resource]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("axe"), ExtResource("wood"), ExtResource("vine"), ExtResource("weed"), ExtResource("mattock"), ExtResource("iron_hoe"), ExtResource("pitchfork"), ExtResource("wheel_hoe"), ExtResource("felling_axe"), ExtResource("twig"), ExtResource("5"), ExtResource("bone_meal"), ExtResource("bat_guano"), ExtResource("pesticide"), ExtResource("spinach"), ExtResource("young_radish"), ExtResource("pea"), ExtResource("chest"), ExtResource("bundle"), ExtResource("bench"), ExtResource("scallion_seed"), ExtResource("minari_seed"), ExtResource("bomdong_seed"), ExtResource("cucumber_seed"), ExtResource("strawberry_seed"), ExtResource("zucchini_seed"), ExtResource("sweet_potato_seed"), ExtResource("winter_carrot_seed"), ExtResource("autumn_radish_seed"), ExtResource("shepherds_purse"), ExtResource("wild_raspberry"), ExtResource("acorn"), ExtResource("silvergrass"), ExtResource("pebble"), ExtResource("chives"), ExtResource("eggplant"), ExtResource("cherry_tomato"), ExtResource("broccoli"), ExtResource("red_chard"), ExtResource("winter_leek"), ExtResource("kidney_bean_seed"), ExtResource("watermelon_seed"), ExtResource("korean_melon_seed"), ExtResource("grape_seed"), ExtResource("winter_pea_seed"), ExtResource("garlic_seed"), ExtResource("onion_seed"), ExtResource("napa_cabbage_seed"), ExtResource("winter_spinach_seed"), ExtResource("seolhyang_strawberry_seed"), ExtResource("kale"), ExtResource("log_pile"), ExtResource("sprinkler"), ExtResource("bamboo_stake"), ExtResource("grape_trellis"), ExtResource("bird_net"), ExtResource("advanced_sprinkler"), ExtResource("fence"), ExtResource("chopping_block"), ExtResource("campfire"), ExtResource("wildflower"), ExtResource("snack"), ExtResource("lunchbox"), ExtResource("firewood"), ExtResource("cot"), ExtResource("roast_spinach"), ExtResource("roast_young_radish"), ExtResource("roast_zucchini"), ExtResource("roast_autumn_radish"), ExtResource("roast_sweet_potato"), ExtResource("roast_winter_carrot"), ExtResource("raspberry_jam"), ExtResource("mulberry_jam"), ExtResource("black_raspberry_syrup"), ExtResource("wild_grape_syrup"), ExtResource("wild_berry_tea"), ExtResource("sweet_winter_spinach_seed"), ExtResource("honey_strawberry_seed"), ExtResource("chestnut_sweet_potato_seed"), ExtResource("truss_tomato_seed"), ExtResource("green_skirt_lettuce_seed"), ExtResource("roast_chestnut_sweet_potato"), ExtResource("honey_strawberry_dessert"), ExtResource("mixed_fruit_syrup"), ExtResource("chestnut_roast"), ExtResource("mushroom_jeon"), ExtResource("honey_yuzu_tea")])
 chest_slots = 12
 stack_limit = 50
 initial_quantities = {"hoe": 1, "spinach_seed": 6, "watering_can": 1, "workbench": 1}

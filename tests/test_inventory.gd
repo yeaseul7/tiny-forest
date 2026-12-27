@@ -182,6 +182,17 @@ func run() -> void:
 	ui.set_inventory_open(true)
 	check(empty_quick_slot.tooltip_text.is_empty() and ui.bag_slots[0].tooltip_text.is_empty(), "가방과 퀵슬롯 빈칸은 툴팁 없음")
 	check(ui.get_node("%ItemTitle").text.is_empty() and ui.get_node("%ItemIcon").texture == null and ui.get_node("%Stats").get_child_count() == 0, "빈칸은 맨손 이름·그림·작업 정보 없이 표시")
+	var bench_slot: Button = ui.quick_slots[4]
+	ui.choose(bench_slot)
+	var bench: Resource = inventory.catalog.workbench
+	var title: Label = ui.get_node("%ItemTitle")
+	check(title.text == bench.display_name and title.size_flags_vertical == Control.SIZE_SHRINK_CENTER, "가방 상세의 아이콘 옆에 이름을 세로 중앙 정렬")
+	var stats: Array = ui.get_node("%Stats").find_children("*", "Label", true, false).map(func(label): return label.text)
+	check(stats == ["보유", "1개"], "목조 제작대 상세에는 설치 설명 없이 보유 수량만 표시")
+	var bench_tip: Control = bench_slot._make_custom_tooltip(bench_slot.tooltip_text)
+	check(bench_tip.find_children("*", "Label", true, false).any(func(label): return label.text == bench.description), "제작대 설치 설명은 슬롯 툴팁에 유지")
+	bench_tip.free()
+	ui.choose(empty_quick_slot)
 	ui.set_inventory_open(false)
 	send_key(KEY_SPACE)
 	send_key(KEY_SPACE, false)

@@ -34,6 +34,8 @@ func run() -> void:
 		var expected: int = {"Kind": 2, "Sleep": 0, "Small": -1}[option]
 		check(event.step == event.Step.REPLY and game.affinity.score("woody") == expected, "답변과 호감도 " + option)
 		check(intro.get_node("Dialogue/Speech").get_parsed_text() == event.ANSWERS[option.to_lower()][0], "첫 응답 " + option)
+		if option == "Kind":
+			check(intro.get_node("Dialogue/Portrait").texture.region == GREETING.woody_portrait(GREETING.WoodyMood.SHY).region, "칭찬에 쑥스러워하는 우디")
 		check(game._save_game(), "답변 저장")
 		game = await open_farm()
 		event = game.get_node("Farm/SmallHome")

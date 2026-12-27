@@ -9,6 +9,7 @@ id = "roast_spinach"
 display_name = "구운 시금치"
 description = "모닥불에서 노릇하게 구운 음식이에요."
 kind = 8
+sell_price = 28
 icon = ExtResource("icon")
 consumable = true
 stamina_gain = 12

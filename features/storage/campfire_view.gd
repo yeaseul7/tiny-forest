@@ -30,9 +30,11 @@ func _ready() -> void:
 	light.shadow_enabled = false
 	add_child(light)
 	light.hide()
+	finish.bus = &"Effects"
 	finish.stream = preload("res://assets/audio/result_reward.wav")
 	finish.volume_db = -14.0
 	add_child(finish)
+	crackle.bus = &"Ambience"
 	crackle.stream = FIRE_SOUND
 	add_child(crackle)
 	smoke.texture = preload("res://assets/effects/hoe_dust.png")

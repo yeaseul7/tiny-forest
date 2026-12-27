@@ -91,6 +91,11 @@ func run() -> void:
 	for room in ["FirstGreeting/Interior", "HUD/CabinRoom", "HUD/ShopRoom", "HUD/WoodyRoom", "HUD/CoupleRoom", "HUD/GrandmotherRoom"]:
 		var guest: AnimatedSprite2D = scene.get_node(room + "/Layout/Actors/Guest")
 		check(guest.scale.is_equal_approx(Vector2.ONE * 0.57 * 1.2), room + " 실내 주인공도 20% 확대")
+		if room in ["FirstGreeting/Interior", "HUD/ShopRoom", "HUD/WoodyRoom"]:
+			var host: Sprite2D = scene.get_node(room + "/Layout/Actors/Host")
+			var height := host.texture.get_image().get_used_rect().size.y * host.scale.y
+			var farmer_height := front.size.y * guest.scale.y
+			check(absf(height / farmer_height - 1.0) <= 0.05, room + " 실내 주민과 주인공의 정면 키 차이 5% 이내")
 	var cabin = scene.get_node("HUD/CabinRoom")
 	check(cabin.resting_guest.scale == cabin.guest.scale, "텐트에서 눕거나 일어날 때 같은 배율")
 	check(visual.animation == &"idle_down", "Initial idle animation")
@@ -145,7 +150,11 @@ func run() -> void:
 				held.sync_visual(item, entry[0], state == "walk", state == "work", visual)
 				check(held.animation == StringName(state + "_" + entry[1]), "아이템별 방향·동작 시트를 선택한다")
 				check(held.frame == 3 and is_equal_approx(held.frame_progress, 0.5), "도구가 본체 프레임과 진행률을 따른다")
-				check(held.position == visual.position and held.rotation == 0.0, "도구 포즈는 노드 이동·회전 대신 프레임에 들어 있다")
+				if id == "watering_can" and state == "work" and entry[0] == Vector2i.UP:
+					var grip: Vector2 = Vector2(45, 58) - item.work_foot
+					check(held.rotation < 0 and (held.transform * grip).is_equal_approx(visual.position + grip * held.scale), "위쪽 급수는 손잡이 접점을 고정하고 기울인다")
+				else:
+					check(held.position == visual.position and held.rotation == 0.0, "나머지 도구 자세는 시트 기준점을 유지한다")
 				var atlas: AtlasTexture = held.sprite_frames.get_frame_texture(held.animation, 3)
 				check((atlas.get_size() * held.scale).is_equal_approx(Vector2(48, 64) * 1.2), "도구도 본체와 함께 20% 확대한다")
 				if id == "watering_can":
@@ -156,6 +165,8 @@ func run() -> void:
 					check(atlas.atlas == sheet and held.scale == visual.scale, "호미는 본체와 같은 밀도의 동작별 시트를 사용한다")
 					check(held.offset == Vector2(0, -30), "호미의 모든 방향과 자세는 발 (36,78)을 기준으로 정렬한다")
 	scene.free()
+	await process_frame
+	await create_timer(0.25).timeout
 	print("Animation checks: %d, failures: %d" % [checks, failures])
 	quit(1 if failures else 0)
 

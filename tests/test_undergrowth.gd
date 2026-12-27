@@ -125,7 +125,7 @@ func check_placement_effect(game: Node) -> void:
 	for cell: Vector2i in targets:
 		var decoration: Node2D = targets[cell]
 		var place: Callable = grid.place_workbench if decoration is TileMapLayer else grid.place_chest
-		inventory.select_slot(1 if decoration is TileMapLayer else 0)
+		inventory.select_slot(inventory.quick_index("workbench") if decoration is TileMapLayer else 0)
 		check(not place.call(cell, cell, inventory), "플레이어가 선 칸에는 설치하지 않는다")
 		await process_frame
 		check(get_node_count_in_group("cover_removal_effect") == 0, "설치 실패에는 장식 제거 효과가 없다")

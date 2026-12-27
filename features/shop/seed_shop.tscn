@@ -263,17 +263,45 @@ text = "처음이지만 해 볼게요."
 unique_name_in_owner = true
 text = "다음에 할게요."
 
-[node name="DeliveryChoices" type="VBoxContainer" parent="Dialogue/Requests"]
+[node name="DeliveryChoices" type="HBoxContainer" parent="Dialogue/Requests"]
 unique_name_in_owner = true
 visible = false
+theme_override_constants/separation = 8
+mouse_filter = 2
+
+[node name="DeliveryItem" type="HBoxContainer" parent="Dialogue/Requests/DeliveryChoices"]
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = 6
+
+[node name="DeliveryIcon" type="TextureRect" parent="Dialogue/Requests/DeliveryChoices/DeliveryItem"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(32, 32)
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DeliveryAmount" type="Label" parent="Dialogue/Requests/DeliveryChoices/DeliveryItem"]
+unique_name_in_owner = true
+theme_type_variation = &"RecipeHeading"
+
+[node name="Actions" type="VBoxContainer" parent="Dialogue/Requests/DeliveryChoices"]
+size_flags_horizontal = 3
 theme_override_constants/separation = 4
 mouse_filter = 2
 
-[node name="DeliverOrder" parent="Dialogue/Requests/DeliveryChoices" instance=ExtResource("reply")]
+[node name="DeliverOrder" type="Button" parent="Dialogue/Requests/DeliveryChoices/Actions"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 24)
+theme_type_variation = &"CraftButton"
+mouse_default_cursor_shape = 2
+text = "건네기"
 
-[node name="TradeMenu" parent="Dialogue/Requests/DeliveryChoices" instance=ExtResource("reply")]
+[node name="TradeMenu" type="Button" parent="Dialogue/Requests/DeliveryChoices/Actions"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 24)
+theme_type_variation = &"QuantityButton"
+mouse_default_cursor_shape = 2
 text = "상점 거래하기"
 
 [node name="Choices" type="VBoxContainer" parent="Dialogue/Requests"]
@@ -417,16 +445,19 @@ custom_minimum_size = Vector2(0, 24)
 size_flags_horizontal = 4
 
 [node name="Chime" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
 unique_name_in_owner = true
 stream = ExtResource("sound")
 volume_db = -10.0
 
 [node name="PurchaseSound" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
 unique_name_in_owner = true
 stream = ExtResource("purchase_sound")
 volume_db = -13.0
 
 [node name="SelectionSound" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
 stream = ExtResource("selection_sound")
 volume_db = -13.0
 

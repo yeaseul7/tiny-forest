@@ -1,0 +1,20 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/cooked_food.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/items/cooking/chestnut_roast.png" id="icon"]
+
+[resource]
+script = ExtResource("item")
+id = "chestnut_roast"
+display_name = "알밤 고구마구이"
+description = "포슬포슬한 고구마에 알밤을 얹어 구웠어요."
+kind = 8
+sell_price = 82
+icon = ExtResource("icon")
+consumable = true
+stamina_gain = 40
+ingredient = "sweet_potato"
+side_ingredient = "chestnut"
+cook_seconds = 15
+farming_level = 2
+foraging_level = 8

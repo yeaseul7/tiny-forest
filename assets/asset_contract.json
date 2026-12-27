@@ -5,6 +5,26 @@
   "archived_ui_design_reference": "assets/concepts/ui-design-system/reference.jpeg",
   "concepts": [
     {
+      "path": "assets/concepts/grandmother/kennel-source.png",
+      "size": [
+        1402,
+        1122
+      ],
+      "source": "내장 ImageGen · exec-13dd7f3e-c483-4cfc-9292-c96a184d4c6e.png · 마을 시안과 순덕 할머니 댁 외관 및 마당 실행 화면 참조",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "사용자가 새 개집과 물그릇 옆 뽀삐 배치 A안 승인",
+      "status": "순덕 할머니 댁 개집 원화 · 게임 시트에 적용",
+      "sha256": "38091dc61ee6e2ea3446d73259de1c3cc0baecf90fc0b6704d7dcd189a54d078"
+    },
+    {
+      "path": "assets/concepts/ui/skill_gold_badge_source.png",
+      "source": "ImageGen · 숙련도 알림 시트 왼쪽 원화",
+      "sha256": "bd033e895789bdc816af130ee49fb4fac0e99c108eb0cbc54e9d63dd8e6d6f9c",
+      "status": "금빛 말풍선 A안",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "사용자가 숙련도 알림 금빛 말풍선 A안 선택"
+    },
+    {
       "path": "assets/concepts/field-utilities/props.png",
       "source": "ImageGen · 침대·받침대·스프링클러·건축 자재",
       "sha256": "635e2572d5f1d47e00b54e75b9e22925d586dbc1af8e45ee04a5219d06112b73",
@@ -339,6 +359,206 @@
       "approval": "산과일 네 종과 채집 바구니 제작 및 적용 요청",
       "source": "ImageGen · 산딸기 덤불·오디·과일 바구니 참고",
       "status": "15차 제철 산과일 및 채집 바구니"
+    },
+    {
+      "path": "assets/concepts/orchard/wild_preserves.png",
+      "sha256": "c523f4bbb7883e9111cbd1eb4028ef8887bd050f565d92d50f445346002a5169",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "잼·청·차 5종 제작 및 적용 요청",
+      "source": "ImageGen · 시럽·꿀·차·오디·머루 참고",
+      "status": "16차 산과일 가공품"
+    },
+    {
+      "path": "assets/concepts/vines/growth.png",
+      "sha256": "bfb9b5464c4fdfcae5f13aaa789053ff98a54393cd0f6fce14e1547e2d99a8c3",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "덩굴 작물 다섯 종 제작 및 적용 요청",
+      "source": "ImageGen · 기존 방울토마토와 오이 원화 참고",
+      "status": "17차 덩굴 작물"
+    },
+    {
+      "path": "assets/concepts/vines/regrowth.png",
+      "sha256": "8b7e64998574e551a7cbfbf34936150c07456be75ca9eb55dccd7a0b90a0685c",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "덩굴 작물 다섯 종 제작 및 적용 요청",
+      "source": "ImageGen · 기존 방울토마토와 오이 원화 참고",
+      "status": "17차 덩굴 작물"
+    },
+    {
+      "path": "assets/concepts/vines/items.png",
+      "sha256": "861472c1465d853f2bcd0ce1eeca46e647d4c709eb4c3005a90afb8ad577ef93",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "덩굴 작물 다섯 종 제작 및 적용 요청",
+      "source": "ImageGen · 기존 방울토마토와 오이 원화 참고",
+      "status": "17차 덩굴 작물"
+    },
+    {
+      "path": "assets/concepts/vines/facilities.png",
+      "sha256": "a1ea21e231fe772c7571ead0c07aa86ac61fbc11c764202e3ed4b8d01f61a0f2",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 시설 네 종 제작 및 적용 요청",
+      "source": "ImageGen · 기존 스프링클러·울타리·덩굴 작물 참고",
+      "status": "18차 농사 시설"
+    },
+    {
+      "path": "assets/concepts/vines/night_forage.png",
+      "sha256": "226c0fa29118f44732d53faac7025ea3c13ee1c6c1657dec9286a125d87a25bc",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "야간 채집물 및 곤충 다섯 종 제작 및 적용 요청",
+      "source": "ImageGen · 기존 표고버섯·들꽃·밤나방·정원등 참고",
+      "status": "19차 야간 채집"
+    },
+    {
+      "path": "assets/concepts/vines/night_crafts.png",
+      "sha256": "de45ee02e76b90ccae20299b2182c860a4c1ffce6fdce5c80533cf40a58c736a",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "야간 가공품 네 종 제작 및 적용 요청",
+      "source": "ImageGen · 기존 야광버섯·달맞이꽃·관찰병·정원등 참고",
+      "status": "20차 야간 가공"
+    },
+    {
+      "path": "assets/concepts/preserves/products.png",
+      "sha256": "8482077aa0ebbfc45f6a5efc16cfe606fb3d7c4c26d2ebc42152ac098665b4ac",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.8 시설 다섯 종 제작 및 적용 요청",
+      "source": "ImageGen · 저장식품과 발효식품",
+      "status": "21차 저장·발효"
+    },
+    {
+      "path": "assets/concepts/preserves/sites.png",
+      "sha256": "c54c8f61027eb23555f64659a4168438078eb5ab15cc89f9642bb2058dfca977",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 시안 승인, 발효 항아리 중간 명암 추가와 5종 3단계 적용 요청",
+      "source": "ImageGen · 승인한 클래식 시설 시안의 3단계 원화, 프레임 정렬 및 제한 팔레트 변환",
+      "status": "21차 저장·발효 클래식 픽셀아트"
+    },
+    {
+      "path": "assets/concepts/autumn-forage/items.png",
+      "sha256": "43323bdeefc77868e006f439624d7b6e288a19f461c88a9a7273df48f22d0df7",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 가을 채집물 6종과 갈퀴 제작·적용 요청",
+      "source": "ImageGen · 21차 클래식 픽셀아트 비교판과 과일 장대 참고",
+      "status": "22차 가을 채집 클래식 픽셀아트"
+    },
+    {
+      "path": "assets/concepts/autumn-forage/trees.png",
+      "sha256": "bd86c0c074f1e672e0a589dd42c3cec5829c3b626038e992c9accc3c9676ae78",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 가을 채집물 6종과 갈퀴 제작·적용 요청",
+      "source": "ImageGen · 가을 숲 수관과 클래식 픽셀아트 비교판 참고",
+      "status": "22차 가을 채집 클래식 픽셀아트"
+    },
+    {
+      "path": "assets/concepts/autumn-forage/crafts.png",
+      "sha256": "9f9bf5a1af34beff595299aef38599a945d076631fd2585ff43090387dee5e42",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 가을 가공품 6종 제작·적용 요청",
+      "source": "ImageGen · 22차 채집 Lv.8 해금 화면 참고",
+      "status": "23차 가을 채집 클래식 픽셀아트"
+    },
+    {
+      "path": "assets/concepts/autumn-forage/bundles.png",
+      "sha256": "4d6b1fddf93e8cdf8053717b0743d1ded87aeb5a6b6a314ce37556882fb1c806",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 재료 묶음과 해제 아이콘 제작·적용 요청",
+      "source": "ImageGen · 23차 채집 Lv.8 해금 화면의 가을 재료 참고",
+      "status": "24차 가을 채집 클래식 픽셀아트"
+    },
+    {
+      "path": "assets/concepts/winter-crops/growth.png",
+      "sha256": "c98f637b532c796012b24dc2ed79dfa9dd56573abf8be3c05db262197db9afc9",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 농사 Lv.9 겨울 작물 다섯 종 제작·적용 요청",
+      "source": "ImageGen · 17차 덩굴 작물 비교판 참고",
+      "status": "25차 겨울 작물 클래식 픽셀아트"
+    },
+    {
+      "path": "assets/concepts/winter-crops/items.png",
+      "sha256": "397013d60510949ce1443b16c843d15aca586417a112893c5db65e0f6ebd14e3",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 농사 Lv.9 겨울 작물 다섯 종 제작·적용 요청",
+      "source": "ImageGen · 17차 덩굴 작물 비교판 참고",
+      "status": "25차 겨울 작물 클래식 픽셀아트"
+    },
+    {
+      "path": "assets/concepts/winter-crops/facilities.png",
+      "sha256": "4c60cdf8d5740992dc4256fae9fed7681164a775d9e9634bf676cf6e7459024e",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 농사 Lv.9 겨울 시설과 보온 자재 다섯 종 제작·적용 요청",
+      "source": "ImageGen · 21차 가공 시설 실행 화면 참고",
+      "status": "26차 겨울 시설 클래식 픽셀아트"
+    },
+    {
+      "path": "assets/concepts/forest-herbs/forage.png",
+      "sha256": "b73f52e27a245d1d618e8e9e438a77377ffbf9b7a1f3161b249a6841d2f42568",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 약초·버섯 여섯 종 제작·적용 요청",
+      "source": "ImageGen · 채집 Lv.9 숲 약초·버섯 일괄 원화",
+      "status": "27차 숲 채집물 클래식 픽셀아트"
+    },
+    {
+      "path": "assets/concepts/forest-herbs/equipment.png",
+      "sha256": "7e6d549b9251987cb771269c92a56927bff9a778d2995cd00d7a1b9ac57f15fb",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 뿌리 채집용 삽·버섯 원목·약초 건조대·약탕기 제작·적용 요청",
+      "source": "ImageGen · 채집 Lv.9 도구 및 시설 상태별 원화",
+      "status": "28차 숲 도구와 시설 클래식 픽셀아트"
+    },
+    {
+      "path": "assets/concepts/forest-herbs/products.png",
+      "sha256": "c35b58adc251a6911d9e8ee8031fd47d89f9afb0846982c87dd30ba6ddce1d88",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.9 약초 가공품 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "ImageGen · 숲 가공품 5종 원화",
+      "status": "29차 약초 가공품 클래식 픽셀아트"
+    },
+    {
+      "path": "assets/concepts/cultivars/growth.png",
+      "sha256": "e66feac8546389f4649711ee1473cc2d3a4d3152e4a9480e53f596a8e50a4578",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.10 품종 연구대 및 개량 품종 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "ImageGen · 30차 품종 연구 원화",
+      "status": "30차 품종 연구 클래식 픽셀아트"
+    },
+    {
+      "path": "assets/concepts/cultivars/items.png",
+      "sha256": "5727e9bc1a86268f117f1e4e19f58118ca712570dc1f6c3a0ae39f70fe46a315",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.10 품종 연구대 및 개량 품종 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "ImageGen · 30차 품종 연구 원화",
+      "status": "30차 품종 연구 클래식 픽셀아트"
+    },
+    {
+      "path": "assets/concepts/forest-care/trees.png",
+      "sha256": "2cf069c4c15c66bf16c0c28deb72a76741faefdb7e5cee5dfcff5062ecea5c84",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "ImageGen · 31차 숲 가꾸기 원화",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트"
+    },
+    {
+      "path": "assets/concepts/forest-care/sites.png",
+      "sha256": "20ca520536cf085c3677f97fcf8ef929a2474df50b5bcec7e1d93fe6e45b05fa",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "ImageGen · 31차 숲 가꾸기 원화",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트"
+    },
+    {
+      "path": "assets/concepts/forest-dishes/dishes.png",
+      "sha256": "042d425180f09df01ecbc363f7c5d8e39b00fde5b03c797508f93d8dfc036e47",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사·채집 연계 요리 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "ImageGen · 32차 연계 요리 원화",
+      "status": "32차 농사·채집 연계 요리 클래식 픽셀아트"
+    },
+    {
+      "path": "assets/concepts/orchard-care/items.png",
+      "sha256": "bc9d17eeca0e716a9aff0e7f9b091f73f1865d1530c3e37799ea468dcf57d63b",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "부엽토와 특품 과일 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "ImageGen · 33차 부엽토와 특품 과일 원화",
+      "status": "33차 부엽토와 특품 과일 클래식 픽셀아트"
     }
   ],
   "archived_titles": [
@@ -5204,16 +5424,46 @@
   ],
   "assets": [
     {
+      "path": "assets/ui/title/menu_plank.png",
+      "size": [
+        104,
+        40
+      ],
+      "source": "ImageGen · 나무판자 시트 SHA-256 667ec3cb0597e6127000cb8b2c51de59dc8eae3daf040d4e593ac24b75e8cff3 · 프레임 분리, 최근접 축소와 알파 정리",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "사용자 승인 · 새싹과 나뭇결이 있는 시작 화면 판자 버튼",
+      "status": "메인 화면 · 설정·도움말·종료",
+      "sha256": "d66702971413f5c3c7ec308d9f681c10c2e316996264453da99c7f02647099f0",
+      "category": "ui",
+      "alpha": "hard",
+      "mode": "RGBA"
+    },
+    {
+      "path": "assets/ui/title/play_plank.png",
+      "size": [
+        132,
+        47
+      ],
+      "source": "ImageGen · 나무판자 시트 SHA-256 667ec3cb0597e6127000cb8b2c51de59dc8eae3daf040d4e593ac24b75e8cff3 · 프레임 분리, 최근접 축소와 알파 정리",
+      "license": "Tiny Forest용 생성 원화",
+      "approval": "사용자 승인 · 새싹과 나뭇결이 있는 시작 화면 판자 버튼",
+      "status": "메인 화면 · 시작·이어하기",
+      "sha256": "fc3c4f86642b47393c51d8b258f31ccbd9c90bdeb730eec31efb299b4460c61a",
+      "category": "ui",
+      "alpha": "hard",
+      "mode": "RGBA"
+    },
+    {
       "path": "assets/ui/title/tomato_garden.png",
       "size": [
-        830,
-        512
+        1571,
+        1001
       ],
-      "source": "assets/concepts/steam/hero/tomato-break/sun-source.png, empty-bench-source.png · Godot 프레임 정렬과 분리 · assets/ui/README.md",
+      "source": "ImageGen · 올리브빛 계곡과 벤치 · woodland_trees.png, terrain.png, meadow_details.png, spring_wildflowers.png 참조 · RGB 원본 SHA-256 e816054ea33e8b735712dcaa801eaefa591cb553abdb769ba480e8cddd327095 · 불투명 알파 채널 추가",
       "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
-      "approval": "사용자 요청으로 메인 화면에 적용 · 새 동작 검토 전",
+      "approval": "사용자 승인 · 인게임 나무와 잔디를 반영한 오른쪽 벤치와 계곡, 인물 배율 0.62",
       "status": "메인 화면 · 벤치와 밭 배경",
-      "sha256": "661a947b6ed3ac9e24f37bf45eac867027fa3a31bdfc558ff3cd5c86538cb937",
+      "sha256": "b5836d51fb1d82d0a489a9ca092da5be2b5247c8d9d06aa0640afd3d311714b2",
       "category": "ui",
       "alpha": "hard",
       "mode": "RGBA"
@@ -5221,14 +5471,14 @@
     {
       "path": "assets/ui/title/tomato_title.png",
       "size": [
-        348,
-        71
+        300,
+        79
       ],
-      "source": "assets/concepts/steam/hero/tomato-break/../spring-hanok/tiny-forest-logo.png · 최근접 축소 및 레이어 분리 · assets/ui/README.md",
+      "source": "ImageGen · 기존 로고와 시작 화면 판자 버튼 참조 · 원본 SHA-256 6f390348420b8b4e5bc28bd8be79a54f44934421fc93129d6b09ec1f31fa45bd · 알파 정리, 여백 제거 및 최근접 축소",
       "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
-      "approval": "사용자 요청으로 메인 화면에 적용 · 새 동작 검토 전",
-      "status": "메인 화면 · 새싹 로고",
-      "sha256": "f1f5fadb0dcd03e81b92a634a499005ea64f3777813940a121d425fd4cd14e03",
+      "approval": "사용자 승인 · 새싹과 분홍 꽃이 있는 나무판자 음각 로고",
+      "status": "메인 화면 · 나무판자 로고",
+      "sha256": "e2361566a6964ac64a0f858cf9cba0b9ac7537e4caa419de9d5b496e492f3ed1",
       "category": "ui",
       "alpha": "hard",
       "mode": "RGBA"
@@ -5254,11 +5504,11 @@
         368,
         128
       ],
-      "source": "assets/concepts/steam/hero/tomato-break/bench-parts-source.png, sun-source.png · Godot 프레임 정렬과 분리 · assets/ui/README.md",
+      "source": "assets/concepts/steam/hero/tomato-break/bench-parts-source.png, sun-source.png · Godot 프레임 정렬과 분리, 오른팔 외곽 알파 정리 · assets/ui/README.md",
       "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
       "approval": "사용자 요청으로 메인 화면에 적용 · 새 동작 검토 전",
       "status": "메인 화면 · 몸통, 땋은 머리, 오른팔, 허리 주머니와 장화",
-      "sha256": "10943f1a5cdd1a8da1c58f627fb8fe263f3d2bf383562b656c97ec27d15e6eec",
+      "sha256": "ba58b57bbedd929f0e2c7095c26f7e8afe0482b4ac021fa3b5960b6e4234af4e",
       "category": "ui",
       "alpha": "hard",
       "mode": "RGBA"
@@ -6686,7 +6936,8 @@
       "license": "Tiny Forest용 ImageGen 생성 원화",
       "approval": "한국 시골 기와집 일곱 채 통합 시안 사용자 적용 승인",
       "status": "게임 적용",
-      "sha256": "7c866433127fe40f5fc55a74ba7a09beebc1284fed0bf972b18e6e6ddeae6c05"
+      "processing": "승인된 마루와 투명한 대문 바닥은 유지했다. 사용자가 승인한 A안 개집 원화(assets/concepts/grandmother/kennel-source.png)의 알파를 128 기준으로 정리하고 여백을 잘라 최근접 66×56px로 축소해 (52, 197)에 배치했다.",
+      "sha256": "add80749f2eb47e366753e46dd8a091ed1061b5258cfaec7c9eecbec6bfc2d73"
     },
     {
       "path": "assets/npcs/grandmother_dog.png",
@@ -7906,50 +8157,52 @@
       "path": "assets/portraits/woody.png",
       "category": "portraits",
       "size": [
-        1760,
+        2200,
         440
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · woody-0.png, woody-1.png, woody-2.png, woody-3.png",
+      "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · woody-0.png, woody-1.png, woody-2.png, woody-3.png · 5번째 칸은 기존 정면을 참조한 ImageGen exec-6b910aa3-1ec6-4378-86fd-2a7b1a0efa00.png",
       "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
-      "approval": "사용자가 이장님 B안과 순덕 할머니 파마머리를 포함한 전체 대화 초상화 32종의 게임 적용을 승인 · 원본 해상도를 유지하고 표시할 때만 축소",
-      "status": "우디 · 낮게 묶은 머리 · 440×440px 4칸, 왼쪽부터 평소·쑥스러움·놀람·고민",
+      "approval": "사용자가 이장님 B안과 순덕 할머니 파마머리를 포함한 전체 대화 초상화 32종의 게임 적용을 승인 · 원본 해상도를 유지하고 표시할 때만 축소 · 5번째 표정은 사용자 제작·적용 요청",
+      "status": "우디 · 평소·웃음·놀람·고민·쑥스러움 · 440×440px 5칸",
       "previous_art": {
         "source": "내장 ImageGen exec-28fdf9df-60af-4c2c-a90b-546829113b2c.png. 사용자 제공 우디 설정화, 필드 정면, 이장님과 상점 주인의 초상화를 참조.",
         "sha256": "7e076b4f619308c730dc7a109968320d64cad57a77c0324a5b3988fc6e7f586a"
       },
-      "sha256": "221740218d601862960f6493404546a8b9301a7d708fc41bb81533d146b94edc",
+      "sha256": "f719745c94a811604fc0c68dbd2a75a473d3a2da3b19bbe74a66d03ebe674fd7",
       "source_sha256": [
         "462f5ab1e58ea9bec9c72b34d02270c5b08647003681ea1f8ac8a33f39850cca",
         "21409472953eca43f911f6c7d8f18ee8bb5a65da97a39c29fd015800c5465520",
         "894821d67d97701816dde701bb94c455ac0d12685c7d6d812a9a4fb1735128a4",
-        "797232cac9312f443072bd504f4ad6a4c0f9546199891672076e43f596a334d7"
+        "797232cac9312f443072bd504f4ad6a4c0f9546199891672076e43f596a334d7",
+        "3fd1c7ea84f9018cccc717bda26eb7518a29c5e000ea82482edbe79f80538d27"
       ]
     },
     {
       "path": "assets/portraits/village_headman.png",
       "category": "portraits",
       "size": [
-        1760,
+        2200,
         440
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · headman-0.png, headman-1.png, headman-2.png, headman-3.png",
+      "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · headman-0.png, headman-1.png, headman-2.png, headman-3.png · 5번째 칸은 기존 정면을 참조한 ImageGen exec-ccc8b280-49f3-4f4e-a7ef-d87d164e9ed1.png",
       "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
-      "approval": "사용자가 이장님 B안과 순덕 할머니 파마머리를 포함한 전체 대화 초상화 32종의 게임 적용을 승인 · 원본 해상도를 유지하고 표시할 때만 축소",
-      "status": "이장님 B안 · 마른 체형과 그을린 피부 · 440×440px 4칸, 왼쪽부터 평소·웃음·능청·진지함",
+      "approval": "사용자가 이장님 B안과 순덕 할머니 파마머리를 포함한 전체 대화 초상화 32종의 게임 적용을 승인 · 원본 해상도를 유지하고 표시할 때만 축소 · 5번째 표정은 사용자 제작·적용 요청",
+      "status": "이장님 · 평소·웃음·능청·진지함·혀 차기 · 440×440px 5칸",
       "previous_art": {
         "source": "내장 ImageGen exec-a2c40d23-d645-4039-9602-2eb2562e737c.png · 이장님 기준 정면 참조.",
         "sha256": "7c8a208aeffb39bb72d7c423b83b390b5c56dea27bce9a7fa384597ddeeec08d"
       },
-      "sha256": "365ce89e9e6545a3e76aa025b889627aa5f3da3b9d278eb89da64ffae493c9ea",
+      "sha256": "ed7279e277871d9c3a57cc50a3c00cd7c91a1d3eb18b56f5dbf50190963accad",
       "source_sha256": [
         "5b04b82cebab558ec967aca1339636fac5ca1645b6110c730b23c91021194943",
         "d1039ea139ad48f39d072bd04a5ae413b21cdfa46a6fef4bbb16efe3007d7882",
         "21d31ddaddc6afd38f4e16ce6d05dfc088792eeb36e3c1489aaff2ce02d0fab3",
-        "7f310e7579052945665293631e3872869ac78d3e827fc2a8f0a05799340d4743"
+        "7f310e7579052945665293631e3872869ac78d3e827fc2a8f0a05799340d4743",
+        "e5fe00c11080c44c72e95347e48f97338f17de304c17a4dd58b127d6f23f8b13"
       ]
     },
     {
@@ -8257,7 +8510,7 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "status": "도구 작업 손 접점 · 기존 물줄기 유지",
+      "status": "물주기 시안 승인 · 작업 시트의 고정 물줄기 알파 정리, 물방울은 별도 재생",
       "source": "assets/items/watering_can.png",
       "additional_sources": [
         "assets/player/c_farmer/water.png",
@@ -8265,7 +8518,7 @@
       ],
       "approval": "마을 화풍 승인 및 6차 진행 요청",
       "license": "Tiny Forest용 ImageGen 생성 원화",
-      "sha256": "2c0cb99ae5377f21bcd719a80d36a5afef99b045792b1a2c33f0435c2d807015"
+      "sha256": "9dc571f83e6bb38f1284fe358c3d17946263120d4da9428884305fc0406b591f"
     },
     {
       "path": "assets/effects/hoe_dust.png",
@@ -11658,6 +11911,21 @@
       "sha256": "5e836303c0e066531e795cad79728a50a7f03c0bc5e1a810872036674161ce3e"
     },
     {
+      "path": "assets/ui/skill_gold_badge.png",
+      "category": "ui",
+      "size": [
+        14,
+        16
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/ui/skill_gold_badge_source.png",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "사용자가 숙련도 알림 금빛 말풍선 A안 선택",
+      "processing": "알파 125 초과만 불투명 처리 후 여백 제거, 최근접 14×16px 축소",
+      "sha256": "d75439677a5cc676bc52643315b7ceb9fe7db67120c213be73de26764449902f"
+    },
+    {
       "path": "assets/ui/skill_unread_bubble.png",
       "category": "ui",
       "size": [
@@ -13605,6 +13873,4341 @@
       "approval": "산과일 네 종과 채집 바구니 제작 및 적용 요청",
       "source": "assets/concepts/orchard/wild_fruit.png",
       "status": "15차 제철 산과일 및 채집 바구니",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/cooking/raspberry_jam.png",
+      "sha256": "14409e462113d48e8fabf9b8e448ffd40e2d426151d79a1fee141ddcad77961d",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "잼·청·차 5종 제작 및 적용 요청",
+      "source": "assets/concepts/orchard/wild_preserves.png",
+      "status": "16차 산과일 가공품",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/cooking/mulberry_jam.png",
+      "sha256": "8ce0dc1c926e191edecca89eced23d3c87c7b323944095c181387c3f97d2e63c",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "잼·청·차 5종 제작 및 적용 요청",
+      "source": "assets/concepts/orchard/wild_preserves.png",
+      "status": "16차 산과일 가공품",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/cooking/black_raspberry_syrup.png",
+      "sha256": "77221b799ac464da5a4302af047271b71a088772f7b404be8b11b8e45fbdb8a1",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "잼·청·차 5종 제작 및 적용 요청",
+      "source": "assets/concepts/orchard/wild_preserves.png",
+      "status": "16차 산과일 가공품",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/cooking/wild_grape_syrup.png",
+      "sha256": "ffe654404d8bf2dfe2b08156f213eb657e7eda4945d39308113c82b3eae2ca57",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "잼·청·차 5종 제작 및 적용 요청",
+      "source": "assets/concepts/orchard/wild_preserves.png",
+      "status": "16차 산과일 가공품",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/cooking/wild_berry_tea.png",
+      "sha256": "2895dee4b2c1a7dfc99e676315ab4776362074e863cbd48dd9ed94b3f7542b6f",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "잼·청·차 5종 제작 및 적용 요청",
+      "source": "assets/concepts/orchard/wild_preserves.png",
+      "status": "16차 산과일 가공품",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/crops/spring/kidney_bean_stages.png",
+      "sha256": "846266da645507c3c683c4b4ccdddcc0f887aa9233f91cf577cbf817da173679",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "덩굴 작물 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/growth.png · assets/concepts/vines/regrowth.png · 파종 assets/crops/summer/cherry_tomato_stages.png",
+      "status": "17차 덩굴 작물",
+      "category": "crops",
+      "size": [
+        448,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/crops/spring/kidney_bean_rare.png",
+      "sha256": "04d74b893ed65a832842490a6a399f85dcb049c4f49b20c55be06a5a1a85cbf7",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "덩굴 작물 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/regrowth.png",
+      "status": "17차 덩굴 작물",
+      "category": "crops",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/seasonal/kidney_bean_seed.png",
+      "sha256": "f9f5eb28d16caf4d43d119e8cb342a4a448a36a1acaeebf741f26c74e5156f97",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "덩굴 작물 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/items.png",
+      "status": "17차 덩굴 작물",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/seasonal/kidney_bean_produce.png",
+      "sha256": "e50d310d6f6acf4ec88ef694dba62782d7887d626fcf6e510ede355b503ab84a",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "덩굴 작물 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/items.png",
+      "status": "17차 덩굴 작물",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/seasonal/kidney_bean_rare_produce.png",
+      "sha256": "03bf1dc6cb18af29ebe7e4f3ff36e6d1f64b29f0c30927301af568f9d5eac2cf",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "덩굴 작물 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/items.png",
+      "status": "17차 덩굴 작물",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/crops/summer/watermelon_stages.png",
+      "sha256": "517571520beb713b04e18102175bde3c276debe2477e55cdc907bd37e1b070e8",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "덩굴 작물 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/growth.png · assets/concepts/vines/regrowth.png · 파종 assets/crops/summer/cherry_tomato_stages.png",
+      "status": "17차 덩굴 작물",
+      "category": "crops",
+      "size": [
+        160,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/crops/summer/watermelon_rare.png",
+      "sha256": "f4441bd62042489545513b73a64cbbc61cb64ded448960ba8a6acbf6c103c672",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "덩굴 작물 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/regrowth.png",
+      "status": "17차 덩굴 작물",
+      "category": "crops",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/seasonal/watermelon_seed.png",
+      "sha256": "23a11be092d3a8c2cf3666da00b29f80e41aace311ab6d5f797face19efca2c2",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "덩굴 작물 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/items.png",
+      "status": "17차 덩굴 작물",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/seasonal/watermelon_produce.png",
+      "sha256": "f6fd8b626fda959b1c77a83d76ec7ac3d67e09d3218560d934028a68a426b424",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "덩굴 작물 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/items.png",
+      "status": "17차 덩굴 작물",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/seasonal/watermelon_rare_produce.png",
+      "sha256": "6d0460dd696a29e65c1e88a1eac2c93496d96742b923b258d6d70fcd1939d9cd",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "덩굴 작물 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/items.png",
+      "status": "17차 덩굴 작물",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/crops/summer/korean_melon_stages.png",
+      "sha256": "8278f9757034de0f31e9e0a5b6a142edb5008d984fcd78ef0b3c41a526c810ec",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "덩굴 작물 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/growth.png · assets/concepts/vines/regrowth.png · 파종 assets/crops/summer/cherry_tomato_stages.png",
+      "status": "17차 덩굴 작물",
+      "category": "crops",
+      "size": [
+        352,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/crops/summer/korean_melon_rare.png",
+      "sha256": "2188251a0188fa46c8b3cfff47e5ee1578c36a065ec4eccf2b76258bd63e031b",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "덩굴 작물 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/regrowth.png",
+      "status": "17차 덩굴 작물",
+      "category": "crops",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/seasonal/korean_melon_seed.png",
+      "sha256": "a7552c6eda80be7d4a54a302a5295bbbd57231e276972b85c27cf710118325a6",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "덩굴 작물 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/items.png",
+      "status": "17차 덩굴 작물",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/seasonal/korean_melon_produce.png",
+      "sha256": "33e93a4fb068018a769ad1916ca43443b7c19388a25ad1dbd7b364c24735137a",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "덩굴 작물 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/items.png",
+      "status": "17차 덩굴 작물",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/seasonal/korean_melon_rare_produce.png",
+      "sha256": "a803803a7c4f4b024083fdb3bb93e33fcba0591a635e25ba50d20d572912465c",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "덩굴 작물 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/items.png",
+      "status": "17차 덩굴 작물",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/crops/autumn/grape_stages.png",
+      "sha256": "129072fdb0bc771d7cd4209e4e1700abadb5798360524ca0e57f68b2941f9b53",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "덩굴 작물 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/growth.png · assets/concepts/vines/regrowth.png · 파종 assets/crops/summer/cherry_tomato_stages.png",
+      "status": "17차 덩굴 작물",
+      "category": "crops",
+      "size": [
+        448,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/crops/autumn/grape_rare.png",
+      "sha256": "1d97b1e0aa7f49217534e75e836580df2c7cb0fe79c06b9a2ccff4f071dfd186",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "덩굴 작물 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/regrowth.png",
+      "status": "17차 덩굴 작물",
+      "category": "crops",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/seasonal/grape_seed.png",
+      "sha256": "7fca5f0d2f3c25f634e54d58c5b6d832fe73ecc66162f609131868b6b707a1fd",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "덩굴 작물 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/items.png",
+      "status": "17차 덩굴 작물",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/seasonal/grape_produce.png",
+      "sha256": "30423b3a6126e87206328ba9cb4c8c37f5932af9c2b10fb160065de6ef695acc",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "덩굴 작물 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/items.png",
+      "status": "17차 덩굴 작물",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/seasonal/grape_rare_produce.png",
+      "sha256": "d148a3fa1c1925c499ea346f1374a0dbd8ec32ae47a181747991b239a39f3362",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "덩굴 작물 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/items.png",
+      "status": "17차 덩굴 작물",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/crops/winter/winter_pea_stages.png",
+      "sha256": "4b104a7563581b06600b21b7223fa00c7ec944947b4f1af198dd655e676016cd",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "덩굴 작물 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/growth.png · assets/concepts/vines/regrowth.png · 파종 assets/crops/summer/cherry_tomato_stages.png",
+      "status": "17차 덩굴 작물",
+      "category": "crops",
+      "size": [
+        352,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/crops/winter/winter_pea_rare.png",
+      "sha256": "0230ae971ca27250c1636bc51b90f110061f0cf0a34781d5d91c1855590b8b21",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "덩굴 작물 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/regrowth.png",
+      "status": "17차 덩굴 작물",
+      "category": "crops",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/seasonal/winter_pea_seed.png",
+      "sha256": "894214068b6161c6f5d5f15d0e44aba8b78e4f6ee072226db80c6cd1aa9dc266",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "덩굴 작물 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/items.png",
+      "status": "17차 덩굴 작물",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/seasonal/winter_pea_produce.png",
+      "sha256": "96aedd888e2645ca47f25bbc3889c18e19e467a559f6d6b0caaec2356da901a0",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "덩굴 작물 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/items.png",
+      "status": "17차 덩굴 작물",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/seasonal/winter_pea_rare_produce.png",
+      "sha256": "f836fcd62c0e8a7faccb2efdbf1928c8273ea3adbc4c6e349da85f9ad6db4030",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "덩굴 작물 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/items.png",
+      "status": "17차 덩굴 작물",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/bamboo_stake.png",
+      "sha256": "1467aae3fc9699f8f3a30e6084893978668468835c8a2196230bfb3ae23e98c8",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 시설 네 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/facilities.png",
+      "status": "18차 농사 시설",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/grape_trellis.png",
+      "sha256": "b1e1694b5a8b1ab84817b53652fea0e1bff251e5d436893763100537313ada41",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 시설 네 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/facilities.png",
+      "status": "18차 농사 시설",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/bird_net.png",
+      "sha256": "d1dcb13094801ac3baaa9d7095a519857102f88573dd7b2f1aafe25e95738184",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 시설 네 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/facilities.png",
+      "status": "18차 농사 시설",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/advanced_sprinkler.png",
+      "sha256": "96b894dce7dd07a84cabe381f9bcd521d37cbf0203362794d6d46b370c71ee71",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 시설 네 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/facilities.png",
+      "status": "18차 농사 시설",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/vines/stake.png",
+      "sha256": "7fa36535ac08e1cf105f120c6f5ae0b1a52ccd026c0bbf2dfeee1dd0575c01ba",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 시설 네 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/facilities.png",
+      "status": "18차 농사 시설",
+      "category": "structures",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/vines/wrapped.png",
+      "sha256": "260e10f22c81c6ae59f3fcf74f9dfb089ba76d6166f9696e911a338c3bd5562f",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 시설 네 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/facilities.png",
+      "status": "18차 농사 시설",
+      "category": "structures",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/vines/single.png",
+      "sha256": "2c2351f82c869f86af3ae4c65597d482ef3cbcbe9fe0dba55989e43672b96b42",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 시설 네 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/facilities.png",
+      "status": "18차 농사 시설",
+      "category": "structures",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/vines/right.png",
+      "sha256": "66f4579ab80ba0678506369b98843cd52edfd477e6127205c999211485d1aa25",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 시설 네 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/facilities.png",
+      "status": "18차 농사 시설",
+      "category": "structures",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/vines/middle.png",
+      "sha256": "f0cf27b70ddffc0e51fb3e449967b6e580ce055c585b144576a31bd69b3f86d8",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 시설 네 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/facilities.png",
+      "status": "18차 농사 시설",
+      "category": "structures",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/vines/left.png",
+      "sha256": "e5c35eeca0f02c76f693636e459be0094bd4286553a957bc9265504586f0a723",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 시설 네 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/facilities.png",
+      "status": "18차 농사 시설",
+      "category": "structures",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/vines/net.png",
+      "sha256": "b5c1693102f492d2ddc0d957a3c3f347954f32bb90caddea61d64bff18e67b66",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 시설 네 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/facilities.png",
+      "status": "18차 농사 시설",
+      "category": "structures",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/vines/idle.png",
+      "sha256": "2ac91ef134a2227f56d742806d75f2270f79b235ca91febb92ddc8f8d195fee2",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 시설 네 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/facilities.png",
+      "status": "18차 농사 시설",
+      "category": "structures",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/vines/spray.png",
+      "sha256": "a8eb6d053a86e2089380e66b751daac1f2f85248d2c7f10f430947a9bd7cfcd4",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 시설 네 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/facilities.png",
+      "status": "18차 농사 시설",
+      "category": "structures",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/vines/high.png",
+      "sha256": "a6c6c6a0ba1ed0604558993a6a44a7a2936d1a2ac92e2c7b750c6a823170c197",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 시설 네 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/facilities.png",
+      "status": "18차 농사 시설",
+      "category": "structures",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/terrain/forage/glow_mushroom_day.png",
+      "sha256": "8f6ff5173f39986c0c614db65a7af220c5ea50504c49df306e4f24d37fc079aa",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "야간 채집물 및 곤충 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/night_forage.png",
+      "status": "19차 야간 채집",
+      "category": "terrain",
+      "size": [
+        24,
+        24
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/terrain/forage/glow_mushroom.png",
+      "sha256": "880a35b32478d950bfd011e3652fe77b97a5df8083003234b9d1555c651dd84d",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "야간 채집물 및 곤충 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/night_forage.png",
+      "status": "19차 야간 채집",
+      "category": "terrain",
+      "size": [
+        24,
+        24
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/terrain/forage/glow_mushroom_picked.png",
+      "sha256": "04b246460b42e54f5902266843453f2f50b10639c03a1204bd249a0970fe2c5e",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "야간 채집물 및 곤충 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/night_forage.png",
+      "status": "19차 야간 채집",
+      "category": "terrain",
+      "size": [
+        24,
+        24
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/glow_mushroom.png",
+      "sha256": "2717eb9cfa348bdbc9a6340fe393de944f0f84a8629b839153a3d66370f08a12",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "야간 채집물 및 곤충 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/night_forage.png",
+      "status": "19차 야간 채집",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/terrain/forage/evening_primrose_bud.png",
+      "sha256": "b7bbb34e55b82a7d7be8b75fb0bda4d957918bb1ce71d173761f45159f95ce7e",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "야간 채집물 및 곤충 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/night_forage.png",
+      "status": "19차 야간 채집",
+      "category": "terrain",
+      "size": [
+        24,
+        24
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/terrain/forage/evening_primrose.png",
+      "sha256": "17ddc22b720ee8198790df0a960a220bbea54ad5a38e36f8e896be0a93e06bb4",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "야간 채집물 및 곤충 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/night_forage.png",
+      "status": "19차 야간 채집",
+      "category": "terrain",
+      "size": [
+        24,
+        24
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/terrain/forage/evening_primrose_picked.png",
+      "sha256": "bab7b4b31da242f0a95cad89cf22ee7a720ad5b2af0761cf0d66a67c15bdbcea",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "야간 채집물 및 곤충 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/night_forage.png",
+      "status": "19차 야간 채집",
+      "category": "terrain",
+      "size": [
+        24,
+        24
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/evening_primrose.png",
+      "sha256": "857729fae9a143b53933195869e62473ad65786edcc4da5745f02d400b95144a",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "야간 채집물 및 곤충 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/night_forage.png",
+      "status": "19차 야간 채집",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/terrain/forage/dew_grass.png",
+      "sha256": "425e351eb72b4ef86f50bb2fa84643671cac930c1875392fd5485558c375e45c",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "야간 채집물 및 곤충 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/night_forage.png",
+      "status": "19차 야간 채집",
+      "category": "terrain",
+      "size": [
+        24,
+        24
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/terrain/forage/night_dew.png",
+      "sha256": "03d132d0294ef1b77536c399afde999133e507ae369ceef210e48cf0ad33959b",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "야간 채집물 및 곤충 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/night_forage.png",
+      "status": "19차 야간 채집",
+      "category": "terrain",
+      "size": [
+        24,
+        24
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/night_dew.png",
+      "sha256": "5e0ccf6cc290f9a25985c79114511cc72d649fc82ab5e8c9413ea66a2dcb2330",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "야간 채집물 및 곤충 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/night_forage.png",
+      "status": "19차 야간 채집",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/effects/life/firefly.png",
+      "sha256": "de8e3f4b5a978e0a1b155fdb867e2db0b60decb03b5860be8bea2af3f14fcd83",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "야간 채집물 및 곤충 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/night_forage.png",
+      "status": "19차 야간 채집",
+      "category": "effects",
+      "size": [
+        16,
+        16
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/effects/life/firefly_folded.png",
+      "sha256": "575bdcfd94741c26014240936131773853682d9367cb41180c4eb2669dc0386f",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "야간 채집물 및 곤충 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/night_forage.png",
+      "status": "19차 야간 채집",
+      "category": "effects",
+      "size": [
+        16,
+        16
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/firefly_jar.png",
+      "sha256": "482ab79cda52a7cebf4f302088585d83be99fe7406fe302f7c1346a284d581e9",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "야간 채집물 및 곤충 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/night_forage.png",
+      "status": "19차 야간 채집",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/night_moth.png",
+      "sha256": "d2c1a069dad1ab454be7ad9dd8d031a4f448b6bcb7b16989411969d13ce66678",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "야간 채집물 및 곤충 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/night_forage.png",
+      "status": "19차 야간 채집",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/mushroom_lamp.png",
+      "sha256": "400236b497bdf1bd30785f60dc5cbefd71a2eaa9e62cf3dbf8f7cca9f2543c61",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "야간 가공품 네 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/night_crafts.png",
+      "status": "20차 야간 가공",
+      "category": "structures",
+      "size": [
+        18,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/mushroom_lamp.png",
+      "sha256": "a0b4e0a1118e908694db066c847c4462fae7c62a38d170ee277dfe0321b0008e",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "야간 가공품 네 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/night_crafts.png",
+      "status": "20차 야간 가공",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/primrose_tea.png",
+      "sha256": "d5f84a33a6527cbccdbd7d957511755d0eae1b3e7ccd269b41c4fa3e43dd5d7f",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "야간 가공품 네 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/night_crafts.png",
+      "status": "20차 야간 가공",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/dew_vase.png",
+      "sha256": "cffbb621ccb71dc37d39543d85011c49291e5d12d3a175da2a939f00d562d511",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "야간 가공품 네 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/night_crafts.png",
+      "status": "20차 야간 가공",
+      "category": "structures",
+      "size": [
+        19,
+        24
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/dew_vase.png",
+      "sha256": "1b78f24d1b0e884498005aaaadc8c920a574d6b1878c192f76f76d0bd61d6531",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "야간 가공품 네 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/night_crafts.png",
+      "status": "20차 야간 가공",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/observation_jar.png",
+      "sha256": "0f7efcfc4febae2d27945c9322211cd57567cf31d0a3f7dab757175d757c90d6",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "야간 가공품 네 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/night_crafts.png",
+      "status": "20차 야간 가공",
+      "category": "structures",
+      "size": [
+        17,
+        22
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/observation_jar.png",
+      "sha256": "c3ffde303343933f42c16b0258a8a6d06549701e2192bd5bb5e36665c44eaf1f",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "야간 가공품 네 종 제작 및 적용 요청",
+      "source": "assets/concepts/vines/night_crafts.png",
+      "status": "20차 야간 가공",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/young_radish_kimchi.png",
+      "sha256": "4f4561e6516e0f607b0b2af2fc2754d8794325fc124ca6f24a357bc3d7705dde",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.8 시설 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/preserves/products.png",
+      "status": "21차 저장·발효",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/kkakdugi.png",
+      "sha256": "046a4908419b05fe148b6c1ae1a656cc86b1cb75f15aef03d6e6216847599e17",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.8 시설 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/preserves/products.png",
+      "status": "21차 저장·발효",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/pickled_cucumber.png",
+      "sha256": "7f3376766ab187c9b7ba3df225d34d1ab6e210ff093f0a87c67ff86ccdfc4a9b",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.8 시설 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/preserves/products.png",
+      "status": "21차 저장·발효",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/dried_persimmon.png",
+      "sha256": "59b13d6b57452391ccbe61618131f980d02509ce3c7e2d76a9931449ec266c38",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.8 시설 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/preserves/products.png",
+      "status": "21차 저장·발효",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/apple_juice.png",
+      "sha256": "99cc47a163a935df9842a70e245c2ab1cbbf5caf85304667797b2a9980f90461",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.8 시설 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/preserves/products.png",
+      "status": "21차 저장·발효",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/grape_juice.png",
+      "sha256": "7fbdd82fa1fe84e4cf06faf7fe655a82f604002b9f5ed85255aa8b68e74026b1",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.8 시설 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/preserves/products.png",
+      "status": "21차 저장·발효",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/plum_syrup.png",
+      "sha256": "2f8ce848f8f224a8b4bb2adf7d18f6f56fd294ec6cfd5ac6c9e809dd4a66662b",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.8 시설 다섯 종 제작 및 적용 요청",
+      "source": "assets/concepts/preserves/products.png",
+      "status": "21차 저장·발효",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/kimchi_stand.png",
+      "sha256": "8543708538c342e47905727e06c9335d87d1bc002eb30bcf587d8aaa1de42857",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 시안 승인, 발효 항아리 중간 명암 추가와 5종 3단계 적용 요청",
+      "source": "assets/concepts/preserves/sites.png",
+      "status": "21차 저장·발효 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        32,
+        31
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/kimchi_stand.png",
+      "sha256": "50309df07e794e0a4e735c7c003c461a8df5586848a6e661a5563fdc2e77b7f8",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 시안 승인, 발효 항아리 중간 명암 추가와 5종 3단계 적용 요청",
+      "source": "assets/structures/life/kimchi_stand.png",
+      "status": "21차 저장·발효 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/kimchi_stand_full.png",
+      "sha256": "4500f8cbf02bb403d8649bb21ff61c312d48cd111b3267b412faf8dcdf5e1730",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 시안 승인, 발효 항아리 중간 명암 추가와 5종 3단계 적용 요청",
+      "source": "assets/concepts/preserves/sites.png",
+      "status": "21차 저장·발효 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        32,
+        31
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/kimchi_stand_ready.png",
+      "sha256": "efdddc442691f26e1a20b1c01c568c26c709ff6a9d7a0f60125166d5748f08cd",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 시안 승인, 발효 항아리 중간 명암 추가와 5종 3단계 적용 요청",
+      "source": "assets/concepts/preserves/sites.png",
+      "status": "21차 저장·발효 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        32,
+        31
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/pickle_tub.png",
+      "sha256": "32a59228f646d45f43d9ce6841cc83778e029189107a0a4af173c75ac8e343c2",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 시안 승인, 발효 항아리 중간 명암 추가와 5종 3단계 적용 요청",
+      "source": "assets/concepts/preserves/sites.png",
+      "status": "21차 저장·발효 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        29,
+        26
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/pickle_tub.png",
+      "sha256": "791c97cde93cec32824e4be7e59856fc2b8af917dee85a5e73bbc3dc6ca01121",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 시안 승인, 발효 항아리 중간 명암 추가와 5종 3단계 적용 요청",
+      "source": "assets/structures/life/pickle_tub.png",
+      "status": "21차 저장·발효 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/pickle_tub_full.png",
+      "sha256": "c72f7370f8d37ea4f8cbd617b40ba7f3ec7277026dd256b3a36d1026e6d94fc1",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 시안 승인, 발효 항아리 중간 명암 추가와 5종 3단계 적용 요청",
+      "source": "assets/concepts/preserves/sites.png",
+      "status": "21차 저장·발효 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        29,
+        26
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/pickle_tub_ready.png",
+      "sha256": "107698fbbc403c8b48f47b578b03f4829a3aa33af631e4580b967eace4727d62",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 시안 승인, 발효 항아리 중간 명암 추가와 5종 3단계 적용 요청",
+      "source": "assets/concepts/preserves/sites.png",
+      "status": "21차 저장·발효 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        29,
+        26
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/juice_press.png",
+      "sha256": "6fa20af6506792519e362169a6464bcbfe7e0997cf19e2d3d2d7ce466f5025a3",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 시안 승인, 발효 항아리 중간 명암 추가와 5종 3단계 적용 요청",
+      "source": "assets/concepts/preserves/sites.png",
+      "status": "21차 저장·발효 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        30,
+        36
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/juice_press.png",
+      "sha256": "b20aea831a6d8f52b85c0aba49bdff4958272916d36bbc4f9b04669a501edeb4",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 시안 승인, 발효 항아리 중간 명암 추가와 5종 3단계 적용 요청",
+      "source": "assets/structures/life/juice_press.png",
+      "status": "21차 저장·발효 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/juice_press_full.png",
+      "sha256": "d84dd6ced2d46018493fc2baeeb8f31b3927e4bd832d4953e641e55eb3e31171",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 시안 승인, 발효 항아리 중간 명암 추가와 5종 3단계 적용 요청",
+      "source": "assets/concepts/preserves/sites.png",
+      "status": "21차 저장·발효 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        30,
+        36
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/juice_press_ready.png",
+      "sha256": "f70b03309f3b766b17e9d155dac014cdf751d7a2c95035df0f9714daeeaea8f3",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 시안 승인, 발효 항아리 중간 명암 추가와 5종 3단계 적용 요청",
+      "source": "assets/concepts/preserves/sites.png",
+      "status": "21차 저장·발효 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        30,
+        36
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/persimmon_rack.png",
+      "sha256": "16687b2435be0f02a5a4efe9b030f3d871194087e87c56983f0dd1d2febf92f1",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 시안 승인, 발효 항아리 중간 명암 추가와 5종 3단계 적용 요청",
+      "source": "assets/concepts/preserves/sites.png",
+      "status": "21차 저장·발효 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        35,
+        30
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/persimmon_rack.png",
+      "sha256": "82ac2965a61a7a83fdc1fa3c114c11b2991e27f0a33fa33ff47b3bf5ee17e269",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 시안 승인, 발효 항아리 중간 명암 추가와 5종 3단계 적용 요청",
+      "source": "assets/structures/life/persimmon_rack.png",
+      "status": "21차 저장·발효 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/persimmon_rack_full.png",
+      "sha256": "5e11370391143786623c03bd73c515928bab5661b0e641f83e0d6886a15185ad",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 시안 승인, 발효 항아리 중간 명암 추가와 5종 3단계 적용 요청",
+      "source": "assets/concepts/preserves/sites.png",
+      "status": "21차 저장·발효 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        35,
+        30
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/persimmon_rack_ready.png",
+      "sha256": "c6cae36960de9d46bb64fb365fcde2dfbfa9f08524020dea2e0f7521647da2e3",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 시안 승인, 발효 항아리 중간 명암 추가와 5종 3단계 적용 요청",
+      "source": "assets/concepts/preserves/sites.png",
+      "status": "21차 저장·발효 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        35,
+        30
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/plum_jar.png",
+      "sha256": "10bf4812eb8a9e08a53dbf454af64920babda8ceb5f8243f686302d450353c2d",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 시안 승인, 발효 항아리 중간 명암 추가와 5종 3단계 적용 요청",
+      "source": "assets/concepts/preserves/sites.png",
+      "status": "21차 저장·발효 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        27,
+        30
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/plum_jar.png",
+      "sha256": "88d23d5b8a837b653ecf51e85eeefd74d688ef7c0fc3e8deb9f77a54d5b28b0c",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 시안 승인, 발효 항아리 중간 명암 추가와 5종 3단계 적용 요청",
+      "source": "assets/structures/life/plum_jar.png",
+      "status": "21차 저장·발효 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/plum_jar_full.png",
+      "sha256": "8ccf008a62c1f6d64d8814ce28db9f17dc3fcee955baca0fde0fe71769bd96b3",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 시안 승인, 발효 항아리 중간 명암 추가와 5종 3단계 적용 요청",
+      "source": "assets/concepts/preserves/sites.png",
+      "status": "21차 저장·발효 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        27,
+        30
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/plum_jar_ready.png",
+      "sha256": "792aaf165a39f8f27e1b8a51a7c98e93e7428de95e49f1778dd276adbd02c090",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 시안 승인, 발효 항아리 중간 명암 추가와 5종 3단계 적용 요청",
+      "source": "assets/concepts/preserves/sites.png",
+      "status": "21차 저장·발효 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        27,
+        30
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/chestnut.png",
+      "sha256": "c6514a790992bf34477341f73a998d927ddae1862d25d7094283d1501c82b2dd",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 가을 채집물 6종과 갈퀴 제작·적용 요청",
+      "source": "assets/concepts/autumn-forage/items.png",
+      "status": "22차 가을 채집 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/ginkgo.png",
+      "sha256": "da40e4a483ccd39a8853829e24116cc776999aeb67d40396ac90881877b819be",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 가을 채집물 6종과 갈퀴 제작·적용 요청",
+      "source": "assets/concepts/autumn-forage/items.png",
+      "status": "22차 가을 채집 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/walnut.png",
+      "sha256": "edb372be79cc2c91799d657e69e38dfcbcddf054471b1b85e3469cd7bfe77664",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 가을 채집물 6종과 갈퀴 제작·적용 요청",
+      "source": "assets/concepts/autumn-forage/items.png",
+      "status": "22차 가을 채집 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/pine_cone.png",
+      "sha256": "14919960af8b880cb444e2ceeeb61547fd257a15ba1526134ede38def59469ff",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 가을 채집물 6종과 갈퀴 제작·적용 요청",
+      "source": "assets/concepts/autumn-forage/items.png",
+      "status": "22차 가을 채집 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/pine_nut.png",
+      "sha256": "6f5734401f7850cc3a21abc534d8123873424a2d9fc048ac7070d0cdc6c48981",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 가을 채집물 6종과 갈퀴 제작·적용 요청",
+      "source": "assets/concepts/autumn-forage/items.png",
+      "status": "22차 가을 채집 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/fallen_leaf.png",
+      "sha256": "a22bee564cc8faf453cfd7abe08cbee966d8b59d9f93cf7397795c6cf1fb5714",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 가을 채집물 6종과 갈퀴 제작·적용 요청",
+      "source": "assets/concepts/autumn-forage/items.png",
+      "status": "22차 가을 채집 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/terrain/forage/chestnut_burr.png",
+      "sha256": "a4e0af75c77e5dabed6e53332f67c3e9d097cd2fa878efe7b092dea6ebc74c71",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 가을 채집물 6종과 갈퀴 제작·적용 요청",
+      "source": "assets/concepts/autumn-forage/items.png",
+      "status": "22차 가을 채집 클래식 픽셀아트",
+      "category": "terrain",
+      "size": [
+        22,
+        20
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/terrain/forage/ginkgo_fruit.png",
+      "sha256": "66a8edf81abbe125fca40d9cb492863250c01bcf15f8f80c3d61b1550894f5b6",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 가을 채집물 6종과 갈퀴 제작·적용 요청",
+      "source": "assets/concepts/autumn-forage/items.png",
+      "status": "22차 가을 채집 클래식 픽셀아트",
+      "category": "terrain",
+      "size": [
+        16,
+        20
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/terrain/forage/leaf_pile.png",
+      "sha256": "2798c1ac14a4b7e91cab367dfe28403edc349fbcab08915f6b93d1c6f794ce2b",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 가을 채집물 6종과 갈퀴 제작·적용 요청",
+      "source": "assets/concepts/autumn-forage/items.png",
+      "status": "22차 가을 채집 클래식 픽셀아트",
+      "category": "terrain",
+      "size": [
+        21,
+        20
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/rake.png",
+      "sha256": "26df687678450c4dafebfdcb84ac5d0f99e5c3b7d64b18a0bf963f1eee8fe46e",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 가을 채집물 6종과 갈퀴 제작·적용 요청",
+      "source": "assets/concepts/autumn-forage/items.png",
+      "status": "22차 가을 채집 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/rake_held.png",
+      "sha256": "c9dbad063348c3ae476f4aa9fa347395343bfc6098474f83a54908d2495d6fab",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 가을 채집물 6종과 갈퀴 제작·적용 요청",
+      "source": "assets/concepts/autumn-forage/items.png",
+      "status": "22차 가을 채집 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/rake_work.png",
+      "sha256": "85e7c337e590bf3fdb23db3172404c5947913af28b59689a5a56196b4151ed24",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 가을 채집물 6종과 갈퀴 제작·적용 요청",
+      "source": "assets/concepts/autumn-forage/items.png",
+      "status": "22차 가을 채집 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/seasons/autumn/chestnut_trees.png",
+      "sha256": "2ba2eec733a97c06a5eb1d47c4434bceada013f4eb23f411cc1d784071d19da7",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 가을 채집물 6종과 갈퀴 제작·적용 요청",
+      "source": "assets/concepts/autumn-forage/trees.png",
+      "status": "22차 가을 채집 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        192,
+        112
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/seasons/autumn/ginkgo_trees.png",
+      "sha256": "1981e46a9232a7544325a552ff833903a487cfb9f497ed8806ab51964dc3506a",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 가을 채집물 6종과 갈퀴 제작·적용 요청",
+      "source": "assets/concepts/autumn-forage/trees.png",
+      "status": "22차 가을 채집 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        192,
+        112
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/seasons/autumn/walnut_trees.png",
+      "sha256": "b30ae2b7dd6f343cbe73f73b4f7ec6fba482664c4ba7fbc7c387c81fd1825506",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 가을 채집물 6종과 갈퀴 제작·적용 요청",
+      "source": "assets/concepts/autumn-forage/trees.png",
+      "status": "22차 가을 채집 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        192,
+        112
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/seasons/autumn/pine_cone_trees.png",
+      "sha256": "2f0ab76b2c7d2451948c4c881afae12076be88ef79b24476d6e103b2027ca636",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 가을 채집물 6종과 갈퀴 제작·적용 요청",
+      "source": "assets/concepts/autumn-forage/trees.png",
+      "status": "22차 가을 채집 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        192,
+        112
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/roasted_chestnut.png",
+      "sha256": "9da60901ae851375e27cca4c113317479bc3f44ad51565dfb6a9436496faf7b2",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 가을 가공품 6종 제작·적용 요청",
+      "source": "assets/concepts/autumn-forage/crafts.png",
+      "status": "23차 가을 채집 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/walnut_pastry.png",
+      "sha256": "44e4874e31ed4fc5caa24b4a6be3b37fe37e60a98c1ff4062c09d4d15d4dbbcf",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 가을 가공품 6종 제작·적용 요청",
+      "source": "assets/concepts/autumn-forage/crafts.png",
+      "status": "23차 가을 채집 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/pine_nut_porridge.png",
+      "sha256": "50cf531f1d241727b89cdd2b046d900e6f5ea075395fd96e698e40af90d8c421",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 가을 가공품 6종 제작·적용 요청",
+      "source": "assets/concepts/autumn-forage/crafts.png",
+      "status": "23차 가을 채집 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/leaf_compost.png",
+      "sha256": "24f64a3eea3fffae1ab35d24aee90e493436e2f6c5b4168b61672ed2e0287822",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 가을 가공품 6종 제작·적용 요청",
+      "source": "assets/concepts/autumn-forage/crafts.png",
+      "status": "23차 가을 채집 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/pine_cone_ornament.png",
+      "sha256": "2b69be06195638260b5ef7e21db0f6bfb84a3ad64e4fd19f1ed055cc80dd7a42",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 가을 가공품 6종 제작·적용 요청",
+      "source": "assets/concepts/autumn-forage/crafts.png",
+      "status": "23차 가을 채집 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        26,
+        28
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/pine_cone_ornament.png",
+      "sha256": "b5516c1418f26abdc753f89b261d84adc62ff5e2b91ee09c6ac5e62fe3ae6822",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 가을 가공품 6종 제작·적용 요청",
+      "source": "assets/concepts/autumn-forage/crafts.png",
+      "status": "23차 가을 채집 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/autumn_leaf_pile.png",
+      "sha256": "9ef5a70e741ba3776d953b8e4a81138c5213ab720617fe1f464dc77c92386220",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 가을 가공품 6종 제작·적용 요청",
+      "source": "assets/concepts/autumn-forage/crafts.png",
+      "status": "23차 가을 채집 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        32,
+        25
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/autumn_leaf_pile.png",
+      "sha256": "3c25ce1b441551b94f4f5133363d35c0681b7fa1c8bfd7792f63a98bec641307",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 가을 가공품 6종 제작·적용 요청",
+      "source": "assets/concepts/autumn-forage/crafts.png",
+      "status": "23차 가을 채집 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/chestnut_bundle.png",
+      "sha256": "685a69ae7a1113c4fb954b9b7e3a7edf47d64d21ea454073ceceed2885801602",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 재료 묶음과 해제 아이콘 제작·적용 요청",
+      "source": "assets/concepts/autumn-forage/bundles.png",
+      "status": "24차 가을 채집 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/ginkgo_bundle.png",
+      "sha256": "66037370a570a4143f0ba0dff2c01dfa3417a855a30babebc51730f30bfbfe18",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 재료 묶음과 해제 아이콘 제작·적용 요청",
+      "source": "assets/concepts/autumn-forage/bundles.png",
+      "status": "24차 가을 채집 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/walnut_bundle.png",
+      "sha256": "972b1c39fe8e04cbcb61f29ed9ef9c303ce53375abca649cc9fe42775466774d",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 재료 묶음과 해제 아이콘 제작·적용 요청",
+      "source": "assets/concepts/autumn-forage/bundles.png",
+      "status": "24차 가을 채집 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/pine_cone_bundle.png",
+      "sha256": "ab99bcab0d9e1f3d97701328ce73728e04cf3264f1dcd204167c57ca667f093c",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 재료 묶음과 해제 아이콘 제작·적용 요청",
+      "source": "assets/concepts/autumn-forage/bundles.png",
+      "status": "24차 가을 채집 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/pine_nut_bundle.png",
+      "sha256": "d6f3bb2ded1b582f96b420048c56f56effe627eed6c35ee9495c39ab78fd79f5",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 재료 묶음과 해제 아이콘 제작·적용 요청",
+      "source": "assets/concepts/autumn-forage/bundles.png",
+      "status": "24차 가을 채집 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/fallen_leaf_bundle.png",
+      "sha256": "60b4d50bd58688ace84a86e0d3c0a6f6f06abcba3d98523e1571ce6d1c3f8ec3",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 재료 묶음과 해제 아이콘 제작·적용 요청",
+      "source": "assets/concepts/autumn-forage/bundles.png",
+      "status": "24차 가을 채집 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/ui/pack_materials.png",
+      "sha256": "aa38b48fd8b0ee8e13aa95d2ec2cf4ec62bf4060b645d5d06d164e4f3275d19e",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 재료 묶음과 해제 아이콘 제작·적용 요청",
+      "source": "assets/concepts/autumn-forage/bundles.png",
+      "status": "24차 가을 채집 클래식 픽셀아트",
+      "category": "ui",
+      "size": [
+        18,
+        18
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/ui/unpack_materials.png",
+      "sha256": "2be47fcc4d0a6cbf2f77c67a863928642ec3b4d97b1c1e1dc913212a3b0bce20",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 재료 묶음과 해제 아이콘 제작·적용 요청",
+      "source": "assets/concepts/autumn-forage/bundles.png",
+      "status": "24차 가을 채집 클래식 픽셀아트",
+      "category": "ui",
+      "size": [
+        18,
+        18
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/crops/winter/garlic_stages.png",
+      "sha256": "5b6e09c2597686a994cd64774af73bab945d67bfdf95f2fa26cf6c0dc36d6f60",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 농사 Lv.9 겨울 작물 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/growth.png · 파종 assets/crops/summer/cherry_tomato_stages.png",
+      "status": "25차 겨울 작물 클래식 픽셀아트",
+      "category": "crops",
+      "size": [
+        160,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/crops/winter/garlic_rare.png",
+      "sha256": "f4bdb6fc8be8e59810977998c6cecd8738977351d6fd184619464585fa2c8320",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 농사 Lv.9 겨울 작물 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/growth.png",
+      "status": "25차 겨울 작물 클래식 픽셀아트",
+      "category": "crops",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/seasonal/garlic_seed.png",
+      "sha256": "f19375d2323524831cfaad8579738d60076b0d50869ee74cd1593cfab54afe65",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 농사 Lv.9 겨울 작물 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/items.png",
+      "status": "25차 겨울 작물 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/seasonal/garlic_produce.png",
+      "sha256": "95e98d9a1b0f71773bd1447ebc2026d4ecc9c11419b619ea02f5e4deefde666a",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 농사 Lv.9 겨울 작물 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/items.png",
+      "status": "25차 겨울 작물 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/seasonal/garlic_rare_produce.png",
+      "sha256": "d4bbbcbd274c9d33e02f37bda2a03984d38d681f001c3e9566f0f35372bf0de0",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 농사 Lv.9 겨울 작물 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/items.png",
+      "status": "25차 겨울 작물 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/crops/winter/onion_stages.png",
+      "sha256": "a8b42eb25f1b0d3d7398f0450e2f151ee43f3c9d42e38580d8bd459f62555c5e",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 농사 Lv.9 겨울 작물 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/growth.png · 파종 assets/crops/summer/cherry_tomato_stages.png",
+      "status": "25차 겨울 작물 클래식 픽셀아트",
+      "category": "crops",
+      "size": [
+        160,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/crops/winter/onion_rare.png",
+      "sha256": "dcc750db838f0161591a279575702b6194510b8afa91a77f402bf09171921592",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 농사 Lv.9 겨울 작물 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/growth.png",
+      "status": "25차 겨울 작물 클래식 픽셀아트",
+      "category": "crops",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/seasonal/onion_seed.png",
+      "sha256": "d52f9006577f2030455165d16cf71682ddd1bd2aeb6f9c750a418e9181ca7620",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 농사 Lv.9 겨울 작물 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/items.png",
+      "status": "25차 겨울 작물 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/seasonal/onion_produce.png",
+      "sha256": "56ec9da06dc939dc7e0b59301c2401a6341bd8985ac48cb649c5795760ec9b89",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 농사 Lv.9 겨울 작물 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/items.png",
+      "status": "25차 겨울 작물 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/seasonal/onion_rare_produce.png",
+      "sha256": "5151fe285b8179af04ffab7ca0303fa9df964954a1791debcf58c10981db622d",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 농사 Lv.9 겨울 작물 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/items.png",
+      "status": "25차 겨울 작물 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/crops/winter/napa_cabbage_stages.png",
+      "sha256": "d7a120a208a976b6f0dfd3aee3a2149b23d0999d5e16a36e3ab3c5ca4ca2ca45",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 농사 Lv.9 겨울 작물 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/growth.png · 파종 assets/crops/summer/cherry_tomato_stages.png",
+      "status": "25차 겨울 작물 클래식 픽셀아트",
+      "category": "crops",
+      "size": [
+        160,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/crops/winter/napa_cabbage_rare.png",
+      "sha256": "7ec4e029c50a14efc09352e81510d50dce76efec293daa3bd7c95bf5c58de921",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 농사 Lv.9 겨울 작물 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/growth.png",
+      "status": "25차 겨울 작물 클래식 픽셀아트",
+      "category": "crops",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/seasonal/napa_cabbage_seed.png",
+      "sha256": "ebb352ffca525a910b4ec7ad006582f98938d7d333b90203ab5e5db07e026a85",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 농사 Lv.9 겨울 작물 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/items.png",
+      "status": "25차 겨울 작물 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/seasonal/napa_cabbage_produce.png",
+      "sha256": "bdc826d77774eb526d9fb35098cbf9c4dc94fc7f454a4b0e6799832f52fe7ec4",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 농사 Lv.9 겨울 작물 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/items.png",
+      "status": "25차 겨울 작물 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/seasonal/napa_cabbage_rare_produce.png",
+      "sha256": "d102094514ab380c3382a35d9d9f0d0e1aba0b8ee79004574427388093605c98",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 농사 Lv.9 겨울 작물 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/items.png",
+      "status": "25차 겨울 작물 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/crops/winter/winter_spinach_stages.png",
+      "sha256": "58e7a035fd7a4e7b55f5a7f3a93c82af59b24407c5d05eea39f94be5eeb27aac",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 농사 Lv.9 겨울 작물 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/growth.png · 파종 assets/crops/summer/cherry_tomato_stages.png",
+      "status": "25차 겨울 작물 클래식 픽셀아트",
+      "category": "crops",
+      "size": [
+        160,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/crops/winter/winter_spinach_rare.png",
+      "sha256": "ac270feec538a39ad50042942506032b9aabe219276ca66e508c096eb3c0f5cd",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 농사 Lv.9 겨울 작물 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/growth.png",
+      "status": "25차 겨울 작물 클래식 픽셀아트",
+      "category": "crops",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/seasonal/winter_spinach_seed.png",
+      "sha256": "fd9da94751b09ba06fc2f3171e48d8cd8ca4b8707a25a30a2cd0a6f66b41b7a2",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 농사 Lv.9 겨울 작물 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/items.png",
+      "status": "25차 겨울 작물 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/seasonal/winter_spinach_produce.png",
+      "sha256": "66dfb1da6787e7304564884fe3b26972ab41fd5f631efc4dab554a36b19b5746",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 농사 Lv.9 겨울 작물 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/items.png",
+      "status": "25차 겨울 작물 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/seasonal/winter_spinach_rare_produce.png",
+      "sha256": "4720f9b21f723853fea0457ae5b8e2a7f6574cf004a41d49393c1f801935aeab",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 농사 Lv.9 겨울 작물 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/items.png",
+      "status": "25차 겨울 작물 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/crops/winter/seolhyang_strawberry_stages.png",
+      "sha256": "59de03b7fd0a5f20e3d9593cc073fc7d0094274675d99d32dd867bc1795d3233",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 농사 Lv.9 겨울 작물 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/growth.png · 파종 assets/crops/summer/cherry_tomato_stages.png",
+      "status": "25차 겨울 작물 클래식 픽셀아트",
+      "category": "crops",
+      "size": [
+        352,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/crops/winter/seolhyang_strawberry_rare.png",
+      "sha256": "20c55b728b67a966416ad2c88102ea5aacc07fe4d2611fd34394de8cbda812ed",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 농사 Lv.9 겨울 작물 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/growth.png",
+      "status": "25차 겨울 작물 클래식 픽셀아트",
+      "category": "crops",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/seasonal/seolhyang_strawberry_seed.png",
+      "sha256": "d2a766e51d0472e0d64293f5d9c26fecc7ef1403996a16b59dc4956619bdb6d9",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 농사 Lv.9 겨울 작물 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/items.png",
+      "status": "25차 겨울 작물 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/seasonal/seolhyang_strawberry_produce.png",
+      "sha256": "982b940a26d748dd881a170680a8b6875b7552dbb76c1b83652e6a68e665d183",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 농사 Lv.9 겨울 작물 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/items.png",
+      "status": "25차 겨울 작물 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/seasonal/seolhyang_strawberry_rare_produce.png",
+      "sha256": "596999e1dd19973e667740fe292634afc10f1bc94e679e9832d8ab99cade7e91",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.8 농사 Lv.9 겨울 작물 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/items.png",
+      "status": "25차 겨울 작물 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/expanded_greenhouse.png",
+      "sha256": "bebfcafc8199d48832770f1e6c4a1fc62510bad71150c40745cc1d246c09495c",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 농사 Lv.9 겨울 시설과 보온 자재 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/facilities.png",
+      "status": "26차 겨울 시설 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        56,
+        54
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/expanded_greenhouse.png",
+      "sha256": "4a7be9b8c8afa1dd3147d5ca0f17fe259d281ba3247454033ce9721b96f58d64",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 농사 Lv.9 겨울 시설과 보온 자재 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/facilities.png",
+      "status": "26차 겨울 시설 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/frost_cover.png",
+      "sha256": "cc22127eeef92242573cdc230a3c8b995342e796603b5b4f306d02a842d2f44d",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 농사 Lv.9 겨울 시설과 보온 자재 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/facilities.png",
+      "status": "26차 겨울 시설 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        28,
+        15
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/frost_cover.png",
+      "sha256": "e6088257877a504a42dcd94a9670825c4773b56266289cb2d095cafc4275fbdd",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 농사 Lv.9 겨울 시설과 보온 자재 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/facilities.png",
+      "status": "26차 겨울 시설 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/frost_cover_full.png",
+      "sha256": "c8a2081b75116fcc2b9a26c124a55dc740d50efeaa99e42c40a5098ef66b533c",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 농사 Lv.9 겨울 시설과 보온 자재 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/facilities.png",
+      "status": "26차 겨울 시설 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        32,
+        26
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/hotbed.png",
+      "sha256": "b77f9143a46e9c1d100cfde9e4914f261f9a360c4a2ad422744ba91d1ae9748f",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 농사 Lv.9 겨울 시설과 보온 자재 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/facilities.png",
+      "status": "26차 겨울 시설 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        34,
+        28
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/hotbed.png",
+      "sha256": "f392e5378c531bcaef9dbfa41a0cd897d3a509d223dd7d04959fcd66f92b4c15",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 농사 Lv.9 겨울 시설과 보온 자재 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/facilities.png",
+      "status": "26차 겨울 시설 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/straw_wrap.png",
+      "sha256": "731cc55d2fc791eeaca7e253209f2886af57e568a5bb407c6b7ae263a3baa53c",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 농사 Lv.9 겨울 시설과 보온 자재 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/facilities.png",
+      "status": "26차 겨울 시설 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/effects/life/straw_cuff.png",
+      "sha256": "06e94d95e50e9cb14ebf1d2d1e58228c369324f47e90b0bbf559cf1310180e79",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 농사 Lv.9 겨울 시설과 보온 자재 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/facilities.png",
+      "status": "26차 겨울 시설 클래식 픽셀아트",
+      "category": "effects",
+      "size": [
+        16,
+        12
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/large_composter.png",
+      "sha256": "c35a899fb42b98e366a05aa2aecf4b0f4652a5cca388498f874967769633299e",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 농사 Lv.9 겨울 시설과 보온 자재 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/facilities.png",
+      "status": "26차 겨울 시설 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        32,
+        30
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/large_composter.png",
+      "sha256": "21b442f358d1036fbc654d580a2310736e5fdd3abcb3d3fb5b61943bf45d7060",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 농사 Lv.9 겨울 시설과 보온 자재 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/facilities.png",
+      "status": "26차 겨울 시설 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/large_composter_full.png",
+      "sha256": "e74c0ae848669f4c2791a0c4e5979130d268ba49a9ab918b5753c917208caad7",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 농사 Lv.9 겨울 시설과 보온 자재 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/facilities.png",
+      "status": "26차 겨울 시설 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        32,
+        30
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/large_composter_ready.png",
+      "sha256": "314e5c50ae54670c53c659f35b8887eae284edcfb5c4834b35e5c79efa8a1e7d",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 농사 Lv.9 겨울 시설과 보온 자재 다섯 종 제작·적용 요청",
+      "source": "assets/concepts/winter-crops/facilities.png",
+      "status": "26차 겨울 시설 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        32,
+        30
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/terrain/forage/deodeok.png",
+      "sha256": "5da478fd908f50442ef4aa3ee671edaf5940d330732098afd5716f4a5ee2a0f3",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 약초·버섯 여섯 종 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/forage.png",
+      "status": "27차 숲 채집물 클래식 픽셀아트",
+      "category": "terrain",
+      "size": [
+        22,
+        22
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/terrain/forage/balloon_flower_root.png",
+      "sha256": "8caff8faf9e30449f5b5df8b16382167ab21ed2da89e892bc311694bafe37363",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 약초·버섯 여섯 종 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/forage.png",
+      "status": "27차 숲 채집물 클래식 픽셀아트",
+      "category": "terrain",
+      "size": [
+        20,
+        22
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/terrain/forage/solomons_seal.png",
+      "sha256": "888f5f938f5a0bbd7f1d9339f7d959ad3018a0bc0d0e7c471ac3426a779da090",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 약초·버섯 여섯 종 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/forage.png",
+      "status": "27차 숲 채집물 클래식 픽셀아트",
+      "category": "terrain",
+      "size": [
+        22,
+        20
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/terrain/forage/kudzu_root.png",
+      "sha256": "ea01310b20257f26eeb431443f805136fed37f9811c671d206b1d6c09a572de8",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 약초·버섯 여섯 종 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/forage.png",
+      "status": "27차 숲 채집물 클래식 픽셀아트",
+      "category": "terrain",
+      "size": [
+        22,
+        21
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/deodeok.png",
+      "sha256": "ef51860dc1b6df51751669f3ddfc0d2d123a52ad539d5859d1268c4361575a79",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 약초·버섯 여섯 종 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/forage.png",
+      "status": "27차 숲 채집물 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/balloon_flower_root.png",
+      "sha256": "e3bea707e38e0f330f4e1e95dc021f015fa51f4cc6a27110f7d555f4ba974bfc",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 약초·버섯 여섯 종 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/forage.png",
+      "status": "27차 숲 채집물 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/solomons_seal.png",
+      "sha256": "2c05261d77a7494c414c0dc9de521a8dbe4cf7324be93deaa96dbdbeb29f9f2b",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 약초·버섯 여섯 종 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/forage.png",
+      "status": "27차 숲 채집물 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/kudzu_root.png",
+      "sha256": "ebae61c417280072c32b6c6cceeeb50e88adcd458c6d6541c5289ac0531c19b0",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 약초·버섯 여섯 종 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/forage.png",
+      "status": "27차 숲 채집물 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/terrain/forage/reishi_bud.png",
+      "sha256": "3e06a2f98daf47a7bdb9d766eda2df54c756998412d1ce91d56f698f4bf1cbbc",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 약초·버섯 여섯 종 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/forage.png",
+      "status": "27차 숲 채집물 클래식 픽셀아트",
+      "category": "terrain",
+      "size": [
+        14,
+        14
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/terrain/forage/reishi.png",
+      "sha256": "6452e6d3992d5822e81de321c8c849d2e013c001d0bdc7c082462a676606bd25",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 약초·버섯 여섯 종 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/forage.png",
+      "status": "27차 숲 채집물 클래식 픽셀아트",
+      "category": "terrain",
+      "size": [
+        22,
+        18
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/terrain/forage/wood_ear_bud.png",
+      "sha256": "8c74161429b3e9cee8959cdcd2ff976bc9bede1158ed946460e445ace2bbafab",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 약초·버섯 여섯 종 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/forage.png",
+      "status": "27차 숲 채집물 클래식 픽셀아트",
+      "category": "terrain",
+      "size": [
+        14,
+        12
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/terrain/forage/wood_ear.png",
+      "sha256": "214795338b489ad3691a5797b4c539e041ce71d2e032f70da33c1d14e550e390",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 약초·버섯 여섯 종 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/forage.png",
+      "status": "27차 숲 채집물 클래식 픽셀아트",
+      "category": "terrain",
+      "size": [
+        22,
+        18
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/reishi.png",
+      "sha256": "64a7cf9de7c2effd48696204335297eefe96bf449ac8dd10440d4b9f89867cb3",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 약초·버섯 여섯 종 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/forage.png",
+      "status": "27차 숲 채집물 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/wood_ear.png",
+      "sha256": "0f89746637def676c7720d0eafe46c5a36e18e85f12bbdcca3766a434a252b95",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 약초·버섯 여섯 종 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/forage.png",
+      "status": "27차 숲 채집물 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/terrain/forage/dug_root.png",
+      "sha256": "fad62ac075bce58affce93469d4a2d920896fb3b2e7f5b12450f2b6ee532a98e",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 약초·버섯 여섯 종 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/forage.png",
+      "status": "27차 숲 채집물 클래식 픽셀아트",
+      "category": "terrain",
+      "size": [
+        14,
+        9
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/terrain/forage/cut_fungus.png",
+      "sha256": "103c19ea051e4f133b69d68c084e6e5016ef4a3d07c2cb37eb5cdff6a41f1434",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 약초·버섯 여섯 종 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/forage.png",
+      "status": "27차 숲 채집물 클래식 픽셀아트",
+      "category": "terrain",
+      "size": [
+        14,
+        8
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/root_spade.png",
+      "sha256": "bf41620706c393b971a4029d7edb64d03213734d56f8487c03e5b264b5eccf4b",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 뿌리 채집용 삽·버섯 원목·약초 건조대·약탕기 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/equipment.png",
+      "status": "28차 숲 도구와 시설 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/root_spade_held.png",
+      "sha256": "af76e1b1d9538a67da69a3e55f98a9bced07f35be3cabc59484983cc2d708a56",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 뿌리 채집용 삽·버섯 원목·약초 건조대·약탕기 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/equipment.png",
+      "status": "28차 숲 도구와 시설 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/root_spade_work.png",
+      "sha256": "3c27a07648a03f0018e367d163bce2012635097143094b51383c71cd3e3d4a19",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 뿌리 채집용 삽·버섯 원목·약초 건조대·약탕기 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/equipment.png",
+      "status": "28차 숲 도구와 시설 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/dried_herbs.png",
+      "sha256": "7f8d5a7854f090b0900483a6469d639bf5a53642bf388930eeb61ef4d20ebb59",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 뿌리 채집용 삽·버섯 원목·약초 건조대·약탕기 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/equipment.png",
+      "status": "28차 숲 도구와 시설 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/mushroom_log.png",
+      "sha256": "60fbaf9f99ea52600822e7cd9b118e125c8fae5de4c1cf16958c3e5de9962a2c",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 뿌리 채집용 삽·버섯 원목·약초 건조대·약탕기 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/equipment.png",
+      "status": "28차 숲 도구와 시설 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        36,
+        24
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/mushroom_log.png",
+      "sha256": "2279d88a58f7ccfe5996cb405cd0c3159cc3821eee9586cac65b4e3a5f4d8c79",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 뿌리 채집용 삽·버섯 원목·약초 건조대·약탕기 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/equipment.png",
+      "status": "28차 숲 도구와 시설 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/mushroom_log_start.png",
+      "sha256": "92f89344b38b39eada208bd00512eb4f1295e8eb1d8c97771179177911f68a9b",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 뿌리 채집용 삽·버섯 원목·약초 건조대·약탕기 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/equipment.png",
+      "status": "28차 숲 도구와 시설 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        36,
+        24
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/mushroom_log_busy.png",
+      "sha256": "6201403466e0fae9d7ea8b901fc8e0094aabdfa0a5840734f871db14f9f387b0",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 뿌리 채집용 삽·버섯 원목·약초 건조대·약탕기 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/equipment.png",
+      "status": "28차 숲 도구와 시설 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        36,
+        24
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/mushroom_log_ready.png",
+      "sha256": "acac5015dbcee3af7cee9c257671787471a54942a42351fc6df03e96730f07bd",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 뿌리 채집용 삽·버섯 원목·약초 건조대·약탕기 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/equipment.png",
+      "status": "28차 숲 도구와 시설 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        36,
+        24
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/herb_dryer.png",
+      "sha256": "1ca3f9f9faf084b964a2f98a1fdcdf625122dbb6d123bbd4c62c690c06b5fd08",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 뿌리 채집용 삽·버섯 원목·약초 건조대·약탕기 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/equipment.png",
+      "status": "28차 숲 도구와 시설 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        36,
+        30
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/herb_dryer.png",
+      "sha256": "53269df0ee21179e5665cf5c6c047e3458f2f0aa0aaeee64ebb22bf41c2c2b0a",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 뿌리 채집용 삽·버섯 원목·약초 건조대·약탕기 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/equipment.png",
+      "status": "28차 숲 도구와 시설 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/herb_dryer_start.png",
+      "sha256": "32b907027931b0981509059e9070a6b688d518afec551edf940f7a608954a541",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 뿌리 채집용 삽·버섯 원목·약초 건조대·약탕기 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/equipment.png",
+      "status": "28차 숲 도구와 시설 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        36,
+        30
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/herb_dryer_busy.png",
+      "sha256": "81e8a58f91d2ce73024591ba3fffb34a5fc013beca11925a4b59bb2d6fc881c8",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 뿌리 채집용 삽·버섯 원목·약초 건조대·약탕기 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/equipment.png",
+      "status": "28차 숲 도구와 시설 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        36,
+        30
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/herb_dryer_ready.png",
+      "sha256": "015da3d8b4a87a5757a98178a8b6723094fcf9ddc043b21aa5fca5866b0a4161",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 뿌리 채집용 삽·버섯 원목·약초 건조대·약탕기 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/equipment.png",
+      "status": "28차 숲 도구와 시설 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        36,
+        30
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/herb_pot.png",
+      "sha256": "0340d710def2d9e810536d1816e13aca1d485b261ac015f88ce478e3319a3ace",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 뿌리 채집용 삽·버섯 원목·약초 건조대·약탕기 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/equipment.png",
+      "status": "28차 숲 도구와 시설 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        36,
+        39
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/herb_pot.png",
+      "sha256": "514164ef7450a5da933b060fcae6d2a5daa905c478ca71c8d15ecd8859f41a13",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 뿌리 채집용 삽·버섯 원목·약초 건조대·약탕기 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/equipment.png",
+      "status": "28차 숲 도구와 시설 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/herb_pot_start.png",
+      "sha256": "98787846039cad5bac7a7810834f30095cf15deb62243ef1dab43311c40b093e",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 뿌리 채집용 삽·버섯 원목·약초 건조대·약탕기 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/equipment.png",
+      "status": "28차 숲 도구와 시설 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        36,
+        39
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/herb_pot_busy.png",
+      "sha256": "1c9d2a33fbf8675fa852f995d95e6e54af7e5afd747d8281a3a04cd8f827bd55",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 뿌리 채집용 삽·버섯 원목·약초 건조대·약탕기 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/equipment.png",
+      "status": "28차 숲 도구와 시설 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        36,
+        39
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/herb_pot_ready.png",
+      "sha256": "7a71a605b767e0568e5aadbfab785e3c1d52a22b4fa494e4f561e835964ef4e2",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "클래식 픽셀아트 채집 Lv.9 뿌리 채집용 삽·버섯 원목·약초 건조대·약탕기 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/equipment.png",
+      "status": "28차 숲 도구와 시설 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        36,
+        39
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/solomons_seal_tea.png",
+      "sha256": "37196d47e586fb05091fa3889c09f59af9b056bd6559a46eeae7d5f6bb59e8f4",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.9 약초 가공품 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/products.png",
+      "status": "29차 약초 가공품 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/balloon_flower_syrup.png",
+      "sha256": "211babf9ef28183fa16ba18074fa562be10790558ff081bcc195a90154b43df9",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.9 약초 가공품 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/products.png",
+      "status": "29차 약초 가공품 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/grilled_deodeok.png",
+      "sha256": "af1064368956ddf0faea3368336146d0fa5899a48ae0f5d6f930bb9d9db7e3b5",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.9 약초 가공품 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/products.png",
+      "status": "29차 약초 가공품 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/mushroom_hotpot.png",
+      "sha256": "740344572ac364addc9432ddf53bb0504148690969ce4b637f55ea64ac758545",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.9 약초 가공품 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/products.png",
+      "status": "29차 약초 가공품 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/mountain_herb_pack.png",
+      "sha256": "bc557f5ded3606531358d6fe9043d6c2a22af48aa48e03ccf522683a6a580d36",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.9 약초 가공품 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-herbs/products.png",
+      "status": "29차 약초 가공품 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/crops/cultivars/sweet_winter_spinach_stages.png",
+      "sha256": "e33a5624aa1a7159bcba740d3e33079dbfc480ab08391b68e70cba3f2b4f1b33",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.10 품종 연구대 및 개량 품종 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/cultivars/growth.png",
+      "status": "30차 품종 연구 클래식 픽셀아트",
+      "category": "crops",
+      "size": [
+        160,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/crops/cultivars/sweet_winter_spinach_rare.png",
+      "sha256": "bb2681aca2a123ef374526031e715a9fbc4d9d51482b09abda5cdc5ebe991bc2",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.10 품종 연구대 및 개량 품종 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/cultivars/growth.png",
+      "status": "30차 품종 연구 클래식 픽셀아트",
+      "category": "crops",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/cultivars/sweet_winter_spinach_seed.png",
+      "sha256": "20bd5e1e9bdf410ea52cb9b6b3c4170354f51ded666fca414db98e4c2198cf47",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.10 품종 연구대 및 개량 품종 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/cultivars/items.png",
+      "status": "30차 품종 연구 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/cultivars/sweet_winter_spinach_produce.png",
+      "sha256": "0f4bbf96949b36f8f216e30648ce3101203ff29d86ae9457aaf37748c8fd2b83",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.10 품종 연구대 및 개량 품종 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/cultivars/items.png",
+      "status": "30차 품종 연구 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/cultivars/sweet_winter_spinach_rare_produce.png",
+      "sha256": "1276d2d2998779d1b218aa4e911d81abd7af346730e4fc19410b12aa6cc6afd5",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.10 품종 연구대 및 개량 품종 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/cultivars/items.png",
+      "status": "30차 품종 연구 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/crops/cultivars/honey_strawberry_stages.png",
+      "sha256": "34f24fa597adc791011aa376568d36c4ec0918284c32d1fcf6042d1d15f3980b",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.10 품종 연구대 및 개량 품종 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/cultivars/growth.png",
+      "status": "30차 품종 연구 클래식 픽셀아트",
+      "category": "crops",
+      "size": [
+        160,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/crops/cultivars/honey_strawberry_rare.png",
+      "sha256": "f95c8118909a744618325d35a6d7800512399958bc95dbe28e5cdaade2421a9b",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.10 품종 연구대 및 개량 품종 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/cultivars/growth.png",
+      "status": "30차 품종 연구 클래식 픽셀아트",
+      "category": "crops",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/cultivars/honey_strawberry_seed.png",
+      "sha256": "befa05f7742c0f999d9f8188cc90c03f0d4cee4e94ef3af175b4530471d6d801",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.10 품종 연구대 및 개량 품종 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/cultivars/items.png",
+      "status": "30차 품종 연구 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/cultivars/honey_strawberry_produce.png",
+      "sha256": "9f566cb6f27ac2e16a132f650ff5a670145547f207fcb07a977a61524438f2aa",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.10 품종 연구대 및 개량 품종 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/cultivars/items.png",
+      "status": "30차 품종 연구 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/cultivars/honey_strawberry_rare_produce.png",
+      "sha256": "bf77a0010c417ffd9956a1810d399abf102fe7d1789cb15aba9936fbebce87ba",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.10 품종 연구대 및 개량 품종 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/cultivars/items.png",
+      "status": "30차 품종 연구 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/crops/cultivars/chestnut_sweet_potato_stages.png",
+      "sha256": "90735328220fccf6c85abd6d8745a6f7c43d6d24ebad2d4349166d7e765b9154",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.10 품종 연구대 및 개량 품종 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/cultivars/growth.png",
+      "status": "30차 품종 연구 클래식 픽셀아트",
+      "category": "crops",
+      "size": [
+        160,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/crops/cultivars/chestnut_sweet_potato_rare.png",
+      "sha256": "d2e3aaf95dcc59c1d3dbd2aaa9aa78f72ad025a688588ff74b0da0dd23505001",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.10 품종 연구대 및 개량 품종 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/cultivars/growth.png",
+      "status": "30차 품종 연구 클래식 픽셀아트",
+      "category": "crops",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/cultivars/chestnut_sweet_potato_seed.png",
+      "sha256": "e186b6356b89a2438c5f67931877ef5ad119d3d587cc4dc14a12bf23aae32d31",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.10 품종 연구대 및 개량 품종 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/cultivars/items.png",
+      "status": "30차 품종 연구 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/cultivars/chestnut_sweet_potato_produce.png",
+      "sha256": "b82fc7af8cb620c8f1955670e1bbb863af8ca797060eb6cd71d8598e6e82d251",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.10 품종 연구대 및 개량 품종 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/cultivars/items.png",
+      "status": "30차 품종 연구 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/cultivars/chestnut_sweet_potato_rare_produce.png",
+      "sha256": "28d101c92cc615c0290edd83be8fa5c2059a30147e828571d1c1d5f8d4dc404d",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.10 품종 연구대 및 개량 품종 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/cultivars/items.png",
+      "status": "30차 품종 연구 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/crops/cultivars/truss_tomato_stages.png",
+      "sha256": "dcd5317890f2944f1ce75b940ed243bf589451828d0baac56d9d765a9ef1b912",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.10 품종 연구대 및 개량 품종 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/cultivars/growth.png",
+      "status": "30차 품종 연구 클래식 픽셀아트",
+      "category": "crops",
+      "size": [
+        448,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/crops/cultivars/truss_tomato_rare.png",
+      "sha256": "2336159ff10383c31923d1e1b75f8e11a2280dd6273e40cf4b47a372edaeef15",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.10 품종 연구대 및 개량 품종 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/cultivars/growth.png",
+      "status": "30차 품종 연구 클래식 픽셀아트",
+      "category": "crops",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/cultivars/truss_tomato_seed.png",
+      "sha256": "a8190bbbc36ed53e8e9a9df75658707007ee5463f7b9c43cb968b9b01717464f",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.10 품종 연구대 및 개량 품종 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/cultivars/items.png",
+      "status": "30차 품종 연구 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/cultivars/truss_tomato_produce.png",
+      "sha256": "f233816421dedabb8a0e94892e03ba4f5a74fbae6dd14ab0d4d3e66a4564f2a1",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.10 품종 연구대 및 개량 품종 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/cultivars/items.png",
+      "status": "30차 품종 연구 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/cultivars/truss_tomato_rare_produce.png",
+      "sha256": "b88327480d7ab1d9aa60c249f7b788cdc1aa1123cd491fe3ccbaf8eb875b6789",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.10 품종 연구대 및 개량 품종 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/cultivars/items.png",
+      "status": "30차 품종 연구 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/crops/cultivars/green_skirt_lettuce_stages.png",
+      "sha256": "eb33faf303e4474878d9d65c7fe23a3a86f3340955fa4169e93830c902b86947",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.10 품종 연구대 및 개량 품종 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/cultivars/growth.png",
+      "status": "30차 품종 연구 클래식 픽셀아트",
+      "category": "crops",
+      "size": [
+        256,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/crops/cultivars/green_skirt_lettuce_rare.png",
+      "sha256": "b00d616c7357a0cd66b092f7deb11ba7b37a263eeefb252504505919fe90b79f",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.10 품종 연구대 및 개량 품종 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/cultivars/growth.png",
+      "status": "30차 품종 연구 클래식 픽셀아트",
+      "category": "crops",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/cultivars/green_skirt_lettuce_seed.png",
+      "sha256": "12fb427c13119a6cddb2706da5dfbc5fc9e0d342cdff65b9214dd73d4d74b5f9",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.10 품종 연구대 및 개량 품종 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/cultivars/items.png",
+      "status": "30차 품종 연구 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/cultivars/green_skirt_lettuce_produce.png",
+      "sha256": "ffe6bfc0df9c07492a98bb151328d6c1e304778b74221da988a01dc2681bcd89",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.10 품종 연구대 및 개량 품종 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/cultivars/items.png",
+      "status": "30차 품종 연구 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/cultivars/green_skirt_lettuce_rare_produce.png",
+      "sha256": "7df3d22f8b8d446ba2a7a2bde4cae0fc61e65eb9bb58b4534c5795f1700768f4",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.10 품종 연구대 및 개량 품종 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/cultivars/items.png",
+      "status": "30차 품종 연구 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/cultivar_bench.png",
+      "sha256": "bd53366c040e07ddb01445cbf01523c1bbebf2f1c4d1f2a2ba9b6350a43baff2",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.10 품종 연구대 및 개량 품종 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/cultivars/items.png",
+      "status": "30차 품종 연구 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        36,
+        34
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/cultivar_bench.png",
+      "sha256": "5d8d10f400bc0830b0df536b214a59c9b690ec68a717aff5183facc6789a2c90",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.10 품종 연구대 및 개량 품종 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/cultivars/items.png",
+      "status": "30차 품종 연구 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/cultivar_bench_start.png",
+      "sha256": "953ec7686932886fac9653033ae8ca306538595d5321794dc77eebeb89f28063",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.10 품종 연구대 및 개량 품종 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/cultivars/items.png",
+      "status": "30차 품종 연구 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        36,
+        34
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/cultivar_bench_busy.png",
+      "sha256": "c37251755cb6fc6e57e7521355a52f5d59bc9e938cea8b8f740cab7707b95119",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.10 품종 연구대 및 개량 품종 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/cultivars/items.png",
+      "status": "30차 품종 연구 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        36,
+        34
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/cultivar_bench_ready.png",
+      "sha256": "fcee28cbca21ed56b8d6784a15186abcac42b8b6c9f2c739747c14326266e924",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.10 품종 연구대 및 개량 품종 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/cultivars/items.png",
+      "status": "30차 품종 연구 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        36,
+        34
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/cooking/roast_chestnut_sweet_potato.png",
+      "sha256": "f08f0dcbee36cac0a795d8fd10aa4f4bb2cb801c93cba8a85d441b5b43330f4f",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사 Lv.10 품종 연구대 및 개량 품종 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/cultivars/items.png",
+      "status": "30차 품종 연구 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/forest_care/oak_sapling_sprout.png",
+      "sha256": "17dc49f6d256954c12d58e2d0873c70f45424cef5c6bb01eae6c9fcdd1dac5e3",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/trees.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        11,
+        16
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/oak_sapling.png",
+      "sha256": "cf4767af3c59d9de05c29e29826cdf2dd0112f0b5245290a89f8b3a2275a8081",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/trees.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        30,
+        33
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/oak_sapling.png",
+      "sha256": "36d0748fdf56dc3861d905a647943d467576e06356c876942ae3019efaef53e0",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/trees.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/forest_care/oak_sapling_spring.png",
+      "sha256": "d7c144f7583dfc5ad8b56c14a6be37d155ee45c379bc33de2988e1556e33b79b",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/trees.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        64,
+        59
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/forest_care/oak_sapling_summer.png",
+      "sha256": "c3bd893599c398443ece0bc01cdd28554a164e06f02c5fe3401e9291e0456afb",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/trees.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        64,
+        59
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/forest_care/oak_sapling_autumn.png",
+      "sha256": "05ee47afa4b9e7fc6120cc7f5d163f33e8385a703e19d0ed82bfdab005539a3d",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/trees.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        64,
+        59
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/forest_care/oak_sapling_winter.png",
+      "sha256": "90dcc48388bf8e90cf77881b03d1cc9114b2875fdf810fc71e8a6c2ea9cc46e3",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/trees.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        64,
+        61
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/forest_care/chestnut_sapling_sprout.png",
+      "sha256": "bea74899aca369752192bae12703201d1cefd09f8a73618389db8c97c44613a8",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/trees.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        13,
+        16
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/chestnut_sapling.png",
+      "sha256": "995352fcf12ee98b892332d430ec503c2763bc6160c585add3fe9e7d506e5dac",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/trees.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        25,
+        33
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/chestnut_sapling.png",
+      "sha256": "d31d4b3dd68fe6636eac6eb4c89a66c9647d6bba7ba5e7de7dd0906f77c588be",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/trees.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/forest_care/chestnut_sapling_spring.png",
+      "sha256": "3f3d9585b64901e65f19c11c8c7e9df6800fdb028acdc1f989ccd8540061c4d7",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/trees.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        57,
+        64
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/forest_care/chestnut_sapling_summer.png",
+      "sha256": "b95bcdfb1c0bd4916c0dd6f92b246ab52e7a495a09a56950ba54110bccd2e829",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/trees.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        57,
+        64
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/forest_care/chestnut_sapling_autumn.png",
+      "sha256": "bb423ff014e696199326c363677becf51bd23f7a71ed797968a093c097d2d09b",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/trees.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        58,
+        64
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/forest_care/chestnut_sapling_winter.png",
+      "sha256": "82b108108940b292b659b51f917acf57e9857c93730891a9e415ed6e017ce68e",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/trees.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        61,
+        64
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/forest_care/walnut_sapling_sprout.png",
+      "sha256": "915b6a17b13ce491bc2057fb7aa55254fc6d292980782bba552acf7bcee482e4",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/trees.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        11,
+        16
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/walnut_sapling.png",
+      "sha256": "3f095a851ab98004ad34607ea80dfc260a27be7e21185ba63215f5df14c7a206",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/trees.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        33,
+        33
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/walnut_sapling.png",
+      "sha256": "ed2350f50daeb38e26f64f87bc1448a07316be3c27e789e9fc45448809abceb3",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/trees.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/forest_care/walnut_sapling_spring.png",
+      "sha256": "a56ef13d5ebf2a5dee9aa11f3a656b3a06e27624affe4fb81cff9be25ac66fa3",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/trees.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        64,
+        54
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/forest_care/walnut_sapling_summer.png",
+      "sha256": "056cd41f28e9b3b09de4767984b1d0ffde2ee1b115970d5eeb9b0a04e13f8842",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/trees.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        64,
+        54
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/forest_care/walnut_sapling_autumn.png",
+      "sha256": "76c8fc9836afa2a2bbf4ccf2af511907e5b610c705474300452c5732ebcbf85f",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/trees.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        64,
+        54
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/forest_care/walnut_sapling_winter.png",
+      "sha256": "30940caf7822f95a1ee0f6c84145fb02a547fd9f1da74f2bb44e1c64e8df7936",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/trees.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        64,
+        57
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/eco_pond.png",
+      "sha256": "0cb312f33096d70c7916ed9dc71e36e7137cd3c4c4b539d3bbb7e5573585ece9",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/sites.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        32,
+        29
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/eco_pond.png",
+      "sha256": "3801627fab7b5567ca17d3ca0666a675b37293cd2366ae58ebd69cc6a847eec7",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/sites.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/forest_care/eco_pond_summer.png",
+      "sha256": "4165c22c3f8fdf65f71edbdb2dc28e9f6fcee8c4c1512aedbb1b4145ff5d62a1",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/sites.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        32,
+        29
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/forest_care/eco_pond_autumn.png",
+      "sha256": "94a36e6d905c9839fa38c00920c09eb78406a207d5ad3474dd916acb4919e5ca",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/sites.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        32,
+        28
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/forest_care/eco_pond_winter.png",
+      "sha256": "7d04af7f70e53668079f965dce2e960066d187d8492bbb16184b7b563f55a909",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/sites.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        32,
+        29
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/nectar_garden.png",
+      "sha256": "3c077aafae2b341fd4def0bacf2511560ea3d894ea0a3fc0b6c4ba74139128da",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/sites.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        32,
+        24
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/nectar_garden.png",
+      "sha256": "74ed1e94b26e6615f5d2a776f61626e3ed19f265f3a5bbf81f3e8d2276b8e457",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/sites.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/forest_care/nectar_garden_summer.png",
+      "sha256": "49ceff7f926fa602f95639094046e28ab736819505bb00125c7ccd83b8b66c58",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/sites.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        32,
+        29
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/forest_care/nectar_garden_autumn.png",
+      "sha256": "0d5287968ddbcae9648fc321634ba61ae8545c092c306debea068bb3390f0597",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/sites.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        32,
+        25
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/forest_care/nectar_garden_winter.png",
+      "sha256": "7d35301d97402874dedbb624545ce2afa51ab069451480cb29f0f178bdc6fb72",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/sites.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        32,
+        22
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/mushroom_patch.png",
+      "sha256": "d516ea52b1e724f4b728c896f299f766561d9018b28616f4a334a8525b7b6ea3",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/sites.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        32,
+        29
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/mushroom_patch.png",
+      "sha256": "df44150e51a991bbd4cbd308da4bc0307f33bc92f1517de48891f43a9c81ee54",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/sites.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/forest_care/mushroom_patch_buds.png",
+      "sha256": "d5b766cf3ea00d43831a9ed6483c9305e2d1f381d48b3d21bd8c222425338d8d",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/sites.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        32,
+        24
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/forest_care/mushroom_patch_picked.png",
+      "sha256": "95999c6d5fa3ee60a8d3a2243c0644e877e90f4d163f4ebbcc0ea445c553f526",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/sites.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        32,
+        24
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/forest_care/mushroom_patch_dry.png",
+      "sha256": "5012690d6ceefca7a91ab9d845e29c00e14cb5651ec2a0bf1e454b7269b64802",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/sites.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        32,
+        23
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/life/berry_grove.png",
+      "sha256": "ba6e2edab34917151769e246551e140058f9ccb822b81a706420ea485a3958a4",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/sites.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        32,
+        29
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/berry_grove.png",
+      "sha256": "ffb93c6d4d21909e6f5b588bb83dd51e7f56c709f8cc110382cf63d8d8f0e91e",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/sites.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/forest_care/berry_grove_picked.png",
+      "sha256": "9c56f19d4a889759dd9b46e322120f819f267b477535e1fbd544714534bc3cc6",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/sites.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        32,
+        29
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/forest_care/berry_grove_autumn.png",
+      "sha256": "4a3b38def2b71a0bf3980ac188938f15631a1f5172ba95d2cf13d617fb4005b1",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/sites.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        32,
+        29
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/forest_care/berry_grove_winter.png",
+      "sha256": "1eb3131fd201f43ee24332e7d4e7f35e6bf9d64c4f53c02e17806dfd08e54dc6",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/sites.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "structures",
+      "size": [
+        32,
+        29
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/forest_guide.png",
+      "sha256": "a3b18b1e9f5ad31db61d8b9706d1ab6805b26e9bd4371d3f89e296b442dfefab",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/trees.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/dragonfly.png",
+      "sha256": "ffc3722573f5e5c08a5d0fe026e2b7684184b6554040f8b55b88b0ecc2174a28",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/trees.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/butterfly.png",
+      "sha256": "52c49810666edd831b115522dcabbd628a2ce78b58ea50afdf38ce6c17315718",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "채집 Lv.10 숲 가꾸기 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-care/trees.png",
+      "status": "31차 숲 가꾸기 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/cooking/honey_strawberry_dessert.png",
+      "sha256": "82a39fb3e40bf9cef639282815076b965564cc38c3e584dec1328aa764baa09c",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사·채집 연계 요리 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-dishes/dishes.png",
+      "status": "32차 농사·채집 연계 요리 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/cooking/mixed_fruit_syrup.png",
+      "sha256": "cedd470ff2d32b5fc238d50f40e691d4662ab5581e6651785ecac1c389a00d81",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사·채집 연계 요리 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-dishes/dishes.png",
+      "status": "32차 농사·채집 연계 요리 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/cooking/chestnut_roast.png",
+      "sha256": "c1bdbbcf55de43dbef1aeb230215223b2960c08467ae1751f1c97ad09ebab298",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사·채집 연계 요리 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-dishes/dishes.png",
+      "status": "32차 농사·채집 연계 요리 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/cooking/mushroom_jeon.png",
+      "sha256": "45e86791052068a2690e9c8bd8c0b90169db3b34b03f4dd36ad9cf49226f3db6",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사·채집 연계 요리 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-dishes/dishes.png",
+      "status": "32차 농사·채집 연계 요리 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/cooking/honey_yuzu_tea.png",
+      "sha256": "c731585398e1fa911a7ab2763487cd57b2b7bc887b925c07ce5f75969bc8bea6",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "농사·채집 연계 요리 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/forest-dishes/dishes.png",
+      "status": "32차 농사·채집 연계 요리 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/leaf_mold.png",
+      "sha256": "128aa7d08f24a457d054a5c8361777c37f6b7c2c38690d31c310be2e68ab6f16",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "부엽토와 특품 과일 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/orchard-care/items.png",
+      "status": "33차 부엽토와 특품 과일 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/premium_peach.png",
+      "sha256": "c0fd0b2a93af5b4df1c7f12bcb27d5675ac92c038eedc34e5d64239148b401ab",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "부엽토와 특품 과일 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/orchard-care/items.png",
+      "status": "33차 부엽토와 특품 과일 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/premium_plum.png",
+      "sha256": "12561d5c3b88a18b8b810bf2144ae51802e81b390d14a3143df45d704a4cda7c",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "부엽토와 특품 과일 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/orchard-care/items.png",
+      "status": "33차 부엽토와 특품 과일 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/premium_apple.png",
+      "sha256": "5167f441a9b8a8fe336256458e66e284d0a5f23e1958ad41ed5400748f9f9339",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "부엽토와 특품 과일 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/orchard-care/items.png",
+      "status": "33차 부엽토와 특품 과일 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/premium_persimmon.png",
+      "sha256": "ec1211009827bee4dbaa9734ad4e89979394060707c89052bbfa2bd3ec1480f6",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "부엽토와 특품 과일 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/orchard-care/items.png",
+      "status": "33차 부엽토와 특품 과일 클래식 픽셀아트",
+      "category": "items",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/life/premium_yuzu.png",
+      "sha256": "9550d1e3e9d4c190dde9601ae36fc28da87cbec5d101f3bf1b37cb14db0defe0",
+      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
+      "approval": "부엽토와 특품 과일 5종 클래식 픽셀아트 제작·적용 요청",
+      "source": "assets/concepts/orchard-care/items.png",
+      "status": "33차 부엽토와 특품 과일 클래식 픽셀아트",
       "category": "items",
       "size": [
         32,

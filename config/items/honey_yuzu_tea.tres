@@ -1,0 +1,20 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/cooked_food.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/items/cooking/honey_yuzu_tea.png" id="icon"]
+
+[resource]
+script = ExtResource("item")
+id = "honey_yuzu_tea"
+display_name = "유자꿀차"
+description = "따뜻한 유자차에 들꿀을 풀었어요."
+kind = 8
+sell_price = 60
+icon = ExtResource("icon")
+consumable = true
+stamina_gain = 25
+ingredient = "yuzu"
+side_ingredient = "honey"
+cook_seconds = 6
+farming_level = 6
+foraging_level = 4

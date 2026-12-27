@@ -4,7 +4,7 @@
 
 [sub_resource type="AtlasTexture" id="tail"]
 atlas = ExtResource("paper")
-region = Rect2(0, 0, 19, 8)
+region = Rect2(0, 0, 14, 8)
 
 [node name="AmbientBubble" type="Control"]
 visible = false
@@ -37,7 +37,7 @@ patch_margin_bottom = 8
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_top = -2.0
-offset_right = 19.0
+offset_right = 14.0
 offset_bottom = 6.0
 mouse_filter = 2
 texture = SubResource("tail")

@@ -64,16 +64,17 @@ func check_recipes() -> void:
 			fresh.progression.restore({"levels": {item.skill: item.level - 1}})
 			check(not fresh.progression.learned.has(recipe), id + " 해금 전")
 			fresh.progression.restore({"levels": {item.skill: item.level}})
+		if Life.service(id):
+			fresh.money = fresh.purchase_price(id)
+			check(not fresh.purchase(id, 1, true) and not fresh.progression.learn_recipe(recipe), id + " 재료와 공임 필요")
+			check(not fresh.progression.learned.has(recipe), id + " 건축·강화 자격으로 제작법 습득 불가")
 		elif Life.WOODY_RECIPES.has(recipe):
 			fresh.money = Life.WOODY_RECIPES[recipe]
 			check(fresh.purchase(recipe, 1, true) and fresh.money == 0, id + " 목공소 제작법 구매")
-		elif Life.service(id):
-			fresh.money = fresh.purchase_price(id)
-			check(not fresh.purchase(id, 1, true) and not fresh.progression.learn_recipe(recipe), id + " 재료와 공임 필요")
 		elif Life.WOODY_PRICES.has(id):
 			check(not fresh.progression.learn_recipe(recipe), id + " 신규 농장에서는 완성품만 판매")
 			fresh.progression.restore({"levels": {"installation": 5}, "recipes": [recipe]})
-		else:
+		elif not item.has("skill"):
 			check(fresh.progression.learned.has(recipe), id + " 기본 제작법")
 		for source: String in item.materials:
 			check(fresh.catalog.has(source) and fresh.add_item(source, item.materials[source]), source + " 재료")
@@ -151,6 +152,15 @@ func run() -> void:
 	var temp := FileAccess.create_temp(FileAccess.READ_WRITE, "tiny-forest-life")
 	var path := temp.get_path_absolute() + ".save"
 	await open_game(path)
+	var pavilion_spot := free_cell(false)
+	put("pavilion", pavilion_spot)
+	tap()
+	check(player.is_seated and game.field_view.sprites[pavilion_spot].has_node("Light"), "채집 승급 전에도 기존 정자 설치·휴식·조명 유지")
+	if player.is_seated:
+		player.stand_up()
+	tap(true)
+	check(inv.quantity("pavilion") == 1 and not field.sites.has(pavilion_spot), "보유한 정자 회수")
+	inv.remove_item("pavilion", 1)
 	inv.progression.restore({"levels": {"farming": 5, "foraging": 5}})
 	var entry: Vector2i = grid.boundary.gate_cell()
 	put("gate", entry)
@@ -340,6 +350,9 @@ func run() -> void:
 	check(game.field_view.sprites[spot].texture == Life.ITEMS.stall.world, "판매 후 빈 좌판")
 	tap(true)
 	put("market_bell", spot)
+	clock.played_seconds = clock.elapsed_days * clock.DAY_SECONDS + clock.EVENING_START - 1
+	tap()
+	check(field.market_day != clock.elapsed_days, "오후에는 장터를 열 수 없음")
 	clock.played_seconds = clock.elapsed_days * clock.DAY_SECONDS + clock.EVENING_START
 	tap()
 	check(field.gathering_until > clock.played_seconds, "저녁 장터 열기")
@@ -347,6 +360,9 @@ func run() -> void:
 	clock.advance(2)
 	tap()
 	check(field.gathering_until == end, "하루 한 번만 장터 개최")
+	clock.played_seconds = (clock.elapsed_days + 2) * clock.DAY_SECONDS - 1
+	tap()
+	check(field.market_day == clock.elapsed_days, "다음 날 밤 마지막까지 장터 개최 가능")
 	tap(true)
 	put("garden_lamp", spot)
 	hold("candle")

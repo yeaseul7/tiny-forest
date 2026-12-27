@@ -1,0 +1,12 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/structures/vines/spray.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/structures/vines/high.png" id="2"]
+
+[resource]
+animations = [{
+"frames": [{"duration": 1.0, "texture": ExtResource("1")}, {"duration": 1.0, "texture": ExtResource("2")}, {"duration": 1.0, "texture": ExtResource("1")}],
+"loop": false,
+"name": &"spray",
+"speed": 5.0
+}]

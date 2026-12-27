@@ -1,0 +1,27 @@
+[gd_resource type="Resource" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://config/crops/crop_definition.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/crops/winter/winter_pea_stages.png" id="stages"]
+[ext_resource type="Texture2D" path="res://assets/items/seasonal/winter_pea_produce.png" id="produce"]
+[ext_resource type="Texture2D" path="res://assets/crops/winter/winter_pea_rare.png" id="rare_art"]
+[ext_resource type="Texture2D" path="res://assets/items/seasonal/winter_pea_rare_produce.png" id="rare_icon"]
+
+[resource]
+script = ExtResource("script")
+id = &"winter_pea"
+display_name = "월동 완두"
+growth_seconds = 95
+regrowth_seconds = 40
+seasons = PackedStringArray("winter")
+harvest_seconds = 3.0
+min_harvest_grade = 0
+planting_level = 7
+harvests_per_plant = 3
+stages = ExtResource("stages")
+produce_icon = ExtResource("produce")
+produce_sell_price = 60
+rare_id = &"rare_winter_pea"
+rare_display_name = "보랏빛 월동 완두"
+rare_art = ExtResource("rare_art")
+rare_icon = ExtResource("rare_icon")
+show_rare_art_on_regrowth = true

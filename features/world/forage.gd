@@ -96,7 +96,7 @@ func _fill_extra_slots(catalog: Dictionary) -> void:
 	for slot in range(maxi(common, shared), grid.layout.forage_limit):
 		var item: Resource = catalog.get("vine" if slot < vine_slots_end else "pebble")
 		if item != null:
-			_spawn(item, slot % 2 == 0 or grid.home.size == grid.size)
+			_spawn(item, grid.home.size == grid.size)
 
 func _respawn_seconds(item: Resource) -> int:
 	match item.id:
@@ -105,18 +105,9 @@ func _respawn_seconds(item: Resource) -> int:
 		_: return grid.layout.forage_respawn_seconds
 
 func _spawn(item: Resource, near_home: bool, previous := NO_CELL) -> bool:
-	var meadow: bool = item.habitat == &"open_grass"
-	if meadow and grid.home.size != grid.size:
-		# 기존 저장의 돌멩이도 주울 때마다 농장과 숲 중 적게 남은 쪽부터 채운다.
-		var balance := 0
-		for cell: Vector2i in grid.forage:
-			if grid.forage[cell] == item:
-				balance += 1 if grid.home.has_point(cell) else -1
-		if balance != 0:
-			near_home = balance < 0
 	if _spawn_in_area(item, near_home, previous):
 		return true
-	if grid.home.size != grid.size and (meadow or previous == NO_CELL):
+	if grid.home.size != grid.size:
 		return _spawn_in_area(item, not near_home, previous)
 	return false
 
@@ -127,13 +118,10 @@ func _spawn_in_area(item: Resource, near_home: bool, previous: Vector2i) -> bool
 	if count == 0:
 		return false
 	var start := _rng.randi_range(0, count - 1)
-	if near_home and previous == NO_CELL and item.id == "pebble" and grid.layout.generation >= 2:
-		var outcrop: Vector2i = grid.bed_rect.get_center() + Vector2i(-4, -6)
-		candidates = candidates.duplicate()
-		candidates.sort_custom(func(a: Vector2i, b: Vector2i): return a.distance_squared_to(outcrop) < b.distance_squared_to(outcrop))
-		start = 0
+	var stride := _stride(count)
+	var choices: Array[Vector2i] = []
 	for attempt in count:
-		var index := (start + attempt) % count
+		var index := (start + attempt * stride) % count
 		var cell: Vector2i
 		if near_home:
 			cell = candidates[index]
@@ -152,18 +140,66 @@ func _spawn_in_area(item: Resource, near_home: bool, previous: Vector2i) -> bool
 			continue
 		if grid.couple_home.lot.has_point(cell) or grid.cabin_lot.has_point(cell) or grid.is_headman_site(cell) or grid.is_woody_site(cell) or grid.village_paths.has_resident_path(cell) or grid.bench_bounds.has_point(grid.cell_center(cell)):
 			continue
-		if bare_grass and grid.size != grid.home.size and stream.tree_covers_ground(cell):
+		if grid.size != grid.home.size and stream.tree_covers_ground(cell):
 			continue
-		var crowded := false
+		if not _spaced_from_neighbors(cell):
+			continue
+		choices.append(cell)
+		if choices.size() == 32:
+			break
+	return _place_spaced(item, choices)
+
+func _spaced_from_neighbors(cell: Vector2i) -> bool:
+	# 옆 칸에서 Space를 눌렀을 때 목공소 대화가 채집보다 먼저 열리지 않게 한다.
+	if grid.woody_lot.has_area() and grid.cell_center(cell).distance_to(grid.woody_foot) <= grid.tile_size * 2.6:
+		return false
+	for other: Vector2i in grid.forage:
+		if cell.distance_squared_to(other) < 4:
+			return false
+	return true
+
+# 행 순서대로 이웃 칸만 훑지 않도록 후보 수와 서로소인 보폭으로 한 바퀴 돈다.
+func _stride(count: int) -> int:
+	var step := maxi(1, roundi(count * 0.618))
+	while step > 1:
+		var a := count
+		var b := step
+		while b > 0:
+			var remainder := a % b
+			a = b
+			b = remainder
+		if a == 1:
+			break
+		step -= 1
+	return step
+
+# 같은 종류가 없는 청크와 채집물이 드문 곳부터 채운다.
+func _place_spaced(item: Resource, choices: Array[Vector2i]) -> bool:
+	var best := NO_CELL
+	var best_score := -INF
+	var span: int = grid.layout.chunk_size
+	for cell: Vector2i in choices:
+		var closest := float(span)
+		var same := float(span * 2)
+		# 맵 경계가 빈 공간으로 계산되어 자원이 끝 줄에 쏠리지 않게 한다.
+		var edge := mini(mini(cell.x, cell.y), mini(grid.size.x - 1 - cell.x, grid.size.y - 1 - cell.y))
+		var score := -4.0 * maxi(0, 4 - edge)
 		for other: Vector2i in grid.forage:
-			if other.distance_squared_to(cell) < 4:
-				crowded = true
-				break
-		if crowded:
-			continue
-		_place(cell, item)
-		return true
-	return false
+			var distance := cell.distance_to(other)
+			closest = minf(closest, distance)
+			var matching: bool = grid.forage[other] == item
+			if matching:
+				same = minf(same, distance)
+			if cell / span == other / span:
+				score -= span if matching else span * 0.5
+		score += closest + same
+		if score > best_score:
+			best = cell
+			best_score = score
+	if best == NO_CELL:
+		return false
+	_place(best, item)
+	return true
 
 func set_season(season: String) -> void:
 	_season_retry = 0.0
@@ -198,7 +234,6 @@ func _standing_tree(cell: Vector2i) -> bool:
 func _habitat_sites(item: Resource) -> Array[Vector2i]:
 	var sites: Array[Vector2i] = []
 	var world := Rect2i(Vector2i.ZERO, grid.size)
-	var area: Rect2i = grid.home.grow(12).intersection(world)
 	if item.habitat == &"clearing":
 		var radius: Vector2 = Vector2(grid.size) * grid.layout.clearing_radius
 		for normalized: Vector2 in grid.layout.clearings:
@@ -209,8 +244,8 @@ func _habitat_sites(item: Resource) -> Array[Vector2i]:
 					if ((Vector2(x + 0.5, y + 0.5) - center) / radius).length_squared() <= 1.0:
 						sites.append(Vector2i(x, y))
 	else:
-		for y in range(area.position.y, area.end.y):
-			for x in range(area.position.x, area.end.x):
+		for y in range(world.end.y):
+			for x in range(world.end.x):
 				var cell := Vector2i(x, y)
 				if item.habitat == &"trail":
 					if grid.bed_rect.grow(3).has_point(cell) or grid.near_trail(Vector2(cell) + Vector2(0.5, 0.5), 3.5):
@@ -225,12 +260,17 @@ func _habitat_sites(item: Resource) -> Array[Vector2i]:
 	return sites
 
 func _spawn_seasonal(item: Resource, previous: Vector2i) -> bool:
-	if _sites.is_empty():
+	var sites := _sites
+	if sites.is_empty():
 		return false
 	# 공통 재료의 재생성 난수열을 유지한다.
-	var start := posmod(hash([grid.world_seed, item.id, previous, grid.forage.size()]), _sites.size())
-	for i in _sites.size():
-		var cell := _sites[(start + i) % _sites.size()]
+	var start := posmod(hash([grid.world_seed, item.id, previous, grid.forage.size()]), sites.size())
+	var stride := _stride(sites.size())
+	var choices: Array[Vector2i] = []
+	for i in sites.size():
+		var cell := sites[(start + i * stride) % sites.size()]
+		if cell == previous or cell in choices or not _spaced_from_neighbors(cell):
+			continue
 		if grid.couple_home.lot.has_point(cell) or grid.cabin_lot.has_point(cell) or grid.is_headman_site(cell) or grid.is_woody_site(cell) or grid.village_paths.has_resident_path(cell) or grid.is_farmland(cell) or _bushes.has(cell) or grid.forage.has(cell) or grid.has_ground_object(cell) or cell == _player.occupied_cell() or grid.bench_bounds.has_point(grid.cell_center(cell)):
 			continue
 		if grid.home.has_point(cell):
@@ -252,9 +292,10 @@ func _spawn_seasonal(item: Resource, previous: Vector2i) -> bool:
 					break
 			if not has_tree:
 				continue
-		_place(cell, item)
-		return true
-	return false
+		choices.append(cell)
+		if choices.size() == 32:
+			break
+	return _place_spaced(item, choices)
 
 func _clear_bush(cell: Vector2i) -> void:
 	if _bushes.has(cell):
@@ -409,7 +450,7 @@ func snapshot() -> Dictionary:
 		pending.append({"id": String(regrowth.item.id), "cell": [regrowth.old_cell.x, regrowth.old_cell.y], "remaining": regrowth.remaining})
 	for cell: Vector2i in _shake_drops:
 		shake_drops.append({"cell": [cell.x, cell.y], "count": _shake_drops[cell]})
-	return {"active": active, "pending": pending, "shake_drops": shake_drops, "rng": str(_rng.state)}
+	return {"spread": true, "active": active, "pending": pending, "shake_drops": shake_drops, "rng": str(_rng.state)}
 
 static func _is_cell(value: Variant, grid: RefCounted) -> bool:
 	return value is Array and value.size() == 2 and typeof(value[0]) == TYPE_INT and typeof(value[1]) == TYPE_INT and grid.contains(Vector2i(value[0], value[1]))
@@ -497,4 +538,24 @@ func restore_snapshot(data: Dictionary, catalog: Dictionary) -> bool:
 	_introduce_pebbles(catalog.get("pebble"))
 	set_season(grid.season_id)
 	_fill_extra_slots(catalog)
+	if not data.get("spread", false):
+		_spread_legacy()
 	return true
+
+# 구형 저장의 자연 생성분만 한 번 분산한다. 재생성 대기, 흔든 가지, 의뢰용 물건은 유지한다.
+func _spread_legacy() -> void:
+	var nearby := {}
+	var state := _rng.state
+	for cell: Vector2i in grid.forage.keys():
+		var item: Resource = grid.forage[cell]
+		if item.habitat == &"dinner" or _shake_drops.has(cell):
+			continue
+		var local: bool = grid.home.has_point(cell) and nearby.get(item.id, 0) < 2
+		if local:
+			nearby[item.id] = nearby.get(item.id, 0) + 1
+		var moved := _spawn(item, local) if item.season.is_empty() else _spawn_seasonal(item, cell)
+		if moved:
+			grid.forage.erase(cell)
+			_sprites[cell].free()
+			_sprites.erase(cell)
+	_rng.state = state

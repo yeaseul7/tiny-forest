@@ -123,8 +123,19 @@ func check_marker_sizes(game: Node) -> void:
 	room.fit(Rect2(Vector2.ZERO, Vector2(704, 448)))
 	var field_bounds := field.get_global_transform_with_canvas() * field.get_rect()
 	var room_bounds := indoors.get_global_transform_with_canvas() * indoors.get_rect()
-	check(field.texture == preload("res://assets/ui/skill_unread_bubble.png") and indoors.texture == field.texture, "밭과 실내에서 같은 느낌표 말풍선 사용")
-	check(field_bounds.size.round() == Vector2(19, 22) and room_bounds.size.round() == Vector2(14, 17), "새 시작 카메라와 기존 실내 배율에서 느낌표 크기")
+	var gold: Texture2D = game.get_node("HUD/Inventory/%SkillsButton/Unread").texture_normal
+	var woody := game.get_node("Farm/FarmView").find_child("Woody", true, false)
+	for marker in [field, indoors, woody.get_node("RequestMarker"), game.get_node("HUD/ShopRoom").request_marker, game.get_node("HUD/WoodyRoom").request_marker]:
+		check(marker.texture == gold, "숙련도와 같은 금빛 의뢰 말풍선 사용 · " + str(marker.get_path()))
+		var body: Sprite2D = game.get_node("Farm/Headman/Art/Body") if marker == field else marker.get_parent()
+		var top := body.offset.y + body.texture.get_image().get_used_rect().position.y
+		if body == woody:
+			top = body.offset.y - 2 # 도끼를 가장 높이 든 자세
+		var crown: Vector2 = marker.to_local(body.to_global(Vector2(0, top)))
+		# 원본의 마지막 줄에서 꼬리가 차지하는 두 픽셀의 중심은 x=2다.
+		var tip: Vector2 = marker.get_rect().position + Vector2(2, 16)
+		check((tip - crown).distance_to(Vector2(2, -2)) < 0.6, "머리를 향한 꼬리와 여백 · " + str(marker.get_path()))
+	check(field_bounds.size.round() == Vector2(20, 22) and room_bounds.size.round() == Vector2(15, 17), "새 시작 카메라와 기존 실내 배율에서 느낌표 크기")
 	check(not field.visible and not indoors.visible, "첫 인사 전에는 두 말풍선을 숨김")
 
 func check_gift_popup(game: Node, id: String, caption: String) -> void:
@@ -133,9 +144,9 @@ func check_gift_popup(game: Node, id: String, caption: String) -> void:
 	var reward = intro.get_node("RecipePopup/%RecipeReward")
 	check(frame.is_visible_in_tree() and not intro.get_node("Dialogue").visible, "대화창 대신 입주 선물 팝업 표시 · " + id)
 	check(frame.get_global_rect().get_center().distance_to(root.get_visible_rect().get_center()) <= 1, "입주 선물 화면 중앙 정렬")
-	check(frame.get_node("GiftSource").visible and not frame.get_node("Station").visible and not reward.get_node("Info/Materials").visible, "제작 위치와 필요 재료를 숨기고 선물 출처 표시")
+	check(not frame.has_node("GiftSource") and not frame.has_node("Station"), "획득창에 출처와 제작 장소 생략")
 	check(reward.get_node("Well/Product").texture == game.inventory.catalog[id].icon and reward.get_node("Info/Title").text == caption, "입주 선물 아이콘과 지급 수량 · " + id)
-	check(reward.get_node("Info/Message").is_visible_in_tree() and reward.get_node("Info/Message").text == GREETING.LINES[intro.phase], "선물별 이장님 대사 유지")
+	check(reward.get_node("Info").get_child_count() == 1, "선물 설명 없이 제목만 표시")
 
 func run() -> void:
 	check_prepared_before_offer()
@@ -891,10 +902,11 @@ func check_request_chain(game: Node) -> void:
 	deliver.pressed.emit()
 	check(inv.paid_request_amount(GREETING.ShopOrder.RECEIPT) == 0, "수량이 부족하면 첫 납품이 완료되지 않음")
 	inv.add_item("spinach", 1, "spinach")
-	check(not deliver.is_visible_in_tree(), "한 개 부족할 때도 건네기 버튼 숨김")
+	check(not deliver.is_visible_in_tree(), "한 포기 부족할 때도 건네기 버튼 숨김")
 	inv.add_item("spinach", 1, "spinach")
 	await process_frame
-	check(deliver.is_visible_in_tree() and deliver.text == "시금치 건네기" and deliver.has_focus() and trade.is_visible_in_tree() and not trade_choices.visible, "시금치 건네기와 상점 거래하기만 표시")
+	check(deliver.is_visible_in_tree() and deliver.text == "건네기" and deliver.has_focus() and trade.is_visible_in_tree() and not trade_choices.visible, "건네기와 상점 거래하기만 표시")
+	check(shop.get_node("%DeliveryIcon").texture == inv.catalog.spinach.icon and shop.get_node("%DeliveryAmount").text == "시금치 × 3", "시금치 두 품질을 합친 납품 수량과 아이콘")
 	click(trade.get_global_rect().get_center())
 	check(shop.page == shop.Page.BUY and inv.quantity("spinach") == 2, "거래를 고르면 납품하지 않고 거래창 열기")
 	shop.trade_tabs.get_node("%SellTab").pressed.emit()
@@ -905,8 +917,18 @@ func check_request_chain(game: Node) -> void:
 	await process_frame
 	key(KEY_ENTER)
 	check(shop.page == shop.Page.BARGAIN and inv.paid_request_amount(GREETING.ShopOrder.RECEIPT) == 0, "첫 주문도 확정 전에는 미정산")
+	check(shop.get_node("%AcceptPrice").text == "납품 확정", "일반 판매와 납품 정산 구분")
+	key(KEY_ESCAPE)
+	await process_frame
+	check(deliver.has_focus() and greeting.shop_order.ready_to_deliver(inv) and inv.paid_request_amount(GREETING.ShopOrder.RECEIPT) == 0, "취소하면 작물을 유지하고 납품 버튼으로 복귀")
+	click(deliver.get_global_rect().get_center())
+	await process_frame
+	check(shop.page == shop.Page.BARGAIN, "건네기 버튼을 클릭해 가격 재확인")
 	check(game.affinity.score("shopkeeper") == initial_affinity, "처음 거절한 뒤 재수락·일반 판매·가격 제안으로 점수를 얻지 않음")
+	var before_payment: int = inv.money
+	click(shop.get_node("%AcceptPrice").get_global_rect().get_center())
 	shop.get_node("%AcceptPrice").pressed.emit()
+	check(inv.money == before_payment + 120, "납품 확정을 다시 눌러도 한 번만 정산")
 	check(game.get_node("RequestPayment/RewardSound").playing and not shop.get_node("%Chime").playing, "첫 납품은 일반 판매음과 겹치지 않고 보상음만 재생")
 	check(game.affinity.score("shopkeeper") == initial_affinity + 2, "첫 납품 정산 시 상점 주인 호감도 +2")
 	check(inv.paid_request_amount(GREETING.ShopOrder.RECEIPT) == 120, "카운터에서 일반 두 포기와 붉은 시금치 한 포기 납품")

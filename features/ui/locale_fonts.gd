@@ -36,6 +36,6 @@ static func apply(locale: String) -> void:
 	var heading: Font = preload("res://assets/fonts/Galmuri14.ttf") if language == "ko" else EMPHASIS
 	if language == "ko":
 		heading.fallbacks = [symbols]
-	for role: StringName in [&"PageTitle", &"WoodHeading", &"SkillTip"]:
+	for role: StringName in [&"PageTitle", &"WoodHeading"]:
 		THEME.set_font(&"font", role, heading)
 		THEME.set_font_size(&"font_size", role, 15 if language == "ko" else 12)

@@ -79,6 +79,9 @@ func check_workbench_focus(game: Node) -> void:
 	var bench := game.get_node("HUD/Workbench")
 	var close: Button = bench.get_node("%Header/%Close")
 	bench.open()
+	var title := bench.get_node("%Title") as Label
+	check(not bench.has_node("%Description") and not title.text.is_empty(), "제작 상세에 설명 없이 완성품 이름 표시")
+	check(title.get_parent() == bench.get_node("%Result").get_parent() and title.size_flags_vertical == Control.SIZE_SHRINK_CENTER, "제작 제목을 아이콘 옆에 세로 중앙 정렬")
 	check(close.has_focus(), "제작대를 열면 닫기 버튼으로 키보드 입력")
 	tap(KEY_TAB)
 	check(not close.has_focus() and root.gui_get_focus_owner() != null, "Tab으로 다음 컨트롤 이동")
@@ -102,10 +105,9 @@ func check_world_notices(game: Node) -> void:
 	var edit: Button = ui.get_node("%EditButton")
 	var shortcut: Button = ui.get_node("%SkillsButton")
 	var dock: PanelContainer = ui.get_node("%FieldShortcuts")
-	var unread: TextureRect = shortcut.get_node("Unread")
-	var tip: Button = ui.get_node("%SkillTip")
+	var unread: TextureButton = shortcut.get_node("Unread")
 	var progress = game.inventory.progression
-	check(shortcut.is_visible_in_tree() and shortcut.get_global_rect().end.x == root.size.x - 12 and shortcut.get_global_rect().position.x > ui.quick_bar.get_global_rect().end.x and not tip.visible, "화면 오른쪽 끝의 숙련도 버튼과 초기 읽음 상태")
+	check(shortcut.is_visible_in_tree() and shortcut.get_global_rect().end.x == root.size.x - 12 and shortcut.get_global_rect().position.x > ui.quick_bar.get_global_rect().end.x, "화면 오른쪽 끝의 숙련도 버튼과 초기 읽음 상태")
 	check(edit.text.is_empty() and shortcut.text.is_empty() and edit.get_node("Key").text == "B" and shortcut.get_node("Key").text == "K", "기본 단축 명패에는 B와 K 키캡만 표시")
 	var edit_hint: Label = edit.get_node("Hint")
 	var skill_hint: Label = shortcut.get_node("Hint")
@@ -125,31 +127,25 @@ func check_world_notices(game: Node) -> void:
 	leave.position = skill_hint.get_global_rect().get_center()
 	root.push_input(leave, true)
 	check(not edit_hint.visible and not skill_hint.visible, "키캡에서 설명 쪽으로 나가면 툴팁 해제")
-	check(not unread.visible and unread.texture == preload("res://assets/ui/skill_unread_bubble.png"), "첫 화면에서 작은 느낌표 말풍선 숨김")
+	check(not unread.visible and unread.texture_normal == preload("res://assets/ui/skill_gold_badge.png"), "첫 화면에서 작은 느낌표 말풍선 숨김")
 	var resting_size := dock.size
 	progress.record_action("gather", "twig")
-	check(not tip.visible and not unread.visible, "첫 채집을 해도 숙련도 행에 알림 없음")
+	check(not unread.visible, "첫 채집을 해도 숙련도 행에 알림 없음")
 	preload("res://tests/mission_fixture.gd").foraging(progress)
-	check(unread.is_visible_in_tree() and tip.is_visible_in_tree() and tip.text == "채집 Lv.2 레벨 업!", "채집 레벨이 오른 순간 숙련도 행에 느낌표와 승급 문구 표시")
+	check(unread.is_visible_in_tree() and not ui.has_node("%SkillTip"), "채집 승급은 K 버튼에 미확인 표시만 남긴다")
 	var popup = ui.get_node("RecipePopup")
 	check(not popup.visible, "제작법 구매 자격만 얻은 경우 습득 팝업 없음")
-	await create_timer(3.0).timeout
-	check(tip.is_visible_in_tree() and is_equal_approx(tip.modulate.a, 1.0), "레벨업 문구를 3초 이상 선명하게 유지")
-	await create_timer(1.25).timeout
-	check(not tip.visible and unread.visible, "승급 연출이 끝나도 미확인 배지 유지")
-	check(dock.size == resting_size and unread.size == Vector2(10, 12), "승급 후에도 같은 크기의 명패에 10×12px 말풍선 표시")
+	check(unread.visible, "승급 후 미확인 배지 유지")
+	check(dock.size == resting_size and unread.size == Vector2(14, 16), "승급 후에도 같은 크기의 명패에 14×16px 말풍선 표시")
 	progress.record_action("gather", "twig")
-	check(not tip.visible, "승급 후 한 번 더 채집해도 레벨업 알림 재생 없음")
-	check(tip.find_children("*", "TextureRect", true, false).is_empty() and tip.icon == null, "레벨업 문구와 명패에 아이콘 없음")
 	progress.record_action("chop", "young_tree", "axe", 2)
 	preload("res://tests/mission_fixture.gd").first_split(progress)
 	progress.record_action("chop", "young_tree", "axe")
-	check(not tip.visible and not popup.visible, "벌목은 승급 문구와 도끼 습득 창을 표시하지 않음")
+	check(not popup.visible, "벌목은 승급 문구와 도끼 습득 창을 표시하지 않음")
 	progress.record_action("till", "", "", progress.skills.farming.xp_thresholds[1])
-	check(tip.text == "농사 Lv.2 레벨 업!" and progress.unread_levels.has_all(["foraging", "farming"]), "확인 전 두 분야의 승급 기록을 보존")
+	check(progress.level("farming") == 2 and progress.unread_levels.has_all(["foraging", "farming"]), "확인 전 두 분야의 승급 기록을 보존")
 	progress.level_recipe_learned.emit(progress.recipes.recipe_felling_axe)
-	check(skill_hint.text == "숙련도" and tip.get_tooltip().is_empty(), "여러 분야가 승급해도 K 키의 툴팁은 기능 이름으로 유지")
-	check(tip.is_visible_in_tree(), "다음 숙련도 달성 때 다시 축하 표시")
+	check(skill_hint.text == "숙련도", "여러 분야가 승급해도 K 키의 툴팁은 기능 이름으로 유지")
 	check(popup.is_visible_in_tree(), "승급으로 실제 제작법을 배울 때 확인 팝업 표시")
 	for resolution in [Vector2i(1408, 896), Vector2i(640, 360), Vector2i(480, 720), Vector2i(400, 300), Vector2i(704, 448)]:
 		root.size = resolution
@@ -162,34 +158,34 @@ func check_world_notices(game: Node) -> void:
 		check(screen.encloses(recipe_bounds) and recipe_bounds.get_center().distance_to(screen.get_center()) <= 1.5, "%s 승급 제작법 팝업을 화면 중앙에 표시" % resolution)
 		var badge_bounds := transform * unread.get_global_rect()
 		var key_bounds: Rect2 = transform * shortcut.get_node("Key").get_global_rect()
-		check(button_bounds.encloses(badge_bounds) and badge_bounds.has_point(Vector2(key_bounds.end.x, key_bounds.position.y)), "%s에서 말풍선이 K 키캡 우상단 모서리에 겹침" % resolution)
+		check(screen.encloses(badge_bounds) and badge_bounds.has_point(Vector2(key_bounds.end.x, key_bounds.position.y)), "%s에서 말풍선이 K 키캡 우상단 모서리에 겹침" % resolution)
 		check(not badge_bounds.has_point(key_bounds.get_center()) and not badge_bounds.intersects(transform * edit.get_global_rect()), "%s에서 말풍선이 K 글자 중심과 B 버튼을 가리지 않음" % resolution)
 		var slots_bounds: Rect2 = transform * ui.quick_bar.get_global_rect()
-		check(screen.encloses(button_bounds) and absf(button_bounds.end.x - (screen.end.x - 12 * transform.x.length() * ui._ui_scale)) <= 1.5 and screen.encloses(transform * tip.get_global_rect()), "%s 오른쪽 끝에 버튼과 알림 표시" % resolution)
+		check(screen.encloses(button_bounds) and absf(button_bounds.end.x - (screen.end.x - 12 * transform.x.length() * ui._ui_scale)) <= 1.5, "%s 오른쪽 끝에 버튼과 알림 표시" % resolution)
 		check(absf(slots_bounds.get_center().x - screen.get_center().x) <= 1.5 and not slots_bounds.intersects(transform * dock.get_global_rect()), "%s 가운데 퀵슬롯과 숙련도 분리" % resolution)
 	progress.record_action("place", "workbench")
 	var saved: Dictionary = game.inventory.snapshot()
 	var slot := int(game.inventory.selected_slot)
 	click(popup.get_node("%RecipeConfirm"))
 	check(not popup.visible and not ui.player.interaction_blocked, "확인 버튼으로 승급 제작법 닫기")
-	click(tip)
+	click(shortcut)
 	tap(KEY_4)
-	check(ui.skills_panel.visible and not ui.panel.visible and not tip.visible and game.inventory.selected_slot == slot and ui.player.interaction_blocked, "레벨업 문구로 독립 창 열기·알림 확인·필드 조작 잠금")
+	check(ui.skills_panel.visible and not ui.panel.visible and game.inventory.selected_slot == slot and ui.player.interaction_blocked, "숙련도 버튼으로 독립 창 열기·알림 확인·필드 조작 잠금")
 	tap(KEY_K)
-	check(not ui.skills_panel.visible and not tip.visible and not ui.player.interaction_blocked and unread.is_visible_in_tree(), "한 분야만 확인한 뒤에는 숙련도 행에 말풍선 유지")
+	check(not ui.skills_panel.visible and not ui.player.interaction_blocked and unread.is_visible_in_tree(), "한 분야만 확인한 뒤에는 숙련도 행에 말풍선 유지")
 	click(unread)
 	check(ui.skills_panel.visible, "K 키캡에 겹친 느낌표를 클릭해도 숙련도 창 열림")
 	tap(KEY_K)
 	check(not ui.skills_panel.visible and progress.unread_levels.is_empty() and not progress.xp.has("installation") and not unread.visible, "제작대 설치가 농사 목표 알림을 만들지 않고 마지막 승급 확인 후 느낌표 해제")
 	check(game.inventory.restore_snapshot(game.inventory.snapshot()) and not unread.visible, "확인한 승급은 저장을 복원해도 느낌표가 다시 뜨지 않음")
-	check(game.inventory.restore_snapshot(saved) and not tip.visible and unread.visible, "복원 시 미확인 승급 표시 유지")
+	check(game.inventory.restore_snapshot(saved) and unread.visible, "복원 시 미확인 승급 표시 유지")
 	check(not popup.visible and not ui.player.interaction_blocked, "배운 제작법은 복원 시 팝업을 다시 열지 않음")
 	for modal: Control in [hud.get_node("Workbench"), hud.get_node("SeedShop"), hud.get_node("Storage"), ui.panel, hud.get_node("Controls/Popup")]:
 		game._show_notice("설치할 공간이 필요해요.")
 		modal.show()
-		check(not notice.visible and not tip.is_visible_in_tree(), "%s에서 필드 알림 숨김" % modal.name)
+		check(not notice.visible, "%s에서 필드 알림 숨김" % modal.name)
 		modal.hide()
-		check(not notice.visible and not tip.is_visible_in_tree() and unread.visible, "%s에서 돌아오면 미확인 숙련도 유지" % modal.name)
+		check(not notice.visible and unread.visible, "%s에서 돌아오면 미확인 숙련도 유지" % modal.name)
 	tap(KEY_TAB)
 	tap(KEY_K)
 	check(ui.skills_panel.visible and not ui.panel.visible, "가방에서 K로 독립 숙련도 창 전환")
@@ -198,7 +194,7 @@ func check_world_notices(game: Node) -> void:
 	tap(KEY_ESCAPE)
 	var legacy: Dictionary = saved.duplicate(true)
 	legacy.progression.erase("unread_levels")
-	check(game.inventory.restore_snapshot(legacy) and not tip.visible and not unread.visible, "미확인 승급 기록이 없는 이전 저장은 느낌표와 연출을 숨김")
+	check(game.inventory.restore_snapshot(legacy) and not unread.visible, "미확인 승급 기록이 없는 이전 저장은 느낌표와 연출을 숨김")
 
 func check_ui_scale(game: Node) -> void:
 	var help = game.get_node("HUD/Controls")
@@ -206,10 +202,14 @@ func check_ui_scale(game: Node) -> void:
 	var camera: Camera2D = game.get_node("Farm/Camera2D")
 	var original_zoom := camera.zoom
 	var original_index: int = help._scale_index
-	for resolution in [Vector2i(640, 360), Vector2i(704, 448), Vector2i(1280, 720), Vector2i(1408, 896)]:
+	# 저장 실패 검증에서 늘어난 안내 영역을 실제 설정 진입 경로로 초기화한다.
+	help.open_help(true)
+	help.close_help()
+	for resolution in [Vector2i(640, 360), Vector2i(640, 400), Vector2i(704, 448), Vector2i(1280, 720), Vector2i(1408, 896)]:
 		root.size = resolution
 		await process_frame
 		await process_frame
+		var previous := 0.0
 		for index in help.UiScale.OPTIONS.size():
 			help._scale_index = index
 			help._apply_scale()
@@ -235,6 +235,11 @@ func check_ui_scale(game: Node) -> void:
 			var expected := minf(zoom, minf((area.size.x - 12) / panel.size.x, (area.size.y - 12) / 336.0))
 			check(screen.encloses(root.get_final_transform() * trade.get_global_rect()) and is_equal_approx(trade.scale.x, help.UiScale.fit_panel(area, trade.size, zoom)), "UI 배율 %d · %s 거래창이 화면 안에 들어옴" % [index, resolution])
 			var menu: Control = help.get_node("Popup/Frame")
+			var percent: String = help.get_node("%AppliedScale").text
+			check(percent.ends_with("%") and is_equal_approx(percent.trim_suffix("%").to_float(), menu.scale.x * 100.0), "설정의 실제 배율 %s · %s" % [resolution, percent])
+			if index > 0:
+				check(menu.scale.x > previous and field.scale.x > previous, "설정과 퀵슬롯 수동 배율 단계 구분 %s · %s" % [resolution, percent])
+				previous = menu.scale.x
 			check(screen.encloses(root.get_final_transform() * menu.get_global_rect()), "UI 배율 %d · %s 설정과 도움말이 화면 안에 들어옴" % [index, resolution])
 			check(is_equal_approx(expected, panel.scale.x) and camera.zoom == original_zoom, "가방은 공통 배율에서 창 너비와 높이에 맞게만 축소하고 월드 배율 보존")
 			var bench: Control = game.get_node("HUD/Workbench/Frame")
@@ -256,6 +261,10 @@ func run() -> void:
 	game._save_enabled = false
 	await process_frame
 	check(game.get_node("HUD/WorkStatus").text.is_empty(), "일반 농장 화면 왼쪽 상단에 상시 조작 안내 없음")
+	# 원본 왼쪽 위 14px 이후는 말풍선 몸통의 둥근 모서리다.
+	var tail: TextureRect = game.get_node("HUD/ResidentAmbient/Tail")
+	check(tail.texture.region == Rect2(0, 0, 14, 8) and tail.size == tail.texture.get_size()
+			and tail.flip_v, "주민 말풍선 꼬리에 두 번째 돌출부가 생기지 않도록 원본 꼬리만 표시")
 	check_help(game)
 	check_workbench_focus(game)
 	await check_world_notices(game)
@@ -281,8 +290,6 @@ func run() -> void:
 				var style := button.get_theme_stylebox(state)
 				if button.theme_type_variation in [&"DialogueReply", &"FocusedReply"]:
 					check(style is StyleBoxEmpty, "주민 대화 답변은 배경 없이 표시")
-				elif button.theme_type_variation == &"SkillTip":
-					check(style is StyleBoxEmpty, "레벨업 문구는 배경 없이 표시")
 				elif button.theme_type_variation == &"FieldShortcut":
 					if state in [&"normal", &"disabled"]:
 						check(style is StyleBoxEmpty, "단축 메뉴 행에 하나의 목재 명패를 공유")
@@ -315,7 +322,7 @@ func run() -> void:
 	var header := menu.get_node("MenuHeader") as NinePatchRect
 	check(header.scene_file_path == bag.get_node("%BagHeader").scene_file_path and header.texture == null, "메뉴에 인벤토리와 같은 제목 띠 없는 공통 헤더")
 	check(menu.get_node("Backing").theme_type_variation == &"WalnutBacking", "설정·도움말 고동색 바탕")
-	for card in ["Preferences", "Guide/Basic", "Guide/Life"]:
+	for card in ["Preferences", "SoundPanel", "Guide/Basic", "Guide/Life"]:
 		check(menu.get_node(card).theme_type_variation == &"RecipeDetail", "메뉴 베이지색 카드 " + card)
 	for tab: Button in menu.get_node("Tabs").get_children():
 		check(tab.theme_type_variation == &"RecipeTab", "메뉴의 공통 책갈피 탭 " + tab.text)

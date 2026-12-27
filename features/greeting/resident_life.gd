@@ -266,11 +266,11 @@ func _situation(id: String, level: int, inside: bool, rain: bool, tired: bool) -
 			return "sundeok.rain"
 		if calendar.season_id == "winter":
 			return "sundeok.winter"
-		if calendar.hour >= 18:
+		if calendar.evening_or_night:
 			return "sundeok.evening"
-		if calendar.hour < 9:
+		if calendar.period == calendar.Period.MORNING:
 			return "sundeok.morning"
-		if calendar.hour >= 12 and calendar.hour < 14:
+		if calendar.period == calendar.Period.DAY:
 			return "sundeok.noon"
 	return ""
 

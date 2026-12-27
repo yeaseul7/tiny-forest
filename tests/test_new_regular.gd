@@ -117,7 +117,7 @@ func run() -> void:
 		check(game.get_node("Farm/NewRegular").step == preload("res://features/greeting/new_regular.gd").Step.OFF and game.affinity.score("shopkeeper") == expected, "방문과 호감 중복 방지")
 		if option == "CraftOwn":
 			game.set_process(false)
-			game.calendar.played_seconds = game.calendar.DINNER_INVITATION_START
+			game.calendar.played_seconds = game.calendar.AFTERNOON_START
 			game._process(29.0)
 			check(game.grid.couple_home.visit_progress() == 0.0, "15시여도 상점 주인 귀가 후 29초에는 부부 출발 보류")
 			Fixture.finish_walk(game)
@@ -128,7 +128,10 @@ func run() -> void:
 			var room = game.get_node("HUD/ShopRoom")
 			room.enter()
 			check(room.request_marker.visible, "귀가 후 카운터에 첫 주문 표시")
-			game._talk_at_shop_counter()
+			room.guest.position = room.SERVICE_AREA.get_center()
+			room.explore()
+			var marker: Sprite2D = room.request_marker
+			click(marker.get_global_transform_with_canvas() * marker.get_rect().get_center())
 			await create_timer(0.7).timeout
 			check(shop.get_node("%OfferNext").is_visible_in_tree(), "이장님과 다시 대화하지 않아도 첫 주문 시작")
 			if capture: await shot(game, "first-order")
@@ -164,19 +167,27 @@ func run() -> void:
 			await process_frame
 			check(shop.get_node("%Dialogue").get_global_rect() == window and shop.get_node("%Portrait").get_global_rect() == portrait, "일반 대화에서 흥정으로 넘어갈 때 창과 초상화 위치 및 크기 유지")
 			check(shop.get_node("%Reaction").text == "얼마면 될까요?", "일반 흥정을 여러 번 한 날에도 첫 납품의 대사 유지")
-			game.inventory.bargain_roll = func(): return 189
-			shop.get_node("%PriceSlider").value = 1
+			var before_sale: int = game.inventory.money
+			var slider: HSlider = shop.get_node("%PriceSlider")
+			slider.value = slider.max_value
+			var maximum: int = shop._offer_price
+			check(maximum == 110 and shop._base_price == 90, "첫 시금치 세 포기 최고 제안가")
+			game.inventory.bargain_roll = func(): return 0
 			shop.get_node("%AcceptPrice").pressed.emit()
-			check(shop._offer_price > shop._base_price and game.life.bargains_today() == 4, "첫 납품은 95% 경계에서 성공하고 일반 흥정 횟수 유지")
+			check(shop._offer_price == maximum and game.life.bargains_today() == 4, "첫 납품 최고가 성공과 일반 흥정 횟수 유지")
+			check(game.inventory.money == before_sale + maximum and game.get_node("RequestPayment/Receipt/Amount").text == "이벤트 보상 +110원", "최고가와 지갑 증가액 및 보상 알림 일치")
+			check(shop.get_node("%OfferTotal").text == "110원" and not shop.get_node("%BasePrice").visible, "첫 납품 성공 시 기본가 없이 정산액 표시")
 			check(game.affinity.score("shopkeeper") == expected + 3, "첫 주문 수락과 실제 납품으로 총 +3")
 			check(shop.page == shop.Page.BARGAIN_REPLY, "흥정 시 게시판 안내에 앞서 답변 선택")
 			shop.get_node("%NeutralReply").pressed.emit()
+			check(not shop.get_node("%BasePrice").visible and shop.get_node("%OfferTotal").text == "110원" and shop.get_node("%Extra").text == "+20원", "답변 후에도 실제 받은 총액과 추가 수익 유지")
 			await create_timer(1.3).timeout
 			key(KEY_SPACE)
 			check(shop.get_node("%Speech").text.contains("게시판"), "흥정 답변을 마친 뒤에도 게시판 안내")
 			key(KEY_ESCAPE)
 			await shop.conversation_closed
 			game = await open_farm()
+			check(game.inventory.money == before_sale + maximum and game.inventory.paid_request_amount(game.get_node("FirstGreeting").shop_order.RECEIPT) == maximum, "재접속 후 최고 납품액과 잔액 유지")
 			check(game.requests.unlocked() and not game.get_node("FirstGreeting").shop_order.active(game.inventory), "정산 후 복원해도 시금치 주문 종료와 게시판 해금 유지")
 			check(game.affinity.score("shopkeeper") == expected + 3 and game.affinity.complete_delivery("first_order").is_empty(), "납품 정산 직후 재접속해도 점수 유지")
 			shop = game.get_node("HUD/SeedShop")

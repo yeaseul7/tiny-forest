@@ -126,6 +126,8 @@ func _present() -> void:
 			var area := Rect2i(source, Vector2i.ONE)
 			if item_id == grid.BENCH_ITEM:
 				area = Rect2i(grid.cell_at(grid.bench_bounds.position), Vector2i(grid.bench_bounds.size / grid.tile_size))
+			elif item_id in grid.PLOT_ITEMS:
+				area = grid.plot_area(item_id, source)
 			elif item_id == grid.SPRINKLER_ITEM:
 				area = grid.sprinkler_area(source)
 			elif item_id == grid.CABIN_ID:
@@ -305,6 +307,8 @@ func _refresh_preview() -> void:
 		grid.BLOCK_ITEM:
 			ghost.texture = ChestView.BLOCK
 			ghost.position += Guide.furniture_lift(grid.tile_size)
+		_ when item_id in grid.PLOT_ITEMS:
+			preload("res://features/farm/plot_art.gd").position_sprite(ghost, grid, item_id, target, source)
 		grid.SPRINKLER_ITEM: ghost.texture = art.sprinkler_head
 		grid.FENCE_ITEM:
 			ghost.texture = inventory.catalog[item_id].icon

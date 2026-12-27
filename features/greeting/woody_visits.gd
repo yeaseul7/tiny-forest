@@ -4,7 +4,6 @@ extends RefCounted
 const Calendar = preload("res://game/game_calendar.gd")
 const BLOCK := "recipe_chopping_block"
 const FIRE := "recipe_campfire"
-const FIRE_VISIT_HOUR := 16
 const FIRE_VISIT_GAP := 30.0
 const BLOCK_LINES := [
 	"어, 벌써 나무도 벤 거야?",

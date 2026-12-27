@@ -1,0 +1,294 @@
+﻿품목 ID	한국어 이름	내부 유형	아이콘	정의 구매가	정의 판매가	제작법 활성	제작법 분야	제작법 요구 레벨	제작 재료	제작 수량	모닥불·주방 재료	이 품목을 쓰는 활성 제작법·모닥불 요리
+acorn	도토리	재료	있음	0	5							참나무 묘목
+advanced_sprinkler	개량 스프링클러	재료	있음	600	0							
+apple	사과	재료	있음	0	30							
+apple_juice	사과즙	재료	있음	0	45							
+apple_sapling	사과 묘목	재료	있음	100	0							
+autumn_leaf_pile	낙엽 더미	재료	있음	0	0	예	채집	8	낙엽 ×2	1		
+autumn_radish	가을무	수확물	있음	0	32							구운 가을무
+autumn_radish_seed	가을무 씨앗	씨앗	있음	14	0							
+axe	손도끼	도구	있음	50	0	예		1	돌멩이 ×2 + 나뭇가지 ×2	1		
+balloon_flower_root	도라지	재료	있음	0	0							도라지청
+balloon_flower_syrup	도라지청	음식	있음	0	0	예	채집	9	도라지 ×1 + 들꿀 ×1	1		
+bamboo_stake	대나무 지지대	재료	있음	60	0							
+bat_guano	박쥐똥 비료	비료	있음	16	0							
+beam	큰 들보	재료	있음	0	0	예		1	긴 원목 ×1	1		
+berry_bush	산딸기 모종	재료	있음	0	0							
+berry_grove	산열매 군락	재료	있음	0	0	예	채집	10	덩굴 ×1 + 산딸기 ×1	1		
+bird_net	방조망	재료	있음	150	0							
+black_raspberry	복분자	재료	있음	0	6							복분자청
+black_raspberry_syrup	복분자청	음식	있음	0	0						복분자 ×1	
+bomdong	봄동	수확물	있음	0	32							
+bomdong_seed	봄동 씨앗	씨앗	있음	14	0							
+bone_meal	뼛가루 비료	비료	있음	10	0							
+bouquet	꽃다발	재료	있음	0	12	예	채집	2	들꽃 ×2 + 덩굴 ×1	1		
+broccoli	브로콜리	수확물	있음	0	60							
+broccoli_seed	브로콜리 씨앗	씨앗	있음	64	0							
+camp_bed	간이 침대	보관	있음	150	0							
+campfire	모닥불	보관	있음	0	0	예		1	돌멩이 ×5 + 장작 ×2 + 나뭇가지 ×3	1		
+candle	밀랍초	재료	있음	0	0	예	채집	4	나뭇가지 ×1 + 밀랍 ×1	1		
+candy	꿀사탕	음식	있음	0	0	예	채집	4	들꿀 ×1	1		
+chair	나무 의자	재료	있음	80	0	아니요		1	판재 ×2 + 덩굴 ×1	1		
+charcoal	숯	재료	있음	0	0							약탕기
+cherry_tomato	방울토마토	수확물	있음	0	49							
+cherry_tomato_seed	방울토마토 씨앗	씨앗	있음	72	0							
+chest_upgrade	상자 확장	재료	있음	150	0	아니요		1	덩굴 ×2 + 목재 ×6	1		
+chestnut	알밤	재료	있음	0	8							알밤 고구마구이, 밤나무 묘목, 군밤
+chestnut_bundle	알밤 묶음	재료	있음	0	0							
+chestnut_roast	알밤 고구마구이	음식	있음	0	0						알밤 ×1 + 고구마 ×1	
+chestnut_sapling	밤나무 묘목	재료	있음	0	0	예	채집	10	알밤 ×1	1		
+chestnut_sweet_potato	밤고구마	수확물	있음	0	54							군밤고구마
+chestnut_sweet_potato_seed	밤고구마 씨앗	씨앗	있음	0	0							
+chives	부추	수확물	있음	0	49							
+chives_seed	부추 씨앗	씨앗	있음	72	0							
+chopping_block	장작 받침대	보관	있음	0	0	예		1	목재 ×3	1		
+cucumber	오이	수확물	있음	0	32							
+cucumber_seed	오이 씨앗	씨앗	있음	14	0							
+cultivar_bench	품종 연구대	재료	있음	0	0	예	농사	10	돌멩이 ×4 + 덩굴 ×2 + 목재 ×8	1		
+deodeok	더덕	재료	있음	0	0							더덕구이
+dew_vase	이슬 화병	재료	있음	0	0	예	채집	7	들꽃 ×1 + 밤이슬 ×1	1		
+dried	말린 버섯	재료	있음	0	16							
+dried_herbs	말린 약초	재료	있음	0	0							산약초 꾸러미
+dried_persimmon	곶감	재료	있음	0	45							
+dryer	건조대	재료	있음	0	0	예	채집	3	나뭇가지 ×5 + 덩굴 ×2	1		약초 건조대
+eco_pond	생태 연못	재료	있음	0	0	예	채집	10	돌멩이 ×4 + 덩굴 ×1 + 목재 ×2	1		
+eggplant	가지	수확물	있음	0	60							
+eggplant_seed	가지 씨앗	씨앗	있음	64	0							
+evening_primrose	달맞이꽃	재료	있음	0	8							달맞이꽃차
+expanded_greenhouse	확장 온실	재료	있음	0	0	예	농사	9	돌멩이 ×3 + 덩굴 ×4 + 목재 ×12	1		
+fallen_leaf	낙엽	재료	있음	0	2							낙엽 더미, 낙엽 퇴비
+fallen_leaf_bundle	낙엽 묶음	재료	있음	0	0							
+felling_axe	벌목용 도끼	도구	있음	250	0	예		1	덩굴 ×2 + 목재 ×5	1		
+fertilizer	소똥 비료	비료	있음	7	0	예	농사	1	덩굴 ×1 + 잡초 ×1	1		
+flower_patch	야생화 씨앗	재료	있음	0	0							
+flowerbed	화단	재료	있음	0	0	예		1	나뭇가지 ×3 + 잡초 ×1	1		
+flowering_minari	꽃미나리	수확물	있음	0	80							
+forage_basket	채집 바구니	도구	있음	0	0	예	채집	6	나뭇가지 ×4 + 덩굴 ×2	1		
+frost_cover	보온 덮개	재료	있음	0	0	예	농사	9	나뭇가지 ×2 + 덩굴 ×2	1		
+fruit_basket	과일 바구니	도구	있음	0	0	예	농사	6	나뭇가지 ×4 + 덩굴 ×2	1		
+fruit_pole	과일 따는 장대	도구	있음	0	0	예	농사	6	덩굴 ×1 + 목재 ×2	1		
+garden_lamp	정원등	재료	있음	60	0	아니요		1	돌멩이 ×1 + 목재 ×2	1		
+garlic	마늘	수확물	있음	0	114							
+garlic_seed	마늘 씨앗	씨앗	있음	46	0							
+gate	나무 대문	재료	있음	0	0	예		1	덩굴 ×1 + 목재 ×3	1		
+giant_broccoli	거대 브로콜리	수확물	있음	0	120							
+giant_eggplant	거대 가지	수확물	있음	0	120							
+giant_kale	거대 케일	수확물	있음	0	98							
+giant_lettuce	거대 상추	수확물	있음	0	48							
+giant_red_chard	거대 적근대	수확물	있음	0	98							
+giant_winter_leek	거대 겨울대파	수확물	있음	0	120							
+ginkgo	은행	재료	있음	0	6							
+ginkgo_bundle	은행 묶음	재료	있음	0	0							
+glow_mushroom	야광버섯	재료	있음	0	8							야광버섯 장식등
+golden_cherry_tomato	황금 방울토마토	수확물	있음	0	98							
+golden_chives	황금 부추	수확물	있음	0	98							
+golden_pea	황금 완두콩	수확물	있음	0	144							
+grape	포도	수확물	있음	0	60							혼합 과일청
+grape_juice	포도즙	재료	있음	0	90							
+grape_seed	포도 씨앗	씨앗	있음	110	0							
+grape_trellis	포도 시렁	재료	있음	90	0							
+green_skirt_lettuce	청치마상추	수확물	있음	0	24							
+green_skirt_lettuce_seed	청치마상추 씨앗	씨앗	있음	0	0							
+greenhouse	작은 온실	재료	있음	0	0	예	농사	5	돌멩이 ×4 + 덩굴 ×6 + 목재 ×15	1		
+grilled_deodeok	더덕구이	음식	있음	0	0	예	채집	9	더덕 ×2	1		
+hardwood	단단한 목재	재료	있음	0	0							
+herb	향긋한 들풀	재료	있음	0	0							허브차
+herb_dryer	약초 건조대	재료	있음	0	0	예	채집	9	건조대 ×1 + 나뭇가지 ×2 + 덩굴 ×1	1		
+herb_pot	약탕기	재료	있음	0	0	예	채집	9	숯 ×1 + 돌멩이 ×4 + 목재 ×2	1		
+hive	토종 벌통	재료	있음	0	0	예	채집	5	덩굴 ×2 + 목재 ×5	1		
+hoe	호미	도구	있음	50	0	예	농사	1	돌멩이 ×1 + 나뭇가지 ×2	1		
+honey	들꿀	재료	있음	0	0							도라지청, 꿀사탕, 꿀시럽 과자, 꿀딸기 디저트, 유자꿀차
+honey_cookie	꿀시럽 과자	음식	있음	0	0	예	채집	4	들꿀 ×1 + 수액 시럽 ×1	1		
+honey_strawberry	꿀딸기	수확물	있음	0	85							
+honey_strawberry_dessert	꿀딸기 디저트	음식	있음	0	0						들꿀 ×1 + 딸기 ×1	
+honey_strawberry_seed	꿀딸기 씨앗	씨앗	있음	0	0							
+honey_yuzu_tea	유자꿀차	음식	있음	0	0						들꿀 ×1 + 유자 ×1	
+hotbed	온상	재료	있음	0	0	예	농사	9	돌멩이 ×2 + 덩굴 ×2 + 목재 ×4	1		
+iron_hoe	철제 괭이	도구	있음	350	0							
+juice_press	과일 착즙기	재료	있음	0	0	예	농사	8	돌멩이 ×2 + 목재 ×4	1		
+kale	케일	수확물	있음	0	49							
+kale_seed	케일 씨앗	씨앗	있음	72	0							
+kidney_bean	강낭콩	수확물	있음	0	54							
+kidney_bean_seed	강낭콩 씨앗	씨앗	있음	100	0							
+kiln	숯가마	재료	있음	0	0	예		1	돌멩이 ×5 + 목재 ×2	1		
+kimchi_stand	장독대	재료	있음	0	0	예	농사	8	돌멩이 ×4 + 목재 ×2	1		
+kkakdugi	깍두기	재료	있음	0	48							
+korean_melon	참외	수확물	있음	0	60							
+korean_melon_seed	참외 씨앗	씨앗	있음	85	0							
+kudzu_root	칡뿌리	재료	있음	0	0							산약초 꾸러미
+large_composter	대형 퇴비통	재료	있음	0	0	예	농사	9	돌멩이 ×2 + 덩굴 ×2 + 목재 ×6	1		
+leaf_compost	낙엽 퇴비	비료	있음	0	0	예	채집	8	낙엽 ×3	1		
+leaf_mold	부엽토	비료	있음	0	0							
+lettuce	상추	수확물	있음	0	24							
+lettuce_seed	상추 씨앗	씨앗	있음	12	0							
+log_bench	원목 벤치	재료	있음	180	0	아니요		1	단단한 목재 ×2 + 판재 ×2	1		
+log_pile	통나무 더미	재료	있음	0	0							
+lunchbox	집밥 도시락	음식	있음	0	0							
+market_bell	장터 종	재료	있음	500	0	아니요		1	덩굴 ×4 + 목재 ×8	1		
+master_axe	장인의 도끼	도구	있음	0	0	아니요		1	벌목용 도끼 ×1 + 단단한 목재 ×2 + 덩굴 ×2	1		
+mattock	괭이	도구	있음	200	0	예	농사	2	덩굴 ×2 + 목재 ×5	1		
+meadow_flower	들꽃	재료	있음	0	0							꽃다발, 이슬 화병, 밀원 정원
+minari	미나리	수확물	있음	0	40							
+minari_seed	미나리 씨앗	씨앗	있음	50	0							
+mixed_fruit_syrup	혼합 과일청	음식	있음	0	0						포도 ×1 + 머루 ×1	
+mountain_herb_pack	산약초 꾸러미	재료	있음	0	30	예	채집	9	말린 약초 ×2 + 칡뿌리 ×1 + 덩굴 ×1	1		
+mulberry	오디	재료	있음	0	6							오디 잼
+mulberry_jam	오디 잼	음식	있음	0	0						오디 ×1	
+mushroom_hotpot	버섯전골	음식	있음	0	0	예	채집	9	느타리버섯 ×1 + 표고버섯 ×1 + 목이버섯 ×1	1		
+mushroom_jeon	버섯전	음식	있음	0	0						쪽파 ×1 + 표고버섯 ×1	
+mushroom_lamp	야광버섯 장식등	재료	있음	0	0	예	채집	7	야광버섯 ×1 + 목재 ×1	1		
+mushroom_log	버섯 원목	재료	있음	0	0	예	채집	9	덩굴 ×1 + 목재 ×3	1		
+mushroom_patch	버섯 군락	재료	있음	0	0	예	채집	10	표고버섯 ×1 + 목재 ×1	1		
+napa_cabbage	배추	수확물	있음	0	140							
+napa_cabbage_seed	배추 씨앗	씨앗	있음	56	0							
+nectar_garden	밀원 정원	재료	있음	0	0	예	채집	10	들꽃 ×2 + 덩굴 ×1	1		
+night_dew	밤이슬	재료	있음	0	8							이슬 화병, 반딧불이 관찰병
+nursery	모종판	재료	있음	0	0	예	농사	3	덩굴 ×1 + 목재 ×3	1		
+oak_sapling	참나무 묘목	재료	있음	0	0	예	채집	10	도토리 ×1	1		
+observation_jar	반딧불이 관찰병	재료	있음	0	0	예	채집	7	밤이슬 ×1 + 나뭇가지 ×1 + 덩굴 ×1	1		
+onion	양파	수확물	있음	0	118							
+onion_seed	양파 씨앗	씨앗	있음	48	0							
+oyster	느타리버섯	재료	있음	0	0							버섯전골, 버섯 꼬치
+path_stone	디딤돌길	재료	있음	0	0	예		1	돌멩이 ×1	1		
+pavilion	정자	재료	있음	0	0	아니요		1	돌멩이 ×4 + 목재 ×10 + 판재 ×4	1		
+pea	완두콩	수확물	있음	0	72							
+pea_seed	완두콩 씨앗	씨앗	있음	80	0							
+peach	복숭아	재료	있음	0	30							
+peach_sapling	복숭아 묘목	재료	있음	100	0							
+pebble	돌멩이	재료	있음	0	3							손도끼, 모닥불, 품종 연구대, 생태 연못, 확장 온실, 작은 온실, 약탕기, 호미, 온상, 과일 착즙기, 숯가마, 장독대, 대형 퇴비통, 디딤돌길, 절임통, 발효 항아리, 뿌리 채집용 삽, 채종대
+persimmon	감	재료	있음	0	30							
+persimmon_rack	곶감걸이	재료	있음	0	0	예	농사	8	덩굴 ×2 + 목재 ×2	1		
+persimmon_sapling	감 묘목	재료	있음	100	0							
+pesticide	농약	재료	있음	0	0							
+pickle_tub	절임통	재료	있음	0	0	예	농사	8	돌멩이 ×1 + 목재 ×3	1		
+pickled_cucumber	오이지	재료	있음	0	48							
+pine_cone	솔방울	재료	있음	0	4							솔방울 장식, 잣
+pine_cone_bundle	솔방울 묶음	재료	있음	0	0							
+pine_cone_ornament	솔방울 장식	재료	있음	0	0	예	채집	8	솔방울 ×1 + 덩굴 ×1	1		
+pine_nut	잣	재료	있음	0	8	예	채집	8	솔방울 ×1	1		잣죽
+pine_nut_bundle	잣 묶음	재료	있음	0	0							
+pine_nut_porridge	잣죽	음식	있음	0	0	예	채집	8	잣 ×2	1		
+pitchfork	쇠스랑	도구	있음	550	0							
+plank	판재	재료	있음	0	0	예		1	목재 ×2	1		수액통
+platform	등불 평상	재료	있음	150	0	아니요		1	덩굴 ×2 + 목재 ×6	1		
+plum	매실	재료	있음	0	30							
+plum_jar	발효 항아리	재료	있음	0	0	예	농사	8	돌멩이 ×3 + 덩굴 ×1	1		
+plum_sapling	매실 묘목	재료	있음	100	0							
+plum_syrup	매실청	재료	있음	0	45							
+premium_apple	특품 사과	재료	있음	0	45							
+premium_peach	특품 복숭아	재료	있음	0	45							
+premium_persimmon	특품 감	재료	있음	0	45							
+premium_plum	특품 매실	재료	있음	0	45							
+premium_yuzu	특품 유자	재료	있음	0	45							
+primrose_tea	달맞이꽃차	음식	있음	0	0	예	채집	7	달맞이꽃 ×2	1		
+rake	갈퀴	도구	있음	0	0	예	채집	8	나뭇가지 ×3 + 덩굴 ×1 + 목재 ×1	1		
+rare_autumn_radish	두 갈래 가을무	수확물	있음	0	64							
+rare_bomdong	금심 봄동	수확물	있음	0	64							
+rare_chestnut_sweet_potato	주홍 밤고구마	수확물	있음	0	108							
+rare_cucumber	갈고리 오이	수확물	있음	0	64							
+rare_garlic	보랏빛 마늘	수확물	있음	0	228							
+rare_grape	청포도	수확물	있음	0	120							
+rare_green_skirt_lettuce	자색 청치마상추	수확물	있음	0	48							
+rare_honey_strawberry	황금 꿀딸기	수확물	있음	0	170							
+rare_kidney_bean	황금 강낭콩	수확물	있음	0	108							
+rare_korean_melon	주황 참외	수확물	있음	0	120							
+rare_napa_cabbage	자색 배추	수확물	있음	0	280							
+rare_onion	자색 양파	수확물	있음	0	236							
+rare_scallion	다복쪽파	수확물	있음	0	44							
+rare_seolhyang_strawberry	분홍 설향 딸기	수확물	있음	0	140							
+rare_strawberry	백설 딸기	수확물	있음	0	108							
+rare_sweet_potato	쌍둥이 고구마	수확물	있음	0	108							
+rare_sweet_winter_spinach	자주빛 겨울단시금치	수확물	있음	0	40							
+rare_truss_tomato	루비 송이 방울토마토	수확물	있음	0	98							
+rare_watermelon	황금 수박	수확물	있음	0	240							
+rare_winter_carrot	루비 겨울당근	수확물	있음	0	108							
+rare_winter_pea	보랏빛 월동 완두	수확물	있음	0	112							
+rare_winter_spinach	황금 월동 시금치	수확물	있음	0	180							
+rare_zucchini	황금 애호박	수확물	있음	0	108							
+raspberry_jam	산딸기 잼	음식	있음	0	0						산딸기 ×1	
+red_chard	적근대	수확물	있음	0	49							
+red_chard_seed	적근대 씨앗	씨앗	있음	72	0							
+red_spinach	붉은 시금치	수확물	있음	0	40							
+reishi	영지버섯	재료	있음	0	0							
+roast_autumn_radish	구운 가을무	음식	있음	0	0						가을무 ×1	
+roast_chestnut_sweet_potato	군밤고구마	음식	있음	0	0						밤고구마 ×1	
+roast_spinach	구운 시금치	음식	있음	0	0						시금치 ×1	
+roast_sweet_potato	군고구마	음식	있음	0	0						고구마 ×1	
+roast_winter_carrot	구운 겨울당근	음식	있음	0	0						겨울당근 ×1	
+roast_young_radish	구운 열무	음식	있음	0	0						열무 ×1	
+roast_zucchini	구운 애호박	음식	있음	0	0						애호박 ×1	
+roasted_chestnut	군밤	음식	있음	0	0	예	채집	8	알밤 ×1	1		
+root_spade	뿌리 채집용 삽	도구	있음	0	0	예	채집	9	돌멩이 ×2 + 덩굴 ×1 + 목재 ×2	1		
+rosehip	찔레 열매	재료	있음	0	6							야생 열매차
+sap	나무 수액	재료	있음	0	0							
+sap_tap	수액통	재료	있음	0	0	예		1	판재 ×1 + 덩굴 ×2	1		
+scallion	쪽파	수확물	있음	0	22							버섯전
+scallion_seed	씨쪽파	씨앗	있음	9	0							
+seed_press	채종대	재료	있음	0	0	예	농사	4	돌멩이 ×2 + 목재 ×4	1		
+seolhyang_strawberry	설향 딸기	수확물	있음	0	70							
+seolhyang_strawberry_seed	설향 딸기 씨앗	씨앗	있음	100	0							
+shepherds_purse	냉이	재료	있음	0	6							
+shiitake	표고버섯	재료	있음	0	0							버섯전골, 버섯전, 버섯 군락, 버섯 꼬치
+silvergrass	마른 억새 이삭	재료	있음	0	5							
+skewer	버섯 꼬치	음식	있음	0	0	예	채집	3	느타리버섯 ×1 + 표고버섯 ×1 + 나뭇가지 ×1	1		
+snack	간단한 간식	음식	있음	5	0							
+solomons_seal	둥굴레	재료	있음	0	0							둥굴레차
+solomons_seal_tea	둥굴레차	음식	있음	0	0	예	채집	9	둥굴레 ×2	1		
+spinach	시금치	수확물	있음	0	20							구운 시금치
+spinach_seed	시금치 씨앗	씨앗	있음	10	0							
+split_firewood	장작	재료	있음	0	3							모닥불
+sprinkler	스프링클러	도구	있음	300	0							
+stall	길가 좌판	재료	있음	300	0	아니요		1	덩굴 ×2 + 목재 ×6	1		
+straw_wrap	볏짚 보온재	재료	있음	0	0	예	농사	9	덩굴 ×1 + 잡초 ×3	1		
+strawberry	딸기	수확물	있음	0	54							꿀딸기 디저트
+strawberry_seed	딸기 씨앗	씨앗	있음	24	0							
+sweet_potato	고구마	수확물	있음	0	54							알밤 고구마구이, 군고구마
+sweet_potato_seed	고구마 모종	씨앗	있음	24	0							
+sweet_winter_spinach	겨울단시금치	수확물	있음	0	20							
+sweet_winter_spinach_seed	겨울단시금치 씨앗	씨앗	있음	0	0							
+syrup	수액 시럽	음식	있음	0	0							꿀시럽 과자
+tea	허브차	음식	있음	0	0	예	채집	2	향긋한 들풀 ×2	1		
+timber	긴 원목	재료	있음	0	0							큰 들보
+treehouse	나무 위 오두막	재료	있음	0	0	아니요		1	큰 들보 ×3 + 판재 ×4 + 덩굴 ×3	1		
+truss_tomato	송이 방울토마토	수확물	있음	0	49							
+truss_tomato_seed	송이 방울토마토 씨앗	씨앗	있음	0	0							
+twig	나뭇가지	재료	있음	0	3							손도끼, 모닥불, 밀랍초, 건조대, 화단, 채집 바구니, 보온 덮개, 과일 바구니, 약초 건조대, 호미, 반딧불이 관찰병, 갈퀴, 버섯 꼬치, 나뭇가지 더미, 나무 울타리
+twig_bundle	나뭇가지 더미	보관	있음	0	0	예	채집	2	나뭇가지 ×100	1		
+twin_radish	쌍둥이 열무	수확물	있음	0	64							
+vine	덩굴	재료	있음	0	5							산열매 군락, 꽃다발, 품종 연구대, 건조대, 생태 연못, 확장 온실, 벌목용 도끼, 소똥 비료, 채집 바구니, 보온 덮개, 과일 바구니, 과일 따는 장대, 나무 대문, 작은 온실, 약초 건조대, 토종 벌통, 온상, 대형 퇴비통, 괭이, 산약초 꾸러미, 버섯 원목, 밀원 정원, 모종판, 반딧불이 관찰병, 곶감걸이, 솔방울 장식, 발효 항아리, 갈퀴, 뿌리 채집용 삽, 수액통, 볏짚 보온재, 나무 상자
+walnut	호두	재료	있음	0	8							호두 과자, 호두나무 묘목
+walnut_bundle	호두 묶음	재료	있음	0	0							
+walnut_pastry	호두 과자	음식	있음	0	0	예	채집	8	호두 ×2	1		
+walnut_sapling	호두나무 묘목	재료	있음	0	0	예	채집	10	호두 ×1	1		
+watering_can	물뿌리개	도구	있음	0	0							
+watermelon	수박	수확물	있음	0	120							
+watermelon_seed	수박 씨앗	씨앗	있음	50	0							
+wax	밀랍	재료	있음	0	0							밀랍초
+weed	잡초	재료	있음	3	0							소똥 비료, 화단, 볏짚 보온재
+wheel_hoe	수동 경운기	도구	있음	850	0							
+wild_berry_tea	야생 열매차	음식	있음	0	0						찔레 열매 ×1	
+wild_cherry	산벚 열매	재료	있음	0	6							
+wild_grape	머루	재료	있음	0	6							혼합 과일청, 머루청
+wild_grape_syrup	머루청	음식	있음	0	0						머루 ×1	
+wild_raspberry	산딸기	재료	있음	0	6							산열매 군락, 산딸기 잼
+wildflower	야생화	재료	있음	0	0							
+winter_carrot	겨울당근	수확물	있음	0	54							구운 겨울당근
+winter_carrot_seed	겨울당근 씨앗	씨앗	있음	24	0							
+winter_leek	겨울대파	수확물	있음	0	60							
+winter_leek_seed	겨울대파 씨앗	씨앗	있음	64	0							
+winter_pea	월동 완두	수확물	있음	0	56							
+winter_pea_seed	월동 완두 씨앗	씨앗	있음	80	0							
+winter_spinach	월동 시금치	수확물	있음	0	90							
+winter_spinach_seed	월동 시금치 씨앗	씨앗	있음	36	0							
+wood	목재	재료	있음	0	10							장작 받침대, 품종 연구대, 생태 연못, 확장 온실, 벌목용 도끼, 과일 따는 장대, 나무 대문, 작은 온실, 약탕기, 토종 벌통, 온상, 과일 착즙기, 숯가마, 장독대, 대형 퇴비통, 괭이, 야광버섯 장식등, 버섯 원목, 버섯 군락, 모종판, 곶감걸이, 절임통, 판재, 갈퀴, 뿌리 채집용 삽, 채종대, 나무 상자, 나무 울타리
+wood_ear	목이버섯	재료	있음	0	0							버섯전골
+wooden_chest	나무 상자	보관	있음	0	0	예		1	덩굴 ×2 + 목재 ×6	1		
+wooden_fence	나무 울타리	재료	있음	10	0	예		1	나뭇가지 ×2 + 목재 ×1	2		
+workbench	목조 제작대	제작대	있음	0	0							
+young_radish	열무	수확물	있음	0	32							구운 열무
+young_radish_kimchi	열무김치	재료	있음	0	48							
+young_radish_seed	열무 씨앗	씨앗	있음	14	0							
+yuzu	유자	재료	있음	0	30							유자꿀차
+yuzu_sapling	유자 묘목	재료	있음	100	0							
+zucchini	애호박	수확물	있음	0	54							구운 애호박
+zucchini_seed	애호박 씨앗	씨앗	있음	24	0							

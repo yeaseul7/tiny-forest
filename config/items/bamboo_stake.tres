@@ -1,0 +1,20 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/bamboo_stake.png" id="icon"]
+[ext_resource type="Script" path="res://config/item_definition.gd" id="item"]
+[ext_resource type="Script" path="res://config/placement_shape.gd" id="shape"]
+
+[sub_resource type="Resource" id="placement"]
+script = ExtResource("shape")
+tiles = Vector2i(1, 1)
+
+[resource]
+script = ExtResource("item")
+id = "bamboo_stake"
+display_name = "대나무 지지대"
+description = "강낭콩과 같은 칸에 설치하면 재성장 시간이 20% 줄어요."
+kind = 5
+placement = SubResource("placement")
+icon = ExtResource("icon")
+buy_price = 60
+consumable = true

@@ -88,8 +88,6 @@ func pointer_over_field() -> bool:
 
 func target_cell() -> Vector2i:
 	if using_mouse():
-		if work.tool != null and work.tool.supported_actions.has("lift_post") and not player.grid.is_farmland(player.occupied_cell()):
-			return farm.get_node("FarmView").pick_post_or_cell(pointer_in_farm())
 		return player.grid.cell_at(pointer_in_farm())
 	return player.occupied_cell() + player.facing
 
@@ -139,7 +137,7 @@ func resident_in_talk_range() -> StringName:
 		return &"sundeok"
 	if can_talk_to_woody() and not _points_at_woody_house():
 		return &"woody"
-	if can_talk_to_couple() and not _points_at_door(player.grid.couple_home.door_foot(), 1.0, player.grid.couple_home.HOUSE_HEIGHT_SCALE):
+	if can_talk_to_couple() and not _points_at_couple_door():
 		return &"couple"
 	return &""
 
@@ -201,14 +199,18 @@ func _points_at_woody_house() -> bool:
 	var grid: RefCounted = player.grid
 	return grid.woody_lot.has_area() and _points_at_door(grid.woody_door, grid.woody_house_scale)
 
-func _points_at_door(door: Vector2, house_scale: float, height_scale: float = 1.0) -> bool:
+func _points_at_couple_door() -> bool:
+	var home = player.grid.couple_home
+	return _points_at_door(home.door_foot(), home.HOUSE_SCALE.x, home.HOUSE_SCALE.y)
+
+func _points_at_door(door: Vector2, house_scale: float, height_scale: float = 0.0) -> bool:
 	var grid: RefCounted = player.grid
 	var porch := Rect2(door + Vector2(-0.5, 0) * grid.tile_size, Vector2(1.0, 1.1) * grid.tile_size)
 	if not porch.has_point(player.position) or grid.crosses_fence(player.position, door):
 		return false
 	if not using_mouse():
 		return player.facing == Vector2i.UP
-	var pixel: Vector2 = Vector2(1.0, height_scale) * (grid.tile_size / 32.0 * house_scale)
+	var pixel: Vector2 = Vector2(house_scale, height_scale if height_scale > 0 else house_scale) * (grid.tile_size / 32.0)
 	return Rect2(door - Vector2(11, 35) * pixel, Vector2(22, 40) * pixel).has_point(pointer_in_farm())
 
 func _targets_resident(actor: Node2D, aim: Vector2i) -> bool:
@@ -228,7 +230,7 @@ func field_action(aim: Vector2i, work_cell: Vector2i) -> StringName:
 	if not active():
 		if grid.cabin_lot.has_area() and _points_at_door(grid.cabin_door, grid.cabin_scale):
 			return &"cabin"
-		if grid.couple_home.lot.has_area() and _points_at_door(grid.couple_home.door_foot(), 1.0, grid.couple_home.HOUSE_HEIGHT_SCALE):
+		if grid.couple_home.lot.has_area() and _points_at_couple_door():
 			return &"couple_home"
 		if grid.grandmother_home.lot.has_area() and _points_at_door(grid.grandmother_home.door, 1.0):
 			return &"grandmother_home"
@@ -308,6 +310,8 @@ func confirm() -> void:
 		return
 	var placed := false
 	placing_target = grid.cell_center(target)
+	if inventory.selected_id() in Grid.PLOT_ITEMS:
+		placed = grid.place_plot_item(target, inventory)
 	match inventory.selected_id():
 		Grid.BENCH_ITEM:
 			placed = grid.place_workbench(target, standing, inventory, rotation_index)

@@ -23,12 +23,12 @@ texture = ExtResource("background")
 texture = ExtResource("keeper")
 position = Vector2(131, 117)
 offset = Vector2(-24, -66)
-scale = Vector2(0.74, 0.74)
+scale = Vector2(0.64, 0.64)
 pose_frames = ExtResource("keeper_poses")
 
 [node name="RequestMarker" parent="Layout/Actors/Host" index="0"]
-position = Vector2(0, -64)
-scale = Vector2(1.1, 1.1)
+position = Vector2(0, -68)
+scale = Vector2(1.04, 1.04)
 
 [node name="CounterFront" type="Sprite2D" parent="Layout/Actors"]
 position = Vector2(85.5, 140.25)

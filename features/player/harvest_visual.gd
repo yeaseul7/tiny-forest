@@ -12,6 +12,7 @@ const CARRY := {
 	Vector2i.RIGHT: Vector2(10, -13), Vector2i.UP: Vector2(9, -17),
 }
 const LIFT_FRAME := 4
+var _sounded := false
 @onready var player := get_parent()
 @onready var body: AnimatedSprite2D = $"../Visual"
 
@@ -19,6 +20,10 @@ func present(cell: Vector2i, progress: float) -> void:
 	var count := body.sprite_frames.get_frame_count(body.animation)
 	var phase := progress * count
 	body.frame = mini(floori(phase), count - 1)
+	# 손이나 호미가 흙에 닿을 때 시작해, 작물을 들어 올리는 동안 한 번만 재생한다.
+	if body.frame >= LIFT_FRAME - 1 and not _sounded:
+		_sounded = true
+		$HarvestSound.play()
 	if body.frame < LIFT_FRAME:
 		return
 	if not visible:
@@ -36,6 +41,9 @@ func present(cell: Vector2i, progress: float) -> void:
 	scale = Vector2.ONE * lerpf(22.0 * unit, 14.0 * body.display_scale, reach) / maxf(texture.get_width(), texture.get_height())
 
 func clear() -> void:
+	if _sounded:
+		$HarvestSound.stop()
+		_sounded = false
 	if visible:
 		hide()
 		texture = null

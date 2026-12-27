@@ -1,12 +1,12 @@
 # 병합 전 검증과 Web 배포
 
-기능 브랜치 간 PR과 main 대상 PR에는 게임 검증 워크플로의 `game-validation` 작업이 실행된다. Godot 4.6.2 및 같은 릴리스의 Web 템플릿 해시를 확인하고, 빈 캐시 import, Pillow 에셋 검사, tests/test_*.gd 전체(그래픽 스크린샷 제외), 리소스 로드, Web release export와 Pages 패키징을 수행한다. 실패 단계의 콘솔 로그와 validation-logs 아티팩트를 확인한다.
+기능 브랜치 간 PR과 main 대상 PR에는 게임 검증 워크플로의 `game-validation` 작업이 실행된다. Godot 4.7.2 및 같은 릴리스의 Web 템플릿 해시를 확인하고, 빈 캐시 import, Pillow 에셋 검사, tests/test_*.gd 전체(그래픽 스크린샷 제외), 리소스 로드, Web release export와 Pages 패키징을 수행한다. 실패 단계의 콘솔 로그와 validation-logs 아티팩트를 확인한다.
 
 main push나 main에서의 수동 배포도 같은 검증을 다시 실행한다. 성공한 작업이 만든 빌드만 다음 작업이 내려받아 배포한다. PR에는 배포 작업이나 Cloudflare 토큰을 전달하지 않는다.
 
 ## 로컬 재현
 
-저장소 루트에서 Python 가상환경에 tools/requirements-art.txt를 설치하고 Godot 4.6.2 Web release 템플릿을 준비한다. macOS의 기본 앱 경로 예시는 다음과 같다.
+저장소 루트에서 Python 가상환경에 tools/requirements-art.txt를 설치하고 Godot 4.7.2 Web release 템플릿을 준비한다. macOS의 기본 앱 경로 예시는 다음과 같다.
 
 ```sh
 out=$(mktemp -d)

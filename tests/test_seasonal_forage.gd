@@ -59,6 +59,15 @@ func run() -> void:
 			check(grid.forage.keys().any(func(c): return grid.home.has_point(c) and grid.forage[c].id == common), label + "농장 주변 공통 채집물 " + common)
 		if cells.size() < 2:
 			break
+		var density := {}
+		for pos: Vector2i in grid.forage:
+			var chunk: Vector2i = pos / grid.layout.chunk_size
+			density[chunk] = density.get(chunk, 0) + 1
+		check(density.size() == 16 and density.values().max() <= 4, label + "기본 맵의 16구역에 고르게 분포")
+		var regions := {}
+		for site: Vector2i in cells:
+			regions[site / grid.layout.chunk_size] = true
+		check(regions.size() == cells.size(), label + "서로 다른 구역으로 분산")
 		for site: Vector2i in cells:
 			var clear: bool = forage._bare_home_sites.has(site) if grid.home.has_point(site) else stream.is_open_grass(site, true)
 			check(clear and not stream.tree_covers_ground(site), label + "바닥 장식과 수관을 피해 생성")
@@ -73,10 +82,18 @@ func run() -> void:
 		game._process(0)
 		Fixture.point_at(game, grid.cell_center(cell))
 		work.update_target()
+		if index == 0:
+			game.field_view._process(0)
+			check(game.farm_hint.visible and not prompt.visible, "첫 수확 안내 중에는 접근 안내 숨김")
+			game.farm_hint.completed("harvest", false)
+			game.farm_hint.advance(0, player, true)
 		if game.farm_hint.visible:
 			game.field_view._process(0)
 			check(not prompt.visible, label + "첫 채집 후 가방 안내와 접근 안내를 겹치지 않게 표시")
-			game.farm_hint.advance(game.farm_hint.DURATION, player, true)
+			# 가방 안내는 시간이 지나도 유지되므로 실제로 가방을 열고 닫는다.
+			game.get_node("HUD/Inventory").set_inventory_open(true)
+			game.get_node("HUD/Inventory").set_inventory_open(false)
+			work.update_target()
 		game.field_view._process(0)
 		check(prompt.visible and prompt.text == "%s · 가까이 다가가세요." % item.display_name and not work.try_start(true), label + "먼 채집물은 이름과 접근 안내만 표시")
 		# 칸 중심에서 한 칸 옆으로 이동한 뒤 4px 비껴 서면 예전 중심점 판정에서는 실패했다.
@@ -159,6 +176,22 @@ func run() -> void:
 		cash = inv.money
 		check(inv.sell({id: 1}) and inv.money == cash + PRICES[index], label + "다음 계절에도 같은 가격에 판매")
 	check(inv.progression.level("foraging") == 1 and inv.progression.xp.foraging == 12, "네 계절에 세 번씩 채집하면 12점으로 Lv.1 유지")
+	# 분산 배치 이전 저장에서 재생성 대기와 나무를 흔들어 얻은 가지는 자리를 유지한다.
+	var saved: Dictionary = forage.snapshot()
+	saved.erase("spread")
+	var drop: Vector2i = forage._bare_home_sites.filter(func(pos): return not grid.forage.has(pos) and not grid.has_ground_object(pos)).front()
+	var branch := {"id": "twig", "cell": [drop.x, drop.y]}
+	saved.active.append(branch)
+	saved.shake_drops.append({"cell":branch.cell, "count":2})
+	var vine: Dictionary = saved.active.filter(func(entry): return entry.id == "vine").front()
+	saved.active.erase(vine)
+	vine.remaining = 8.0
+	saved.pending.append(vine)
+	check(forage.restore_snapshot(saved, inv.catalog), "이전 채집물 배치 복원")
+	var migrated: Dictionary = forage.snapshot()
+	check(migrated.active.size() == saved.active.size() and migrated.pending == saved.pending and migrated.shake_drops == saved.shake_drops, "분산 이관 시 총량·대기·가지 드롭 보존")
+	check(migrated.active.has(branch) and migrated.active != saved.active, "떨어진 가지는 보존하고 자연 생성분만 분산")
+	check(forage.restore_snapshot(migrated, inv.catalog) and forage.snapshot() == migrated, "재접속 시 위치와 대기 시간이 다시 바뀌지 않음")
 	await Fixture.finish_scene(game)
 	print("사계절 채집·경제 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(int(failures > 0))

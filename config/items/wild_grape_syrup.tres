@@ -1,0 +1,18 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/cooked_food.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/items/cooking/wild_grape_syrup.png" id="icon"]
+
+[resource]
+script = ExtResource("item")
+id = "wild_grape_syrup"
+display_name = "머루청"
+description = "짙은 보랏빛 청에 머루 향이 진하게 배었어요."
+kind = 8
+sell_price = 16
+icon = ExtResource("icon")
+consumable = true
+stamina_gain = 24
+ingredient = "wild_grape"
+cook_seconds = 12
+foraging_level = 6

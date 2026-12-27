@@ -15,6 +15,7 @@ func check(ok: bool, description: String) -> void:
 
 func run() -> void:
 	var stock := preload("res://features/inventory/inventory.gd").new(preload("res://config/initial_inventory.tres"))
+	check(stock.remove_item("hoe", 1), "미보유 아이콘 검증 전 기본 호미 제거")
 	var crop: Resource = stock.catalog.spinach_seed.crop.duplicate()
 	var icons := Icons.new()
 	icons.theme = preload("res://assets/ui/farm_theme.tres")

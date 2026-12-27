@@ -36,10 +36,13 @@ func run() -> void:
 	inv.select_slot(1)
 	check(grid.place_block(target, standing, inv), "텐트 앞 모닥불 배치")
 	inv.select_slot(9)
+	var basic := 0
 	for id in ui.slots:
 		var dish = inv.catalog[id]
-		inv.add_item(dish.ingredient, 3, dish.ingredient)
-	check(ui.slots.size() == 6, "기본 구이 6종")
+		if dish.unlocked(inv):
+			basic += 1
+			inv.add_item(dish.ingredient, 3, dish.ingredient)
+	check(basic == 6, "기본 구이 6종")
 	game.calendar.played_seconds = 680
 	game._process(0.0)
 	player.refresh_visual()
@@ -163,10 +166,7 @@ func run() -> void:
 	check_recipes(grid, inv, player, target)
 	check_parallel(grid, inv, target)
 	game = await check_charcoal(game, target)
-	game.get_node("Farm/Chests").set_loaded(false)
-	game.get_node("GatherPickup").stop()
-	unload_current_scene()
-	await create_timer(0.25).timeout
+	await Fixture.finish_scene(game)
 	clean_files()
 	print("모닥불 요리 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(int(failures > 0))
@@ -357,5 +357,7 @@ func check_parallel(grid, inv, target: Vector2i) -> void:
 	check(grid.meals[target].elapsed == 3 and grid.meals[other].ready, "소화 및 완성 독립")
 	check(grid.take_meal(target, inv, true) and inv.progression.history.harvested_available("young_radish") == credit, "취소 시 직접 수확 기록 반환")
 	check(grid.take_meal(other, inv, false), "두 번째 화로에서 수령")
-	check(not inv.sell({"roast_winter_carrot": 1}) and inv.quantity("roast_winter_carrot") == 1, "요리 판매 차단")
+	var before_sale: int = inv.money
+	check(inv.sell({"roast_winter_carrot": 1}) and inv.quantity("roast_winter_carrot") == 0 and inv.money == before_sale + 68, "구운 겨울당근 판매와 정산")
+	check(not inv.sell({"roast_winter_carrot": 1}) and inv.money == before_sale + 68, "재고 없는 음식 중복 판매 거절")
 	check(not grid.Meal.valid(["snack", 0.0], inv.catalog) and not grid.Meal.valid(["roast_spinach", 9.0], inv.catalog), "잘못된 요리 저장 거절")

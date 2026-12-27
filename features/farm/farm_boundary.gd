@@ -32,10 +32,9 @@ func connections(cell: Vector2i) -> Array[Vector2i]:
 			neighbors.append(direction)
 	return neighbors
 
-func add_cell(cell: Vector2i) -> bool:
+func add_cell(cell: Vector2i) -> void:
 	extra[cell] = true
 	bounds = bounds.merge(Rect2i(cell, Vector2i.ONE))
-	return posts.erase(cell)
 
 func snapshot() -> Dictionary:
 	return {"cells": extra.keys(), "posts": posts.keys(), "peak_posts": peak_posts, "drops": drops.duplicate()}

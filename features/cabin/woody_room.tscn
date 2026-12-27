@@ -35,7 +35,7 @@ visible = false
 texture = ExtResource("woody")
 position = Vector2(101, 72)
 offset = Vector2(-24, -84)
-scale = Vector2(0.4, 0.4)
+scale = Vector2(0.47, 0.47)
 script = ExtResource("body")
 stride_frames = ExtResource("stride")
 stride_height = 103.0
@@ -44,8 +44,8 @@ action_animation = &"plane"
 action_interval = Vector2(0.45, 0.9)
 
 [node name="RequestMarker" parent="Layout/Actors/Host" index="0"]
-position = Vector2(0, -99)
-scale = Vector2(1.7, 1.7)
+position = Vector2(0, -91)
+scale = Vector2(1.085, 1.085)
 
 [node name="Shadow" type="Sprite2D" parent="Layout/Actors/Host"]
 show_behind_parent = true

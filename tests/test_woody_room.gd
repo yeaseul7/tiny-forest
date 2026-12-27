@@ -189,11 +189,11 @@ func check_workshop(room: Control) -> void:
 	var initial: Dictionary = inv.snapshot()
 	for id in ["wooden_chest", "wooden_fence", "gate", "path_stone", "flowerbed"]:
 		check(inv.progression.learned.has("recipe_" + id) and inv.required_skill(id).is_empty(), "첫날 기본 제작 " + id)
-	var prices := {"garden_lamp": 60, "platform": 150, "chest_upgrade": 150, "stall": 300, "pavilion": 600, "market_bell": 500, "chair": 80, "log_bench": 180}
+	var prices := {"garden_lamp": 60, "platform": 150, "chest_upgrade": 150, "stall": 300, "market_bell": 500, "chair": 80, "log_bench": 180}
 	var start: Vector2 = room.guest.position
 	click(room.get_node("ShopSign").get_global_rect().get_center())
 	await process_frame
-	check(shop.visible and not room.is_physics_processing() and shop.slots.keys() == prices.keys(), "우디가 외출해도 명패로 완성품 여덟 종 구매")
+	check(shop.visible and not room.is_physics_processing() and shop.slots.keys() == prices.keys(), "우디가 외출해도 명패로 완성품 일곱 종 구매")
 	check(game.get_node("SeasonMusic").stream == WOODY_TRACK, "거래 중 목공소 배경음 유지")
 	for id: String in prices:
 		check(shop.slots[id].get_node("Price/Value").text == tr("%d원") % prices[id], "목공소 진열 가격 " + id)
@@ -214,14 +214,14 @@ func check_workshop(room: Control) -> void:
 	check(shop.visible and shop.controls.get_node("%Submit").disabled, "작업대 클릭 재입장 시 최신 잔액 반영")
 	key(KEY_ESCAPE)
 	room.guest.position = start
-	inv.money = 2020
+	inv.money = 1420
 	for id: String in prices:
 		var before: int = inv.quantity(id)
 		var funds: int = inv.money
 		check(not inv.can_purchase(id) and not inv.can_purchase("spinach_seed", 1, true), "판매처 분리 " + id)
 		check(inv.purchase(id, 1, true) and inv.money == funds - prices[id] and inv.quantity(id) == before + 1, "완성품 가격과 수량 " + id)
 		check(not inv.progression.learned.has("recipe_" + id), "완성품 구매로 제작법을 습득하지 않음 " + id)
-	check(inv.money == 0, "목공소 여덟 품목을 하나씩 구매하면 총 2,020원")
+	check(inv.money == 0, "목공소 일곱 품목을 하나씩 구매하면 총 1,420원")
 	var saved: Dictionary = inv.snapshot()
 	check(inv.restore_snapshot(saved) and inv.snapshot() == saved, "목공소 거래 후 저장 복원")
 	inv.add_item("wood", inv.available("wood"))
@@ -296,4 +296,46 @@ func check_workshop(room: Control) -> void:
 	key(KEY_ESCAPE)
 	var settled: Dictionary = inv.snapshot()
 	check(inv.restore_snapshot(settled) and inv.snapshot() == settled and inv.progression.learned.has("recipe_felling_axe"), "강화·의뢰·습득 저장 후 복원")
+	check(inv.restore_snapshot(initial), "정자 의뢰 전 초기 상태 복원")
+	await check_pavilion(room)
 	check(inv.restore_snapshot(initial), "방문 전 가방 복원")
+
+func check_pavilion(room: Control) -> void:
+	var inv = game.inventory
+	var shop = game.get_node("HUD/SeedShop")
+	inv.money = 600
+	inv.progression.restore({"levels":{"foraging":4}})
+	for id in ["wood", "plank", "pebble"]:
+		inv.add_item(id, 10 if id == "wood" else 4)
+	click(room.get_node("ShopSign").get_global_rect().get_center())
+	shop.categories.select("건축 의뢰")
+	await process_frame
+	check(shop.slots.keys() == ["treehouse", "pavilion"], "건축 의뢰에 오두막과 정자 표시")
+	var row: Button = shop.slots.pavilion
+	click(row.get_global_rect().get_center())
+	var submit: Button = shop.controls.get_node("%Submit")
+	var locked: Dictionary = inv.snapshot()
+	check(shop.selected == "pavilion" and row.get_node("Locked").visible and submit.disabled, "채집 Lv.4 정자 의뢰 잠금")
+	check(not inv.purchase("pavilion", 1, true) and inv.snapshot() == locked, "재료와 공임이 충분해도 해금 전 정산 차단")
+	inv.progression.record_action("gather", "twig", "", 290)
+	shop._refresh()
+	check(inv.progression.level("foraging") == 5 and not row.get_node("Locked").visible and not submit.disabled, "채집 Lv.5 정자 의뢰 해금")
+	check(submit.text == tr("의뢰하기") and not shop.controls.get_node("%Quantity").visible and shop._limit() == 1, "정자는 한 채씩 의뢰")
+	check(row.get_node("Price/Value").text == tr("%d원") % 600 and not inv.can_purchase("pavilion") and not inv.can_purchase("pavilion", 2, true), "공임 600원과 판매처·수량 제한")
+	check(not inv.progression.learned.has("recipe_pavilion") and not inv.craft("recipe_pavilion", 1), "해금 후 제작대 우회 방지")
+	inv.remove_item("plank", 1)
+	var shortage: Dictionary = inv.snapshot()
+	check(not inv.purchase("pavilion", 1, true) and inv.snapshot() == shortage, "판재가 부족하면 재료와 공임 보존")
+	inv.add_item("plank")
+	inv.money = 599
+	shortage = inv.snapshot()
+	check(not inv.purchase("pavilion", 1, true) and inv.snapshot() == shortage, "공임 부족 시 재료 보존")
+	inv.money = 600
+	shop._refresh()
+	shop.next_trade_ms = 0
+	await process_frame
+	click(submit.get_global_rect().get_center())
+	check(inv.money == 0 and inv.quantity("pavilion") == 1 and inv.quantity("wood") == 0 and inv.quantity("plank") == 0 and inv.quantity("pebble") == 0, "정자 한 채와 공임·재료 정확히 교환")
+	key(KEY_ESCAPE)
+	var saved: Dictionary = inv.snapshot()
+	check(inv.restore_snapshot(saved) and inv.snapshot() == saved and not inv.progression.learned.has("recipe_pavilion"), "정자 의뢰 후 저장 복원")

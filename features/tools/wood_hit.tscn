@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Texture2D" path="res://assets/effects/wood_chip.png" id="chip"]
-[ext_resource type="AudioStream" path="res://assets/audio/axe_hit.wav" id="sound"]
+[ext_resource type="AudioStream" path="res://assets/audio/mixkit-wood-hard-hit-2182.wav" id="sound"]
 
 [node name="WoodHit" type="CPUParticles2D"]
 texture_filter = 1
@@ -20,6 +20,7 @@ angular_velocity_min = -300.0
 angular_velocity_max = 300.0
 
 [node name="Knock" type="AudioStreamPlayer2D" parent="."]
+bus = &"Effects"
 stream = ExtResource("sound")
 volume_db = -9.0
 autoplay = true

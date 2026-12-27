@@ -6,9 +6,12 @@
 [ext_resource type="PackedScene" path="res://features/ui/work_gauge.tscn" id="5"]
 [ext_resource type="Script" path="res://features/tools/hoe_dust.gd" id="6"]
 [ext_resource type="SpriteFrames" path="res://assets/effects/hoe_dust_frames.tres" id="7"]
+[ext_resource type="AudioStream" path="res://assets/audio/soil/dig.tres" id="dig"]
 [ext_resource type="Script" path="res://features/player/held_item.gd" id="8"]
+[ext_resource type="Script" path="res://features/player/water_splash.gd" id="water_fx"]
 [ext_resource type="Texture2D" path="res://assets/effects/weather/rain_splash.png" id="splash"]
 [ext_resource type="Script" path="res://features/player/harvest_visual.gd" id="harvest"]
+[ext_resource type="AudioStream" path="res://assets/audio/crop_harvest.mp3" id="crop_harvest"]
 [ext_resource type="Texture2D" path="res://assets/items/weed.png" id="weed"]
 
 [ext_resource type="Texture2D" path="res://assets/structures/tree_stump.png" id="stump"]
@@ -44,6 +47,11 @@ visible = false
 texture_filter = 1
 script = ExtResource("harvest")
 
+[node name="HarvestSound" type="AudioStreamPlayer" parent="CropInHand"]
+stream = ExtResource("crop_harvest")
+volume_db = -10.0
+bus = &"Effects"
+
 [node name="WeedInHand" type="Sprite2D" parent="."]
 visible = false
 texture_filter = 1
@@ -63,6 +71,10 @@ animation = &"puff"
 offset = Vector2(0, -8)
 script = ExtResource("6")
 
+[node name="DigSound" type="AudioStreamPlayer" parent="HoeDust"]
+bus = &"Effects"
+stream = ExtResource("dig")
+
 [node name="HeldItem" type="AnimatedSprite2D" parent="."]
 texture_filter = 1
 script = ExtResource("8")
@@ -73,4 +85,4 @@ self_modulate = Color(1.4, 1.65, 1.5, 1)
 texture = ExtResource("splash")
 hframes = 4
 offset = Vector2(0, 1.5)
-scale = Vector2(1.75, 1.75)
+script = ExtResource("water_fx")

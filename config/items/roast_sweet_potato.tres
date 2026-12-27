@@ -9,6 +9,7 @@ id = "roast_sweet_potato"
 display_name = "군고구마"
 description = "모닥불에서 노릇하게 구운 음식이에요."
 kind = 8
+sell_price = 68
 icon = ExtResource("icon")
 consumable = true
 stamina_gain = 30

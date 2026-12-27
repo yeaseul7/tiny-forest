@@ -46,8 +46,9 @@ func _ready() -> void:
 		quick_slots.append(_add_slot(quick_bar, true, index))
 	%BagTabs.filter_changed.connect(_filter_bag)
 	%Skills.category_changed.connect(_refresh_skills)
+	%Skills.rewards_changed.connect(_fit_layout)
 	%SkillsButton.pressed.connect(_set_modal.bind(skills_panel))
-	%SkillTip.pressed.connect(_set_modal.bind(skills_panel))
+	%SkillsButton.get_node("Unread").pressed.connect(_set_modal.bind(skills_panel))
 	%SkillsClose.pressed.connect(_set_modal.bind(null))
 	%BagHeader.get_node("%Title").text = "인벤토리"
 	var close: Button = %BagHeader.get_node("%Close")
@@ -88,7 +89,6 @@ func configure(model: RefCounted, actor: Node2D) -> void:
 		inventory.changed.disconnect(_refresh)
 		inventory.request_rewards_changed.disconnect(_refresh_skills)
 		inventory.progression.changed.disconnect(_refresh_skills)
-		inventory.progression.level_up.disconnect(_celebrate_skill)
 		inventory.progression.level_recipe_learned.disconnect(_show_level_recipe)
 		inventory.progression.xp_gained.disconnect(_show_skill_xp)
 	inventory = model
@@ -98,7 +98,6 @@ func configure(model: RefCounted, actor: Node2D) -> void:
 	inventory.changed.connect(_refresh)
 	inventory.request_rewards_changed.connect(_refresh_skills)
 	inventory.progression.changed.connect(_refresh_skills)
-	inventory.progression.level_up.connect(_celebrate_skill)
 	inventory.progression.level_recipe_learned.connect(_show_level_recipe)
 	inventory.progression.xp_gained.connect(_show_skill_xp)
 	_refresh()
@@ -259,8 +258,6 @@ func _refresh_detail() -> void:
 	%ItemIcon.texture = item.icon if item else null
 	%ItemIcon.get_parent().visible = item != null
 	%Detail.get_node("Divider").visible = item != null
-	%Owned.text = tr("보유 %d개") % inventory.quantity(id) if item else ""
-	%Owned.visible = item != null
 	%Assign.visible = item != null
 	%Assign.text = tr("퀵슬롯 해제") if quick else tr("퀵슬롯 등록")
 	if choosing_gift():
@@ -276,9 +273,10 @@ func _refresh_detail() -> void:
 	if item == null:
 		return
 	var stats := ItemTooltip.new("", item, null, ItemTooltip.Context.BAG)
+	var owned := stats.add_stat(null, tr("보유"), tr("%d개") % inventory.quantity(id))
+	stats.move_child(owned, 0)
 	var unlock: String = inventory.unlock_label(id)
 	if not unlock.is_empty():
-		stats.add_theme_constant_override("separation", 1)
 		var row := stats.add_stat(null, tr("해금 조건"), unlock)
 		stats.move_child(row, 0)
 	%Stats.add_child(stats)
@@ -296,6 +294,7 @@ func _toggle_assignment() -> void:
 	%Assign.text = tr("등록할 칸 선택") if _assigning else tr("퀵슬롯 등록")
 
 func _refresh_conversion() -> void:
+	%ConvertItem.icon = null
 	var item: Resource = inventory.catalog.get(_detail_id())
 	if choosing_gift() or (item != null and item.stamina_gain > 0):
 		%ConvertItem.show()
@@ -307,6 +306,8 @@ func _refresh_conversion() -> void:
 	%ConvertItem.visible = not conversion.is_empty()
 	if not %ConvertItem.visible:
 		return
+	if not conversion.wood:
+		%ConvertItem.icon = Inventory.Bundles.PACK if conversion.packing else Inventory.Bundles.UNPACK
 	%ConvertItem.text = conversion.title
 	%ConvertItem.disabled = not conversion.enabled
 	if conversion.count < conversion.required_count:
@@ -509,7 +510,10 @@ func _fit_layout() -> void:
 	if skills_panel.visible:
 		var zoom := minf(_ui_scale, minf(visible_area.size.x * 0.89 / 392, visible_area.size.y * 0.85 / 280))
 		var width := minf(488, floorf(visible_area.size.x / zoom * 0.445) * 2)
-		skills_panel.size = Vector2(width, 280)
+		var height := 280.0
+		if %Skills.multi_row:
+			height = clampf(floorf(visible_area.size.y / zoom) - 12, 280, 380)
+		skills_panel.size = Vector2(width, height)
 		skills_panel.scale = Vector2.ONE * zoom
 		skills_panel.global_position = (center - skills_panel.size * zoom * 0.5).floor()
 	else:
@@ -545,27 +549,24 @@ func _refresh_skills() -> void:
 		progress.unread_levels.erase(selected)
 	var has_unread_level: bool = not progress.unread_levels.is_empty()
 	%SkillsButton.get_node("Unread").visible = has_unread_level
-	if not has_unread_level:
-		%SkillTip.hide()
 
-func _show_skill_xp(skill: String, gain: int) -> void:
-	if is_visible_in_tree() and not player.inventory_open and not player.interaction_blocked:
+func _can_show_xp() -> bool:
+	return %SkillsButton.is_visible_in_tree() and not player.inventory_open and not player.interaction_blocked
+
+func _show_skill_xp(_skill: String, _gain: int) -> void:
+	if _can_show_xp():
 		var source: Vector2 = player.get_node("Tilling").completing_target
 		if not source.is_finite() and player.placement != null:
 			source = player.placement.placing_target
 		if not source.is_finite():
 			# 생활 시설은 작업 게이지 없이 바라보는 칸에서 즉시 처리한다.
 			source = player.grid.cell_center(player.occupied_cell() + player.facing)
-		$FieldHUD/FarmingXP.present(player, inventory.progression, skill, gain, source)
-
-func _celebrate_skill(id: String, level: int) -> void:
-	if inventory.progression.unread_levels.has(id):
-		%SkillTip.celebrate(inventory.progression.skills[id], level)
+		$FieldHUD/FarmingXP.present(player, source)
 
 func _show_level_recipe(recipe: Resource) -> void:
 	# 승급은 작업 완료 도중 발생하므로 작업을 취소하지 않고 입력만 잠근다.
 	player.inventory_open = true
-	$RecipePopup.present(inventory, recipe)
+	$RecipePopup.present(recipe)
 
 func _finish_level_recipe() -> void:
 	player.inventory_open = panel.visible or skills_panel.visible

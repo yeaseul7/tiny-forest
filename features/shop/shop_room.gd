@@ -1,6 +1,7 @@
 extends "res://features/greeting/walk_in_room.gd"
 
 signal board_requested
+signal inventory_requested
 
 # 원화의 계산대와 매대, 벤치가 차지하는 바닥 영역.
 const COUNTER := Rect2(83, 98, 91, 44)
@@ -74,6 +75,10 @@ func stop_walking() -> void:
 	$BoardHint.hide()
 
 func _input(event: InputEvent) -> void:
+	if is_visible_in_tree() and is_physics_processing() and event.is_action_pressed("inventory_toggle"):
+		get_viewport().set_input_as_handled()
+		inventory_requested.emit()
+		return
 	if is_visible_in_tree() and is_physics_processing() and $Layout/BoardSign.visible:
 		var shortcut: bool = event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_B
 		if shortcut or (_near_board() and event.is_action_pressed("use_tool")):

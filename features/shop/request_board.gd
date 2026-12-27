@@ -9,6 +9,8 @@ const Grid := preload("res://features/farm/farm_grid.gd")
 const Calendar := preload("res://game/game_calendar.gd")
 const Rewards := preload("res://config/request_rewards.gd")
 const ORDER := preload("res://features/greeting/shop_order.gd")
+const Orders := preload("res://config/shop/resident_orders.gd")
+const Cooked := preload("res://config/cooked_food.gd")
 const SIZE := 6
 const LIMIT := 2
 const DAYS := 2
@@ -20,7 +22,6 @@ const HOSTS := {
 	"craft": ["woody", "seongho", "headman", "eunju"],
 }
 const NAMES := {"sundeok":"순덕 할머니", "shop":"상점 주인", "woody":"우디", "headman":"이장님", "eunju":"은주", "seongho":"성호"}
-const PLACES := {"sundeok":"회관 평상 또는 할머니 댁", "shop":"농장 상점 카운터", "woody":"우디의 목공소", "headman":"이장님 댁", "eunju":"부부네 집", "seongho":"부부네 집"}
 const BASE := {
 	"wood": [2,4,7,10,14], "split_firewood": [3,6,10,14,18],
 	"wooden_fence": [2,3,5,7,9], "wooden_chest": [1,1,2,2,3],
@@ -46,14 +47,29 @@ func setup(bag: Inventory, farm: Grid, clock: Calendar) -> void:
 	for item: Resource in bag.catalog.values():
 		if item.crop != null:
 			var crop: Resource = item.crop
-			_pool[String(crop.id)] = {"skill":"farming", "source":crop, "amounts":
+			_pool[String(crop.id)] = {"skill":"farming", "source":crop, "bonus":Orders.CROP_BONUS, "amounts":
 				[1,2,4,6,8] if crop.planting_level >= 2 else [2,4,6,8,10]}
 	for id in ["twig","vine","pebble","shepherds_purse","wild_raspberry","acorn","silvergrass"]:
 		var item: Resource = bag.catalog[id]
-		_pool[id] = {"skill":"foraging", "source":item, "amounts":
-			[2,4,6,8,12] if item.season.is_empty() else [1,2,4,5,6]}
+		var seasonal: bool = not item.season.is_empty()
+		_pool[id] = {"skill":"foraging", "source":item,
+			"bonus":Orders.SEASONAL_BONUS if seasonal else Orders.GATHER_BONUS,
+			"amounts":[1,2,4,5,6] if seasonal else [2,4,6,8,12]}
 	for id in BASE:
-		_pool[id] = {"skill":"craft" if bag.progression.product_recipes.has(id) else "logging", "amounts":BASE[id]}
+		var crafted := bag.progression.product_recipes.has(id)
+		_pool[id] = {"skill":"craft" if crafted else "logging", "amounts":BASE[id],
+			"bonus":Orders.STRUCTURE_BONUS if crafted else Orders.LOGGING_BONUS}
+
+	for skill in ["farming", "foraging"]:
+		for row in (Orders.FARMING if skill == "farming" else Orders.FORAGING):
+			for id: String in row[2]:
+				_pool[id] = {"skill":skill, "minimum":row[0], "hosts":row[1], "bonus":row[3]}
+
+func is_special(c: Dictionary) -> bool:
+	return _pool[c.id].has("minimum")
+
+func minimum_level(c: Dictionary) -> int:
+	return _pool[c.id].minimum
 
 func unlocked() -> bool:
 	return inventory.paid_request_amount(ORDER.RECEIPT) > 0
@@ -70,10 +86,16 @@ func _order_amount(spec: Dictionary, level: int) -> int:
 
 func _eligible(id: String) -> bool:
 	var spec: Dictionary = _pool[id]
+	if spec.has("minimum"):
+		var product: Resource = inventory.catalog[id]
+		return _order_level(spec.skill) >= spec.minimum and inventory.quantity(id) > 0 \
+			and (not product is Cooked or product.unlocked(inventory))
 	match spec.skill:
 		"farming":
 			var crop: Resource = spec.source
 			if crop.planting_level > inventory.progression.level("farming") or calendar.season_id not in crop.seasons:
+				return false
+			if not crop.parent_crop.is_empty() and not inventory.cultivar_known(crop.parent_crop):
 				return false
 			if crop.min_harvest_grade > 0:
 				for item: Resource in inventory.catalog.values():
@@ -149,7 +171,7 @@ func refresh() -> void:
 	if cards.is_empty():
 		for id: String in _pool:
 			var spec: Dictionary = _pool[id]
-			if spec.skill != "farming" or spec.source.planting_level != 1 or spec.source.seasons.size() != 1 or not _eligible(id):
+			if spec.has("minimum") or spec.skill != "farming" or spec.source.planting_level != 1 or spec.source.seasons.size() != 1 or not _eligible(id):
 				continue
 			var level := inventory.progression.level("farming")
 			cards.append({"id":id, "who":"shop", "level":level, "qty":_order_amount(spec, level) + 1})
@@ -168,20 +190,84 @@ func refresh() -> void:
 			if keep:
 				occupied[c.id] = true
 				used[c.who] = used.get(c.who,0)+1
-				missing.erase(skill)
+				if not is_special(c):
+					missing.erase(skill)
 				continue
 		gaps.append(i)
-	if gaps.is_empty():
+	var specials := _offer_specials(gaps, missing, previous, occupied, used, today)
+	if gaps.is_empty() and not specials:
 		return
 	day = today
 	_rng.seed = hash([grid.world_seed,day,"request_board"])
 	var choices := []
 	for id: String in _pool:
-		if not occupied.has(id) and _eligible(id):
+		if not _pool[id].has("minimum") and not occupied.has(id) and _eligible(id):
 			choices.append(id)
 	for i in gaps:
 		cards[i] = _draw(choices, missing, previous, used)
 	changed.emit()
+
+func _draw_special(skill: String, today: int, previous: Dictionary, used: Dictionary, old_host: String) -> Dictionary:
+	var level := _order_level(skill)
+	var best := -INF
+	var offer := {}
+	for id: String in _pool:
+		var spec: Dictionary = _pool[id]
+		if spec.skill != skill or not spec.has("minimum") or not _eligible(id):
+			continue
+		for host: String in spec.hosts:
+			var load_count: int = used.get(host, 0) - int(host == old_host)
+			if load_count >= 2:
+				continue
+			var score := float(hash([grid.world_seed, today, id, host])) / 4294967296.0
+			score += 0.35 * int(spec.minimum == level) - 0.6 * int(previous.has(id)) - load_count
+			if score > best:
+				best = score
+				offer = {"id":id, "who":host, "level":level, "qty":1}
+	return offer
+
+# 기본 네 분야를 남기고 빈칸이나 중복 분야의 미수락 공고를 사용한다.
+# 특산물은 날짜와 품목·주민 해시로 뽑아 기본 공고의 난수를 소모하지 않는다.
+func _offer_specials(gaps: Array[int], missing: Array, previous: Dictionary, occupied: Dictionary, used: Dictionary, today: int) -> bool:
+	var counts := {}
+	var filled := {}
+	for id: String in occupied:
+		var spec: Dictionary = _pool[id]
+		if spec.has("minimum"):
+			filled[spec.skill] = true
+		else:
+			counts[spec.skill] = counts.get(spec.skill, 0) + 1
+	var updated := false
+	for skill in ["farming", "foraging"]:
+		if filled.has(skill):
+			continue
+		var slot := -1
+		if gaps.size() > missing.size():
+			slot = gaps.back()
+		else:
+			for i in range(SIZE - 1, 0, -1):
+				if i in gaps:
+					continue
+				var card := cards[i]
+				if not card.has("paid") and not card.has("until") and not is_special(card) and counts[skill_of(card)] > 1:
+					slot = i
+					break
+		if slot < 0:
+			continue
+		var replacing := slot not in gaps
+		var old_host: String = cards[slot].who if replacing else ""
+		var offer := _draw_special(skill, today, previous, used, old_host)
+		if offer.is_empty():
+			continue
+		if replacing:
+			used[old_host] -= 1
+			counts[skill_of(cards[slot])] -= 1
+		else:
+			gaps.erase(slot)
+		cards[slot] = offer
+		used[offer.who] = used.get(offer.who, 0) + 1
+		updated = true
+	return updated
 
 func accept(index: int) -> bool:
 	if index < 0 or index >= cards.size() or day != calendar.elapsed_days or not unlocked() or active_count() >= LIMIT:
@@ -198,6 +284,8 @@ func skill_of(c: Dictionary) -> String:
 
 func available(c: Dictionary) -> int:
 	var id: String = c.id
+	if is_special(c):
+		return mini(c.qty, inventory.quantity(id))
 	var history = inventory.progression.history
 	var count := 0
 	match skill_of(c):
@@ -225,24 +313,34 @@ func price(c: Dictionary) -> int:
 			cost += inventory.catalog[material].sell_price * recipe.materials[material]
 		base = ceili(cost / float(recipe.output_count))
 	var total: int = base * c.qty
-	if skill_of(c) == "farming":
+	if skill_of(c) == "farming" and not is_special(c):
 		var basket := inventory.harvest_for_delivery(c.id,c.qty,false)
 		for id: String in basket:
 			if id != c.id:
 				total += (inventory.catalog[id].sell_price-base)*basket[id]
-	return Rewards.delivery_price(total)
+	# 게시판은 품질별 판매액을 합산한 뒤 공고당 보너스를 한 번만 지급한다.
+	return Rewards.round_up(ceili(total * 1.3) + _pool[c.id].bonus)
+
+func can_complete(c: Dictionary) -> bool:
+	return c.get("until", 0) > calendar.elapsed_days and not c.has("paid") and available(c) == c.qty
 
 func ready(c: Dictionary, hosts: Array) -> bool:
-	return c.get("until",0) > calendar.elapsed_days and c.who in hosts and available(c) == c.qty
+	return c.who in hosts and can_complete(c)
 
 func ready_for(hosts: Array) -> int:
 	return cards.find_custom(func(card): return ready(card, hosts))
 
 func deliver(index: int, hosts: Array) -> bool:
+	if index < 0 or index >= cards.size() or cards[index].who not in hosts:
+		return false
+	return complete(index)
+
+# 게시판과 의뢰인에게 직접 건네는 경우 모두 같은 공고를 한 번만 정산한다.
+func complete(index: int) -> bool:
 	if not unlocked() or index < 0 or index >= cards.size():
 		return false
 	var c := cards[index]
-	if not ready(c,hosts):
+	if not can_complete(c):
 		return false
 	var reward := price(c)
 	var recipient: String = "board_"+c.who
@@ -251,7 +349,8 @@ func deliver(index: int, hosts: Array) -> bool:
 	c.erase("until")
 	c.paid = reward
 	inventory.money += reward
-	var ok := inventory.deliver_harvest(c.id,c.qty,recipient) if skill_of(c) == "farming" else inventory.deliver_material(c.id,c.qty,recipient)
+	var crop := skill_of(c) == "farming" and not is_special(c)
+	var ok := inventory.deliver_harvest(c.id,c.qty,recipient) if crop else inventory.deliver_material(c.id,c.qty,recipient)
 	if not ok:
 		c.erase("paid")
 		c.until = until_day
@@ -273,6 +372,7 @@ func restore(data: Variant, today: int) -> bool:
 		return false
 	var seen := {}
 	var active := 0
+	var specialties := {}
 	for c in data.cards:
 		if not c is Dictionary or not c.get("id") is String or not _pool.has(c.id) or seen.has(c.id):
 			return false
@@ -280,11 +380,19 @@ func restore(data: Variant, today: int) -> bool:
 		var spec: Dictionary = _pool[c.id]
 		# 옛 벌목·설치 레벨로 받은 수량과 기한은 유지한다. 새 공고는 refresh에서 갱신한다.
 		var max_rank: int = spec.amounts.size() if spec.skill in ["craft", "logging"] else _order_level(spec.skill)
-		if not c.get("who") in HOSTS[spec.skill] or not c.get("level") is int or c.level < 1 or c.level > max_rank:
+		if not c.get("level") is int or c.level < spec.get("minimum", 1) or c.level > max_rank or not c.get("qty") is int:
 			return false
-		var low := _order_amount(spec, c.level)
-		if not c.get("qty") is int or c.qty < low or c.qty > low + (0 if c.id=="wooden_chest" else 1):
-			return false
+		if is_special(c):
+			var product: Resource = inventory.catalog[c.id]
+			if product is Cooked and not product.unlocked(inventory):
+				return false
+			if c.get("who") not in spec.hosts or c.qty != 1 or specialties.has(spec.skill):
+				return false
+			specialties[spec.skill] = true
+		else:
+			var low := _order_amount(spec, c.level)
+			if c.get("who") not in HOSTS[spec.skill] or c.qty < low or c.qty > low + (0 if c.id == "wooden_chest" else 1):
+				return false
 		if c.has("until"):
 			if c.has("paid") or not c.until is int or c.until <= data.day or c.until > data.day+DAYS:
 				return false

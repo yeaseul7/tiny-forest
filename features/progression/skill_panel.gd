@@ -1,6 +1,8 @@
 extends VBoxContainer
 
 signal category_changed
+signal rewards_changed
+var multi_row := false
 var selected_id := ""
 var reward_level := 0
 var _inventory: RefCounted
@@ -71,7 +73,14 @@ func _inspect(card: Control) -> void:
 	%RewardScroll.hide()
 	%Source.show()
 	%ProductIcon.texture = card.get_node("Icon").texture
-	%ProductTitle.text = card.get_node("Caption").text
+	%ProductTitle.text = card.get_node("Caption").text.replace("\n", " ")
+	var book := card.name == &"forest_guide" and _rank >= 10
+	%ForestGuide.visible = book
+	%Route.visible = not book
+	if book:
+		%ForestGuide.present(_inventory)
+		multi_row = true
+		rewards_changed.emit()
 	%Route.text = card.route
 	%Route.get_parent().scroll_vertical = 0
 	%Back.grab_focus()
@@ -79,6 +88,10 @@ func _inspect(card: Control) -> void:
 func close_detail() -> bool:
 	if not %Source.visible:
 		return false
+	if %ForestGuide.visible:
+		%ForestGuide.hide()
+		multi_row = %Rewards.get_child_count() > 9
+		rewards_changed.emit()
 	%Source.hide()
 	%RewardScroll.show()
 	return true
@@ -91,3 +104,7 @@ func _show_rewards() -> void:
 	%Rewards.present(_inventory, _skill, reward_level)
 	%Empty.visible = %Rewards.get_child_count() == 0
 	%RewardScroll.scroll_vertical = 0
+	var needs_rows: bool = %Rewards.get_child_count() > 9
+	if multi_row != needs_rows:
+		multi_row = needs_rows
+		rewards_changed.emit()

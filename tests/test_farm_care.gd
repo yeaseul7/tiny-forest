@@ -163,7 +163,10 @@ func run() -> void:
 	check_grades(scene, cell + Vector2i.RIGHT)
 	check_spring_maturity(inventory)
 	check_batch_updates()
+	check_watering_motion(scene, cell + Vector2i.UP)
 	scene.free()
+	await process_frame
+	await create_timer(0.25).timeout
 	print("물·비료 검증: %d개, 실패: %d" % [checks, failures])
 	quit(1 if failures else 0)
 
@@ -245,3 +248,33 @@ func check_batch_updates() -> void:
 	grid.advance_growth(60.0)
 	grid.advance_growth(1.0)
 	check(batches == [2, 4] and grid.can_harvest(Vector2i.ZERO) and grid.can_harvest(Vector2i.ONE), "동시 성장 후 한 번만 갱신하고 변화가 없으면 생략")
+
+func check_watering_motion(scene: Node, target: Vector2i) -> void:
+	scene.inventory.select_slot(3)
+	var player = scene.get_node("Farm/Player")
+	var work = player.get_node("Tilling")
+	var body = player.get_node("Visual")
+	var splash = player.get_node("HeldItem/WaterSplash")
+	var view = scene.get_node("Farm/FarmView")
+	var grid = scene.grid
+	grid.events.draw = func(): return 100
+	check(grid.plant(target, "lettuce_seed") and grid.water(target), "재수확 상추 준비")
+	grid.advance_growth(600.0)
+	check(grid.harvest(target) and grid.visual_stage(target) > 0, "첫 수확 뒤 잎과 줄기를 남긴다")
+	for direction in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
+		Fixture.stand_by(player, target, direction)
+		check(work.try_start() and work.active_action == "water", "재수확 작물에 물 주기")
+		body.set_frame_and_progress(3, 0.5)
+		player.refresh_visual()
+		var held = player.get_node("HeldItem")
+		var tip: Vector2 = held.to_global(splash.SPOUTS[held._direction][1] - scene.inventory.catalog.watering_can.work_foot)
+		var flow: Vector2 = splash.global_position - tip
+		check(flow.dot(Vector2(direction)) > 0, "가까운 칸에서도 물이 주둥이 앞쪽으로 나간다")
+		check(is_zero_approx(splash.global_rotation), "물뿌리개를 기울여도 물방울은 지면 기준으로 낙하한다")
+		var contact: Vector2 = view.to_local(splash.global_position)
+		check(splash.is_visible_in_tree() and grid.cell_at(contact) == target, "물줄기는 작업 칸에 닿는다")
+		check(splash._drops[0].visible and splash._drops[-1].visible, "물줄기와 튀는 방울을 함께 표시")
+		check(view._water_cell == target and absf(view._water_angle) > 0.05, "잎이 물줄기에 기울어진다")
+		work.cancel()
+		check(is_zero_approx(held.rotation), "작업 취소 후 손에 든 물뿌리개 각도 복원")
+		check(not splash.visible and view._water_angle == 0.0 and not grid.is_watered(target), "취소 시 작물과 흙 원상 복구")

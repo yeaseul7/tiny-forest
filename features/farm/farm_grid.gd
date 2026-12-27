@@ -8,6 +8,10 @@ const SPRINKLER_ITEM := "sprinkler"
 const SPRINKLER_CELLS := [Vector2i(-1, -1), Vector2i.UP, Vector2i.LEFT, Vector2i.ZERO]
 var sprinklers: Dictionary[Vector2i, bool] = {}
 signal sprinklers_changed
+signal plot_sprayed(center: Vector2i)
+const PLOT_ITEMS := ["bamboo_stake", "grape_trellis", "bird_net", "advanced_sprinkler"]
+const SUPPORTS := {"kidney_bean": "bamboo_stake", "grape": "grape_trellis"}
+var plot_items: Dictionary[Vector2i, String] = {}
 var bundles: Dictionary[Vector2i, bool] = {}
 # 장작 받침대는 상자처럼 한 칸을 차지하고, 도끼를 든 채 옆에서 목재를 장작으로 쪼갠다.
 const BLOCK_ITEM := "chopping_block"
@@ -63,7 +67,6 @@ var bed_rect: Rect2i
 const Boundary := preload("res://features/farm/farm_boundary.gd")
 const FENCE_ITEM := "wooden_fence"
 signal boundary_changed
-signal fences_recovered(stored: int, dropped: int)
 var boundary: Boundary
 var _post_walls: Dictionary[Vector2i, Array] = {}
 # 새 마을의 지형 좌표는 시작 밭 중심을 원점으로 하는 타일 단위다.
@@ -897,6 +900,8 @@ func is_farmland(cell: Vector2i) -> bool:
 func expansion_error(cell: Vector2i, standing: Vector2i) -> String:
 	if standing.distance_squared_to(cell) != 1 or not is_farmland(standing):
 		return tr("밭 안에서 바로 옆 잔디를 향하세요.")
+	if boundary.posts.has(cell):
+		return tr("울타리와 겹칩니다.")
 	if cell == boundary.gate_cell():
 		return tr("밭 출입구는 비워 두세요.")
 	var cabin_access := (layout.generation == 2 or layout.generation >= 8) and village_paths.cabin_cells.has(cell)
@@ -910,19 +915,10 @@ func expansion_error(cell: Vector2i, standing: Vector2i) -> String:
 func expand_field(cell: Vector2i, standing: Vector2i, inventory: RefCounted) -> bool:
 	if inventory.selected_id() != "mattock" or not expansion_error(cell, standing).is_empty():
 		return false
-	var had_post := boundary.add_cell(cell)
-	if had_post:
-		_recover_post(cell, inventory)
+	boundary.add_cell(cell)
 	_update_boundary()
 	notify_tile_updated(cell)
 	return true
-
-func _recover_post(cell: Vector2i, inventory: RefCounted) -> void:
-	if inventory.add_item(FENCE_ITEM):
-		fences_recovered.emit(1, 0)
-	else:
-		boundary.drops[cell] = boundary.drops.get(cell, 0) + 1
-		fences_recovered.emit(0, 1)
 
 func fence_placement_error(standing: Vector2i, cell: Vector2i, original := Vector2i(-1, -1)) -> String:
 	if not contains(standing) or not contains(cell):
@@ -958,14 +954,6 @@ func install_fence(cell: Vector2i, standing: Vector2i, inventory: RefCounted) ->
 		inventory.progression.record_action("expand_fence", FENCE_ITEM)
 	_update_boundary()
 	structure_placed.emit()
-	return true
-
-func lift_post(cell: Vector2i, standing: Vector2i, inventory: RefCounted) -> bool:
-	if inventory.selected_id() not in ["", "mattock"] or standing.distance_squared_to(cell) != 1 or not boundary.posts.erase(cell):
-		return false
-	_recover_post(cell, inventory)
-	_update_boundary()
-	notify_tile_updated(cell)
 	return true
 
 func collect_fence(cell: Vector2i, inventory: RefCounted) -> bool:
@@ -1040,6 +1028,56 @@ func till_line(start: Vector2i, facing: Vector2i, length: int) -> Array[Vector2i
 		cell += facing
 	return cells
 
+func plot_area(id: String, cell: Vector2i) -> Rect2i:
+	return Rect2i(cell, Vector2i.ONE).grow(1 if id in ["bird_net", "advanced_sprinkler"] else 0)
+
+func plot_placement_error(id: String, target: Vector2i, inventory: RefCounted, original := Vector2i(-1, -1)) -> String:
+	if id not in PLOT_ITEMS or not is_farmland(target):
+		return tr("밭 위에 설치하세요.")
+	if plot_items.has(target) and target != original:
+		return tr("이 칸에는 이미 농사 시설이 있어요.")
+	return inventory.purchase_lock_reason(id)
+
+func place_plot_item(target: Vector2i, inventory: RefCounted) -> bool:
+	var id: String = inventory.selected_id()
+	if not plot_placement_error(id, target, inventory).is_empty() or not inventory.consume(id):
+		return false
+	_set_plot_item(target, id)
+	inventory.progression.record_action("place", id)
+	structure_placed.emit()
+	return true
+
+func _set_plot_item(cell: Vector2i, id: String) -> void:
+	# 설치·이동·회수 전후 성장 비율을 보존하여 같은 구간을 반복해서 단축하지 않는다.
+	var duration := current_growth_seconds(cell)
+	if id.is_empty():
+		plot_items.erase(cell)
+	else:
+		plot_items[cell] = id
+	if duration > 0 and duration != current_growth_seconds(cell):
+		_growth_elapsed[cell] = _growth_elapsed[cell] / float(duration) * current_growth_seconds(cell)
+	if id == "advanced_sprinkler":
+		var sprayed := false
+		for y in range(cell.y - 1, cell.y + 2):
+			for x in range(cell.x - 1, cell.x + 2):
+				if _water_tile(Vector2i(x, y)):
+					sprayed = true
+		if sprayed:
+			plot_sprayed.emit(cell)
+	elif id == "bird_net":
+		var bird: Vector2i = events.active_bird()
+		if bird != events.NO_CELL and plot_area(id, cell).has_point(bird):
+			events.finish(self, bird)
+	notify_tile_updated(cell)
+
+func nearby_plot_item(cell: Vector2i, id: String) -> Vector2i:
+	for y in range(cell.y - 1, cell.y + 2):
+		for x in range(cell.x - 1, cell.x + 2):
+			var center := Vector2i(x, y)
+			if plot_items.get(center, "") == id:
+				return center
+	return Vector2i(-1, -1)
+
 func sprinkler_area(vertex: Vector2i) -> Rect2i:
 	return Rect2i(vertex - Vector2i.ONE, Vector2i(2, 2))
 
@@ -1091,6 +1129,10 @@ func set_raining(value: bool) -> void:
 # 경작·수확으로 다시 마른 칸만 급수한다. 범위가 겹쳐도 물 주기는 한 번이다.
 func _refresh_dry_tile(cell: Vector2i) -> void:
 	if raining and water(cell):
+		return
+	var center := nearby_plot_item(cell, "advanced_sprinkler")
+	if center.x >= 0 and water(cell):
+		plot_sprayed.emit(center)
 		return
 	for offset: Vector2i in SPRINKLER_CELLS:
 		var vertex := cell - offset
@@ -1198,7 +1240,11 @@ func current_growth_seconds(cell: Vector2i) -> int:
 	var crop := planted_crop(cell)
 	if crop == null:
 		return 0
-	return crop.growth_seconds if harvest_count(cell) == 0 else crop.regrowth_seconds
+	if harvest_count(cell) == 0:
+		return crop.growth_seconds
+	if plot_items.has(cell) and SUPPORTS.get(String(crop.id), "") == plot_items[cell]:
+		return roundi(crop.regrowth_seconds * 0.8)
+	return crop.regrowth_seconds
 
 func growth_stage(cell: Vector2i) -> int:
 	var crop := planted_crop(cell)
@@ -1213,7 +1259,7 @@ func visual_stage(cell: Vector2i) -> int:
 	var count := harvest_count(cell)
 	if count == 0:
 		return growth_stage(cell)
-	var offset := 5 if count == 1 else 8
+	var offset: int = crop.stem_frame(count)
 	if not is_watered(cell) and _growth_elapsed.get(cell, 0.0) <= 0.000001:
 		return offset
 	return offset + (2 if growth_stage(cell) == crop.Stage.MATURE else 1)
@@ -1267,6 +1313,10 @@ func advance_growth(delta: float) -> void:
 		var feed: Fertilizer = _fertilized_cells.get(cell)
 		var reduction := feed.time_reduction_percent if feed != null else 0
 		var gain := delta * (100.0 / (100 - reduction))
+		if season_id == "winter":
+			gain *= crop.winter_growth_multiplier
+		if not crop.seasons.has(season_id) and field_life.covered(cell):
+			gain *= 1.2
 		if has_weed(cell):
 			gain *= weed_rules.growth_multiplier
 		elif weed_states.get(cell) == WeedState.PENDING:
@@ -1319,6 +1369,8 @@ func harvest(cell: Vector2i) -> bool:
 func remove_crop(cell: Vector2i) -> bool:
 	if not _planted_cells.erase(cell):
 		return false
+	if field_life.covered(cell):
+		field_life.sites[cell].folded = true
 	events.finish(self, cell)
 	events.states.erase(cell)
 	weed_states.erase(cell)
@@ -1389,6 +1441,9 @@ func snapshot() -> Dictionary:
 	var block_cells: Array = []
 	for cell: Vector2i in blocks:
 		block_cells.append([cell.x, cell.y])
+	var facilities := []
+	for cell: Vector2i in plot_items:
+		facilities.append({"cell": [cell.x, cell.y], "id": plot_items[cell]})
 	var sprinkler_vertices := []
 	for vertex: Vector2i in sprinklers:
 		sprinkler_vertices.append([vertex.x, vertex.y])
@@ -1432,6 +1487,7 @@ func snapshot() -> Dictionary:
 		"blocks": block_cells,
 		"campfires": fires,
 		"sprinklers": sprinkler_vertices,
+		"plot_items": facilities,
 		"next_chest_id": _next_chest_id,
 		"bench": {"present": bench_bounds.has_area(), "cell": [bench_cell.x, bench_cell.y],
 			"size": [bench_size.x, bench_size.y], "facing": bench_facing},
@@ -1589,6 +1645,17 @@ func validate_snapshot(data: Dictionary, catalog: Dictionary) -> bool:
 			elif not catalog.has(id) or typeof(count) != TYPE_INT or count < 1 or count > catalog[id].max_stack(_stack_limit):
 				return false
 	var bundle_cells: Variant = data.get("bundles", [])
+	var facilities: Variant = data.get("plot_items", [])
+	if not facilities is Array:
+		return false
+	var seen_plots := {}
+	for entry in facilities:
+		if not entry is Dictionary or not _saved_cell(entry.get("cell")) or entry.get("id") not in PLOT_ITEMS:
+			return false
+		var plot := Vector2i(entry.cell[0], entry.cell[1])
+		if not saved_boundary.has_cell(plot) or seen_plots.has(plot):
+			return false
+		seen_plots[plot] = true
 	var vertices: Variant = data.get("sprinklers", [])
 	if not vertices is Array:
 		return false
@@ -1659,6 +1726,9 @@ func restore_snapshot(data: Dictionary, catalog: Dictionary, occupied := {}, pla
 		cleared_meadow[cell] = true
 	boundary = Boundary.new(bed_rect, home, uses_east_lane())
 	boundary.read_saved(data.get("boundary"))
+	plot_items.clear()
+	for entry in data.get("plot_items", []):
+		plot_items[Vector2i(entry.cell[0], entry.cell[1])] = entry.id
 	sprinklers.clear()
 	for pair in data.get("sprinklers", []):
 		sprinklers[Vector2i(pair[0], pair[1])] = true
@@ -2051,6 +2121,8 @@ func remove_chest(cell: Vector2i, inventory: RefCounted) -> bool:
 	return remove_structure(Chest.ITEM, cell, inventory, true, false)
 
 func structure_kind_at(cell: Vector2i) -> String:
+	if plot_items.has(cell):
+		return plot_items[cell]
 	if bench_bounds.has_point(cell_center(cell)):
 		return BENCH_ITEM
 	if chests.has(cell):
@@ -2073,6 +2145,8 @@ func _has_structure(id: String, source: Vector2i) -> bool:
 	return not id.is_empty() and structure_kind_at(source) == id
 
 func structure_move_area(id: String, source: Vector2i, target: Vector2i, rotation: int) -> Rect2i:
+	if id in PLOT_ITEMS:
+		return plot_area(id, target)
 	if id == SPRINKLER_ITEM:
 		return sprinkler_area(target)
 	if id == CABIN_ID:
@@ -2100,6 +2174,8 @@ func structure_move_error(id: String, source: Vector2i, target: Vector2i, standi
 	var shape: Resource = inventory.catalog[id].placement
 	if rotation < 0 or rotation > 3 or (rotation != 0 and not shape.rotatable):
 		return tr("회전할 수 없습니다.")
+	if id in PLOT_ITEMS:
+		return plot_placement_error(id, target, inventory, source)
 	match id:
 		SPRINKLER_ITEM: return sprinkler_placement_error(target, standing, inventory, source)
 		FENCE_ITEM: return fence_placement_error(standing, target, source)
@@ -2112,6 +2188,10 @@ func structure_move_error(id: String, source: Vector2i, target: Vector2i, standi
 func move_structure(id: String, source: Vector2i, target: Vector2i, standing: Vector2i, rotation: int, inventory: RefCounted) -> bool:
 	if not structure_move_error(id, source, target, standing, rotation, inventory).is_empty():
 		return false
+	if id in PLOT_ITEMS:
+		_set_plot_item(source, "")
+		_set_plot_item(target, id)
+		return true
 	match id:
 		CABIN_ID:
 			_set_cabin_origin(structure_move_area(id, source, target, rotation).position)
@@ -2178,6 +2258,8 @@ func structure_removal_error(id: String, cell: Vector2i, inventory: RefCounted, 
 func remove_structure(id: String, cell: Vector2i, inventory: RefCounted, keep: bool, bag_only := true) -> bool:
 	if not structure_removal_error(id, cell, inventory, keep, bag_only).is_empty():
 		return false
+	if id in PLOT_ITEMS:
+		_set_plot_item(cell, "")
 	var expanded: bool = id == Chest.ITEM and chests[cell].store.slots.size() == 24
 	match id:
 		BENCH_ITEM:
@@ -2321,7 +2403,7 @@ func _walk_step(start: Vector2, end: Vector2, vacated: Rect2i, other_feet: Packe
 	if grandmother_home.bounds.intersects(near, true):
 		for outline in grandmother_home.outlines:
 			contact.sweep(start, motion, outline)
-		if not grandmother_home.indoors and not grandmother_home.dog_away:
+		if not grandmother_home.dog_in_kennel and not grandmother_home.dog_away:
 			contact.sweep(start - grandmother_home.dog_foot, motion, _actor_outline)
 	if village_hall.world_bounds.intersects(near):
 		for outline in village_hall.outlines:

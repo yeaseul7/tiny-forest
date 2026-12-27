@@ -1,0 +1,20 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/cooked_food.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/items/cooking/mushroom_jeon.png" id="icon"]
+
+[resource]
+script = ExtResource("item")
+id = "mushroom_jeon"
+display_name = "버섯전"
+description = "쪽파와 표고버섯을 넣어 노릇하게 부쳤어요."
+kind = 8
+sell_price = 46
+icon = ExtResource("icon")
+consumable = true
+stamina_gain = 30
+ingredient = "scallion"
+side_ingredient = "shiitake"
+cook_seconds = 12
+farming_level = 3
+foraging_level = 3

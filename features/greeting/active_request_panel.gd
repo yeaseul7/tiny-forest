@@ -77,7 +77,7 @@ func _refresh() -> void:
 	if _poppy != null and _poppy.stage == _poppy.Stage.FENCE:
 		fence_task = tr("밭 주변에 울타리 설치하기") + "  %d/%d" % [_poppy.fence_count(), _poppy.GOAL]
 	_present($Content/PoppyTitle, $Content/Poppy, tr("뽀삐야! 안돼!"), fence_task)
-	var gift_task := tr("18시부터 부부에게 선물 전달") if _greeting.dinner_gift_planned else ""
+	var gift_task := tr("저녁이나 밤에 부부에게 선물 전달") if _greeting.dinner_gift_planned else ""
 	_present($Content/DinnerTitle, $Content/Dinner, tr("부부의 저녁 초대"), gift_task)
 	var count := 0
 	for heading: Label in [$Content/SetupTitle, $Content/Title, $Content/OrderTitle, $Content/WoodyTitle, $Content/PoppyTitle, $Content/DinnerTitle]:
@@ -89,8 +89,7 @@ func _refresh() -> void:
 			if card.has("until"):
 				var amount: int = _board.available(card)
 				var task := tr("%s %d / %d") % [tr(_inventory.catalog[card.id].display_name), amount, card.qty]
-				if amount == card.qty:
-					task += " · " + tr(_board.PLACES[card.who])
+				task = task.replace(" / ", "\u00a0/\u00a0")
 				lines.append(task)
 		$Content/BoardTitle.visible = not lines.is_empty()
 		$Content/BoardTasks.visible = not lines.is_empty()

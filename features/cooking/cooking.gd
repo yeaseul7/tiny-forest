@@ -42,7 +42,7 @@ func configure(actor: Node2D, items: RefCounted) -> void:
 	%Rest.pressed.connect(_rest)
 	%Start.pressed.connect(_start)
 	%Cancel.pressed.connect(_take.bind(true))
-	for socket: Control in [%Current, %Next, %Later, %Third, %Input, %Output]:
+	for socket: Control in [%Current, %Next, %Later, %Third, %Input, %SideInput, %Output]:
 		socket.get_node("Paper").self_modulate = Color.WHITE
 		socket.get_node("Paper").theme_type_variation = &"BagSlot"
 		socket.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -135,15 +135,32 @@ func _collect() -> void:
 
 func _prepare_dishes() -> void:
 	var first: Food
+	var count := 0
 	var available := 0
+	var paired := false
 	for id in slots:
 		var dish: Food = inventory.catalog[id]
-		var missing: bool = inventory.quantity(dish.ingredient) == 0
+		slots[id].visible = dish.unlocked(inventory)
+		if not slots[id].visible:
+			continue
+		count += 1
+		paired = paired or not dish.side_ingredient.is_empty()
+		var missing: bool = not dish.can_prepare(inventory)
 		if not missing:
 			%Slots.move_child(slots[id], available)
 			available += 1
 			if first == null:
 				first = dish
+	# 해금 후에도 조리법 전체와 재료·조리 버튼이 한 화면에 들어오도록 한다.
+	var compact := count > 6
+	var dense := count > 12 or paired
+	%Slots.columns = 6 if dense else (4 if compact else 3)
+	%Slots.add_theme_constant_override("h_separation", 4 if dense else 8)
+	%Slots.add_theme_constant_override("v_separation", 2 if dense else (4 if compact else 6))
+	for button: Button in slots.values():
+		button.custom_minimum_size = Vector2.ONE * (30 if dense else (36 if compact else 48))
+		button.get_node("Slot").custom_minimum_size = button.custom_minimum_size
+		button.get_node("Slot/Tool").set_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 2 if compact else 5)
 	if first == null:
 		first = inventory.catalog[slots.keys()[0]]
 	_select(first)
@@ -153,7 +170,7 @@ func _select(dish: Food) -> void:
 	selected = dish
 	for id in slots:
 		var food: Food = inventory.catalog[id]
-		slots[id].present_dish(food, inventory.quantity(food.ingredient) > 0, id == dish.id)
+		slots[id].present_dish(food, food.can_prepare(inventory), id == dish.id)
 	_process(0.0)
 
 func _start() -> void:
@@ -221,6 +238,18 @@ func _show_fuel(row: Control, id: String, title: String, seconds: float) -> void
 	add.disabled = grid.raining or count == 0
 	add.accessibility_name = tr("장작 넣기") if id == grid.SPLIT_PRODUCT else tr("숯 넣기")
 
+func _show_material(row: HBoxContainer, item: Resource) -> void:
+	var count: int = inventory.quantity(item.id)
+	var icon: TextureRect = row.get_child(0)
+	var title: Label = row.get_child(1)
+	var amount: Label = row.get_child(2)
+	icon.texture = item.icon
+	title.text = tr(item.display_name)
+	title.clip_text = true
+	title.tooltip_text = title.text
+	amount.text = "%d / 1" % count
+	amount.theme_type_variation = &"UnmetRequirement" if count == 0 else &""
+
 func _show_meal(meal: Meal, active: String, queue: Array) -> void:
 	var lit := not active.is_empty()
 	var cooking := meal != null and not meal.ready
@@ -244,23 +273,31 @@ func _show_meal(meal: Meal, active: String, queue: Array) -> void:
 	%DishName.text = tr(dish.display_name)
 	%Gain.text = "+%d" % dish.stamina_gain
 	%Gain.tooltip_text = tr("체력 회복")
+	var side: Resource = inventory.catalog.get(dish.side_ingredient)
+	var paired := meal == null and side != null
+	if %SideMaterial.visible != paired:
+		%Slots.get_parent().add_theme_constant_override("separation", 3 if paired else 6)
+		%SideMaterial.visible = paired
+	%SideInput.visible = meal != null and side != null
 	if not meal:
-		var count: int = inventory.quantity(crop.id)
-		%Crop.texture = crop.icon
-		%CropName.text = tr(crop.display_name)
-		%Count.text = "%d / 1" % count
-		%Count.theme_type_variation = &"UnmetRequirement" if count == 0 else &""
+		_show_material(%Material, crop)
+		if side:
+			_show_material(%SideMaterial, side)
+		var enough := dish.can_prepare(inventory)
 		var duration := Meal.seconds_for(selected.cook_seconds, queue)
 		%Seconds.text = tr("%s초") % String.num(duration, 1).trim_suffix(".0")
 		%Seconds.tooltip_text = tr("조리 시간")
-		%Start.disabled = count == 0 or not lit
-		%Start.text = tr("요리하기") if count else tr("재료 부족")
+		%Start.disabled = not enough or not lit
+		%Start.text = tr("요리하기") if enough else tr("재료 부족")
 		return
 	if was_cancelling and not cooking:
 		%Recipes.grab_focus()
 	%Recipes.text = tr("가져가기")
 	%Input/Tool.texture = crop.icon
 	%Input.tooltip_text = tr(crop.display_name)
+	if side:
+		%SideInput/Tool.texture = side.icon
+		%SideInput.tooltip_text = tr(side.display_name)
 	%Output/Tool.texture = meal.food.icon
 	%Output.tooltip_text = tr(meal.food.display_name)
 	%Output/Paper.theme_type_variation = &"SelectedBagSlot" if meal.ready and not meal.burnt else &"BagSlot"

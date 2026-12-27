@@ -5,7 +5,7 @@ const GroundShadow := preload("res://features/farm/ground_shadow.gd")
 const SMOKE := preload("res://assets/effects/field_motion/frames.tres")
 const EMBERS := preload("res://assets/effects/life/kiln_coals.png")
 const WINDOWS := [Vector2(-13, -10), Vector2(13, -10), Vector2(-13, -5), Vector2(13, -5)]
-const IDS := ["nursery", "greenhouse", "kiln", "dryer", "seed_press"]
+const IDS := ["nursery", "greenhouse", "expanded_greenhouse", "hotbed", "kiln", "dryer", "seed_press"]
 const WORK_SECONDS := 0.9
 const RESULT_SECONDS := 1.1
 static var _roots: Dictionary[Texture2D, PackedInt32Array] = {}
@@ -39,8 +39,8 @@ func setup(base: Sprite2D, id: String) -> void:
 	base.add_child(self)
 	set_process(false)
 	match id:
-		"nursery", "greenhouse":
-			for i in (1 if id == "nursery" else 4):
+		"nursery", "greenhouse", "expanded_greenhouse", "hotbed":
+			for i in preload("res://features/progression/life_field.gd").CAPACITY[id]:
 				_parts.append(_part())
 			if id == "greenhouse":
 				# 4개의 작물을 유리 안에 넣고 문과 창틀을 원래 위치에 덮는다.
@@ -82,8 +82,8 @@ func _ready_mark(show_mark: bool, point: Vector2) -> void:
 
 func refresh(site: Dictionary, catalog: Dictionary, now: float) -> void:
 	match _id:
-		"nursery", "greenhouse":
-			var tray := _id == "nursery"
+		"nursery", "greenhouse", "expanded_greenhouse", "hotbed":
+			var tray := _id in ["nursery", "hotbed"]
 			var ready := false
 			for i in _parts.size():
 				var plant := _parts[i]
@@ -134,8 +134,18 @@ func _show_plant(plant: Sprite2D, sheet: Texture2D, stage: int, index: int, tray
 		for i in 5:
 			roots.append(image.get_region(Rect2i(i * side, 0, side, side)).get_used_rect().end.y)
 		_roots[sheet] = roots
-	var foot: Vector2 = Vector2(0, -11) if tray else WINDOWS[index]
-	var zoom := 1.15 if tray else 0.37
+	var foot := Vector2(0, -11)
+	var zoom := 1.15
+	if _id == "expanded_greenhouse":
+		# 전면 유리 안쪽에 네 포기씩 세 줄로 표시한다.
+		foot = Vector2(-16 + 11 * (index % 4), -18 + 7 * floori(index / 4.0))
+		zoom = 0.24
+	elif _id == "greenhouse":
+		foot = WINDOWS[index]
+		zoom = 0.37
+	elif _id == "hotbed":
+		foot.y = -7
+		zoom = 0.8
 	plant.scale = Vector2.ONE * zoom
 	plant.position = (foot - Vector2(side * 0.5, _roots[sheet][stage]) * zoom).round()
 	plant.modulate = Color(0.83, 0.93, 0.84) if not tray and index < 2 else Color.WHITE

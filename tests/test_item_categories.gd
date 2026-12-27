@@ -38,7 +38,7 @@ func run() -> void:
 		counts[group][3] += int(recipe.available)
 		if recipe.listed_in_shop and recipe.available:
 			counts[group][0] += 1
-	check(counts.values() == [[23, 0, 26, 1], [7, 0, 9, 4], [0, 40, 40, 0], [2, 11, 28, 5], [3, 0, 26, 14], [1, 0, 13, 4]], "구매·판매·가방·제작대 분류별 수량 %s" % str(counts))
+	check(counts.values() == [[38, 0, 48, 2], [7, 0, 14, 9], [0, 70, 70, 0], [2, 63, 84, 18], [7, 0, 45, 29], [1, 30, 32, 12]], "구매·판매·가방·제작대 분류별 수량 %s" % str(counts))
 	check(inv.unlock_label("sprinkler") == "농사 Lv.4" and inv.unlock_label("chair").is_empty() and inv.unlock_label("gate").is_empty(), "설치물마다 실제 해금 조건 표시")
 	check(inv.unlock_label("camp_bed").is_empty() and inv.unlock_label("hoe").is_empty(), "기본 물건과 공통 품목은 조건 생략")
 	for id in ["axe", "spinach", "wood", "vine"]:
@@ -77,9 +77,28 @@ func run() -> void:
 	bench.open()
 	tabs = bench.get_node("%Tabs")
 	tabs.select("설치물")
-	check(not tabs.filter_menu.visible and not bench.slots.has("recipe_chair"), "숨은 나무 의자는 분류 수량에서도 제외")
+	check(tabs.filter_menu.visible and not bench.slots.has("recipe_chair"), "미습득 설치물은 분류에 포함하고 완성품 전용 나무 의자는 제외")
 	tabs.select(Groups.ALL)
 	check(not bench.selected.is_empty() and not tabs.filter_menu.visible, "제작대 초기화")
+	var craftable: int = inv.progression.recipes.values().filter(func(r): return r.available).size()
+	check(bench.slots.size() == craftable, "첫 제작대에 제작 가능한 모든 품목 표시")
+	for recipe in inv.progression.recipes.values():
+		check(bench.slots.has(recipe.id) == recipe.available, recipe.id + " 제작 가능 여부로 진열")
+		if not recipe.available:
+			continue
+		var slot = bench.slots[recipe.id]
+		var locked: bool = not inv.progression.learned.has(recipe.id)
+		check(slot.visible and slot.get_node("Slot/Lock").visible == locked, recipe.id + " 습득 여부에 따라 잠금")
+		if locked:
+			check(not slot.get_node("Slot").source.is_empty(), recipe.id + " 습득 경로 제공")
+	check_route(bench, "recipe_mattock", ["농사 Lv.2 필요", "농장 상점", "90원"])
+	check_route(bench, "recipe_twig_bundle", ["채집 Lv.2 필요", "농장 상점", "무료 제작법"])
+	check_route(bench, "recipe_chopping_block", ["텐트 설치 · 첫 벌목", "목공소에서 우디와 대화"])
+	check_route(bench, "recipe_hive", ["채집 Lv.5 필요", "자동 습득"])
+	check_route(bench, "recipe_plank", ["우디의 목공소", "50원"])
+	check(inv.progression.learn_recipe("recipe_plank"), "목공소 도면 습득")
+	var plank = bench.slots.recipe_plank
+	check(not plank.get_node("Slot/Lock").visible and plank.get_node("Slot").source.is_empty() and plank.get_node("Slot").price.is_empty(), "습득 즉시 잠금과 구매 안내 제거")
 	inv.add_item("twig", 2)
 	inv.add_item("pebble")
 	tabs.select("도구")
@@ -91,7 +110,10 @@ func run() -> void:
 	bench.close()
 	await shop._enter()
 	shop._open_trade(shop.Page.BUY)
-	check(shop.slots.size() == 36 and not shop.slots.has("watering_can") and not shop.slots.has("felling_axe") and not shop.slots.has("wooden_chest"), "판매 대상 보존")
+	var buy_count := 0
+	for group: String in counts:
+		buy_count += counts[group][0]
+	check(shop.slots.size() == buy_count and not shop.slots.has("watering_can") and not shop.slots.has("felling_axe") and not shop.slots.has("wooden_chest"), "판매 대상 보존")
 	var all_products: Array = shop.slots.keys()
 	var grouped: Array = []
 	for group: String in Groups.BUY.slice(1):
@@ -109,11 +131,17 @@ func run() -> void:
 	shop.categories.filter_menu.get_popup().index_pressed.emit(2)
 	check(shop.slots.size() == 3 and shop.categories.filter_menu.visible, "분류 선택 후에도 메뉴 유지")
 	shop.categories.filter_menu.get_popup().index_pressed.emit(0)
-	check(shop.slots.size() == 23 and shop.categories.category == "재배", "세부 분류만 해제")
+	check(shop.slots.size() == counts["재배"][0] and shop.categories.category == "재배", "세부 분류만 해제")
+	check(inv.add_item("raspberry_jam"), "판매용 산딸기 잼 준비")
 	shop._open_trade(shop.Page.SELL)
-	check(shop.categories.get_child_count() == 3 and not shop.categories.filter_menu.visible, "판매 전환 시 초기화")
+	check(shop.categories.get_child_count() == Groups.SELL.size() and not shop.categories.filter_menu.visible, "판매 전환 시 초기화")
 	shop.categories.select("수확물")
 	check(shop.slots.keys() == ["spinach"] and not shop.detail_view.get_node("%UnlockFact").visible, "보유한 작물 판매에는 해금 조건 생략")
+	shop.categories.select("음식")
+	check(shop.slots.keys() == ["raspberry_jam"] and shop.detail_view.get_node("%HarvestPrice").text == "16원", "음식 분류의 산딸기 잼과 판매 단가")
+	var before_sale: int = inv.money
+	shop.controls.get_node("%Submit").pressed.emit()
+	check(inv.quantity("raspberry_jam") == 0 and inv.money == before_sale + 16 and shop.slots.is_empty(), "음식 판매 즉시 정산과 목록 갱신")
 	shop.categories.select(Groups.ALL)
 	check(shop.slots.has("wood") and shop.slots.has("spinach"), "전체 판매 목록 복귀")
 	shop._back()
@@ -149,15 +177,24 @@ func run() -> void:
 		for id in bench.slots:
 			if bench.slots[id].visible:
 				by_group.append(id)
-	check(by_group.size() == 32 and by_group.all(func(id): return by_group.count(id) == 1), "32개 제작법의 단일 분류")
+	check(by_group.size() == craftable and by_group.all(func(id): return by_group.count(id) == 1), "제작 가능한 모든 도면은 한 분류에만 표시")
 	tabs.select("설치물")
 	check(tabs.filter_menu.visible, "승급 후 설치물 세부 분류 표시")
 	tabs.set_subgroup("가구·보관")
-	check(bench.slots.recipe_chair.visible and bench.slots.recipe_wooden_chest.visible and not bench.slots.recipe_wooden_fence.visible, "벌목과 설치 가구를 함께 표시")
-	bench._select("recipe_chair")
+	check(not bench.slots.has("recipe_chair") and bench.slots.recipe_wooden_chest.visible and not bench.slots.recipe_wooden_fence.visible, "구매 전용 가구는 승급 후에도 제외")
+	bench._select("recipe_wooden_chest")
 	check(not bench.get_node("%Unlock").visible, "옛 제작법에 폐지한 레벨을 표시하지 않음")
 	bench.close()
 	game.queue_free()
 	await process_frame
 	print("공통 분류 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(int(failures > 0))
+
+func check_route(bench: Control, id: String, expected: Array) -> void:
+	bench._select(id)
+	check(bench.get_node("%Make").disabled and not bench.job.start(id, 1), id + " 미습득 제작 차단")
+	for control in [bench.slots[id], bench.get_node("%Result")]:
+		var tip: Control = control._make_custom_tooltip(control.tooltip_text)
+		var words := tip.find_children("*", "Label", true, false).map(func(label): return label.text)
+		check(expected.all(func(word): return words.has(word)), id + " 툴팁 " + str(words))
+		tip.free()

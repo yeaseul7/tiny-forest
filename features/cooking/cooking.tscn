@@ -191,6 +191,11 @@ theme_override_constants/separation = 8
 unique_name_in_owner = true
 custom_minimum_size = Vector2(48,48)
 
+[node name="SideInput" parent="Menu/Choices/Cards/Kitchen/Body/Flow/Process" instance=ExtResource("socket")]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(48,48)
+
 [node name="Heat" type="ProgressBar" parent="Menu/Choices/Cards/Kitchen/Body/Flow/Process"]
 unique_name_in_owner = true
 size_flags_horizontal = 3
@@ -220,20 +225,24 @@ autowrap_mode = 3
 
 [node name="Clock" type="TextureRect" parent="Menu/Choices/Cards/Kitchen/Body/Summary"]
 unique_name_in_owner = true
+size_flags_vertical = 4
 stretch_mode = 4
 texture = ExtResource("clock")
 
 [node name="Seconds" type="Label" parent="Menu/Choices/Cards/Kitchen/Body/Summary"]
 unique_name_in_owner = true
+size_flags_vertical = 4
 
 [node name="Sprout" type="TextureRect" parent="Menu/Choices/Cards/Kitchen/Body/Summary"]
 unique_name_in_owner = true
+size_flags_vertical = 4
 custom_minimum_size = Vector2(18, 18)
 stretch_mode = 4
 texture = ExtResource("sprout")
 
 [node name="Gain" type="Label" parent="Menu/Choices/Cards/Kitchen/Body/Summary"]
 unique_name_in_owner = true
+size_flags_vertical = 4
 theme_type_variation = &"OfferGain"
 
 [node name="Material" type="HBoxContainer" parent="Menu/Choices/Cards/Kitchen/Body"]
@@ -251,6 +260,24 @@ unique_name_in_owner = true
 size_flags_horizontal = 3
 
 [node name="Count" type="Label" parent="Menu/Choices/Cards/Kitchen/Body/Material"]
+unique_name_in_owner = true
+
+[node name="SideMaterial" type="HBoxContainer" parent="Menu/Choices/Cards/Kitchen/Body"]
+visible = false
+unique_name_in_owner = true
+theme_override_constants/separation = 7
+
+[node name="SideCrop" type="TextureRect" parent="Menu/Choices/Cards/Kitchen/Body/SideMaterial"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(21, 21)
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SideCropName" type="Label" parent="Menu/Choices/Cards/Kitchen/Body/SideMaterial"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+
+[node name="SideCount" type="Label" parent="Menu/Choices/Cards/Kitchen/Body/SideMaterial"]
 unique_name_in_owner = true
 
 [node name="Start" type="Button" parent="Menu/Choices/Cards/Kitchen/Body"]

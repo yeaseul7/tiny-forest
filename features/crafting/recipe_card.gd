@@ -31,12 +31,12 @@ func _paint() -> void:
 func refresh(inventory: RefCounted, recipe: Resource, craft_error: String) -> void:
 	var learned: bool = inventory.progression.learned.has(recipe.id)
 	requirement = "" if learned else inventory.purchase_lock_reason(recipe.id)
-	var locked := not requirement.is_empty()
-	paper = &"locked" if locked else (&"learned" if learned else &"available")
+	var locked := not learned
+	paper = &"locked" if locked else &"learned"
 	$Slot/Lock.visible = locked
 	var tint: ShaderMaterial = $Slot/Tool.material
 	var ready := learned and craft_error.is_empty()
-	tint.set_shader_parameter("saturation", 0.40 if locked else (1.0 if ready else (0.75 if learned else 0.55)))
+	tint.set_shader_parameter("saturation", 0.40 if locked else (1.0 if ready else 0.75))
 	tint.set_shader_parameter("brightness", 0.90 if locked else (1.0 if ready else 0.91))
 	_paint()
 	$Slot.present(recipe, inventory, requirement)

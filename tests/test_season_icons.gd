@@ -67,7 +67,7 @@ func run() -> void:
 		for frame in 3:
 			await process_frame
 		check(date.text == expected[locale] and icon.texture == Icons.TEXTURES.winter, locale + "의 겨울 마지막 날")
-		check(time.text == morning[locale] and calendar.accessibility_description == "06:00" and paper.get_global_rect().encloses(time.get_global_rect()) and not time.get_global_rect().intersects(date.get_global_rect()), locale + " 시간대와 날짜의 배치 및 정확한 시각 접근성")
+		check(time.text == morning[locale] and calendar.accessibility_description == morning[locale] and paper.get_global_rect().encloses(time.get_global_rect()) and not time.get_global_rect().intersects(date.get_global_rect()), locale + " 시간대와 날짜의 배치 및 시간대 접근성")
 		check(paper.get_global_rect().encloses(date.get_global_rect()) and date.size.x >= date.get_minimum_size().x and paper.get_global_rect().end.x <= help.get_global_rect().position.x - 6, locale + " 긴 날짜의 여백과 도움말 간격")
 	var controls = game.get_node("HUD/Controls")
 	for index in controls.UiScale.OPTIONS.size():

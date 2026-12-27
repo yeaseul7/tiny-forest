@@ -1,0 +1,20 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/cooked_food.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/items/cooking/mixed_fruit_syrup.png" id="icon"]
+
+[resource]
+script = ExtResource("item")
+id = "mixed_fruit_syrup"
+display_name = "혼합 과일청"
+description = "포도와 머루를 함께 졸여 향이 진해요."
+kind = 8
+sell_price = 90
+icon = ExtResource("icon")
+consumable = true
+stamina_gain = 30
+ingredient = "grape"
+side_ingredient = "wild_grape"
+cook_seconds = 12
+farming_level = 7
+foraging_level = 6

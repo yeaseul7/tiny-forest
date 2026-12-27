@@ -169,6 +169,23 @@ func check_farm_regrowth(game) -> void:
 	var grown: Array = grid.regrown_trees.keys().filter(func(c: Vector2i) -> bool: return not before.has(c))
 	check(grown.all(func(c: Vector2i) -> bool: return not grid.home.has_point(c)), "농장 안에는 나무가 다시 자라지 않음")
 
+func check_tree_visibility(view, trees: Dictionary, pixel: float) -> void:
+	check(not trees.is_empty(), "가림 검사 대상 나무 존재")
+	if trees.is_empty():
+		return
+	var cell: Vector2i = trees.keys()[0]
+	var tree: Sprite2D = trees[cell]
+	var behind := tree.position - Vector2(0, 30) * pixel
+	view.update_tree_visibility(behind, 0.06)
+	check(tree.modulate.a < 1.0 and tree.modulate.a > view.TREE_BEHIND_ALPHA, "나무 뒤에서 서서히 투명해짐")
+	view.show_tree_grip(cell, 0.0)
+	view.update_tree_visibility(behind, 0.2)
+	check(is_equal_approx(tree.modulate.a, view.TREE_BEHIND_ALPHA), "벌목 중 분리된 나뭇잎도 반투명 유지")
+	view.update_tree_visibility(tree.position + Vector2.DOWN * pixel, 0.08)
+	check(tree.modulate.a > view.TREE_BEHIND_ALPHA and tree.modulate.a < 1.0, "나무 앞에서 천천히 복원")
+	view.update_tree_visibility(tree.position + Vector2.RIGHT * 80 * pixel, 0.3)
+	check(tree.modulate.a == 1.0, "가림 해제 후 불투명 복원")
+
 func run() -> void:
 	var game = preload("res://game/main.tscn").instantiate()
 	root.add_child(game)
@@ -180,7 +197,8 @@ func run() -> void:
 	var inv = game.inventory
 	var shop = game.get_node("HUD/SeedShop")
 	var bag = game.get_node("HUD/Inventory")
-	var tool = inv.catalog.axe.tilling_tool
+	check_tree_visibility(view, view._trees, grid.tile_size / 32.0)
+	check_tree_visibility(view, view.forest_trees, grid.tile_size / 32.0)
 	var amount: int = grid.tree_definition.yield_quantity
 	check(amount == 3, "나무 한 그루의 목재 수량은 3개")
 	var cell: Vector2i = young_trees(grid)[0]
@@ -199,7 +217,7 @@ func run() -> void:
 	inv.money = 50
 	inv.changed.emit()
 	await process_frame
-	check(shop.detail_view.get_node("%DetailSubtitle").text == tool.purpose and shop.detail_view.get_node("%SeedPrice").text == "50원", "농기구 목록과 가격")
+	check(shop.detail_view.get_node("%DetailName").text == inv.catalog.axe.display_name and shop.detail_view.get_node("%SeedPrice").text == "50원", "손도끼 이름과 가격")
 	check_tooltip(shop.slots.axe)
 	await capture("axe_shop")
 	shop.controls.get_node("%Submit").pressed.emit()
@@ -513,6 +531,6 @@ func run() -> void:
 	var big_cell := check_big_tree(game, player, work, inv)
 	await check_stump_uproot(game, cell, foot, saved_stump, big_cell)
 	check_farm_regrowth(game)
-	game.free()
+	await preload("res://tests/work_fixture.gd").finish_scene(game)
 	print("벌목 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(1 if failures else 0)

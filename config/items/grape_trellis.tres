@@ -1,0 +1,20 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/grape_trellis.png" id="icon"]
+[ext_resource type="Script" path="res://config/item_definition.gd" id="item"]
+[ext_resource type="Script" path="res://config/placement_shape.gd" id="shape"]
+
+[sub_resource type="Resource" id="placement"]
+script = ExtResource("shape")
+tiles = Vector2i(1, 1)
+
+[resource]
+script = ExtResource("item")
+id = "grape_trellis"
+display_name = "포도 시렁"
+description = "같은 칸의 포도 재성장 시간이 20% 줄어요. 좌우로 이어져요."
+kind = 5
+placement = SubResource("placement")
+icon = ExtResource("icon")
+buy_price = 90
+consumable = true

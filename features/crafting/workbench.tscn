@@ -112,22 +112,12 @@ custom_minimum_size = Vector2(48, 48)
 size_flags_vertical = 4
 mouse_filter = 0
 
-[node name="Summary" type="VBoxContainer" parent="Frame/Margin/Layout/Body/Paper/Detail/Product"]
-size_flags_horizontal = 3
-alignment = 1
-theme_override_constants/separation = 2
-
-[node name="Title" type="Label" parent="Frame/Margin/Layout/Body/Paper/Detail/Product/Summary"]
+[node name="Title" type="Label" parent="Frame/Margin/Layout/Body/Paper/Detail/Product"]
 unique_name_in_owner = true
 size_flags_horizontal = 3
+size_flags_vertical = 4
 autowrap_mode = 3
 theme_type_variation = &"PageTitle"
-max_lines_visible = 2
-text_overrun_behavior = 3
-
-[node name="Description" type="Label" parent="Frame/Margin/Layout/Body/Paper/Detail/Product/Summary"]
-unique_name_in_owner = true
-autowrap_mode = 3
 max_lines_visible = 2
 text_overrun_behavior = 3
 
@@ -210,6 +200,7 @@ text = "제작 취소"
 theme_type_variation = &"QuantityButton"
 
 [node name="Chime" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
 unique_name_in_owner = true
 stream = ExtResource("chime")
 volume_db = -10.0

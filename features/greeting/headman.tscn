@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/npcs/village_headman.png" id="headman"]
 [ext_resource type="Texture2D" path="res://assets/player/shadow.png" id="shadow"]
 [ext_resource type="Script" path="res://features/greeting/headman.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/ui/skill_unread_bubble.png" id="request_marker"]
+[ext_resource type="PackedScene" path="res://features/greeting/request_marker.tscn" id="request_marker"]
 
 [ext_resource type="Script" path="res://features/greeting/resident_visit.gd" id="visit"]
 
@@ -31,11 +31,9 @@ script = ExtResource("motion")
 stride_frames = ExtResource("body")
 pose_frames = ExtResource("poses")
 
-[node name="RequestMarker" type="Sprite2D" parent="."]
-visible = false
-z_index = 2
-position = Vector2(4, -52)
-texture = ExtResource("request_marker")
+[node name="RequestMarker" parent="." instance=ExtResource("request_marker")]
+position = Vector2(0, -55)
+scale = Vector2(0.75, 0.75)
 
 [node name="Visit" type="Node" parent="."]
 script = ExtResource("visit")

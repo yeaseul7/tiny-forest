@@ -30,11 +30,11 @@ func run() -> void:
 	key(KEY_SPACE)
 	check(not panel.visible, "멀리서는 클릭과 Space로 말을 걸 수 없음")
 	stand(game.grid.bed_rect.position + Vector2i.LEFT * 2)
-	game.calendar.played_seconds = home.OUTING_START - 1.0
+	game.calendar.played_seconds = 0.0
 	game._process(2.0)
-	check(home.facing == &"seated" and home.foot == home.origin + home.SEAT * home.pixel, "첫날 산책 시작 시각을 지나도 집 앞 평상에 머무름")
-	var minute: float = game.calendar.HOUR_SECONDS / 60.0
-	game.calendar.played_seconds = game.calendar.DINNER_INVITATION_START - minute
+	check(home.facing == &"seated" and home.foot == home.origin + home.SEAT * home.pixel, "첫날 아침에는 집 앞 평상에 머무름")
+	var minute: float = (game.calendar.AFTERNOON_START - game.calendar.DAYLIGHT_START) / 300.0
+	game.calendar.played_seconds = game.calendar.AFTERNOON_START - minute
 	game._process(0.0)
 	check(not game._dinner_due() and home.foot == porch - Vector2.DOWN * 14 * home.pixel and not panel.visible, "14:59에는 평상에서 대기")
 	game._process(minute)
@@ -283,7 +283,7 @@ func check_meal(before_meal: Vector2, bring_chest: bool) -> void:
 	var doorstep := player.position
 	player.stamina.restore(45)
 	if not bring_chest:
-		game.calendar.played_seconds = game.calendar.EVENING_START - game.calendar.HOUR_SECONDS / 60.0
+		game.calendar.played_seconds = game.calendar.EVENING_START - 1.0
 		key(KEY_SPACE)
 		if iris.mask.visible:
 			await finish_transition(iris)
@@ -293,7 +293,7 @@ func check_meal(before_meal: Vector2, bring_chest: bool) -> void:
 		check(speech.get_parsed_text() == tr(Dialogue.PREPARING_DINNER) and not room.dining, "실내에서 말을 걸면 저녁 시간 안내")
 		key(KEY_SPACE)
 		check(home.expecting_guest and not game.affinity.answered("couple_gift") and player.stamina.current == 45, "일찍 방문해도 약속 유지, 선물과 보상 보류")
-		game._process(game.calendar.HOUR_SECONDS / 60.0)
+		game._process(1.0)
 		check(game.calendar.hour == 18.0 and not room.dining, "18시가 되어도 강제로 식사하지 않음")
 	key(KEY_SPACE)
 	check(iris.get_node("DoorSound").playing == bring_chest, "식사 시작 시 현관을 통과할 때만 문소리 재생")

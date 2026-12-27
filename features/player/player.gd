@@ -125,7 +125,7 @@ func finish_dialogue() -> void:
 	_clear_movement_input()
 	greeting_open = false
 
-func _can_sit() -> bool:
+func _can_rest_in_field() -> bool:
 	if interaction_blocked or is_moving or $Tilling.is_working() or placement == null or placement.editing or placement.active():
 		return false
 	return true
@@ -134,7 +134,7 @@ func can_rest_at(cell: Vector2i) -> bool:
 	return grid.campfires.get(cell, 0.0) > 0.0 and not grid.raining and occupied_cell().distance_squared_to(cell) == 1 and not grid.crosses_fence(position, grid.cell_center(cell))
 
 func nearby_fire() -> Vector2i:
-	if not _can_sit() or grid.campfires.is_empty():
+	if not _can_rest_in_field() or grid.campfires.is_empty():
 		return NO_FIRE
 	for direction: Vector2i in [facing, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 		var cell := occupied_cell() + direction
@@ -145,14 +145,14 @@ func nearby_fire() -> Vector2i:
 func sit_by_fire(cell := NO_FIRE) -> bool:
 	if cell == NO_FIRE:
 		cell = nearby_fire()
-	if not _can_sit() or cell == NO_FIRE or not can_rest_at(cell):
+	if not _can_rest_in_field() or cell == NO_FIRE or not can_rest_at(cell):
 		return false
 	_rest_fire = cell
 	_begin_rest()
 	return true
 
 func sit_on_ground() -> bool:
-	if not _can_sit():
+	if not _can_rest_in_field():
 		return false
 	on_ground = true
 	$Visual.speed_scale = 1.0
@@ -180,6 +180,8 @@ func advance_rest(delta: float, sleeping: bool) -> void:
 		mode = Stamina.Rest.GROUND
 	elif is_seated:
 		mode = Stamina.Rest.BENCH
+	elif _can_rest_in_field():
+		mode = Stamina.Rest.STANDING
 	stamina.rest(delta, mode)
 
 func holds_skewer(cell: Vector2i) -> bool:
@@ -190,7 +192,7 @@ func check_fire() -> void:
 		stand_up()
 
 func can_sit_on_bench() -> bool:
-	if not _can_sit():
+	if not _can_rest_in_field():
 		return false
 	var cell := occupied_cell() + facing
 	if grid.yard_props.get(cell, "") != "bench" and not grid.field_life.seat(cell):

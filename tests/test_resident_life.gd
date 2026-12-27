@@ -104,7 +104,7 @@ func check_memories() -> void:
 	for id in Affinity.RESIDENTS:
 		for day in range(9, 40):
 			model.daily(id, "talk", day)
-	clock.played_seconds = clock.DAY_SECONDS * 39 + 4 * clock.HOUR_SECONDS
+	clock.played_seconds = clock.DAY_SECONDS * 39 + clock.DAYLIGHT_START
 	for id in Affinity.RESIDENTS:
 		check(life.greet(id) == Life.Lines["hi." + id + ".5"], "최고 단계 인사 " + id)
 		var host: String = "shop" if id == "shopkeeper" else id

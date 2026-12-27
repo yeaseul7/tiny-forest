@@ -1,8 +1,5 @@
 extends AnimatedSprite2D
 
-# 물뿌리개 원화에서 물줄기가 땅에 닿는 지점. 아래·왼쪽·오른쪽·위 순서.
-const WATER_CONTACTS := [Vector2(59, 93), Vector2(9, 84), Vector2(65, 84), Vector2(59, 75)]
-
 var _work_frame: int:
 	get: return frame
 var _working: bool:
@@ -11,6 +8,8 @@ var _direction: int:
 	get: return ["down", "left", "right", "up"].find(String(animation).get_slice("_", 1))
 
 var _item: Resource
+const Forest := preload("res://features/progression/forest_forage.gd")
+const Autumn := preload("res://features/progression/autumn_forage.gd")
 const Orchard := preload("res://features/progression/orchard.gd")
 const PICK_SECONDS := 0.42
 var _pick_left := 0.0
@@ -43,7 +42,19 @@ func _orchard_pose(direction: Vector2i, moving: bool, body: AnimatedSprite2D) ->
 	if moving and body.frame % 2 == 0:
 		hand += Vector2(-direction.x * 5, -1)
 	position = body.position + (hand * unit).round()
-	if basket:
+	if _item.id == Forest.SPADE:
+		var side := -1 if direction == Vector2i.LEFT or direction == Vector2i.UP else 1
+		scale = Vector2(side if _pick_left > 0 else 1, 1) * unit * 0.74
+		offset = Vector2(6, 8) if _pick_left > 0 else Vector2(0, 6)
+		rotation = -side * (0.24 - pick * 0.35)
+		position += (Vector2(direction) * pick * unit * 11).round()
+	elif _item.id == Autumn.RAKE:
+		var side := float(direction.x if direction.x != 0 else (1 if direction.y > 0 else -1))
+		offset = Vector2(0, 12)
+		scale = Vector2.ONE * unit * 0.78
+		rotation = -side * (0.42 + pick * 0.48)
+		position += (Vector2(direction) * pick * unit * 9).round()
+	elif basket:
 		offset = Vector2(0 if _item.id == Orchard.FORAGE_BASKET else 2, 11)
 		scale = Vector2.ONE * unit * 0.51
 		position.y -= roundf(pick * 5 * unit)
@@ -57,7 +68,9 @@ func _orchard_pose(direction: Vector2i, moving: bool, body: AnimatedSprite2D) ->
 		actor.move_child(self, body.get_index())
 
 func sync_visual(item: Resource, direction: Vector2i, moving: bool, working: bool, body: AnimatedSprite2D) -> void:
-	$WaterSplash.hide()
+	var pouring: bool = working and item != null and item.id == "watering_can" and body.frame in [2, 3, 4]
+	if not pouring:
+		$WaterSplash.clear()
 	if item != _item or working:
 		_pick_left = 0.0
 	rotation = 0.0
@@ -70,7 +83,7 @@ func sync_visual(item: Resource, direction: Vector2i, moving: bool, working: boo
 	if sprite_frames == null:
 		hide()
 		return
-	if item.id in [Orchard.BASKET, Orchard.POLE, Orchard.FORAGE_BASKET]:
+	if item.id in [Orchard.BASKET, Orchard.POLE, Orchard.FORAGE_BASKET, Autumn.RAKE, Forest.SPADE]:
 		if working:
 			hide()
 		else:
@@ -103,12 +116,19 @@ func sync_visual(item: Resource, direction: Vector2i, moving: bool, working: boo
 		actor.move_child(self, body.get_index())
 	if working:
 		visible = item.work_texture != null
-		if item.id == "watering_can" and frame >= 2 and frame <= 4:
-			# 빗방울 시트의 뒤 두 칸만 사용해 물줄기 끝에서 작게 튀었다 내려오게 한다.
-			var phase := body.frame_progress
-			$WaterSplash.position = WATER_CONTACTS[_direction] - item.work_foot + Vector2.UP * sin(phase * PI) * 3.0
-			$WaterSplash.frame = 2 if phase < 0.3 else 3
-			$WaterSplash.show()
+		if pouring:
+			var cell: Vector2i = actor.get_node("Tilling").work_cell
+			var center: Vector2 = actor.grid.cell_center(cell)
+			var ground: Vector2 = $WaterSplash.contact(center - actor.position, actor.grid.tile_size, direction)
+			if behind:
+				var grip: Vector2 = $WaterSplash.GRIPS[frame - 2] - item.work_foot
+				rotation = $WaterSplash.TILTS[frame - 2]
+				position += (grip - grip.rotated(rotation)) * scale
+			# 물뿌리개를 기울여도 낙하지점과 중력 방향은 지면을 기준으로 유지한다.
+			$WaterSplash.position = transform.affine_inverse() * ground
+			$WaterSplash.rotation = -rotation
+			$WaterSplash.pour(cell, (ground - body.position) / scale, item.work_foot,
+					_direction, frame - 2, body.frame_progress)
 
 func _grip_shift(body: AnimatedSprite2D, working: bool) -> Vector2:
 	var art: Resource = body.get("art")

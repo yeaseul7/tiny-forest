@@ -7,21 +7,14 @@ static func finish_walk(game: Node) -> void:
 	game._process(0.0)
 	player.is_moving = false
 
-# 희귀 수확처럼 연출과 함께 사라지는 노드도 포함한다. 반복 음악은 기다리지 않는다.
+# 게임 종료와 같은 방식으로 반복음, 일회성 효과음, 위치 기반 소리를 함께 정리한다.
 static func finish_scene(game: Node) -> void:
+	const Shutdown := preload("res://game/audio_shutdown.gd")
 	var tree := game.get_tree()
-	for sound in game.find_children("*", "AudioStreamPlayer", true, false):
-		if not is_instance_valid(sound):
-			continue
-		if sound.stream is AudioStreamWAV:
-			if sound.stream.loop_mode != AudioStreamWAV.LOOP_DISABLED:
-				continue
-		elif not sound.stream is AudioStreamMP3 or sound.stream.loop:
-			continue
-		while is_instance_valid(sound) and sound.playing and not sound.stream_paused:
-			await tree.process_frame
+	var pending := Shutdown.stop_players(game)
 	game.queue_free()
 	await tree.process_frame
+	await Shutdown.wait_for_release(tree, pending)
 
 static func advance_to_season(game: Node, season_id: String) -> void:
 	var calendar = game.calendar

@@ -372,23 +372,14 @@ msgstr "%d min"
 msgid "%d분 %d초"
 msgstr "%d min %d s"
 
+msgid "보유"
+msgstr "Owned"
+
 msgid "보유 %d개"
 msgstr "Owned: %d"
 
-msgid " · %d등급까지"
-msgstr " · Up to grade %d"
-
-msgid "%s · 성장 시간 %s 단축"
-msgstr "%s · Growth time −%s"
-
 msgid "%s 파종"
 msgstr "Plant %s"
-
-msgid "희귀 수확물 · "
-msgstr "Rare produce · "
-
-msgid " · 희귀 %d%%"
-msgstr " · Rare %d%%"
 
 msgid "성장 시간"
 msgstr "Growth time"
@@ -1102,9 +1093,6 @@ msgstr "%d new skill levels"
 msgid "%s %d일차"
 msgstr "%s, Day %d"
 
-msgid "%s Lv.%d 레벨 업!"
-msgstr "%s leveled up to Lv.%d!"
-
 msgid "개간용 괭이"
 msgstr "Clearing mattock"
 
@@ -1478,8 +1466,14 @@ msgstr "Bring %s to the shop"
 msgid "농부"
 msgstr "Farmer"
 
-msgid "%s 건네기"
-msgstr "Deliver %s"
+msgid "건네기"
+msgstr "Hand over"
+
+msgid "완료하기"
+msgstr "Complete"
+
+msgid "납품 확정"
+msgstr "Confirm delivery"
 
 msgid "이벤트 보기"
 msgstr "View event"
@@ -2237,30 +2231,6 @@ msgstr "Goods"
 msgid "필요 재료"
 msgstr "Materials"
 
-msgid "흙을 일구는 도구"
-msgstr "Tills the soil"
-
-msgid "밭을 넓히는 도구"
-msgstr "Expands your field"
-
-msgid "나무를 베는 도구"
-msgstr "Fells trees"
-
-msgid "소지품 12칸 보관"
-msgstr "12 storage slots"
-
-msgid "울타리 %d개 제작"
-msgstr "Makes %d fences"
-
-msgid "장작을 패는 받침대"
-msgstr "For splitting wood"
-
-msgid "작물의 성장을 돕는 비료"
-msgstr "Helps crops grow"
-
-msgid "나뭇가지 %d개 묶음"
-msgstr "Bundle of %d twigs"
-
 msgid "경험치 %d / %d"
 msgstr "XP %d / %d"
 
@@ -2448,12 +2418,6 @@ msgstr "Goodness, I nearly forgot!"
 msgid "자네 주려고 챙겨 온 게 있다네."
 msgstr "I've brought something for you."
 
-msgid "이것저것 만들 일이 많을 테니 요긴하게 쓰게나."
-msgstr "You'll have plenty to make. Put it to good use."
-
-msgid "아, 시금치 씨앗도 좀 챙겨 왔네."
-msgstr "Oh, and I brought some spinach seeds."
-
 msgid "시금치는 처음 농사짓는 사람도 기르기 수월하다네."
 msgstr "Spinach is easy to grow, even for a beginner."
 
@@ -2462,9 +2426,6 @@ msgstr "Well then, I'd best be on my way."
 
 msgid "필요한 게 있으면 언제든 찾아오게나."
 msgstr "Come see me anytime you need a hand."
-
-msgid "이장님의 선물"
-msgstr "Gift from the village head"
 
 msgid "%s %d개 획득"
 msgstr "Received %s × %d"
@@ -2668,8 +2629,8 @@ msgstr "I'll set a little aside for Woody."
 msgid "둘이 다듬으면 손보다 입이 더 바빠지는 겨."
 msgstr "With two of us, our mouths work faster than our hands!"
 
-msgid "그럼 저녁 여섯 시부터 편하게 오세요!"
-msgstr "Come by anytime from six this evening!"
+msgid "그럼 저녁이 되면 편하게 오세요!"
+msgstr "Come on over in the evening!"
 
 msgid "식사에 초대받았는데 빈손으로 가긴 좀 그렇네. 작은 선물이라도 챙겨 갈까?"
 msgstr "They invited me over for a meal. Maybe I should bring a little gift?"
@@ -2734,11 +2695,11 @@ msgstr "Stamina"
 msgid "나"
 msgstr "Me"
 
-msgid "아직 저녁 준비 중이에요. 여섯 시에 같이 먹어요!"
-msgstr "Dinner's almost ready. Let's eat at six!"
+msgid "아직 저녁 준비 중이에요. 저녁이 되면 같이 먹어요!"
+msgstr "Dinner’s still cooking. Let’s eat together this evening!"
 
-msgid "18시부터 부부의 집에서 저녁 식사 · 선물은 자유예요."
-msgstr "Dinner at the couple’s from 6 PM · Gifts optional"
+msgid "저녁이나 밤에 부부의 집에서 식사해요. 선물은 자유예요."
+msgstr "Dine with the couple in the evening or at night. Gifts are optional."
 
 msgid "집밥 도시락"
 msgstr "Homemade lunch"
@@ -3112,6 +3073,12 @@ msgstr "Base %d G"
 msgid "흥정 성공"
 msgstr "Offer accepted"
 
+msgid "흥정 실패"
+msgstr "Offer declined"
+
+msgid "실패 시 %d원"
+msgstr "%d G if declined"
+
 msgid "기본가 판매"
 msgstr "Sold at base price"
 
@@ -3195,17 +3162,8 @@ msgstr "Oh, that much?"
 msgid "그럼 남는 게 없겠어요…"
 msgstr "I'd barely break even…"
 
-msgid "농장 상점 카운터"
-msgstr "Farm shop counter"
-
 msgid "우디의 목공소"
 msgstr "Woody’s workshop"
-
-msgid "이장님 댁"
-msgstr "Village Head’s house"
-
-msgid "부부네 집"
-msgstr "Eunju & Seongho’s"
 
 msgid "진행 중"
 msgstr "Active"
@@ -3248,9 +3206,6 @@ msgstr "Cut by you"
 
 msgid "직접 쪼갠"
 msgstr "Split by you"
-
-msgid "납품처"
-msgstr "Deliver to"
 
 msgid "대화하기"
 msgstr "Talk"
@@ -3361,8 +3316,8 @@ msgstr "Go empty-handed"
 msgid "부부의 저녁 초대"
 msgstr "Dinner Invitation"
 
-msgid "18시부터 부부에게 선물 전달"
-msgstr "Give them a gift from 6 PM"
+msgid "저녁이나 밤에 부부에게 선물 전달"
+msgstr "Give the couple a gift in the evening or at night"
 
 msgid "게시판 앞에서 Space를 눌러 보세요. 가게 안에선 B 키로도 열려요!"
 msgstr "Press Space in front of the board, or B anywhere in the shop!"
@@ -3382,8 +3337,8 @@ msgstr "Accept up to %d requests at a time."
 msgid "수락한 다음 날까지 물건을 직접 준비하세요."
 msgstr "Prepare the goods yourself by tomorrow."
 
-msgid "의뢰인과 대화할 때 ‘납품하기’를 누르세요."
-msgstr "Talk to the requester and choose “Deliver”."
+msgid "‘완료하기’를 누르거나 의뢰인에게 건네세요."
+msgstr "Choose “Complete” here or deliver in person."
 
 msgid "공고 보기"
 msgstr "View requests"
@@ -3513,9 +3468,6 @@ msgstr "I’ve got a great idea!"
 
 msgid "제 사업 파트너 오셨습니까!"
 msgstr "My business partner!"
-
-msgid "회관 평상 또는 할머니 댁"
-msgstr "Hall bench or Grandma’s"
 
 msgid "도시가 답답하다더니, 이젠 좀 살 만한가?"
 msgstr "You felt cooped up in town. Better here?"
@@ -4294,8 +4246,8 @@ msgstr "On display · %d/3"
 msgid "이웃들이 저녁 장터에 모였어요."
 msgstr "Neighbors gathered at the evening market."
 
-msgid "저녁 6시부터 9시 사이에 울려 주세요."
-msgstr "Ring between 6 and 9 PM."
+msgid "저녁이나 밤에 종을 울려 주세요."
+msgstr "Ring the bell in the evening or at night."
 
 msgid "옆 밭에 모종을 옮겨 심었어요."
 msgstr "Seedling planted in the adjacent plot."
@@ -4476,9 +4428,6 @@ msgstr "Add"
 
 msgid "해금 조건"
 msgstr "Unlock"
-
-msgid "상점에서 배우기"
-msgstr "Learn at the shop"
 
 msgid "클릭 / Space · 요리하기"
 msgstr "Click / Space · Cook"
@@ -4903,9 +4852,6 @@ msgstr "Rose hip"
 msgid "겨울에 눈 쌓인 가시덤불에서 찾아요."
 msgstr "Found on snowy thornbushes in winter."
 
-msgid "내가 쓰던 호미일세. 아직 쓸 만하니 잘 쓰게나."
-msgstr "Here’s my old hand hoe. It’s got plenty of life left!"
-
 msgid "호미를 꺼내 볼까요?"
 msgstr "Let’s take out the hand hoe!"
 
@@ -4923,3 +4869,885 @@ msgstr "Gather %d twigs and %d pebbles for a hatchet."
 
 msgid "제작대의 ‘도구’에서 손도끼를 만들어 봐요!"
 msgstr "Make a hatchet under Tools at the workbench!"
+
+msgid "산딸기 잼"
+msgstr "Raspberry Jam"
+
+msgid "산딸기를 졸여 새콤달콤한 잼을 만들었어요."
+msgstr "A sweet, tangy jam made from wild raspberries."
+
+msgid "오디 잼"
+msgstr "Mulberry Jam"
+
+msgid "잘 익은 오디의 달콤함이 가득한 잼이에요."
+msgstr "A rich jam full of ripe mulberries."
+
+msgid "복분자청"
+msgstr "Black Raspberry Syrup"
+
+msgid "잘 익은 복분자로 만든 향긋한 청이에요."
+msgstr "A fragrant syrup made from ripe black raspberries."
+
+msgid "머루청"
+msgstr "Wild Grape Syrup"
+
+msgid "짙은 보랏빛 청에 머루 향이 진하게 배었어요."
+msgstr "A deep purple syrup rich with the scent of wild grapes."
+
+msgid "야생 열매차"
+msgstr "Wild Berry Tea"
+
+msgid "찔레 열매를 따뜻하게 우려낸 새콤한 차예요."
+msgstr "A warm, tangy tea brewed from rose hips."
+
+msgid "산과일 요리"
+msgstr "Wild Berry Recipes"
+
+msgid "강낭콩"
+msgstr "Kidney Bean"
+
+msgid "강낭콩 씨앗"
+msgstr "Kidney Bean Seeds"
+
+msgid "황금 강낭콩"
+msgstr "Golden Kidney Bean"
+
+msgid "수박"
+msgstr "Watermelon"
+
+msgid "수박 씨앗"
+msgstr "Watermelon Seeds"
+
+msgid "황금 수박"
+msgstr "Golden Watermelon"
+
+msgid "참외"
+msgstr "Korean Melon"
+
+msgid "참외 씨앗"
+msgstr "Korean Melon Seeds"
+
+msgid "주황 참외"
+msgstr "Orange Korean Melon"
+
+msgid "포도"
+msgstr "Grape"
+
+msgid "포도 씨앗"
+msgstr "Grape Seeds"
+
+msgid "청포도"
+msgstr "Green Grape"
+
+msgid "월동 완두"
+msgstr "Winter Pea"
+
+msgid "월동 완두 씨앗"
+msgstr "Winter Pea Seeds"
+
+msgid "보랏빛 월동 완두"
+msgstr "Purple Winter Pea"
+
+msgid "대나무 지지대"
+msgstr "Bamboo Stake"
+
+msgid "강낭콩과 같은 칸에 설치하면 재성장 시간이 20% 줄어요."
+msgstr "Shortens bean regrowth by 20% on this tile."
+
+msgid "포도 시렁"
+msgstr "Grape Trellis"
+
+msgid "같은 칸의 포도 재성장 시간이 20% 줄어요. 좌우로 이어져요."
+msgstr "Grapes regrow in 20% less time here. Connects sideways."
+
+msgid "방조망"
+msgstr "Bird Net"
+
+msgid "설치 칸 중심 3×3에 있는 딸기와 방울토마토를 새로부터 보호해요."
+msgstr "Protects strawberries and cherry tomatoes from birds in a 3×3 area."
+
+msgid "개량 스프링클러"
+msgstr "Improved Sprinkler"
+
+msgid "설치 칸 중심 3×3의 마른 경작지에 자동으로 물을 줘요."
+msgstr "Automatically waters dry tilled soil in a 3×3 area."
+
+msgid "밭 위에 설치하세요."
+msgstr "Place on a farm plot."
+
+msgid "이 칸에는 이미 농사 시설이 있어요."
+msgstr "This plot already has equipment."
+
+msgid "반딧불이"
+msgstr "Firefly"
+
+msgid "밤나방"
+msgstr "Night Moth"
+
+msgid "야간 도감"
+msgstr "Night Guide"
+
+msgid "E · %s 관찰"
+msgstr "E · Observe %s"
+
+msgid "%s 관찰 중 · E로 놓아주기"
+msgstr "Observing %s · E to release"
+
+msgid "여름밤 풀숲"
+msgstr "Tall grass on summer nights"
+
+msgid "저녁부터 밀랍초를 켠 정원등 근처"
+msgstr "By a beeswax garden lamp from evening on"
+
+msgid "관찰 완료"
+msgstr "Observed"
+
+msgid "미관찰"
+msgstr "Unseen"
+
+msgid "야광버섯"
+msgstr "Glow Mushroom"
+
+msgid "밤에 그루터기 곁에서 은은하게 빛나요."
+msgstr "Glows softly by tree stumps at night."
+
+msgid "달맞이꽃"
+msgstr "Evening Primrose"
+
+msgid "저녁부터 풀밭에 노란 꽃이 피어요."
+msgstr "Yellow flowers bloom in the grass from evening on."
+
+msgid "밤이슬"
+msgstr "Night Dew"
+
+msgid "맑은 날 밤에 풀잎에 맺혀요."
+msgstr "Forms on blades of grass on clear nights."
+
+msgid "Shift+E · 회수"
+msgstr "Shift+E · Pack up"
+
+msgid "야광버섯 장식등"
+msgstr "Shroom Lamp"
+
+msgid "저녁부터 은은한 청록빛을 밝혀요."
+msgstr "Gives off a soft teal glow from evening on."
+
+msgid "달맞이꽃차"
+msgstr "Primrose Tea"
+
+msgid "달맞이꽃을 우린 차예요. 기력을 15 회복해요."
+msgstr "A floral tea that restores 15 stamina."
+
+msgid "이슬 화병"
+msgstr "Dew Vase"
+
+msgid "풀잎에 맺힌 밤이슬을 담은 장식용 화병이에요."
+msgstr "A decorative vase with a dewdrop on its leaves."
+
+msgid "반딧불이 관찰병"
+msgstr "Firefly Jar"
+
+msgid "설치하면 여름밤에 반딧불이가 찾아와요."
+msgstr "Set it out to attract fireflies on summer nights."
+
+msgid "자동 습득"
+msgstr "Automatic"
+
+msgid "텐트 설치 · 첫 벌목"
+msgstr "Set up a tent and fell a tree"
+
+msgid "목공소에서 우디와 대화"
+msgstr "Talk to Woody at the workshop"
+
+msgid "습득 방법"
+msgstr "How to learn"
+
+msgid "E · %s 넣기    Shift+E · 회수"
+msgstr "E · Add %s    Shift+E · Pack up"
+
+msgid "%s · %d일 남음"
+msgstr "%s · %d day(s) left"
+
+msgid "E · %s 받기"
+msgstr "E · Collect %s"
+
+msgid "완성품을 먼저 받아 주세요."
+msgstr "Collect the finished product first."
+
+msgid "농장에서 만든 저장식품이에요."
+msgstr "A preserve made on the farm."
+
+msgid "장독대"
+msgstr "Kimchi Stand"
+
+msgid "열무나 가을무 1개를 넣으면 이틀 뒤 김치가 익어요."
+msgstr "Ferments one young or autumn radish into kimchi in 2 days."
+
+msgid "절임통"
+msgstr "Pickling Tub"
+
+msgid "오이 1개를 눌러 이틀 동안 절여요."
+msgstr "Pickles one cucumber in 2 days."
+
+msgid "과일 착즙기"
+msgstr "Fruit Press"
+
+msgid "사과나 포도 1개를 넣으면 하루 뒤 과즙을 받아요."
+msgstr "Presses one apple or bunch of grapes into juice in 1 day."
+
+msgid "곶감걸이"
+msgstr "Drying Rack"
+
+msgid "감 1개를 매달아 사흘 동안 말려요."
+msgstr "Dries one persimmon in 3 days."
+
+msgid "발효 항아리"
+msgstr "Ferment Jar"
+
+msgid "매실 1개를 담가 사흘 동안 매실청을 만들어요."
+msgstr "Turns one green plum into syrup in 3 days."
+
+msgid "열무김치"
+msgstr "Young Radish Kimchi"
+
+msgid "깍두기"
+msgstr "Cubed Radish Kimchi"
+
+msgid "오이지"
+msgstr "Pickled Cucumber"
+
+msgid "곶감"
+msgstr "Dried Persimmon"
+
+msgid "사과즙"
+msgstr "Apple Juice"
+
+msgid "포도즙"
+msgstr "Grape Juice"
+
+msgid "매실청"
+msgstr "Green Plum Syrup"
+
+msgid "E · 호두나무 흔들기"
+msgstr "E · Shake walnut tree"
+
+msgid "E · 호두 줍기"
+msgstr "E · Pick up walnut"
+
+msgid "E · 낙엽 모으기"
+msgstr "E · Rake leaves"
+
+msgid "낙엽을 모으려면 갈퀴를 들어 주세요."
+msgstr "Equip a rake to gather leaves."
+
+msgid "알밤"
+msgstr "Chestnut"
+
+msgid "가을 숲에서 밤송이 옆에 떨어진 알밤을 주워요."
+msgstr "Gather by chestnut burrs in the autumn woods."
+
+msgid "은행"
+msgstr "Ginkgo Nut"
+
+msgid "가을 숲의 노란 은행나무 아래에서 주워요."
+msgstr "Gather under golden ginkgo trees in autumn."
+
+msgid "호두"
+msgstr "Walnut"
+
+msgid "가을 숲에서 호두나무를 흔든 뒤 떨어진 호두를 주워요."
+msgstr "Shake a walnut tree in autumn, then pick up the nut."
+
+msgid "솔방울"
+msgstr "Pine Cone"
+
+msgid "가을 숲의 소나무 아래에서 주워요."
+msgstr "Gather beneath pines in the autumn woods."
+
+msgid "잣"
+msgstr "Pine Nut"
+
+msgid "제작대에서 솔방울을 분리해 얻어요."
+msgstr "Shell a pine cone at the workbench."
+
+msgid "낙엽"
+msgstr "Fallen Leaf"
+
+msgid "가을 숲에서 갈퀴로 낙엽 더미를 모아요."
+msgstr "Use a rake on leaf piles in the autumn woods."
+
+msgid "갈퀴"
+msgstr "Rake"
+
+msgid "낙엽 더미를 향해 E를 누르면 낙엽을 긁어모아요."
+msgstr "Face a pile and press E to rake up leaves."
+
+msgid "군밤"
+msgstr "Roasted Chestnut"
+
+msgid "노릇하게 구운 알밤이에요. 기력을 10 회복해요."
+msgstr "A golden roasted chestnut. Restores 10 stamina."
+
+msgid "호두 과자"
+msgstr "Walnut Pastry"
+
+msgid "호두가 씹히는 달콤한 간식이에요. 기력을 20 회복해요."
+msgstr "A sweet pastry with crunchy walnuts. Restores 20 stamina."
+
+msgid "잣죽"
+msgstr "Pine Nut Porridge"
+
+msgid "잣을 곱게 갈아 끓인 죽이에요. 기력을 25 회복해요."
+msgstr "Smooth porridge made with ground pine nuts. Restores 25 stamina."
+
+msgid "낙엽 퇴비"
+msgstr "Leaf Compost"
+
+msgid "낙엽을 삭혀 만든 하급 비료예요."
+msgstr "Basic fertilizer made from composted leaves."
+
+msgid "솔방울 장식"
+msgstr "Pine Cone Ornament"
+
+msgid "빨간 리본을 묶은 솔방울 장식이에요."
+msgstr "A pine cone tied with a red bow."
+
+msgid "낙엽 더미"
+msgstr "Leaf Pile"
+
+msgid "밟고 지나갈 수 있는 가을 낙엽 장식이에요."
+msgstr "A decorative pile of autumn leaves you can walk through."
+
+msgid "알밤 묶음"
+msgstr "Chestnut Bundle"
+
+msgid "은행 묶음"
+msgstr "Ginkgo Nut Bundle"
+
+msgid "호두 묶음"
+msgstr "Walnut Bundle"
+
+msgid "솔방울 묶음"
+msgstr "Pine Cone Bundle"
+
+msgid "잣 묶음"
+msgstr "Pine Nut Bundle"
+
+msgid "낙엽 묶음"
+msgstr "Leaf Bundle"
+
+msgid "가방에서 풀면 원래 재료 10개를 돌려받아요."
+msgstr "Unpack in your bag to get all 10 items back."
+
+msgid "%d개 묶기"
+msgstr "Bundle %d"
+
+msgid "묶음 해제"
+msgstr "Unpack"
+
+msgid "재료 묶음"
+msgstr "Bundles"
+
+msgid "가방에서 같은 가을 재료 %d개를 묶거나 풀 수 있어요."
+msgstr "In your bag, pack %d of one autumn material into a bundle or unpack it."
+
+msgid "마늘"
+msgstr "Garlic"
+
+msgid "마늘 씨앗"
+msgstr "Garlic Seeds"
+
+msgid "보랏빛 마늘"
+msgstr "Purple Garlic"
+
+msgid "양파"
+msgstr "Onion"
+
+msgid "양파 씨앗"
+msgstr "Onion Seeds"
+
+msgid "자색 양파"
+msgstr "Red Onion"
+
+msgid "배추"
+msgstr "Napa Cabbage"
+
+msgid "배추 씨앗"
+msgstr "Napa Cabbage Seeds"
+
+msgid "자색 배추"
+msgstr "Purple Napa Cabbage"
+
+msgid "월동 시금치"
+msgstr "Winter Spinach"
+
+msgid "월동 시금치 씨앗"
+msgstr "Winter Spinach Seeds"
+
+msgid "황금 월동 시금치"
+msgstr "Golden Winter Spinach"
+
+msgid "설향 딸기"
+msgstr "Seolhyang Strawberry"
+
+msgid "설향 딸기 씨앗"
+msgstr "Seolhyang Strawberry Seeds"
+
+msgid "분홍 설향 딸기"
+msgstr "Pink Seolhyang Strawberry"
+
+msgid "E · 온실 확장"
+msgstr "E · Expand greenhouse"
+
+msgid "E · 볏짚 감기"
+msgstr "E · Wrap in straw"
+
+msgid "Shift+E · 볏짚 걷기"
+msgstr "Shift+E · Remove straw"
+
+msgid "자라는 작물 위에 덮어 주세요."
+msgstr "Place over a growing crop."
+
+msgid "봄에 옆 밭으로 옮겨 주세요."
+msgstr "Transplant to an adjacent plot in spring."
+
+msgid "E · 낙엽 3개와 잡초 3개 넣기"
+msgstr "E · Add 3 leaves and 3 weeds"
+
+msgid "퇴비 숙성 중 · %d초"
+msgstr "Composting · %ds"
+
+msgid "E · 낙엽 퇴비 받기 · %d개 남음"
+msgstr "E · Collect compost · %d left"
+
+msgid "확장 온실"
+msgstr "Expanded Greenhouse"
+
+msgid "작은 온실 앞에서 E를 눌러 열두 포기까지 키워요."
+msgstr "Press E at a small greenhouse to expand it to 12 plants."
+
+msgid "보온 덮개"
+msgstr "Frost Cover"
+
+msgid "작물 한 포기를 덮으면 제철이 아닐 때 20% 더 빨리 자라요."
+msgstr "A covered crop grows 20% faster out of season."
+
+msgid "온상"
+msgstr "Hotbed"
+
+msgid "겨울에 봄 씨앗을 심고 봄에 옆 밭으로 옮겨요."
+msgstr "Sow spring seeds in winter and transplant next to the bed in spring."
+
+msgid "볏짚 보온재"
+msgstr "Straw Wrap"
+
+msgid "어린 과수에 감으면 겨울에 하루 빨리 자라요. 한 그루당 한 번만 적용돼요."
+msgstr "Wrap a young fruit tree to save one day of growth in winter. Once per tree."
+
+msgid "대형 퇴비통"
+msgstr "Large Composter"
+
+msgid "낙엽 3개와 잡초 3개로 60초 동안 낙엽 퇴비 3개를 만들어요."
+msgstr "Turn 3 leaves and 3 weeds into 3 leaf compost in 60 seconds."
+
+msgid "더덕"
+msgstr "Deodeok"
+
+msgid "숲에서 아래로 늘어진 자줏빛 종꽃을 찾아보세요."
+msgstr "Look for drooping burgundy bells in the woods."
+
+msgid "도라지"
+msgstr "Balloon Flower Root"
+
+msgid "보라색 별 모양 꽃 아래 흰 뿌리가 자라요."
+msgstr "A white root grows beneath star-shaped violet flowers."
+
+msgid "둥굴레"
+msgstr "Solomon's Seal"
+
+msgid "휘어진 줄기에 흰 꽃이 조롱조롱 달려요."
+msgstr "Tiny white bells hang from an arching stem."
+
+msgid "영지버섯"
+msgstr "Reishi"
+
+msgid "붉은 갓이 부채처럼 활짝 펴지면 채집해요."
+msgstr "Gather it when its red cap fans out."
+
+msgid "목이버섯"
+msgstr "Wood Ear"
+
+msgid "갈색 갓이 귀처럼 크게 자라면 채집해요."
+msgstr "Gather it once its brown lobes grow into broad ears."
+
+msgid "칡뿌리"
+msgstr "Kudzu Root"
+
+msgid "넓은 잎과 보라색 꽃송이 아래 굵은 뿌리가 자라요."
+msgstr "A thick root grows beneath broad leaves and purple flower clusters."
+
+msgid "뿌리 채집용 삽을 들어 주세요."
+msgstr "Equip the root spade."
+
+msgid "버섯"
+msgstr "Mushroom"
+
+msgid "약초 뿌리"
+msgstr "Herb root"
+
+msgid "%s · %d초 남음"
+msgstr "%s · %d s left"
+
+msgid "뿌리 채집용 삽"
+msgstr "Root Spade"
+
+msgid "숲에서 더덕, 도라지, 둥굴레, 칡뿌리를 캐는 삽이에요."
+msgstr "Digs up deodeok, balloon flower, Solomon's seal and kudzu roots."
+
+msgid "버섯 원목"
+msgstr "Mushroom Log"
+
+msgid "느타리, 표고, 영지, 목이버섯 중 하나를 심으면 60초마다 다시 자라요."
+msgstr "Plant an oyster, shiitake, reishi or wood ear mushroom. It regrows in 60 seconds."
+
+msgid "약초 건조대"
+msgstr "Herb Rack"
+
+msgid "뿌리 한 개를 30초 동안 말려요. 기존처럼 버섯도 말릴 수 있어요."
+msgstr "Dries one root in 30 seconds. You can still dry mushrooms here."
+
+msgid "약탕기"
+msgstr "Herb Pot"
+
+msgid "말린 약초 한 묶음을 15초 동안 달여 허브차를 만들어요."
+msgstr "Brews one bundle of dried herbs into herbal tea in 15 seconds."
+
+msgid "말린 약초"
+msgstr "Dried Herbs"
+
+msgid "약초 건조대에서 말린 뿌리예요. 약탕기에 넣어 보세요."
+msgstr "Dried roots from the herb rack. Try brewing them in the herb pot."
+
+msgid "둥굴레차"
+msgstr "Solomon's Seal Tea"
+
+msgid "둥굴레 뿌리를 볶아 구수하게 우린 차예요. 기력을 20 회복해요."
+msgstr "A mellow tea brewed from roasted Solomon’s seal roots. Restores 20 stamina."
+
+msgid "도라지청"
+msgstr "Balloon Flower Syrup"
+
+msgid "도라지를 얇게 썰어 꿀에 재웠어요. 기력을 25 회복해요."
+msgstr "Thin slices of balloon flower root steeped in honey. Restores 25 stamina."
+
+msgid "더덕구이"
+msgstr "Grilled Deodeok"
+
+msgid "더덕을 두드려 펴고 노릇하게 구웠어요. 기력을 30 회복해요."
+msgstr "Deodeok roots pounded flat and grilled until golden. Restores 30 stamina."
+
+msgid "버섯전골"
+msgstr "Mushroom Hot Pot"
+
+msgid "표고와 느타리, 목이버섯을 넣고 끓인 전골이에요. 기력을 40 회복해요."
+msgstr "A hearty hot pot with shiitake, oyster and wood ear mushrooms. Restores 40 stamina."
+
+msgid "산약초 꾸러미"
+msgstr "Mountain Herb Parcel"
+
+msgid "말린 약초와 칡뿌리를 덩굴로 묶었어요. 상점에 팔 수 있어요."
+msgstr "Dried herbs and kudzu root tied with a vine. Sell it at the shop."
+
+msgid "뿌리삽"
+msgstr "Root Spade"
+
+msgid "사운드"
+msgstr "Sound"
+
+msgid "배경음"
+msgstr "Music"
+
+msgid "효과음"
+msgstr "Sound effects"
+
+msgid "환경음"
+msgstr "Ambience"
+
+msgid "겨울단시금치"
+msgstr "Winter Sweet Spinach"
+
+msgid "자주빛 겨울단시금치"
+msgstr "Violet Winter Sweet Spinach"
+
+msgid "꿀딸기"
+msgstr "Honey Strawberry"
+
+msgid "황금 꿀딸기"
+msgstr "Golden Honey Strawberry"
+
+msgid "밤고구마"
+msgstr "Chestnut Sweet Potato"
+
+msgid "주홍 밤고구마"
+msgstr "Vermilion Chestnut Sweet Potato"
+
+msgid "송이 방울토마토"
+msgstr "Truss Cherry Tomato"
+
+msgid "루비 송이 방울토마토"
+msgstr "Ruby Truss Cherry Tomato"
+
+msgid "청치마상추"
+msgstr "Green Skirt Lettuce"
+
+msgid "자색 청치마상추"
+msgstr "Purple Skirt Lettuce"
+
+msgid "겨울단시금치 씨앗"
+msgstr "Winter Sweet Spinach Seeds"
+
+msgid "꿀딸기 씨앗"
+msgstr "Honey Strawberry Seeds"
+
+msgid "밤고구마 씨앗"
+msgstr "Chestnut Sweet Potato Seeds"
+
+msgid "송이 방울토마토 씨앗"
+msgstr "Truss Cherry Tomato Seeds"
+
+msgid "청치마상추 씨앗"
+msgstr "Green Skirt Lettuce Seeds"
+
+msgid "군밤고구마"
+msgstr "Roasted Chestnut Sweet Potato"
+
+msgid "품종 연구대"
+msgstr "Breeding Bench"
+
+msgid "시금치, 딸기, 고구마, 방울토마토, 상추를 개량해요. 처음엔 같은 작물의 일반과 희귀 각 1개, 이후엔 일반 2개가 필요해요."
+msgstr "Improve spinach, strawberries, sweet potatoes, cherry tomatoes or lettuce. Use one regular and one rare of the same crop first, then two regular ones."
+
+msgid "원작물"
+msgstr "Base crop"
+
+msgid "E · %s 연구 · 일반 1 + 희귀 1"
+msgstr "E · Research %s · 1 regular + 1 rare"
+
+msgid "E · %s 채종 · 일반 2"
+msgstr "E · Make seeds from %s · 2 regular"
+
+msgid "품종 연구대 · %s"
+msgstr "Breeding Bench · %s"
+
+msgid "겨울에는 25% 더 빨리 자라요."
+msgstr "Grows 25% faster in winter."
+
+msgid "구우면 일반 군고구마보다 기력을 15 더 회복해요."
+msgstr "Roast it to restore 15 more stamina than a regular roasted sweet potato."
+
+msgid "기본값 복원"
+msgstr "Restore defaults"
+
+msgid "설정을 기본값으로 복원할까요?"
+msgstr "Restore default settings?"
+
+msgid "언어, 화면 모드, 해상도, UI 배율, 음량이 초기화됩니다.\n농장 진행 상황은 유지됩니다."
+msgstr "This resets language, display mode, resolution, UI scale and volume.\nYour farm progress will be kept."
+
+msgid "해상도"
+msgstr "Resolution"
+
+msgid "참나무 묘목"
+msgstr "Oak sapling"
+
+msgid "밤나무 묘목"
+msgstr "Chestnut sapling"
+
+msgid "호두나무 묘목"
+msgstr "Walnut sapling"
+
+msgid "버섯 군락"
+msgstr "Mushroom patch"
+
+msgid "산열매 군락"
+msgstr "Berry grove"
+
+msgid "밀원 정원"
+msgstr "Nectar garden"
+
+msgid "생태 연못"
+msgstr "Wildlife pond"
+
+msgid "닷새 뒤 다 자라면 가을마다 도토리를 얻어요."
+msgstr "Matures in five days. Yields acorns each autumn."
+
+msgid "닷새 뒤 다 자라면 가을마다 알밤을 얻어요."
+msgstr "Matures in five days. Yields chestnuts each autumn."
+
+msgid "닷새 뒤 다 자라면 가을마다 호두를 얻어요."
+msgstr "Matures in five days. Yields walnuts each autumn."
+
+msgid "나무 그늘에서 비가 오거나 연못이 가까우면 이틀마다 표고가 자라요."
+msgstr "In tree shade with rain or a nearby pond, shiitake grow every two days."
+
+msgid "심은 다음 날부터 제철 산열매를 따요."
+msgstr "Pick seasonal berries starting tomorrow."
+
+msgid "봄부터 가을까지 벌통에 꿀이 차고 낮에 나비가 찾아와요."
+msgstr "Feeds nearby hives from spring to autumn and attracts butterflies by day."
+
+msgid "주변을 촉촉하게 해요. 여름 낮에는 잠자리가 찾아와요."
+msgstr "Keeps the ground moist. Dragonflies visit on summer days."
+
+msgid "나비"
+msgstr "Butterfly"
+
+msgid "잠자리"
+msgstr "Dragonfly"
+
+msgid "숲의 도감"
+msgstr "Forest guide"
+
+msgid "나무 그늘이 필요해요."
+msgstr "Needs tree shade."
+
+msgid "비나 연못이 필요해요."
+msgstr "Needs rain or a pond."
+
+msgid "가을에 열려요."
+msgstr "Bears nuts in autumn."
+
+msgid "%d일 뒤에 다 자라요."
+msgstr "Matures in %d days."
+
+msgid "봄 · 산벚나무 덤불"
+msgstr "Spring · Cherry shrubs"
+
+msgid "여름 · 산열매 덤불"
+msgstr "Summer · Berry bushes"
+
+msgid "여름 · 뽕나무"
+msgstr "Summer · Mulberry trees"
+
+msgid "가을 · 머루 덤불"
+msgstr "Autumn · Wild grape vines"
+
+msgid "겨울 · 찔레 덤불"
+msgstr "Winter · Rose bushes"
+
+msgid "밤 · 숲속"
+msgstr "Night · Forest"
+
+msgid "저녁부터 · 풀숲"
+msgstr "Evening onward · Grass"
+
+msgid "맑은 밤 · 풀숲"
+msgstr "Clear nights · Grass"
+
+msgid "가을 · 나무 아래"
+msgstr "Autumn · Under trees"
+
+msgid "제작대 · 솔방울 분리"
+msgstr "Workbench · Shell pine cones"
+
+msgid "사계절 · 숲속 흙 · 뿌리삽"
+msgstr "Year-round · Forest soil · Spade"
+
+msgid "사계절 · 숲속 · 이틀 주기"
+msgstr "Year-round · Forest · Every two days"
+
+msgid "봄~가을 낮 · 밀원 정원"
+msgstr "Spring–autumn days · Nectar garden"
+
+msgid "여름 낮 · 생태 연못"
+msgstr "Summer days · Wildlife pond"
+
+msgid "습한 나무 그늘 · 봄~가을"
+msgstr "Damp shade · Spring–autumn"
+
+msgid "꿀딸기 디저트"
+msgstr "Honey Strawberry Dessert"
+
+msgid "딸기에 들꿀을 살짝 두른 달콤한 디저트예요."
+msgstr "Sweet strawberries with a drizzle of wild honey."
+
+msgid "혼합 과일청"
+msgstr "Mixed Fruit Syrup"
+
+msgid "포도와 머루를 함께 졸여 향이 진해요."
+msgstr "A rich syrup of grapes and wild grapes."
+
+msgid "알밤 고구마구이"
+msgstr "Chestnut & Sweet Potato Roast"
+
+msgid "포슬포슬한 고구마에 알밤을 얹어 구웠어요."
+msgstr "A fluffy sweet potato roasted with chestnuts."
+
+msgid "버섯전"
+msgstr "Mushroom Pancake"
+
+msgid "쪽파와 표고버섯을 넣어 노릇하게 부쳤어요."
+msgstr "A golden pancake with scallions and shiitake."
+
+msgid "유자꿀차"
+msgstr "Honey Yuzu Tea"
+
+msgid "따뜻한 유자차에 들꿀을 풀었어요."
+msgstr "Warm yuzu tea sweetened with wild honey."
+
+msgid "부엽토"
+msgstr "Leaf Mold"
+
+msgid "특품 복숭아"
+msgstr "Premium Peach"
+
+msgid "특품 매실"
+msgstr "Premium Green Plum"
+
+msgid "특품 사과"
+msgstr "Premium Apple"
+
+msgid "특품 감"
+msgstr "Premium Persimmon"
+
+msgid "특품 유자"
+msgstr "Premium Yuzu"
+
+msgid "낙엽을 숙성한 중급 비료예요. 성장 시간 15% 단축, 희귀 확률 20%."
+msgstr "A medium fertilizer made from aged leaves. 15% less growth time, 20% rare chance."
+
+msgid "벌통 가까이에서 탐스럽게 익은 과일이에요."
+msgstr "A fine fruit ripened near a beehive."
+
+msgid "E · 낙엽 3개로 부엽토 만들기"
+msgstr "E · Make leaf mold from 3 leaves"
+
+msgid "E · 부엽토 받기"
+msgstr "E · Collect leaf mold"
+
+msgid "부엽토 숙성 중 · %d초"
+msgstr "Leaf mold · %d s left"
+
+msgid "낙엽을 들고 쓰면 낙엽 3개로 부엽토 1개를 만들어요. 그 외에는 낙엽과 잡초 각 3개로 낙엽 퇴비 3개를 만들어요. 숙성은 60초예요."
+msgstr "Hold leaves to turn 3 into 1 leaf mold. Otherwise, 3 leaves and 3 weeds yield 3 leaf compost. Both take 60 seconds."
+
+msgid "꽃이 피는 계절에 꽃 옆에서 꿀을 얻어요. 반경 3칸 안의 과수는 수확 시 30% 확률로 특품이 나와요."
+msgstr "Collect honey near flowers in bloom. Fruit trees within 3 tiles have a 30% chance of premium fruit at harvest."
+
+msgid "손님이 찾는 물건이에요! 좀 나눠 주실래요?"
+msgstr "A customer asked for this! Could you spare one?"
+
+msgid "회관에 모일 이웃들과 나누려 하네."
+msgstr "I’d like to share this at the village hall."
+
+msgid "목공소에 좀 필요해. 여분 있으면 부탁할게."
+msgstr "I need this at the workshop. Got one to spare?"
+
+msgid "평상에 오는 이웃들 몫도 챙겨 두려고."
+msgstr "I’m saving some for the folks at the bench."
+
+msgid "저녁에 손님이 와요. 조금 나눠 주실래요?"
+msgstr "We have guests tonight. Could you spare one?"
+
+msgid "농장 일이 바빠서요. 조금 부탁드려요."
+msgstr "I’m tied up on the farm. Could you help me out?"

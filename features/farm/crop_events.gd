@@ -94,7 +94,7 @@ func advance_bird(grid: RefCounted, foot: Vector2, delta: float) -> void:
 	var cell := active_bird()
 	if cell == NO_CELL:
 		for target in states:
-			if states[target] == State.BIRD_WAIT and grid.can_harvest(target) and foot.distance_to(grid.cell_center(target)) <= grid.tile_size * 4:
+			if states[target] == State.BIRD_WAIT and grid.can_harvest(target) and grid.nearby_plot_item(target, "bird_net") == NO_CELL and foot.distance_to(grid.cell_center(target)) <= grid.tile_size * 4:
 				cell = target
 				states[cell] = State.APPROACH
 				remaining[cell] = APPROACH_SECONDS

@@ -63,7 +63,17 @@ func run() -> void:
 	tabs.select("설치물")
 	await process_frame
 	check(bench.slots.recipe_chopping_block.visible and bench.slots.recipe_wooden_chest.visible, "설치물 탭에 가공 시설 포함")
-	check(bench.get_node("%Offers").get_children().filter(func(node): return node.visible).size() == 12 and list.scroll_vertical == 0, "적은 품목은 빈칸을 채워 4열 3행으로 표시")
+	var groups := preload("res://config/item_categories.gd")
+	var expected := 0
+	for recipe: Resource in stock.progression.recipes.values():
+		if recipe.available and groups.group(recipe.product) == "설치물":
+			expected += 1
+			check(bench.slots.has(recipe.id) and bench.slots[recipe.id].visible, "잠긴 제작법까지 설치물 목록에 표시 " + recipe.id)
+	check(bench.get_node("%Offers").get_children().filter(func(node): return node.visible).size() == expected and list.scroll_vertical == 0, "전체 설치물 표시 후 처음으로 스크롤")
+	tabs.set_subgroup("가구·보관")
+	check(bench.get_node("%Offers").get_children().filter(func(node): return node.visible).size() == 12, "적은 품목은 빈칸을 채워 4열 3행으로 표시")
 	game.free()
+	await process_frame
+	await create_timer(0.25).timeout
 	print("제작 목록 확장 검증 %d개, 실패 %d개" % [checks, failed])
 	quit(int(failed > 0))

@@ -57,7 +57,7 @@ const STORIES := {
 }
 
 # 초대에 답하면 은주가 먼저 말하고 성호가 이어서 말한다.
-const SEE_YOU := "그럼 저녁 여섯 시부터 편하게 오세요!"
+const SEE_YOU := "그럼 저녁이 되면 편하게 오세요!"
 const DINNER_REPLIES := {
 	"accept": [
 		"어머, 잘됐네요! 앞으로도 종종 같이 먹어요.",
@@ -75,7 +75,7 @@ const DINNER_REPLIES := {
 	],
 }
 
-const PREPARING_DINNER := "아직 저녁 준비 중이에요. 여섯 시에 같이 먹어요!"
+const PREPARING_DINNER := "아직 저녁 준비 중이에요. 저녁이 되면 같이 먹어요!"
 const THOUGHT := "식사에 초대받았는데 빈손으로 가긴 좀 그렇네. 작은 선물이라도 챙겨 갈까?"
 const WELCOME := "어머, 오셨네요! 마침 음식이 다 됐어요."
 const GIFT_REPLIES := {

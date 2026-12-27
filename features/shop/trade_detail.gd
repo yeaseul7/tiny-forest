@@ -1,7 +1,6 @@
 extends VBoxContainer
 
 const CATALOG = preload("res://config/shop/farm_shop.tres")
-const Fertilizer := preload("res://config/fertilizer_definition.gd")
 
 func growth_time(seconds: int) -> String:
 	if seconds < 60:
@@ -34,6 +33,7 @@ func show_item(item: Resource, inventory: RefCounted, purchase_id: String) -> vo
 	%Unlock.text = inventory.unlock_label(purchase_id)
 	%UnlockFact.visible = not %Unlock.text.is_empty()
 	if %UnlockFact.visible:
+		%UnlockKey.text = tr("필요 숙련도") if inventory.progression.Life.service(purchase_id) else tr("구매 조건")
 		var skill: String = inventory.required_skill(purchase_id)
 		var current: int = inventory.progression.level(skill)
 		%UnlockFact.get_node("Icon").texture = inventory.progression.skills[skill].icon
@@ -42,18 +42,6 @@ func show_item(item: Resource, inventory: RefCounted, purchase_id: String) -> vo
 	if %HarvestSeasonFact.visible:
 		%HarvestTool.set_crop(seed.crop, inventory)
 		%PlantingSeasons.set_seasons(seed.crop.seasons)
-	%DetailSubtitle.text = tr(equipment.purpose) if equipment != null else ""
-	if equipment != null and equipment.supported_actions.has("harvest"):
-		%DetailSubtitle.text += tr(" · %d등급까지") % equipment.harvest_grade
-	%DetailSubtitle.visible = not %DetailSubtitle.text.is_empty()
-	%Info.text = tr("%s · 성장 시간 %s 단축") % [tr(item.grade), item.reduction_text()] if item is Fertilizer else tr(item.description)
-	if %HarvestSeasonFact.visible and %PlantingSeasons.visible:
-		%Info.text = ""
-	if item.is_rare_produce:
-		%Info.text = (tr("희귀 수확물 · ") + %Info.text).trim_suffix(" · ")
-	elif item is Fertilizer:
-		%Info.text += tr(" · 희귀 %d%%") % item.rare_percent
-	%Info.visible = equipment == null and not %Info.text.is_empty()
 	%RangeFact.visible = equipment != null
 	%ReductionFact.visible = equipment != null and equipment.supported_actions.has("harvest")
 	%GrowthFact.visible = equipment != null or (seed != null and seed.crop != null)
@@ -76,28 +64,22 @@ func show_item(item: Resource, inventory: RefCounted, purchase_id: String) -> vo
 	if %HarvestPriceFact.visible:
 		%HarvestPrice.text = tr("%d원") % produce.sell_price
 
-func show_recipe(recipe: Resource, inventory: RefCounted, learned: bool) -> void:
+func show_recipe(recipe: Resource, learned: bool) -> void:
 	%ServiceMaterials.hide()
 	%RecipeMaterials.visible = recipe != null
 	if recipe:
 		%DetailName.text = tr(recipe.product.display_name) + tr(" 제작법")
 		%HarvestSeasonFact.hide()
-		%DetailSubtitle.visible = not recipe.skill.is_empty()
-		if %DetailSubtitle.visible:
-			%DetailSubtitle.text = tr("%s 제작법") % tr(inventory.progression.skills[recipe.skill].title)
 		%SeedPriceFact.visible = not learned
 		%SeedPriceKey.text = tr("제작법 가격")
 		%SeedPrice.text = tr("%d원") % recipe.price
-		%Info.visible = recipe.skill.is_empty()
 		%GrowthFact.hide()
 		%RangeFact.hide()
 		%ReductionFact.hide()
 		%HarvestPriceFact.hide()
 
 func show_service(item: Resource, inventory: RefCounted) -> void:
-	%DetailSubtitle.hide()
 	%RangeFact.hide()
-	%Info.show()
 	%SeedPriceFact.show()
 	%SeedPriceKey.text = tr("공임")
 	%SeedPrice.text = tr("%d원") % inventory.purchase_price(item.id)

@@ -63,5 +63,6 @@ sprite_frames = ExtResource("dust")
 animation = &"puff"
 
 [node name="Thud" type="AudioStreamPlayer2D" parent="."]
+bus = &"Effects"
 stream = ExtResource("sound")
 volume_db = -8.0

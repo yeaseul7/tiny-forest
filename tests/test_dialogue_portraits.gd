@@ -6,8 +6,8 @@ const Grandma := GREETING.Sundeok.Mood
 const Shop := preload("res://features/shop/seed_shop.gd")
 const VISIT_REACTIONS := {
 	"house_offer": {"kind": Woody.SURPRISED, "wait": Woody.NEUTRAL, "rude": Woody.WORRIED},
-	"house_done": {"thanks": Woody.HAPPY, "home": Woody.NEUTRAL, "rude": Woody.WORRIED},
-	"block_reply": {"praise": Woody.SURPRISED, "thanks": Woody.NEUTRAL, "simple": Woody.NEUTRAL},
+	"house_done": {"thanks": Woody.SHY, "home": Woody.NEUTRAL, "rude": Woody.WORRIED},
+	"block_reply": {"praise": Woody.SHY, "thanks": Woody.NEUTRAL, "simple": Woody.NEUTRAL},
 	"fire_reply": {"together": Woody.HAPPY, "curious": Woody.NEUTRAL, "alone": Woody.WORRIED},
 }
 var talk: GREETING
@@ -60,6 +60,10 @@ func run() -> void:
 	talk.visits.step = talk.visits.Step.IDLE
 
 	talk.show()
+	for phase in [GREETING.Phase.EASY_LIFE, GREETING.Phase.UNTIDY]:
+		talk.phase = phase
+		talk._show_line()
+		expect_face(GREETING.HEADMAN, Headman.TUT, "농사를 가볍게 보는 답에 혀를 차는 이장님")
 	for phase in [GREETING.Phase.CITY_LIFE, GREETING.Phase.UNSURE]:
 		talk.phase = phase
 		talk._show_line()

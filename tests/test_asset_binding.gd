@@ -56,7 +56,17 @@ func check_exteriors(scene: Node, view: Node2D, player: Node2D) -> void:
 		var sun := body.get_node("SunShadow") as Node2D
 		check(sun.position.y == contact.position.y and sun.z_index < 0 and contact.z_index < 0, "주춧돌에 이어지는 바닥 그림자 · " + key)
 	var kennel := view.get_node("DogHouse") as Sprite2D
-	check(kennel.position.y == grid.grandmother_home.door.y and kennel.get_node("SunShadow").global_position.y > kennel.global_position.y, "개집 뒤 벽은 마루와 같은 깊이, 그림자는 개집 아래")
+	var home = grid.grandmother_home
+	var pixel: float = grid.tile_size / 32.0
+	check(kennel.position.is_equal_approx(home.origin + home.KENNEL_FOOT * pixel)
+			and kennel.position.y > home.door.y
+			and kennel.get_node("SunShadow").global_position.is_equal_approx(kennel.global_position),
+			"마루와 분리된 개집 밑면에서 정렬하고 그림자를 붙임")
+	var kennel_rect := kennel.transform * kennel.get_rect()
+	check(kennel_rect.position.y > home.origin.y + 98.5 * pixel and kennel_rect.end.y < home.origin.y + 129 * pixel,
+			"개집 지붕과 받침대가 마루와 앞 울타리에 겹치지 않음")
+	check(home.dog_foot.x < kennel_rect.position.x and is_equal_approx(home.dog_foot.y, kennel_rect.end.y),
+			"뽀삐가 개집 입구를 가리지 않고 물그릇 왼쪽에 앉음")
 	for cell in view._trees:
 		var tree: Sprite2D = view._trees[cell]
 		var contact := tree.get_node("GroundShadow") as Sprite2D
@@ -76,13 +86,15 @@ func check_sites(scene: Node, player: Node2D) -> void:
 		var site := {"id": id, "last": 0, "stock": [], "lit": false, "next": 0.0}
 		if grid.field_life.Orchard.TREES.has(id):
 			site = grid.field_life.Orchard.site_at(id, 0)
+		if grid.field_life.Care.handles(id):
+			site.planted = 0
 		if id == "stall":
 			site.stock.append({"id": "spinach"})
 		grid.field_life.sites[pos] = site
 		view._display_site(grid, scene.inventory, scene.calendar, pos, site)
 		var sprite: Sprite2D = view.sprites[pos]
-		if id == "path_stone":
-			check(sprite.z_index < player.z_index and not sprite.has_node("GroundShadow"), "디딤돌은 지면에 고정")
+		if id in ["path_stone", "autumn_leaf_pile"]:
+			check(sprite.z_index < player.z_index and not sprite.has_node("GroundShadow"), "통행 가능한 바닥 장식은 지면에 고정 · " + id)
 		else:
 			check(sprite.z_index == player.z_index and sprite.has_node("GroundShadow"), "생활 시설 정렬과 그림자 · " + id)
 		if pos == tree:
@@ -139,7 +151,7 @@ func run() -> void:
 				rect.position -= node.region_rect.position
 				rect.size = node.texture.get_size()
 			check(node.material.get_shader_parameter("frame_bounds") == Vector4(rect.position.x, rect.position.y, rect.size.x, rect.size.y), "건물별 조명 영역 일치 · " + node.name)
-	check(original_farm.building_material != null and toned.size() == 8 + original_farm.village_hall_parts.size() + 4 and toned.count(original_farm.couple_house) == 3 and toned.has(original_farm.woody_house) and toned.has(original_farm.starter_tent) and toned.has(original_farm.seed_shop) and toned.has(original_farm.headman_house) and toned.has(original_farm.headman_flag), "건물 색 보정은 귀농 부부의 집과 앞 울타리·시작 텐트·상점·우디 집·이장님 댁·마을 깃발에 적용")
+	check(original_farm.building_material != null and toned.size() == 10 + original_farm.village_hall_parts.size() + 4 and toned.count(original_farm.couple_house) == 5 and toned.has(original_farm.woody_house) and toned.has(original_farm.starter_tent) and toned.has(original_farm.seed_shop) and toned.has(original_farm.headman_house) and toned.has(original_farm.headman_flag), "건물 색 보정은 귀농 부부의 집과 앞·옆 울타리·시작 텐트·상점·우디 집·이장님 댁·마을 깃발에 적용")
 	for key: StringName in original_farm.village_hall_parts:
 		var part := view.get_node_or_null("VillageHall_" + String(key)) as Sprite2D
 		var count := 3 if String(key).begins_with("wall") else 1
@@ -176,5 +188,8 @@ func run() -> void:
 			var work := frames.get_frame_texture(&"work_down", 0) as AtlasTexture
 			check(held != null and held.atlas != null and work != null and work.atlas != null and work.atlas == item.work_texture, item.id + " 휴대·작업 원화 연결")
 	check_sites(scene, player)
+	scene.free()
+	await process_frame
+	await create_timer(0.25).timeout
 	print("Asset binding checks: %d, failures: %d" % [checks, failures])
 	quit(1 if failures else 0)

@@ -3,7 +3,7 @@ extends RefCounted
 signal changed(value: float)
 signal insufficient
 
-enum Rest { NONE, GROUND, BENCH, FIRE, BED }
+enum Rest { NONE, GROUND, BENCH, FIRE, BED, STANDING }
 
 const MAXIMUM := 100
 const EXHAUSTED_SPEED_RATIO := 0.6
@@ -20,6 +20,7 @@ var exhausted: bool:
 	get: return current < 1.0
 var weather: Resource
 var _rest_credit := 0.0
+var _rest_mode := Rest.NONE
 
 func work_cost(action: String, tool: Resource, cells: int) -> float:
 	if action == "place_fence":
@@ -45,11 +46,15 @@ func restore(value: float = MAXIMUM) -> void:
 	changed.emit(current)
 
 func rest(delta: float, mode: Rest) -> void:
+	if mode != _rest_mode:
+		_rest_mode = mode
+		_rest_credit = 0.0
 	if current >= MAXIMUM or mode == Rest.NONE:
 		_rest_credit = 0.0
 		return
 	var rate := 0.0
 	match mode:
+		Rest.STANDING: rate = 0.5
 		Rest.GROUND: rate = 3.0
 		Rest.BENCH: rate = 3.0 if weather and weather.id != &"clear" else 4.0
 		Rest.FIRE: rate = 6.0

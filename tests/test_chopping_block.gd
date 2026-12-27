@@ -94,7 +94,7 @@ func check_split(target: Vector2i) -> void:
 	var player = game.get_node("Farm/Player")
 	var work = player.get_node("Tilling")
 	Fixture.point_at(game, game.grid.cell_center(target))
-	tap(KEY_5)
+	tap(KEY_1)
 	check(status() == "도끼를 들고 장작 받침대에서 목재를 쪼개세요.", "맨손이면 도끼 안내")
 	tap(KEY_SPACE)
 	check(not work.is_working(), "맨손으로는 쪼개지 않음")

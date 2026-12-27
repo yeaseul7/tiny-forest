@@ -1,0 +1,27 @@
+[gd_resource type="Resource" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://config/crops/crop_definition.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/crops/summer/korean_melon_stages.png" id="stages"]
+[ext_resource type="Texture2D" path="res://assets/items/seasonal/korean_melon_produce.png" id="produce"]
+[ext_resource type="Texture2D" path="res://assets/crops/summer/korean_melon_rare.png" id="rare_art"]
+[ext_resource type="Texture2D" path="res://assets/items/seasonal/korean_melon_rare_produce.png" id="rare_icon"]
+
+[resource]
+script = ExtResource("script")
+id = &"korean_melon"
+display_name = "참외"
+growth_seconds = 100
+regrowth_seconds = 40
+seasons = PackedStringArray("summer")
+harvest_seconds = 3.0
+min_harvest_grade = 0
+planting_level = 7
+harvests_per_plant = 3
+stages = ExtResource("stages")
+produce_icon = ExtResource("produce")
+produce_sell_price = 64
+rare_id = &"rare_korean_melon"
+rare_display_name = "주황 참외"
+rare_art = ExtResource("rare_art")
+rare_icon = ExtResource("rare_icon")
+show_rare_art_on_regrowth = true

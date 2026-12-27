@@ -70,7 +70,7 @@ func run() -> void:
 	check(inv.quantity("spinach_seed") == 6 and inv.progression.farming_xp == 0, "시작 씨앗 여섯 개로 첫 작물 재배 준비")
 	var ui = game.get_node("HUD/Inventory")
 	var badge: Control = ui.get_node("%SkillsButton/Unread")
-	check(not badge.visible and not ui.get_node("%SkillTip").visible, "제작대 설치 후 K 버튼에 농사 승급 알림 없음")
+	check(not badge.visible and not ui.has_node("%SkillTip"), "제작대 설치 후 K 버튼에 농사 승급 알림 없음")
 	var saved_progress: Dictionary = inv.snapshot()
 	check(inv.restore_snapshot(saved_progress) and not badge.visible, "제작대 설치 직후 저장을 복원해도 승급 알림 없음")
 	ui._set_modal(ui.skills_panel)
@@ -175,7 +175,7 @@ func check_fence_growth() -> void:
 	var first := sites[0]
 	check(grid.install_fence(first, first + Vector2i.DOWN, inv) and not grid.install_fence(first, first + Vector2i.DOWN, inv), "성공한 첫 기둥만 반영")
 	inv.select_slot(5)
-	check(grid.lift_post(first, first + Vector2i.DOWN, inv), "회수 후 최고 기록 유지")
+	check(grid.remove_structure(grid.FENCE_ITEM, first, inv, true), "회수 후 최고 기록 유지")
 	var farm_save: Dictionary = grid.snapshot()
 	var bag_save: Dictionary = inv.snapshot()
 	check(grid.restore_snapshot(farm_save, inv.catalog) and inv.restore_snapshot(bag_save), "철거한 상태로 저장 복원")

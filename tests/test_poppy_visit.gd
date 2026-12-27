@@ -39,6 +39,41 @@ func capture_choices(prefix: String) -> void:
 		talk._show_line(true)
 		await process_frame
 
+func check_gift(id: String, count: int, tag: String) -> void:
+	var popup = talk.get_node("RecipePopup")
+	var reward = popup.get_node("%RecipeReward")
+	var item: Resource = game.inventory.catalog[id]
+	check(popup.is_visible_in_tree() and not talk.get_node("Dialogue").visible, "순덕 할머니 선물은 공통 획득창에 표시")
+	check(reward.get_node("Well/Product").texture == item.icon and reward.get_node("Info/Title").text == tr("%s %d개 획득") % [tr(item.display_name), count], "선물 아이콘과 획득 수량 · " + id)
+	check(popup.get_node("Frame").get_global_rect().get_center().distance_to(root.get_visible_rect().get_center()) <= 1, "선물 획득창 중앙 정렬")
+	click(Vector2(10, 10))
+	check(popup.visible and player.greeting_open, "외부 클릭으로 선물 확인과 대화를 건너뛰지 않음")
+	if not OS.get_cmdline_user_args().is_empty():
+		await create_timer(0.5).timeout
+	await capture(tag)
+	if id == "wooden_fence":
+		if not OS.get_cmdline_user_args().is_empty():
+			var size := root.size
+			var scale_before: float = talk.ui_scale
+			root.size = Vector2i(576, 384)
+			talk.ui_scale = 1.25
+			await process_frame
+			talk._fit_dialogue()
+			for locale in ["ja", "en", "zh_CN", "ko"]:
+				TranslationServer.set_locale(locale)
+				await capture(tag + "-compact-" + locale)
+				check(reward.get_node("Info/Title").text == tr("%s %d개 획득") % [tr(item.display_name), count], "언어 변경 후 선물명과 개수 · " + locale)
+			root.size = size
+			talk.ui_scale = scale_before
+			await process_frame
+			talk._fit_dialogue()
+		click(popup.get_node("%RecipeConfirm").get_global_rect().get_center())
+	else:
+		key(KEY_SPACE)
+	check(not popup.visible and talk.get_node("Dialogue").is_visible_in_tree() and not talk.get_node("Dialogue/Gift").visible, "확인 후 옛 선물 명패 없이 작별 인사")
+	check(visit.motion == Visit.Motion.TALK and game.inventory.quantity(id) == count, "확인 시 선물 중복 지급과 조기 퇴장 없음")
+	await capture(tag + "-goodbye")
+
 func until_motion(goal: Visit.Motion) -> void:
 	for i in 150:
 		if visit.motion == goal:
@@ -60,15 +95,19 @@ func setup_game() -> void:
 func next_clear(day: int) -> int:
 	while game.WEATHER_FORECAST.weather_on(day, "spring").id != &"clear":
 		day += 1
-	clock.played_seconds = day * clock.DAY_SECONDS + 4.0 * clock.HOUR_SECONDS
+	clock.played_seconds = day * clock.DAY_SECONDS
 	game._update_weather()
 	return day
 
 func run() -> void:
+	if DisplayServer.get_name() != "headless":
+		root.unfocusable = true
+		root.mouse_passthrough = true
+		DisplayServer.window_set_input_event_callback(Callable(), root.get_window_id())
 	setup_game()
 	await process_frame
-	check(not visit.eligible(0, 12, true) and not visit.eligible(1, 8.9, true), "첫날과 오전 9시 전 제외")
-	check(not visit.eligible(1, 12, false) and visit.chances == 0, "악천후는 기회 미소모")
+	check(not visit.eligible(0, true), "첫날 제외")
+	check(not visit.eligible(1, false) and visit.chances == 0, "악천후는 기회 미소모")
 	var day := next_clear(2)
 	game._process(20.0)
 	check(visit.chances == 0 and not visit.active(), "입력 없이 기다리는 동안 뽀삐 방문 기회 보존")
@@ -79,12 +118,12 @@ func run() -> void:
 		visit.stage = Visit.Stage.WAIT
 		visit.last_day = -1
 		visit.chances = 0
-		if not visit.eligible(day, 9, true) and not visit.eligible(day + 1, 9, true):
+		if not visit.eligible(day, true) and not visit.eligible(day + 1, true):
 			break
-	check(not visit.eligible(day + 1, 14, true) and visit.chances == 2, "같은 날짜 재추첨 방지")
+	check(not visit.eligible(day + 1, true) and visit.chances == 2, "같은 날짜 재추첨 방지")
 	grid.world_seed = seed_before
 	day = next_clear(day + 2)
-	check(visit.eligible(day, 10, true) and visit.chances == 3, "세 번째 확정")
+	check(visit.eligible(day, true) and visit.chances == 3, "세 번째 확정")
 	game._visit_gap_remaining = 1.0
 	Fixture.finish_walk(game)
 	game._process(0.05)
@@ -117,10 +156,11 @@ func run() -> void:
 	for i in 3:
 		key(KEY_SPACE)
 	check(game.inventory.quantity("wooden_fence") == 4 and visit.stage == Visit.Stage.FENCE, "울타리 네 개 선물")
-	await capture("gift")
+	await check_gift("wooden_fence", 4, "gift")
 	key(KEY_SPACE)
 	until_motion(Visit.Motion.HOME)
 	check(not player.greeting_open and not grid.grandmother_home.dog_away and not talk.visible, "귀가 후 조작 복구")
+	check(visit._dog.position.is_equal_approx(grid.grandmother_home.dog_foot), "귀가한 뽀삐가 개집 옆 자리로 복귀")
 	check(game.active_request.get_node("Content/Poppy").visible, "울타리 목표 표시")
 	await capture("task")
 	var inv = game.inventory
@@ -148,11 +188,11 @@ func run() -> void:
 	quit(int(failures > 0))
 
 func check_walk(day: int, tag: String) -> void:
-	check(not visit.eligible(day, 11, true), "완료 당일 산책 없음")
+	check(not visit.eligible(day, true), "완료 당일 산책 없음")
 	var walk_day := next_clear(day + 1)
-	while walk_day < day + 120 and not visit.eligible(walk_day, 10, true):
+	while walk_day < day + 120 and not visit.eligible(walk_day, true):
 		walk_day = next_clear(walk_day + 1)
-	check(not visit.eligible(walk_day, 10, false), "맑지 않으면 산책하지 않음")
+	check(not visit.eligible(walk_day, false), "맑지 않으면 산책하지 않음")
 	game.get_node("HUD/Calendar").present(clock)
 	game.get_node("HUD/Notice").hide()
 	var weeds: Dictionary = grid.wild_weeds.duplicate()
@@ -168,7 +208,7 @@ func check_walk(day: int, tag: String) -> void:
 		if not visit.walking():
 			break
 		visit.advance(0.05)
-	check(not visit.walking() and not visit.eligible(walk_day, 14, true) and grid.wild_weeds == weeds, "산책 후 귀가·하루 한 번·풀 보존")
+	check(not visit.walking() and not visit.eligible(walk_day, true) and grid.wild_weeds == weeds, "산책 후 귀가·하루 한 번·풀 보존")
 
 func place_fences(count: int) -> void:
 	equip("wooden_fence", count)
@@ -191,7 +231,7 @@ func check_fenced() -> void:
 	var posts: Dictionary = grid.boundary.posts.duplicate()
 	visit.last_day = day - 1
 	visit.chances = 2
-	check(visit.eligible(day, 9, true) and visit.chances == 3, "4개 이상도 세 번째 기회 확정")
+	check(visit.eligible(day, true) and visit.chances == 3, "4개 이상도 세 번째 기회 확정")
 	Fixture.finish_walk(game)
 	game._process(0.05)
 	until_motion(Visit.Motion.SNIFF)
@@ -218,7 +258,7 @@ func check_fenced() -> void:
 	key(KEY_SPACE)
 	check(visit.stage == Visit.Stage.DONE and game.inventory.quantity("lunchbox") == 1, "설치 과제 없이 도시락 지급과 완료")
 	check(not game.active_request.get_node("Content/Poppy").visible and game.inventory.quantity("wooden_fence") == 0, "추가 울타리 보상 및 목표 없음")
-	await capture("fence-gift")
+	await check_gift("lunchbox", 1, "fence-gift")
 	key(KEY_SPACE)
 	until_motion(Visit.Motion.HOME)
 	grid.boundary_changed.emit()
@@ -233,7 +273,7 @@ func check_walk_mark() -> void:
 	for attempt in 3:
 		for i in 240:
 			day = next_clear(day + 1)
-			if visit.eligible(day, 10, true) and visit._roll(day, "poppy_mark", Visit.WALK_MARK_CHANCE):
+			if visit.eligible(day, true) and visit._roll(day, "poppy_mark", Visit.WALK_MARK_CHANCE):
 				break
 		visit.try_start(true, true, 1.0)
 		for i in 120:
@@ -247,7 +287,7 @@ func check_walk_mark() -> void:
 			visit.advance(1.0)
 			check(visit.motion == Visit.Motion.SIT, "마킹 후 잠깐 쉬기")
 		elif attempt == 2:
-			check(grid.lift_post(visit._cell, visit._cell + Vector2i.DOWN, game.inventory), "마킹 중인 기둥 회수")
+			check(grid.remove_structure(grid.FENCE_ITEM, visit._cell, game.inventory, true), "마킹 중인 기둥 회수")
 			visit.advance(0.05)
 			check(visit.motion == Visit.Motion.SIT and not visit._mark.visible, "울타리 회수 시 마킹 중단")
 		visit.stop_walk()
@@ -304,12 +344,14 @@ func check_disk(fenced: bool) -> void:
 	var qty := 1 if fenced else 4
 	var goal := Visit.Stage.DONE if fenced else Visit.Stage.FENCE
 	check(actor.stage == goal and restored.inventory.snapshot().waiting_rewards.get(item) == qty, "공간이 없으면 수령 대기")
+	var reward = dialogue.get_node("RecipePopup/%RecipeReward")
+	check(reward.is_visible_in_tree() and reward.get_node("Info/Title").text == restored.inventory.catalog[item].display_name + "\n수령 대기 %d개" % qty and not reward.get_node("Well/Badge").visible, "가방이 가득 차면 획득 표시 없이 대기 수량 안내")
 	restored._save_enabled = false
 	restored = await reopen(path)
 	check(restored.poppy.stage == goal and restored.active_request.get_node("Content/Poppy").visible != fenced, "선물 후 목표 및 완료 복원")
 	check(restored.affinity.score("sundeok") == (3 if fenced else 2), "호감도 완료 보너스 복원")
 	restored.inventory.remove_item("twig", 50)
-	check(restored.inventory.quantity(item) == qty and not restored.poppy.eligible(restored.poppy.last_day, 9, true), "가방을 비우면 한 번만 지급")
+	check(restored.inventory.quantity(item) == qty and not restored.poppy.eligible(restored.poppy.last_day, true), "가방을 비우면 한 번만 지급")
 	restored._save_enabled = false
 	unload_current_scene()
 	await process_frame

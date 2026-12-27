@@ -10,17 +10,6 @@ const TABS := {
 	"설치물": preload("res://assets/items/wooden_chest.png"),
 	"음식": preload("res://assets/items/snack.png"),
 }
-const SUMMARIES := {
-	"hoe": "흙을 일구는 도구",
-	"mattock": "밭을 넓히는 도구",
-	"axe": "나무를 베는 도구",
-	"felling_axe": "나무를 베는 도구",
-	"wooden_chest": "소지품 12칸 보관",
-	"wooden_fence": "울타리 %d개 제작",
-	"chopping_block": "장작을 패는 받침대",
-	"fertilizer": "작물의 성장을 돕는 비료",
-	"twig_bundle": "나뭇가지 %d개 묶음",
-}
 var empty_slots: Array[Panel] = []
 @onready var quantity = %Quantity
 
@@ -80,6 +69,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func open() -> void:
+	%ListScroll.scroll_vertical = 0
 	%Tabs.select(Categories.ALL, false)
 	player.crafting_open = true
 	show()
@@ -119,10 +109,9 @@ func _set_max() -> void:
 	_refresh()
 
 func _listed(recipe: Resource) -> bool:
-	var progress = inventory.progression
-	if progress.learned.has(recipe.id):
-		return true
-	return recipe.available and not progress.Life.ITEMS.has(recipe.product.id) and not progress.Life.WOODY_RECIPES.has(recipe.id)
+	# 완성품 판매·강화·건축에도 같은 데이터가 있으므로 제작 가능 여부로 구분한다.
+	return recipe.available and recipe.product != null and inventory.catalog.has(recipe.product.id) \
+		and not recipe.materials.is_empty() and inventory.catalog.has_all(recipe.materials.keys())
 
 func _matches(recipe: Resource) -> bool:
 	return _listed(recipe) and %Tabs.matches(recipe.product)
@@ -168,9 +157,9 @@ func _refresh() -> void:
 	var count := 0
 	for recipe: Resource in recipes.values():
 		var id: String = recipe.id
-		if not slots.has(id) and inventory.progression.Life.ITEMS.has(recipe.product.id) and not inventory.progression.learned.has(id):
-			continue
 		if not slots.has(id):
+			if not _listed(recipe):
+				continue
 			var slot := CARD.instantiate() as Button
 			slot.pressed.connect(_select.bind(id))
 			%Offers.add_child(slot)
@@ -205,13 +194,6 @@ func _refresh() -> void:
 	quantity.present(batches, limit, busy, tr("회"))
 	%Status.add_theme_color_override("font_color", get_theme_color(&"success" if reason.is_empty() else &"error", &"UiPalette"))
 	%Title.text = tr(recipe.product.display_name)
-	var summary := tr(SUMMARIES.get(recipe.product.id, recipe.description))
-	match recipe.product.id:
-		"wooden_fence": summary = summary % recipe.output_count
-		"twig_bundle": summary = summary % recipe.materials.twig
-	if not progress.learned.has(selected) and slots[selected].requirement.is_empty() and recipe.listed_in_shop:
-		summary = tr("상점에서 배우기")
-	%Description.text = summary
 	%Make.disabled = busy or not reason.is_empty()
 	%Make.visible = not busy
 

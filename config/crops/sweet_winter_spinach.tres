@@ -1,0 +1,29 @@
+[gd_resource type="Resource" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://config/crops/crop_definition.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/crops/cultivars/sweet_winter_spinach_stages.png" id="stages"]
+[ext_resource type="Texture2D" path="res://assets/items/cultivars/sweet_winter_spinach_produce.png" id="produce"]
+[ext_resource type="Texture2D" path="res://assets/crops/cultivars/sweet_winter_spinach_rare.png" id="rare_art"]
+[ext_resource type="Texture2D" path="res://assets/items/cultivars/sweet_winter_spinach_rare_produce.png" id="rare_icon"]
+
+[resource]
+script = ExtResource("script")
+id = &"sweet_winter_spinach"
+display_name = "겨울단시금치"
+growth_seconds = 60
+regrowth_seconds = 35
+seasons = PackedStringArray("spring", "summer", "autumn", "winter")
+harvest_seconds = 3.0
+min_harvest_grade = 0
+planting_level = 10
+harvests_per_plant = 1
+stages = ExtResource("stages")
+produce_icon = ExtResource("produce")
+produce_sell_price = 100
+rare_id = &"rare_sweet_winter_spinach"
+rare_display_name = "자주빛 겨울단시금치"
+rare_art = ExtResource("rare_art")
+rare_icon = ExtResource("rare_icon")
+show_rare_art_on_regrowth = true
+parent_crop = "spinach"
+winter_growth_multiplier = 1.25

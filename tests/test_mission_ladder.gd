@@ -125,7 +125,28 @@ func check_old_saves(version: int) -> void:
 			check(progress.snapshot() == converted, "이관된 점수는 재접속해도 동일")
 
 # 이전 저장의 환산과 각 분야의 누적 경험치 경계를 검증한다.
+func check_growth_rules() -> void:
+	var progress := Progress.new()
+	check(progress.skills.size() == 2 and progress.skills.has("farming") and progress.skills.has("foraging"), "농사·채집 두 분야만 승급")
+	for action in ["chop", "split", "uproot", "place"]:
+		progress.record_action(action, "wood")
+		check(progress.history.count(action) == 1, action + " 행동 기록 보존")
+	var delivery: Dictionary[String, int] = {"spinach": 3}
+	progress.record_delivery(delivery, "shopkeeper")
+	check(progress.xp == {"farming": 0, "foraging": 0}, "벌목·설치·납품 자체에는 경험치 없음")
+	for id: String in ["farming", "foraging"]:
+		var action := "till" if id == "farming" else "gather"
+		var item := "" if id == "farming" else "twig"
+		var cap := 52500 if id == "farming" else 4400
+		progress.record_action(action, item, "", cap - 1)
+		check(progress.level(id) == 9, id + " 최고 레벨 직전")
+		progress.record_action(action, item)
+		check(progress.level(id) == 10 and progress.xp[id] == cap, id + " 반복 행동으로 최고 레벨 도달")
+		progress.record_action(action, item)
+		check(progress.xp[id] == cap, id + " 최고 레벨에서 추가 적립 중지")
+
 func _initialize() -> void:
+	check_growth_rules()
 	check_first_harvests()
 	check_starter_pace()
 	check_later_pace()

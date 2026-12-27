@@ -1,0 +1,20 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/bird_net.png" id="icon"]
+[ext_resource type="Script" path="res://config/item_definition.gd" id="item"]
+[ext_resource type="Script" path="res://config/placement_shape.gd" id="shape"]
+
+[sub_resource type="Resource" id="placement"]
+script = ExtResource("shape")
+tiles = Vector2i(1, 1)
+
+[resource]
+script = ExtResource("item")
+id = "bird_net"
+display_name = "방조망"
+description = "설치 칸 중심 3×3에 있는 딸기와 방울토마토를 새로부터 보호해요."
+kind = 5
+placement = SubResource("placement")
+icon = ExtResource("icon")
+buy_price = 150
+consumable = true

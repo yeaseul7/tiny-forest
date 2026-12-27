@@ -36,6 +36,12 @@ class ArtTests(unittest.TestCase):
         sites = ROOT / 'assets/structures/life'
         icons = ROOT / 'assets/items/life'
         for path in sites.glob('*.png'):
+            if path.stem.endswith(('_start', '_busy')):
+                base = sites / (path.stem.rsplit('_', 1)[0] + '.png')
+                with self.subTest(stage=path.name), Image.open(path) as stage, Image.open(base) as idle:
+                    self.assertEqual(stage.size, idle.size)
+                    self.assertNotEqual(stage.tobytes(), idle.tobytes())
+                continue
             if path.stem.endswith(('_ready', '_full', '_picked', '_lit', '_open')):
                 continue
             with self.subTest(site=path.name), Image.open(path) as site, Image.open(icons / path.name) as icon:
@@ -117,12 +123,14 @@ class ArtTests(unittest.TestCase):
                 spec = specs[path.relative_to(ROOT).as_posix()]
                 self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), spec['sha256'])
                 width, count = (440, 4) if path in sheets else (560, 1)
+                if path.stem in ('woody', 'village_headman'):
+                    count = 5
                 self.assertEqual(sheet.size, (width * count, 440))
                 for i in range(count):
                     face = sheet.crop((width * i, 0, width * (i + 1), 440))
                     self.assertIsNotNone(face.getbbox())
                     frames.add(face.tobytes())
-        self.assertEqual(len(frames), 32)
+        self.assertEqual(len(frames), 34)
 
     def test_couple_front_face_registration(self):
         directory = ROOT / 'assets/npcs'

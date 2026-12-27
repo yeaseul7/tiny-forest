@@ -1,7 +1,7 @@
 extends Resource
 
 const Item = preload("res://config/item_definition.gd")
-## 직접 기른 작물의 기본 판매액에 더할 수 있는 최대 비율(%). 첫 납품에도 적용한다.
+## 흥정 가능한 품목의 기본 판매액에 더할 수 있는 최대 비율(%). 첫 납품에도 적용한다.
 @export_range(1, 100, 1) var max_markup_percent := 20
 @export var buy_kinds: PackedInt32Array
 @export var extra_offers: PackedStringArray
@@ -19,4 +19,4 @@ func offers(item: Resource) -> bool:
 		and (item.kind != Item.Kind.SEED or item.crop != null)
 
 func accepts_sale(item: Resource) -> bool:
-	return item != null and item.kind in [Item.Kind.CROP, Item.Kind.MATERIAL] and item.sell_price > 0
+	return item != null and item.kind in [Item.Kind.CROP, Item.Kind.MATERIAL, Item.Kind.FOOD] and item.sell_price > 0

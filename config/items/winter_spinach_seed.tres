@@ -1,0 +1,21 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Resource" path="res://config/crops/winter_spinach.tres" id="crop"]
+[ext_resource type="SpriteFrames" path="res://assets/items/lettuce_seed_frames.tres" id="frames"]
+[ext_resource type="Texture2D" path="res://assets/items/seasonal/winter_spinach_seed.png" id="icon"]
+[ext_resource type="Script" path="res://config/item_definition.gd" id="script"]
+[ext_resource type="Resource" path="res://config/planting_tool.tres" id="tool"]
+[ext_resource type="Texture2D" path="res://assets/items/lettuce_seed_work.png" id="work"]
+
+[resource]
+script = ExtResource("script")
+id = "winter_spinach_seed"
+display_name = "월동 시금치 씨앗"
+kind = 1
+crop = ExtResource("crop")
+icon = ExtResource("icon")
+work_texture = ExtResource("work")
+sprite_frames = ExtResource("frames")
+buy_price = 36
+consumable = true
+tilling_tool = ExtResource("tool")

@@ -1,25 +1,21 @@
 extends HBoxContainer
 
-const MaterialList := preload("res://features/ui/material_list.gd")
-const DialogueWrap := preload("res://features/ui/dialogue_wrap.gd")
 var _animation: Tween
 
-func present(inventory: RefCounted, recipe: Resource, animate := true) -> void:
+func present(recipe: Resource, animate := true) -> void:
+	$Well/Badge.show()
 	$Info/Title.text = tr("%s 제작법") % tr(recipe.product.display_name)
-	$Info/Message.hide()
-	$Info/Materials.show()
-	MaterialList.populate($Info/Materials/Items, inventory, recipe.materials, MaterialList.Mode.COMPACT)
 	_show_product(recipe.product, animate)
 
-func present_gift(item: Resource, count: int, message: String, animate := true) -> void:
-	$Info/Title.text = tr("%s %d개 획득") % [tr(item.display_name), count]
-	$Info/Materials.hide()
-	var line: Label = $Info/Message
-	line.text = tr(message)
-	line.language = DialogueWrap.language()
-	var room: float = size.x - $Well.custom_minimum_size.x - get_theme_constant("separation")
-	line.custom_minimum_size.x = DialogueWrap.balanced_width(line.text, line.get_theme_font("font"), line.get_theme_font_size("font_size"), room)
-	line.show()
+func present_gift(item: Resource, count: int, animate := true, waiting := 0) -> void:
+	var received := count - waiting
+	var title := tr(item.display_name)
+	if received > 0:
+		title = tr("%s %d개 획득") % [title, received]
+	if waiting > 0:
+		title += "\n" + tr("%s %d개") % [tr("수령 대기"), waiting]
+	$Well/Badge.visible = received > 0
+	$Info/Title.text = title
 	_show_product(item, animate)
 
 func _show_product(item: Resource, animate: bool) -> void:

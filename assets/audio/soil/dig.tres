@@ -1,0 +1,12 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/soil/dig_01.wav" id="1_cn6su"]
+[ext_resource type="AudioStream" path="res://assets/audio/soil/dig_02.wav" id="2_sc2um"]
+[ext_resource type="AudioStream" path="res://assets/audio/soil/dig_03.wav" id="3_q7wng"]
+
+[resource]
+playback_mode = 2
+streams_count = 3
+stream_0/stream = ExtResource("1_cn6su")
+stream_1/stream = ExtResource("2_sc2um")
+stream_2/stream = ExtResource("3_q7wng")

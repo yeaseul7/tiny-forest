@@ -21,7 +21,7 @@ func _ready() -> void:
 	%Actions/Play.pressed.connect(_start)
 	%Actions/Settings.pressed.connect(_open.bind(true))
 	%Actions/Help.pressed.connect(_open.bind(false))
-	%Actions/Quit.pressed.connect(get_tree().quit)
+	%Actions/Quit.pressed.connect($AudioShutdown.request_quit)
 	$Controls/Popup.visibility_changed.connect(_popup_changed)
 	$Controls.scale_changed.connect(_layout)
 	get_viewport().size_changed.connect(_layout, CONNECT_DEFERRED)
@@ -35,7 +35,7 @@ func _layout() -> void:
 	var area := UiScale.safe_area(get_viewport(), get_window())
 	if not area.has_area():
 		return
-	# 회전하는 팔과 머리까지 논리 해상도로 합성한 다음 한 번만 정수 확대한다.
+	# 움직이는 발과 참새까지 논리 해상도로 합성한 다음 한 번만 정수 확대한다.
 	$Illustration.position = area.position
 	$Illustration.size = area.size.ceil()
 	%Farm.fit(Rect2(Vector2.ZERO, $Illustration.size))
@@ -55,9 +55,12 @@ func _on_button_input(event: InputEvent, button: Button) -> void:
 		return
 	# 마우스와 키보드 모두 실제 포커스 하나로 강조를 표시한다.
 	button.grab_focus()
+	# 시작 판자에는 새싹이 원화에 포함되어 있다.
+	if button == %Actions/Play:
+		return
 	if _sprout.get_parent() != button:
 		_sprout.reparent(button, false)
-	_sprout.position = Vector2(14, roundf(button.size.y / 2))
+	_sprout.position = Vector2(11, 0)
 	_sprout.show()
 	_bounce = create_tween().set_trans(Tween.TRANS_QUAD)
 	_bounce.tween_method(_lift, -2.0, 5.0, 0.13).set_ease(Tween.EASE_OUT)
@@ -69,7 +72,7 @@ func _lift(height: float) -> void:
 	_sprout.offset.y = -roundf(height)
 
 func _leave_button(button: Button) -> void:
-	if _sprout.visible and button.has_focus():
+	if button.has_focus() and (_sprout.visible or button == %Actions/Play):
 		# 포인터가 떠난 뒤 Enter가 보이지 않는 종료 선택을 실행하지 않도록 한다.
 		%Actions/Play.grab_focus(true)
 	_hide_sprout()

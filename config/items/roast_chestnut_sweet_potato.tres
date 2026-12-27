@@ -1,0 +1,18 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/cooked_food.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/items/cooking/roast_chestnut_sweet_potato.png" id="icon"]
+
+[resource]
+script = ExtResource("item")
+id = "roast_chestnut_sweet_potato"
+display_name = "군밤고구마"
+description = "모닥불에서 노릇하게 구운 음식이에요."
+kind = 8
+sell_price = 235
+icon = ExtResource("icon")
+consumable = true
+stamina_gain = 45
+ingredient = "chestnut_sweet_potato"
+cook_seconds = 15
+farming_level = 10

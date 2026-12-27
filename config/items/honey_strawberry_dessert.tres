@@ -1,0 +1,20 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/cooked_food.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/items/cooking/honey_strawberry_dessert.png" id="icon"]
+
+[resource]
+script = ExtResource("item")
+id = "honey_strawberry_dessert"
+display_name = "꿀딸기 디저트"
+description = "딸기에 들꿀을 살짝 두른 달콤한 디저트예요."
+kind = 8
+sell_price = 88
+icon = ExtResource("icon")
+consumable = true
+stamina_gain = 30
+ingredient = "strawberry"
+side_ingredient = "honey"
+cook_seconds = 10
+farming_level = 2
+foraging_level = 4

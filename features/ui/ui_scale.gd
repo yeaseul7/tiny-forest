@@ -4,7 +4,7 @@ const SETTINGS_PATH := "user://ui.cfg"
 const OPTIONS := ["자동", "작게", "기본", "크게", "매우 크게"]
 const SCALES := [1.0, 0.875, 1.0, 1.25, 1.5]
 # 기본 패널과 창 경계에 필요한 여유.
-const PANEL_LIMIT := Vector2(488, 308)
+const PANEL_LIMIT := Vector2(496, 308)
 
 static func safe_area(viewport: Viewport, window: Window) -> Rect2:
 	var visible := viewport.get_visible_rect()
@@ -17,8 +17,12 @@ static func factor(index: int, screen: Rect2) -> float:
 	var wanted: float = SCALES[index]
 	if index == 0 and screen.size.x >= 880 and screen.size.y >= 560:
 		wanted = 1.25
-	var fit := (screen.size - Vector2(16, 16)) / PANEL_LIMIT
-	return clampf(wanted, 0.5, maxf(0.5, floorf(minf(fit.x, fit.y) * 8.0) / 8.0))
+	# 개별 창과 같은 여백을 적용하고, 좁은 화면에서는 수동 단계마다 공간을 남긴다.
+	var limit := floorf(fit_panel(screen, PANEL_LIMIT, SCALES[-1]) * 8.0) / 8.0
+	if index > 0:
+		var step := 0.125 if limit >= 1.25 else 0.0625
+		limit -= (SCALES.size() - 1 - index) * step
+	return maxf(0.5, minf(wanted, limit))
 
 # 큰 창 때문에 나머지 HUD까지 축소하지 않는다.
 static func fit_panel(screen: Rect2, size: Vector2, requested: float) -> float:

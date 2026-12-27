@@ -27,9 +27,16 @@ static func wild_fruit(id: String) -> bool:
 static func cultivated(id: String) -> bool:
 	return TREES.has(id) and not wild_fruit(id)
 
+static func can_wrap(site: Dictionary, today: int) -> bool:
+	return cultivated(site.id) and not site.get("wrapped", false) and not site.get("insulated", false) and today - site.planted < TREES[site.id].grow
+
+static func insulate(site: Dictionary, today: int, season: String) -> void:
+	if season == "winter" and site.get("wrapped", false) and today - site.planted < TREES[site.id].grow:
+		site.insulated = true
+
 static func stage(site: Dictionary, today: int, season: String) -> String:
 	var spec: Dictionary = TREES[site.id]
-	var age: int = today - site.planted
+	var age: int = today - site.planted + int(site.get("insulated", false))
 	if age < 2 and spec.grow > 0:
 		return "sapling"
 	if age < spec.grow:

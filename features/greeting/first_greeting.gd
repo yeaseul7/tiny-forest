@@ -30,13 +30,13 @@ enum ShopIntro { NOT_STARTED, EXPECTED, HELLO, MARKET, OFFER, SHORTAGE, REQUEST,
 # 우디는 손도끼 제작 → 작은 나무 베기 → 목재 쓰임새 순으로 요령을 알려 준다.
 # NONE: 소개 전, INTRODUCED: 소개를 들음, MET: 손도끼를 권함, AXE: 베는 요령을 들음, WOOD: 목재 쓰임새까지 들음.
 enum Woody { NONE, INTRODUCED, MET, AXE, WOOD }
-enum WoodyMood { NEUTRAL, HAPPY, SURPRISED, WORRIED }
+enum WoodyMood { NEUTRAL, HAPPY, SURPRISED, WORRIED, SHY }
 const Portrait := preload("res://features/greeting/portrait_motion.gd")
 const ResidentLines := preload("res://features/greeting/resident_lines.gd").TEXT
 const Sundeok := preload("res://features/greeting/sundeok.gd")
 const HEADMAN := preload("res://assets/portraits/village_headman.png")
 const FARMER := preload("res://assets/portraits/farmer_thought.png")
-enum HeadmanMood { NORMAL, LAUGH, PLAYFUL, SERIOUS }
+enum HeadmanMood { NORMAL, LAUGH, PLAYFUL, SERIOUS, TUT }
 enum FarmerMood { EAGER, HAPPY, CURIOUS, THOUGHT }
 const WOODY_PORTRAITS := preload("res://assets/portraits/woody.png")
 const WOODY_HELLO := "응? 새로 왔구나. 난 이 마을 목수 우디야."
@@ -83,7 +83,7 @@ const WOODY_MOODS := {
 	Visits.HOUSE_DONE[0]: WoodyMood.HAPPY,
 	Visits.HOUSE_DONE[-1]: WoodyMood.HAPPY,
 	ResidentLines["woody.tent"]: WoodyMood.WORRIED,
-	ResidentLines["woody.praise"]: WoodyMood.HAPPY,
+	ResidentLines["woody.praise"]: WoodyMood.SHY,
 	ResidentLines["woody.together"]: WoodyMood.HAPPY,
 	WOODY_HELLO: WoodyMood.HAPPY,
 	WOODY_AXE_REACTION: WoodyMood.SURPRISED,
@@ -174,9 +174,6 @@ const LINES := {
 	Phase.UNTIDY_REPLY: "그래도 한 고랑씩 손을 보다 보면 금세 정이 들 걸세.",
 	Phase.REMEMBER: "아차, 내 정신 좀 보게.",
 	Phase.PRESENT: "자네 주려고 챙겨 온 게 있다네.",
-	Phase.HOE_GIFT: "내가 쓰던 호미일세. 아직 쓸 만하니 잘 쓰게나.",
-	Phase.WORKBENCH_GIFT: "이것저것 만들 일이 많을 테니 요긴하게 쓰게나.",
-	Phase.SEED_GIFT: "아, 시금치 씨앗도 좀 챙겨 왔네.",
 	Phase.FIRST_CROP: "시금치는 처음 농사짓는 사람도 기르기 수월하다네.",
 	Phase.LEAVE: "그럼 난 이만 가 보겠네.",
 	Phase.GOODBYE: "필요한 게 있으면 언제든 찾아오게나.",
@@ -207,7 +204,7 @@ var _planning_gift := false
 var _guest_continues := false
 var _guest_gift: Resource
 var _gift_count := 1
-var _gift_waiting := false
+var _gift_waiting := 0
 var _tent_question := false
 var _shop_question := false
 var _poppy_question := ""
@@ -256,12 +253,12 @@ const REPLIES := {
 		["rude", "집 지으라고 영업하러 온 거야?", "……그냥 걱정돼서 온 건데.", WoodyMood.WORRIED],
 	],
 	"house_done": [
-		["thanks", "정말 마음에 들어. 고마워!", "……그래? 다행이네.", WoodyMood.HAPPY],
+		["thanks", "정말 마음에 들어. 고마워!", "……그래? 다행이네.", WoodyMood.SHY],
 		["home", "이제야 내 집이 생겼네.", "응. 이제 네 집이야.", WoodyMood.NEUTRAL],
 		["rude", "생각보다 별거 없네.", "……나름 신경 썼는데.", WoodyMood.WORRIED],
 	],
 	"block_reply": [
-		["praise", "우디는 정말 못 만드는 게 없네요!", "어? 뭐… 이 정도는 별거 아니야.", WoodyMood.SURPRISED],
+		["praise", "우디는 정말 못 만드는 게 없네요!", "어? 뭐… 이 정도는 별거 아니야.", WoodyMood.SHY],
 		["thanks", "고마워요. 잘 써 볼게요.", "응. 손 조심하고.", WoodyMood.NEUTRAL],
 		["simple", "생각보다 간단하네요.", "…보기엔 그렇지.", WoodyMood.NEUTRAL],
 	],
@@ -315,7 +312,7 @@ func _ready() -> void:
 	%Unsure.pressed.connect(_choose_impression.bind(Phase.UNSURE, "unsure"))
 	%Untidy.pressed.connect(_choose_impression.bind(Phase.UNTIDY, "untidy"))
 	%Next.pressed.connect(_advance)
-	$RecipePopup.confirmed.connect(_advance)
+	$RecipePopup.confirmed.connect(_confirm_reward)
 	%AcceptOffer.pressed.connect(_answer_offer.bind(0))
 	%CautiousOffer.pressed.connect(_answer_offer.bind(1))
 	%SkipOffer.pressed.connect(_skip_visit_dialogue)
@@ -552,13 +549,13 @@ func _choose_gift(second: bool) -> void:
 func show_lunch(item: Resource, waiting: bool, done: Callable) -> void:
 	_guest_gift = item
 	_gift_count = 1
-	_gift_waiting = waiting
+	_gift_waiting = int(waiting)
 	guest_dialogue(Couple.SEONGHO, Couple.PORTRAIT, PackedStringArray([Couple.TAKE_HOME]), done)
 
 func show_poppy_gift(grandma: Node, item: Resource, amount: int, waiting: int, done: Callable) -> void:
 	_guest_gift = item
 	_gift_count = amount
-	_gift_waiting = waiting > 0
+	_gift_waiting = waiting
 	var line := "모자라면 목조 제작대에서 더 만들면 돼. 자, 뽀삐야! 집에 가자!"
 	if item.id == "lunchbox":
 		line = "밥은 꼭 챙겨 먹어야 혀. 뽀삐야, 우리도 집에 가자!"
@@ -758,23 +755,38 @@ func _headman_mood() -> HeadmanMood:
 	match phase:
 		Phase.OWN_FARM, Phase.EAGER, Phase.COMPLIMENT:
 			return HeadmanMood.LAUGH
-		Phase.EASY_LIFE, Phase.UNTIDY, Phase.REMEMBER:
+		Phase.EASY_LIFE, Phase.UNTIDY:
+			return HeadmanMood.TUT
+		Phase.REMEMBER:
 			return HeadmanMood.PLAYFUL
 		Phase.UNTENDED:
 			return HeadmanMood.SERIOUS
 	return HeadmanMood.NORMAL
 
+func _confirm_reward() -> void:
+	if _guest_gift != null:
+		# 선물 확인 뒤에는 아직 읽지 않은 작별 인사를 먼저 보여 준다.
+		_guest_gift = null
+		_show_line(true)
+		return
+	_advance()
+
 func _show_line(fit_dialogue := false) -> void:
+	if _guest_gift != null and _guest_speaker == Sundeok.SPEAKER:
+		$Dialogue.hide()
+		_fit_dialogue()
+		$RecipePopup.present_gift(_guest_gift, _gift_count, _gift_waiting)
+		return
 	if phase in INTRO_GIFTS and gift_settings != null:
 		var id: String = INTRO_GIFTS[phase]
 		$Dialogue.hide()
-		$RecipePopup.present_gift(_farmer.inventory.catalog[id], gift_settings.initial_quantities[id], LINES[phase])
+		$RecipePopup.present_gift(_farmer.inventory.catalog[id], gift_settings.initial_quantities[id])
 		return
 	if not _visit_lines.is_empty() and _visit_lines[0] == Visits.BLOCK_LINES[3]:
 		if visits.teach_block():
 			woody_changed.emit()
 		$Dialogue.hide()
-		$RecipePopup.present(visits.inventory, visits.inventory.progression.recipes[Visits.BLOCK])
+		$RecipePopup.present(visits.inventory.progression.recipes[Visits.BLOCK])
 		return
 	if talking_to_woody or visits.step == Visits.Step.TALK:
 		var mood: int = _reply_mood if _reply_mood >= 0 else WOODY_MOODS.get(_visit_lines[0], WoodyMood.NEUTRAL)
@@ -865,7 +877,7 @@ func _present_speech() -> void:
 	$Dialogue/Gift.visible = _guest_gift != null
 	if _guest_gift != null:
 		%GiftIcon.texture = _guest_gift.icon
-		%GiftCaption.text = tr(_guest_gift.display_name) + " · " + tr("수령 대기") if _gift_waiting else tr("%s %d개 획득") % [tr(_guest_gift.display_name), _gift_count]
+		%GiftCaption.text = tr(_guest_gift.display_name) + " · " + tr("수령 대기") if _gift_waiting > 0 else tr("%s %d개 획득") % [tr(_guest_gift.display_name), _gift_count]
 	var speech: RichTextLabel = $Dialogue/Speech
 	if _has_three_replies():
 		speech.offset_bottom = %Reasons.position.y - 12

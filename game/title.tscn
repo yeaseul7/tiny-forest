@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://game/audio_shutdown.gd" id="audio_shutdown"]
+
 [ext_resource type="Script" path="res://game/title.gd" id="title"]
 [ext_resource type="PackedScene" path="res://game/title_farm.tscn" id="farm"]
 [ext_resource type="PackedScene" path="res://features/ui/controls_help.tscn" id="controls"]
@@ -65,5 +67,9 @@ mouse_default_cursor_shape = 2
 title_mode = true
 
 [node name="Music" type="AudioStreamPlayer" parent="."]
+bus = &"Music"
 stream = ExtResource("spring")
 volume_db = -24.0
+
+[node name="AudioShutdown" type="Node" parent="."]
+script = ExtResource("audio_shutdown")

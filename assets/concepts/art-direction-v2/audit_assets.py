@@ -74,20 +74,22 @@ def main():
             if path.suffix.lower() not in IMAGE_SUFFIXES or group in {"concepts", "previews"}:
                 continue
             name = relative.as_posix()
-            used = name in parents
+            total += 1
+            if name not in parents:
+                print("정적 실행 연결 미확인, 모음에서 제외:", name)
+                continue
             size, alpha = raster_spec(path)
             import_path = path.with_name(path.name + ".import")
             settings = {}
             if import_path.is_file():
                 settings = dict(re.findall(r"^([\w/]+)=(.+)$", import_path.read_text(), re.MULTILINE))
             writer.writerow([
-                name, group, "실행 의존 경로" if used else "직접 연결 미확인", size, alpha,
+                name, group, "실행 의존 경로", size, alpha,
                 settings.get("mipmaps/generate", ""), settings.get("compress/mode", ""),
                 "예" if name in registered else "", hashlib.sha256(path.read_bytes()).hexdigest(),
                 "; ".join(sorted(parents[name])),
             ])
-            total += 1
-            reachable += int(used)
+            reachable += 1
     print(f"이미지 {total}개 중 정적 실행 의존 경로 {reachable}개")
     if missing:
         print("찾지 못한 정적 참조:", *sorted(missing), sep="\n")

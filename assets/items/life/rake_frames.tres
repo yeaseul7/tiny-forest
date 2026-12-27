@@ -1,0 +1,8 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/life/rake_work.png" id="rake_work"]
+[ext_resource type="Texture2D" path="res://assets/items/life/rake_held.png" id="rake_held"]
+
+[resource]
+animations = [{"frames": [{"duration": 1.0, "texture": ExtResource("rake_held")}], "loop": false, "name": &"carry", "speed": 1.0},
+{"frames": [{"duration": 1.0, "texture": ExtResource("rake_work")}], "loop": false, "name": &"pick", "speed": 1.0}]

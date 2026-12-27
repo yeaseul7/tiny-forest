@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://features/progression/forest_guide.gd" id="forest_guide"]
 [ext_resource type="Script" path="res://features/progression/skill_panel.gd" id="panel"]
 [ext_resource type="Script" path="res://features/progression/skill_tabs.gd" id="tabs"]
 [ext_resource type="Script" path="res://features/progression/skill_column.gd" id="rewards"]
@@ -134,6 +135,12 @@ horizontal_scroll_mode = 0
 unique_name_in_owner = true
 autowrap_mode = 3
 size_flags_horizontal = 3
+
+[node name="ForestGuide" type="VBoxContainer" parent="Paper/Source/Info/Scroll"]
+unique_name_in_owner = true
+visible = false
+size_flags_horizontal = 3
+script = ExtResource("forest_guide")
 
 [node name="Back" type="Button" parent="Paper/Source"]
 unique_name_in_owner = true

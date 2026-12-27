@@ -2,6 +2,7 @@ extends VBoxContainer
 
 enum Context { ITEM, SHOP_RECIPE, WORKBENCH, BAG }
 
+const Bundles := preload("res://config/material_bundles.gd")
 const Item := preload("res://config/item_definition.gd")
 const Fertilizer := preload("res://config/fertilizer_definition.gd")
 const CLOCK := preload("res://assets/ui/shop_clock.png")
@@ -17,7 +18,7 @@ func _init(title: String, item: Item, hands: Resource = null, context: Context =
 	_detail = context == Context.BAG
 	if _detail:
 		size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		add_theme_constant_override("separation", 3)
+		add_theme_constant_override("separation", 1)
 	else:
 		var heading := Label.new()
 		heading.theme_type_variation = &"TooltipTitle"
@@ -47,17 +48,12 @@ func _init(title: String, item: Item, hands: Resource = null, context: Context =
 					add_stat(FERTILIZER, tr("비료"), tr("필수"))
 		Item.Kind.FOOD:
 			add_stat(preload("res://assets/ui/stamina_bolt.png"), tr("체력 회복"), "+%d" % item.stamina_gain)
-		Item.Kind.MATERIAL, Item.Kind.WORKBENCH, Item.Kind.TOOL when item.tilling_tool == null:
-			if item.kind == Item.Kind.MATERIAL and not preload("res://config/progression/life_catalog.gd").ITEMS.has(item.id):
-				_prices(item, context)
-				return
-			var hint := Label.new()
-			if _detail:
-				hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			else:
+		Item.Kind.MATERIAL, Item.Kind.WORKBENCH, Item.Kind.TOOL when not _detail and item.tilling_tool == null:
+			if item.kind != Item.Kind.MATERIAL or Bundles.is_bundle(item.id) or preload("res://config/progression/life_catalog.gd").ITEMS.has(item.id):
+				var hint := Label.new()
 				hint.theme_type_variation = &"TooltipLabel"
-			hint.text = tr(item.description)
-			add_child(hint)
+				hint.text = tr(item.description)
+				add_child(hint)
 		Item.Kind.CROP:
 			if item.is_rare_produce:
 				add_stat(SPROUT, tr("등급"), tr("희귀"))

@@ -372,23 +372,14 @@ msgstr "%d分钟"
 msgid "%d분 %d초"
 msgstr "%d分%d秒"
 
+msgid "보유"
+msgstr "持有数量"
+
 msgid "보유 %d개"
 msgstr "持有%d个"
 
-msgid " · %d등급까지"
-msgstr " · 最高%d级"
-
-msgid "%s · 성장 시간 %s 단축"
-msgstr "%s · 生长时间缩短%s"
-
 msgid "%s 파종"
 msgstr "播种%s"
-
-msgid "희귀 수확물 · "
-msgstr "稀有收获物 · "
-
-msgid " · 희귀 %d%%"
-msgstr " · 稀有率%d%%"
 
 msgid "성장 시간"
 msgstr "生长时间"
@@ -1102,9 +1093,6 @@ msgstr "%d 项新熟练度"
 msgid "%s %d일차"
 msgstr "%s第%d天"
 
-msgid "%s Lv.%d 레벨 업!"
-msgstr "%s升至 Lv.%d！"
-
 msgid "개간용 괭이"
 msgstr "开荒锄"
 
@@ -1478,8 +1466,14 @@ msgstr "将%s送到商店"
 msgid "농부"
 msgstr "农夫"
 
-msgid "%s 건네기"
-msgstr "交付%s"
+msgid "건네기"
+msgstr "递交"
+
+msgid "완료하기"
+msgstr "完成"
+
+msgid "납품 확정"
+msgstr "确认交货"
 
 msgid "이벤트 보기"
 msgstr "查看事件"
@@ -2237,30 +2231,6 @@ msgstr "加工品"
 msgid "필요 재료"
 msgstr "所需材料"
 
-msgid "흙을 일구는 도구"
-msgstr "翻土工具"
-
-msgid "밭을 넓히는 도구"
-msgstr "开垦农田的工具"
-
-msgid "나무를 베는 도구"
-msgstr "伐木工具"
-
-msgid "소지품 12칸 보관"
-msgstr "可存放12格物品"
-
-msgid "울타리 %d개 제작"
-msgstr "制作%d个栅栏"
-
-msgid "장작을 패는 받침대"
-msgstr "劈柴用的木墩"
-
-msgid "작물의 성장을 돕는 비료"
-msgstr "促进作物生长的肥料"
-
-msgid "나뭇가지 %d개 묶음"
-msgstr "一捆%d根树枝"
-
 msgid "경험치 %d / %d"
 msgstr "经验 %d / %d"
 
@@ -2448,12 +2418,6 @@ msgstr "哎呀，瞧我这记性。"
 msgid "자네 주려고 챙겨 온 게 있다네."
 msgstr "我给你带了点儿东西。"
 
-msgid "이것저것 만들 일이 많을 테니 요긴하게 쓰게나."
-msgstr "往后要做的东西可不少，好好用吧。"
-
-msgid "아, 시금치 씨앗도 좀 챙겨 왔네."
-msgstr "哦，我还带了些菠菜种子。"
-
 msgid "시금치는 처음 농사짓는 사람도 기르기 수월하다네."
 msgstr "菠菜好种，头一回种地的人也能种好。"
 
@@ -2462,9 +2426,6 @@ msgstr "那我就先回去了。"
 
 msgid "필요한 게 있으면 언제든 찾아오게나."
 msgstr "有事随时来找我啊。"
-
-msgid "이장님의 선물"
-msgstr "村长的礼物"
 
 msgid "%s %d개 획득"
 msgstr "获得%s × %d"
@@ -2668,8 +2629,8 @@ msgstr "这些得给伍迪留一份。"
 msgid "둘이 다듬으면 손보다 입이 더 바빠지는 겨."
 msgstr "俩人一块儿择菜呀，嘴比手还忙呢。"
 
-msgid "그럼 저녁 여섯 시부터 편하게 오세요!"
-msgstr "那就晚上六点以后来吧，别客气！"
+msgid "그럼 저녁이 되면 편하게 오세요!"
+msgstr "那就傍晚过来吧，别客气！"
 
 msgid "식사에 초대받았는데 빈손으로 가긴 좀 그렇네. 작은 선물이라도 챙겨 갈까?"
 msgstr "人家请我吃饭，空着手去好像不太好。要不要带份小礼物呢？"
@@ -2734,11 +2695,11 @@ msgstr "恢复体力"
 msgid "나"
 msgstr "我"
 
-msgid "아직 저녁 준비 중이에요. 여섯 시에 같이 먹어요!"
-msgstr "晚饭还在准备呢，六点一起吃吧！"
+msgid "아직 저녁 준비 중이에요. 저녁이 되면 같이 먹어요!"
+msgstr "晚饭还在准备呢。等到傍晚一起吃吧！"
 
-msgid "18시부터 부부의 집에서 저녁 식사 · 선물은 자유예요."
-msgstr "18点起去邻居夫妇家吃晚饭 · 礼物随意"
+msgid "저녁이나 밤에 부부의 집에서 식사해요. 선물은 자유예요."
+msgstr "傍晚或夜晚去夫妻俩家吃饭。礼物随意。"
 
 msgid "집밥 도시락"
 msgstr "家常便当"
@@ -3107,10 +3068,16 @@ msgid "클릭 / Space · 할머니 댁 들어가기"
 msgstr "点击 / Space · 进入奶奶家"
 
 msgid "기본가 %d원"
-msgstr "原价 %d G"
+msgstr "原价 %d金币"
 
 msgid "흥정 성공"
 msgstr "议价成功"
+
+msgid "흥정 실패"
+msgstr "议价失败"
+
+msgid "실패 시 %d원"
+msgstr "失败时 %d金币"
 
 msgid "기본가 판매"
 msgstr "按原价售出"
@@ -3195,17 +3162,8 @@ msgstr "哎呀，这么多？"
 msgid "그럼 남는 게 없겠어요…"
 msgstr "这可就没赚头了……"
 
-msgid "농장 상점 카운터"
-msgstr "农场商店柜台"
-
 msgid "우디의 목공소"
 msgstr "伍迪的木工坊"
-
-msgid "이장님 댁"
-msgstr "村长家"
-
-msgid "부부네 집"
-msgstr "夫妇家"
 
 msgid "진행 중"
 msgstr "进行中"
@@ -3248,9 +3206,6 @@ msgstr "亲自砍伐"
 
 msgid "직접 쪼갠"
 msgstr "亲自劈柴"
-
-msgid "납품처"
-msgstr "交付地点"
 
 msgid "대화하기"
 msgstr "交谈"
@@ -3361,8 +3316,8 @@ msgstr "空手去"
 msgid "부부의 저녁 초대"
 msgstr "夫妻俩的晚餐邀请"
 
-msgid "18시부터 부부에게 선물 전달"
-msgstr "18点后给夫妻俩送礼"
+msgid "저녁이나 밤에 부부에게 선물 전달"
+msgstr "傍晚或夜晚给夫妻俩送礼"
 
 msgid "게시판 앞에서 Space를 눌러 보세요. 가게 안에선 B 키로도 열려요!"
 msgstr "在布告板前按空格键试试吧。在店里按 B 键也能打开哦！"
@@ -3382,8 +3337,8 @@ msgstr "同时最多可以接受 %d 份委托。"
 msgid "수락한 다음 날까지 물건을 직접 준비하세요."
 msgstr "请在接受委托的次日结束前亲自备好物品。"
 
-msgid "의뢰인과 대화할 때 ‘납품하기’를 누르세요."
-msgstr "与委托人交谈，选择“交付”。"
+msgid "‘완료하기’를 누르거나 의뢰인에게 건네세요."
+msgstr "在公告中点击“完成”，或亲手交给委托人。"
 
 msgid "공고 보기"
 msgstr "查看委托"
@@ -3513,9 +3468,6 @@ msgstr "我想到好主意了！"
 
 msgid "제 사업 파트너 오셨습니까!"
 msgstr "我的合伙人来啦！"
-
-msgid "회관 평상 또는 할머니 댁"
-msgstr "会馆木台或奶奶家"
 
 msgid "도시가 답답하다더니, 이젠 좀 살 만한가?"
 msgstr "你说城里闷，现在舒坦些了吧？"
@@ -4294,8 +4246,8 @@ msgstr "已摆放 · %d/3"
 msgid "이웃들이 저녁 장터에 모였어요."
 msgstr "邻居们来逛晚市了。"
 
-msgid "저녁 6시부터 9시 사이에 울려 주세요."
-msgstr "请在晚上6点至9点之间敲钟。"
+msgid "저녁이나 밤에 종을 울려 주세요."
+msgstr "请在傍晚或夜晚敲钟。"
 
 msgid "옆 밭에 모종을 옮겨 심었어요."
 msgstr "已将幼苗移栽到旁边的田里。"
@@ -4476,9 +4428,6 @@ msgstr "添加"
 
 msgid "해금 조건"
 msgstr "解锁条件"
-
-msgid "상점에서 배우기"
-msgstr "在商店学习"
 
 msgid "클릭 / Space · 요리하기"
 msgstr "点击 / Space · 做饭"
@@ -4903,9 +4852,6 @@ msgstr "野蔷薇果"
 msgid "겨울에 눈 쌓인 가시덤불에서 찾아요."
 msgstr "冬天可在覆雪的荆棘丛中找到。"
 
-msgid "내가 쓰던 호미일세. 아직 쓸 만하니 잘 쓰게나."
-msgstr "这是我用过的手锄，还结实着呢。拿去用吧。"
-
 msgid "호미를 꺼내 볼까요?"
 msgstr "拿出手锄试试吧！"
 
@@ -4923,3 +4869,885 @@ msgstr "收集%d根树枝和%d颗石子来做手斧吧！"
 
 msgid "제작대의 ‘도구’에서 손도끼를 만들어 봐요!"
 msgstr "在工作台的“工具”里制作手斧吧！"
+
+msgid "산딸기 잼"
+msgstr "山莓果酱"
+
+msgid "산딸기를 졸여 새콤달콤한 잼을 만들었어요."
+msgstr "用山莓熬成的酸甜果酱。"
+
+msgid "오디 잼"
+msgstr "桑葚果酱"
+
+msgid "잘 익은 오디의 달콤함이 가득한 잼이에요."
+msgstr "满是成熟桑葚甜味的果酱。"
+
+msgid "복분자청"
+msgstr "覆盆子糖浆"
+
+msgid "잘 익은 복분자로 만든 향긋한 청이에요."
+msgstr "用成熟覆盆子熬成的香甜糖浆。"
+
+msgid "머루청"
+msgstr "山葡萄糖浆"
+
+msgid "짙은 보랏빛 청에 머루 향이 진하게 배었어요."
+msgstr "深紫色的糖浆里透着浓郁的山葡萄香。"
+
+msgid "야생 열매차"
+msgstr "野果茶"
+
+msgid "찔레 열매를 따뜻하게 우려낸 새콤한 차예요."
+msgstr "用野蔷薇果泡出的温热微酸的茶。"
+
+msgid "산과일 요리"
+msgstr "野果料理"
+
+msgid "강낭콩"
+msgstr "芸豆"
+
+msgid "강낭콩 씨앗"
+msgstr "芸豆种子"
+
+msgid "황금 강낭콩"
+msgstr "黄金芸豆"
+
+msgid "수박"
+msgstr "西瓜"
+
+msgid "수박 씨앗"
+msgstr "西瓜种子"
+
+msgid "황금 수박"
+msgstr "黄皮西瓜"
+
+msgid "참외"
+msgstr "香瓜"
+
+msgid "참외 씨앗"
+msgstr "香瓜种子"
+
+msgid "주황 참외"
+msgstr "橙皮香瓜"
+
+msgid "포도"
+msgstr "葡萄"
+
+msgid "포도 씨앗"
+msgstr "葡萄种子"
+
+msgid "청포도"
+msgstr "青葡萄"
+
+msgid "월동 완두"
+msgstr "越冬豌豆"
+
+msgid "월동 완두 씨앗"
+msgstr "越冬豌豆种子"
+
+msgid "보랏빛 월동 완두"
+msgstr "紫色越冬豌豆"
+
+msgid "대나무 지지대"
+msgstr "竹支架"
+
+msgid "강낭콩과 같은 칸에 설치하면 재성장 시간이 20% 줄어요."
+msgstr "放在芸豆所在格，再生时间缩短20%。"
+
+msgid "포도 시렁"
+msgstr "葡萄架"
+
+msgid "같은 칸의 포도 재성장 시간이 20% 줄어요. 좌우로 이어져요."
+msgstr "本格葡萄再生时间缩短20%，可左右连接。"
+
+msgid "방조망"
+msgstr "防鸟网"
+
+msgid "설치 칸 중심 3×3에 있는 딸기와 방울토마토를 새로부터 보호해요."
+msgstr "保护周围3×3格的草莓和小番茄免受鸟害。"
+
+msgid "개량 스프링클러"
+msgstr "改良洒水器"
+
+msgid "설치 칸 중심 3×3의 마른 경작지에 자동으로 물을 줘요."
+msgstr "自动浇灌周围3×3格内干燥的耕地。"
+
+msgid "밭 위에 설치하세요."
+msgstr "请放在农田上。"
+
+msgid "이 칸에는 이미 농사 시설이 있어요."
+msgstr "此格已有农业设施。"
+
+msgid "반딧불이"
+msgstr "萤火虫"
+
+msgid "밤나방"
+msgstr "夜蛾"
+
+msgid "야간 도감"
+msgstr "夜间图鉴"
+
+msgid "E · %s 관찰"
+msgstr "E · 观察%s"
+
+msgid "%s 관찰 중 · E로 놓아주기"
+msgstr "观察%s中 · E放生"
+
+msgid "여름밤 풀숲"
+msgstr "夏夜的草丛"
+
+msgid "저녁부터 밀랍초를 켠 정원등 근처"
+msgstr "傍晚起，在点燃蜂蜡烛的庭灯旁"
+
+msgid "관찰 완료"
+msgstr "已观察"
+
+msgid "미관찰"
+msgstr "未观察"
+
+msgid "야광버섯"
+msgstr "夜光菇"
+
+msgid "밤에 그루터기 곁에서 은은하게 빛나요."
+msgstr "夜晚在树桩旁发出微光。"
+
+msgid "달맞이꽃"
+msgstr "月见草"
+
+msgid "저녁부터 풀밭에 노란 꽃이 피어요."
+msgstr "傍晚起，草地上会开出黄色的小花。"
+
+msgid "밤이슬"
+msgstr "夜露"
+
+msgid "맑은 날 밤에 풀잎에 맺혀요."
+msgstr "晴朗的夜晚凝结在草叶上。"
+
+msgid "Shift+E · 회수"
+msgstr "Shift+E · 回收"
+
+msgid "야광버섯 장식등"
+msgstr "夜光菇灯"
+
+msgid "저녁부터 은은한 청록빛을 밝혀요."
+msgstr "傍晚起发出柔和的青绿色光芒。"
+
+msgid "달맞이꽃차"
+msgstr "月见草茶"
+
+msgid "달맞이꽃을 우린 차예요. 기력을 15 회복해요."
+msgstr "用月见草泡的茶，恢复15点体力。"
+
+msgid "이슬 화병"
+msgstr "夜露花瓶"
+
+msgid "풀잎에 맺힌 밤이슬을 담은 장식용 화병이에요."
+msgstr "叶尖挂着夜露的装饰花瓶。"
+
+msgid "반딧불이 관찰병"
+msgstr "萤火虫观察瓶"
+
+msgid "설치하면 여름밤에 반딧불이가 찾아와요."
+msgstr "摆放后，夏夜会有萤火虫飞来。"
+
+msgid "자동 습득"
+msgstr "自动习得"
+
+msgid "텐트 설치 · 첫 벌목"
+msgstr "搭好帐篷并首次伐木"
+
+msgid "목공소에서 우디와 대화"
+msgstr "在木工坊与伍迪交谈"
+
+msgid "습득 방법"
+msgstr "习得方式"
+
+msgid "E · %s 넣기    Shift+E · 회수"
+msgstr "E · 放入%s    Shift+E · 回收"
+
+msgid "%s · %d일 남음"
+msgstr "%s · 还剩%d天"
+
+msgid "E · %s 받기"
+msgstr "E · 收取%s"
+
+msgid "완성품을 먼저 받아 주세요."
+msgstr "请先收取成品。"
+
+msgid "농장에서 만든 저장식품이에요."
+msgstr "在农场制作的加工食品。"
+
+msgid "장독대"
+msgstr "泡菜坛架"
+
+msgid "열무나 가을무 1개를 넣으면 이틀 뒤 김치가 익어요."
+msgstr "放入1棵小萝卜或秋萝卜，两天后制成泡菜。"
+
+msgid "절임통"
+msgstr "腌菜桶"
+
+msgid "오이 1개를 눌러 이틀 동안 절여요."
+msgstr "将1根黄瓜压实腌制两天。"
+
+msgid "과일 착즙기"
+msgstr "水果榨汁机"
+
+msgid "사과나 포도 1개를 넣으면 하루 뒤 과즙을 받아요."
+msgstr "放入1个苹果或1串葡萄，一天后收取果汁。"
+
+msgid "곶감걸이"
+msgstr "柿饼架"
+
+msgid "감 1개를 매달아 사흘 동안 말려요."
+msgstr "挂上1个柿子，晾晒三天。"
+
+msgid "발효 항아리"
+msgstr "发酵罐"
+
+msgid "매실 1개를 담가 사흘 동안 매실청을 만들어요."
+msgstr "用1颗青梅浸泡三天制成青梅糖浆。"
+
+msgid "열무김치"
+msgstr "小萝卜泡菜"
+
+msgid "깍두기"
+msgstr "萝卜块泡菜"
+
+msgid "오이지"
+msgstr "腌黄瓜"
+
+msgid "곶감"
+msgstr "柿饼"
+
+msgid "사과즙"
+msgstr "苹果汁"
+
+msgid "포도즙"
+msgstr "葡萄汁"
+
+msgid "매실청"
+msgstr "青梅糖浆"
+
+msgid "E · 호두나무 흔들기"
+msgstr "E · 摇核桃树"
+
+msgid "E · 호두 줍기"
+msgstr "E · 捡核桃"
+
+msgid "E · 낙엽 모으기"
+msgstr "E · 耙落叶"
+
+msgid "낙엽을 모으려면 갈퀴를 들어 주세요."
+msgstr "装备耙子才能收集落叶。"
+
+msgid "알밤"
+msgstr "板栗"
+
+msgid "가을 숲에서 밤송이 옆에 떨어진 알밤을 주워요."
+msgstr "在秋天的树林里捡拾栗蓬旁的板栗。"
+
+msgid "은행"
+msgstr "白果"
+
+msgid "가을 숲의 노란 은행나무 아래에서 주워요."
+msgstr "在秋天的树林里，到金黄色的银杏树下捡拾。"
+
+msgid "호두"
+msgstr "核桃"
+
+msgid "가을 숲에서 호두나무를 흔든 뒤 떨어진 호두를 주워요."
+msgstr "秋天摇动核桃树，再捡起掉落的核桃。"
+
+msgid "솔방울"
+msgstr "松果"
+
+msgid "가을 숲의 소나무 아래에서 주워요."
+msgstr "在秋天的树林里，到松树下捡拾。"
+
+msgid "잣"
+msgstr "松子"
+
+msgid "제작대에서 솔방울을 분리해 얻어요."
+msgstr "在工作台上剥开松果获得。"
+
+msgid "낙엽"
+msgstr "落叶"
+
+msgid "가을 숲에서 갈퀴로 낙엽 더미를 모아요."
+msgstr "用耙子收集秋林中的落叶堆。"
+
+msgid "갈퀴"
+msgstr "耙子"
+
+msgid "낙엽 더미를 향해 E를 누르면 낙엽을 긁어모아요."
+msgstr "面向落叶堆按E收集落叶。"
+
+msgid "군밤"
+msgstr "烤栗子"
+
+msgid "노릇하게 구운 알밤이에요. 기력을 10 회복해요."
+msgstr "烤得金黄的栗子。恢复10点体力。"
+
+msgid "호두 과자"
+msgstr "核桃糕"
+
+msgid "호두가 씹히는 달콤한 간식이에요. 기력을 20 회복해요."
+msgstr "带有香脆核桃仁的甜点。恢复20点体力。"
+
+msgid "잣죽"
+msgstr "松子粥"
+
+msgid "잣을 곱게 갈아 끓인 죽이에요. 기력을 25 회복해요."
+msgstr "用磨细的松子熬成的粥。恢复25点体力。"
+
+msgid "낙엽 퇴비"
+msgstr "落叶堆肥"
+
+msgid "낙엽을 삭혀 만든 하급 비료예요."
+msgstr "用落叶发酵制成的初级肥料。"
+
+msgid "솔방울 장식"
+msgstr "松果挂饰"
+
+msgid "빨간 리본을 묶은 솔방울 장식이에요."
+msgstr "系着红色蝴蝶结的松果挂饰。"
+
+msgid "낙엽 더미"
+msgstr "落叶堆"
+
+msgid "밟고 지나갈 수 있는 가을 낙엽 장식이에요."
+msgstr "可以踩着走过的秋叶装饰。"
+
+msgid "알밤 묶음"
+msgstr "板栗包"
+
+msgid "은행 묶음"
+msgstr "白果包"
+
+msgid "호두 묶음"
+msgstr "核桃包"
+
+msgid "솔방울 묶음"
+msgstr "松果包"
+
+msgid "잣 묶음"
+msgstr "松子包"
+
+msgid "낙엽 묶음"
+msgstr "落叶捆"
+
+msgid "가방에서 풀면 원래 재료 10개를 돌려받아요."
+msgstr "在背包中解开可取回原来的10份材料。"
+
+msgid "%d개 묶기"
+msgstr "打包%d个"
+
+msgid "묶음 해제"
+msgstr "解包"
+
+msgid "재료 묶음"
+msgstr "材料包"
+
+msgid "가방에서 같은 가을 재료 %d개를 묶거나 풀 수 있어요."
+msgstr "在背包中可将%d个同种秋季材料打包，也可解包。"
+
+msgid "마늘"
+msgstr "大蒜"
+
+msgid "마늘 씨앗"
+msgstr "大蒜种子"
+
+msgid "보랏빛 마늘"
+msgstr "紫皮蒜"
+
+msgid "양파"
+msgstr "洋葱"
+
+msgid "양파 씨앗"
+msgstr "洋葱种子"
+
+msgid "자색 양파"
+msgstr "紫洋葱"
+
+msgid "배추"
+msgstr "大白菜"
+
+msgid "배추 씨앗"
+msgstr "大白菜种子"
+
+msgid "자색 배추"
+msgstr "紫白菜"
+
+msgid "월동 시금치"
+msgstr "越冬菠菜"
+
+msgid "월동 시금치 씨앗"
+msgstr "越冬菠菜种子"
+
+msgid "황금 월동 시금치"
+msgstr "黄金越冬菠菜"
+
+msgid "설향 딸기"
+msgstr "雪香草莓"
+
+msgid "설향 딸기 씨앗"
+msgstr "雪香草莓种子"
+
+msgid "분홍 설향 딸기"
+msgstr "粉色雪香草莓"
+
+msgid "E · 온실 확장"
+msgstr "E · 扩建温室"
+
+msgid "E · 볏짚 감기"
+msgstr "E · 包裹稻草"
+
+msgid "Shift+E · 볏짚 걷기"
+msgstr "Shift+E · 移除稻草"
+
+msgid "자라는 작물 위에 덮어 주세요."
+msgstr "请盖在生长中的作物上。"
+
+msgid "봄에 옆 밭으로 옮겨 주세요."
+msgstr "请在春天移栽到旁边的田里。"
+
+msgid "E · 낙엽 3개와 잡초 3개 넣기"
+msgstr "E · 放入3片落叶和3棵杂草"
+
+msgid "퇴비 숙성 중 · %d초"
+msgstr "堆肥发酵中 · %d秒"
+
+msgid "E · 낙엽 퇴비 받기 · %d개 남음"
+msgstr "E · 领取堆肥 · 剩余%d份"
+
+msgid "확장 온실"
+msgstr "扩建温室"
+
+msgid "작은 온실 앞에서 E를 눌러 열두 포기까지 키워요."
+msgstr "在小温室前按E扩建，可种植12株。"
+
+msgid "보온 덮개"
+msgstr "保温罩"
+
+msgid "작물 한 포기를 덮으면 제철이 아닐 때 20% 더 빨리 자라요."
+msgstr "盖住一株作物，反季节生长速度提高20%。"
+
+msgid "온상"
+msgstr "温床"
+
+msgid "겨울에 봄 씨앗을 심고 봄에 옆 밭으로 옮겨요."
+msgstr "冬天播下春季种子，春天移栽到旁边的田里。"
+
+msgid "볏짚 보온재"
+msgstr "稻草保温层"
+
+msgid "어린 과수에 감으면 겨울에 하루 빨리 자라요. 한 그루당 한 번만 적용돼요."
+msgstr "包裹幼果树可让它在冬天提前一天长成。每棵树仅生效一次。"
+
+msgid "대형 퇴비통"
+msgstr "大型堆肥箱"
+
+msgid "낙엽 3개와 잡초 3개로 60초 동안 낙엽 퇴비 3개를 만들어요."
+msgstr "用3片落叶和3棵杂草，60秒制成3份落叶堆肥。"
+
+msgid "더덕"
+msgstr "羊乳根"
+
+msgid "숲에서 아래로 늘어진 자줏빛 종꽃을 찾아보세요."
+msgstr "在林中寻找低垂的紫红色钟形花。"
+
+msgid "도라지"
+msgstr "桔梗根"
+
+msgid "보라색 별 모양 꽃 아래 흰 뿌리가 자라요."
+msgstr "紫色星形花下长着白色的根。"
+
+msgid "둥굴레"
+msgstr "玉竹"
+
+msgid "휘어진 줄기에 흰 꽃이 조롱조롱 달려요."
+msgstr "一串白花垂挂在弯曲的茎上。"
+
+msgid "영지버섯"
+msgstr "灵芝"
+
+msgid "붉은 갓이 부채처럼 활짝 펴지면 채집해요."
+msgstr "等红色菌盖展开成扇形就能采集了。"
+
+msgid "목이버섯"
+msgstr "木耳"
+
+msgid "갈색 갓이 귀처럼 크게 자라면 채집해요."
+msgstr "等褐色菌盖长成大耳朵的形状就能采集了。"
+
+msgid "칡뿌리"
+msgstr "葛根"
+
+msgid "넓은 잎과 보라색 꽃송이 아래 굵은 뿌리가 자라요."
+msgstr "宽叶和成串的紫花下长着粗壮的根。"
+
+msgid "뿌리 채집용 삽을 들어 주세요."
+msgstr "请装备挖根铲。"
+
+msgid "버섯"
+msgstr "蘑菇"
+
+msgid "약초 뿌리"
+msgstr "草药根"
+
+msgid "%s · %d초 남음"
+msgstr "%s · 剩余%d秒"
+
+msgid "뿌리 채집용 삽"
+msgstr "挖根铲"
+
+msgid "숲에서 더덕, 도라지, 둥굴레, 칡뿌리를 캐는 삽이에요."
+msgstr "用来挖取羊乳根、桔梗根、玉竹和葛根。"
+
+msgid "버섯 원목"
+msgstr "蘑菇原木"
+
+msgid "느타리, 표고, 영지, 목이버섯 중 하나를 심으면 60초마다 다시 자라요."
+msgstr "种入平菇、香菇、灵芝或木耳，采收后60秒就能再次长成。"
+
+msgid "약초 건조대"
+msgstr "草药晾架"
+
+msgid "뿌리 한 개를 30초 동안 말려요. 기존처럼 버섯도 말릴 수 있어요."
+msgstr "30秒晾干一份药根，也能像以前一样晾晒蘑菇。"
+
+msgid "약탕기"
+msgstr "煎药壶"
+
+msgid "말린 약초 한 묶음을 15초 동안 달여 허브차를 만들어요."
+msgstr "将一束干草药煮15秒，制成花草茶。"
+
+msgid "말린 약초"
+msgstr "干草药"
+
+msgid "약초 건조대에서 말린 뿌리예요. 약탕기에 넣어 보세요."
+msgstr "在草药晾架上晒干的药根，可以放入煎药壶。"
+
+msgid "둥굴레차"
+msgstr "玉竹茶"
+
+msgid "둥굴레 뿌리를 볶아 구수하게 우린 차예요. 기력을 20 회복해요."
+msgstr "用炒香的玉竹根泡成的茶。恢复20点体力。"
+
+msgid "도라지청"
+msgstr "桔梗蜜"
+
+msgid "도라지를 얇게 썰어 꿀에 재웠어요. 기력을 25 회복해요."
+msgstr "将桔梗根切成薄片，用蜂蜜腌渍而成。恢复25点体力。"
+
+msgid "더덕구이"
+msgstr "烤羊乳根"
+
+msgid "더덕을 두드려 펴고 노릇하게 구웠어요. 기력을 30 회복해요."
+msgstr "将羊乳根拍扁，烤至金黄。恢复30点体力。"
+
+msgid "버섯전골"
+msgstr "菌菇火锅"
+
+msgid "표고와 느타리, 목이버섯을 넣고 끓인 전골이에요. 기력을 40 회복해요."
+msgstr "用香菇、平菇和木耳煮成的火锅。恢复40点体力。"
+
+msgid "산약초 꾸러미"
+msgstr "山野草药包"
+
+msgid "말린 약초와 칡뿌리를 덩굴로 묶었어요. 상점에 팔 수 있어요."
+msgstr "用藤蔓捆好的干草药和葛根。可以卖给商店。"
+
+msgid "뿌리삽"
+msgstr "挖根铲"
+
+msgid "사운드"
+msgstr "声音"
+
+msgid "배경음"
+msgstr "背景音乐"
+
+msgid "효과음"
+msgstr "音效"
+
+msgid "환경음"
+msgstr "环境音"
+
+msgid "겨울단시금치"
+msgstr "冬甜菠菜"
+
+msgid "자주빛 겨울단시금치"
+msgstr "紫叶冬甜菠菜"
+
+msgid "꿀딸기"
+msgstr "蜜香草莓"
+
+msgid "황금 꿀딸기"
+msgstr "金色蜜香草莓"
+
+msgid "밤고구마"
+msgstr "板栗红薯"
+
+msgid "주홍 밤고구마"
+msgstr "朱红板栗红薯"
+
+msgid "송이 방울토마토"
+msgstr "串生小番茄"
+
+msgid "루비 송이 방울토마토"
+msgstr "红宝石串生小番茄"
+
+msgid "청치마상추"
+msgstr "青裙生菜"
+
+msgid "자색 청치마상추"
+msgstr "紫裙生菜"
+
+msgid "겨울단시금치 씨앗"
+msgstr "冬甜菠菜种子"
+
+msgid "꿀딸기 씨앗"
+msgstr "蜜香草莓种子"
+
+msgid "밤고구마 씨앗"
+msgstr "板栗红薯种子"
+
+msgid "송이 방울토마토 씨앗"
+msgstr "串生小番茄种子"
+
+msgid "청치마상추 씨앗"
+msgstr "青裙生菜种子"
+
+msgid "군밤고구마"
+msgstr "烤板栗红薯"
+
+msgid "품종 연구대"
+msgstr "品种研究台"
+
+msgid "시금치, 딸기, 고구마, 방울토마토, 상추를 개량해요. 처음엔 같은 작물의 일반과 희귀 각 1개, 이후엔 일반 2개가 필요해요."
+msgstr "可改良菠菜、草莓、红薯、小番茄和生菜。首次需要同一种作物的普通和稀有品质各1个，之后需要普通品质2个。"
+
+msgid "원작물"
+msgstr "原作物"
+
+msgid "E · %s 연구 · 일반 1 + 희귀 1"
+msgstr "E · 研究%s · 普通1＋稀有1"
+
+msgid "E · %s 채종 · 일반 2"
+msgstr "E · %s制种 · 普通2"
+
+msgid "품종 연구대 · %s"
+msgstr "品种研究台 · %s"
+
+msgid "겨울에는 25% 더 빨리 자라요."
+msgstr "冬季生长速度提高25%。"
+
+msgid "구우면 일반 군고구마보다 기력을 15 더 회복해요."
+msgstr "烤熟后比普通烤红薯多恢复15点体力。"
+
+msgid "기본값 복원"
+msgstr "恢复默认设置"
+
+msgid "설정을 기본값으로 복원할까요?"
+msgstr "要恢复默认设置吗？"
+
+msgid "언어, 화면 모드, 해상도, UI 배율, 음량이 초기화됩니다.\n농장 진행 상황은 유지됩니다."
+msgstr "语言、显示模式、分辨率、界面缩放和音量将重置。\n农场进度将保留。"
+
+msgid "해상도"
+msgstr "分辨率"
+
+msgid "참나무 묘목"
+msgstr "橡树苗"
+
+msgid "밤나무 묘목"
+msgstr "栗树苗"
+
+msgid "호두나무 묘목"
+msgstr "核桃树苗"
+
+msgid "버섯 군락"
+msgstr "蘑菇丛"
+
+msgid "산열매 군락"
+msgstr "野果丛"
+
+msgid "밀원 정원"
+msgstr "蜜源花园"
+
+msgid "생태 연못"
+msgstr "生态池塘"
+
+msgid "닷새 뒤 다 자라면 가을마다 도토리를 얻어요."
+msgstr "五天长成，每年秋天可收橡子。"
+
+msgid "닷새 뒤 다 자라면 가을마다 알밤을 얻어요."
+msgstr "五天长成，每年秋天可收栗子。"
+
+msgid "닷새 뒤 다 자라면 가을마다 호두를 얻어요."
+msgstr "五天长成，每年秋天可收核桃。"
+
+msgid "나무 그늘에서 비가 오거나 연못이 가까우면 이틀마다 표고가 자라요."
+msgstr "树荫下有雨水或靠近池塘时，每两天长出香菇。"
+
+msgid "심은 다음 날부터 제철 산열매를 따요."
+msgstr "栽种次日起可采当季野果。"
+
+msgid "봄부터 가을까지 벌통에 꿀이 차고 낮에 나비가 찾아와요."
+msgstr "春至秋为附近蜂箱提供花蜜，白天吸引蝴蝶。"
+
+msgid "주변을 촉촉하게 해요. 여름 낮에는 잠자리가 찾아와요."
+msgstr "滋润周围土地，夏天白天有蜻蜓来访。"
+
+msgid "나비"
+msgstr "蝴蝶"
+
+msgid "잠자리"
+msgstr "蜻蜓"
+
+msgid "숲의 도감"
+msgstr "森林图鉴"
+
+msgid "나무 그늘이 필요해요."
+msgstr "需要树荫。"
+
+msgid "비나 연못이 필요해요."
+msgstr "需要雨水或池塘。"
+
+msgid "가을에 열려요."
+msgstr "秋季结果。"
+
+msgid "%d일 뒤에 다 자라요."
+msgstr "还需%d天长成。"
+
+msgid "봄 · 산벚나무 덤불"
+msgstr "春 · 山樱丛"
+
+msgid "여름 · 산열매 덤불"
+msgstr "夏 · 野果丛"
+
+msgid "여름 · 뽕나무"
+msgstr "夏 · 桑树"
+
+msgid "가을 · 머루 덤불"
+msgstr "秋 · 野葡萄丛"
+
+msgid "겨울 · 찔레 덤불"
+msgstr "冬 · 野蔷薇丛"
+
+msgid "밤 · 숲속"
+msgstr "夜 · 林中"
+
+msgid "저녁부터 · 풀숲"
+msgstr "傍晚起 · 草丛"
+
+msgid "맑은 밤 · 풀숲"
+msgstr "晴夜 · 草丛"
+
+msgid "가을 · 나무 아래"
+msgstr "秋 · 树下"
+
+msgid "제작대 · 솔방울 분리"
+msgstr "工作台 · 拆开松果"
+
+msgid "사계절 · 숲속 흙 · 뿌리삽"
+msgstr "四季 · 林地 · 挖根铲"
+
+msgid "사계절 · 숲속 · 이틀 주기"
+msgstr "四季 · 林中 · 每两天"
+
+msgid "봄~가을 낮 · 밀원 정원"
+msgstr "春至秋白天 · 蜜源花园"
+
+msgid "여름 낮 · 생태 연못"
+msgstr "夏季白天 · 生态池塘"
+
+msgid "습한 나무 그늘 · 봄~가을"
+msgstr "潮湿树荫 · 春至秋"
+
+msgid "꿀딸기 디저트"
+msgstr "蜂蜜草莓甜点"
+
+msgid "딸기에 들꿀을 살짝 두른 달콤한 디저트예요."
+msgstr "淋上少许野蜂蜜的草莓甜点。"
+
+msgid "혼합 과일청"
+msgstr "混合果酿"
+
+msgid "포도와 머루를 함께 졸여 향이 진해요."
+msgstr "葡萄和野葡萄一起熬制，果香浓郁。"
+
+msgid "알밤 고구마구이"
+msgstr "栗子烤红薯"
+
+msgid "포슬포슬한 고구마에 알밤을 얹어 구웠어요."
+msgstr "绵软的红薯上放着香喷喷的烤栗子。"
+
+msgid "버섯전"
+msgstr "香菇煎饼"
+
+msgid "쪽파와 표고버섯을 넣어 노릇하게 부쳤어요."
+msgstr "加入小葱和香菇，煎至金黄。"
+
+msgid "유자꿀차"
+msgstr "蜂蜜柚子茶"
+
+msgid "따뜻한 유자차에 들꿀을 풀었어요."
+msgstr "温热的柚子茶中调入了野蜂蜜。"
+
+msgid "부엽토"
+msgstr "腐叶土"
+
+msgid "특품 복숭아"
+msgstr "特级桃子"
+
+msgid "특품 매실"
+msgstr "特级青梅"
+
+msgid "특품 사과"
+msgstr "特级苹果"
+
+msgid "특품 감"
+msgstr "特级柿子"
+
+msgid "특품 유자"
+msgstr "特级柚子"
+
+msgid "낙엽을 숙성한 중급 비료예요. 성장 시간 15% 단축, 희귀 확률 20%."
+msgstr "落叶腐熟制成的中级肥料。生长时间缩短15%，稀有概率为20%。"
+
+msgid "벌통 가까이에서 탐스럽게 익은 과일이에요."
+msgstr "在蜂箱附近成熟的优质水果。"
+
+msgid "E · 낙엽 3개로 부엽토 만들기"
+msgstr "E · 用3片落叶制作腐叶土"
+
+msgid "E · 부엽토 받기"
+msgstr "E · 领取腐叶土"
+
+msgid "부엽토 숙성 중 · %d초"
+msgstr "腐叶土熟成中 · 还需%d秒"
+
+msgid "낙엽을 들고 쓰면 낙엽 3개로 부엽토 1개를 만들어요. 그 외에는 낙엽과 잡초 각 3개로 낙엽 퇴비 3개를 만들어요. 숙성은 60초예요."
+msgstr "手持落叶时用3片制作1份腐叶土。否则用落叶和杂草各3份制作3份落叶堆肥。均需60秒。"
+
+msgid "꽃이 피는 계절에 꽃 옆에서 꿀을 얻어요. 반경 3칸 안의 과수는 수확 시 30% 확률로 특품이 나와요."
+msgstr "花季可在花旁采蜜。半径3格内的果树收获时有30%概率产出特级水果。"
+
+msgid "손님이 찾는 물건이에요! 좀 나눠 주실래요?"
+msgstr "有客人点名要这个！能匀一份给我吗？"
+
+msgid "회관에 모일 이웃들과 나누려 하네."
+msgstr "我想带到村会馆，分给大伙儿。"
+
+msgid "목공소에 좀 필요해. 여분 있으면 부탁할게."
+msgstr "木工坊用得上。有多余的就拜托了。"
+
+msgid "평상에 오는 이웃들 몫도 챙겨 두려고."
+msgstr "我想给来乘凉的乡亲们也备一份。"
+
+msgid "저녁에 손님이 와요. 조금 나눠 주실래요?"
+msgstr "今晚家里有客人，能分我一点吗？"
+
+msgid "농장 일이 바빠서요. 조금 부탁드려요."
+msgstr "农场里实在忙不开，能请你帮个忙吗？"

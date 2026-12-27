@@ -112,6 +112,53 @@ func check_rotation(board: Board) -> void:
 	board.grid.blocks[Vector2i.ZERO] = true
 	check(board._eligible("pea") and board._eligible("split_firewood"), "봄에 괭이와 받침대가 있으면 후보 복귀")
 
+func check_board_rewards(board: Board) -> void:
+	# 일반 판매가 기준 사례와 수량이 달라도 한 번만 붙는 공고 보너스.
+	for row in [
+		["twig", 3, 30], ["shepherds_purse", 1, 30], ["split_firewood", 4, 45],
+		["wooden_fence", 2, 55], ["wood", 3, 65], ["spinach", 3, 100],
+		["wooden_chest", 1, 125], ["young_radish", 3, 145],
+		["young_radish_kimchi", 1, 120], ["honey_strawberry", 9, 2420],
+		["glow_mushroom", 1, 45], ["roast_spinach", 1, 75],
+	]:
+		var card := {"id":row[0], "qty":row[1]}
+		check(board.price(card) == row[2], "%s %d개 게시판 보상 %d원" % row)
+	check(board.price({"id":"spinach", "qty":3, "paid":90}) == 90, "개편 전 지급한 금액 유지")
+
+func check_all_board_hosts(game: Node) -> void:
+	var board: Board = game.requests
+	var ui = game.get_node("RequestBoard")
+	var home = game.grid.couple_home
+	home.set_weather(true, true)
+	check(home.resident_feet().is_empty() and game.get_node("HUD/ShopRoom").visible, "부부는 집 안에 있고 플레이어는 상점에 있음")
+	for who: String in Board.NAMES:
+		var resident := "shopkeeper" if who == "shop" else who
+		var item := "wood" if who == "woody" else "spinach"
+		var card := {"id":item, "who":who, "level":1, "qty":2}
+		board.inventory.add_item(item, card.qty, item if item == "spinach" else "")
+		board.cards[0] = card
+		check(board.accept(0), "주민 의뢰 수락 · " + who)
+		var before: int = board.inventory.quantity(card.id)
+		var money: int = board.inventory.money
+		var reward := board.price(card)
+		var score: int = game.affinity.score(resident)
+		var feedback := game.get_node("AffinityFeedback").get_child_count()
+		press(KEY_B)
+		ui._select(0)
+		var button: Button = ui.get_node("Backdrop").get_child(-1).get_child(-1)
+		check(button.text == tr("완료하기") and not button.disabled, "게시판 완료 버튼 활성화 · " + who)
+		click(button)
+		check(card.get("paid") == reward and board.inventory.money == money + reward and board.inventory.quantity(card.id) == before - card.qty, "상점에서 완료 버튼으로 한 번 정산 · " + who)
+		check(not ui.receipt_line.is_empty() and game.affinity.score(resident) == score + 1 and not board.complete(0), "감사 인사와 호감도 반영 후 중복 납품 차단 · " + who)
+		if who in ["seongho", "eunju"]:
+			check(game.get_node("AffinityFeedback").get_child_count() == feedback, "보이지 않는 부부의 야외 하트 생략 · " + who)
+		ui.close()
+	# 스크립트 오류로 호감도 표시 함수가 중단되면 다음 주민의 하트도 사라진다.
+	var effects := game.get_node("AffinityFeedback")
+	var prior := effects.get_child_count()
+	game._show_affinity({"seongho": 1, "eunju": 1, "shopkeeper": 1})
+	check(effects.get_child_count() == prior + 1, "집에 있는 부부를 건너뛴 뒤 상점 주인의 하트 표시")
+
 func check_materials(game: Node) -> void:
 	var board: Board = game.requests
 	var bag := board.inventory
@@ -183,6 +230,110 @@ func check_quantity(ui: CanvasLayer, count: int, goal: int, color: Color) -> voi
 	var labels := ui.get_node("Backdrop").find_children("*", "Label", true, false)
 	check(labels.any(func(n): return n.text == amount and n.get_theme_color("font_color") == color), "수량 강조 · " + amount)
 
+func check_resident_orders(game: Node) -> void:
+	var board: Board = game.requests
+	var inv := board.inventory
+	var ui = game.get_node("RequestBoard")
+	var order := Board.ORDER.new()
+	order.accepted = true
+	inv.add_item("spinach", 3, "spinach")
+	check(inv.fulfill_shop_order(order) == 90, "시금치 첫 납품과 게시판 해금")
+	var first := board.cards[0].duplicate()
+	inv.add_item("premium_apple")
+	inv.add_item("mountain_herb_pack")
+	board.refresh()
+	check(not board.cards.any(board.is_special), "숙련도 이전에는 소지품만으로 특산물 공고가 열리지 않음")
+	inv.progression.record_action("till", "", "", 12000)
+	inv.progression.record_action("gather", "twig", "", 4400)
+	board.refresh()
+	var apple := board.cards.find_custom(func(c): return c.id == "premium_apple")
+	var herbs := board.cards.find_custom(func(c): return c.id == "mountain_herb_pack")
+	check(apple >= 0 and herbs >= 0 and board.cards.size() == 6, "농사와 채집 특산물 각 한 자리")
+	if apple < 0 or herbs < 0:
+		return
+	var offer := board.cards[apple]
+	check(offer.who in ["shop", "eunju"] and offer.qty == 1 and board.price(offer) == 80, "특품 사과 판매가와 농작물 보너스")
+	check(board.price(board.cards[herbs]) == 110, "산약초 꾸러미의 가공품 보너스")
+	board.tutorial_seen = true
+	ui.open()
+	ui._select(apple)
+	ui._submit()
+	ui.close()
+	check(offer.has("until") and board.accept(herbs) and not board.accept(0), "화면에서 수락하고 동시 진행 한도 유지")
+	check(inv.sell({"premium_apple":1}) and inv.add_item("apple"), "수락 후 특품 판매와 일반 과일 준비")
+	board.refresh()
+	check(board.available(offer) == 0 and not board.deliver(apple, [offer.who]), "특품 주문에 일반 과일 대체 금지")
+	check_save(game)
+	var saved := board.snapshot()
+	for key in ["who", "qty", "level"]:
+		var bad := saved.duplicate(true)
+		bad.cards[apple][key] = {"who":"woody", "qty":2, "level":5}[key]
+		check(not board.restore(bad, board.day), "잘못된 특산물 공고 거절 " + key)
+	check(board.restore(saved, board.day), "보유품을 소진한 진행 중 의뢰 복원")
+	game.calendar.played_seconds += game.calendar.DAY_SECONDS
+	board.refresh()
+	check(board.cards[apple] == offer and inv.add_item("premium_apple"), "다음 날 같은 자리와 기한 유지")
+	var money := inv.money
+	check(not board.deliver(apple, ["woody"]), "다른 주민에게 특산물 전달 차단")
+	ui.meet([offer.who], func(): pass)
+	check(ui.visible and ui._index == apple, "의뢰인 대화에서 준비된 특산물 선택")
+	ui._submit()
+	ui.close()
+	check(inv.money == money + 80 and inv.quantity("premium_apple") == 0 and inv.quantity("apple") == 1, "지정 품질만 차감하고 정산")
+	check(not board.deliver(apple, [offer.who]) and board.price(board.cards[apple]) == 80, "완료 보존과 재지급 방지")
+	check_save(game)
+	game.calendar.played_seconds += game.calendar.DAY_SECONDS
+	check(not board.complete(herbs), "기한이 지난 게시판 공고는 교체 전에도 완료 불가")
+	board.refresh()
+	check(board.active_count() == 0 and inv.quantity("mountain_herb_pack") == 1, "만료 시 채집품 유지")
+	inv.remove_item("mountain_herb_pack", 1)
+	inv.remove_item("apple", 1)
+	board.refresh()
+	check(not board.cards.any(board.is_special), "미수락 공고의 재고가 없으면 기본 공고로 복귀")
+	inv.add_item("mixed_fruit_syrup")
+	check(not board._eligible("mixed_fruit_syrup"), "혼합 과일청 농사 조건 확인")
+	inv.progression.record_action("till", "", "", 52500)
+	board.refresh()
+	check(board._eligible("mixed_fruit_syrup"), "두 숙련도 충족 시 혼합 과일청 가능")
+	inv.remove_item("mixed_fruit_syrup", 1)
+	var seen := {}
+	for rows in [Board.Orders.FARMING, Board.Orders.FORAGING]:
+		for row in rows:
+			for id: String in row[2]:
+				check(not seen.has(id) and inv.catalog.has(id) and inv.SHOP.accepts_sale(inv.catalog[id]), id + " 고유 판매 품목")
+				seen[id] = true
+				check(inv.add_item(id), id + " 준비")
+				board.setup(inv, game.grid, game.calendar)
+				board.refresh()
+				var index := board.cards.find_custom(func(c): return c.id == id)
+				check(index >= 0 and board.cards[index].who in row[1], id + " 지정 주민 공고")
+				if index < 0:
+					continue
+				var current := board.snapshot()
+				board.refresh()
+				check(board.snapshot() == current and board.cards[0].id == first.id, id + " 제철 주문과 당일 배치 보존")
+				var host: String = board.cards[index].who
+				var quoted := board.price(board.cards[index])
+				var balance := inv.money
+				check(board.accept(index) and board.deliver(index, [host]) and inv.quantity(id) == 0, id + " 수락과 전달")
+				check(quoted > inv.catalog[id].sell_price and inv.money == balance + quoted, id + " 표시 보상과 지급액 일치")
+	for id in ["premium_apple", "plum_syrup", "apple_juice", "raspberry_jam", "mountain_herb_pack", "beam"]:
+		inv.add_item(id)
+	var rotated := {}
+	for day in 120:
+		game.calendar.played_seconds = (day + 3) * game.calendar.DAY_SECONDS
+		board.refresh()
+		var basic := {}
+		var hosts := {}
+		for card in board.cards:
+			hosts[card.who] = hosts.get(card.who, 0) + 1
+			if board.is_special(card):
+				rotated[card.id] = true
+			else:
+				basic[board.skill_of(card)] = true
+		check(basic.size() == 4 and hosts.values().max() <= 2 and board.cards.filter(board.is_special).size() == 2, "기본 네 분야와 의뢰인 분산")
+	check(rotated.size() == 6, "사계절 동안 여섯 특산물 순환")
+
 func run() -> void:
 	var game = Main.instantiate()
 	root.add_child(game)
@@ -205,6 +356,7 @@ func run() -> void:
 	order.accepted = true
 	inv.add_item("spinach", 3, "spinach")
 	check(inv.fulfill_shop_order(order) > 0 and sign.visible and board.cards.size() == 6, "첫 납품 정산 후 해금")
+	check_board_rewards(board)
 	await process_frame
 	room.guest.position = room.entry_position
 	room._refresh_door_hint()
@@ -213,18 +365,46 @@ func run() -> void:
 	room.guest.position = Vector2(222,146)
 	room._refresh_door_hint()
 	check(room._can_stand(room.guest.position) and hint.visible and not room._near_host(), "채소 매대 앞의 걸을 수 있는 위치에서만 게시판 안내")
+	var bag = game.get_node("HUD/Inventory")
+	press(KEY_I)
+	check(bag.panel.is_visible_in_tree() and not room.is_physics_processing() and not hint.visible, "상점에서 I로 가방을 열면 이동과 게시판 안내 중지")
+	press(KEY_B)
+	press(KEY_SPACE)
+	check(not ui.visible and bag.panel.visible, "가방 뒤 게시판 입력 차단")
+	press(KEY_ESCAPE)
+	check(not bag.visible and room.is_physics_processing() and hint.visible, "가방을 닫으면 매장 탐색 복귀")
+	press(KEY_TAB)
+	check(bag.panel.is_visible_in_tree() and not bag.get_node("FieldHUD").is_visible_in_tree(), "Tab으로 필드 UI 없이 가방 열기")
+	press(KEY_TAB)
+	check(not bag.visible and room.is_physics_processing(), "Tab으로 가방 닫기")
 	var arrow: Rect2 = hint.get_node("Arrow").get_global_rect()
 	check(hint.text == "Space" and absf(arrow.get_center().x - sign.get_global_rect().get_center().x) <= 1.0 and arrow.end.y <= sign.get_global_rect().position.y + 1, "Space 키 아래 화살표가 게시판 가운데를 가리킴")
+	var music: AudioStreamPlayer = game.get_node("SeasonMusic")
+	if not music.playing:
+		music.play()
+	var playback := music.get_stream_playback()
+	var volume := music.volume_db
+	var clock_before: float = game.calendar.played_seconds
 	press(KEY_SPACE)
-	check(ui.visible and paused and ui._tutorial and board.tutorial_seen and not hint.visible, "첫 Space로 안내를 열면 키 표시 숨김")
+	check(ui.visible and paused and ui._tutorial and not board.tutorial_seen and not hint.visible, "첫 Space로 안내를 열면 키 표시 숨김")
+	await create_timer(0.3).timeout
+	check(music.playing and not music.stream_paused and music.get_stream_playback() == playback, "게시판에서 재시작 없이 같은 음악 유지")
+	check(is_equal_approx(music.volume_db, volume - 4.0) and game.calendar.played_seconds == clock_before, "게시판에서는 시간 정지와 음악 4dB 감쇠")
+	press(KEY_ESCAPE)
+	await create_timer(0.3).timeout
+	check(is_equal_approx(music.volume_db, volume) and music.get_stream_playback() == playback and music.process_mode == Node.PROCESS_MODE_INHERIT, "닫으면 기존 곡의 음량과 일시 정지 동작 복원")
+	playback = null
+	check(not board.tutorial_seen and not ui.visible, "안내를 닫기만 하면 완료하지 않음")
+	press(KEY_SPACE)
+	check(ui._tutorial and not board.tutorial_seen, "공고를 보기 전에는 다시 안내")
 	var instructions := PackedStringArray()
 	for label in ui.get_node("Backdrop").find_children("*", "Label", true, false):
 		instructions.append(label.text)
 	var guide := " ".join(instructions)
 	check(guide.contains("게시판") and not guide.contains("Space"), "게시판 튜토리얼과 필드 키 표시 분리")
-	check(guide.contains("2건") and guide.contains("다음 날까지") and guide.contains("납품하기"), "첫 이용 안내에 수락 한도·기한·납품 방법 표시")
+	check(guide.contains("2건") and guide.contains("다음 날까지") and guide.contains("완료하기") and guide.contains("의뢰인"), "첫 이용 안내에 한도·기한·두 가지 납품 방법 표시")
 	press(KEY_SPACE)
-	check(ui.visible and not hint.visible and not ui._tutorial and ui._index == -1 and board.active_count() == 0, "다음 Space로 수락 없이 목록 보기")
+	check(ui.visible and not hint.visible and not ui._tutorial and ui._index == -1 and board.active_count() == 0 and board.tutorial_seen, "다음 Space로 수락 없이 목록 보기")
 	press(KEY_ESCAPE)
 	check(hint.visible, "게시판을 닫으면 키 안내 복귀")
 	press(KEY_SPACE)
@@ -237,7 +417,7 @@ func run() -> void:
 	check(ui.visible and paused and ui._tutorial, "상점 벽면 클릭·첫 안내·배경 정지")
 	if ui.visible:
 		click(ui.get_node("Backdrop").get_child(0).get_child(-1))
-	check(ui.visible and not ui._tutorial, "공고 보기 클릭")
+	check(ui.visible and not ui._tutorial and board.tutorial_seen, "공고 보기 클릭")
 	press(KEY_ESCAPE)
 	check(not ui.visible and not paused, "닫으면 재개")
 	room.guest.position = room.entry_position
@@ -258,6 +438,11 @@ func run() -> void:
 	check(c.has("until") and ui._index == -1, "수락하고 목록 복귀")
 	check_stamp(ui, ui.ACTIVE_STAMP, tr("진행 중"))
 	check_quantity(ui, 0, c.qty, ui.INK)
+	ui._select(index)
+	var pending: Button = ui.get_node("Backdrop").get_child(-1).get_child(-1)
+	check(pending.text == tr("완료하기") and pending.disabled, "수락 직후 수량이 부족하면 완료 버튼 비활성화")
+	click(pending)
+	check(c.has("until") and not board.complete(index), "미준비 공고는 클릭과 직접 호출 모두 정산 차단")
 	ui.close()
 	var other := (index + 1) % 6
 	check(board.accept(other) and not board.accept((index + 2) % 6) and not board.accept(index), "동시 두 건 및 중복 수락 차단")
@@ -268,7 +453,7 @@ func run() -> void:
 	inv.add_item(rare, 1, c.id)
 	var money: int = inv.money
 	var price := board.price(c)
-	check(price == Board.Rewards.delivery_price(inv.catalog[c.id].sell_price * (c.qty - 1) + inv.catalog[rare].sell_price), "두 품질 합산 후 올림")
+	check(price == 190, "일반 열무 2포기와 희귀 1포기의 판매가 128원에 농작물 보너스를 한 번만 적용")
 	check(not board.deliver(index, ["woody"]), "다른 주민에게 납품 불가")
 	for locale in ["en", "ja", "zh_CN", "ko"]:
 		TranslationServer.set_locale(locale)
@@ -279,6 +464,14 @@ func run() -> void:
 		ui._select(index)
 		check_stamp(ui, ui.ACTIVE_STAMP, tr("진행 중"))
 		check_quantity(ui, c.qty, c.qty, ui.READY_INK)
+		var complete: Button = ui.get_node("Backdrop").get_child(-1).get_child(-1)
+		check(complete.text == tr("완료하기") and not complete.disabled, "게시판 상세에서 준비한 공고 완료 가능 · " + locale)
+		var details := complete.get_parent().find_children("*", "Label", true, false)
+		check(details.size() == 6 and details.any(func(n): return n.text == tr("%d원") % price),
+			"일반 공고에는 주민·상태·품목·수량·보상·기한만 표시 · " + locale)
+		var tasks: String = room.get_node("RequestCorner/ActiveRequest/Content/BoardTasks").text
+		var expected := tr("%s %d / %d") % [tr(inv.catalog[c.id].display_name), c.qty, c.qty]
+		check(expected in tasks.replace("\u00a0", " ").split("\n"), "체크리스트는 준비 후에도 품목과 수량만 표시 · " + locale)
 		ui.close()
 	var reward_sound: AudioStreamPlayer = game.get_node("RequestPayment/RewardSound")
 	check(not reward_sound.playing, "납품 실패 시 보상음 없음")
@@ -287,11 +480,22 @@ func run() -> void:
 	check_stamp(ui, ui.ACTIVE_STAMP, tr("진행 중"))
 	var submit: Button = ui.get_node("Backdrop").get_child(-1).get_child(-1)
 	check(submit.text == tr("납품하기"), "수량을 채워 의뢰인을 만나면 납품 가능")
-	click(submit)
+	ui.close()
+	var score: int = game.affinity.score("shopkeeper")
+	press(KEY_B)
+	ui._select(index)
+	click(ui.get_node("Backdrop").get_child(-1).get_child(-1))
+	check(ui._index == index and not ui.receipt_line.is_empty() and game.affinity.score("shopkeeper") == score + 1, "게시판 정산 후 의뢰인 답례와 호감도 반영")
+	check(ui.get_node("Backdrop").get_child(-1).get_child(-1).text == tr("목록으로"), "완료한 공고에서 완료 버튼 제거")
 	check_stamp(ui, ui.DONE_STAMP, tr("완료", "request_board"))
+	ui._submit()
+	press(KEY_ESCAPE)
+	check(ui.visible and ui._index == -1, "완료 화면에서 목록으로 복귀")
+	ui._select(other)
+	check(ui.receipt_line.is_empty(), "다른 공고에 이전 의뢰인의 답례를 표시하지 않음")
 	ui.close()
 	check(reward_sound.playing, "게시판 납품 정산 시 보상음 재생")
-	check(c.has("paid") and inv.money == money + price and not board.deliver(index, [c.who]), "한 번만 정산")
+	check(c.get("paid") == price and inv.money == money + price and not board.complete(index) and not board.deliver(index, [c.who]), "게시판과 대화에서 중복 정산 차단")
 	check(inv.quantity(c.id) == c.qty and inv.quantity(rare) == 0, "수확한 일반·희귀만 차감")
 	check_save(game)
 	var invalid := board.snapshot()
@@ -309,9 +513,14 @@ func run() -> void:
 	board.refresh()
 	check(board.active_count() == 0, "이틀 경과 후 만료")
 	inv.progression.levels[skill] = 1
+	check_all_board_hosts(game)
 	check_materials(game)
 	board.setup(inv, game.grid, game.calendar)
 	check_rotation(board)
 	await preload("res://tests/work_fixture.gd").finish_scene(game)
+	var late_game = Main.instantiate()
+	root.add_child(late_game)
+	check_resident_orders(late_game)
+	await preload("res://tests/work_fixture.gd").finish_scene(late_game)
 	print("게시판 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(int(failures > 0))

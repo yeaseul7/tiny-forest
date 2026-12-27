@@ -72,16 +72,22 @@ func _binding(action: StringName) -> String:
 			return OS.get_keycode_string(event.physical_keycode if event.physical_keycode else event.keycode)
 	return ""
 
-func configure(ui: Control, grid: RefCounted, bench: Control, shop: Control) -> void:
+func configure(ui: Control, grid: RefCounted, bench: Control) -> void:
 	_ui = ui
 	grid.workbench_placed.connect(_learn.bind(Tip.SLOT))
-	for pair in [[ui.panel, Tip.BAG], [ui.skills_panel, Tip.SKILL], [bench, Tip.BENCH], [shop, Tip.SHOP]]:
+	for pair in [[ui.panel, Tip.BAG], [ui.skills_panel, Tip.SKILL], [bench, Tip.BENCH]]:
 		var window: Control = pair[0]
 		var tip: int = pair[1]
 		window.visibility_changed.connect(func():
-			if window.visible:
+			if window.is_visible_in_tree():
 				_learn(tip)
 		)
+	ui.inventory.progression.history.recorded.connect(func(action, item, _detail, _amount):
+		if action == "sell":
+			_learn(Tip.SHOP)
+		elif action == "craft" and item == "axe":
+			_learn(Tip.CRAFT)
+	)
 	var work := ui.player.get_node("Tilling") as Node
 	# 첫인사 직후에는 슬롯 배치가 안내보다 늦게 끝날 수 있다.
 	ui.quick_bar.sort_children.connect(func():
@@ -134,40 +140,38 @@ func fit_panel(compact: bool) -> void:
 	position.y = 48 - get_parent().position.y if top else 1 - size.y - slot_gap
 
 func restore(saved: Dictionary, history: RefCounted) -> void:
-	if saved.get("field_hints") is int:
-		field_seen = saved.field_hints & (Tip.FARM_SLOT - 1)
-		if saved.get("pending_hints") is int:
-			pending = saved.pending_hints & (Tip.BAG | Tip.SKILL) & ~field_seen
-	elif not saved.is_empty():
-		# 구버전 농장에서 이미 해 본 일은 다시 가르치지 않는다.
-		if history.count("gather", "twig"): field_seen |= Tip.TWIG
-		if history.count("gather", "pebble"): field_seen |= Tip.STONE
-		if history.count("shake"): field_seen |= Tip.SHAKE
-		if history.count("chop"): field_seen |= Tip.CHOP
-		if history.count("place", "workbench"): field_seen |= Tip.BENCH
-		if history.count("sell") or history.count("buy"): field_seen |= Tip.SHOP
-		if history.count("harvest") or history.count("gather"): field_seen |= Tip.BAG
-	# 이전 저장에서는 시간 경과나 배치 모드 진입만으로도 SLOT이 기록됐다.
-	if history.count("place", "workbench"):
-		field_seen |= Tip.SLOT
+	# 이전 버전은 표시만 해도 완료로 저장했다. 작업은 실제 이력으로 복원한다.
+	var windows := Tip.BAG | Tip.SKILL | Tip.BENCH
+	var shortcuts := Tip.BAG | Tip.SKILL
+	var old: int = saved.field_hints if saved.get("field_hints") is int else 0
+	field_seen = 0
+	pending = saved.pending_hints & shortcuts if saved.get("pending_hints") is int else 0
+	if saved.get("hint_version") == 2:
+		field_seen = old & windows
 	else:
-		field_seen &= ~Tip.SLOT
-	# 비로 물주기를 건너뛰어도 첫 수확이 끝나면 안내 전체를 마친다.
+		# 열었는지 구분할 수 없는 예전 단축키는 한 번 더 확인할 수 있게 한다.
+		pending |= old & shortcuts
+		if history.count("craft"): field_seen |= Tip.BENCH
+	if history.count("sell"): field_seen |= Tip.SHOP
+	pending &= ~field_seen
+	if history.count("gather", "twig"): field_seen |= Tip.TWIG
+	if history.count("gather", "pebble"): field_seen |= Tip.STONE
+	if history.count("shake"): field_seen |= Tip.SHAKE
+	if history.count("chop"): field_seen |= Tip.CHOP
+	if history.count("weed_pull"): field_seen |= Tip.WEED
+	if history.count("place", "workbench"): field_seen |= Tip.SLOT
+	if history.count("craft", "axe"): field_seen |= Tip.CRAFT
 	_tilled = history.count("till") > 0
 	_planted = history.count("plant") > 0
 	_harvested = history.count("harvest") > 0
+	seen = 0
 	if _harvested:
 		seen = ALL
 		return
-	if saved.get("farm_hints") is int:
-		seen = saved.farm_hints & ALL
-		return
-	if _planted:
-		seen = Step.SOIL | Step.TILLED | Step.PLANTED
-	elif _tilled:
-		seen = Step.SOIL | Step.TILLED
-	if history.count("water") > 0:
-		seen |= Step.WATERED
+	if _tilled: seen |= Step.SOIL
+	if _planted: seen |= Step.TILLED
+	if saved.get("farm_hints") is int and saved.farm_hints & Step.WATERED:
+		seen |= Step.PLANTED | Step.WATERED
 
 func completed(action: String, watered: bool) -> void:
 	match action:
@@ -178,6 +182,7 @@ func completed(action: String, watered: bool) -> void:
 				dismiss()
 		"plant":
 			_planted = true
+			seen |= Step.TILLED
 			if watered:
 				# 비 또는 먼저 준 물로 이미 성장 중인 칸이다.
 				_present(Step.WATERED)
@@ -206,7 +211,8 @@ func advance(delta: float, player: Node2D, available: bool, free := true, sugges
 		return
 	if visible and _message in [EXHAUSTED, RESTING]:
 		dismiss()
-	if visible and _tip not in [Tip.SLOT, Tip.FARM_SLOT]:
+	# 성장을 기다리라는 결과 문구만 자동으로 사라진다.
+	if visible and _message == MESSAGES[Step.WATERED]:
 		_remaining -= delta
 		modulate.a = smoothstep(0.0, 0.35, _remaining)
 		if _remaining <= 0:
@@ -242,8 +248,10 @@ func advance(delta: float, player: Node2D, available: bool, free := true, sugges
 		_update_key(player, work, idle)
 		if idle:
 			_present(step)
+		elif visible:
+			dismiss()
 		return
-	if _tip == Tip.FARM_SLOT:
+	if _tip == Tip.FARM_SLOT or (visible and _tip == Tip.NONE and _message != MESSAGES[Step.WATERED]):
 		dismiss()
 	if _tip == Tip.NONE:
 		action_key.hide()
@@ -260,22 +268,19 @@ func advance(delta: float, player: Node2D, available: bool, free := true, sugges
 	if target != Tip.NONE:
 		_present_field(target, player, work)
 		return
-	if _tip != Tip.NONE and (not idle or work.field_action != &"" or _tip not in [Tip.SKILL, Tip.BAG] or not visible):
+	if not idle:
 		dismiss()
-	if idle and not visible and field_seen & Tip.SLOT and not Greeting.has_hatchet(player.inventory):
-		var tip := _axe_tip(player.inventory)
-		if not (field_seen & tip):
-			field_seen |= tip
-			_show_message(TIPS[tip])
-			return
-	if not idle or visible or action_key.visible or work.field_action != &"":
 		return
-	if _ui.get_node("%SkillTip").visible:
-		return
-	if pending & Tip.SKILL:
+	var free_target: bool = work.field_action == &""
+	if free_target and pending & Tip.SKILL:
 		_present_shortcut(Tip.SKILL, &"skills_toggle", _ui.get_node("%SkillsButton"))
-	elif pending & Tip.BAG:
+	elif free_target and pending & Tip.BAG:
 		_present_shortcut(Tip.BAG, &"inventory_toggle", _ui.quick_bar)
+	elif field_seen & Tip.SLOT and not Greeting.has_hatchet(player.inventory):
+		_start_tip(_axe_tip(player.inventory), "")
+		action_key.hide()
+	else:
+		dismiss()
 
 func _show_slot(step: int) -> void:
 	var tip := Tip.FARM_SLOT if step else Tip.SLOT
@@ -302,7 +307,7 @@ func _field_tip(player: Node2D, work: Node) -> Tip:
 	match work.field_action:
 		&"shop": tip = Tip.SHOP
 		&"bench":
-			if not Greeting.has_hatchet(player.inventory) and not (field_seen & Tip.BENCH):
+			if not Greeting.has_hatchet(player.inventory):
 				return _axe_tip(player.inventory)
 			tip = Tip.BENCH
 		&"work":
@@ -320,13 +325,9 @@ func _field_tip(player: Node2D, work: Node) -> Tip:
 	return tip if tip == _tip or not (field_seen & tip) else Tip.NONE
 
 func _start_tip(tip: Tip, binding: String) -> void:
-	if _tip == tip:
+	if _tip == tip and action_key.text == binding and visible:
 		return
 	_tip = tip
-	# 제작대는 실제 설치가 끝났을 때만 완료로 기록한다.
-	if tip not in [Tip.SLOT, Tip.FARM_SLOT]:
-		field_seen |= tip
-	pending &= ~tip
 	# 퀵슬롯과 숙련도 버튼에는 이미 단축키가 있어 자식 화살표만 보인다.
 	action_key.self_modulate.a = 0.0 if tip in [Tip.SLOT, Tip.FARM_SLOT, Tip.SKILL] else 1.0
 	action_key.text = binding
@@ -364,7 +365,7 @@ func _present_shortcut(tip: Tip, action: StringName, target: Control) -> void:
 		arrow.position = Vector2(0, 20)
 		action_key.position = Vector2(box.get_center().x - action_key.size.x * 0.5, box.position.y - 36).round()
 
-# 4초짜리 문구와 달리 키는 아직 끝내지 않은 첫 작업을 따라간다.
+# 조작 키는 실제로 작업할 수 있는 칸에서만 표시한다.
 func _update_key(player: Node2D, work: Node, free: bool) -> void:
 	if not free or _space.is_empty() or not player.grid.is_farmland(work.selected_cell):
 		action_key.hide()
@@ -399,9 +400,12 @@ func _point_at(player: Node2D, target: Vector2, gap: float) -> void:
 	action_key.position = Vector2(center.x - action_key.size.x * 0.5, y).round()
 
 func _present(step: int) -> void:
-	if seen & step or (step == Step.TILLED and _planted):
+	if step == Step.WATERED:
+		if seen & Step.WATERED:
+			return
+		seen |= Step.PLANTED | Step.WATERED
+	elif visible and _message == MESSAGES[step]:
 		return
-	seen |= step
 	if _tip != Tip.NONE:
 		dismiss()
 	_show_message(MESSAGES[step])

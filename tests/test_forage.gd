@@ -91,17 +91,21 @@ func check_vine_respawn_sites() -> void:
 		forage._bare_home_sites.assign([origin, target])
 		grid.bundles[target] = true
 		forage._process(grid.layout.vine_respawn_seconds)
-		check(not grid.forage.has(target) and not grid.forage.has(origin), "다른 칸에 설치물이 있으면 이전 자리로 돌아가지 않고 대기")
+		var fallback: Array = grid.forage.keys().filter(func(c): return not before.has(c))
+		check(fallback.size() == 1 and not grid.home.has_point(fallback[0]) and grid.forage[fallback[0]] == vine, "농장에 빈자리가 없으면 숲에 덩굴 하나만 재생성")
+		check(forage.restore_snapshot(pending, game.inventory.catalog), "나무 가림 검증 전 대기 복원")
 		grid.bundles.erase(target)
 		grid.regrown_trees[target + Vector2i.DOWN] = 0
 		forage._process(grid.layout.vine_respawn_seconds)
 		check(not grid.forage.has(target), "이웃 칸에 다시 자란 나무에 가려지는 자리 제외")
 		grid.regrown_trees.erase(target + Vector2i.DOWN)
+		check(forage.restore_snapshot(pending, game.inventory.catalog), "플레이어 위치 검증 전 대기 복원")
 		var player_position: Vector2 = player.position
 		player.position = grid.cell_center(target)
 		forage._process(grid.layout.vine_respawn_seconds)
 		check(not grid.forage.has(target), "플레이어가 서 있는 자리 제외")
 		player.position = player_position
+		check(forage.restore_snapshot(pending, game.inventory.catalog), "빈자리 검증 전 대기 복원")
 		forage._process(grid.layout.vine_respawn_seconds)
 		check(grid.forage.get(target) == vine and not grid.forage.has(origin) and grid.forage.values().count(vine) == vine_cells.size(), "자리가 비면 대기 중인 덩굴만 복구")
 	game.free()

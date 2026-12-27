@@ -69,6 +69,7 @@ func run() -> void:
 		check_variety(pos, "apple", 300, 7, 3)
 		check_variety(pos, "persimmon", 300, 7, 4)
 		check_variety(pos, "yuzu", 330, 7, 4)
+	await Fixture.finish_scene(game)
 	DirAccess.remove_absolute(path)
 	print("과수 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(int(failures > 0))

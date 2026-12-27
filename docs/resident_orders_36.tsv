@@ -1,0 +1,85 @@
+﻿분야	최소 레벨	추가 조리 조건	품목	ID	의뢰인 후보	판매가	완료 보너스	한 개 납품 보상
+농사	2		구운 시금치	roast_spinach	이장님 · 성호	28	35	75
+농사	2		구운 열무	roast_young_radish	이장님 · 성호	42	35	90
+농사	2		구운 가을무	roast_autumn_radish	이장님 · 성호	42	35	90
+농사	2		구운 애호박	roast_zucchini	은주 · 순덕 할머니	68	35	125
+농사	2		구운 겨울당근	roast_winter_carrot	은주 · 순덕 할머니	68	35	125
+농사	2		군고구마	roast_sweet_potato	은주 · 순덕 할머니	68	35	125
+농사	3	채집 Lv.3	버섯전	mushroom_jeon	이장님 · 은주	46	35	95
+농사	4	채집 Lv.4	꿀딸기 디저트	honey_strawberry_dessert	상점 주인 · 은주	88	35	150
+농사	6		복숭아	peach	상점 주인 · 성호	30	20	60
+농사	6		매실	plum	상점 주인 · 성호	30	20	60
+농사	6		사과	apple	상점 주인 · 성호	30	20	60
+농사	6		감	persimmon	상점 주인 · 성호	30	20	60
+농사	6		유자	yuzu	상점 주인 · 성호	30	20	60
+농사	6		특품 복숭아	premium_peach	상점 주인 · 은주	45	20	80
+농사	6		특품 매실	premium_plum	상점 주인 · 은주	45	20	80
+농사	6		특품 사과	premium_apple	상점 주인 · 은주	45	20	80
+농사	6		특품 감	premium_persimmon	상점 주인 · 은주	45	20	80
+농사	6		특품 유자	premium_yuzu	상점 주인 · 은주	45	20	80
+농사	6	채집 Lv.4	유자꿀차	honey_yuzu_tea	순덕 할머니 · 이장님	60	35	115
+농사	7	채집 Lv.6	혼합 과일청	mixed_fruit_syrup	상점 주인 · 은주	90	35	155
+농사	8		열무김치	young_radish_kimchi	이장님 · 성호	62	35	120
+농사	8		깍두기	kkakdugi	이장님 · 성호	62	35	120
+농사	8		오이지	pickled_cucumber	이장님 · 성호	62	35	120
+농사	8		사과즙	apple_juice	상점 주인 · 은주	60	35	115
+농사	8		포도즙	grape_juice	상점 주인 · 은주	90	35	155
+농사	8		매실청	plum_syrup	상점 주인 · 은주	90	35	155
+농사	8		곶감	dried_persimmon	순덕 할머니 · 성호	90	35	155
+농사	10		군밤고구마	roast_chestnut_sweet_potato	이장님 · 은주	235	35	345
+채집	2		꽃다발	bouquet	은주 · 순덕 할머니	18	35	60
+채집	2		허브차	tea	은주 · 순덕 할머니	22	35	65
+채집	2		향긋한 들풀	herb	은주 · 순덕 할머니	4	15	25
+채집	2		들꽃	meadow_flower	은주 · 순덕 할머니	4	15	25
+채집	3		느타리버섯	oyster	성호 · 우디	8	15	30
+채집	3		표고버섯	shiitake	성호 · 우디	10	15	30
+채집	3		버섯 꼬치	skewer	성호 · 우디	28	35	75
+채집	3		말린 버섯	dried	성호 · 우디	16	35	60
+채집	4		들꿀	honey	상점 주인 · 이장님	12	20	40
+채집	4		꿀사탕	candy	상점 주인 · 이장님	18	35	60
+채집	4		꿀시럽 과자	honey_cookie	상점 주인 · 이장님	32	35	80
+채집	4		밀랍	wax	우디 · 성호	6	20	30
+채집	4		밀랍초	candle	우디 · 성호	14	35	55
+채집	5		판재	plank	우디 · 성호	22	35	65
+채집	5		단단한 목재	hardwood	우디 · 성호	15	25	45
+채집	5		숯	charcoal	우디 · 성호	14	35	55
+채집	5		나무 수액	sap	우디 · 성호	6	15	25
+채집	5		수액 시럽	syrup	우디 · 성호	12	35	55
+채집	6		산벚 열매	wild_cherry	은주 · 순덕 할머니	6	20	30
+채집	6		복분자	black_raspberry	은주 · 순덕 할머니	6	20	30
+채집	6		머루	wild_grape	은주 · 순덕 할머니	6	20	30
+채집	6		찔레 열매	rosehip	은주 · 순덕 할머니	6	20	30
+채집	6		오디	mulberry	은주 · 순덕 할머니	6	20	30
+채집	6		야생 열매차	wild_berry_tea	은주 · 순덕 할머니	16	35	60
+채집	6		산딸기 잼	raspberry_jam	상점 주인 · 은주	16	35	60
+채집	6		오디 잼	mulberry_jam	상점 주인 · 은주	16	35	60
+채집	6		복분자청	black_raspberry_syrup	상점 주인 · 은주	16	35	60
+채집	6		머루청	wild_grape_syrup	상점 주인 · 은주	16	35	60
+채집	7		달맞이꽃	evening_primrose	순덕 할머니 · 은주	8	30	45
+채집	7		밤이슬	night_dew	순덕 할머니 · 은주	8	30	45
+채집	7		달맞이꽃차	primrose_tea	순덕 할머니 · 은주	24	35	70
+채집	7		야광버섯	glow_mushroom	우디 · 이장님	8	30	45
+채집	8		솔방울	pine_cone	우디 · 성호	4	20	30
+채집	8		낙엽	fallen_leaf	우디 · 성호	2	20	25
+채집	8		은행	ginkgo	우디 · 성호	6	20	30
+채집	8		알밤	chestnut	이장님 · 순덕 할머니	8	20	35
+채집	8		호두	walnut	이장님 · 순덕 할머니	8	20	35
+채집	8		잣	pine_nut	이장님 · 순덕 할머니	8	20	35
+채집	8		군밤	roasted_chestnut	이장님 · 순덕 할머니	14	35	55
+채집	8		호두 과자	walnut_pastry	이장님 · 순덕 할머니	24	35	70
+채집	8		잣죽	pine_nut_porridge	이장님 · 순덕 할머니	24	35	70
+채집	8	농사 Lv.2	알밤 고구마구이	chestnut_roast	이장님 · 순덕 할머니	82	35	145
+채집	9		더덕	deodeok	순덕 할머니 · 상점 주인	10	30	45
+채집	9		도라지	balloon_flower_root	순덕 할머니 · 상점 주인	10	30	45
+채집	9		둥굴레	solomons_seal	순덕 할머니 · 상점 주인	10	30	45
+채집	9		칡뿌리	kudzu_root	순덕 할머니 · 상점 주인	8	30	45
+채집	9		영지버섯	reishi	순덕 할머니 · 상점 주인	16	30	55
+채집	9		목이버섯	wood_ear	순덕 할머니 · 상점 주인	10	30	45
+채집	9		말린 약초	dried_herbs	순덕 할머니 · 상점 주인	16	35	60
+채집	9		둥굴레차	solomons_seal_tea	순덕 할머니 · 상점 주인	30	35	75
+채집	9		도라지청	balloon_flower_syrup	순덕 할머니 · 상점 주인	32	35	80
+채집	9		더덕구이	grilled_deodeok	이장님 · 성호	30	35	75
+채집	9		버섯전골	mushroom_hotpot	이장님 · 성호	40	35	90
+채집	10		산약초 꾸러미	mountain_herb_pack	순덕 할머니 · 상점 주인	55	35	110
+채집	10		긴 원목	timber	우디 · 성호	45	25	85
+채집	10		큰 들보	beam	우디 · 성호	55	35	110

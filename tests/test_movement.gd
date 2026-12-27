@@ -63,7 +63,7 @@ func check_yard_bench() -> void:
 	player.facing = Vector2i.LEFT
 	check(not player.can_sit_on_bench(), "등진 벤치는 착석 대상에서 제외")
 	player.facing = Vector2i.UP
-	game.inventory.select_slot(1)
+	game.inventory.select_slot(4) # 목조 제작대
 	tap_key(KEY_SPACE)
 	check(not player.is_seated, "설치 중에는 Space로 벤치에 앉지 않음")
 	game.inventory.select_slot(3)

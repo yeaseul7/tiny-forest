@@ -112,7 +112,7 @@ func unlock_and_craft() -> void:
 	player.position = grid.cell_center(site + Vector2i.DOWN)
 	player.facing = Vector2i.UP
 	Fixture.point_at(game, grid.cell_center(site))
-	tap(KEY_2)
+	tap(KEY_5)
 	tap(KEY_SPACE)
 	check(grid.bench_bounds.has_area(), "시작 제작대 설치")
 	tap(KEY_SPACE)
@@ -159,6 +159,7 @@ func unlock_and_craft() -> void:
 	bagged.progression.erase("installation_xp")
 	bagged.slots = bagged.slots.slice(0, 4) + bagged.slots.slice(inv.SLOT_COUNT, inv.SLOT_COUNT + 18)
 	bagged.erase("quick_slot_count")
+	bagged.selected_slot = 0 # 네 칸짜리 예전 저장에는 5번 제작대 슬롯이 없다.
 	bagged.slots[4] = {"id": "wooden_chest", "count": 1}
 	bagged.progression.recipes.append(CHEST)
 	check(copy.restore_snapshot(bagged) and copy.quantity("wooden_chest") == 1 and copy.progression.learned.has(CHEST), "이전 Lv.1 저장의 상자 보유량 보존")

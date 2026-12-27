@@ -22,23 +22,24 @@ func start_cooking(cell: Vector2i, id: String, inv: RefCounted) -> bool:
 	var food: Resource = inv.catalog.get(id)
 	if not food is Meal.Food or raining or campfires.get(cell, 0.0) <= 0.0 or meals.has(cell):
 		return false
-	if inv.quantity(food.ingredient) < 1:
+	if not food.unlocked(inv):
 		return false
 	meals[cell] = Meal.new(food)
 	meals[cell].fuel_queue = fuel_queues.get(cell, [])
-	inv.progression.history.move_stored_harvest(food.ingredient, Meal.storage_key(cell), 1, true)
-	inv.remove_item(food.ingredient, 1)
+	if not inv.reserve_meal(food, Meal.storage_key(cell)):
+		meals.erase(cell)
+		return false
 	return true
 
 func take_meal(cell: Vector2i, inv: RefCounted, cancel: bool) -> bool:
 	var meal: Meal = meals.get(cell)
 	if meal == null or meal.burnt or meal.ready == cancel:
 		return false
-	var item := meal.food.ingredient if cancel else meal.food.id
-	if not inv.can_store(item, 1):
+	var outputs := meal.food.materials() if cancel else {meal.food.id: 1}
+	if not inv.exchange({}, outputs, true):
 		return false
 	_clear_meal(cell, inv, cancel)
-	return inv.add_item(item)
+	return inv.exchange({}, outputs)
 
 func discard_burnt(cell: Vector2i, inv: RefCounted) -> bool:
 	if not meals.has(cell) or not meals[cell].burnt:
@@ -51,12 +52,13 @@ func _clear_meal(cell: Vector2i, inv: RefCounted, cancel: bool) -> void:
 	meals.erase(cell)
 	var history = inv.progression.history
 	var key := Meal.storage_key(cell)
-	var crop := meal.food.ingredient
-	if not cancel and history.count("stored_harvest", crop, key) > 0:
-		history.move_stored_harvest(crop, key, 1, false)
-		history.record_removal("cook", crop, 1)
-	elif cancel:
-		history.move_stored_harvest(crop, key, 1, false)
+	for id: String in meal.food.materials():
+		if history.count("stored_harvest", id, key) > 0:
+			history.move_stored_harvest(id, key, 1, false)
+			if not cancel:
+				history.record_removal("cook", id, 1)
+		elif not cancel and id == meal.food.side_ingredient and history.gathered_available(id) > 0:
+			history.record("material", id)
 
 static func _valid_fuel_queue(queue: Variant, remaining: float) -> bool:
 	if not queue is Array or queue.is_empty() or remaining <= 0:

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/skill_gold_badge.png" id="badge"]
+
+[node name="RequestMarker" type="Sprite2D"]
+visible = false
+z_index = 2
+texture_filter = 1
+texture = ExtResource("badge")
+offset = Vector2(7, 0)

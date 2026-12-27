@@ -7,6 +7,7 @@ signal changed
 signal quick_slot_selected
 signal request_rewards_changed
 
+const CookedFood := preload("res://config/cooked_food.gd")
 const ForageItem := preload("res://config/forage_item.gd")
 const SHOP = preload("res://config/shop/farm_shop.tres")
 const RequestRewards := preload("res://config/request_rewards.gd")
@@ -20,12 +21,14 @@ const PREVIOUS_SLOT_COUNT := 6
 const BAG_COLUMNS := 6
 const INITIAL_BAG_ROWS := 3
 const BAG_ROW_LEVELS := [2, 3, 4, 5, 7, 9, 10]
+const Bundles := preload("res://config/material_bundles.gd")
 const LOG_PILE_ID := "log_pile"
 var _bag_level := 1
 var _restoring := false
 const Progression := preload("res://features/progression/progression.gd")
 var progression: Progression
 var catalog: Dictionary[String, Resource] = {}
+var cultivar_seeds: Dictionary[String, String] = {}
 var _crops_by_produce: Dictionary[String, Resource]
 const StackStore = preload("res://features/inventory/stack_store.gd")
 var store: StackStore
@@ -47,10 +50,13 @@ func _init(settings: Resource) -> void:
 		catalog[item.id] = item
 		if item.crop != null:
 			var crop = item.crop
+			if not crop.parent_crop.is_empty():
+				cultivar_seeds[crop.parent_crop] = item.id
 			_register_produce(crop.id, crop.display_name, crop.produce_icon, crop.produce_sell_price)
 			if not crop.rare_id.is_empty():
 				_register_produce(crop.rare_id, crop.rare_display_name, crop.rare_icon if crop.rare_icon != null else crop.rare_art, crop.produce_sell_price * settings.rarity.sell_multiplier, true)
 	catalog.merge(progression.life_items)
+	Bundles.register(catalog)
 	var item_limits := {}
 	for id in catalog:
 		item_limits[id] = catalog[id].max_stack(settings.stack_limit)
@@ -239,6 +245,19 @@ func put_in_bag(id: String) -> bool:
 	changed.emit()
 	return true
 
+func research_parent() -> String:
+	var crop: Resource = _crops_by_produce.get(selected_id())
+	return String(crop.id) if crop != null and cultivar_seeds.has(crop.id) else ""
+
+func cultivar_known(parent: String) -> bool:
+	return progression.history.count("discover_cultivar", parent) > 0
+
+func research_cost(parent: String) -> Dictionary:
+	if cultivar_known(parent):
+		return {parent: 2}
+	var crop: Resource = _crops_by_produce[parent]
+	return {parent: 1, String(crop.rare_id): 1}
+
 func harvested_quantity(id: String) -> int:
 	return mini(quantity(id), progression.history.harvested_available(id))
 
@@ -372,8 +391,12 @@ func unlock_ids(skill: String, at_level: int) -> Array[String]:
 	for id in catalog:
 		var recipe: Resource = progression.product_recipes.get(id)
 		if recipe != null and not recipe.available:
+			# 건축 자격만 해금하며 공임 계산용 제작법은 보상에 넣지 않는다.
+			if progression.Life.WOODY_BUILDINGS.has(id) and required_skill(id) == skill and required_level(id) == at_level:
+				ids.append(id)
 			continue
-		if (SHOP.offers(catalog[id]) or recipe != null or progression.Life.ITEMS.has(id)) and required_skill(id) == skill and required_level(id) == at_level:
+		var cultivar: bool = catalog[id].crop != null and not catalog[id].crop.parent_crop.is_empty()
+		if (SHOP.offers(catalog[id]) or recipe != null or progression.Life.ITEMS.has(id) or cultivar) and required_skill(id) == skill and required_level(id) == at_level:
 			ids.append(id)
 			if recipe:
 				ids.append(recipe.id)
@@ -383,12 +406,20 @@ func mastery_reward_ids(skill: String, at_level: int) -> Array[String]:
 	var rewards: Array[String] = []
 	for id in unlock_ids(skill, at_level):
 		var item: Resource = catalog.get(id)
-		if skill == "farming" and item != null and item.crop != null and item.crop.seasons.size() < Seasons.SEASONS.size():
+		if skill == "farming" and item != null and item.crop != null and item.crop.parent_crop.is_empty() and item.crop.seasons.size() < Seasons.SEASONS.size():
 			if SEASONAL_SEEDS not in rewards:
 				rewards.append(SEASONAL_SEEDS)
 		else:
 			rewards.append(id)
 	return rewards
+
+func cooking_unlocks(at_level: int) -> Array[Resource]:
+	var dishes: Array[Resource] = []
+	if at_level > 1:
+		for food in catalog.values():
+			if food is CookedFood and food.foraging_level == at_level:
+				dishes.append(food)
+	return dishes
 
 func forage_unlocks(at_level: int, seasonal: bool) -> Array[Resource]:
 	var items: Array[Resource] = []
@@ -509,6 +540,14 @@ func sale_quote(order: Dictionary) -> int:
 		total += count * item.sell_price
 	return total
 
+func can_bargain(order: Dictionary) -> bool:
+	if order.size() == 1:
+		var item: Resource = catalog.get(order.keys().front())
+		if item != null and item.kind in [item.Kind.MATERIAL, item.Kind.FOOD]:
+			# 벌목 원재료는 기본가로만 판매하고 가공한 목재는 흥정을 허용한다.
+			return item.id not in ["wood", "hardwood", "timber"] and sale_quote(order) > 0
+	return not bargain_crop(order).is_empty()
+
 ## 같은 품종의 직접 수확분만 흥정한다. 일반·희귀 품질을 함께 납품할 수 있다.
 func bargain_crop(order: Dictionary) -> String:
 	if sale_quote(order) == 0:
@@ -551,7 +590,20 @@ static func bargain_threshold(rate: int, adjustment_points := 0) -> int:
 		threshold = 170 - 14 * (rate - 5)
 	return clampi(threshold + 2 * adjustment_points, 5, 195)
 
-## 판정과 정산을 한 번에 처리한다. 0은 거래 불가, 흥정 거절도 기본가로 정산한다.
+## 같은 제안가를 만드는 최저 인상률을 사용한다. 묶음 기본가에서 한 번만 차감하고 최소 1원을 지급한다.
+static func failed_bargain_total(base: int, rate: int) -> int:
+	if rate <= 0 or base <= 0:
+		return base
+	var loss := 2
+	if rate > 15:
+		loss = 10
+	elif rate > 10:
+		loss = 5
+	elif rate > 5:
+		loss = 3
+	return maxi(1, base - ceili(base * loss / 100.0))
+
+## 판정과 정산을 한 번에 처리한다. 0은 거래 불가, 첫 납품은 거절되어도 원래 납품액을 보장한다.
 func settle_shop_sale(order: Dictionary, markup := 0, request: ShopOrder = null, adjustment_points := 0) -> int:
 	if markup < 0 or markup > SHOP.markup_limit():
 		return 0
@@ -561,11 +613,13 @@ func settle_shop_sale(order: Dictionary, markup := 0, request: ShopOrder = null,
 	if total <= 0:
 		return 0
 	if markup > 0:
-		if bargain_crop(order).is_empty():
+		if not can_bargain(order):
 			return 0
 		var rate := effective_markup(total, markup, request != null)
 		if bargain_roll.call() < bargain_threshold(rate, 0 if request else adjustment_points):
 			total = offer_total(total, rate, request != null)
+		elif not request:
+			total = failed_bargain_total(total, rate)
 	if request:
 		_paid_request_rewards[request.RECEIPT] = total
 	_settle_sale(order, total)
@@ -623,6 +677,16 @@ func exchange(inputs: Dictionary, outputs: Dictionary, preview := false) -> bool
 	_finish_change()
 	return true
 
+# 조리에 맡긴 재료는 폐기 기록을 남기지 않고 한 번에 옮긴다.
+func reserve_meal(food: CookedFood, key: String) -> bool:
+	if not food.can_prepare(self):
+		return false
+	for id: String in food.materials():
+		progression.history.move_stored_harvest(id, key, 1, true)
+		store.take(id, 1)
+	_finish_change()
+	return true
+
 func remove_item(id: String, amount: int) -> bool:
 	if amount <= 0 or quantity(id) < amount:
 		return false
@@ -666,34 +730,49 @@ func _bag_conversion(index: int, input_id: String, input_count: int, output_id: 
 	_finish_change()
 	return true
 
-func pack_wood(bag_index: int) -> bool:
-	return _bag_conversion(bag_index, "wood", 100, LOG_PILE_ID, 1)
+func pack_wood(index: int) -> bool:
+	return apply_bag_conversion(index, "pack_wood")
 
-func unpack_wood(bag_index: int) -> bool:
-	return _bag_conversion(bag_index, LOG_PILE_ID, 1, "wood", 100)
+func unpack_wood(index: int) -> bool:
+	return apply_bag_conversion(index, "unpack_wood")
+
+func _conversion_rule(id: String) -> Dictionary:
+	var wood := id in ["wood", LOG_PILE_ID]
+	var packing := id == "wood" or Bundles.MATERIALS.has(id)
+	if not wood and not Bundles.is_bundle(id) and not packing:
+		return {}
+	if not wood and packing and progression.level("foraging") < Bundles.LEVEL:
+		return {}
+	# 기존 저장에 있는 묶음은 현재 레벨과 관계없이 풀 수 있다.
+	var material := "wood" if wood else id.trim_suffix("_bundle")
+	var bundle := LOG_PILE_ID if wood else material + "_bundle"
+	var units := 100 if wood else Bundles.UNITS
+	var title := tr("%d개 묶기") % units if packing else tr("묶음 해제")
+	if wood:
+		title = tr("목재 100개 더미 만들기") if packing else tr("통나무 더미 풀기")
+	return {
+		"action": ("pack_" if packing else "unpack_") + material,
+		"title": title, "packing": packing, "wood": wood,
+		"required_count": units if packing else 1,
+		"output": bundle if packing else material,
+		"amount": 1 if packing else units,
+	}
 
 func bag_conversion(index: int) -> Dictionary:
 	var id := bag_item(index)
-	if id not in ["wood", LOG_PILE_ID]:
+	var rule := _conversion_rule(id)
+	if rule.is_empty():
 		return {}
-	var packing := id == "wood"
-	var required := 100 if packing else 1
-	var count := _bag_total(id)
-	var enabled := count >= required
-	if enabled:
-		enabled = _converted_bag(id, required, LOG_PILE_ID if packing else "wood", 1 if packing else 100) != null
-	return {
-		"action": "pack_wood" if packing else "unpack_wood",
-		"title": tr("목재 100개 더미 만들기") if packing else tr("통나무 더미 풀기"),
-		"enabled": enabled,
-		"count": count, "required_count": required,
-	}
+	rule.count = _bag_total(id)
+	rule.enabled = rule.count >= rule.required_count and _converted_bag(id, rule.required_count, rule.output, rule.amount) != null
+	return rule
 
 func apply_bag_conversion(index: int, action: String) -> bool:
-	match action:
-		"pack_wood": return pack_wood(index)
-		"unpack_wood": return unpack_wood(index)
-	return false
+	var id := bag_item(index)
+	var rule := _conversion_rule(id)
+	if rule.is_empty() or rule.action != action:
+		return false
+	return _bag_conversion(index, id, rule.required_count, rule.output, rule.amount)
 
 # 재료를 꺼낸 뒤 비는 스택까지 포함한다. 작은 수량이 실패해도 큰 수량은 들어갈 수 있다.
 func max_craft_batches(id: String) -> int:
@@ -738,6 +817,8 @@ func craft(id: String, batches: int) -> bool:
 		store.take(material, recipe.materials[material] * batches)
 	store.put(recipe.product.id, recipe.output_count * batches)
 	progression.record_action("craft", recipe.product.id, "", recipe.output_count * batches, recipe.materials, batches)
+	if recipe.product.id == "pine_nut":
+		progression.record_action("gather", "pine_nut", "pine_cone", recipe.output_count * batches)
 	_finish_change()
 	return true
 

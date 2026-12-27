@@ -1,5 +1,6 @@
 extends Node2D
 
+const PlotArt := preload("res://features/farm/plot_art.gd")
 const ObjectLight := preload("res://features/farm/object_light.gd")
 const GroundShadow := preload("res://features/farm/ground_shadow.gd")
 
@@ -20,6 +21,18 @@ const NATURE := preload("res://config/art/undergrowth_rules.tres")
 var _harvest_cell := Vector2i(-1, -1)
 var _pulled_cell := Vector2i(-1, -1)
 var _weed_view_cell := Vector2i(-1, -1)
+
+var _water_cell := Vector2i(-1, -1)
+var _water_angle := 0.0
+
+func pose_watered_crop(cell: Vector2i, angle: float) -> void:
+	if angle == 0.0 or grid.visual_stage(cell) <= 0:
+		angle = 0.0
+	if angle == _water_angle and (angle == 0.0 or cell == _water_cell):
+		return
+	_water_cell = cell
+	_water_angle = angle
+	queue_redraw()
 
 func pose_harvest(cell: Vector2i) -> void:
 	if _ripe_glints.has(_harvest_cell):
@@ -68,6 +81,10 @@ var _trees: Dictionary[Vector2i, Sprite2D] = {}
 var _stumps: Dictionary[Vector2i, Sprite2D] = {}
 const Tilling := preload("res://features/tools/tilling.gd")
 var _focused_tree: Sprite2D
+var _faded_trees: Dictionary[Vector2i, bool] = {}
+const TREE_BEHIND_ALPHA := 0.27
+const PLAYER_SAMPLES := [Vector2(0, -28), Vector2(-6, -25), Vector2(6, -25),
+		Vector2(0, -16), Vector2(-5, -11), Vector2(5, -11), Vector2(0, -5)]
 var _blocked_tree_hint: Label
 var _shakes: Dictionary[Vector2i, Tween] = {}
 const BUSH_FEET := [Vector2i(232, 184), Vector2i(207, 201), Vector2i(434, 123),
@@ -87,6 +104,7 @@ var _woody_path := Line2D.new()
 var _hall_path := Line2D.new()
 var _grandmother_path := Line2D.new()
 var _grandmother_dog: Sprite2D
+var _kennel_dog: Sprite2D
 var _couple_path := Line2D.new()
 var _headman_path := Line2D.new()
 var _gate_path := Line2D.new()
@@ -170,7 +188,19 @@ func set_local_month(month: int) -> void:
 		_refresh_tree_art()
 
 # 장식은 원래 수종과 줄기 위치를 보존한다. 도토리 서식지 판정은 FarmArt의 수종을 읽는다.
+const Autumn := preload("res://features/progression/autumn_forage.gd")
+const AUTUMN_TREES := {
+	"chestnut": preload("res://assets/structures/seasons/autumn/chestnut_trees.png"),
+	"ginkgo": preload("res://assets/structures/seasons/autumn/ginkgo_trees.png"),
+	"walnut": preload("res://assets/structures/seasons/autumn/walnut_trees.png"),
+	"pine_cone": preload("res://assets/structures/seasons/autumn/pine_cone_trees.png"),
+}
+
 func tree_texture(cell: Vector2i) -> Texture2D:
+	if _season == "autumn":
+		var harvest := Autumn.species(grid, cell)
+		if AUTUMN_TREES.has(harvest):
+			return AUTUMN_TREES[harvest]
 	var local: Vector2i = cell - grid.home.position
 	var species: Texture2D = art.tree_texture(local)
 	if _december_trees and art.christmas_trees != null and species == art.trees and posmod(local.x + 3 * local.y, 11) == 3:
@@ -293,6 +323,7 @@ func set_builder(working: bool) -> void:
 		_woody.play_action()
 		if not is_instance_valid(_hammer):
 			_hammer = AudioStreamPlayer2D.new()
+			_hammer.bus = &"Effects"
 			_hammer.stream = preload("res://assets/audio/axe_hit.wav")
 			_hammer.max_distance = grid.tile_size * 7
 			_hammer.volume_db = -10
@@ -523,13 +554,10 @@ func configure(farm_grid: RefCounted, placement_ground: Node2D = null) -> void:
 		woody.enable_sun_shadow()
 		woody.visible = not residents_sheltered
 		_woody = woody
-		# 이장님 머리 위 의뢰 표시와 같은 말풍선을 화면 크기를 맞춰 붙인다.
-		var marker := Sprite2D.new()
-		marker.name = "RequestMarker"
-		marker.texture = preload("res://assets/ui/skill_unread_bubble.png")
-		marker.scale = Vector2.ONE * art.density(art.woody)
-		marker.position = Vector2(4 * art.density(art.woody), -WOODY_FOOT_Y)
-		marker.z_index = 2
+		var marker := preload("res://features/greeting/request_marker.tscn").instantiate() as Sprite2D
+		marker.scale = Vector2.ONE * 0.75 * art.density(art.woody)
+		# 도끼를 높이 든 프레임은 원화 위로 2px 더 나온다. 작업 중에도 꼬리 위치는 고정한다.
+		marker.position.y = -(WOODY_FOOT_Y + 2) - 10 * marker.scale.y
 		marker.visible = _woody_marker
 		woody.add_child(marker)
 	if grid.headman_lot.has_area() and art.headman_house:
@@ -640,24 +668,36 @@ func _build_grandmother_home() -> void:
 	var density: float = art.density(house.texture)
 	GroundShadow.fit(house, Vector2(137, 10) * density, Vector2(82, 3) * density, true)
 	_add_window_glow(house, Vector2(142, 120), Vector2(93, 72))
-	var porch := _grandmother_part(top, Rect2(18, 72, 114, 57), 93)
+	var porch := _grandmother_part(top, Rect2(18, 72, 156, 26.5), 93)
 	GroundShadow.cast_sun(porch)
 	porch.get_node("SunShadow").position.y = 3 * density
-	# 개집 지붕 뒤에 안방 벽이 이어져 있다. 벽과 정렬선은 공유하고 그림자만 앞으로 내린다.
-	var kennel := _grandmother_part(top, Rect2(132, 72, 42, 57), 93)
+	# 마루와 앞 울타리 사이에 개집을 놓고 처마보다 좁은 받침대에 그림자를 맞춘다.
+	var kennel := _add_scenery(art.grandmother_house, Rect2(26, 98.5, 33, 28),
+			top + home.KENNEL_FOOT, Vector2(-16.5, -28))
 	kennel.name = "DogHouse"
-	GroundShadow.fit(kennel, Vector2(42, 8) * density, Vector2(21, 16) * density, true)
+	GroundShadow.fit(kennel, Vector2(27, 6) * density, Vector2.ZERO, true)
 	for x in [0, 174]:
 		_grandmother_part(top, Rect2(x, 72, 18, 32), 101)
 		_grandmother_part(top, Rect2(x, 104, 18, 25), 126)
 	for x in [0, 120]:
 		var fence := _grandmother_part(top, Rect2(x, 129, 72, 15), 143)
 		GroundShadow.fit(fence, Vector2(63, 5) * density, Vector2(36, 0) * density, true)
-	_grandmother_part(top, Rect2(72, 129, 48, 15), 93)
+	_grandmother_part(top, Rect2(72, 129, 48, 15), 143)
 	_grandmother_dog = _add_scenery(art.grandmother_dog, Rect2(24, 0, 24, 24), home.dog_foot / pixel, Vector2(-12, -21))
 	_grandmother_dog.name = "GrandmotherDog"
 	_grandmother_dog.self_modulate = Color.WHITE
 	GroundShadow.fit(_grandmother_dog, Vector2(62, 15), Vector2.ZERO, true)
+	# 개집 안에서는 같은 앉은 자세를 문턱에 맞추고 마당 그림자는 드리우지 않는다.
+	_kennel_dog = Sprite2D.new()
+	_kennel_dog.name = "Poppy"
+	_kennel_dog.texture = _grandmother_dog.texture
+	_kennel_dog.region_enabled = true
+	_kennel_dog.region_rect = _grandmother_dog.region_rect
+	_kennel_dog.centered = false
+	_kennel_dog.offset = _grandmother_dog.offset
+	_kennel_dog.position = Vector2(0, -4) * density
+	_kennel_dog.scale = Vector2.ONE * 0.64 * density / art.density(art.grandmother_dog)
+	kennel.add_child(_kennel_dog)
 	show_grandmother_dog()
 
 func visiting_dog() -> Sprite2D:
@@ -665,7 +705,8 @@ func visiting_dog() -> Sprite2D:
 
 func show_grandmother_dog() -> void:
 	if is_instance_valid(_grandmother_dog):
-		_grandmother_dog.visible = not grid.grandmother_home.indoors
+		_kennel_dog.visible = grid.grandmother_home.dog_in_kennel
+		_grandmother_dog.visible = not _kennel_dog.visible
 
 func _build_couple_home() -> void:
 	if is_instance_valid(_couple):
@@ -674,10 +715,24 @@ func _build_couple_home() -> void:
 	if not home.lot.has_area():
 		return
 	var top: Vector2 = home.origin / home.pixel
-	var house := _add_scenery(art.couple_house, Rect2(0, 0, 144, 64), top + Vector2(72,53), Vector2(-72,-53))
+	var house := _add_scenery(art.couple_house, Rect2(0, 0, 144, 49), top + home.HOUSE_FOOT, -home.HOUSE_CENTER)
 	# 문턱 높이를 중심으로 외관을 확대해 마루에서 현관까지의 좌표를 보존한다.
-	house.scale.y *= home.HOUSE_HEIGHT_SCALE
+	house.scale *= home.HOUSE_SCALE
 	house.name = "CoupleHouse"
+	# 원화의 49행부터는 주춧돌과 옆 울타리가 같은 줄에 있다. 주춧돌만 집과 함께 키운다.
+	var base := Sprite2D.new()
+	base.name = "Foundation"
+	base.texture = house.texture
+	base.region_enabled = true
+	base.region_rect = Rect2(13, 49, 115, 6)
+	base.centered = false
+	base.position = house.offset + base.region_rect.position
+	base.self_modulate = house.self_modulate
+	base.material = house.material
+	house.add_child(base)
+	for x in [0, 131]:
+		var side := _add_scenery(art.couple_house, Rect2(x, 49, 13, 15), top + Vector2(x, 64), Vector2(0, -15))
+		side.scale.y *= 1.35
 	_add_window_glow(house, Vector2(50, 33), Vector2(74, 32))
 	_couple_door = _add_door(house, Rect2(87, 30, 21, 16), Vector2(86, 40))
 	_couple_door.name = "Door"
@@ -989,6 +1044,13 @@ func show_axe_hit(cell: Vector2i, player_foot: Vector2) -> void:
 	var tree: Sprite2D = _trees.get(cell, forest_trees.get(cell))
 	if tree == null:
 		return
+	shake_tree(cell, player_foot)
+	_spray_wood_chips(tree, 1.0 if player_foot.x <= tree.position.x else -1.0)
+
+func shake_tree(cell: Vector2i, player_foot: Vector2) -> void:
+	var tree: Sprite2D = _trees.get(cell, forest_trees.get(cell))
+	if not is_instance_valid(tree):
+		return
 	var crown := FallingTree.standing_body(tree)
 	var side := 1.0 if player_foot.x <= tree.position.x else -1.0
 	if _shakes.has(cell):
@@ -998,7 +1060,6 @@ func show_axe_hit(cell: Vector2i, player_foot: Vector2) -> void:
 	shake.tween_property(crown, "rotation", side * 0.045, 0.05)
 	shake.tween_property(crown, "rotation", -side * 0.018, 0.06)
 	shake.tween_property(crown, "rotation", 0.0, 0.08)
-	_spray_wood_chips(tree, side)
 
 func _spray_wood_chips(tree: Sprite2D, side: float) -> void:
 	var chips := WOOD_HIT.instantiate() as CPUParticles2D
@@ -1011,6 +1072,7 @@ func _spray_wood_chips(tree: Sprite2D, side: float) -> void:
 	chips.emitting = true
 
 func forget_forest_tree(cell: Vector2i) -> void:
+	_faded_trees.erase(cell)
 	forest_trees.erase(cell)
 	if _shakes.has(cell):
 		_shakes[cell].kill()
@@ -1026,6 +1088,8 @@ func _on_tree_felled(cell: Vector2i, direction: float) -> void:
 		chunk.tree_cells.erase(cell)
 	else:
 		_scenery.erase(tree)
+	_faded_trees.erase(cell)
+	tree.modulate.a = 1.0
 	# 낙하 연출은 청크와 별도로 끝까지 재생하고 부모 그루터기와 함께 정리한다.
 	tree.reparent(get_parent())
 	grid.block_trunk(cell, grid.felled_cells[cell])
@@ -1120,6 +1184,35 @@ func pick_post_or_cell(point: Vector2) -> Vector2i:
 			return candidate
 	return cell
 
+# 발의 Y 정렬상 앞에 있는 나무만 검사한다. 투명한 원화 여백은 가림에서 제외한다.
+func update_tree_visibility(foot: Vector2, delta: float) -> void:
+	var cell: Vector2i = grid.cell_at(foot)
+	for key in _faded_trees:
+		_faded_trees[key] = false
+	for y in range(cell.y, cell.y + 5):
+		for x in range(cell.x - 2, cell.x + 3):
+			var key := Vector2i(x, y)
+			var tree: Sprite2D = _trees.get(key, forest_trees.get(key))
+			if tree == null or tree.position.y <= foot.y or not tree.is_visible_in_tree():
+				continue
+			var crown := tree.get_node_or_null("StandingBody") as Sprite2D
+			for offset: Vector2 in PLAYER_SAMPLES:
+				var point := to_global(foot + offset * (grid.tile_size / 32.0))
+				if _hits_sprite(tree, point) or (crown != null and _hits_sprite(crown, point)):
+					_faded_trees[key] = true
+					break
+	for key in _faded_trees.keys():
+		var tree: Sprite2D = _trees.get(key, forest_trees.get(key))
+		if not is_instance_valid(tree):
+			_faded_trees.erase(key)
+			continue
+		var behind := _faded_trees[key]
+		var target := TREE_BEHIND_ALPHA if behind else 1.0
+		var duration := 0.12 if behind else 0.22
+		tree.modulate.a = move_toward(tree.modulate.a, target, delta * (1.0 - TREE_BEHIND_ALPHA) / duration)
+		if not behind and tree.modulate.a == 1.0:
+			_faded_trees.erase(key)
+
 func pick_tree(point: Vector2) -> Vector2i:
 	var cell: Vector2i = grid.cell_at(point)
 	var hit := Vector2i(-1, -1)
@@ -1153,13 +1246,13 @@ func show_work_target(cell: Vector2i, kind: Tilling.PreviewKind) -> void:
 	work_target = cell
 	var is_tree := kind != Tilling.PreviewKind.GROUND
 	if is_instance_valid(_focused_tree):
-		_focused_tree.modulate = Color.WHITE
+		_focused_tree.modulate = Color(Color.WHITE, _focused_tree.modulate.a)
 	_focused_tree = _trees.get(cell, forest_trees.get(cell)) if is_tree else null
 	if is_tree:
 		_target_opacity.erase(cell)
 		if _focused_tree != null:
 			var tint := &"tree_blocked" if kind == Tilling.PreviewKind.BLOCKED_TREE else &"tree_preview"
-			_focused_tree.modulate = FIELD_THEME.get_color(tint, &"WorkTarget")
+			_focused_tree.modulate = Color(FIELD_THEME.get_color(tint, &"WorkTarget"), _focused_tree.modulate.a)
 	elif cell == Vector2i(-1, -1):
 		_target_opacity.clear()
 	elif grid.home.has_point(cell) and not _target_opacity.has(cell):
@@ -1260,6 +1353,7 @@ func _sync_ripe_glint(cell: Vector2i) -> void:
 func show_rare_harvest(cell: Vector2i, icon: Texture2D) -> void:
 	var pickup := _show_pickup(self, grid.cell_center(cell), icon)
 	var chime := AudioStreamPlayer.new()
+	chime.bus = &"Effects"
 	chime.stream = preload("res://assets/audio/rare_harvest.wav")
 	pickup.add_child(chime)
 	chime.play()
@@ -1424,6 +1518,12 @@ func texture_variant(cell: Vector2i) -> int:
 	noise ^= noise >> 16
 	return posmod(noise, 8)
 
+func _draw_plot_item(cell: Vector2i) -> void:
+	if not grid.plot_items.has(cell):
+		return
+	var id: String = grid.plot_items[cell]
+	draw_texture_rect(PlotArt.texture(grid, id, cell), PlotArt.bounds(grid, cell, id), false)
+
 func _draw() -> void:
 	if grid == null:
 		return
@@ -1454,18 +1554,24 @@ func _draw() -> void:
 					_draw_art_region(WET_TILLED, tile, Rect2(variant * 32, wet_index * 32, 32, 32))
 				if grid.is_fertilized(cell):
 					_draw_art_region(FERTILIZER, tile, Rect2((variant % 4) * 32, 0, 32, 32))
+				_draw_plot_item(cell)
 				_draw_work_target(cell, tile)
 				var crop: Resource = grid.planted_crop(cell)
 				if crop != null:
 					var side: int = crop.stages.get_height()
 					var stage: int = grid.visual_stage(cell)
 					var crop_rect := tile.grow(-tile.size.x / 8.0)
+					var bending := cell == _water_cell and _water_angle != 0.0 and stage > 0
+					if bending:
+						var root := crop_rect.get_center() + Vector2.DOWN * crop_rect.size.y * 0.45
+						draw_set_transform(root, _water_angle)
+						crop_rect.position -= root
 					# 제철 작물은 재성숙 시 회차별 곁꽃과 새 송이를 보여 준다.
 					if cell == _harvest_cell:
 						# 반복 수확 작물은 열매만 손으로 옮기고 다음 회차의 줄기를 남긴다.
 						var next: int = grid.harvest_count(cell) + 1
 						if next < crop.harvests_per_plant:
-							var stem := 5 if next == 1 else 8
+							var stem: int = crop.stem_frame(next)
 							draw_texture_rect_region(crop.stages, crop_rect, Rect2(stem * side, 0, side, side))
 					elif grid.events.recovering(cell):
 						draw_texture_rect(preload("res://assets/field_events/green_strawberry.png"), crop_rect, false)
@@ -1473,6 +1579,8 @@ func _draw() -> void:
 						draw_texture_rect(crop.rare_art, crop_rect, false)
 					else:
 						draw_texture_rect_region(crop.stages, crop_rect, Rect2(stage * side, 0, side, side))
+					if bending:
+						draw_set_transform(Vector2.ZERO)
 					if grid.has_weed(cell) and cell != _pulled_cell:
 						var base: Vector2 = grid.weed_base(cell)
 						# 밭 전용 16px 원화를 원본 픽셀 밀도(1칸 32px 기준 1배)로 그린다.
@@ -1482,6 +1590,7 @@ func _draw() -> void:
 				continue
 			if grid.is_farmland(cell):
 				_draw_art_region(UNTILLED, tile, Rect2((variant % 4) * 32, 0, 32, 32))
+				_draw_plot_item(cell)
 				_draw_work_target(cell, tile)
 				continue
 			if grid.size != grid.home.size or grid.farm_meadow.has_area():
@@ -1589,7 +1698,7 @@ func near_home_path(cell: Vector2i, margin: float, include_headman := true) -> b
 		return _path_distances[cell] < margin
 	var foot: Vector2 = grid.cell_center(cell)
 	var distance := INF
-	for path in [_footpath, _shop_path, _headman_path, _woody_path, _couple_path, _hall_path, _cabin_path]:
+	for path in [_footpath, _shop_path, _headman_path, _woody_path, _couple_path, _hall_path, _grandmother_path, _cabin_path]:
 		if not include_headman and (path == _headman_path or path == _woody_path or path == _couple_path):
 			continue
 		var points: PackedVector2Array = path.points

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/items/advanced_sprinkler.png" id="icon"]
+[ext_resource type="Script" path="res://config/item_definition.gd" id="item"]
+[ext_resource type="Script" path="res://config/placement_shape.gd" id="shape"]
+
+[sub_resource type="Resource" id="placement"]
+script = ExtResource("shape")
+tiles = Vector2i(1, 1)
+
+[resource]
+script = ExtResource("item")
+id = "advanced_sprinkler"
+display_name = "개량 스프링클러"
+description = "설치 칸 중심 3×3의 마른 경작지에 자동으로 물을 줘요."
+kind = 5
+placement = SubResource("placement")
+icon = ExtResource("icon")
+buy_price = 600
+consumable = true

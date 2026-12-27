@@ -1,0 +1,294 @@
+﻿ID	품목	분류	구입처·서비스	기본 구매·의뢰가	기존 판매가	현재 판매가	구분
+rake	갈퀴	도구					판매 제외
+fruit_pole	과일 따는 장대	도구					판매 제외
+fruit_basket	과일 바구니	도구					판매 제외
+mattock	괭이	도구	농장 상점	200			판매 제외
+watering_can	물뿌리개	도구					판매 제외
+felling_axe	벌목용 도끼	도구					판매 제외
+root_spade	뿌리 채집용 삽	도구					판매 제외
+axe	손도끼	도구	농장 상점	50			판매 제외
+pitchfork	쇠스랑	도구	농장 상점	550			판매 제외
+wheel_hoe	수동 경운기	도구	농장 상점	850			판매 제외
+master_axe	장인의 도끼	도구	목공소	500			판매 제외
+forage_basket	채집 바구니	도구					판매 제외
+iron_hoe	철제 괭이	도구	농장 상점	350			판매 제외
+hoe	호미	도구	농장 상점	50			판매 제외
+camp_bed	간이 침대	설치물	농장 상점	150			판매 제외
+advanced_sprinkler	개량 스프링클러	설치물	농장 상점	600			판매 제외
+dryer	건조대	설치물					판매 제외
+stall	길가 좌판	설치물	목공소	300			판매 제외
+gate	나무 대문	설치물					판매 제외
+wooden_chest	나무 상자	설치물					판매 제외
+wooden_fence	나무 울타리	설치물	농장 상점	10			판매 제외
+treehouse	나무 위 오두막	설치물	목공소	1200			판매 제외
+chair	나무 의자	설치물	목공소	80			판매 제외
+bamboo_stake	대나무 지지대	설치물	농장 상점	60			판매 제외
+large_composter	대형 퇴비통	설치물					판매 제외
+platform	등불 평상	설치물	목공소	150			판매 제외
+path_stone	디딤돌길	설치물					판매 제외
+campfire	모닥불	설치물					판매 제외
+nursery	모종판	설치물					판매 제외
+workbench	목조 제작대	설치물					판매 제외
+nectar_garden	밀원 정원	설치물					판매 제외
+chestnut_sapling	밤나무 묘목	설치물					판매 제외
+bird_net	방조망	설치물	농장 상점	150			판매 제외
+mushroom_patch	버섯 군락	설치물					판매 제외
+mushroom_log	버섯 원목	설치물					판매 제외
+frost_cover	보온 덮개	설치물					판매 제외
+berry_grove	산열매 군락	설치물					판매 제외
+chest_upgrade	상자 확장	설치물	목공소	150			판매 제외
+eco_pond	생태 연못	설치물					판매 제외
+sap_tap	수액통	설치물					판매 제외
+kiln	숯가마	설치물					판매 제외
+sprinkler	스프링클러	설치물	농장 상점	300			판매 제외
+herb_dryer	약초 건조대	설치물					판매 제외
+herb_pot	약탕기	설치물					판매 제외
+hotbed	온상	설치물					판매 제외
+log_bench	원목 벤치	설치물	목공소	180			판매 제외
+greenhouse	작은 온실	설치물					판매 제외
+chopping_block	장작 받침대	설치물					판매 제외
+market_bell	장터 종	설치물	목공소	500			판매 제외
+garden_lamp	정원등	설치물	목공소	60			판매 제외
+pavilion	정자	설치물	목공소	600			판매 제외
+oak_sapling	참나무 묘목	설치물					판매 제외
+seed_press	채종대	설치물					판매 제외
+hive	토종 벌통	설치물					판매 제외
+grape_trellis	포도 시렁	설치물	농장 상점	90			판매 제외
+cultivar_bench	품종 연구대	설치물					판매 제외
+walnut_sapling	호두나무 묘목	설치물					판매 제외
+flowerbed	화단	설치물					판매 제외
+expanded_greenhouse	확장 온실	설치물					판매 제외
+autumn_radish	가을무	수확물			32	32	유지
+eggplant	가지	수확물			60	60	유지
+rare_cucumber	갈고리 오이	수확물			64	64	유지
+kidney_bean	강낭콩	수확물			54	58	가격 조정
+giant_eggplant	거대 가지	수확물			120	120	유지
+giant_winter_leek	거대 겨울대파	수확물			120	128	가격 조정
+giant_broccoli	거대 브로콜리	수확물			120	128	가격 조정
+giant_lettuce	거대 상추	수확물			48	48	유지
+giant_red_chard	거대 적근대	수확물			98	98	유지
+giant_kale	거대 케일	수확물			98	98	유지
+sweet_winter_spinach	겨울단시금치	수확물			20	100	가격 조정
+winter_carrot	겨울당근	수확물			54	54	유지
+winter_leek	겨울대파	수확물			60	64	가격 조정
+sweet_potato	고구마	수확물			54	54	유지
+rare_bomdong	금심 봄동	수확물			64	64	유지
+flowering_minari	꽃미나리	수확물			80	92	가격 조정
+honey_strawberry	꿀딸기	수확물			85	205	가격 조정
+rare_scallion	다복쪽파	수확물			44	44	유지
+rare_autumn_radish	두 갈래 가을무	수확물			64	64	유지
+strawberry	딸기	수확물			54	54	유지
+rare_winter_carrot	루비 겨울당근	수확물			108	108	유지
+rare_truss_tomato	루비 송이 방울토마토	수확물			98	140	가격 조정
+garlic	마늘	수확물			114	114	유지
+minari	미나리	수확물			40	46	가격 조정
+chestnut_sweet_potato	밤고구마	수확물			54	205	가격 조정
+cherry_tomato	방울토마토	수확물			49	51	가격 조정
+napa_cabbage	배추	수확물			140	140	유지
+rare_strawberry	백설 딸기	수확물			108	108	유지
+rare_garlic	보랏빛 마늘	수확물			228	228	유지
+rare_winter_pea	보랏빛 월동 완두	수확물			112	120	가격 조정
+bomdong	봄동	수확물			32	32	유지
+chives	부추	수확물			49	49	유지
+rare_seolhyang_strawberry	분홍 설향 딸기	수확물			140	156	가격 조정
+red_spinach	붉은 시금치	수확물			40	40	유지
+broccoli	브로콜리	수확물			60	64	가격 조정
+lettuce	상추	수확물			24	24	유지
+seolhyang_strawberry	설향 딸기	수확물			70	78	가격 조정
+truss_tomato	송이 방울토마토	수확물			49	70	가격 조정
+watermelon	수박	수확물			120	120	유지
+spinach	시금치	수확물			20	20	유지
+rare_sweet_potato	쌍둥이 고구마	수확물			108	108	유지
+twin_radish	쌍둥이 열무	수확물			64	64	유지
+zucchini	애호박	수확물			54	54	유지
+onion	양파	수확물			118	118	유지
+young_radish	열무	수확물			32	32	유지
+cucumber	오이	수확물			32	32	유지
+pea	완두콩	수확물			72	72	유지
+winter_spinach	월동 시금치	수확물			90	90	유지
+winter_pea	월동 완두	수확물			56	60	가격 조정
+rare_napa_cabbage	자색 배추	수확물			280	280	유지
+rare_onion	자색 양파	수확물			236	236	유지
+rare_green_skirt_lettuce	자색 청치마상추	수확물			48	124	가격 조정
+rare_sweet_winter_spinach	자주빛 겨울단시금치	수확물			40	200	가격 조정
+red_chard	적근대	수확물			49	49	유지
+rare_chestnut_sweet_potato	주홍 밤고구마	수확물			108	410	가격 조정
+rare_korean_melon	주황 참외	수확물			120	128	가격 조정
+scallion	쪽파	수확물			22	22	유지
+korean_melon	참외	수확물			60	64	가격 조정
+green_skirt_lettuce	청치마상추	수확물			24	62	가격 조정
+rare_grape	청포도	수확물			120	128	가격 조정
+kale	케일	수확물			49	49	유지
+grape	포도	수확물			60	64	가격 조정
+rare_kidney_bean	황금 강낭콩	수확물			108	116	가격 조정
+rare_honey_strawberry	황금 꿀딸기	수확물			170	410	가격 조정
+golden_cherry_tomato	황금 방울토마토	수확물			98	102	가격 조정
+golden_chives	황금 부추	수확물			98	98	유지
+rare_watermelon	황금 수박	수확물			240	240	유지
+rare_zucchini	황금 애호박	수확물			108	108	유지
+golden_pea	황금 완두콩	수확물			144	144	유지
+rare_winter_spinach	황금 월동 시금치	수확물			180	180	유지
+snack	간단한 간식	음식	농장 상점	5			판매 제외
+roast_autumn_radish	구운 가을무	음식				42	신규 판매
+roast_winter_carrot	구운 겨울당근	음식				68	신규 판매
+roast_spinach	구운 시금치	음식				28	신규 판매
+roast_zucchini	구운 애호박	음식				68	신규 판매
+roast_young_radish	구운 열무	음식				42	신규 판매
+roast_sweet_potato	군고구마	음식				68	신규 판매
+roasted_chestnut	군밤	음식				14	신규 판매
+roast_chestnut_sweet_potato	군밤고구마	음식				235	신규 판매
+honey_strawberry_dessert	꿀딸기 디저트	음식				88	신규 판매
+candy	꿀사탕	음식				18	신규 판매
+honey_cookie	꿀시럽 과자	음식				32	신규 판매
+primrose_tea	달맞이꽃차	음식				24	신규 판매
+grilled_deodeok	더덕구이	음식				30	신규 판매
+balloon_flower_syrup	도라지청	음식				32	신규 판매
+solomons_seal_tea	둥굴레차	음식				30	신규 판매
+wild_grape_syrup	머루청	음식				16	신규 판매
+skewer	버섯 꼬치	음식				28	신규 판매
+mushroom_jeon	버섯전	음식				46	신규 판매
+mushroom_hotpot	버섯전골	음식				40	신규 판매
+black_raspberry_syrup	복분자청	음식				16	신규 판매
+raspberry_jam	산딸기 잼	음식				16	신규 판매
+syrup	수액 시럽	음식				12	신규 판매
+chestnut_roast	알밤 고구마구이	음식				82	신규 판매
+wild_berry_tea	야생 열매차	음식				16	신규 판매
+mulberry_jam	오디 잼	음식				16	신규 판매
+honey_yuzu_tea	유자꿀차	음식				60	신규 판매
+pine_nut_porridge	잣죽	음식				24	신규 판매
+lunchbox	집밥 도시락	음식					판매 제외
+tea	허브차	음식				22	신규 판매
+walnut_pastry	호두 과자	음식				24	신규 판매
+mixed_fruit_syrup	혼합 과일청	음식				90	신규 판매
+persimmon	감	재료			30	30	유지
+dried_persimmon	곶감	재료			45	90	가격 조정
+persimmon_rack	곶감걸이	재료					판매 제외
+juice_press	과일 착즙기	재료					판매 제외
+timber	긴 원목	재료				45	신규 판매
+kkakdugi	깍두기	재료			48	62	가격 조정
+bouquet	꽃다발	재료			12	18	가격 조정
+sap	나무 수액	재료				6	신규 판매
+twig	나뭇가지	재료			3	3	유지
+twig_bundle	나뭇가지 더미	재료					판매 제외
+fallen_leaf	낙엽	재료			2	2	유지
+autumn_leaf_pile	낙엽 더미	재료					판매 제외
+fallen_leaf_bundle	낙엽 묶음	재료					판매 제외
+shepherds_purse	냉이	재료			6	6	유지
+oyster	느타리버섯	재료				8	신규 판매
+hardwood	단단한 목재	재료				15	신규 판매
+evening_primrose	달맞이꽃	재료			8	8	유지
+deodeok	더덕	재료				10	신규 판매
+vine	덩굴	재료			5	5	유지
+balloon_flower_root	도라지	재료				10	신규 판매
+acorn	도토리	재료			5	5	유지
+pebble	돌멩이	재료			3	3	유지
+solomons_seal	둥굴레	재료				10	신규 판매
+meadow_flower	들꽃	재료				4	신규 판매
+honey	들꿀	재료				12	신규 판매
+silvergrass	마른 억새 이삭	재료			5	5	유지
+dried	말린 버섯	재료			16	16	유지
+dried_herbs	말린 약초	재료				16	신규 판매
+plum	매실	재료			30	30	유지
+plum_syrup	매실청	재료			45	90	가격 조정
+wild_grape	머루	재료			6	6	유지
+wood_ear	목이버섯	재료				10	신규 판매
+wood	목재	재료			10	10	유지
+wax	밀랍	재료				6	신규 판매
+candle	밀랍초	재료				14	신규 판매
+observation_jar	반딧불이 관찰병	재료					판매 제외
+plum_jar	발효 항아리	재료					판매 제외
+night_dew	밤이슬	재료			8	8	유지
+straw_wrap	볏짚 보온재	재료					판매 제외
+black_raspberry	복분자	재료			6	6	유지
+peach	복숭아	재료			30	30	유지
+apple	사과	재료			30	30	유지
+apple_juice	사과즙	재료			45	60	가격 조정
+wild_raspberry	산딸기	재료			6	6	유지
+wild_cherry	산벚 열매	재료			6	6	유지
+mountain_herb_pack	산약초 꾸러미	재료			30	55	가격 조정
+pine_cone	솔방울	재료			4	4	유지
+pine_cone_bundle	솔방울 묶음	재료					판매 제외
+pine_cone_ornament	솔방울 장식	재료					판매 제외
+charcoal	숯	재료				14	신규 판매
+chestnut	알밤	재료			8	8	유지
+chestnut_bundle	알밤 묶음	재료					판매 제외
+glow_mushroom	야광버섯	재료			8	8	유지
+mushroom_lamp	야광버섯 장식등	재료					판매 제외
+wildflower	야생화	재료					판매 제외
+young_radish_kimchi	열무김치	재료			48	62	가격 조정
+reishi	영지버섯	재료				16	신규 판매
+mulberry	오디	재료			6	6	유지
+pickled_cucumber	오이지	재료			48	62	가격 조정
+yuzu	유자	재료			30	30	유지
+ginkgo	은행	재료			6	6	유지
+ginkgo_bundle	은행 묶음	재료					판매 제외
+dew_vase	이슬 화병	재료					판매 제외
+weed	잡초	재료	농장 상점	3			판매 제외
+pine_nut	잣	재료			8	8	유지
+pine_nut_bundle	잣 묶음	재료					판매 제외
+kimchi_stand	장독대	재료					판매 제외
+split_firewood	장작	재료			3	3	유지
+pickle_tub	절임통	재료					판매 제외
+rosehip	찔레 열매	재료			6	6	유지
+kudzu_root	칡뿌리	재료				8	신규 판매
+beam	큰 들보	재료				55	신규 판매
+log_pile	통나무 더미	재료					판매 제외
+premium_persimmon	특품 감	재료			45	45	유지
+premium_plum	특품 매실	재료			45	45	유지
+premium_peach	특품 복숭아	재료			45	45	유지
+premium_apple	특품 사과	재료			45	45	유지
+premium_yuzu	특품 유자	재료			45	45	유지
+plank	판재	재료				22	신규 판매
+grape_juice	포도즙	재료			90	90	유지
+shiitake	표고버섯	재료				10	신규 판매
+herb	향긋한 들풀	재료				4	신규 판매
+walnut	호두	재료			8	8	유지
+walnut_bundle	호두 묶음	재료					판매 제외
+autumn_radish_seed	가을무 씨앗	재배	농장 상점	14			판매 제외
+eggplant_seed	가지 씨앗	재배	농장 상점	64			판매 제외
+persimmon_sapling	감 묘목	재배	농장 상점	100			판매 제외
+kidney_bean_seed	강낭콩 씨앗	재배	농장 상점	100			판매 제외
+sweet_winter_spinach_seed	겨울단시금치 씨앗	재배					판매 제외
+winter_carrot_seed	겨울당근 씨앗	재배	농장 상점	24			판매 제외
+winter_leek_seed	겨울대파 씨앗	재배	농장 상점	64			판매 제외
+sweet_potato_seed	고구마 모종	재배	농장 상점	24			판매 제외
+honey_strawberry_seed	꿀딸기 씨앗	재배					판매 제외
+leaf_compost	낙엽 퇴비	재배					판매 제외
+pesticide	농약	재배					판매 제외
+strawberry_seed	딸기 씨앗	재배	농장 상점	24			판매 제외
+garlic_seed	마늘 씨앗	재배	농장 상점	46			판매 제외
+plum_sapling	매실 묘목	재배	농장 상점	100			판매 제외
+minari_seed	미나리 씨앗	재배	농장 상점	50			판매 제외
+bat_guano	박쥐똥 비료	재배	농장 상점	16			판매 제외
+chestnut_sweet_potato_seed	밤고구마 씨앗	재배					판매 제외
+cherry_tomato_seed	방울토마토 씨앗	재배	농장 상점	72			판매 제외
+napa_cabbage_seed	배추 씨앗	재배	농장 상점	56			판매 제외
+peach_sapling	복숭아 묘목	재배	농장 상점	100			판매 제외
+bomdong_seed	봄동 씨앗	재배	농장 상점	14			판매 제외
+leaf_mold	부엽토	재배					판매 제외
+chives_seed	부추 씨앗	재배	농장 상점	72			판매 제외
+broccoli_seed	브로콜리 씨앗	재배	농장 상점	64			판매 제외
+bone_meal	뼛가루 비료	재배	농장 상점	10			판매 제외
+apple_sapling	사과 묘목	재배	농장 상점	100			판매 제외
+berry_bush	산딸기 모종	재배					판매 제외
+lettuce_seed	상추 씨앗	재배	농장 상점	12			판매 제외
+seolhyang_strawberry_seed	설향 딸기 씨앗	재배	농장 상점	100			판매 제외
+fertilizer	소똥 비료	재배	농장 상점	7			판매 제외
+truss_tomato_seed	송이 방울토마토 씨앗	재배					판매 제외
+watermelon_seed	수박 씨앗	재배	농장 상점	50			판매 제외
+spinach_seed	시금치 씨앗	재배	농장 상점	10			판매 제외
+scallion_seed	씨쪽파	재배	농장 상점	9			판매 제외
+zucchini_seed	애호박 씨앗	재배	농장 상점	24			판매 제외
+flower_patch	야생화 씨앗	재배					판매 제외
+onion_seed	양파 씨앗	재배	농장 상점	48			판매 제외
+young_radish_seed	열무 씨앗	재배	농장 상점	14			판매 제외
+cucumber_seed	오이 씨앗	재배	농장 상점	14			판매 제외
+pea_seed	완두콩 씨앗	재배	농장 상점	80			판매 제외
+winter_spinach_seed	월동 시금치 씨앗	재배	농장 상점	36			판매 제외
+winter_pea_seed	월동 완두 씨앗	재배	농장 상점	80			판매 제외
+yuzu_sapling	유자 묘목	재배	농장 상점	100			판매 제외
+red_chard_seed	적근대 씨앗	재배	농장 상점	72			판매 제외
+korean_melon_seed	참외 씨앗	재배	농장 상점	85			판매 제외
+green_skirt_lettuce_seed	청치마상추 씨앗	재배					판매 제외
+kale_seed	케일 씨앗	재배	농장 상점	72			판매 제외
+grape_seed	포도 씨앗	재배	농장 상점	110			판매 제외

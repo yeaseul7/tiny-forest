@@ -173,7 +173,14 @@ func run() -> void:
 	check(game._house_visit() == "", "누적 판매 부족")
 	bag.sale_income = 1000
 	game.calendar.played_seconds -= 240
-	check(game._house_visit() == "", "이른 아침 방문 없음")
+	Fixture.finish_walk(game)
+	check(game._house_visit() == "house_offer", "아침부터 주택 제안 가능")
+	var morning: float = game.calendar.played_seconds
+	game.calendar.played_seconds = 6 * game.calendar.DAY_SECONDS + game.calendar.EVENING_START - 0.01
+	check(game._house_visit() == "house_offer", "오후가 끝나기 직전까지 제안 가능")
+	game.calendar.advance(0.01)
+	check(game._house_visit() == "", "저녁부터 주택 제안 보류")
+	game.calendar.played_seconds = morning
 	game.calendar.played_seconds += 240
 	game.weather = load("res://config/weather/typhoon.tres")
 	check(game._house_visit() == "", "태풍 때 방문 없음")

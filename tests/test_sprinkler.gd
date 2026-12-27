@@ -87,7 +87,11 @@ func run() -> void:
 	shop.catalog_view.get_node("%ListScroll").ensure_control_visible(shop.slots[id])
 	await process_frame
 	click(shop.slots[id])
-	check(shop.detail_view.get_node("%Info").text.contains("2×2") and not shop.controls.get_node("%Submit").disabled, "상점 시설 탭에서 범위와 구매 버튼 표시")
+	check(shop.detail_view.get_node("%DetailName").text == inv.catalog[id].display_name and not shop.controls.get_node("%Submit").disabled, "상점 설치물 탭에서 이름과 구매 버튼 표시")
+	var slot: Button = shop.slots[id]
+	var tip: Control = slot._make_custom_tooltip(slot.tooltip_text)
+	check(tip.find_children("*", "Label", true, false).any(func(label): return label.text.contains("2×2")), "스프링클러 툴팁에 급수 범위 유지")
+	tip.free()
 	click(shop.controls.get_node("%Submit"))
 	check(inv.money == 600 and inv.quantity(id) == 2, "상점 버튼으로 300원 결제")
 	tap(KEY_ESCAPE)

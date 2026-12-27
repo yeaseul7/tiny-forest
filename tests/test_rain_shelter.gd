@@ -63,6 +63,9 @@ func run() -> void:
 	game = await open_farm()
 	woody = game.get_node("Farm/FarmView").get_node_or_null("Woody")
 	check(game.weather.id == &"rain" and not woody.visible and game.grid.woody_indoors, "비 오는 날 다시 열어도 우디는 집 안")
+	var kennel_dog := game.get_node("Farm/FarmView/DogHouse/Poppy")
+	var yard_dog := game.get_node("Farm/FarmView/GrandmotherDog")
+	check(kennel_dog.visible and not yard_dog.visible, "비 오는 날 불러오면 뽀삐는 개집 안")
 
 	# 날짜를 넘겨 비가 그친 날을 찾는다.
 	for day in 30:
@@ -70,6 +73,11 @@ func run() -> void:
 			break
 		game._process(900)
 	check(not game.weather.shelters_residents and woody.visible and not game.grid.woody_indoors, "비가 그치면 우디가 집 앞에 다시 선다")
+	check(not kennel_dog.visible and yard_dog.visible, "비가 그치면 뽀삐가 물그릇 옆으로 복귀")
+	for weather: Resource in FORECAST.weathers:
+		game.weather = weather
+		game._update_dog_location()
+		check(kennel_dog.visible == weather.shelters_residents and yard_dog.visible != kennel_dog.visible, "날씨별 뽀삐 위치 · " + str(weather.id))
 
 	await preload("res://tests/work_fixture.gd").finish_scene(game)
 	for file in [path, path + ".bak", path + ".legacy"]:

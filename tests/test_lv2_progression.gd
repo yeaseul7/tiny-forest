@@ -79,10 +79,10 @@ func check_crop_data(game: Node) -> void:
 		"pea": ["spring", 2, 80, 72, 85, 35, 4],
 		"chives": ["spring", 3, 72, 49, 85, 35, 3],
 		"eggplant": ["summer", 2, 64, 60, 90, 35, 3],
-		"cherry_tomato": ["summer", 3, 72, 49, 85, 35, 4],
-		"broccoli": ["autumn", 2, 64, 60, 90, 35, 4],
+		"cherry_tomato": ["summer", 3, 72, 51, 85, 35, 4],
+		"broccoli": ["autumn", 2, 64, 64, 90, 35, 4],
 		"red_chard": ["autumn", 3, 72, 49, 85, 35, 3],
-		"winter_leek": ["winter", 2, 64, 60, 90, 35, 4],
+		"winter_leek": ["winter", 2, 64, 64, 90, 35, 4],
 		"kale": ["winter", 3, 72, 49, 85, 35, 3],
 	}
 	var season_count := {}

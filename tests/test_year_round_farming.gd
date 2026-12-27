@@ -6,7 +6,7 @@ const CROPS := ["spinach", "lettuce", "scallion", "minari", "young_radish", "str
 const COMMON_CYCLES := [1, 2, 3, 3]
 const REGROWTH := {"lettuce": 35, "scallion": 30, "minari": 40}
 const GROWTH := [60, 60, 55, 90, 75, 80, 75, 80, 75, 80, 75, 80]
-const PRICES := [20, 24, 22, 40, 32, 54, 32, 54, 32, 54, 32, 54]
+const PRICES := [20, 24, 22, 46, 32, 54, 32, 54, 32, 54, 32, 54]
 const COSTS := [10, 12, 9, 50, 14, 24, 14, 24, 14, 24, 14, 24]
 const SEASONS := ["spring", "summer", "autumn", "winter"]
 const RECOMMENDED := [["young_radish_seed", "strawberry_seed"], ["cucumber_seed", "zucchini_seed"], ["autumn_radish_seed", "sweet_potato_seed"], ["bomdong_seed", "winter_carrot_seed"]]
@@ -103,7 +103,7 @@ func run() -> void:
 		shop._open_trade(shop.Page.BUY)
 		shop.categories.select("재배")
 		shop.categories.set_subgroup("씨앗·모종")
-		var offered: Array = shop.slots.keys()
+		var offered: Array = shop.slots.keys().filter(func(key): return inv.catalog[key].crop != null)
 		for index in CROPS.size():
 			var crop_id: String = CROPS[index]
 			var seasons: Array = SEASONS if index < 4 else [SEASONS[floori((index - 4) / 2.0)]]
@@ -117,11 +117,11 @@ func run() -> void:
 			var icons := tip.find_child("Seasons", true, false)
 			check(icons != null and icons.get_children().map(func(icon): return String(icon.name)) == seasons, crop_id + " 씨앗 툴팁 파종 계절 표기")
 			tip.free()
-		check(offered.size() == 20 and offered.slice(0, RECOMMENDED[season].size()) == RECOMMENDED[season], "계절별 씨앗 탭 진열 순서")
+		check(offered.size() == 30 and offered.slice(0, RECOMMENDED[season].size()) == RECOMMENDED[season], "계절별 씨앗 탭 진열 순서")
 		inv.progression.levels.farming = 4
 		inv.progression.changed.emit()
 		for seed_id: String in offered:
-			var in_season: bool = inv.catalog[seed_id].crop.seasons.has(SEASONS[season])
+			var in_season: bool = inv.required_level(seed_id) <= 4 and inv.catalog[seed_id].crop.seasons.has(SEASONS[season])
 			check(shop.slots[seed_id].get_node("Locked").visible != in_season and inv.can_purchase(seed_id) == in_season, "%s · %s 해금 씨앗은 제철에만 구매" % [SEASONS[season], seed_id])
 		shop._back()
 		await shop._leave()

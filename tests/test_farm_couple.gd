@@ -94,11 +94,10 @@ func check_village_outing() -> void:
 	var home := grid.couple_home
 	var bench := grid.village_bench_cell
 	check(grid.yard_props.get(bench) == "bench" and grid.village_paths.square_center(grid).distance_to(grid.cell_center(bench)) <= grid.tile_size * 3.0, "광장 가까운 길가에 벤치 배치")
-	check(not home.wants_village_bench(0, 45.0, true) and not home.wants_village_bench(0, 90.0, true), "첫날 아침에는 광장 산책을 나가지 않음")
-	check(home.wants_village_bench(3, 45.0, true) and not home.wants_village_bench(4, 45.0, true) \
-		and home.wants_village_bench(6, 45.0, true), "4일차부터 사흘 간격으로 산책")
-	check(not home.wants_village_bench(3, 44.0, true) and not home.wants_village_bench(3, 45.0, false) \
-		and not home.wants_village_bench(3, 120.0, true), "정해진 맑은 날 시간대에만 방문")
+	const Period = preload("res://game/game_calendar.gd").Period
+	check(not home.wants_village_bench(0, Period.MORNING, true), "첫날 아침에는 광장 산책을 나가지 않음")
+	check(home.wants_village_bench(3, Period.MORNING, true) and not home.wants_village_bench(4, Period.MORNING, true) and home.wants_village_bench(6, Period.MORNING, true), "4일차부터 사흘 간격으로 산책")
+	check(not home.wants_village_bench(3, Period.MORNING, false) and not home.wants_village_bench(3, Period.DAY, true), "맑은 날 아침에만 방문")
 	var porch := home.foot
 	home.advance(0.4, Vector2.INF, grid, true)
 	check(home.facing == &"rise" and home.foot == porch, "집 앞 평상에서 일어나 출발")
