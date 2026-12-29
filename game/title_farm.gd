@@ -22,6 +22,15 @@ func _ready() -> void:
 	_show_weather()
 	_show_moment(0.0)
 
+func resume_loading(time: float, previous: int, sky: int, elapsed: float, duration: float) -> void:
+	_time = fposmod(time, LOOP)
+	_previous = previous as TitleSky
+	_sky = sky as TitleSky
+	_weather_time = elapsed
+	_duration = duration
+	_show_moment(_time)
+	_show_weather()
+
 func fit(area: Rect2) -> void:
 	# 한 장의 원화를 비율대로 채우고 넓은 창에서도 벤치 아래의 메뉴 여백을 남긴다.
 	var art := texture.get_size()

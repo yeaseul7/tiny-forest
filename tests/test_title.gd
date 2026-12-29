@@ -158,6 +158,15 @@ func check_farm_loop(title: Node) -> void:
 	farm._time = farm.LOOP - 0.1
 	farm._process(0.1)
 	check(bird.position == start and bird.visible, "반복 경계에서 끊김 없이 비행")
+	farm.resume_loading(13.2, farm.TitleSky.CLOUDY, farm.TitleSky.SHOWER, 1.25, 16.0)
+	check(left.position.y - right.position.y >= 12 and bird.animation == &"land" and companion.animation == &"fly",
+			"웹 로딩에서 발과 두 참새의 서로 다른 동작 시점을 이어받음")
+	check(rain.visible and is_equal_approx(rain.modulate.a, 0.44) and is_equal_approx(farm._duration, 16.0),
+			"로딩 중 흐림에서 비로 변하던 밝기와 날씨 유지 시간 복원")
+	farm._process(0.2)
+	check(is_equal_approx(farm._time, 1.4) and is_equal_approx(farm._weather_time, 1.45),
+			"전환 직후 동작과 날씨가 처음부터 재생되지 않음")
+	farm.resume_loading(0.0, farm.TitleSky.CLEAR, farm.TitleSky.CLEAR, 0.0, 12.0)
 	farm._rng.seed = 173
 	for i in 16:
 		var last: int = farm._sky

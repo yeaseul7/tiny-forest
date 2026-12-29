@@ -6,6 +6,7 @@ var save_path := Save.DEFAULT_PATH
 var legacy_calendar_path := Save.LEGACY_PATH
 var _return_focus: Button
 var _bounce: Tween
+var _game_size := Vector2i.ZERO
 @onready var _sprout := %Sprout as Sprite2D
 
 func _ready() -> void:
@@ -26,12 +27,47 @@ func _ready() -> void:
 	$Controls.scale_changed.connect(_layout)
 	get_viewport().size_changed.connect(_layout, CONNECT_DEFERRED)
 	%Actions.minimum_size_changed.connect(_layout, CONNECT_DEFERRED)
+	if OS.has_feature("web"):
+		_game_size = get_window().content_scale_size
 	_layout()
+	if OS.has_feature("web"):
+		var browser := JavaScriptBridge.get_interface("window")
+		var loading: JavaScriptObject = browser.tinyForestLoading
+		if loading != null:
+			_reveal_web_title(loading)
+			return
 	%Actions/Play.grab_focus(true)
+
+func _reveal_web_title(loading: JavaScriptObject) -> void:
+	var state: JavaScriptObject = loading.state
+	%Farm.resume_loading(state.time, int(state.previous), int(state.sky), state.weatherTime, state.duration)
+	%Actions.modulate.a = 0.0
+	%Actions.hide()
+	# 타이틀이 실제로 그려진 후 로더를 걷어낸다.
+	await RenderingServer.frame_post_draw
+	loading.finish()
+	%Actions.show()
+	var fade := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	fade.tween_property(%Actions, "modulate:a", 1.0, 0.3)
+	await fade.finished
+	if %Actions.is_visible_in_tree():
+		%Actions/Play.grab_focus(true)
+
+func _exit_tree() -> void:
+	if _game_size != Vector2i.ZERO:
+		get_window().content_scale_size = _game_size
 
 func _layout() -> void:
 	if not is_inside_tree():
 		return
+	# 임의 크기의 브라우저에서도 로더와 같은 정수 배율로 창 전체를 채운다.
+	if _game_size != Vector2i.ZERO:
+		var window := get_window()
+		var ratio := Vector2(window.size) / Vector2(_game_size)
+		var zoom_factor := maxi(1, floori(minf(ratio.x, ratio.y)))
+		var logical := window.size / zoom_factor
+		if window.content_scale_size != logical:
+			window.content_scale_size = logical
 	var area := UiScale.safe_area(get_viewport(), get_window())
 	if not area.has_area():
 		return

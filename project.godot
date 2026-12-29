@@ -13,6 +13,11 @@ config_version=5
 config/name="Tiny Forest"
 run/main_scene="res://game/title.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon.web="res://assets/ui/stamina_sprout.png"
+boot_splash/image.web="res://assets/ui/title/tomato_title.png"
+boot_splash/bg_color.web=Color(0.18, 0.69, 0.93, 1)
+boot_splash/fullsize.web=false
+boot_splash/use_filter.web=false
 
 [display]
 
