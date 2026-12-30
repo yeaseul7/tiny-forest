@@ -100,6 +100,11 @@ func run() -> void:
 		key(KEY_E)
 		click(screen * Vector2(240, 88))
 		check(room.preview.texture == reinforced, "실내 이동 미리보기 철띠 유지")
+		var original: Sprite2D = room.sprites[Vector2i(6, 0)]
+		check(original.visible and is_equal_approx(original.modulate.a, 0.35) and not room.preview.visible, "원래 자리에 반투명 상자만 표시")
+		key(KEY_ESCAPE)
+		check(original.modulate.a == 1.0 and not room.preview.visible, "실내 이동 취소로 원본 복원")
+		click(screen * Vector2(240, 88))
 		key(KEY_R)
 		check(tent.boxes.size() == 1, "내용물이 있는 상자 회수 거절")
 		click(screen * Vector2(208, 88))

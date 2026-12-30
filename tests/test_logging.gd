@@ -154,6 +154,7 @@ func check_stump_uproot(game, cell: Vector2i, foot: Vector2, saved: Dictionary, 
 	await process_frame
 	var restored: Sprite2D = view._stumps.get(cell)
 	check(grid.stumps.get(cell) == foot and is_instance_valid(restored) and restored.position == foot and restored.texture == view.FallingTree.STUMP, "불러오면 그루터기 그림 복원")
+	check(is_equal_approx(restored.get_rect().size.x * restored.scale.x, 18.0 * grid.tile_size / 32.0), "저장된 밑동 폭 유지")
 	check(not grid.walk_to(approach, foot).is_equal_approx(foot), "불러오면 그루터기 충돌 복원")
 
 # 농장 안에는 벤 나무가 다시 자라지 않는다.
@@ -185,6 +186,26 @@ func check_tree_visibility(view, trees: Dictionary, pixel: float) -> void:
 	check(tree.modulate.a > view.TREE_BEHIND_ALPHA and tree.modulate.a < 1.0, "나무 앞에서 천천히 복원")
 	view.update_tree_visibility(tree.position + Vector2.RIGHT * 80 * pixel, 0.3)
 	check(tree.modulate.a == 1.0, "가림 해제 후 불투명 복원")
+
+func check_axe_poses(player, catalog: Dictionary) -> void:
+	var body: AnimatedSprite2D = player.get_node("Visual")
+	var held = player.get_node("HeldItem")
+	for tool in ["axe", "felling_axe", "master_axe"]:
+		for direction: Vector2i in [Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP]:
+			for pose in [3, 4]:
+				body.set_frame_and_progress(pose, 0.5)
+				held.sync_visual(catalog[tool], direction, false, true, body)
+				# 원화에서 도끼 등에서 넓은 날로 향하는 방향을 화면 좌표로 확인한다.
+				var blade := Vector2(1, -1) if direction == Vector2i.DOWN else Vector2.UP
+				if held.flip_v:
+					blade.y *= -1
+				var edge: Vector2 = held.transform.basis_xform(blade)
+				check(edge.y > 0 and edge.x * direction.x >= 0, "%s 타격 방향 %s, %d" % [tool, direction, pose])
+	held.sync_visual(catalog.axe, Vector2i.RIGHT, false, false, body)
+	check(held.flip_v and held.animation == &"idle_right" and held.rotation > 0, "타격 후 휴대할 때도 도끼날을 아래로 유지")
+	held.sync_visual(catalog.hoe, Vector2i.RIGHT, false, false, body)
+	check(not held.flip_v and is_zero_approx(held.rotation) and held.position == body.position, "다른 도구에 도끼 보정이 남지 않음")
+	player.refresh_visual()
 
 func run() -> void:
 	var game = preload("res://game/main.tscn").instantiate()
@@ -247,7 +268,10 @@ func run() -> void:
 	check(is_equal_approx(work.progress, 0.5) and is_equal_approx(player.get_node("WorkIndicator/%Meter").value, 0.5), "맨손 나무 흔들기 1초의 중간 진행률")
 	var visual: AnimatedSprite2D = player.get_node("Visual")
 	var tree: Sprite2D = view._trees.get(cell, view.forest_trees.get(cell))
+	var crown_scale := tree.global_scale
 	var crown: Sprite2D = tree.get_node("StandingBody")
+	check(crown.region_rect == tree.region_rect and crown.offset == tree.offset and crown.material == tree.material
+			and is_zero_approx(tree.self_modulate.a) and crown.self_modulate.a > 0, "절단 전에는 줄기와 뿌리를 한 장으로 표시")
 	for direction: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]:
 		var name_dir: String = {Vector2i.RIGHT: "right", Vector2i.LEFT: "left", Vector2i.UP: "up", Vector2i.DOWN: "down"}[direction]
 		if direction != Vector2i.RIGHT:
@@ -327,6 +351,7 @@ func run() -> void:
 	await create_timer(0.43).timeout
 	check(impacts > 0 and player.get_node("WorkIndicator").visible and player.get_node("HeldItem")._working, "타격·손 애니메이션·공통 게이지 표시")
 	await capture("axe_chop")
+	check_axe_poses(player, inv.catalog)
 	tap(KEY_ESCAPE)
 	check(not work.is_working() and work.progress == 0.0 and not player.get_node("WorkIndicator").visible, "ESC 취소와 진행률 초기화")
 	work.advance(10)
@@ -346,6 +371,8 @@ func run() -> void:
 	var pivot := body.global_position
 	var initial_shadow := shadow.scale
 	check(stump.texture == view.FallingTree.STUMP and stump.position == foot and is_zero_approx(stump.rotation), "독립된 그루터기 위치")
+	check(is_equal_approx(stump.get_rect().size.x * stump.scale.x, 18.0 * grid.tile_size / 32.0)
+			and body.global_scale.is_equal_approx(crown_scale), "어린 나무 뿌리 폭에 맞춘 밑동과 원래 비율의 낙하")
 	check(pivot.is_equal_approx(foot + Vector2.UP * 8 * grid.tile_size / 32.0 * grid.village_tree_scale(cell)), "표시 크기에 맞춰 밑동 회전축 유지")
 	capture_sequence(stump)
 	await create_timer(0.29).timeout

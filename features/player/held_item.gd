@@ -11,6 +11,15 @@ var _item: Resource
 const Forest := preload("res://features/progression/forest_forage.gd")
 const Autumn := preload("res://features/progression/autumn_forage.gd")
 const Orchard := preload("res://features/progression/orchard.gd")
+# 도끼 작업 시트의 손잡이 접점(x, y)과 상하 반전 후의 회전각(도).
+# 들어 올릴 때는 손잡이 축을 따라 뒤집고 내리칠 때는 날이 줄기 쪽을 향하게 한다.
+const AXE_CARRY := [Vector3(34, 42, 30), Vector3(21, 42, -30), Vector3(27, 42, 30), Vector3(14, 43, -30)]
+const AXE_POSES := {
+	&"work_down": [Vector3(22, 39, 38), Vector3(24, 32, -90), Vector3(24, 23, -170), Vector3(21, 51, 86), Vector3(21, 47, 76)],
+	&"work_left": [Vector3(21, 38, -31), Vector3(18, 35, 90), Vector3(16, 22, 118), Vector3(17, 51, 12), Vector3(19, 48, 6)],
+	&"work_right": [Vector3(24, 37, 31), Vector3(28, 36, -90), Vector3(32, 22, -118), Vector3(32, 51, -24), Vector3(29, 47, -14)],
+	&"work_up": [Vector3(28, 37, -42), Vector3(26, 36, -84), Vector3(25, 24, -122), Vector3(24, 43, 20), Vector3(24, 40, 16)],
+}
 const PICK_SECONDS := 0.42
 var _pick_left := 0.0
 var _reach := 1
@@ -74,6 +83,7 @@ func sync_visual(item: Resource, direction: Vector2i, moving: bool, working: boo
 	if item != _item or working:
 		_pick_left = 0.0
 	rotation = 0.0
+	flip_v = false
 	_item = item
 	visible = item != null
 	if not visible:
@@ -114,6 +124,8 @@ func sync_visual(item: Resource, direction: Vector2i, moving: bool, working: boo
 	var behind := direction == Vector2i.UP
 	if (get_index() < body.get_index()) != behind:
 		actor.move_child(self, body.get_index())
+	if item.tilling_tool != null and item.tilling_tool.axe_grade > 0:
+		_axe_pose(texture.get_size(), working)
 	if working:
 		visible = item.work_texture != null
 		if pouring:
@@ -129,6 +141,17 @@ func sync_visual(item: Resource, direction: Vector2i, moving: bool, working: boo
 			$WaterSplash.rotation = -rotation
 			$WaterSplash.pour(cell, (ground - body.position) / scale, item.work_foot,
 					_direction, frame - 2, body.frame_progress)
+
+func _axe_pose(size: Vector2, working: bool) -> void:
+	# 휴대할 때도 날 방향을 유지한다. 마지막 복귀 프레임은 첫 자세와 같다.
+	var pose: Vector3 = AXE_CARRY[_direction]
+	if working:
+		pose = AXE_POSES[animation][0 if frame == 5 else frame]
+	var grip := Vector2(pose.x, pose.y) - size * 0.5
+	flip_v = true
+	rotation = deg_to_rad(pose.z)
+	var mirrored := offset + Vector2(grip.x, -grip.y)
+	position += (offset + grip - mirrored.rotated(rotation)) * scale
 
 func _grip_shift(body: AnimatedSprite2D, working: bool) -> Vector2:
 	var art: Resource = body.get("art")

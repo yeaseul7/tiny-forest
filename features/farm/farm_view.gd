@@ -56,6 +56,9 @@ var _spring_art: Resource
 var _season := ""
 var _december_trees := false
 @onready var _winter_clock := Timer.new()
+@onready var _drift_clock := Timer.new()
+var _petals := false
+var _drift_random := RandomNumberGenerator.new()
 @onready var _snowman := Sprite2D.new()
 
 var TERRAIN: Texture2D:
@@ -144,8 +147,12 @@ const NO_FENCE := Vector2i(-1, -1)
 var fence_preview := NO_FENCE
 var _preview_allowed := false
 var _fence_ghost := Node2D.new()
-var _fence_guide := preload("res://features/world/placement_guide.gd").new()
+const PlacementGuide := preload("res://features/world/placement_guide.gd")
+var _fence_guide := PlacementGuide.new()
 var _fence_posts: Dictionary[Vector2i, Sprite2D] = {}
+var _move_sprite: CanvasItem
+var _move_alpha := 1.0
+var _move_plot := Vector2i(-1, -1)
 var work_target := Vector2i(-1, -1)
 var _world_focus_area := Rect2i()
 const FIELD_THEME := preload("res://assets/ui/farm_theme.tres")
@@ -165,6 +172,48 @@ func _ready() -> void:
 	_winter_clock.process_mode = Node.PROCESS_MODE_ALWAYS
 	_winter_clock.timeout.connect(_check_winter_clock)
 	add_child(_winter_clock)
+	_drift_clock.timeout.connect(_drift_from_tree)
+	add_child(_drift_clock)
+
+# 화면에 있는 나무에서만 기존 꽃잎·낙엽 원화를 흘린다. 채집물과 나무 상태는 건드리지 않는다.
+func set_term(term: String) -> void:
+	_drift_clock.stop()
+	_petals = term in ["춘분", "청명"]
+	if _petals or term in ["추분", "한로", "상강"]:
+		_drift_clock.start(1.2 if term in ["춘분", "상강"] else 2.4)
+
+func _drift_from_tree() -> void:
+	if not is_visible_in_tree() or grid == null:
+		return
+	var area := get_canvas_transform().affine_inverse() * get_viewport_rect()
+	var candidates: Array[Sprite2D] = []
+	for trees in [_trees, forest_trees]:
+		for cell in trees:
+			var tree: Sprite2D = trees[cell]
+			if _petals and tree.texture != art.cherry_trees:
+				continue
+			if area.has_point(tree.global_position + Vector2.UP * 64) and tree.is_visible_in_tree():
+				candidates.append(tree)
+	if candidates.is_empty():
+		return
+	var source := candidates[_drift_random.randi_range(0, candidates.size() - 1)]
+	var leaves := CPUParticles2D.new()
+	leaves.texture = _leaf_for(source.texture)
+	leaves.position = Vector2(0, -63) * art.structure_density
+	leaves.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	leaves.emission_rect_extents = Vector2(23, 9) * art.structure_density
+	leaves.amount = 4
+	leaves.lifetime = 2.6
+	leaves.direction = Vector2(1, 1)
+	leaves.spread = 36
+	leaves.initial_velocity_min = 8
+	leaves.initial_velocity_max = 16
+	leaves.gravity = Vector2(0, 9)
+	leaves.angular_velocity_min = -100
+	leaves.angular_velocity_max = 100
+	leaves.one_shot = true
+	leaves.finished.connect(leaves.queue_free)
+	source.add_child(leaves)
 
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_APPLICATION_RESUMED] and is_node_ready():
@@ -1198,7 +1247,7 @@ func update_tree_visibility(foot: Vector2, delta: float) -> void:
 			var crown := tree.get_node_or_null("StandingBody") as Sprite2D
 			for offset: Vector2 in PLAYER_SAMPLES:
 				var point := to_global(foot + offset * (grid.tile_size / 32.0))
-				if _hits_sprite(tree, point) or (crown != null and _hits_sprite(crown, point)):
+				if _hits_sprite(crown if crown != null else tree, point):
 					_faded_trees[key] = true
 					break
 	for key in _faded_trees.keys():
@@ -1228,7 +1277,7 @@ func pick_tree(point: Vector2) -> Vector2i:
 			if front != null and (tree.position.y < front.position.y or (tree.position.y == front.position.y and not tree.is_greater_than(front))):
 				continue
 			var crown := tree.get_node_or_null("StandingBody") as Sprite2D
-			if _hits_sprite(tree, world) or (crown != null and _hits_sprite(crown, world)):
+			if _hits_sprite(crown if crown != null else tree, world):
 				front = tree
 				hit = candidate
 	return hit
@@ -1518,11 +1567,48 @@ func texture_variant(cell: Vector2i) -> int:
 	noise ^= noise >> 16
 	return posmod(noise, 8)
 
+func clear_move_source() -> void:
+	if is_instance_valid(_move_sprite):
+		_move_sprite.modulate.a = _move_alpha
+	_move_sprite = null
+	if _move_plot.x >= 0:
+		_move_plot = Vector2i(-1, -1)
+		queue_redraw()
+
+func structure_sprite(id: String, cell: Vector2i) -> Node2D:
+	match id:
+		grid.CABIN_ID: return _cabin
+		grid.FENCE_ITEM: return _fence_posts.get(cell)
+		grid.SPRINKLER_ITEM: return $"../Sprinklers".heads.get(cell)
+		grid.BENCH_ITEM: return $"../Workbench"
+		grid.Chest.ITEM: return $"../Chests".sprites.get(cell)
+		grid.BUNDLE_ITEM: return $"../Chests".bundle_sprites.get(cell)
+		grid.BLOCK_ITEM: return $"../Chests".block_sprites.get(cell)
+		grid.CAMPFIRE: return $"../Chests".fire_sprites.get(cell)
+	return null
+
+func show_move_source(id: String, cell: Vector2i) -> void:
+	# 밭 설치물은 개별 노드 없이 지면에 직접 그린다.
+	if id in grid.PLOT_ITEMS:
+		if cell != _move_plot:
+			_move_plot = cell
+			queue_redraw()
+		return
+	var sprite := structure_sprite(id, cell)
+	if sprite == _move_sprite:
+		return
+	clear_move_source()
+	if sprite != null:
+		_move_sprite = sprite
+		_move_alpha = sprite.modulate.a
+		sprite.modulate.a *= PlacementGuide.SOURCE_ALPHA
+
 func _draw_plot_item(cell: Vector2i) -> void:
 	if not grid.plot_items.has(cell):
 		return
 	var id: String = grid.plot_items[cell]
-	draw_texture_rect(PlotArt.texture(grid, id, cell), PlotArt.bounds(grid, cell, id), false)
+	var tint := Color(1, 1, 1, PlacementGuide.SOURCE_ALPHA) if cell == _move_plot else Color.WHITE
+	draw_texture_rect(PlotArt.texture(grid, id, cell), PlotArt.bounds(grid, cell, id), false, tint)
 
 func _draw() -> void:
 	if grid == null:

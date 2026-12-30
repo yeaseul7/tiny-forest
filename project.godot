@@ -19,6 +19,10 @@ boot_splash/bg_color.web=Color(0.18, 0.69, 0.93, 1)
 boot_splash/fullsize.web=false
 boot_splash/use_filter.web=false
 
+[autoload]
+
+GameCursors="res://features/ui/game_cursors.gd"
+
 [display]
 
 window/size/viewport_width=704

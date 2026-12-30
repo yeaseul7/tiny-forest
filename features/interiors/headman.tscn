@@ -1,0 +1,114 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/chest88.png" id="chest"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/bedding72.png" id="bedding"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/desk90.png" id="desk"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/radio32.png" id="radio"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/table70.png" id="table"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/kettle24.png" id="kettle"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/red42.png" id="red"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/blue42.png" id="blue"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/calendar30.png" id="calendar"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/ledger29.png" id="ledger"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/plant50.png" id="plant"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/cup14.png" id="cup"]
+
+[node name="Furnishings" type="Node2D"]
+y_sort_enabled = true
+texture_filter = 1
+
+[node name="Chest" type="Sprite2D" parent="."]
+position = Vector2(99, 155)
+texture = ExtResource("chest")
+centered = false
+offset = Vector2(-44, -56)
+metadata/footprint = Vector2(82, 26)
+metadata/shadow_size = Vector2(88, 17)
+
+[node name="Bedding" type="Sprite2D" parent="Chest"]
+position = Vector2(0, -45)
+texture = ExtResource("bedding")
+centered = false
+offset = Vector2(-36, -54)
+metadata/shadow_size = Vector2(72, 14)
+
+[node name="Desk" type="Sprite2D" parent="."]
+position = Vector2(401, 157)
+texture = ExtResource("desk")
+centered = false
+offset = Vector2(-45, -55)
+metadata/footprint = Vector2(84, 25)
+metadata/shadow_size = Vector2(90, 17)
+
+[node name="Radio" type="Sprite2D" parent="Desk"]
+position = Vector2(22, -38)
+texture = ExtResource("radio")
+centered = false
+offset = Vector2(-16, -31)
+metadata/shadow_size = Vector2(32, 6)
+
+[node name="Table" type="Sprite2D" parent="."]
+position = Vector2(126, 255)
+texture = ExtResource("table")
+centered = false
+offset = Vector2(-35, -58)
+metadata/footprint = Vector2(64, 37)
+metadata/shadow_size = Vector2(70, 13)
+
+[node name="Kettle" type="Sprite2D" parent="Table"]
+position = Vector2(-12, -30)
+texture = ExtResource("kettle")
+centered = false
+offset = Vector2(-12, -25)
+metadata/shadow_size = Vector2(24, 5)
+
+[node name="Red" type="Sprite2D" parent="."]
+position = Vector2(61, 244)
+texture = ExtResource("red")
+centered = false
+offset = Vector2(-21, -38)
+metadata/footprint = Vector2(36, 30)
+metadata/shadow_size = Vector2(42, 8)
+
+[node name="Blue" type="Sprite2D" parent="."]
+position = Vector2(191, 244)
+texture = ExtResource("blue")
+centered = false
+offset = Vector2(-21, -39)
+metadata/footprint = Vector2(36, 30)
+metadata/shadow_size = Vector2(42, 8)
+
+[node name="Calendar" type="Sprite2D" parent="."]
+position = Vector2(391, 83)
+texture = ExtResource("calendar")
+centered = false
+offset = Vector2(-15, -45)
+
+[node name="Ledger" type="Sprite2D" parent="Desk"]
+position = Vector2(-19, -36)
+texture = ExtResource("ledger")
+centered = false
+offset = Vector2(-14, -27)
+metadata/shadow_size = Vector2(29, 6)
+
+[node name="Plant" type="Sprite2D" parent="."]
+position = Vector2(436, 264)
+texture = ExtResource("plant")
+centered = false
+offset = Vector2(-25, -58)
+metadata/footprint = Vector2(44, 20)
+metadata/shadow_size = Vector2(50, 10)
+
+[node name="Cup" type="Sprite2D" parent="Table"]
+position = Vector2(16, -34)
+texture = ExtResource("cup")
+centered = false
+offset = Vector2(-7, -13)
+metadata/shadow_size = Vector2(14, 4)
+
+[node name="Guestcup" type="Sprite2D" parent="Table"]
+position = Vector2(3, -23)
+texture = ExtResource("cup")
+centered = false
+offset = Vector2(-7, -13)
+metadata/shadow_size = Vector2(14, 4)

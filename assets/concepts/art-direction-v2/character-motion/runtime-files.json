@@ -2,10 +2,11 @@
   {
     "path": "assets/player/c_farmer/ground_rest.png",
     "source": [
-      "assets/concepts/art-direction-v2/character-motion/sources/farmer_ground_rest.png"
+      "assets/concepts/art-direction-v2/character-motion/sources/farmer_ground_rest.png",
+      "assets/player/c_farmer/movement.png"
     ],
     "before": "",
-    "after": "2e2a8c746e9f1728e6f0a31f54cedb828a1ea5134c3771a1f053955156a8b249"
+    "after": "5d077008f21137361c9166294917224f7a2acdc051c67aceb446929ac2ab6ff0"
   },
   {
     "path": "assets/items/watering_can_held.png",
@@ -179,10 +180,12 @@
       "assets/concepts/character-style/farmer-bob-turn.png",
       "assets/concepts/character-style/farmer-braid-v2-source.png",
       "assets/concepts/character-style/farmer-braid-yellow-source.png",
-      "assets/concepts/character-style/farmer-braid-yellow.png"
+      "assets/concepts/character-style/farmer-braid-yellow.png",
+      "assets/player/c_farmer/movement.png",
+      "assets/concepts/character-style/farmer-back-hair.png"
     ],
     "before": "586995e6279625f2b77fe74459ec8bc0642901da6bb018dbc09e214391e33014",
-    "after": "57ac7d5a769198b33cfb5dfc797455dee691f72df35378cbb49f986bfb855c39"
+    "after": "32a11428dfd819dac7585b571aa04e9ca70d9f4682d39f19a1a4538a6604a0f3"
   },
   {
     "path": "assets/player/c_farmer/hoe.png",
@@ -193,10 +196,12 @@
       "assets/concepts/character-style/farmer-bob-turn.png",
       "assets/concepts/character-style/farmer-braid-v2-source.png",
       "assets/concepts/character-style/farmer-braid-yellow-source.png",
-      "assets/concepts/character-style/farmer-braid-yellow.png"
+      "assets/concepts/character-style/farmer-braid-yellow.png",
+      "assets/player/c_farmer/movement.png",
+      "assets/concepts/character-style/farmer-back-hair.png"
     ],
     "before": "b14525c97b654da03b5f4a5eeb65573cd3a42a7c1c9ec9addc13094e0c3a2342",
-    "after": "5ce3eb593adcc35ae4cefd024a727edec4ab4000d1a1192042c77c719b8f1fe1"
+    "after": "40ba9bcce17cf3fe2d420f007429f01fff67278f92fce0da378d4cb30ba9d5ce"
   },
   {
     "path": "assets/player/c_farmer/hoe_carry.png",
@@ -226,10 +231,11 @@
       "assets/concepts/character-style/farmer-bob-turn.png",
       "assets/concepts/character-style/farmer-braid-v2-source.png",
       "assets/concepts/character-style/farmer-braid-yellow-source.png",
-      "assets/concepts/character-style/farmer-braid-yellow.png"
+      "assets/concepts/character-style/farmer-braid-yellow.png",
+      "assets/concepts/character-style/farmer-back-hair.png"
     ],
     "before": "5214576ad98d6f16f88cf1ead500d0a1eb8e4848ad0f5de52e6bd92e95662b3c",
-    "after": "a77e8c0d7b9910cdc8d8d7a0142d2d26c4b161f6f19a2d581cd720d7eda53ca0"
+    "after": "ca9999e8c5efa10b554a55459dbac9e294bf8797c5bf08016ac43ad806ca2194"
   },
   {
     "path": "assets/player/c_farmer/plant.png",
@@ -240,10 +246,12 @@
       "assets/concepts/character-style/farmer-bob-turn.png",
       "assets/concepts/character-style/farmer-braid-v2-source.png",
       "assets/concepts/character-style/farmer-braid-yellow-source.png",
-      "assets/concepts/character-style/farmer-braid-yellow.png"
+      "assets/concepts/character-style/farmer-braid-yellow.png",
+      "assets/player/c_farmer/movement.png",
+      "assets/concepts/character-style/farmer-back-hair.png"
     ],
     "before": "77b4cf5a20075dcd5e4a3ed34e48a08b91b4091a5eb28aa751fa0062d2b260f7",
-    "after": "0280401d2c1bf75179fe7940b453166ce878d56d7e325702da60ed5c5436c1ff"
+    "after": "343eb912401497c49cc1afe02543941ec9f0b7ef462ae06c5845ec2c8d5627a5"
   },
   {
     "path": "assets/player/c_farmer/seated.png",
@@ -254,10 +262,11 @@
       "assets/concepts/character-style/farmer-bob-turn.png",
       "assets/concepts/character-style/farmer-braid-v2-source.png",
       "assets/concepts/character-style/farmer-braid-yellow-source.png",
-      "assets/concepts/character-style/farmer-braid-yellow.png"
+      "assets/concepts/character-style/farmer-braid-yellow.png",
+      "assets/player/c_farmer/movement.png"
     ],
     "before": "0470bc2edac9731dbd48390facb0c0b8467c3f8dbeb6e64f7d3c6a0c3c43c1af",
-    "after": "6bbc1c91b8c290aec2eb07b6174bf810c5d6bc234b8944680f88eb0b35d43290"
+    "after": "e8c7a0d24fab073b70c4b828ff4fc7ee96bb7b75f811e6fe0449a45d2e8092a3"
   },
   {
     "path": "assets/player/c_farmer/shake.png",
@@ -268,10 +277,12 @@
       "assets/concepts/character-style/farmer-bob-turn.png",
       "assets/concepts/character-style/farmer-braid-v2-source.png",
       "assets/concepts/character-style/farmer-braid-yellow-source.png",
-      "assets/concepts/character-style/farmer-braid-yellow.png"
+      "assets/concepts/character-style/farmer-braid-yellow.png",
+      "assets/player/c_farmer/movement.png",
+      "assets/concepts/character-style/farmer-back-hair.png"
     ],
     "before": "9deaad543a9cbb06016447ad1ca2578e2097aeff4020829a323d8432994b4adc",
-    "after": "450aaf5996fa20bf6f8b3839d359688db339968bb82e706a0f0ef9dc007c865a"
+    "after": "436b582ff42e9ce72f87d193d52b0924c824be24755ebf86541667d06a71bf9b"
   },
   {
     "path": "assets/player/c_farmer/water.png",
@@ -282,10 +293,12 @@
       "assets/concepts/character-style/farmer-bob-turn.png",
       "assets/concepts/character-style/farmer-braid-v2-source.png",
       "assets/concepts/character-style/farmer-braid-yellow-source.png",
-      "assets/concepts/character-style/farmer-braid-yellow.png"
+      "assets/concepts/character-style/farmer-braid-yellow.png",
+      "assets/player/c_farmer/movement.png",
+      "assets/concepts/character-style/farmer-back-hair.png"
     ],
     "before": "fdefa45f6f6936fa55106e5318c30e6e26c17870758e68bbc97478b2f8c22e10",
-    "after": "0cccf91724a58dad2372bc0fe6f309e1a0eccee3f57934bea86fd0f169764fde"
+    "after": "a531a3c1a08b914c336bca2a4e333b49d6b2165c24f27d83b8b938c96c9b0814"
   },
   {
     "path": "assets/player/c_farmer/weed_pull.png",
@@ -296,10 +309,12 @@
       "assets/concepts/character-style/farmer-bob-turn.png",
       "assets/concepts/character-style/farmer-braid-v2-source.png",
       "assets/concepts/character-style/farmer-braid-yellow-source.png",
-      "assets/concepts/character-style/farmer-braid-yellow.png"
+      "assets/concepts/character-style/farmer-braid-yellow.png",
+      "assets/player/c_farmer/movement.png",
+      "assets/concepts/character-style/farmer-back-hair.png"
     ],
     "before": "6e50d7056a0504e9b0082c7b5326f929333502354b0e502e3ab8ee357f666edb",
-    "after": "be6a67887bf656a548999785b4776fd7d466be39ea4b357ea3bc5b23839cb33d"
+    "after": "140415555f7900a22fdf69b60edf896660ab5881e962a5f4fd12637717d5d3e5"
   },
   {
     "path": "assets/npcs/farm_couple_rise.png",

@@ -42,13 +42,6 @@ func _draw() -> void:
 			return
 		source = body.region_rect if body.region_enabled else Rect2(Vector2.ZERO, texture.get_size())
 		rect = body.get_rect()
-		# 벌목 준비 중에는 윗부분만 별도 노드로 분리된다.
-		var crown := body.get_node_or_null("StandingBody") as Sprite2D
-		if crown:
-			source = source.merge(crown.region_rect)
-			var top := crown.get_rect()
-			top.position += crown.position
-			rect = rect.merge(top)
 		# 그림자 노드는 지면에 있고 원화는 부모 좌표계에 있다.
 		rect.position.y -= position.y
 	# 발선 아래의 투명 여백을 투영하면 발과 그림자 사이가 벌어진다.

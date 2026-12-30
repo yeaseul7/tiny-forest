@@ -114,12 +114,18 @@ func check_kitchen_restore() -> void:
 	var state: Dictionary = grid.house.snapshot()
 	room._toggle_edit()
 	room._choose_kitchen()
+	check(is_equal_approx(stove.modulate.a, 0.35) and not room._kitchen_origin.visible, "주방 선택 시 원래 자리에 한 번만 표시")
+	var motion := InputEventMouseMotion.new()
+	motion.position = room.layout.get_global_transform_with_canvas() * Vector2(80, 170)
+	room.interact(motion)
+	check(room._kitchen_origin.visible and room._kitchen_origin.fire.visible and grid.house.snapshot() == state, "주방을 옮기는 동안 원래 아궁이와 조리 상태 유지")
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
 	click.position = room.layout.get_global_transform_with_canvas() * Vector2(80, 170)
 	room.interact(click)
 	room._toggle_edit()
+	check(not room._kitchen_origin.visible and stove.modulate.a == 1.0, "주방 이동 후 원래 자리 표시 해제")
 	state.kitchen_side = -1
 	check(grid.house.snapshot() == state, "조리 중 마우스로 왼쪽 이동 시 연료와 조리 진행 유지")
 	check(stove.fire.global_position.x < room.guest.global_position.x and stove.pot.global_position.x < room.guest.global_position.x, "왼쪽 아궁이에 불과 솥 정렬")
@@ -220,8 +226,8 @@ func run() -> void:
 	room.explore()
 	room.guest.position = Vector2(166, 124)
 	var plan: Sprite2D = room.blueprint
-	check(plan.texture == preload("res://assets/structures/woody_blueprint.png"), "크림색 설계도 원화")
-	check(is_equal_approx(plan.get_rect().size.x * plan.scale.x, 48.0 * room.background.scale.x), "배경 기준 도면 가로 48px")
+	check(plan.texture == preload("res://assets/structures/woody_blueprint.png"), "목공소 설계도 원화")
+	check(plan.get_parent() == room.furnishings.get_node("Bench") and plan.get_rect().size.x == 57, "탁자에 연결된 57px 도면")
 	await shot("blueprint")
 	var shop = game.get_node("HUD/SeedShop")
 	room.shop_requested.emit()
@@ -234,7 +240,7 @@ func run() -> void:
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
-	click.position = plan.get_global_transform_with_canvas() * Vector2(40, 2)
+	click.position = plan.get_global_transform_with_canvas() * (plan.get_rect().position + Vector2(40, 2))
 	room.interact(click)
 	check(ui.visible, "탁자 위로 나온 도면 윗부분 클릭")
 	ui.close()
@@ -350,6 +356,10 @@ func run() -> void:
 		interior.interact(press)
 	check(grid.house.kitchen_side == 1 and interior._near_kitchen(), "오른쪽 벽에 주방 배치")
 	check(interior._kitchen_hit(Vector2(494, 159)) and not interior._kitchen_hit(Vector2(84, 159)), "오른쪽 주방만 클릭 가능")
+	var stove = interior.kitchen_sprite
+	for part in ["Cabinet", "Stove", "Shelf", "Pan", "Herbs"]:
+		check(stove.get_node(part) is Sprite2D and stove.get_node(part).texture != null, "독립 주방 소품 · " + part)
+	check(interior.furnishings.has_node("Plant"), "주택 화분을 별도 배치")
 	await check_stove(interior, false, false, false, "배치 직후 빈 아궁이")
 	interior.interact(key)
 	check(cooking.visible and not interior.is_physics_processing(), "주방 열기와 실내 이동 잠금")

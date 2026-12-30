@@ -165,6 +165,14 @@ mouse_filter = 2
 [node name="StructureEditor" parent="FieldHUD/EditorMount" instance=ExtResource("editor")]
 unique_name_in_owner = true
 
+[node name="MoveWarning" type="Label" parent="FieldHUD/EditorMount"]
+visible = false
+mouse_filter = 2
+theme_type_variation = &"MoveHint"
+theme_override_colors/font_color = Color(1, 0.733, 0.612, 1)
+horizontal_alignment = 1
+autowrap_mode = 3
+
 [node name="FieldShortcuts" type="PanelContainer" parent="FieldHUD"]
 unique_name_in_owner = true
 anchor_left = 1.0

@@ -3,7 +3,7 @@ extends ColorRect
 signal exit_requested
 signal talk_requested
 
-# 실내 좌표는 원본 배경을 75%로 줄인 288×192px 방을 기준으로 한다.
+# 원화 해상도와 이동·저장 좌표를 분리한다. 주민 방의 논리 폭은 288이다.
 const ROOM_SCALE := 0.75
 const FLOOR := Rect2(17, 83, 254, 94)
 const DOORWAY := Rect2(124, 169, 40, 23)
@@ -12,7 +12,9 @@ const WALK_SPEED := 80.0
 
 @export var walkable_floor := FLOOR
 @export var doorway := DOORWAY
-@export var furniture: Array[Rect2] = []
+@export var furnishings_scene: PackedScene
+var furnishings: Node2D
+var furniture: Array[Rect2] = []
 @export_range(0.5, 1.0) var screen_fraction := ROOM_SCALE
 
 @onready var layout: Node2D = $Layout
@@ -24,10 +26,43 @@ var facing := Vector2i.LEFT
 
 func _ready() -> void:
 	guest.scale *= guest.art.display_scale
-	background.scale = Vector2.ONE * ROOM_SCALE
-	$Layout/Vignette.scale = background.scale * background.texture.get_size() / $Layout/Vignette.texture.get_size()
+	background.scale = Vector2.ONE * (288.0 / background.texture.get_width())
+	if furnishings_scene:
+		_place_furnishings(furnishings_scene)
+	else:
+		$Layout/Vignette.scale = background.scale * background.texture.get_size() / $Layout/Vignette.texture.get_size()
 	host.set_process(false)
 	set_physics_process(false)
+
+func _place_furnishings(scene: PackedScene) -> void:
+	background.material = null
+	$Layout/Vignette.modulate.a = 0.22
+	$Layout/Vignette.scale = background.scale * background.texture.get_size() / $Layout/Vignette.texture.get_size()
+	furnishings = scene.instantiate()
+	furnishings.scale = background.scale
+	$Layout/Actors.add_child(furnishings)
+	# 최상위 가구만 바닥을 점유한다. 상판 소품은 가구의 깊이와 위치를 따른다.
+	for item: Sprite2D in furnishings.get_children():
+		if item.has_meta("footprint"):
+			var extent: Vector2 = item.get_meta("footprint")
+			var corner := item.position - Vector2(extent.x * 0.5, extent.y)
+			furniture.append(Rect2(corner * background.scale, extent * background.scale))
+	for item: Sprite2D in furnishings.find_children("*", "Sprite2D", true, false):
+		if item.has_meta("shadow_size"):
+			_add_shadow(item, item.get_meta("shadow_size") / item.scale)
+	for actor in [guest, host]:
+		if not actor.has_node("Shadow"):
+			_add_shadow(actor, Vector2(22, 5) / actor.scale)
+
+func _add_shadow(item: Node2D, extent: Vector2) -> void:
+	var shadow := Sprite2D.new()
+	shadow.name = "Shadow"
+	shadow.texture = preload("res://assets/structures/interiors/shadow.png")
+	shadow.scale = extent / shadow.texture.get_size()
+	shadow.position = Vector2(1, -maxf(1, extent.y * 0.26))
+	shadow.show_behind_parent = true
+	shadow.modulate.a = 0.6
+	item.add_child(shadow)
 
 func fit(screen: Rect2) -> void:
 	var room_size := background.texture.get_size() * background.scale
@@ -76,7 +111,10 @@ func _physics_process(delta: float) -> void:
 	if _can_stand(guest.position + Vector2(0, motion.y)):
 		guest.position.y += motion.y
 	guest.update_state(facing, not before.is_equal_approx(guest.position), 3.0)
-	# 문턱에 서도 자동으로 나가지 않고 Space나 클릭으로만 나간다.
+	# 문 앞을 가로지르는 동안은 머무르고 바깥쪽으로 문턱을 넘으면 퇴장한다.
+	if direction.y > 0 and doorway.has_point(guest.position) and guest.position.y >= doorway.get_center().y:
+		_request_exit()
+		return
 	if guest.position != before:
 		_refresh_door_hint()
 

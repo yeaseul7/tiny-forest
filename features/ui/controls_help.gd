@@ -284,6 +284,8 @@ func _apply_volume(value: float, bus: StringName, percentage: Label) -> void:
 func _set_volume(value: float, bus: StringName, percentage: Label) -> void:
 	_apply_volume(value, bus, percentage)
 	_store("audio", VOLUME_KEYS[bus], int(value))
+	if bus == &"Effects" and value > 0 and not $EffectPreview.playing:
+		$EffectPreview.play()
 
 func _set_scale(index: int) -> void:
 	_scale_index = index
@@ -343,6 +345,8 @@ func open_help(settings := false) -> void:
 	_show_page(%SettingsTab if settings else %HelpTab)
 	_apply_scale()
 	if not title_mode:
+		# 재생 중인 곡과 환경음만 이어 두고 농장 시간과 작업은 멈춘다.
+		get_tree().set_group(&"settings_audio", &"process_mode", Node.PROCESS_MODE_ALWAYS)
 		get_tree().paused = true
 
 func close_help() -> void:
@@ -353,6 +357,7 @@ func close_help() -> void:
 		if not title_mode:
 			$HelpButton.show()
 			get_tree().paused = false
+			get_tree().set_group(&"settings_audio", &"process_mode", Node.PROCESS_MODE_INHERIT)
 
 func show_web_notice() -> void:
 	$Popup/Frame/SaveAndExit.hide()

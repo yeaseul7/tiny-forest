@@ -31,7 +31,7 @@ func run() -> void:
 			game.calendar.played_seconds = index * season_seconds - 1
 			game._process(1)
 		check(icon.texture == Icons.TEXTURES[id], "달력 계절 전환 · " + id)
-		check(date.text == Seasons.label_for(id) + " 1일차" and calendar.accessibility_name == date.text, "계절 첫날과 접근성 이름 · " + id)
+		check(date.text == Seasons.label_for(id) + " 1일차" and calendar.accessibility_name == date.text + " · " + game.calendar.term, "계절 첫날과 절기 접근성 이름 · " + id)
 	var detail = game.get_node("HUD/SeedShop").detail_view
 	for item: Resource in game.inventory.catalog.values():
 		if item.crop == null:

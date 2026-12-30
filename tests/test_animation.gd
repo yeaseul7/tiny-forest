@@ -32,6 +32,7 @@ func run() -> void:
 	check(visual.animation == &"idle_down" and visual.frame == 3, "정면 정지 시 마지막 대기 프레임 표시")
 	check_ground_rest(player, visual)
 	check_walk_cycle(visual)
+	check_face_alignment(visual.sprite_frames)
 	for direction in [&"idle_down", &"walk_down"]:
 		for index in visual.sprite_frames.get_frame_count(direction):
 			var face := visual.sprite_frames.get_frame_texture(direction, index).get_image()
@@ -207,6 +208,30 @@ func check_ground_frames(visual: AnimatedSprite2D) -> void:
 			for index in frames.get_frame_count(name):
 				var drawn := frames.get_frame_texture(name, index).get_image().get_used_rect()
 				check(drawn.end.y == int(foot.y), "%s %d번 발선" % [name, index])
+
+func check_face_alignment(frames: SpriteFrames) -> void:
+	for action in frames.get_animation_names():
+		var parts := String(action).rsplit("_", true, 1)
+		var direction := "down" if parts[0] == "sit" else parts[1]
+		var idle := frames.get_frame_texture("idle_" + direction, 3)
+		var raised := frames.get_frame_texture("hoe_" + direction, 2)
+		var eye: Vector2 = idle.get_meta(&"face_anchor")
+		var region := Rect2i(Vector2i(eye) - Vector2i(11, 15), Vector2i(22, 21))
+		var reference := idle.get_image().get_region(region).get_data()
+		for i in frames.get_frame_count(action):
+			var pose := frames.get_frame_texture(action, i)
+			check(pose.has_meta(&"face_anchor"), "%s %d 프레임별 눈높이" % [action, i])
+			# 대기 깜빡임과 양팔이 눈을 가리는 도구 들기는 원래 표정을 유지한다.
+			if (action == &"idle_down" and i == 1) or pose == raised:
+				continue
+			var point: Vector2 = pose.get_meta(&"face_anchor", eye)
+			var rect := Rect2i(region.position + Vector2i(point - eye), region.size)
+			check(pose.get_image().get_region(rect).get_data() == reference,
+				"%s %d 방향별 대기 얼굴과 윤곽 유지" % [action, i])
+		if parts[0] in ["hands", "water", "hoe", "plant", "weed_pull"]:
+			var start := frames.get_frame_texture(action, 0)
+			var finish := frames.get_frame_texture(action, frames.get_frame_count(action) - 1)
+			check(start.get_image().get_data() == finish.get_image().get_data(), "%s 준비와 복귀 자세 일치" % action)
 
 func check_walk_cycle(visual: AnimatedSprite2D) -> void:
 	var frames := visual.sprite_frames

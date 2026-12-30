@@ -1,34 +1,60 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://features/cabin/kitchen_view.gd" id="view"]
-[ext_resource type="Texture2D" path="res://assets/structures/starter_cabin/kitchen.png" id="kitchen"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/kitchen_shelf.png" id="Shelf"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/kitchen_herbs.png" id="Herbs"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/kitchen_pan.png" id="Pan"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/kitchen_stove.png" id="Stove"]
+[ext_resource type="Texture2D" path="res://assets/structures/starter_cabin/kitchen.png" id="Cabinet"]
 [ext_resource type="Texture2D" path="res://assets/structures/starter_cabin/fire.png" id="fire"]
 [ext_resource type="Texture2D" path="res://assets/structures/starter_cabin/pot.png" id="pot"]
 [ext_resource type="Texture2D" path="res://assets/structures/starter_cabin/stew.png" id="stew"]
 
-[node name="Kitchen" type="Sprite2D"]
+[node name="Kitchen" type="Node2D"]
 visible = false
 texture_filter = 1
-texture = ExtResource("kitchen")
-offset = Vector2(239, 32)
-centered = false
 script = ExtResource("view")
+
+[node name="Shelf" type="Sprite2D" parent="."]
+position = Vector2(5, -91)
+texture = ExtResource("Shelf")
+centered = false
+
+[node name="Herbs" type="Sprite2D" parent="."]
+position = Vector2(27, -63)
+texture = ExtResource("Herbs")
+centered = false
+
+[node name="Pan" type="Sprite2D" parent="."]
+position = Vector2(47, -63)
+texture = ExtResource("Pan")
+centered = false
+
+[node name="Stove" type="Sprite2D" parent="."]
+position = Vector2(66, -86)
+texture = ExtResource("Stove")
+centered = false
+
+[node name="Cabinet" type="Sprite2D" parent="."]
+position = Vector2(0, -63)
+texture = ExtResource("Cabinet")
+centered = false
 
 [node name="Fire" type="Sprite2D" parent="."]
 visible = false
-position = Vector2(324, 97)
+position = Vector2(85, -26)
 texture = ExtResource("fire")
 centered = false
 
 [node name="Pot" type="Sprite2D" parent="."]
 visible = false
-position = Vector2(314, 45)
+position = Vector2(75, -78)
 texture = ExtResource("pot")
 centered = false
 region_rect = Rect2(0, 14, 38, 27)
 
 [node name="Stew" type="Sprite2D" parent="."]
 visible = false
-position = Vector2(314, 59)
+position = Vector2(75, -64)
 texture = ExtResource("stew")
 centered = false

@@ -1367,8 +1367,8 @@ msgstr "Edit structures"
 msgid "설치물 편집 (B)"
 msgstr "Edit structures (B)"
 
-msgid "설치물 편집 · 대상을 선택하세요"
-msgstr "Edit structures · Select a structure"
+msgid "옮길 물건을 선택하세요"
+msgstr "Select an object to move"
 
 msgid "설치물을 선택하세요."
 msgstr "Select a structure."
@@ -1394,11 +1394,8 @@ msgstr "Confirm discard"
 msgid "%s 1개를 폐기할까요?"
 msgstr "Discard one %s?"
 
-msgid "클릭 / Space · 이동 확정   R · 회전"
-msgstr "Click / Space to place   R to rotate"
-
-msgid "클릭 / Space · 이동 확정"
-msgstr "Click / Space to place"
+msgid "놓기"
+msgstr "Place"
 
 msgid "가방에 보관"
 msgstr "Put in bag"
@@ -1517,8 +1514,8 @@ msgstr "Pulling weed"
 msgid "잡초 뽑기 완료"
 msgstr "Weed pulled"
 
-msgid "Space · 잡초 뽑기"
-msgstr "Space · Pull weed"
+msgid "클릭 / Space · 잡초 뽑기"
+msgstr "Click / Space · Pull weed"
 
 msgid "잡초 1개와 덩굴 1개로 소똥 비료 1개를 만듭니다."
 msgstr "Make one bag of cow manure fertilizer with one weed and one vine."
@@ -5751,3 +5748,429 @@ msgstr "We have guests tonight. Could you spare one?"
 
 msgid "농장 일이 바빠서요. 조금 부탁드려요."
 msgstr "I’m tied up on the farm. Could you help me out?"
+
+msgid "되돌리기"
+msgstr "Undo"
+
+msgid "보관 · 폐기"
+msgstr "Store · Discard"
+
+msgid "우클릭 · 회전"
+msgstr "Right-click · Rotate"
+
+msgid "밭 위에는 놓을 수 없어요"
+msgstr "You can’t place that on farmland."
+
+msgid "입춘"
+msgstr "Start of Spring"
+
+msgid "우수"
+msgstr "Rain Water"
+
+msgid "경칩"
+msgstr "Awakening of Insects"
+
+msgid "춘분"
+msgstr "Spring Equinox"
+
+msgid "청명"
+msgstr "Clear and Bright"
+
+msgid "곡우"
+msgstr "Grain Rain"
+
+msgid "입하"
+msgstr "Start of Summer"
+
+msgid "소만"
+msgstr "Grain Buds"
+
+msgid "망종"
+msgstr "Grain in Ear"
+
+msgid "하지"
+msgstr "Summer Solstice"
+
+msgid "소서"
+msgstr "Minor Heat"
+
+msgid "대서"
+msgstr "Major Heat"
+
+msgid "입추"
+msgstr "Start of Autumn"
+
+msgid "처서"
+msgstr "End of Heat"
+
+msgid "백로"
+msgstr "White Dew"
+
+msgid "추분"
+msgstr "Autumn Equinox"
+
+msgid "한로"
+msgstr "Cold Dew"
+
+msgid "상강"
+msgstr "Frost’s Descent"
+
+msgid "입동"
+msgstr "Start of Winter"
+
+msgid "소설"
+msgstr "Minor Snow"
+
+msgid "대설"
+msgstr "Major Snow"
+
+msgid "동지"
+msgstr "Winter Solstice"
+
+msgid "소한"
+msgstr "Minor Cold"
+
+msgid "대한"
+msgstr "Major Cold"
+
+msgid "흙냄새가 달라졌구먼. 봄이 오는 게야."
+msgstr "The soil smells different. Spring’s on its way."
+
+msgid "처마 밑 물소리가 반갑구먼."
+msgstr "Good to hear the eaves dripping again."
+
+msgid "논두렁에서 개구리가 먼저 인사하더구먼."
+msgstr "A frog by the rice field said hello first."
+
+msgid "밭일하다 보니 모자에 꽃잎이 앉았구먼."
+msgstr "Found a petal on my hat after hoeing."
+
+msgid "벚꽃 지는 길은 좀 천천히 걷게나."
+msgstr "Take your time under the falling blossoms."
+
+msgid "이맘때 비는 볍씨가 제일 반긴다네."
+msgstr "Rice seeds love the rain this time of year."
+
+msgid "밭고랑에도 여름 냄새가 나는구먼."
+msgstr "Even the furrows smell of summer."
+
+msgid "보리 이삭이 제법 통통해졌다네."
+msgstr "The barley ears are filling out nicely."
+
+msgid "보리 베던 날엔 새참이 꿀맛이었지."
+msgstr "Nothing beat a snack at barley harvest."
+
+msgid "해가 길어도 허리는 좀 펴 가며 하게나."
+msgstr "Long day or not, give your back a rest."
+
+msgid "오이 한 입이면 더위가 싹 가신다네."
+msgstr "A bite of cucumber cools me right down."
+
+msgid "이럴 땐 느티나무 그늘이 명당이지."
+msgstr "That old zelkova casts the best shade."
+
+msgid "아침 바람에 가을이 묻어나는구먼."
+msgstr "A hint of autumn in the morning breeze."
+
+msgid "저녁이면 풀벌레가 한창이라네."
+msgstr "The crickets put on a show at dusk."
+
+msgid "아침 이슬에 짚신이 다 젖었구먼."
+msgstr "Morning dew soaked my straw sandals."
+
+msgid "밭일을 마치니 낙엽이 한 줌이구먼."
+msgstr "A handful of leaves fell while I worked."
+
+msgid "찬 이슬 내릴 땐 따뜻한 국이 좋지."
+msgstr "Hot soup’s just right when dew turns cold."
+
+msgid "서리 내릴 무렵엔 낙엽도 바쁘다네."
+msgstr "Leaves fall in a hurry by the first frost."
+
+msgid "김장독 묻던 자리가 여기였지."
+msgstr "We used to bury kimchi jars right here."
+
+msgid "첫눈엔 발자국 찾는 재미가 있다네."
+msgstr "I love spotting tracks in the first snow."
+
+msgid "눈 무게에 나뭇가지가 휘는구먼."
+msgstr "Snow bends the branches low."
+
+msgid "긴 밤엔 팥죽 한 그릇이 든든하지."
+msgstr "Red bean porridge warms a long night."
+
+msgid "장갑 안에 손을 꼭 쥐고 다니게나."
+msgstr "Keep those fingers snug in your mittens."
+
+msgid "얼어붙은 밭 아래서도 봄이 온다네."
+msgstr "Spring stirs even under frozen fields."
+
+msgid "벚꽃 소풍에 쓸 돗자리를 꺼내 놨어요."
+msgstr "The blossom picnic mats are out!"
+
+msgid "마을 꽃단장에 쓸 화분이 모자라겠어요!"
+msgstr "We may need more pots for the village flowers!"
+
+msgid "새싹 교환회에 낼 모종을 고르고 있어요."
+msgstr "I’m picking seedlings for the swap."
+
+msgid "모판 나를 때 쓸 장갑이 잘 팔리네요!"
+msgstr "Gloves are selling fast for seedling day!"
+
+msgid "감자 나눌 소쿠리를 씻어 뒀어요."
+msgstr "I washed the baskets for sharing potatoes."
+
+msgid "부채로 띄울 종이배를 접는 중이에요."
+msgstr "I’m folding boats for the fan race!"
+
+msgid "그림자극에 쓸 흰 천을 다렸어요."
+msgstr "I ironed the sheet for the shadow play."
+
+msgid "가을 갈무리엔 채반이 인기예요!"
+msgstr "Drying trays sell fast at harvest time!"
+
+msgid "낙엽길 산책에 쓸 등불을 닦았어요."
+msgstr "I polished the lanterns for the autumn walk."
+
+msgid "발자국 맞히기엔 뽀삐가 빠질 수 없죠!"
+msgstr "A track guessing game needs Poppy!"
+
+msgid "팥죽에 넣을 새알심을 빚고 있어요."
+msgstr "I’m rolling rice balls for red bean porridge."
+
+msgid "마을 인쇄소에 쓸 종이를 골라 뒀어요."
+msgstr "I picked paper for the village print shop."
+
+msgid "벚꽃 소풍"
+msgstr "Blossom Picnic"
+
+msgid "마을 꽃단장"
+msgstr "Village in Bloom"
+
+msgid "새싹 교환회"
+msgstr "Sprout Exchange"
+
+msgid "회관 서쪽 담장"
+msgstr "Hall west wall"
+
+msgid "상점 창가"
+msgstr "Shop window"
+
+msgid "목공소 마당"
+msgstr "Woody’s yard"
+
+msgid "%s · 봄 %d~%d일"
+msgstr "%s · Spring %d–%d"
+
+msgid "상점 안"
+msgstr "inside the shop"
+
+msgid "회관 앞"
+msgstr "outside the hall"
+
+msgid "오늘은 %s 날이라네. %s에서 만나세."
+msgstr "Today’s the %s. See you %s."
+
+msgid "오늘은 %s 날이에요! %s에서 만나요."
+msgstr "It’s time for the %s! See you %s!"
+
+msgid "자네 자리, 또 비워 뒀다네."
+msgstr "I saved your seat again."
+
+msgid "소풍 때 그 자리, 또 비워 뒀어요."
+msgstr "We saved your spot from the picnic!"
+
+msgid "여기 앉아 꽃도 보고 물도 줬단다."
+msgstr "I sat here, admired the flowers and watered them."
+
+msgid "오늘은 꽃빛에 맞춰 진열했어요!"
+msgstr "I matched today’s display to the flowers!"
+
+msgid "톱밥을 털고 나면 여기서 잠깐 쉬어."
+msgstr "Once I brush off the sawdust, I take a break here."
+
+msgid "네 계절을 견디는 잎"
+msgstr "Leaves for all seasons"
+
+msgid "한 번 더 돋는 잎"
+msgstr "Leaves that regrow"
+
+msgid "뿌리가 아삭한 봄"
+msgstr "A crisp spring root"
+
+msgid "%s 한 봉투, 잘 키워 보게나."
+msgstr "A packet of %s. Take good care of them."
+
+msgid "봄 %d~%d일, 낮부터 오후까지라네. 마지막 날엔 저녁에도 들르게나."
+msgstr "Spring %d–%d, from midday through afternoon. On the last day, come by in the evening too."
+
+msgid "도시락 편지예요. 편한 쪽에 방석을 놓아 주세요!"
+msgstr "A note with your lunch! Put your cushion wherever you like."
+
+msgid "여기요! 바람이 자꾸 자리를 바꿔 놓네요."
+msgstr "Over here! The wind keeps rearranging our seats."
+
+msgid "같은 꽃도 놓는 데 따라 다르더라. 어디가 좋겠어?"
+msgstr "The same flowers look different in every spot. Where shall we put them?"
+
+msgid "봄마다 쓰던 그릇이라네. 올해는 무슨 싹이 날까?"
+msgstr "We use this bowl every spring. What will sprout this year?"
+
+msgid "참여하기"
+msgstr "Join in"
+
+msgid "이어서 하기"
+msgstr "Continue"
+
+msgid "나중에"
+msgstr "Later"
+
+msgid "어느 쪽에 방석을 놓을까요?"
+msgstr "Which side would you like for your cushion?"
+
+msgid "이장님 · 순덕 할머니"
+msgstr "Village Head & Grandma Sundeok"
+
+msgid "은주 · 성호"
+msgstr "Eunju & Seongho"
+
+msgid "접시 밑에 무슨 나물이 숨었을까? 잎이랑 뿌리를 보렴."
+msgstr "Which herb is hiding under the plate? Look at its leaves and root."
+
+msgid "하얗고 가느다란 뿌리에서 향이 나네."
+msgstr "The thin white root smells lovely."
+
+msgid "잎 살피기"
+msgstr "Look at leaves"
+
+msgid "뿌리 살피기"
+msgstr "Look at root"
+
+msgid "맞혀 보기"
+msgstr "Guess"
+
+msgid "보자기가 날아가요! 두 귀퉁이를 잡아 주세요."
+msgstr "The cloth’s blowing away! Catch both corners."
+
+msgid "보자기 양쪽을 한 번씩 접어 주세요."
+msgstr "Fold each side of the cloth once."
+
+msgid "왼쪽 귀퉁이"
+msgstr "Left corner"
+
+msgid "오른쪽 귀퉁이"
+msgstr "Right corner"
+
+msgid "왼쪽을 누구에게 맡길까요? 다른 사람이 오른쪽을 잡을게요."
+msgstr "Who should hold the left? The other person will take the right."
+
+msgid "지난봄과 같은 자리네요! 꽃잎은 어떻게 할까요?"
+msgstr "Same seat as last spring! What shall we do with the petal?"
+
+msgid "그릇에 꽃잎이 내려앉았어요. 어떻게 할까요?"
+msgstr "A petal landed in the bowl. What shall we do with it?"
+
+msgid "물에 띄우기"
+msgstr "Let it float"
+
+msgid "책갈피로 누르기"
+msgstr "Press in a book"
+
+msgid "화분을 놓아 볼 자리를 골라 봐."
+msgstr "Pick a spot to try the pots."
+
+msgid "%s · 앞줄과 뒷줄을 바꿔 볼까?"
+msgstr "%s · Swap the front and back rows?"
+
+msgid "다른 자리"
+msgstr "Other spot"
+
+msgid "앞뒤 바꾸기"
+msgstr "Swap rows"
+
+msgid "여기에 놓기"
+msgstr "Place here"
+
+msgid "한 봉투씩 살펴보게. 씨앗은 마을에서 준비했다네."
+msgstr "Take a look at each packet. The village provided the seeds."
+
+msgid "%s 한 알을 심고 팻말에 뭘 남길 텐가?"
+msgstr "Plant one from the %s packet. What will you put on the sign?"
+
+msgid "다른 봉투"
+msgstr "Other packet"
+
+msgid "내 이름"
+msgstr "My name"
+
+msgid "새싹 그림"
+msgstr "Sprout drawing"
+
+msgid "꽃잎이 물 위에 둥실 뜨는구먼."
+msgstr "Look at that petal drifting on the water."
+
+msgid "책을 펼 때마다 오늘이 생각나겠구먼."
+msgstr "You’ll remember today every time you open the book."
+
+msgid "꽃잎이 물 위에 둥실 떠 있어요."
+msgstr "The petal’s floating on the water."
+
+msgid "꽃잎을 책장 사이에 곱게 끼웠어요."
+msgstr "I tucked the petal between the pages."
+
+msgid "비가 그치면 내가 밖에 내놓을게."
+msgstr "I’ll put them out when the rain stops."
+
+msgid "이 자리, 꽃이랑 참 잘 어울리네."
+msgstr "These flowers look right at home here."
+
+msgid "내일 이 그릇을 보러 오게나. 씨앗 한 봉투도 챙겨 두마."
+msgstr "Come see the bowl tomorrow. I’ll keep a seed packet for you."
+
+msgid "누가 심었는지 몰라도 물은 내가 줄게."
+msgstr "Whoever planted this, I’ll keep it watered."
+
+msgid "그릇 옆 쪽지"
+msgstr "Note by the bowl"
+
+msgid "%s, 자네가 심은 싹이 났다네!"
+msgstr "%s, your seed has sprouted!"
+
+msgid "%s님, 심어 주신 씨앗이 싹텄어요!"
+msgstr "%s, the seed you planted has sprouted!"
+
+msgid "%s 받기"
+msgstr "Take %s"
+
+msgid "지금은 심을 수 없어요. 시금치 씨앗으로 바꿀까요?"
+msgstr "You can’t plant these now. Swap for spinach seeds?"
+
+msgid "시금치로 교환"
+msgstr "Swap for spinach"
+
+msgid "가방을 한 칸 비우고 다시 오세요. 그릇에 보관해 둘게요."
+msgstr "Free up a slot and come back. I’ll keep it by the bowl."
+
+msgid "어떤 나물일까?"
+msgstr "Which herb is it?"
+
+msgid "다시 보렴. 잎 가장자리가 톱니처럼 갈라졌단다."
+msgstr "Look again. The leaves have jagged edges."
+
+msgid "잎이 땅에 바짝 붙어 퍼졌구나."
+msgstr "The leaves spread close to the ground."
+
+msgid "기념 씨앗"
+msgstr "Keepsake seeds"
+
+msgid "도시락 편지"
+msgstr "Lunchbox note"
+
+msgid "보자기 접기"
+msgstr "Fold the cloth"
+
+msgid "오늘은 우리가 대신 보자기를 접어 볼까? 두 귀퉁이를 잡아 보게."
+msgstr "Shall we fold the cloth for them? Take the two corners."
+
+msgid "왼쪽을 누가 맡을까? 다른 사람이 오른쪽을 잡으마."
+msgstr "Who should take the left? The other person can hold the right."

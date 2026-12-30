@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://features/interiors/woody.tscn" id="decor"]
 [ext_resource type="PackedScene" path="res://features/cabin/cabin_room.tscn" id="cabin"]
 [ext_resource type="Script" path="res://features/cabin/woody_room.gd" id="room"]
 [ext_resource type="Texture2D" path="res://assets/npcs/woody.png" id="woody"]
@@ -8,32 +9,20 @@
 [ext_resource type="SpriteFrames" path="res://assets/npcs/woody_poses.tres" id="poses"]
 [ext_resource type="Texture2D" path="res://assets/player/shadow.png" id="shadow"]
 [ext_resource type="Texture2D" path="res://assets/structures/woody_room.png" id="workshop"]
-[ext_resource type="Texture2D" path="res://assets/structures/woody_blueprint.png" id="blueprint"]
 
 [node name="WoodyRoom" instance=ExtResource("cabin")]
 script = ExtResource("room")
-screen_fraction = 0.96
-walkable_floor = Rect2(19, 72, 249, 105)
+furnishings_scene = ExtResource("decor")
+walkable_floor = Rect2(19, 84, 249, 93)
 doorway = Rect2(123, 176, 42, 16)
 entry_position = Vector2(144, 165)
-furniture = Array[Rect2]([Rect2(25, 47, 73, 34), Rect2(124, 60, 39, 24), Rect2(201, 47, 23, 27), Rect2(224, 37, 40, 49), Rect2(8, 91, 21, 60), Rect2(9, 150, 26, 21), Rect2(169, 117, 110, 40)])
 
 [node name="Background" parent="Layout" index="0"]
-material = null
 texture = ExtResource("workshop")
-
-[node name="Blueprint" type="Sprite2D" parent="Layout" index="1"]
-visible = false
-texture_filter = 1
-texture = ExtResource("blueprint")
-centered = false
-
-[node name="Vignette" parent="Layout" index="3"]
-visible = false
 
 [node name="Host" parent="Layout/Actors" index="0"]
 texture = ExtResource("woody")
-position = Vector2(101, 72)
+position = Vector2(97, 101)
 offset = Vector2(-24, -84)
 scale = Vector2(0.47, 0.47)
 script = ExtResource("body")
@@ -53,18 +42,33 @@ texture = ExtResource("shadow")
 scale = Vector2(1.7, 1)
 offset = Vector2(0, -19)
 
-[node name="ViseBoard" type="Sprite2D" parent="Layout/Actors"]
-position = Vector2(89, 61)
-rotation = 1.5707963
-scale = Vector2(0.5, 1.0)
-texture = ExtResource("workshop")
-region_enabled = true
-region_rect = Rect2(16, 122, 8, 28)
-
-
 [node name="ShopSign" type="Button" parent="."]
-theme_type_variation = &"RecipeTab"
-custom_minimum_size = Vector2(84, 22)
-text = "목공소 이용"
+visible = false
+accessibility_name = "목공소 이용"
 mouse_default_cursor_shape = 2
 focus_mode = 0
+
+[node name="Hint" type="HBoxContainer" parent="ShopSign"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Key" type="Label" parent="ShopSign/Hint"]
+auto_translate_mode = 2
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"QuickKey"
+text = "E"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Description" type="Label" parent="ShopSign/Hint"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"WoodTitle"
+text = "목공소 이용"

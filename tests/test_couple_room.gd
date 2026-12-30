@@ -20,6 +20,34 @@ func run() -> void:
 	var threshold: Vector2 = house.position + (house.offset + home.DOOR) * house.scale
 	check(threshold.is_equal_approx(door), "집을 확대해도 그림의 문턱과 실제 출입점이 일치")
 	check(absf(entrance.global_position.x + opening.x * 0.5 - house.to_global(house.offset + home.DOOR).x) < 3 * home.pixel, "열리는 문 중앙과 출입점 정렬")
+	# 대문과 현관의 중심이 다르고 첫 방문에는 두 사람이 문 왼쪽에 앉아 있다.
+	player.position = home.gate_foot()
+	game._follow_player()
+	Input.action_press("move_left")
+	player._physics_process(1.0 / 60)
+	Input.action_release("move_left")
+	check(not iris.mask.visible, "마당을 가로지를 때는 입장하지 않음")
+	player.position = home.gate_foot()
+	Input.action_press("move_up")
+	for i in 32:
+		player._physics_process(1.0 / 60)
+		if iris.mask.visible:
+			break
+	Input.action_release("move_up")
+	check(iris.mask.visible and player.interaction_blocked, "첫날 대문에서 위로 걸으면 평상 대화 없이 입장")
+	if iris.mask.visible:
+		await iris.finished
+		check(room.visible and room.is_physics_processing(), "걸어서 부부 집 입장")
+		Input.action_press("move_down")
+		for i in 32:
+			room._physics_process(1.0 / 60)
+			if not room.is_physics_processing():
+				break
+		Input.action_release("move_down")
+		check(iris.mask.visible, "남쪽으로 문턱을 넘으면 자동 퇴장")
+		if iris.mask.visible:
+			await iris.finished
+		check(not room.visible and not player.interaction_blocked, "퇴장 직후 재진입하지 않음")
 	for rainy in [false, true]:
 		if rainy:
 			game.calendar.advance(899.9 - game.calendar.played_seconds)
@@ -61,9 +89,9 @@ func run() -> void:
 		check(room.host.texture == null and room.host.pose_frames == null and room.host.stride_frames == null, "이장님 댁의 인물 원화와 동작을 표시하지 않음")
 		check(room.couple.is_visible_in_tree() == rainy and room.couple.is_playing() == rainy, "비 오는 날 실내에서만 찻잔 동작 재생")
 		check(not room._can_stand(Vector2(55, 88)), "침대 충돌")
-		for furniture: Vector2 in [Vector2(61, 145), Vector2(24, 145), Vector2(95, 145), Vector2(216, 76), Vector2(261, 96), Vector2(232, 129)]:
-			check(not room._can_stand(furniture), "식탁·의자·주방 세 면의 점유 영역 " + str(furniture))
-		check(room._can_stand(Vector2(56, 165)) and room._can_stand(Vector2(222, 96)), "러그 가장자리와 조리대 사이 마루는 통과 가능")
+		for furniture: Vector2 in [Vector2(73, 145), Vector2(31, 145), Vector2(116, 145), Vector2(216, 91), Vector2(261, 96), Vector2(244, 125)]:
+			check(not room._can_stand(furniture), "밥상·방석·개수대·찬장·채소 바구니의 점유 영역 " + str(furniture))
+		check(room._can_stand(Vector2(56, 165)) and room._can_stand(Vector2(222, 110)), "밥상 아래와 개수대 앞 마루는 통과 가능")
 		check(room._can_stand(room.host.position) != rainy, "실내 주민 충돌은 비 오는 날만 적용")
 		var before: Vector2 = room.guest.position
 		walk(room, &"move_up", 30)
@@ -74,15 +102,15 @@ func run() -> void:
 		if rainy:
 			room.guest.position = Vector2(56, 168)
 			walk(room, &"move_up", 30)
-			check(room.guest.position.y >= 161.0 and room.guest.position.y < 163.0, "러그 위에서 식탁에 닿으면 멈춤")
-			room.guest.position = Vector2(232, 155)
+			check(room.guest.position.y >= 154.8 and room.guest.position.y < 156.3, "마루에서 밥상에 닿으면 멈춤")
+			room.guest.position = Vector2(244, 155)
 			walk(room, &"move_up", 30)
-			check(room.guest.position.y >= 143.0 and room.guest.position.y < 145.0, "주방 앞 조리대를 뚫고 지나갈 수 없음")
-			room.guest.position = Vector2(170, 96)
+			check(room.guest.position.y >= 130.2 and room.guest.position.y < 131.7, "주방 앞 채소 바구니를 뚫고 지나갈 수 없음")
+			room.guest.position = Vector2(170, 110)
 			walk(room, &"move_right", 85)
-			check(room.guest.position.x > 247.0 and room.guest.position.x < 250.0, "ㄷ자 주방 안쪽은 걸을 수 있고 벽 쪽 조리대에서 멈춤")
+			check(room.guest.position.x > 270.0 and room.guest.position.x <= 272.0, "개수대와 채소 바구니 사이를 지나 오른쪽 벽에서 멈춤")
 			room.set_couple_present(false, false)
-			room.guest.position = Vector2(122, 83)
+			room.guest.position = Vector2(122, 101)
 			room.set_couple_present(true, false)
 			check(room.host.position != room.WINDOW_SPOT and room._can_stand(room.guest.position) and not room.furniture.any(func(obstacle: Rect2): return obstacle.has_point(room.host.position)), "창가에 손님이 있어도 부부가 가구와 손님을 피함")
 			room.set_couple_present(true, true)

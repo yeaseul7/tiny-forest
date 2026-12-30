@@ -104,9 +104,38 @@ func check_sites(scene: Node, player: Node2D) -> void:
 			check(icon.z_index == player.z_index and icon.position.y == sprite.position.y + 1, "좌판 위 상품도 좌판과 함께 가려짐")
 		grid.field_life.sites.erase(pos)
 
+func check_interiors(scene: Node) -> void:
+	var props := {
+		"FirstGreeting/Interior": "Table/Kettle",
+		"HUD/GrandmotherRoom": "Table/Guestcup",
+		"HUD/CoupleRoom": "Dining/Vase",
+		"HUD/WoodyRoom": "Bench/Plan",
+		"HUD/ShopRoom": "Counter/Scale",
+	}
+	for path: String in props:
+		var room = scene.get_node(path)
+		var group: Node2D = room.furnishings
+		var prop: Sprite2D = group.get_node(props[path])
+		var base := prop.get_parent() as Sprite2D
+		check(group.get_parent() == room.guest.get_parent() and group.y_sort_enabled, "가구와 농부의 접지 정렬 · " + path)
+		check(prop.texture != base.texture and base.texture != room.background.texture, "소품·가구·빈 방 원화 분리 · " + path)
+		var before := prop.global_position
+		base.position.x += 7
+		check(prop.global_position.is_equal_approx(before + group.global_transform.x * 7), "가구를 따라가는 상판 소품 · " + path)
+		base.position.x -= 7
+		var count := 0
+		for item: Sprite2D in group.get_children():
+			if item.has_meta("footprint"):
+				count += 1
+				var foot := group.transform * (item.position + Vector2.UP)
+				check(not room._can_stand(foot), "가구 바닥 충돌 · " + path + "/" + item.name)
+		check(room.furniture.size() == count, "벽걸이와 상판 소품의 추가 충돌 없음 · " + path)
+	check(scene.get_node("HUD/CabinRoom").furnishings == null, "건축 전 텐트에 주민 집 가구가 나타나지 않음")
+
 func run() -> void:
 	var scene = load("res://game/main.tscn").instantiate()
 	root.add_child(scene)
+	check_interiors(scene)
 	var player = scene.get_node("Farm/Player")
 	player.set_physics_process(false)
 	var view = scene.get_node("Farm/FarmView")

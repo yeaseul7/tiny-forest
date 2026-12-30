@@ -1,10 +1,11 @@
 extends "res://features/greeting/walk_in_room.gd"
 
-const WINDOW_SPOT := Vector2(141, 83)
-const WINDOW_LEFT := Vector2(110, 86)
-const WINDOW_FRONT := Vector2(144, 107)
+const WINDOW_SPOT := Vector2(141, 101)
+const WINDOW_LEFT := Vector2(119, 101)
+const WINDOW_FRONT := Vector2(144, 130)
 const CoupleMotion := preload("res://features/greeting/couple_motion.gd")
 @onready var couple: CoupleMotion = $Layout/Actors/Host/Couple
+var table_vase: Sprite2D
 var dining := false
 var _dialogue_scale := 1.0
 var _quiet := false
@@ -12,6 +13,7 @@ var _talking := false
 
 func _ready() -> void:
 	super()
+	table_vase = furnishings.get_node("Dining/Vase")
 	visibility_changed.connect(_refresh_window_pose)
 	_refresh_window_pose()
 
@@ -20,9 +22,9 @@ func begin_dinner(dialogue_scale := 1.0) -> void:
 	_dialogue_scale = dialogue_scale
 	_talking = false
 	_quiet = false
-	host.position = Vector2(61, 122)
+	host.position = Vector2(73, 122)
 	host.show()
-	guest.position = Vector2(110, 140)
+	guest.position = Vector2(132, 140)
 	facing = Vector2i.LEFT
 	stop_walking()
 	show()
@@ -42,7 +44,7 @@ func _fit_room() -> void:
 	layout.position = (screen.position + Vector2(left, available * 0.47 - 121 * factor)).round()
 
 func sit_for_dinner() -> void:
-	guest.position = Vector2(89, 154)
+	guest.position = Vector2(96, 165)
 	guest.play(&"sit_down")
 
 func end_dinner() -> void:

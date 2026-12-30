@@ -11,6 +11,19 @@ CONTRACT = json.loads((ROOT / 'assets/asset_contract.json').read_text())
 
 
 class ArtTests(unittest.TestCase):
+    def test_rest_and_cooking_use_idle_faces(self):
+        folder = ROOT / 'assets/player/c_farmer'
+        with Image.open(folder / 'movement.png') as idle, Image.open(folder / 'rest.png') as rest:
+            for i, top in enumerate([15, 17, 16, 15, 12, 11, 11, 11]):
+                # 누워 쉴 때는 같은 얼굴의 눈 감은 대기 프레임을 쓴다.
+                x = (3 if i < 3 else 1) * 48
+                expected = idle.crop((x + 13, 11, x + 35, 32))
+                actual = rest.crop((i * 48 + 13, top + 1, i * 48 + 35, top + 22))
+                self.assertEqual(actual.tobytes(), expected.tobytes(), i)
+            with Image.open(folder / 'fire_cook.png') as cooking:
+                self.assertEqual(cooking.crop((5, 2, 27, 23)).tobytes(),
+                                 idle.crop((157, 84, 179, 105)).tobytes())
+
     def test_winter_decoration_anchors(self):
         winter = ROOT / 'assets/structures/seasons/winter'
         with Image.open(winter / 'christmas_trees.png') as sheet:
@@ -126,9 +139,15 @@ class ArtTests(unittest.TestCase):
                 if path.stem in ('woody', 'village_headman'):
                     count = 5
                 self.assertEqual(sheet.size, (width * count, 440))
+                first = sheet.crop((0, 0, width, 440))
                 for i in range(count):
                     face = sheet.crop((width * i, 0, width * (i + 1), 440))
                     self.assertIsNotNone(face.getbbox())
+                    if i:
+                        # 표정이 바뀌어도 머리와 어깨의 실루엣, 의상은 고정한다.
+                        self.assertEqual(face.getchannel('A').tobytes(), first.getchannel('A').tobytes())
+                        for band in [(0, 0, width, 128), (0, 304, width, 440)]:
+                            self.assertEqual(face.crop(band).tobytes(), first.crop(band).tobytes())
                     frames.add(face.tobytes())
         self.assertEqual(len(frames), 34)
 

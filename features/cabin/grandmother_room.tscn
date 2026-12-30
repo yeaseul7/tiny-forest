@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://features/interiors/grandmother.tscn" id="decor"]
 [ext_resource type="PackedScene" path="res://features/greeting/headman_room.tscn" id="base"]
 [ext_resource type="Script" path="res://features/cabin/grandmother_room.gd" id="room"]
 [ext_resource type="Texture2D" path="res://assets/structures/grandmother_room.png" id="interior"]
@@ -7,22 +8,17 @@
 
 [node name="GrandmotherRoom" instance=ExtResource("base")]
 script = ExtResource("room")
-screen_fraction = 0.96
-walkable_floor = Rect2(17, 74, 253, 103)
+furnishings_scene = ExtResource("decor")
+walkable_floor = Rect2(17, 84, 253, 93)
 doorway = Rect2(121, 175, 46, 17)
 entry_position = Vector2(144, 164)
-furniture = Array[Rect2]([Rect2(23, 55, 53, 44), Rect2(174, 53, 89, 32), Rect2(244, 71, 29, 66), Rect2(196, 103, 76, 37), Rect2(22, 120, 60, 42), Rect2(213, 141, 56, 29)])
 
 [node name="Background" parent="Layout" index="0"]
-material = null
 texture = ExtResource("interior")
-
-[node name="Vignette" parent="Layout" index="2"]
-visible = false
 
 [node name="Host" parent="Layout/Actors" index="0"]
 visible = false
-position = Vector2(119, 102)
+position = Vector2(117, 109)
 texture = ExtResource("sundeok")
 offset = Vector2(-19, -72)
 scale = Vector2(0.5, 0.5)

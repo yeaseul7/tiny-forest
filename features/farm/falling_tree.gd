@@ -1,5 +1,6 @@
 extends Node2D
 
+const ObjectLight := preload("res://features/farm/object_light.gd")
 const GroundShadow := preload("res://features/farm/ground_shadow.gd")
 
 signal converted(world_position: Vector2)
@@ -13,12 +14,15 @@ var body: Sprite2D
 var pickup_rows := 0
 
 # 기존 스프라이트는 낙하 중의 임시 그루터기로 사용해 깊이 정렬을 그대로 따른다.
-static func set_stump(sprite: Sprite2D, pixel: float) -> void:
+static func set_stump(sprite: Sprite2D, pixel: float, large := false) -> void:
 	sprite.texture = STUMP
 	sprite.region_enabled = false
 	sprite.centered = true
 	sprite.offset = Vector2(0, -3)
-	sprite.scale = Vector2.ONE * pixel
+	# 어린 나무는 마을의 축소된 뿌리 폭에 맞춘다. 저장에서 복원할 때도 같은 크기다.
+	var width := 24.0 if large else 18.0
+	sprite.scale = Vector2(width / STUMP.get_width(), 1.0) * pixel
+	ObjectLight.apply(sprite, sprite.get_rect())
 	sprite.rotation = 0.0
 	GroundShadow.fit(sprite, Vector2(31, 9), Vector2(1, 1))
 	if sprite.has_node("SunShadow"):
@@ -27,20 +31,17 @@ static func set_stump(sprite: Sprite2D, pixel: float) -> void:
 static func standing_body(tree: Sprite2D) -> Sprite2D:
 	var crown := tree.get_node_or_null("StandingBody") as Sprite2D
 	if crown == null:
-		# 밑동과 지면은 그대로 두고 절단면 위의 원화만 흔든다.
-		var source := tree.region_rect
-		var density := source.size.y / 112.0
+		# 지면 그림자는 고정하고 줄기와 수관은 발선을 축으로 한 장만 흔든다.
 		crown = Sprite2D.new()
 		crown.name = "StandingBody"
 		crown.texture = tree.texture
-		crown.centered = false
+		crown.centered = tree.centered
 		crown.region_enabled = true
-		crown.region_rect = Rect2(source.position, Vector2(source.size.x, 94 * density))
-		crown.position = Vector2(0, -8) * density
-		crown.offset = Vector2(-48, -94) * density
+		crown.region_rect = tree.region_rect
+		crown.offset = tree.offset
+		crown.material = tree.material
 		crown.self_modulate = tree.self_modulate
-		tree.region_rect = Rect2(source.position + Vector2(0, 94 * density), Vector2(source.size.x, 18 * density))
-		tree.offset = Vector2(-48, -8) * density
+		tree.self_modulate.a = 0.0
 		tree.add_child(crown)
 	return crown
 
@@ -48,7 +49,12 @@ func start(tree: Sprite2D, direction: float, pixel: float, keep_stump := false) 
 	side = signf(direction)
 	body = standing_body(tree)
 	var density := body.region_rect.size.x / 96.0
-	scale = Vector2.ONE * (tree.scale.x * density / pixel)
+	var tree_scale := tree.scale.x * density
+	# 실제 낙하 시점에만 밑동을 분리하고 절단면 아래 한 픽셀을 겹친다.
+	var cut_y := -body.offset.y + CUT.y * density
+	body.region_rect.size.y = cut_y + density
+	body.offset.y = -cut_y
+	tree.self_modulate = body.self_modulate
 	body.reparent($Projection, false)
 	body.name = "Body"
 	body.position = Vector2.ZERO
@@ -56,7 +62,9 @@ func start(tree: Sprite2D, direction: float, pixel: float, keep_stump := false) 
 	body.rotation = 0.0
 	$Projection.position = CUT
 	tree.add_child(self)
-	set_stump(tree, pixel)
+	set_stump(tree, pixel, body.region_rect.position.x == 0)
+	# 밑동의 가로 축소가 쓰러지는 나무와 낙하 효과에 전달되지 않게 한다.
+	scale = Vector2.ONE * tree_scale / tree.scale
 	var canopy: ShaderMaterial = $Projection.material
 	var region := body.region_rect
 	canopy.set_shader_parameter("source_pixels", Vector4(region.position.x, region.position.y, region.size.x, region.size.y))

@@ -151,11 +151,53 @@ func no_focus() -> void:
 	grid.advance_growth(60)
 	inv.select_slot(0)
 	work.update_target()
-	check(grid.has_weed(cell) and not grid.can_harvest(cell) and work.selected_cell != cell and work.action_hint() != "Space · 잡초 뽑기", "자라는 작물의 잡초는 따로 포커스하지 않음")
+	check(grid.has_weed(cell) and not grid.can_harvest(cell) and work.selected_cell != cell and work.action_hint() != "클릭 / Space · 잡초 뽑기", "자라는 작물의 잡초는 따로 포커스하지 않음")
 	space()
 	check(work.is_working() and work.active_action == "weed_pull" and work.work_cell == cell, "포커스 없이도 그 땅에서 Space로 잡초 뽑기")
 	work.advance(1)
 	check(not grid.has_weed(cell) and inv.quantity("weed") == 1, "뽑은 잡초 입고")
+
+func click_crop(offset: Vector2) -> void:
+	var point: Vector2 = game.get_node("Farm").get_global_transform_with_canvas() * (grid.cell_center(cell) + offset)
+	for pressed in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.position = point
+		click.pressed = pressed
+		root.push_input(click, true)
+
+func harvest_in_place() -> void:
+	for where in [Vector2i.ZERO, Vector2i.ONE, Vector2i(-1, 1), Vector2i.UP]:
+		setup()
+		ticket = 1
+		grid.plant(cell, "spinach_seed")
+		grid.water(cell)
+		grid.advance_growth(1000)
+		player.position = grid.cell_center(cell + where)
+		game._follow_player()
+		var before: Vector2 = player.position
+		var produce: String = grid.harvest_id(cell)
+		click_crop(Vector2(10, 8))
+		check(work.is_working() and work.active_action == "weed_pull" and work.work_cell == cell, "잡초 위치 클릭 " + str(where))
+		work.advance(1.0)
+		check(inv.quantity("weed") == 1 and grid.can_harvest(cell), "작물 보존 후 잡초 입고")
+		click_crop(Vector2(-9, -9))
+		check(work.is_working() and work.active_action == "harvest" and work.work_cell == cell, "같은 포기의 반대쪽 클릭으로 수확")
+		work.advance(10.0)
+		check(inv.quantity(produce) == 1 and player.position == before, "이동 없이 한 포기만 수확")
+	setup()
+	ticket = 1
+	grid.plant(cell, "spinach_seed")
+	grid.water(cell)
+	grid.advance_growth(60)
+	player.position = grid.cell_center(cell + Vector2i.UP * 2)
+	game._follow_player()
+	click_crop(Vector2.ZERO)
+	check(not work.is_working() and grid.has_weed(cell), "두 칸 밖의 잡초는 뽑지 않음")
+	player.position = grid.cell_center(cell + Vector2i.LEFT)
+	game._follow_player()
+	click_crop(Vector2.ZERO)
+	check(work.is_working() and work.active_action == "weed_pull", "성장 중에도 마우스로 잡초 뽑기")
 
 func direct_recipe() -> void:
 	setup()
@@ -288,6 +330,7 @@ func run() -> void:
 	growth()
 	interaction()
 	no_focus()
+	harvest_in_place()
 	await direct_recipe()
 	await seasons()
 	await poses()

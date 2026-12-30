@@ -95,7 +95,7 @@ func run() -> void:
 			game.get_node("HUD/Inventory").set_inventory_open(false)
 			work.update_target()
 		game.field_view._process(0)
-		check(prompt.visible and prompt.text == "%s · 가까이 다가가세요." % item.display_name and not work.try_start(true), label + "먼 채집물은 이름과 접근 안내만 표시")
+		check(prompt.visible and prompt.text == "%s · 가까이 다가가세요." % item.display_name and not work.try_start(), label + "먼 채집물은 이름과 접근 안내만 표시")
 		# 칸 중심에서 한 칸 옆으로 이동한 뒤 4px 비껴 서면 예전 중심점 판정에서는 실패했다.
 		player.position = grid.cell_center(cell + Vector2i.RIGHT) + Vector2.DOWN * 4
 		player.facing = Vector2i.LEFT

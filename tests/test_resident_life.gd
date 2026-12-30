@@ -5,6 +5,7 @@ const Life := preload("res://features/greeting/resident_life.gd")
 const Meal := preload("res://features/cooking/camp_meal.gd")
 
 func run() -> void:
+	check_seasonal_remarks()
 	check_levels()
 	check_bargain_rates()
 	setup_game()
@@ -17,6 +18,23 @@ func run() -> void:
 	await check_board_and_save()
 	print("주민 호감도 검증 %d개, 실패 %d개" % [checks, failures])
 	quit(int(failures > 0))
+
+func check_seasonal_remarks() -> void:
+	var resident := Life.new()
+	var clock := preload("res://game/game_calendar.gd").new()
+	resident.calendar = clock
+	var previews := []
+	for day in range(1, 121):
+		var line := resident.seasonal_remark("headman")
+		check((line == Life.Dialogue.HEADMAN_TERMS[clock.term]) if day % 5 == 1 else line.is_empty(), "절기마다 이장님 이야기 한 번 · %d일" % day)
+		var hint := resident.seasonal_remark("shopkeeper")
+		if not hint.is_empty():
+			previews.append(day)
+		check(resident.seasonal_remark("headman").is_empty() and resident.seasonal_remark("shopkeeper").is_empty(), "같은 날 말풍선 반복 방지")
+		clock.advance(clock.DAY_SECONDS)
+	check(previews == [15, 20, 25, 35, 45, 55, 65, 75, 85, 95, 105, 115], "마을 행사 12개 전날 준비 이야기")
+	check(not resident.seasonal_remark("headman").is_empty(), "다음 해 입춘 이야기")
+	check(Life.valid(resident.snapshot(), clock.elapsed_days), "절기 이야기를 들은 날짜 저장")
 
 func check_levels() -> void:
 	var model := Affinity.new()

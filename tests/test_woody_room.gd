@@ -78,10 +78,10 @@ func run() -> void:
 			room._physics_process(1.0 / 60)
 		Input.action_release("move_up")
 		check(room.guest.position.y < start.y - 35 and player.position == porch, "입구에서 방 중앙까지 걸어간다")
-		check(not room._can_stand(Vector2(50, 78)) and not room._can_stand(Vector2(211, 73)) and not room._can_stand(Vector2(242, 82)), "바이스 작업대·등불 협탁·침대의 발치에서 멈춘다")
-		check(not room._can_stand(Vector2(24, 113)) and not room._can_stand(Vector2(30, 164)), "서쪽 벽의 판재와 통나무를 통과하지 않는다")
-		check(not room._can_stand(Vector2(150, 75)) and not room._can_stand(Vector2(216, 139)), "싱크대와 강아지 집 작업 책상을 통과하지 않는다")
-		check(room._can_stand(Vector2(53, 132)) and room._can_stand(Vector2(150, 90)) and room._can_stand(Vector2(242, 92)), "목재 더미 옆 마루와 싱크대 앞, 침대 앞을 걸을 수 있다")
+		check(not room._can_stand(Vector2(50, 90)) and not room._can_stand(Vector2(211, 96)) and not room._can_stand(Vector2(242, 90)), "바이스 작업대·등불 협탁·침대의 발치에서 멈춘다")
+		check(not room._can_stand(Vector2(24, 113)) and not room._can_stand(Vector2(30, 158)), "서쪽 벽의 판재와 통나무를 통과하지 않는다")
+		check(not room._can_stand(Vector2(178, 92)) and not room._can_stand(Vector2(216, 139)), "화분과 설계 탁자을 통과하지 않는다")
+		check(room._can_stand(Vector2(53, 132)) and room._can_stand(Vector2(150, 90)) and room._can_stand(Vector2(242, 110)), "목재 더미 옆 마루와 창문 앞, 침대 앞을 걸을 수 있다")
 		check(room._can_stand(Vector2(158, 139)) and room._can_stand(Vector2(216, 162)), "작업 책상 옆 중앙 통로와 책상 앞은 열려 있다")
 		key(KEY_SPACE)
 		check(not greeting.talking_to_woody and not iris.mask.visible, "방 중앙에서 멀리 있는 우디와 문은 작동하지 않는다")
@@ -132,6 +132,9 @@ func check_rainy_visit(room: Control, greeting: Node) -> void:
 	room._physics_process(0.8)
 	check(not body.is_acting() and body._pose.texture == body.pose_frames.get_frame_texture(&"plane", 0), "대패질을 끝내면 작업대에서 다음 동작을 준비한다")
 	room.guest.position = room.host.position + Vector2(0, 16)
+	key(KEY_E)
+	check(game.get_node("HUD/SeedShop").visible and not greeting.talking_to_woody, "우디 곁에서도 E는 목공소 거래")
+	key(KEY_ESCAPE)
 	body._until_action = 0.0
 	room._physics_process(0.31)
 	check(body.is_acting(), "손님이 곁에 서 있어도 말을 걸기 전에는 작업을 이어간다")
@@ -191,16 +194,22 @@ func check_workshop(room: Control) -> void:
 		check(inv.progression.learned.has("recipe_" + id) and inv.required_skill(id).is_empty(), "첫날 기본 제작 " + id)
 	var prices := {"garden_lamp": 60, "platform": 150, "chest_upgrade": 150, "stall": 300, "market_bell": 500, "chair": 80, "log_bench": 180}
 	var start: Vector2 = room.guest.position
-	click(room.get_node("ShopSign").get_global_rect().get_center())
+	var hint := room.get_node("ShopSign")
+	key(KEY_E)
+	check(not hint.visible and not shop.visible, "입구에서는 E 안내와 거래가 비활성")
+	room.guest.position = Vector2(50, 110)
+	room._physics_process(0)
+	check(hint.visible and hint.get_node("Hint/Key").text == "E" and hint.get_node("Hint/Description").text == "목공소 이용", "작업대에 다가가면 E와 이용 설명 표시")
+	key(KEY_E)
 	await process_frame
-	check(shop.visible and not room.is_physics_processing() and shop.slots.keys() == prices.keys(), "우디가 외출해도 명패로 완성품 일곱 종 구매")
+	check(shop.visible and not hint.visible and not room.is_physics_processing() and shop.slots.keys() == prices.keys(), "우디가 외출해도 E로 완성품 일곱 종 구매")
 	check(game.get_node("SeasonMusic").stream == WOODY_TRACK, "거래 중 목공소 배경음 유지")
 	for id: String in prices:
 		check(shop.slots[id].get_node("Price/Value").text == tr("%d원") % prices[id], "목공소 진열 가격 " + id)
 	check(shop.categories.visible and shop.categories.get_child_count() == 4 and not shop.trade_tabs.visible and shop.controls.get_node("%Submit").disabled, "농장 상점 탭 숨김과 잔액 부족")
 	key(KEY_ESCAPE)
-	check(not shop.visible and room.is_physics_processing() and not player.shop_open, "거래 종료 후 목공소 이동 복구")
-	room.guest.position = Vector2(50, 88)
+	check(not shop.visible and hint.visible and room.is_physics_processing() and not player.shop_open, "거래 종료 후 안내와 목공소 이동 복구")
+	room.guest.position = Vector2(50, 110)
 	inv.money = prices.garden_lamp * 2
 	key(KEY_SPACE)
 	for i in 4:
@@ -214,6 +223,8 @@ func check_workshop(room: Control) -> void:
 	check(shop.visible and shop.controls.get_node("%Submit").disabled, "작업대 클릭 재입장 시 최신 잔액 반영")
 	key(KEY_ESCAPE)
 	room.guest.position = start
+	room._physics_process(0)
+	check(not hint.visible, "작업대에서 멀어지면 안내 숨김")
 	inv.money = 1420
 	for id: String in prices:
 		var before: int = inv.quantity(id)
@@ -248,7 +259,9 @@ func check_workshop(room: Control) -> void:
 	inv.money = 3000
 	for id in ["wood", "twig", "vine", "pebble", "split_firewood", "charcoal", "hardwood", "timber", "plank", "beam"]:
 		check(not inv.can_purchase(id) and not inv.can_purchase(id, 1, true), "기본 재료 구매 불가 " + id)
-	click(room.get_node("ShopSign").get_global_rect().get_center())
+	room.guest.position = Vector2(50, 110)
+	room._physics_process(0)
+	click(hint.get_global_rect().get_center())
 	await process_frame
 	click(shop.categories.get_child(1).get_global_rect().get_center())
 	await process_frame
@@ -298,6 +311,8 @@ func check_workshop(room: Control) -> void:
 	check(inv.restore_snapshot(settled) and inv.snapshot() == settled and inv.progression.learned.has("recipe_felling_axe"), "강화·의뢰·습득 저장 후 복원")
 	check(inv.restore_snapshot(initial), "정자 의뢰 전 초기 상태 복원")
 	await check_pavilion(room)
+	room.guest.position = start
+	room._physics_process(0)
 	check(inv.restore_snapshot(initial), "방문 전 가방 복원")
 
 func check_pavilion(room: Control) -> void:

@@ -1,0 +1,102 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/tools83.png" id="tools"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/vise109.png" id="vise"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/lumber64.png" id="lumber"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/logs64.png" id="logs"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/desk58.png" id="desk"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/light22.png" id="light"]
+[ext_resource type="Texture2D" path="res://assets/structures/starter_tent/camp_bed.png" id="camp"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/bench152.png" id="bench"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/model59.png" id="model"]
+[ext_resource type="Texture2D" path="res://assets/structures/woody_blueprint.png" id="plan"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/plant29.png" id="plant"]
+
+[node name="Furnishings" type="Node2D"]
+y_sort_enabled = true
+texture_filter = 1
+
+[node name="Tools" type="Sprite2D" parent="."]
+position = Vector2(103, 94)
+texture = ExtResource("tools")
+centered = false
+offset = Vector2(-41, -56)
+
+[node name="Vise" type="Sprite2D" parent="."]
+position = Vector2(108, 175)
+texture = ExtResource("vise")
+centered = false
+offset = Vector2(-54, -77)
+metadata/footprint = Vector2(103, 37)
+metadata/shadow_size = Vector2(109, 17)
+
+[node name="Lumber" type="Sprite2D" parent="."]
+position = Vector2(56, 241)
+texture = ExtResource("lumber")
+centered = false
+offset = Vector2(-32, -87)
+metadata/footprint = Vector2(58, 48)
+metadata/shadow_size = Vector2(64, 12)
+
+[node name="Logs" type="Sprite2D" parent="."]
+position = Vector2(66, 287)
+texture = ExtResource("logs")
+centered = false
+offset = Vector2(-32, -53)
+metadata/footprint = Vector2(58, 29)
+metadata/shadow_size = Vector2(64, 12)
+
+[node name="Desk" type="Sprite2D" parent="."]
+position = Vector2(376, 175)
+texture = ExtResource("desk")
+centered = false
+offset = Vector2(-29, -35)
+metadata/footprint = Vector2(52, 25)
+metadata/shadow_size = Vector2(58, 11)
+
+[node name="Light" type="Sprite2D" parent="Desk"]
+position = Vector2(1, -27)
+texture = ExtResource("light")
+centered = false
+offset = Vector2(-11, -39)
+metadata/shadow_size = Vector2(22, 4)
+
+[node name="Camp" type="Sprite2D" parent="."]
+position = Vector2(436, 183)
+texture = ExtResource("camp")
+centered = false
+scale = Vector2(1.361111, 1.36)
+offset = Vector2(-18, -50)
+metadata/footprint = Vector2(43, 54)
+metadata/shadow_size = Vector2(49, 9)
+
+[node name="Bench" type="Sprite2D" parent="."]
+position = Vector2(387, 280)
+texture = ExtResource("bench")
+centered = false
+offset = Vector2(-76, -80)
+metadata/footprint = Vector2(146, 56)
+metadata/shadow_size = Vector2(152, 17)
+
+[node name="Model" type="Sprite2D" parent="Bench"]
+position = Vector2(37, -51)
+texture = ExtResource("model")
+centered = false
+offset = Vector2(-29, -47)
+metadata/shadow_size = Vector2(59, 11)
+
+[node name="Plan" type="Sprite2D" parent="Bench"]
+visible = false
+position = Vector2(-33, -48)
+texture = ExtResource("plan")
+centered = false
+offset = Vector2(-28, -39)
+metadata/shadow_size = Vector2(57, 11)
+
+[node name="Plant" type="Sprite2D" parent="."]
+position = Vector2(310, 167)
+texture = ExtResource("plant")
+centered = false
+offset = Vector2(-14, -34)
+metadata/footprint = Vector2(23, 20)
+metadata/shadow_size = Vector2(29, 6)

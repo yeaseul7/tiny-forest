@@ -19,7 +19,7 @@ script = ExtResource("view")
 
 [node name="Tint" type="CanvasModulate" parent="."]
 
-[node name="Thunderstorm" type="AudioStreamPlayer" parent="."]
+[node name="Thunderstorm" type="AudioStreamPlayer" parent="." groups=["settings_audio"]]
 bus = &"Ambience"
 stream = ExtResource("storm")
 volume_db = -80.0

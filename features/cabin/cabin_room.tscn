@@ -7,10 +7,10 @@
 
 [node name="CabinRoom" instance=ExtResource("room")]
 script = ExtResource("script")
+furnishings_scene = null
 walkable_floor = Rect2(17, 71, 254, 105)
 doorway = Rect2(126, 175, 36, 17)
 entry_position = Vector2(144, 167)
-furniture = Array[Rect2]([])
 
 [node name="Background" parent="Layout" index="0"]
 texture = ExtResource("background")

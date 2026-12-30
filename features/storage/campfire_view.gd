@@ -34,6 +34,7 @@ func _ready() -> void:
 	finish.stream = preload("res://assets/audio/result_reward.wav")
 	finish.volume_db = -14.0
 	add_child(finish)
+	crackle.add_to_group(&"settings_audio")
 	crackle.bus = &"Ambience"
 	crackle.stream = FIRE_SOUND
 	add_child(crackle)

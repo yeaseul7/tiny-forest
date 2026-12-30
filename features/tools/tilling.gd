@@ -165,8 +165,9 @@ func _action_duration(action: String, cell: Vector2i, equipment: Resource) -> fl
 
 func _in_reach(cell: Vector2i) -> bool:
 	var standing: Vector2i = _player.occupied_cell()
-	if _grid.has_weed(cell):
-		return standing.distance_squared_to(cell) == 1 and not _grid.crosses_fence(_player.position, _grid.cell_center(cell))
+	# 같은 포기는 잡초를 뽑은 뒤에도 그 자리에서 수확할 수 있다.
+	if _grid.has_weed(cell) or _grid.can_harvest(cell):
+		return standing.distance_squared_to(cell) <= 2 and not _grid.crosses_fence(_player.position, _grid.cell_center(cell))
 	if tool != null and tool.supported_actions.has("place_fence"):
 		return _grid.contains(cell)
 	if uses_boundary_target(cell):
@@ -220,7 +221,7 @@ func shows_blocked_tree() -> bool:
 
 func has_feedback_target(cell: Vector2i) -> bool:
 	var selected: Resource = _player.inventory.selected_item() if _player.inventory != null else null
-	# 잡초는 따로 포커스를 끌지 않는다. 뽑기는 Space가 그 땅에서 바로 처리한다.
+	# 자라는 작물의 잡초는 직접 가리킬 때만 작업 대상으로 표시한다.
 	if tool != null and tool.tills_in_rows() and _grid.is_farmland(cell):
 		return _grid.can_till(cell)
 	if _grid.blocks.has(cell) or _grid.boundary.drops.has(cell) or _grid.forage.has(cell) or _grid.tree_feet.has(cell) or _grid.stumps.has(cell) or _grid.can_harvest(cell) or (_grid.planted_crop(cell) != null and _grid.harvest_count(cell) > 0) or not _equipment_action(cell).is_empty():
@@ -246,7 +247,9 @@ func update_target() -> void:
 			row = _work_till_cells
 	elif not _player.interaction_blocked and not _player.is_moving and (placement == null or not placement.editing) and (not pointer or placement.can_preview()):
 		var cancelled: bool = placement != null and placement.selection_cancelled()
-		if uses_boundary_target(aim):
+		if pointer and not placement.active() and not cancelled and _grid.has_weed(aim) and _in_reach(aim):
+			next = aim
+		elif uses_boundary_target(aim):
 			if not cancelled and _in_reach(aim):
 				next = aim
 		elif not cancelled and (_player.inventory == null or _player.inventory.selected_id() != _grid.SPRINKLER_ITEM):
@@ -346,6 +349,8 @@ func _facing_target(candidates: Array[Vector2i]) -> Vector2i:
 		if distance < best_distance:
 			best = cell
 			best_distance = distance
+	if best == NO_CELL and candidates.has(underfoot) and _grid.can_harvest(underfoot):
+		return underfoot
 	return best
 
 func targets_boundary_work() -> bool:
@@ -374,6 +379,8 @@ func seasonal_hint() -> String:
 func weed_target() -> Vector2i:
 	if selected_cell != NO_CELL and _grid.has_weed(selected_cell):
 		return selected_cell
+	if selected_cell != NO_CELL and _grid.can_harvest(selected_cell):
+		return NO_CELL
 	var ahead: Vector2i = _player.occupied_cell() + _player.facing
 	return ahead if _grid.has_weed(ahead) else NO_CELL
 
@@ -407,7 +414,7 @@ func tutorial_action() -> String:
 	var cost: float = _work_cost(resolved, cells)
 	return resolved.action if _player.stamina.can_afford(cost) else ""
 
-func try_start(from_click := false) -> bool:
+func try_start() -> bool:
 	if is_working() or _player == null:
 		return false
 	update_target()
@@ -422,7 +429,7 @@ func try_start(from_click := false) -> bool:
 			_blocked_hint_sent = true
 			chop_blocked.emit(cell)
 		return false
-	if resolved.action == "weed_pull" and (from_click or not _can_apply("weed_pull", cell, resolved.equipment)):
+	if resolved.action == "weed_pull" and not can_pull_weed(cell):
 		return false
 	return _start_resolved(cell, resolved)
 
@@ -629,7 +636,7 @@ func action_hint() -> String:
 	if _player.is_moving:
 		return tr("이동을 멈추면 작업할 농지가 표시됩니다.")
 	if _grid.has_weed(selected_cell):
-		return tr("Space · 잡초 뽑기")
+		return tr("클릭 / Space · 잡초 뽑기")
 	if uses_boundary_target(selected_cell):
 		if tool.supported_actions.has("place_fence"):
 			var reason: String = _grid.fence_placement_error(_player.occupied_cell(), selected_cell)

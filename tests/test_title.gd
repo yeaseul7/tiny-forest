@@ -357,11 +357,26 @@ func run() -> void:
 	farm = current_scene
 	menu = farm.get_node("HUD/Controls")
 	await process_frame
+	var track: AudioStreamPlayer = farm.get_node("SeasonMusic")
+	if not track.playing:
+		track.play()
+	var playback := track.get_stream_playback()
+	var clock_before: float = farm.calendar.played_seconds
 	tap(KEY_F1)
 	check(paused and menu.get_node("%Guide").is_visible_in_tree(), "필드에서 F1로 일시 정지")
 	click(menu.get_node("%SoundTab"))
 	await process_frame
+	menu.get_node("%SoundPanel/Rows/MusicRow/Volume").value = 65
+	check(track.playing and not track.stream_paused and track.get_stream_playback() == playback
+			and is_equal_approx(AudioServer.get_bus_volume_linear(AudioServer.get_bus_index(&"Music")), 0.65), "설정에서 같은 배경음 재생 중 즉시 음량 변경")
+	check(farm.get_node("MorningBirds").can_process() and not farm.get_node("PlantingSound").can_process()
+			and farm.calendar.played_seconds == clock_before, "설정에서 환경음만 계속 재생하고 농장 시간과 작업은 정지")
 	menu.get_node("%SoundPanel/Rows/EffectsRow/Volume").value = 70
+	check(menu.get_node("EffectPreview").playing and not menu.get_node("EffectPreview").stream_paused, "효과음 변경 시 바로 미리 듣기")
+	menu.close_help()
+	check(not paused and track.get_stream_playback() == playback and track.process_mode == Node.PROCESS_MODE_INHERIT, "설정 종료 후 재시작 없이 음악 유지 및 일시 정지 규칙 복원")
+	playback = null
+	tap(KEY_F1)
 	check(paused and is_equal_approx(AudioServer.get_bus_volume_linear(AudioServer.get_bus_index(&"Effects")), 0.70), "일시 정지 중 효과음 변경")
 	farm._save_enabled = false
 	click(menu.get_node("%SaveAndTitle"))

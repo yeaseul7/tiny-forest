@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/plant31.png" id="plant"]
+
+[node name="Furnishings" type="Node2D"]
+y_sort_enabled = true
+texture_filter = 1
+
+[node name="Plant" type="Sprite2D" parent="."]
+position = Vector2(199, 157)
+texture = ExtResource("plant")
+centered = false
+offset = Vector2(-15, -36)
+metadata/shadow_size = Vector2(31, 6)

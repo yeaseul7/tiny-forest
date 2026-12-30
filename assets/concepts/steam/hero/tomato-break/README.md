@@ -22,9 +22,9 @@
 - [왼팔 원화](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/tomato-break/snack-source.png)는 같은 영역을 참조해 뒤에서 본 크림색 소매와 손을 투명 배경에 4열 2행으로 제작했다. 첫 줄은 토마토가 줄어드는 네 단계이고 둘째 줄은 이전 동작의 제작 기록이다.
 - 내장 ImageGen으로 생성하고 Godot에서 배경과 가림 영역 분리, 최근접 축소, 알파 정리, 어깨 기준점 정렬을 거쳤다. [실행 리소스](../../../../ui/title/)와 [재생 규격](../../../../ui/README.md)은 메인 화면 전용이다.
 
-## 메인 화면 동작 수정
+## 이전 메인 화면 동작 제작 기록
 
 - [몸과 소품](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/tomato-break/bench-parts-source.png)에서 등과 엉덩이, 머리채, 오른팔, 가죽 주머니를 분리했다. 주머니의 안쪽과 앞감을 따로 배치해 손이 들어갔다 나오도록 했다.
 - [던지기 준비](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/tomato-break/throw-poses-source.png), [손 펴기](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/tomato-break/throw-hands-source.png), [팔 내리기](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/tomato-break/lower-hand-source.png)는 다섯 손가락이 펼쳐지는 모습과 팔꿈치를 굽혔다 펴는 과정을 담는다.
 - [토마토 꺼내기](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/tomato-break/pocket-poses-source.png)는 주머니에서 열매를 쥐고 입까지 올리는 중간 자세에 사용한다.
-- [시트](../../../../ui/title/tomato_arms.png)의 0~3번은 먹기, 4~6번은 던진 뒤 팔을 내리는 모습, 7~10번은 주머니에서 꺼내기, 11~12번은 던지기 직전 자세다.
+- 이전 시트의 0~3번은 먹기, 4~6번은 던진 뒤 팔을 내리는 모습, 7~10번은 주머니에서 꺼내기, 11~12번은 던지기 직전 자세였다. [현재 메인 화면](../../../../../game/title_farm.tscn)에서는 이 동작을 사용하지 않는다.

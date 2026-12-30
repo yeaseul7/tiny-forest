@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://features/interiors/headman.tscn" id="decor"]
 [ext_resource type="Script" path="res://features/greeting/headman_room.gd" id="room"]
 [ext_resource type="Texture2D" path="res://assets/structures/headman_room.png" id="background"]
 [ext_resource type="Texture2D" path="res://assets/npcs/village_headman.png" id="host"]
@@ -52,6 +53,7 @@ mouse_filter = 2
 texture_filter = 1
 color = Color(0.045, 0.028, 0.02, 1)
 script = ExtResource("room")
+furnishings_scene = ExtResource("decor")
 
 [node name="Layout" type="Node2D" parent="."]
 
@@ -64,7 +66,7 @@ texture = ExtResource("background")
 y_sort_enabled = true
 
 [node name="Host" type="Sprite2D" parent="Layout/Actors"]
-position = Vector2(130, 93)
+position = Vector2(127, 102)
 texture = ExtResource("host")
 centered = false
 offset = Vector2(-24, -105)

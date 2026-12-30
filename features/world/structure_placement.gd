@@ -201,12 +201,41 @@ func _points_at_woody_house() -> bool:
 
 func _points_at_couple_door() -> bool:
 	var home = player.grid.couple_home
-	return _points_at_door(home.door_foot(), home.HOUSE_SCALE.x, home.HOUSE_SCALE.y)
+	return home.lot.has_area() and _points_at_door(home.door_foot(), home.HOUSE_SCALE.x, home.HOUSE_SCALE.y, true)
 
-func _points_at_door(door: Vector2, house_scale: float, height_scale: float = 0.0) -> bool:
+# 부부네는 대문 중심이 현관보다 왼쪽이고 평상에 앉은 두 사람의 발도 길에 걸친다.
+func _on_porch(door: Vector2, walking: bool, couple := false) -> bool:
 	var grid: RefCounted = player.grid
-	var porch := Rect2(door + Vector2(-0.5, 0) * grid.tile_size, Vector2(1.0, 1.1) * grid.tile_size)
-	if not porch.has_point(player.position) or grid.crosses_fence(player.position, door):
+	var offset: Vector2 = (player.position - door) / grid.tile_size
+	var left := -0.55
+	if couple:
+		left = (grid.couple_home.gate_foot().x - door.x) / grid.tile_size - 0.08
+	var depth := (0.56 if couple else 0.25) if walking else 1.1
+	return offset.x >= left and offset.x <= 0.55 and offset.y >= -0.4 and offset.y <= depth and not grid.crosses_fence(player.position, door)
+
+func walk_in_door() -> StringName:
+	if not _in_field or editing or active() or work.is_working():
+		return &""
+	var grid: RefCounted = player.grid
+	if grid.cabin_lot.has_area() and _on_porch(grid.cabin_door, true):
+		return &"cabin"
+	if grid.couple_home.lot.has_area() and _on_porch(grid.couple_home.door_foot(), true, true):
+		return &"couple_home"
+	if grid.grandmother_home.lot.has_area() and _on_porch(grid.grandmother_home.door, true):
+		return &"grandmother_home"
+	if grid.woody_lot.has_area() and _on_porch(grid.woody_door, true):
+		return &"woody_home"
+	if grid.headman_lot.has_area() and _on_porch(grid.headman_door, true):
+		var visit = farm.get_node("Headman/Visit")
+		if visit.place == visit.Place.HOME:
+			return &"headman_home"
+	if not shopkeeper_away and grid.shop_bounds.has_area() and _on_porch(grid.shop_door, true):
+		return &"shop"
+	return &""
+
+func _points_at_door(door: Vector2, house_scale: float, height_scale: float = 0.0, couple := false) -> bool:
+	var grid: RefCounted = player.grid
+	if not _on_porch(door, false, couple):
 		return false
 	if not using_mouse():
 		return player.facing == Vector2i.UP
@@ -230,7 +259,7 @@ func field_action(aim: Vector2i, work_cell: Vector2i) -> StringName:
 	if not active():
 		if grid.cabin_lot.has_area() and _points_at_door(grid.cabin_door, grid.cabin_scale):
 			return &"cabin"
-		if grid.couple_home.lot.has_area() and _points_at_couple_door():
+		if _points_at_couple_door():
 			return &"couple_home"
 		if grid.grandmother_home.lot.has_area() and _points_at_door(grid.grandmother_home.door, 1.0):
 			return &"grandmother_home"
@@ -304,7 +333,7 @@ func confirm() -> void:
 	var target := target_cell()
 	if inventory.selected_id() == Grid.FENCE_ITEM:
 		# 울타리는 설치 작업이 완료될 때 Tilling에서 차감한다.
-		work.try_start(true)
+		work.try_start()
 		return
 	if not player.stamina.can_afford(player.stamina.PLACE):
 		return

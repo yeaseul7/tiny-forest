@@ -25,7 +25,6 @@ func configure_display(tile_size: int) -> void:
 
 func _apply_layout() -> void:
 	material = _front_alignment
-	_front_alignment.set_shader_parameter("align_front", animation in [&"idle_down", &"walk_down", &"sit_ground"])
 	if sprite_frames == null or not sprite_frames.has_animation(animation):
 		return
 	# animation_changed 시점에는 새 애니메이션에 이전 작업의 프레임 번호가 남아 있을 수 있다.
@@ -39,6 +38,9 @@ func _apply_layout() -> void:
 	offset = texture.get_size() / 2.0 - (art.work_foot if working else art.idle_foot)
 	var size := texture.get_size()
 	var origin := offset - size / 2.0
+	# 수확과 밀기처럼 여러 시트를 섞어 쓰는 동작도 실제 원본 프레임의 기준점을 따른다.
+	var anchor: Vector2 = texture.get_meta(&"face_anchor", -origin)
+	_front_alignment.set_shader_parameter("face_anchor", origin + anchor)
 	_front_alignment.set_shader_parameter("frame_bounds", Vector4(origin.x, origin.y, size.x, size.y))
 
 
@@ -86,5 +88,5 @@ func pose_tree_grip(direction: Vector2i, tree_foot: Vector2) -> float:
 	var lean := sin((float(frame) + frame_progress) * PI)
 	if direction == Vector2i.LEFT:
 		lean = -lean
-	skew = lean * 0.035
+	skew = lean * 0.018
 	return lean

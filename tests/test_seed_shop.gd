@@ -498,10 +498,9 @@ func run() -> void:
 	work.cancel()
 	player.position = grid.shop_door
 	Input.action_press("move_up")
-	scene._process(1.0 / 60.0)
+	player._physics_process(1.0 / 60.0)
 	Input.action_release("move_up")
-	check(not player.greeting_open and not room.visible and not scene.get_node("HouseEntry").mask.visible, "현관에서 위로 걸어도 Space 없이는 들어가지 않음")
-	tap(KEY_SPACE)
+	check(player.greeting_open and not room.visible and scene.get_node("HouseEntry").mask.visible, "현관에서 위로 걸으면 바로 입장 시작")
 	check(player.greeting_open and not shop.visible, "현관을 누르면 대화 대신 실내로 전환")
 	await scene.get_node("HouseEntry").finished
 	check(room.visible and room.is_physics_processing() and not shop.visible, "남쪽 출입문에서 탐색 시작")

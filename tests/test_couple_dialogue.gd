@@ -321,7 +321,7 @@ func check_meal(before_meal: Vector2, bring_chest: bool) -> void:
 		key(KEY_ENTER)
 		check(game.affinity.score("eunju") == 2 and game.affinity.score("seongho") == 2, "빈손으로 방문해도 두 사람의 호감도 유지")
 	check(not game.active_request.get_node("Content/Dinner").visible, "선물 결정 후 의뢰 정리")
-	check(not room.get_node("Layout/TableVase").visible, "새 식사에서는 기존 꽃병 없음")
+	check(not room.table_vase.visible, "새 식사에서는 기존 꽃병 없음")
 	var answer := "installation" if bring_chest else "none"
 	for i in Dialogue.GIFT_REPLIES[answer].size():
 		check_story([Dialogue.EUNJU, Dialogue.GIFT_REPLIES[answer]], i, "선물에 맞는 인사")

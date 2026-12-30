@@ -1,0 +1,124 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/double104.png" id="double"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/photo36.png" id="photo"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/sink98.png" id="sink"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/rice25.png" id="rice"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/dishes69.png" id="dishes"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/shelf57.png" id="shelf"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/basket54.png" id="basket"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/geranium34.png" id="geranium"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/dining91.png" id="dining"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/meal30.png" id="meal"]
+[ext_resource type="Texture2D" path="res://assets/structures/wildflower_vase.png" id="vase"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/red35.png" id="red"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/blue35.png" id="blue"]
+
+[node name="Furnishings" type="Node2D"]
+y_sort_enabled = true
+texture_filter = 1
+
+[node name="Double" type="Sprite2D" parent="."]
+position = Vector2(105, 192)
+texture = ExtResource("double")
+centered = false
+offset = Vector2(-52, -90)
+metadata/footprint = Vector2(98, 70)
+metadata/shadow_size = Vector2(104, 17)
+
+[node name="Photo" type="Sprite2D" parent="."]
+position = Vector2(92, 73)
+texture = ExtResource("photo")
+centered = false
+offset = Vector2(-18, -39)
+
+[node name="Sink" type="Sprite2D" parent="."]
+position = Vector2(354, 176)
+texture = ExtResource("sink")
+centered = false
+offset = Vector2(-49, -70)
+metadata/footprint = Vector2(92, 32)
+metadata/shadow_size = Vector2(98, 17)
+
+[node name="Rice" type="Sprite2D" parent="Sink"]
+position = Vector2(-23, -51)
+texture = ExtResource("rice")
+centered = false
+offset = Vector2(-12, -26)
+metadata/shadow_size = Vector2(25, 5)
+
+[node name="Dishes" type="Sprite2D" parent="."]
+position = Vector2(443, 176)
+texture = ExtResource("dishes")
+centered = false
+offset = Vector2(-34, -72)
+metadata/footprint = Vector2(63, 30)
+metadata/shadow_size = Vector2(69, 13)
+
+[node name="Shelf" type="Sprite2D" parent="."]
+position = Vector2(415, 83)
+texture = ExtResource("shelf")
+centered = false
+offset = Vector2(-28, -49)
+
+[node name="Basket" type="Sprite2D" parent="."]
+position = Vector2(428, 228)
+texture = ExtResource("basket")
+centered = false
+offset = Vector2(-27, -41)
+metadata/footprint = Vector2(48, 25)
+metadata/shadow_size = Vector2(54, 10)
+
+[node name="Geranium" type="Sprite2D" parent="."]
+position = Vector2(184, 169)
+texture = ExtResource("geranium")
+centered = false
+offset = Vector2(-17, -42)
+metadata/footprint = Vector2(28, 17)
+metadata/shadow_size = Vector2(34, 6)
+
+[node name="Dining" type="Sprite2D" parent="."]
+position = Vector2(128, 271)
+texture = ExtResource("dining")
+centered = false
+offset = Vector2(-45, -54)
+metadata/footprint = Vector2(85, 38)
+metadata/shadow_size = Vector2(91, 17)
+
+[node name="Meal" type="Sprite2D" parent="Dining"]
+position = Vector2(-23, -37)
+texture = ExtResource("meal")
+centered = false
+offset = Vector2(-15, -28)
+metadata/shadow_size = Vector2(30, 6)
+
+[node name="Meal2" type="Sprite2D" parent="Dining"]
+position = Vector2(22, -37)
+texture = ExtResource("meal")
+centered = false
+offset = Vector2(-15, -28)
+metadata/shadow_size = Vector2(30, 6)
+
+[node name="Vase" type="Sprite2D" parent="Dining"]
+visible = false
+position = Vector2(-1, -47)
+texture = ExtResource("vase")
+centered = false
+offset = Vector2(-9, -27)
+metadata/shadow_size = Vector2(18, 4)
+
+[node name="Red" type="Sprite2D" parent="."]
+position = Vector2(55, 258)
+texture = ExtResource("red")
+centered = false
+offset = Vector2(-17, -32)
+metadata/footprint = Vector2(29, 30)
+metadata/shadow_size = Vector2(35, 7)
+
+[node name="Blue" type="Sprite2D" parent="."]
+position = Vector2(203, 258)
+texture = ExtResource("blue")
+centered = false
+offset = Vector2(-17, -32)
+metadata/footprint = Vector2(29, 30)
+metadata/shadow_size = Vector2(35, 7)

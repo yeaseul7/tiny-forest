@@ -3,11 +3,7 @@ extends "res://features/greeting/walk_in_room.gd"
 signal board_requested
 signal inventory_requested
 
-# 원화의 계산대와 매대, 벤치가 차지하는 바닥 영역.
-const COUNTER := Rect2(83, 98, 91, 44)
-const PRODUCE_STAND := Rect2(177, 99, 95, 31)
-const BENCH := Rect2(234, 119, 44, 77)
-const SERVICE_AREA := Rect2(103, 141, 58, 20)
+const SERVICE_AREA := Rect2(103, 139, 58, 22)
 # 오른쪽 벽 게시판을 읽을 수 있는 채소 매대 앞 통로.
 const BOARD_AREA := Rect2(185, 130, 49, 34)
 const AMBIENT_LINES := [
@@ -25,6 +21,7 @@ const AMBIENT_SEASONS := {
 	"winter": "겨울엔 봄 씨앗 문의가 벌써 와요!",
 }
 
+var festival_use: Callable
 var _board_open := false
 
 func enter() -> void:
@@ -38,9 +35,6 @@ func _physics_process(delta: float) -> void:
 func face_host() -> void:
 	host.start_front_talking()
 	super()
-
-func _can_stand(foot: Vector2) -> bool:
-	return super(foot) and not (COUNTER.has_point(foot) or PRODUCE_STAND.has_point(foot) or BENCH.has_point(foot))
 
 func _near_host() -> bool:
 	return SERVICE_AREA.has_point(guest.position)
@@ -87,5 +81,8 @@ func _input(event: InputEvent) -> void:
 			return
 		if event is InputEventMouse and $Layout/BoardSign.get_global_rect().has_point(event.position):
 			return
+	if is_visible_in_tree() and is_physics_processing() and not _near_host() and not event.is_echo() and festival_use.is_valid() and festival_use.call(event):
+		get_viewport().set_input_as_handled()
+		return
 	if not $RequestCorner/ActiveRequest.covers_pointer(event):
 		super(event)

@@ -1,16 +1,18 @@
 shader_type canvas_item;
 
 #include "res://config/art/object_light.gdshaderinc"
-uniform bool align_front;
+uniform vec2 face_anchor;
 
-// 정면 시트의 두 눈 중심은 발 기준점보다 오른쪽으로 원본 0.5px에 있다.
-// 화면에서 그 중심을 픽셀 경계에 맞춰 양쪽 눈이 같은 너비로 샘플링되게 한다.
+// 발이 고정된 시트에서도 얼굴은 자세에 따라 이동한다. 눈높이를 화면의 정수
+// 픽셀로 맞춰 비정수 배율에서 같은 얼굴이 매번 같은 픽셀로 표시되게 한다.
 void vertex() {
 	frame_position = (VERTEX - frame_bounds.xy) / frame_bounds.zw;
-	if (align_front) {
-		mat4 to_screen = CANVAS_MATRIX * MODEL_MATRIX;
-		float center = to_screen[3].x + 0.5 * to_screen[0].x;
-		VERTEX.x += (round(center) - center) / to_screen[0].x;
+	mat4 to_screen = CANVAS_MATRIX * MODEL_MATRIX;
+	mat2 basis = mat2(to_screen[0].xy, to_screen[1].xy);
+	if (abs(determinant(basis)) > 0.0001) {
+		// 세로는 정면 대기 눈높이를 원점으로 둬 대기 시의 발선과 표본을 유지한다.
+		vec2 eye = to_screen[3].xy + basis * (face_anchor + vec2(0.0, 40.0));
+		VERTEX += inverse(basis) * (round(eye) - eye);
 	}
 }
 

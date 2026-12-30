@@ -5,6 +5,18 @@
   "archived_ui_design_reference": "assets/concepts/ui-design-system/reference.jpeg",
   "concepts": [
     {
+      "path": "assets/concepts/cursors/approved.png",
+      "size": [
+        1774,
+        887
+      ],
+      "source": "내장 ImageGen · exec-fd3c16f8-92ef-44d5-a6d6-650e1a8bfb8a.png",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "사용자가 농장과 가방 커서 시안의 32px 버전 적용 요청",
+      "status": "새싹 화살표와 작업 장갑 마우스 커서 원화",
+      "sha256": "95653bae8c56a3b74624a533e695822ac2b63b46b81cd32c7b212b629c483859"
+    },
+    {
       "path": "assets/concepts/grandmother/kennel-source.png",
       "size": [
         1402,
@@ -559,6 +571,18 @@
       "approval": "부엽토와 특품 과일 5종 클래식 픽셀아트 제작·적용 요청",
       "source": "ImageGen · 33차 부엽토와 특품 과일 원화",
       "status": "33차 부엽토와 특품 과일 클래식 픽셀아트"
+    },
+    {
+      "path": "assets/concepts/character-style/farmer-back-hair.png",
+      "size": [
+        26,
+        26
+      ],
+      "source": "내장 ImageGen · exec-6a1d960f-16b2-4cd5-baa6-8d46fe8cda3e.png · 원본 SHA-256 3cbb082a0836b813c914334ca5429322835588af0b29a4184ca7de99004c2fe9 · 대기 정면·후면과 마을 시안 참조 · 알파 128 기준 정리, 투명 여백 제거 후 최근접 축소",
+      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
+      "approval": "사용자 요청 · 주인공 뒷머리의 꼬인 음영 수정",
+      "status": "위쪽을 보는 주인공의 공통 뒷머리",
+      "sha256": "8922faaef6c966a8a164217eef38a9a097248f80d5c07f10e6f93218e5308e68"
     }
   ],
   "archived_titles": [
@@ -5514,36 +5538,6 @@
       "mode": "RGBA"
     },
     {
-      "path": "assets/ui/title/tomato_arms.png",
-      "size": [
-        1664,
-        160
-      ],
-      "source": "assets/concepts/steam/hero/tomato-break/snack-source.png, throw-poses-source.png, throw-hands-source.png, lower-hand-source.png, pocket-poses-source.png · Godot 프레임 정렬과 분리 · assets/ui/README.md",
-      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
-      "approval": "사용자 요청으로 메인 화면에 적용 · 새 동작 검토 전",
-      "status": "메인 화면 · 먹기, 던지기와 주머니 동작 · 128×160px 13칸 · tomato_arms.tres",
-      "sha256": "e3efa3e293d3d23c178dd2a407bec7420ccdb32128dcc794c040e698d049c84d",
-      "category": "ui",
-      "alpha": "hard",
-      "mode": "RGBA"
-    },
-    {
-      "path": "assets/ui/title/tomato_stem.png",
-      "size": [
-        23,
-        19
-      ],
-      "source": "assets/concepts/steam/hero/tomato-break/snack-source.png · 최근접 축소 및 레이어 분리 · assets/ui/README.md",
-      "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 보유 에셋의 자체 후처리",
-      "approval": "사용자 요청으로 메인 화면에 적용 · 새 동작 검토 전",
-      "status": "메인 화면 · 밭으로 던지는 토마토 꼭지",
-      "sha256": "ecce35e48b39a2a91b10390cbe72ac85afd0ba87bfc8be9ad2eb9b509f2a1410",
-      "category": "ui",
-      "alpha": "hard",
-      "mode": "RGBA"
-    },
-    {
       "path": "assets/effects/life/kiln_coals.png",
       "size": [
         14,
@@ -5652,16 +5646,16 @@
       "path": "assets/structures/starter_cabin/kitchen.png",
       "category": "structures",
       "size": [
-        121,
-        91
+        68,
+        63
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "assets/concepts/village-rooms/kitchen.png",
+      "source": "ImageGen · 기존 starter_cabin/kitchen.png 분리 · SHA256 fe73c5e9d077090109107de06bc1d3475f8c3b9db2193d3b300b9398dcf93f7c",
       "license": "Tiny Forest용 ImageGen 생성 원화",
-      "approval": "마을 화풍 승인 및 8차 진행 요청",
-      "status": "양쪽 벽에 배치하는 주방과 아궁이",
-      "sha256": "fe73c5e9d077090109107de06bc1d3475f8c3b9db2193d3b300b9398dcf93f7c"
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "주방 · 조리대",
+      "sha256": "9ada7a0213c4c6be8b489ad93c4129e5b821de70f3a320992a9d272df240ee30"
     },
     {
       "path": "assets/structures/starter_cabin/pot.png",
@@ -5831,14 +5825,14 @@
     {
       "path": "assets/structures/woody_blueprint.png",
       "size": [
-        81,
-        37
+        57,
+        39
       ],
-      "source": "assets/concepts/woody-blueprint/cream-small.png · 목공소 배경 기준 가로 48px",
-      "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
-      "approval": "크림색 A안 가로 25% 축소 적용 사용자 승인",
-      "status": "우디 목공소 집 설계도",
-      "sha256": "8e910e9bb9fbbc5f61db95e0ebe14983fec5d852263caec3a9c8efca5b45c8b4",
+      "source": "ImageGen · trades.png · SHA256 b768cd50006686c69fde425fd79f19dc7a75fb5d5feca84c5ceccb0611bd0b6a",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 건축도면",
+      "sha256": "2831f78af23deaec6f978fc42ac9f427e3a2b5ab33f57a8e6e96c10ec69ff2d7",
       "category": "structures",
       "alpha": "hard",
       "mode": "RGBA"
@@ -6912,16 +6906,16 @@
       "path": "assets/structures/grandmother_room.png",
       "category": "structures",
       "size": [
-        384,
-        256
+        504,
+        336
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "assets/concepts/village-rooms/grandmother_room.png",
+      "source": "ImageGen · frames.png · SHA256 8cbc1a8cf6878c52b3a24dec7a382ecfd0657ecb850a0072ad24ed9e0531de24",
       "license": "Tiny Forest용 ImageGen 생성 원화",
-      "approval": "마을 화풍 승인 및 8차 진행 요청",
-      "status": "게임 적용",
-      "sha256": "d045adea6cd08aafd7466e4eb668c660eef55a3fc6c7582dbd45257f653d2c7b"
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "순덕 할머니 댁 · 빈 벽과 바닥. 가구·소품은 별도 배치",
+      "sha256": "a8b7a1a9a70b0be90b68766e2c75a7bdf1429dcca62e76a5857e05888af72aa5"
     },
     {
       "path": "assets/structures/grandmother_house.png",
@@ -6997,7 +6991,12 @@
       "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
       "approval": "7인 정면 승인 및 걷기·고유 동작 적용 요청",
       "status": "게임 적용 · fire_cook",
-      "sha256": "9b3d1e04795b60daee009aefd0291a7dafe9794b092d9eb5d1a6c949deef33be"
+      "sha256": "53a18f3920829e29d028f8dcff5af910ca350eeaa0ae9432c09bf2d78982f0e5",
+      "idle_alignment": {
+        "source": "assets/player/c_farmer/movement.png",
+        "previous_sha256": "9b3d1e04795b60daee009aefd0291a7dafe9794b092d9eb5d1a6c949deef33be",
+        "approval": "사용자 요청 · 기존 대기 얼굴로 전 동작 정렬, 손과 발 접점 유지"
+      }
     },
     {
       "path": "assets/items/cooking/roast_winter_carrot.png",
@@ -7320,20 +7319,27 @@
         1760,
         440
       ],
-      "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · sundeok-0.png, sundeok-1.png, sundeok-2.png, sundeok-3.png",
+      "source": "내장 ImageGen · Tiny Forest B안 정면 픽셀 초상화 · exec-3226abee-5524-4452-8850-86ad0fccd8c6.png · 2열 2행 4칸을 가로 순서로 분리하고 기본 자세에 표정 영역 정렬",
       "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
-      "approval": "사용자가 이장님 B안과 순덕 할머니 파마머리를 포함한 전체 대화 초상화 32종의 게임 적용을 승인 · 원본 해상도를 유지하고 표시할 때만 축소",
+      "approval": "사용자가 주인공·이장님·우디 B안 선택 후 나머지 주민까지 기존 표정 종류를 유지해 실제 게임에 적용하도록 요청",
       "status": "순덕 할머니 · 짧은 은회색 파마와 꽃자수 조끼 · 440×440px 4칸, 왼쪽부터 미소·반가움·걱정·회상",
-      "sha256": "087a7354575695265c216e4b964bed07067994706dc24893c786e18d569a588e",
+      "sha256": "aa9b7b7cb1f24bdccf9383a296a415c4301bd09a4c6679961c309756adc1bdb2",
       "category": "npcs",
       "mode": "RGBA",
       "alpha": "hard",
       "source_sha256": [
-        "1956c63b382bac8500838b8fb17039c975ff0e1706a101af9a5e94644a1fb808",
-        "f5a90f790e39b3d0b33c4a2e3ae6247e3854ac681edcd8c50ba5d85b040dd7a7",
-        "cfdc8c86cc0ecc45892aaddb4d6223fcce527c0717c23a78cc1999d63cddfbfd",
-        "95cb2141b4df0c78d1205ef9347d46a3ed8928b0c6ddaf8c6b797ba089e562e9"
-      ]
+        "b2583c2353f1183d4579cd6b98126eef8d36863805be63ec412003f030aaf9e5"
+      ],
+      "previous_art": {
+        "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · sundeok-0.png, sundeok-1.png, sundeok-2.png, sundeok-3.png",
+        "sha256": "087a7354575695265c216e4b964bed07067994706dc24893c786e18d569a588e",
+        "source_sha256": [
+          "1956c63b382bac8500838b8fb17039c975ff0e1706a101af9a5e94644a1fb808",
+          "f5a90f790e39b3d0b33c4a2e3ae6247e3854ac681edcd8c50ba5d85b040dd7a7",
+          "cfdc8c86cc0ecc45892aaddb4d6223fcce527c0717c23a78cc1999d63cddfbfd",
+          "95cb2141b4df0c78d1205ef9347d46a3ed8928b0c6ddaf8c6b797ba089e562e9"
+        ]
+      }
     },
     {
       "path": "assets/npcs/sundeok_side.png",
@@ -7892,61 +7898,61 @@
       "path": "assets/structures/starter_cabin/interior.png",
       "category": "structures",
       "size": [
-        384,
-        256
+        504,
+        336
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "assets/concepts/village-rooms/starter_cabin.png",
+      "source": "ImageGen · frames.png · SHA256 8cbc1a8cf6878c52b3a24dec7a382ecfd0657ecb850a0072ad24ed9e0531de24",
       "license": "Tiny Forest용 ImageGen 생성 원화",
-      "approval": "마을 화풍 승인 및 8차 진행 요청",
-      "status": "완공 주택 실내와 중앙 출입구",
-      "sha256": "554b34d51f387bdef12fdaf9fc0ea5aa8a68a114dd2d172f7e6826982e42a4c6"
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "주인공 집 · 빈 벽과 바닥. 가구·소품은 별도 배치",
+      "sha256": "396badd63a273799ff1498bcae0aa297b09147ef35655c19bcdc9391659e1859"
     },
     {
       "path": "assets/structures/woody_room.png",
       "category": "structures",
       "size": [
-        384,
-        256
+        504,
+        336
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "assets/concepts/village-rooms/woody_room.png",
+      "source": "ImageGen · frames.png · SHA256 8cbc1a8cf6878c52b3a24dec7a382ecfd0657ecb850a0072ad24ed9e0531de24",
       "license": "Tiny Forest용 ImageGen 생성 원화",
-      "approval": "마을 화풍 승인 및 8차 진행 요청",
-      "status": "우디 실내 배경. 기존 작업대, 싱크대, 공구판과 서랍 없는 책상 위의 미완성 강아지 집을 표시한다. 주민과 손님은 별도 스프라이트.",
-      "sha256": "38a3022bcafe9a48aa0dfeaaeb9d30ba674c254b30b216d8df0d27016b6cd2c9"
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "우디 목공소 · 빈 벽과 바닥. 가구·소품은 별도 배치",
+      "sha256": "7d5e4be37215f94ed89ba8c51ea5ddf591be84615d3444aff6294da80f847c82"
     },
     {
       "path": "assets/structures/shop_room.png",
       "category": "structures",
       "size": [
-        384,
-        300
+        504,
+        394
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "assets/concepts/village-rooms/shop_room.png",
+      "source": "ImageGen · frames.png · SHA256 8cbc1a8cf6878c52b3a24dec7a382ecfd0657ecb850a0072ad24ed9e0531de24",
       "license": "Tiny Forest용 ImageGen 생성 원화",
-      "approval": "마을 화풍 승인 및 8차 진행 요청",
-      "status": "상점 실내 배경과 계산대 가림 영역. 상점 주인은 기존 별도 PNG로 표시.",
-      "sha256": "4f41a747144f637b860433d587808e83094b18b0224d591cc181637c636c748f"
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "농장 상점 · 빈 벽과 바닥. 가구·소품은 별도 배치",
+      "sha256": "aec2ee277f93a45e45c934689ae1e93525759382ad39c6968b7bf964efab05cc"
     },
     {
       "path": "assets/structures/headman_room.png",
       "category": "structures",
       "size": [
-        384,
-        256
+        504,
+        336
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "assets/concepts/village-rooms/headman_room.png",
+      "source": "ImageGen · frames.png · SHA256 8cbc1a8cf6878c52b3a24dec7a382ecfd0657ecb850a0072ad24ed9e0531de24",
       "license": "Tiny Forest용 ImageGen 생성 원화",
-      "approval": "마을 화풍 승인 및 8차 진행 요청",
-      "status": "찻장, 옷장, 소파, 접은 이불, 소반과 방석 두 개를 배치한 이장님 댁 실내 배경.",
-      "sha256": "2e225a5578a0db116da79273355f40bfa51680fc45dd4eec5b1f5a2277d445ec"
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "이장님 댁 · 빈 벽과 바닥. 가구·소품은 별도 배치",
+      "sha256": "fa71fefd753f3abb59b012304a91046e069b9dd03ca012c34368cf0442606f04"
     },
     {
       "path": "assets/structures/headman_house.png",
@@ -8022,17 +8028,24 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · seongho-0.png, seongho-1.png, seongho-2.png, seongho-3.png",
+      "source": "내장 ImageGen · Tiny Forest B안 정면 픽셀 초상화 · exec-e3bfce32-46dc-407e-8db9-e7bc6919fe91.png · 2열 2행 4칸을 가로 순서로 분리하고 기본 자세에 표정 영역 정렬",
       "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
-      "approval": "사용자가 이장님 B안과 순덕 할머니 파마머리를 포함한 전체 대화 초상화 32종의 게임 적용을 승인 · 원본 해상도를 유지하고 표시할 때만 축소",
+      "approval": "사용자가 주인공·이장님·우디 B안 선택 후 나머지 주민까지 기존 표정 종류를 유지해 실제 게임에 적용하도록 요청",
       "status": "성호 · 440×440px 4칸, 왼쪽부터 미소·웃음·머쓱함·농담",
-      "sha256": "04d62769d9af4c47307082ff874de2b1c746366ad60a8e384d4d18fbeaa8429c",
+      "sha256": "e9ff4a9bb9c1aac4ce5512c04ccbbf775b954f7320f4c3e8aa65ad52f66fdec7",
       "source_sha256": [
-        "03c71e6712ef4c734b4a9c30742c955f2b2f05245efc66fbed04022fbc237dc8",
-        "13582f19f895389c16e5a212b929502b27791760bbb1425f90a1ce2c192f50c2",
-        "f0266e02df43440929f7c9392f6dd836bc8fcb1caf58ccbd8705927a6111adb5",
-        "69d29cde7379b8d6057502e942bba625d64f66ff7af12b55b6a663bc235338c7"
-      ]
+        "5a0fb22b9d3dbd03a314207818e7e503a9656088da67739e03f99d532d89bcad"
+      ],
+      "previous_art": {
+        "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · seongho-0.png, seongho-1.png, seongho-2.png, seongho-3.png",
+        "sha256": "04d62769d9af4c47307082ff874de2b1c746366ad60a8e384d4d18fbeaa8429c",
+        "source_sha256": [
+          "03c71e6712ef4c734b4a9c30742c955f2b2f05245efc66fbed04022fbc237dc8",
+          "13582f19f895389c16e5a212b929502b27791760bbb1425f90a1ce2c192f50c2",
+          "f0266e02df43440929f7c9392f6dd836bc8fcb1caf58ccbd8705927a6111adb5",
+          "69d29cde7379b8d6057502e942bba625d64f66ff7af12b55b6a663bc235338c7"
+        ]
+      }
     },
     {
       "path": "assets/portraits/farmer_thought.png",
@@ -8043,17 +8056,24 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · farmer-0.png, farmer-1.png, farmer-2.png, farmer-3.png",
+      "source": "내장 ImageGen · Tiny Forest B안 정면 픽셀 초상화 · exec-1653475c-334f-4d02-9fd6-ad5034f82287.png · 2열 2행 4칸을 가로 순서로 분리하고 기본 자세에 표정 영역 정렬",
       "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
-      "approval": "사용자가 이장님 B안과 순덕 할머니 파마머리를 포함한 전체 대화 초상화 32종의 게임 적용을 승인 · 원본 해상도를 유지하고 표시할 때만 축소",
-      "status": "주인공 · 앞머리와 땋은 머리 수정본 · 440×440px 4칸, 왼쪽부터 기대·기쁨·호기심·생각",
-      "sha256": "bce542c52275d571cc325ba942e7ab8e0c1f617059dd62c02bbe8b1794c3b790",
+      "approval": "사용자가 주인공·이장님·우디 B안 선택 후 나머지 주민까지 기존 표정 종류를 유지해 실제 게임에 적용하도록 요청",
+      "status": "주인공 · 땋은 머리 · 440×440px 4칸, 왼쪽부터 기대·기쁨·호기심·생각",
+      "sha256": "a919bef36fda2db6ebd4eb31cdbb54811c27d6cc9bc031ed9af0ec6e74ac48e7",
       "source_sha256": [
-        "d9ab6eb8ebb5017c6d043e78d7ae75406bd7eecde5ace4aeab61f05b4e92057f",
-        "9c6e267797ce2781859fc5b26eaccd9c7c498f3394b3317b7952addbf217814c",
-        "db5c4366b76a6d52d5dc2573023335f90be90eb4cc6324209cce3d6ad649882b",
-        "ec485b972cf77f2f2e696f6f3bf28f84f96b9e9091dfaaac7dcdca37c3c8253b"
-      ]
+        "28ac1db30936888af57fa49a1edd9fa2fe658332d3b65e1823ac1ecb33f2385a"
+      ],
+      "previous_art": {
+        "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · farmer-0.png, farmer-1.png, farmer-2.png, farmer-3.png",
+        "sha256": "bce542c52275d571cc325ba942e7ab8e0c1f617059dd62c02bbe8b1794c3b790",
+        "source_sha256": [
+          "d9ab6eb8ebb5017c6d043e78d7ae75406bd7eecde5ace4aeab61f05b4e92057f",
+          "9c6e267797ce2781859fc5b26eaccd9c7c498f3394b3317b7952addbf217814c",
+          "db5c4366b76a6d52d5dc2573023335f90be90eb4cc6324209cce3d6ad649882b",
+          "ec485b972cf77f2f2e696f6f3bf28f84f96b9e9091dfaaac7dcdca37c3c8253b"
+        ]
+      }
     },
     {
       "path": "assets/portraits/eunju.png",
@@ -8064,17 +8084,24 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · eunju-0.png, eunju-1.png, eunju-2.png, eunju-3.png",
+      "source": "내장 ImageGen · Tiny Forest B안 정면 픽셀 초상화 · exec-79ae49ec-e5e2-467a-9903-124ba49dc3a5.png · 2열 2행 4칸을 가로 순서로 분리하고 기본 자세에 표정 영역 정렬",
       "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
-      "approval": "사용자가 이장님 B안과 순덕 할머니 파마머리를 포함한 전체 대화 초상화 32종의 게임 적용을 승인 · 원본 해상도를 유지하고 표시할 때만 축소",
+      "approval": "사용자가 주인공·이장님·우디 B안 선택 후 나머지 주민까지 기존 표정 종류를 유지해 실제 게임에 적용하도록 요청",
       "status": "은주 · 440×440px 4칸, 왼쪽부터 환영·기쁨·서운함·윙크",
-      "sha256": "e4a19afdf49ad4c2becd070e867ac00cb4e40d86acc5b1ca796163bbcd407f14",
+      "sha256": "ea000442a519cfbf2983860aa7229cf85526f207f1f3b589f1d5b352bb4e592a",
       "source_sha256": [
-        "ef2eede974e88c917ef116311f0fa234adb7d159e0a563a77b14a456cc874e7f",
-        "eda93ebcc2871ff24b3717700bfde3d9df61d8eb2e567bbc236db0e803fc8606",
-        "e26838bbf4f97251f9c8bcc9c5d79de4903ac879678c33516fb56fd90e0afe24",
-        "ecef4ad5c464c3f1e807ef7cb81cd91f79fb7a528249e5e3b6fdbf667965e729"
-      ]
+        "579b7d359a590789a60aaeeb99c466343f82e037bcb3757523d83a3ce0c1c6e0"
+      ],
+      "previous_art": {
+        "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · eunju-0.png, eunju-1.png, eunju-2.png, eunju-3.png",
+        "sha256": "e4a19afdf49ad4c2becd070e867ac00cb4e40d86acc5b1ca796163bbcd407f14",
+        "source_sha256": [
+          "ef2eede974e88c917ef116311f0fa234adb7d159e0a563a77b14a456cc874e7f",
+          "eda93ebcc2871ff24b3717700bfde3d9df61d8eb2e567bbc236db0e803fc8606",
+          "e26838bbf4f97251f9c8bcc9c5d79de4903ac879678c33516fb56fd90e0afe24",
+          "ecef4ad5c464c3f1e807ef7cb81cd91f79fb7a528249e5e3b6fdbf667965e729"
+        ]
+      }
     },
     {
       "path": "assets/portraits/farm_couple.png",
@@ -8085,18 +8112,21 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · couple-0.png",
+      "source": "내장 ImageGen · Tiny Forest B안 정면 픽셀 초상화 · exec-e3bfce32-46dc-407e-8db9-e7bc6919fe91.png · exec-79ae49ec-e5e2-467a-9903-124ba49dc3a5.png · 성호 1번과 은주 1번 표정을 왼쪽과 오른쪽에 배치",
       "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
-      "approval": "사용자가 이장님 B안과 순덕 할머니 파마머리를 포함한 전체 대화 초상화 32종의 게임 적용을 승인 · 원본 해상도를 유지하고 표시할 때만 축소",
+      "approval": "사용자가 주인공·이장님·우디 B안 선택 후 나머지 주민까지 기존 표정 종류를 유지해 실제 게임에 적용하도록 요청",
       "status": "성호와 은주 · 평소",
-      "sha256": "06dfc9a8f917677170ec9b20877cb30ddd7fc02f50d25c28ee0d295042b80574",
+      "sha256": "7af029e24a3e9dadf10b43e34009b0708c4edccb6c290f3f77e6e60a206ba3cb",
       "previous_art": {
-        "source": "assets/concepts/farm-couple/dialogue-portraits/couple_shared_source.png",
-        "approval": "2026-12-13 사용자가 공동 초상화 시안을 그대로 적용하도록 승인",
-        "sha256": "63fc193cf662a36ea70a958ff1b0eaf4aebc8da263cde8b2f35b917397979769"
+        "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · couple-0.png",
+        "sha256": "06dfc9a8f917677170ec9b20877cb30ddd7fc02f50d25c28ee0d295042b80574",
+        "source_sha256": [
+          "09f027b012f106bcb6a4d9d6387e912caa9e73e30aaf7e686e59ea79910c539f"
+        ]
       },
       "source_sha256": [
-        "09f027b012f106bcb6a4d9d6387e912caa9e73e30aaf7e686e59ea79910c539f"
+        "5a0fb22b9d3dbd03a314207818e7e503a9656088da67739e03f99d532d89bcad",
+        "579b7d359a590789a60aaeeb99c466343f82e037bcb3757523d83a3ce0c1c6e0"
       ]
     },
     {
@@ -8108,14 +8138,22 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · couple-1.png",
+      "source": "내장 ImageGen · Tiny Forest B안 정면 픽셀 초상화 · exec-e3bfce32-46dc-407e-8db9-e7bc6919fe91.png · exec-79ae49ec-e5e2-467a-9903-124ba49dc3a5.png · 성호 2번과 은주 2번 표정을 왼쪽과 오른쪽에 배치",
       "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
-      "approval": "사용자가 이장님 B안과 순덕 할머니 파마머리를 포함한 전체 대화 초상화 32종의 게임 적용을 승인 · 원본 해상도를 유지하고 표시할 때만 축소",
+      "approval": "사용자가 주인공·이장님·우디 B안 선택 후 나머지 주민까지 기존 표정 종류를 유지해 실제 게임에 적용하도록 요청",
       "status": "성호와 은주 · 기쁨",
-      "sha256": "765e54895abd33b741474bdafa711aeae4a3c46d2ab8f93be4c6cda7ea0ea26a",
+      "sha256": "3da1a64b93de2e12f26465704a31fee34e83371f30179343f698cc66e5947f57",
       "source_sha256": [
-        "d73131dae1fd1a83440bf1a0ebab21237d4888437548f54f8765ec79039e1e58"
-      ]
+        "5a0fb22b9d3dbd03a314207818e7e503a9656088da67739e03f99d532d89bcad",
+        "579b7d359a590789a60aaeeb99c466343f82e037bcb3757523d83a3ce0c1c6e0"
+      ],
+      "previous_art": {
+        "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · couple-1.png",
+        "sha256": "765e54895abd33b741474bdafa711aeae4a3c46d2ab8f93be4c6cda7ea0ea26a",
+        "source_sha256": [
+          "d73131dae1fd1a83440bf1a0ebab21237d4888437548f54f8765ec79039e1e58"
+        ]
+      }
     },
     {
       "path": "assets/portraits/farm_couple_disappointed.png",
@@ -8126,14 +8164,22 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · couple-2.png",
+      "source": "내장 ImageGen · Tiny Forest B안 정면 픽셀 초상화 · exec-e3bfce32-46dc-407e-8db9-e7bc6919fe91.png · exec-79ae49ec-e5e2-467a-9903-124ba49dc3a5.png · 성호 3번과 은주 3번 표정을 왼쪽과 오른쪽에 배치",
       "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
-      "approval": "사용자가 이장님 B안과 순덕 할머니 파마머리를 포함한 전체 대화 초상화 32종의 게임 적용을 승인 · 원본 해상도를 유지하고 표시할 때만 축소",
+      "approval": "사용자가 주인공·이장님·우디 B안 선택 후 나머지 주민까지 기존 표정 종류를 유지해 실제 게임에 적용하도록 요청",
       "status": "성호와 은주 · 서운함",
-      "sha256": "546084f70513e02d6e3dac065b99a8a5e6351ed96af234e5684192064110fa05",
+      "sha256": "3e8681faec27f86185d54447d101420df0e44cac2e22bc768b89bdf7d03f6db4",
       "source_sha256": [
-        "1dda31eb0fb4a8440e623f04543d93294b677969597da816c7463db4112dfea5"
-      ]
+        "5a0fb22b9d3dbd03a314207818e7e503a9656088da67739e03f99d532d89bcad",
+        "579b7d359a590789a60aaeeb99c466343f82e037bcb3757523d83a3ce0c1c6e0"
+      ],
+      "previous_art": {
+        "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · couple-2.png",
+        "sha256": "546084f70513e02d6e3dac065b99a8a5e6351ed96af234e5684192064110fa05",
+        "source_sha256": [
+          "1dda31eb0fb4a8440e623f04543d93294b677969597da816c7463db4112dfea5"
+        ]
+      }
     },
     {
       "path": "assets/portraits/farm_couple_playful.png",
@@ -8144,14 +8190,22 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · couple-3.png",
+      "source": "내장 ImageGen · Tiny Forest B안 정면 픽셀 초상화 · exec-e3bfce32-46dc-407e-8db9-e7bc6919fe91.png · exec-79ae49ec-e5e2-467a-9903-124ba49dc3a5.png · 성호 1번과 은주 4번 표정을 왼쪽과 오른쪽에 배치",
       "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
-      "approval": "사용자가 이장님 B안과 순덕 할머니 파마머리를 포함한 전체 대화 초상화 32종의 게임 적용을 승인 · 원본 해상도를 유지하고 표시할 때만 축소",
+      "approval": "사용자가 주인공·이장님·우디 B안 선택 후 나머지 주민까지 기존 표정 종류를 유지해 실제 게임에 적용하도록 요청",
       "status": "성호와 은주 · 장난",
-      "sha256": "5eb5032706223e7c4220185e2b57023863c80316b153307d8c9c53a3dad541b1",
+      "sha256": "f2c5dff800149a3ba8c3155f4937e22227792bfd0053a2dd4f168c61e864250e",
       "source_sha256": [
-        "907a39cfbb391bf453c2cfc227a054b6e6f2ffc7fbac1babbb91b2b56395c06e"
-      ]
+        "5a0fb22b9d3dbd03a314207818e7e503a9656088da67739e03f99d532d89bcad",
+        "579b7d359a590789a60aaeeb99c466343f82e037bcb3757523d83a3ce0c1c6e0"
+      ],
+      "previous_art": {
+        "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · couple-3.png",
+        "sha256": "5eb5032706223e7c4220185e2b57023863c80316b153307d8c9c53a3dad541b1",
+        "source_sha256": [
+          "907a39cfbb391bf453c2cfc227a054b6e6f2ffc7fbac1babbb91b2b56395c06e"
+        ]
+      }
     },
     {
       "path": "assets/portraits/woody.png",
@@ -8162,21 +8216,24 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · woody-0.png, woody-1.png, woody-2.png, woody-3.png · 5번째 칸은 기존 정면을 참조한 ImageGen exec-6b910aa3-1ec6-4378-86fd-2a7b1a0efa00.png",
+      "source": "내장 ImageGen · Tiny Forest B안 정면 픽셀 초상화 · exec-f76ba407-165d-4821-824a-b7c276d03779.png · 3열 2행 중 앞 5칸을 가로 순서로 분리하고 기본 자세에 표정 영역 정렬",
       "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
-      "approval": "사용자가 이장님 B안과 순덕 할머니 파마머리를 포함한 전체 대화 초상화 32종의 게임 적용을 승인 · 원본 해상도를 유지하고 표시할 때만 축소 · 5번째 표정은 사용자 제작·적용 요청",
+      "approval": "사용자가 주인공·이장님·우디 B안 선택 후 나머지 주민까지 기존 표정 종류를 유지해 실제 게임에 적용하도록 요청",
       "status": "우디 · 평소·웃음·놀람·고민·쑥스러움 · 440×440px 5칸",
       "previous_art": {
-        "source": "내장 ImageGen exec-28fdf9df-60af-4c2c-a90b-546829113b2c.png. 사용자 제공 우디 설정화, 필드 정면, 이장님과 상점 주인의 초상화를 참조.",
-        "sha256": "7e076b4f619308c730dc7a109968320d64cad57a77c0324a5b3988fc6e7f586a"
+        "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · woody-0.png, woody-1.png, woody-2.png, woody-3.png · 5번째 칸은 기존 정면을 참조한 ImageGen exec-6b910aa3-1ec6-4378-86fd-2a7b1a0efa00.png",
+        "sha256": "f719745c94a811604fc0c68dbd2a75a473d3a2da3b19bbe74a66d03ebe674fd7",
+        "source_sha256": [
+          "462f5ab1e58ea9bec9c72b34d02270c5b08647003681ea1f8ac8a33f39850cca",
+          "21409472953eca43f911f6c7d8f18ee8bb5a65da97a39c29fd015800c5465520",
+          "894821d67d97701816dde701bb94c455ac0d12685c7d6d812a9a4fb1735128a4",
+          "797232cac9312f443072bd504f4ad6a4c0f9546199891672076e43f596a334d7",
+          "3fd1c7ea84f9018cccc717bda26eb7518a29c5e000ea82482edbe79f80538d27"
+        ]
       },
-      "sha256": "f719745c94a811604fc0c68dbd2a75a473d3a2da3b19bbe74a66d03ebe674fd7",
+      "sha256": "ae74b14142ef2f3067f88c39ae3c341ea1d5878268b8fdffe6c0075b3311b21f",
       "source_sha256": [
-        "462f5ab1e58ea9bec9c72b34d02270c5b08647003681ea1f8ac8a33f39850cca",
-        "21409472953eca43f911f6c7d8f18ee8bb5a65da97a39c29fd015800c5465520",
-        "894821d67d97701816dde701bb94c455ac0d12685c7d6d812a9a4fb1735128a4",
-        "797232cac9312f443072bd504f4ad6a4c0f9546199891672076e43f596a334d7",
-        "3fd1c7ea84f9018cccc717bda26eb7518a29c5e000ea82482edbe79f80538d27"
+        "2890474218e3324e3c8c0d0d34d014b8e1bbae5d154dd478fdbde718effbf87a"
       ]
     },
     {
@@ -8188,21 +8245,24 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · headman-0.png, headman-1.png, headman-2.png, headman-3.png · 5번째 칸은 기존 정면을 참조한 ImageGen exec-ccc8b280-49f3-4f4e-a7ef-d87d164e9ed1.png",
+      "source": "내장 ImageGen · Tiny Forest B안 정면 픽셀 초상화 · exec-1b3d5385-af8d-4198-af19-c4409f60213f.png · 3열 2행 중 앞 5칸을 가로 순서로 분리하고 기본 자세에 표정 영역 정렬",
       "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
-      "approval": "사용자가 이장님 B안과 순덕 할머니 파마머리를 포함한 전체 대화 초상화 32종의 게임 적용을 승인 · 원본 해상도를 유지하고 표시할 때만 축소 · 5번째 표정은 사용자 제작·적용 요청",
+      "approval": "사용자가 주인공·이장님·우디 B안 선택 후 나머지 주민까지 기존 표정 종류를 유지해 실제 게임에 적용하도록 요청",
       "status": "이장님 · 평소·웃음·능청·진지함·혀 차기 · 440×440px 5칸",
       "previous_art": {
-        "source": "내장 ImageGen exec-a2c40d23-d645-4039-9602-2eb2562e737c.png · 이장님 기준 정면 참조.",
-        "sha256": "7c8a208aeffb39bb72d7c423b83b390b5c56dea27bce9a7fa384597ddeeec08d"
+        "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · headman-0.png, headman-1.png, headman-2.png, headman-3.png · 5번째 칸은 기존 정면을 참조한 ImageGen exec-ccc8b280-49f3-4f4e-a7ef-d87d164e9ed1.png",
+        "sha256": "ed7279e277871d9c3a57cc50a3c00cd7c91a1d3eb18b56f5dbf50190963accad",
+        "source_sha256": [
+          "5b04b82cebab558ec967aca1339636fac5ca1645b6110c730b23c91021194943",
+          "d1039ea139ad48f39d072bd04a5ae413b21cdfa46a6fef4bbb16efe3007d7882",
+          "21d31ddaddc6afd38f4e16ce6d05dfc088792eeb36e3c1489aaff2ce02d0fab3",
+          "7f310e7579052945665293631e3872869ac78d3e827fc2a8f0a05799340d4743",
+          "e5fe00c11080c44c72e95347e48f97338f17de304c17a4dd58b127d6f23f8b13"
+        ]
       },
-      "sha256": "ed7279e277871d9c3a57cc50a3c00cd7c91a1d3eb18b56f5dbf50190963accad",
+      "sha256": "cc8d1757b26f5e53940470be8b7ffd266768d69d04e844306dfee28203cf2198",
       "source_sha256": [
-        "5b04b82cebab558ec967aca1339636fac5ca1645b6110c730b23c91021194943",
-        "d1039ea139ad48f39d072bd04a5ae413b21cdfa46a6fef4bbb16efe3007d7882",
-        "21d31ddaddc6afd38f4e16ce6d05dfc088792eeb36e3c1489aaff2ce02d0fab3",
-        "7f310e7579052945665293631e3872869ac78d3e827fc2a8f0a05799340d4743",
-        "e5fe00c11080c44c72e95347e48f97338f17de304c17a4dd58b127d6f23f8b13"
+        "8dfc5eb83fa3399d8709b3533c98af8d83207efe0d79b7edbd55a12dacc4d347"
       ]
     },
     {
@@ -8546,7 +8606,12 @@
       "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
       "approval": "7인 정면 승인 및 걷기·고유 동작 적용 요청",
       "production_rule": "중심 x 277·815·1359·1898, 하단 y 605·607·605·605에서 456×627 영역을 48×66으로 최근접 축소. 알파 128 기준 이진화 후 48×72 셀의 (24,66)에 정렬.",
-      "sha256": "d6fd816cf2b4005f34ce51e10a30c937fccee18aa5afb38c7811ec175404c8f0"
+      "sha256": "5d077008f21137361c9166294917224f7a2acdc051c67aceb446929ac2ab6ff0",
+      "idle_alignment": {
+        "source": "assets/player/c_farmer/movement.png",
+        "previous_sha256": "d6fd816cf2b4005f34ce51e10a30c937fccee18aa5afb38c7811ec175404c8f0",
+        "approval": "사용자 요청 · 기존 대기 얼굴로 전 동작 정렬, 손과 발 접점 유지"
+      }
     },
     {
       "path": "assets/player/c_farmer/rest.png",
@@ -8562,7 +8627,12 @@
       "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
       "approval": "7인 정면 승인 및 걷기·고유 동작 적용 요청",
       "production_rule": "512px 셀의 알파 경계 정리 후 최근접 축소, 48×72px 셀에 정렬. 발선 (24,66), 베개 접점 (24,22). 마지막 자세의 34~49행만 최근접 리사이징해 손을 1px, 2px 올린 전신 프레임을 추가했다.",
-      "sha256": "ea25eeaa00539c90f5ae150d0d39566af6be8565dacdde35e330acdff9770f0b"
+      "sha256": "f72f2b2bbd3d07236f9ffb519024de4cfc121b3199b017f93684e4f894d628c9",
+      "idle_alignment": {
+        "source": "assets/player/c_farmer/movement.png",
+        "previous_sha256": "ea25eeaa00539c90f5ae150d0d39566af6be8565dacdde35e330acdff9770f0b",
+        "approval": "사용자 요청 · 기존 대기 얼굴로 전 동작 정렬, 손과 발 접점 유지"
+      }
     },
     {
       "path": "assets/player/c_farmer/seated.png",
@@ -8581,7 +8651,7 @@
         "previous_source": "assets/concepts/character-style/farmer_seated_source.png. C안 농부를 참조해 생성한 착석 자세를 기존 팔레트로 정리하고 movement.png의 두건과 얼굴을 결합했다.",
         "previous_sha256": "0470bc2edac9731dbd48390facb0c0b8467c3f8dbeb6e64f7d3c6a0c3c43c1af"
       },
-      "sha256": "08f9efdd9ad58a684b701db48702be4e36e2f53b815d2bb1dd998377440c63c2",
+      "sha256": "e8c7a0d24fab073b70c4b828ff4fc7ee96bb7b75f811e6fe0449a45d2e8092a3",
       "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json",
       "additional_sources": [
         "assets/concepts/character-style/farmer-bob.png",
@@ -8590,7 +8660,12 @@
         "assets/concepts/character-style/farmer-braid-v2-source.png",
         "assets/concepts/character-style/farmer-braid-yellow-source.png",
         "assets/concepts/character-style/farmer-braid-yellow.png"
-      ]
+      ],
+      "idle_alignment": {
+        "source": "assets/player/c_farmer/movement.png",
+        "previous_sha256": "08f9efdd9ad58a684b701db48702be4e36e2f53b815d2bb1dd998377440c63c2",
+        "approval": "사용자 요청 · 기존 대기 얼굴로 전 동작 정렬, 손과 발 접점 유지"
+      }
     },
     {
       "path": "assets/player/c_farmer/movement.png",
@@ -8614,12 +8689,13 @@
         "assets/concepts/character-style/farmer-bob-turn.png",
         "assets/concepts/character-style/farmer-braid-v2-source.png",
         "assets/concepts/character-style/farmer-braid-yellow-source.png",
-        "assets/concepts/character-style/farmer-braid-yellow.png"
+        "assets/concepts/character-style/farmer-braid-yellow.png",
+        "assets/concepts/character-style/farmer-back-hair.png"
       ],
       "approval": "7인 정면 승인 및 걷기·고유 동작 적용 요청",
       "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
       "alignment": "승인 대기 시트 기준 네 방향 보행의 얼굴과 정면 소매·손 정렬. 원본 발선 유지.",
-      "sha256": "a77e8c0d7b9910cdc8d8d7a0142d2d26c4b161f6f19a2d581cd720d7eda53ca0",
+      "sha256": "ca9999e8c5efa10b554a55459dbac9e294bf8797c5bf08016ac43ad806ca2194",
       "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json"
     },
     {
@@ -8639,7 +8715,7 @@
       "source": "ImageGen · assets/concepts/character-style/village_lineup_v1.png 및 기존 동작의 자세·발선 참조",
       "approval": "7인 정면 승인 및 걷기·고유 동작 적용 요청",
       "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
-      "sha256": "4e43fbdbe8f928d090fdd1e172f1b2fd132a90000d79803fff3e17cac7c0a7db",
+      "sha256": "40ba9bcce17cf3fe2d420f007429f01fff67278f92fce0da378d4cb30ba9d5ce",
       "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json",
       "additional_sources": [
         "assets/concepts/character-style/farmer-bob.png",
@@ -8647,8 +8723,14 @@
         "assets/concepts/character-style/farmer-bob-turn.png",
         "assets/concepts/character-style/farmer-braid-v2-source.png",
         "assets/concepts/character-style/farmer-braid-yellow-source.png",
-        "assets/concepts/character-style/farmer-braid-yellow.png"
-      ]
+        "assets/concepts/character-style/farmer-braid-yellow.png",
+        "assets/concepts/character-style/farmer-back-hair.png"
+      ],
+      "idle_alignment": {
+        "source": "assets/player/c_farmer/movement.png",
+        "previous_sha256": "4e43fbdbe8f928d090fdd1e172f1b2fd132a90000d79803fff3e17cac7c0a7db",
+        "approval": "사용자 요청 · 기존 대기 얼굴로 전 동작 정렬, 손과 발 접점 유지"
+      }
     },
     {
       "path": "assets/player/c_farmer/hands.png",
@@ -8667,7 +8749,7 @@
       "source": "ImageGen · assets/concepts/character-style/village_lineup_v1.png 및 기존 동작의 자세·발선 참조",
       "approval": "7인 정면 승인 및 걷기·고유 동작 적용 요청",
       "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
-      "sha256": "0897879a2f5ff9dfc0df04e961849c19f7c09c8bc40c05897f50e50e57c60428",
+      "sha256": "32a11428dfd819dac7585b571aa04e9ca70d9f4682d39f19a1a4538a6604a0f3",
       "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json",
       "additional_sources": [
         "assets/concepts/character-style/farmer-bob.png",
@@ -8675,8 +8757,14 @@
         "assets/concepts/character-style/farmer-bob-turn.png",
         "assets/concepts/character-style/farmer-braid-v2-source.png",
         "assets/concepts/character-style/farmer-braid-yellow-source.png",
-        "assets/concepts/character-style/farmer-braid-yellow.png"
-      ]
+        "assets/concepts/character-style/farmer-braid-yellow.png",
+        "assets/concepts/character-style/farmer-back-hair.png"
+      ],
+      "idle_alignment": {
+        "source": "assets/player/c_farmer/movement.png",
+        "previous_sha256": "0897879a2f5ff9dfc0df04e961849c19f7c09c8bc40c05897f50e50e57c60428",
+        "approval": "사용자 요청 · 기존 대기 얼굴로 전 동작 정렬, 손과 발 접점 유지"
+      }
     },
     {
       "path": "assets/player/c_farmer/shake.png",
@@ -8695,7 +8783,7 @@
         "previous_source": "assets/player/c_farmer/sources/shake.png",
         "previous_sha256": "9deaad543a9cbb06016447ad1ca2578e2097aeff4020829a323d8432994b4adc"
       },
-      "sha256": "cec5cf29343f7c9a9af65e57ceaaa8409b8f53518143da3616ce507133cc9480",
+      "sha256": "436b582ff42e9ce72f87d193d52b0924c824be24755ebf86541667d06a71bf9b",
       "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json",
       "additional_sources": [
         "assets/concepts/character-style/farmer-bob.png",
@@ -8703,8 +8791,14 @@
         "assets/concepts/character-style/farmer-bob-turn.png",
         "assets/concepts/character-style/farmer-braid-v2-source.png",
         "assets/concepts/character-style/farmer-braid-yellow-source.png",
-        "assets/concepts/character-style/farmer-braid-yellow.png"
-      ]
+        "assets/concepts/character-style/farmer-braid-yellow.png",
+        "assets/concepts/character-style/farmer-back-hair.png"
+      ],
+      "idle_alignment": {
+        "source": "assets/player/c_farmer/movement.png",
+        "previous_sha256": "cec5cf29343f7c9a9af65e57ceaaa8409b8f53518143da3616ce507133cc9480",
+        "approval": "사용자 요청 · 기존 대기 얼굴로 전 동작 정렬, 손과 발 접점 유지"
+      }
     },
     {
       "path": "assets/player/c_farmer/plant.png",
@@ -8723,7 +8817,7 @@
       "source": "ImageGen · assets/concepts/character-style/village_lineup_v1.png 및 기존 동작의 자세·발선 참조",
       "approval": "7인 정면 승인 및 걷기·고유 동작 적용 요청",
       "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
-      "sha256": "3685567ebdb94db20078db636d5d24bf17b17ebbea55dc809d4c861687232ecb",
+      "sha256": "343eb912401497c49cc1afe02543941ec9f0b7ef462ae06c5845ec2c8d5627a5",
       "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json",
       "additional_sources": [
         "assets/concepts/character-style/farmer-bob.png",
@@ -8731,8 +8825,14 @@
         "assets/concepts/character-style/farmer-bob-turn.png",
         "assets/concepts/character-style/farmer-braid-v2-source.png",
         "assets/concepts/character-style/farmer-braid-yellow-source.png",
-        "assets/concepts/character-style/farmer-braid-yellow.png"
-      ]
+        "assets/concepts/character-style/farmer-braid-yellow.png",
+        "assets/concepts/character-style/farmer-back-hair.png"
+      ],
+      "idle_alignment": {
+        "source": "assets/player/c_farmer/movement.png",
+        "previous_sha256": "3685567ebdb94db20078db636d5d24bf17b17ebbea55dc809d4c861687232ecb",
+        "approval": "사용자 요청 · 기존 대기 얼굴로 전 동작 정렬, 손과 발 접점 유지"
+      }
     },
     {
       "path": "assets/player/c_farmer/water.png",
@@ -8751,7 +8851,7 @@
       "source": "ImageGen · assets/concepts/character-style/village_lineup_v1.png 및 기존 동작의 자세·발선 참조",
       "approval": "7인 정면 승인 및 걷기·고유 동작 적용 요청",
       "license": "Tiny Forest용 ImageGen 생성 원화 및 프로젝트 자체 편집본",
-      "sha256": "966162b7bcbcaec47f143b9ffb010dd4116c38673949977a3b97a848e93eeea5",
+      "sha256": "a531a3c1a08b914c336bca2a4e333b49d6b2165c24f27d83b8b938c96c9b0814",
       "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json",
       "additional_sources": [
         "assets/concepts/character-style/farmer-bob.png",
@@ -8759,8 +8859,14 @@
         "assets/concepts/character-style/farmer-bob-turn.png",
         "assets/concepts/character-style/farmer-braid-v2-source.png",
         "assets/concepts/character-style/farmer-braid-yellow-source.png",
-        "assets/concepts/character-style/farmer-braid-yellow.png"
-      ]
+        "assets/concepts/character-style/farmer-braid-yellow.png",
+        "assets/concepts/character-style/farmer-back-hair.png"
+      ],
+      "idle_alignment": {
+        "source": "assets/player/c_farmer/movement.png",
+        "previous_sha256": "966162b7bcbcaec47f143b9ffb010dd4116c38673949977a3b97a848e93eeea5",
+        "approval": "사용자 요청 · 기존 대기 얼굴로 전 동작 정렬, 손과 발 접점 유지"
+      }
     },
     {
       "path": "assets/player/c_farmer/hoe_carry.png",
@@ -9148,20 +9254,23 @@
       ],
       "mode": "RGBA",
       "alpha": "hard",
-      "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · shopkeeper-0.png, shopkeeper-1.png, shopkeeper-2.png, shopkeeper-3.png",
+      "source": "내장 ImageGen · Tiny Forest B안 정면 픽셀 초상화 · exec-d33107d4-1534-4f4d-9453-9dab61e6f11e.png · 2열 2행 4칸을 가로 순서로 분리하고 기본 자세에 표정 영역 정렬",
       "license": "Tiny Forest용 ImageGen 원화 및 프로젝트 자체 후처리",
       "status": "상점 주인 · 짧은 회색 머리와 파란 앞치마 · 440×440px 4칸, 왼쪽부터 맞이·기쁨·놀람·난처함",
-      "approval": "사용자가 이장님 B안과 순덕 할머니 파마머리를 포함한 전체 대화 초상화 32종의 게임 적용을 승인 · 원본 해상도를 유지하고 표시할 때만 축소",
+      "approval": "사용자가 주인공·이장님·우디 B안 선택 후 나머지 주민까지 기존 표정 종류를 유지해 실제 게임에 적용하도록 요청",
       "previous_art": {
-        "source": "assets/concepts/farm-shop/shopkeeper_pink_moods_source.png. 승인된 초상화를 기준으로 ImageGen에서 네 표정을 제작.",
-        "sha256": "79f58fc2062b9a05433744e8d3b16b216fd49991804f2d227f82fcc24d5a5313"
+        "source": "내장 ImageGen · Tiny Forest 정면 대화 초상화 · shopkeeper-0.png, shopkeeper-1.png, shopkeeper-2.png, shopkeeper-3.png",
+        "sha256": "e7b34dfa11545ed3f89437f88a0afb678fa4f81ae0eed847666352d0ae9a9a7e",
+        "source_sha256": [
+          "6f6865d5c769b9a1a950c10e7e7bb15581e688f007895322e30d1235cc1d7e9c",
+          "085a55ac33b56788edd1100d9badd02a44bb751cce2e639b19968aa1694ae71e",
+          "c761c1027be99a7278a0affac3fcf6997e11a97068140cb95dee44e1c22388d8",
+          "f0c73a298207104b9a0a022b4f6dbafff8f8c114a210716f66008408090408bc"
+        ]
       },
-      "sha256": "e7b34dfa11545ed3f89437f88a0afb678fa4f81ae0eed847666352d0ae9a9a7e",
+      "sha256": "73260b668668dece430e479fd6b5467353b6ce44edc5339224eed26590a07308",
       "source_sha256": [
-        "6f6865d5c769b9a1a950c10e7e7bb15581e688f007895322e30d1235cc1d7e9c",
-        "085a55ac33b56788edd1100d9badd02a44bb751cce2e639b19968aa1694ae71e",
-        "c761c1027be99a7278a0affac3fcf6997e11a97068140cb95dee44e1c22388d8",
-        "f0c73a298207104b9a0a022b4f6dbafff8f8c114a210716f66008408090408bc"
+        "e151afbb9416896790c96b636c95bc8524d44bb7f2c5b8d01bf00a5e7eda20dc"
       ]
     },
     {
@@ -9782,6 +9891,38 @@
       "status": "설치 회전 조작과 방향 표식",
       "approval": "설치 모드 픽셀 아이콘 요청",
       "sha256": "21f4c49b5b192ae9fc19141018e2a12f7aca5fe8608fb7d573b873c24a20a729"
+    },
+    {
+      "path": "assets/ui/cursor_arrow.png",
+      "category": "ui",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/cursors/approved.png",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "사용자가 32px 커서 적용 요청",
+      "status": "기본 새싹 화살표 · 클릭 지점 (1, 0)",
+      "processing": "원화 (190, 118, 520, 686) 영역을 최근접 24×32로 축소하고 오른쪽 투명 여백 8px 추가. 알파 128 기준 이진화.",
+      "sha256": "5d9ab836e46c3601ad9bdc2c6f5a34679386050464f7db50fecbdb60b86642d2"
+    },
+    {
+      "path": "assets/ui/cursor_hand.png",
+      "category": "ui",
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "assets/concepts/cursors/approved.png",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "사용자가 32px 커서 적용 요청",
+      "status": "버튼과 슬롯 위의 작업 장갑 · 클릭 지점 (11, 0)",
+      "processing": "원화 (1000, 107, 563, 706) 영역을 최근접 26×32로 축소하고 오른쪽 투명 여백 6px 추가. 알파 128 기준 이진화.",
+      "sha256": "7fc1826a818a9160ae61397a161f27b7c626d9f187874352be1cf2e91e73d4f9"
     },
     {
       "path": "assets/ui/placement_mouse.png",
@@ -11926,21 +12067,6 @@
       "sha256": "d75439677a5cc676bc52643315b7ceb9fe7db67120c213be73de26764449902f"
     },
     {
-      "path": "assets/ui/skill_unread_bubble.png",
-      "category": "ui",
-      "size": [
-        10,
-        12
-      ],
-      "mode": "RGBA",
-      "alpha": "hard",
-      "source": "assets/concepts/ui/skill_unread_bubble_source.png · 기존 느낌표 말풍선 원화",
-      "license": "프로젝트 제공 UI 시안 발췌",
-      "approval": "2026-12-06 사용자 요청에 따라 버튼 위에 얹는 작은 말풍선과 금빛·다홍색 참고 배색 적용",
-      "processing": "기존 원화의 풀색 배경 제거, Nearest로 10×12px 축소, 말풍선과 느낌표를 금빛·다홍색으로 재배색, 알파 0/255",
-      "sha256": "c0c67fe765f15655218681d9eda9db83e8517f40cb4f1a0c35c1945f93dfc60a"
-    },
-    {
       "path": "assets/crops/year_round/minari_stages.png",
       "category": "crops",
       "mode": "RGBA",
@@ -12077,7 +12203,7 @@
         "previous_source": "ImageGen exec-33f8f975-ee0a-4e51-a9a7-b5e4f6187714.png · 투명 영역 분리 및 최근접 축소",
         "previous_sha256": "6e50d7056a0504e9b0082c7b5326f929333502354b0e502e3ab8ee357f666edb"
       },
-      "sha256": "c06e4ed446492f993e7b7ad6e69cc2fe02426250b8fc3df8c795c37b58da3d4f",
+      "sha256": "140415555f7900a22fdf69b60edf896660ab5881e962a5f4fd12637717d5d3e5",
       "production_rule": "assets/concepts/art-direction-v2/character-motion/body-frames.json",
       "additional_sources": [
         "assets/concepts/character-style/farmer-bob.png",
@@ -12085,8 +12211,14 @@
         "assets/concepts/character-style/farmer-bob-turn.png",
         "assets/concepts/character-style/farmer-braid-v2-source.png",
         "assets/concepts/character-style/farmer-braid-yellow-source.png",
-        "assets/concepts/character-style/farmer-braid-yellow.png"
-      ]
+        "assets/concepts/character-style/farmer-braid-yellow.png",
+        "assets/concepts/character-style/farmer-back-hair.png"
+      ],
+      "idle_alignment": {
+        "source": "assets/player/c_farmer/movement.png",
+        "previous_sha256": "c06e4ed446492f993e7b7ad6e69cc2fe02426250b8fc3df8c795c37b58da3d4f",
+        "approval": "사용자 요청 · 기존 대기 얼굴로 전 동작 정렬, 손과 발 접점 유지"
+      }
     },
     {
       "path": "assets/items/weed.png",
@@ -12506,16 +12638,16 @@
       "path": "assets/structures/farm_couple_room.png",
       "category": "structures",
       "size": [
-        384,
-        256
+        504,
+        336
       ],
       "mode": "RGBA",
-      "alpha": "opaque",
-      "status": "게임 적용",
-      "source": "assets/concepts/village-rooms/farm_couple_room.png",
+      "alpha": "hard",
+      "status": "농부 부부 집 · 빈 벽과 바닥. 가구·소품은 별도 배치",
+      "source": "ImageGen · frames.png · SHA256 8cbc1a8cf6878c52b3a24dec7a382ecfd0657ecb850a0072ad24ed9e0531de24",
       "license": "Tiny Forest용 ImageGen 생성 원화",
-      "approval": "마을 화풍 승인 및 8차 진행 요청",
-      "sha256": "8d606de9935cd7396a01b6a543a9a1358fc442bb21ad826396bd86ec35d4e72d"
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "sha256": "5c74e123b34a4fe163abad142a9f18f593472813d1263f2547e552dfd810d9a3"
     },
     {
       "path": "assets/npcs/farm_couple_porch.png",
@@ -18215,6 +18347,876 @@
       ],
       "mode": "RGBA",
       "alpha": "hard"
+    },
+    {
+      "path": "assets/structures/interiors/shadow.png",
+      "category": "structures",
+      "size": [
+        21,
+        5
+      ],
+      "mode": "RGBA",
+      "alpha": "shadow",
+      "source": "assets/player/shadow.png · 불투명 영역 크롭",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 접지 그림자",
+      "sha256": "edb7c5bd1150d89f4bce790da2f41715142050f77ec24e0869b17d726fe8d5e9"
+    },
+    {
+      "path": "assets/structures/interiors/lacquer75.png",
+      "category": "structures",
+      "size": [
+        75,
+        100
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · homes.png · SHA256 cf52e94305dc1a1a74654adebdaeb34f8dbde601da43f830a77f1aa0b3d7407e",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 자개장",
+      "sha256": "3c36ff5c7a780aee98c3b4102fc25df2108e59a299325a40065981974093490b"
+    },
+    {
+      "path": "assets/structures/interiors/sewing78.png",
+      "category": "structures",
+      "size": [
+        78,
+        76
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · homes.png · SHA256 cf52e94305dc1a1a74654adebdaeb34f8dbde601da43f830a77f1aa0b3d7407e",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 재봉틀",
+      "sha256": "14a48f17131fa1d56a3a68c5f22bc46a12d547cf23fd2be881af6f9cbc79b75e"
+    },
+    {
+      "path": "assets/structures/interiors/thread30.png",
+      "category": "structures",
+      "size": [
+        30,
+        37
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · homes.png · SHA256 cf52e94305dc1a1a74654adebdaeb34f8dbde601da43f830a77f1aa0b3d7407e",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 반짇고리",
+      "sha256": "0cec7bfee3b5c1277a674b6001b8df6405d2b3aec15212e08476b277937b7d05"
+    },
+    {
+      "path": "assets/structures/interiors/straw34.png",
+      "category": "structures",
+      "size": [
+        34,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · homes.png · SHA256 cf52e94305dc1a1a74654adebdaeb34f8dbde601da43f830a77f1aa0b3d7407e",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 짚방석",
+      "sha256": "8384773cca619b0343d85df93387b226822a20b28e8a5c332b764fe837b6686f"
+    },
+    {
+      "path": "assets/structures/interiors/photo33.png",
+      "category": "structures",
+      "size": [
+        33,
+        36
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · homes.png · SHA256 cf52e94305dc1a1a74654adebdaeb34f8dbde601da43f830a77f1aa0b3d7407e",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 가족사진",
+      "sha256": "373adb015917d19e7462c019a48d0ee861f8a5076eb04f7dad6d3b66e2041add"
+    },
+    {
+      "path": "assets/structures/interiors/table67.png",
+      "category": "structures",
+      "size": [
+        67,
+        56
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · sprites.png · SHA256 5136bd1d5ae548bd8be379573f67610633409687a2e713d1728fa4a4e75db559",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 소반",
+      "sha256": "ca4911d06f4dfea5dcfbca49d5d467ee5706578b55aaa8beefea3f0b57ba2e6a"
+    },
+    {
+      "path": "assets/structures/interiors/kettle24.png",
+      "category": "structures",
+      "size": [
+        24,
+        25
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · sprites.png · SHA256 5136bd1d5ae548bd8be379573f67610633409687a2e713d1728fa4a4e75db559",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 주전자",
+      "sha256": "e312e07d0bd072cee343855ae6e8354c06034ef3ac13715764608698bbba76e1"
+    },
+    {
+      "path": "assets/structures/interiors/cup14.png",
+      "category": "structures",
+      "size": [
+        14,
+        13
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · sprites.png · SHA256 5136bd1d5ae548bd8be379573f67610633409687a2e713d1728fa4a4e75db559",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 찻잔",
+      "sha256": "c5b5c2694b2964a7d5b28e778980c60348220ff534c9234fc3c4b4cf4fff59cc"
+    },
+    {
+      "path": "assets/structures/interiors/red36.png",
+      "category": "structures",
+      "size": [
+        36,
+        33
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · sprites.png · SHA256 5136bd1d5ae548bd8be379573f67610633409687a2e713d1728fa4a4e75db559",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 다홍 방석",
+      "sha256": "f77a20f7742c92c2c6f624204c6e09679d442bde09634928831141394a50042d"
+    },
+    {
+      "path": "assets/structures/interiors/blue36.png",
+      "category": "structures",
+      "size": [
+        36,
+        33
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · sprites.png · SHA256 5136bd1d5ae548bd8be379573f67610633409687a2e713d1728fa4a4e75db559",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 남색 방석",
+      "sha256": "5fe74882c1029f6666282f1aa055d803a793dad17fc4423dc5e653f2a948832f"
+    },
+    {
+      "path": "assets/structures/interiors/pink90.png",
+      "category": "structures",
+      "size": [
+        90,
+        83
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · homes.png · SHA256 cf52e94305dc1a1a74654adebdaeb34f8dbde601da43f830a77f1aa0b3d7407e",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 꽃이불",
+      "sha256": "12ccb95a4e2da4eb1e0c5d26ac70627d94905c5bcf3b039950d66f674e055568"
+    },
+    {
+      "path": "assets/structures/interiors/geranium34.png",
+      "category": "structures",
+      "size": [
+        34,
+        42
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · homes.png · SHA256 cf52e94305dc1a1a74654adebdaeb34f8dbde601da43f830a77f1aa0b3d7407e",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 꽃화분",
+      "sha256": "a45a8b22053bd7d57231cf0e9bc2d47b7ef221d7454bbab75a1a8ef0b981b106"
+    },
+    {
+      "path": "assets/structures/interiors/double104.png",
+      "category": "structures",
+      "size": [
+        104,
+        90
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · homes.png · SHA256 cf52e94305dc1a1a74654adebdaeb34f8dbde601da43f830a77f1aa0b3d7407e",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 부부이불",
+      "sha256": "5cf5cb3c0d082d0652ad55d8c49a7452e12db25cda00204aa5c2466764fa104b"
+    },
+    {
+      "path": "assets/structures/interiors/photo36.png",
+      "category": "structures",
+      "size": [
+        36,
+        39
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · homes.png · SHA256 cf52e94305dc1a1a74654adebdaeb34f8dbde601da43f830a77f1aa0b3d7407e",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 가족사진",
+      "sha256": "d0d43a593145221ebd116c8506436cdbab91122d13f2e906e6d5f131aa9b582a"
+    },
+    {
+      "path": "assets/structures/interiors/sink98.png",
+      "category": "structures",
+      "size": [
+        98,
+        70
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · homes.png · SHA256 cf52e94305dc1a1a74654adebdaeb34f8dbde601da43f830a77f1aa0b3d7407e",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 개수대",
+      "sha256": "bbe90f8d3685fd7dc67cdfb4b03c1fa7246b595d7e74ca83bbb82936274f3457"
+    },
+    {
+      "path": "assets/structures/interiors/rice25.png",
+      "category": "structures",
+      "size": [
+        25,
+        26
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · homes.png · SHA256 cf52e94305dc1a1a74654adebdaeb34f8dbde601da43f830a77f1aa0b3d7407e",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 전기밥솥",
+      "sha256": "93b92d9242b7c57a9b467ff3ca576626cb20ffcf5786c5a737d41679545853bf"
+    },
+    {
+      "path": "assets/structures/interiors/dishes69.png",
+      "category": "structures",
+      "size": [
+        69,
+        72
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · homes.png · SHA256 cf52e94305dc1a1a74654adebdaeb34f8dbde601da43f830a77f1aa0b3d7407e",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 찬장",
+      "sha256": "d336a1a0785527045b394f435574c2be1c070944e4292edacbae097ebfe7f020"
+    },
+    {
+      "path": "assets/structures/interiors/shelf57.png",
+      "category": "structures",
+      "size": [
+        57,
+        49
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · homes.png · SHA256 cf52e94305dc1a1a74654adebdaeb34f8dbde601da43f830a77f1aa0b3d7407e",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 양념선반",
+      "sha256": "5c06cb0c790d23e0dabcd4a1e52bd5bcbddcf62e736d9b9eb576c16702b65cc9"
+    },
+    {
+      "path": "assets/structures/interiors/basket54.png",
+      "category": "structures",
+      "size": [
+        54,
+        41
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · homes.png · SHA256 cf52e94305dc1a1a74654adebdaeb34f8dbde601da43f830a77f1aa0b3d7407e",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 채소바구니",
+      "sha256": "ab9deb4cf78148de9f26c582617e63a0ed5dee30d43fcfe39bf4ab5306a925c4"
+    },
+    {
+      "path": "assets/structures/interiors/dining91.png",
+      "category": "structures",
+      "size": [
+        91,
+        54
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · homes.png · SHA256 cf52e94305dc1a1a74654adebdaeb34f8dbde601da43f830a77f1aa0b3d7407e",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 밥상",
+      "sha256": "7b319c6985e4c17dd9f1ef2d42a490821f71da1f10398a8d3c4ac4ecda26cf77"
+    },
+    {
+      "path": "assets/structures/interiors/meal30.png",
+      "category": "structures",
+      "size": [
+        30,
+        28
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · homes.png · SHA256 cf52e94305dc1a1a74654adebdaeb34f8dbde601da43f830a77f1aa0b3d7407e",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 밥과반찬",
+      "sha256": "97ca839c28aef1e823618fc6ecdb83d8b6ef276121b7994623ff13dbbeb4d03d"
+    },
+    {
+      "path": "assets/structures/interiors/red35.png",
+      "category": "structures",
+      "size": [
+        35,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · sprites.png · SHA256 5136bd1d5ae548bd8be379573f67610633409687a2e713d1728fa4a4e75db559",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 다홍 방석",
+      "sha256": "c58f9170eec373f1f06a7f48667172fe6e9e73bd5de8d878b090fb1dba655342"
+    },
+    {
+      "path": "assets/structures/interiors/blue35.png",
+      "category": "structures",
+      "size": [
+        35,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · sprites.png · SHA256 5136bd1d5ae548bd8be379573f67610633409687a2e713d1728fa4a4e75db559",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 남색 방석",
+      "sha256": "bb9af5df0d4e1976ecb0daf1152d425a81982ba837ddfa119c5312b5331d73b7"
+    },
+    {
+      "path": "assets/structures/interiors/tools83.png",
+      "category": "structures",
+      "size": [
+        83,
+        56
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · trades.png · SHA256 b768cd50006686c69fde425fd79f19dc7a75fb5d5feca84c5ceccb0611bd0b6a",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 공구판",
+      "sha256": "9f8c394c79aa23634c4a50f5593c658a94623f3c448c96077130bd5769441813"
+    },
+    {
+      "path": "assets/structures/interiors/vise109.png",
+      "category": "structures",
+      "size": [
+        109,
+        77
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · trades.png · SHA256 b768cd50006686c69fde425fd79f19dc7a75fb5d5feca84c5ceccb0611bd0b6a",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 작업대",
+      "sha256": "5b6a5e9fe7cc0232d509c5f9926c558161586e9330bc2a1eb74953cedabebdff"
+    },
+    {
+      "path": "assets/structures/interiors/lumber64.png",
+      "category": "structures",
+      "size": [
+        64,
+        87
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · trades.png · SHA256 b768cd50006686c69fde425fd79f19dc7a75fb5d5feca84c5ceccb0611bd0b6a",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 판재",
+      "sha256": "08fe39efeee3ca67850cf42bc05717278b4245eabae3588be2ecfeb98523fbdd"
+    },
+    {
+      "path": "assets/structures/interiors/logs64.png",
+      "category": "structures",
+      "size": [
+        64,
+        53
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · trades.png · SHA256 b768cd50006686c69fde425fd79f19dc7a75fb5d5feca84c5ceccb0611bd0b6a",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 통나무",
+      "sha256": "f904921261cb9e91a178b87c8996a695bbc61c9f79cecd1be5d52b499f964472"
+    },
+    {
+      "path": "assets/structures/interiors/desk58.png",
+      "category": "structures",
+      "size": [
+        58,
+        35
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · sprites.png · SHA256 5136bd1d5ae548bd8be379573f67610633409687a2e713d1728fa4a4e75db559",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 앉은뱅이책상",
+      "sha256": "5da3f0f8fd48747b40a3e72e0be704deda0a5b93cb704c6721848c224d196b56"
+    },
+    {
+      "path": "assets/structures/interiors/light22.png",
+      "category": "structures",
+      "size": [
+        22,
+        39
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · trades.png · SHA256 b768cd50006686c69fde425fd79f19dc7a75fb5d5feca84c5ceccb0611bd0b6a",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 등잔",
+      "sha256": "e409812ff68a50f24e79f3d241df94b8839560cf4a88db5a5a1253a8994363b4"
+    },
+    {
+      "path": "assets/structures/interiors/bench152.png",
+      "category": "structures",
+      "size": [
+        152,
+        80
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · trades.png · SHA256 b768cd50006686c69fde425fd79f19dc7a75fb5d5feca84c5ceccb0611bd0b6a",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 설계탁자",
+      "sha256": "0741128699a28c265005a4dd46732da502ff3d3ef45a6850302f3c5d41213d44"
+    },
+    {
+      "path": "assets/structures/interiors/model59.png",
+      "category": "structures",
+      "size": [
+        59,
+        47
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · trades.png · SHA256 b768cd50006686c69fde425fd79f19dc7a75fb5d5feca84c5ceccb0611bd0b6a",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 기와집모형",
+      "sha256": "4fee3dd4d6386381f73e3162336851d20e550b7265a6a1db2dc96aec05e4d5af"
+    },
+    {
+      "path": "assets/structures/interiors/plant29.png",
+      "category": "structures",
+      "size": [
+        29,
+        34
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · sprites.png · SHA256 5136bd1d5ae548bd8be379573f67610633409687a2e713d1728fa4a4e75db559",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 화분",
+      "sha256": "77887c9e6986074959b43a6582230e103b874efc76ce123e5516141cda19a965"
+    },
+    {
+      "path": "assets/structures/interiors/seeds95.png",
+      "category": "structures",
+      "size": [
+        95,
+        114
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · trades.png · SHA256 b768cd50006686c69fde425fd79f19dc7a75fb5d5feca84c5ceccb0611bd0b6a",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 씨앗진열장",
+      "sha256": "c9f4fd7070dd9c0f94c292ece52c1429c741eba6a9ca6ebf0cb7a779915a4d05"
+    },
+    {
+      "path": "assets/structures/interiors/sign72.png",
+      "category": "structures",
+      "size": [
+        72,
+        35
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · trades.png · SHA256 b768cd50006686c69fde425fd79f19dc7a75fb5d5feca84c5ceccb0611bd0b6a",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 씨앗간판",
+      "sha256": "41d19fec2142ec3b717e7af74a1c4c5f289d944602c142f3973e3e9a1d9f58f0"
+    },
+    {
+      "path": "assets/structures/interiors/produce133.png",
+      "category": "structures",
+      "size": [
+        133,
+        84
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · trades.png · SHA256 b768cd50006686c69fde425fd79f19dc7a75fb5d5feca84c5ceccb0611bd0b6a",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 채소매대",
+      "sha256": "18f2dc5b8a30cdced568c40ea621272a09af095d0050c75efe85480734659ae1"
+    },
+    {
+      "path": "assets/structures/interiors/counter148.png",
+      "category": "structures",
+      "size": [
+        148,
+        82
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · trades.png · SHA256 b768cd50006686c69fde425fd79f19dc7a75fb5d5feca84c5ceccb0611bd0b6a",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 계산대",
+      "sha256": "b53c85bbdb22bca1b5b131068798a40ffadcae8167b026095708dd8f82cf6e60"
+    },
+    {
+      "path": "assets/structures/interiors/scale33.png",
+      "category": "structures",
+      "size": [
+        33,
+        44
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · trades.png · SHA256 b768cd50006686c69fde425fd79f19dc7a75fb5d5feca84c5ceccb0611bd0b6a",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 저울",
+      "sha256": "380a6f9590299c6e676fb70e199247a33a3870cb0a7034badba5c6424ab26b35"
+    },
+    {
+      "path": "assets/structures/interiors/ledger31.png",
+      "category": "structures",
+      "size": [
+        31,
+        29
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · sprites.png · SHA256 5136bd1d5ae548bd8be379573f67610633409687a2e713d1728fa4a4e75db559",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 마을 장부",
+      "sha256": "5939994f98a0efa7813a2bfa87ff2a950ffd6027c559ff765522588f5eb2d66f"
+    },
+    {
+      "path": "assets/structures/interiors/sprouts92.png",
+      "category": "structures",
+      "size": [
+        92,
+        76
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · trades.png · SHA256 b768cd50006686c69fde425fd79f19dc7a75fb5d5feca84c5ceccb0611bd0b6a",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 모종대",
+      "sha256": "9c24d689a7fe9f6fb6639934204727ea1c599b5c7ed6099125f3543812aba47a"
+    },
+    {
+      "path": "assets/structures/interiors/sacks74.png",
+      "category": "structures",
+      "size": [
+        74,
+        58
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · trades.png · SHA256 b768cd50006686c69fde425fd79f19dc7a75fb5d5feca84c5ceccb0611bd0b6a",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 곡물자루",
+      "sha256": "9b0a3cbda1da1452dc649995bd266862441be4f7ecc6a7bd410c0b33dc58d060"
+    },
+    {
+      "path": "assets/structures/interiors/chair49.png",
+      "category": "structures",
+      "size": [
+        49,
+        79
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · trades.png · SHA256 b768cd50006686c69fde425fd79f19dc7a75fb5d5feca84c5ceccb0611bd0b6a",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 의자",
+      "sha256": "b25d19e8d0ae91994d9161d4aad7ced241631ac708d0c1ff86189fa3f2329801"
+    },
+    {
+      "path": "assets/structures/interiors/box43.png",
+      "category": "structures",
+      "size": [
+        43,
+        35
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · homes.png · SHA256 cf52e94305dc1a1a74654adebdaeb34f8dbde601da43f830a77f1aa0b3d7407e",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 나무상자",
+      "sha256": "10dfe6f2f76b7a4c889d0c6ab840928aa9b631390adb26858dcf7fec0a6a0348"
+    },
+    {
+      "path": "assets/structures/interiors/plant31.png",
+      "category": "structures",
+      "size": [
+        31,
+        36
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · sprites.png · SHA256 5136bd1d5ae548bd8be379573f67610633409687a2e713d1728fa4a4e75db559",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 화분",
+      "sha256": "814cee5b9d0d3b18e43eccde1967114772985bd25d0b14544fdf9c52458feab5"
+    },
+    {
+      "path": "assets/structures/interiors/chest88.png",
+      "category": "structures",
+      "size": [
+        88,
+        56
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · sprites.png · SHA256 5136bd1d5ae548bd8be379573f67610633409687a2e713d1728fa4a4e75db559",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 반닫이",
+      "sha256": "4136491a3a6cd8d72c3a108417c3c8cc1501fca38c089b04139e53d4f5221f41"
+    },
+    {
+      "path": "assets/structures/interiors/bedding72.png",
+      "category": "structures",
+      "size": [
+        72,
+        54
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · sprites.png · SHA256 5136bd1d5ae548bd8be379573f67610633409687a2e713d1728fa4a4e75db559",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 꽃이불",
+      "sha256": "c79b6b924edc56888f63a6656cec1d96fbed98c5166dfa6dc5238feb031f50b2"
+    },
+    {
+      "path": "assets/structures/interiors/desk90.png",
+      "category": "structures",
+      "size": [
+        90,
+        55
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · sprites.png · SHA256 5136bd1d5ae548bd8be379573f67610633409687a2e713d1728fa4a4e75db559",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 앉은뱅이책상",
+      "sha256": "15be2921e775574d113500b81074fe3349dc86106cfb8825bfedcf18144b429e"
+    },
+    {
+      "path": "assets/structures/interiors/radio32.png",
+      "category": "structures",
+      "size": [
+        32,
+        31
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · sprites.png · SHA256 5136bd1d5ae548bd8be379573f67610633409687a2e713d1728fa4a4e75db559",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 라디오",
+      "sha256": "fd53c6a5c2c715079f435e8e65bc0a6ca9d7c67ac9f128c94c5dfd5efb2a72e9"
+    },
+    {
+      "path": "assets/structures/interiors/table70.png",
+      "category": "structures",
+      "size": [
+        70,
+        58
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · sprites.png · SHA256 5136bd1d5ae548bd8be379573f67610633409687a2e713d1728fa4a4e75db559",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 소반",
+      "sha256": "7717f14fee479a47254ad62aa40e77ab8da477bbe88b6656c13cb4620bd0741b"
+    },
+    {
+      "path": "assets/structures/interiors/red42.png",
+      "category": "structures",
+      "size": [
+        42,
+        38
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · sprites.png · SHA256 5136bd1d5ae548bd8be379573f67610633409687a2e713d1728fa4a4e75db559",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 다홍 방석",
+      "sha256": "350290b908bfd245be0123a5148e5df5bc3a56f4846f0274242ad1b16cc7e69b"
+    },
+    {
+      "path": "assets/structures/interiors/blue42.png",
+      "category": "structures",
+      "size": [
+        42,
+        39
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · sprites.png · SHA256 5136bd1d5ae548bd8be379573f67610633409687a2e713d1728fa4a4e75db559",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 남색 방석",
+      "sha256": "5ae07703dee3adbee9e7aeb5b60db7d1bf40d50718349cc85d9b391bd078f598"
+    },
+    {
+      "path": "assets/structures/interiors/calendar30.png",
+      "category": "structures",
+      "size": [
+        30,
+        45
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · sprites.png · SHA256 5136bd1d5ae548bd8be379573f67610633409687a2e713d1728fa4a4e75db559",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 벽걸이 달력",
+      "sha256": "46b7eeff8b3723f4e0cc479d25fe97d3002a5855f15b2e004b90fd4c6fe4331b"
+    },
+    {
+      "path": "assets/structures/interiors/ledger29.png",
+      "category": "structures",
+      "size": [
+        29,
+        27
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · sprites.png · SHA256 5136bd1d5ae548bd8be379573f67610633409687a2e713d1728fa4a4e75db559",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 마을 장부",
+      "sha256": "aba2b4d69392e29c40001442ff0857ac8af4a68ddd8e230ce71889bf88df4a56"
+    },
+    {
+      "path": "assets/structures/interiors/plant50.png",
+      "category": "structures",
+      "size": [
+        50,
+        58
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · sprites.png · SHA256 5136bd1d5ae548bd8be379573f67610633409687a2e713d1728fa4a4e75db559",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "실내 독립 소품 · 화분",
+      "sha256": "96db633c3428c749c6bbbf5f1fc56638b279fafeb2f2f585bd7235ce23d4564d"
+    },
+    {
+      "path": "assets/structures/interiors/kitchen_shelf.png",
+      "category": "structures",
+      "size": [
+        68,
+        28
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · 기존 starter_cabin/kitchen.png 분리 · SHA256 fe73c5e9d077090109107de06bc1d3475f8c3b9db2193d3b300b9398dcf93f7c",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "주방 · 그릇 선반",
+      "sha256": "f4d31a23c959c90fef18b473bbb28d6ed98ca5dbd41fdbd317d815f883bca050"
+    },
+    {
+      "path": "assets/structures/interiors/kitchen_herbs.png",
+      "category": "structures",
+      "size": [
+        18,
+        19
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · 기존 starter_cabin/kitchen.png 분리 · SHA256 fe73c5e9d077090109107de06bc1d3475f8c3b9db2193d3b300b9398dcf93f7c",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "주방 · 말린 풀",
+      "sha256": "5d5d079a64a921dde28e055c1c6d380c141cc26b973e4dcf098298d9c4cff13f"
+    },
+    {
+      "path": "assets/structures/interiors/kitchen_pan.png",
+      "category": "structures",
+      "size": [
+        16,
+        16
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · 기존 starter_cabin/kitchen.png 분리 · SHA256 fe73c5e9d077090109107de06bc1d3475f8c3b9db2193d3b300b9398dcf93f7c",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "주방 · 팬",
+      "sha256": "c44dc3884ca550d62decf27028cb052e85322a1feec9c26c344d38ce7c71726e"
+    },
+    {
+      "path": "assets/structures/interiors/kitchen_stove.png",
+      "category": "structures",
+      "size": [
+        55,
+        86
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · 기존 starter_cabin/kitchen.png 분리 · SHA256 fe73c5e9d077090109107de06bc1d3475f8c3b9db2193d3b300b9398dcf93f7c",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
+      "status": "주방 · 아궁이",
+      "sha256": "c729fe15068a90bac336f7de9570cc6e30ccc61f29e75b343ada21ac1e0988ca"
     }
   ]
 }

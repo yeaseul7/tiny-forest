@@ -2,6 +2,7 @@ extends Node2D
 
 const ALLOWED := Color("#86ce65")
 const BLOCKED := Color("#e76550")
+const SOURCE_ALPHA := 0.35
 
 var bounds := Rect2()
 var allowed := false

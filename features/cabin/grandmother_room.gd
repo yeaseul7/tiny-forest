@@ -2,7 +2,7 @@ extends "res://features/greeting/walk_in_room.gd"
 
 func set_present(present: bool) -> void:
 	if present and not host.visible:
-		host.position = Vector2(119, 102)
+		host.position = Vector2(117, 109)
 		if visible and guest.position.distance_to(host.position) < 24:
 			host.position = Vector2(165, 102)
 	host.visible = present

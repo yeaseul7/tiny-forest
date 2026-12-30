@@ -23,7 +23,7 @@ func _refresh() -> void:
 	$Icon.self_modulate = icon_color
 	$Icon.visible = icon != null
 	$Key.hide()
-	for event in InputMap.action_get_events(action):
+	for event in InputMap.action_get_events(action) if not action.is_empty() else []:
 		if event is InputEventKey:
 			var code: Key = event.physical_keycode if event.physical_keycode else event.keycode
 			$Key.text = "ESC" if code == KEY_ESCAPE else OS.get_keycode_string(code)

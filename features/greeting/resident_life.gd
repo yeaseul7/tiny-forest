@@ -2,7 +2,8 @@ extends RefCounted
 
 signal affection(changes: Dictionary)
 
-const Lines := preload("res://features/greeting/resident_lines.gd").TEXT
+const Dialogue := preload("res://features/greeting/resident_lines.gd")
+const Lines := Dialogue.TEXT
 const Affinity := preload("res://features/greeting/affinity.gd")
 const Couple := preload("res://features/greeting/couple_dialogue.gd")
 const Memories := {
@@ -225,6 +226,20 @@ func greet(id: String) -> String:
 		return ""
 	_dates[key] = today
 	return Lines[key + "." + str(affinity.level(id))]
+
+# 평소 말풍선에만 사용한다. 이미 들은 이야기는 저장을 불러와도 반복하지 않는다.
+func seasonal_remark(id: String) -> String:
+	if id == "headman":
+		var first_day: int = today - today % calendar.DAYS_PER_TERM
+		if _dates.get("term/headman", -1) < first_day:
+			_dates["term/headman"] = today
+			return Dialogue.HEADMAN_TERMS[calendar.TERMS[calendar.term_index]]
+	elif id == "shopkeeper" and _ready("festival/shopkeeper") and calendar.day % calendar.DAYS_PER_TERM == 0:
+		var tomorrow: String = calendar.TERMS[(calendar.term_index + 1) % calendar.TERMS.size()]
+		if tomorrow in calendar.FESTIVAL_TERMS:
+			_dates["festival/shopkeeper"] = today
+			return Dialogue.SHOP_PREPARATIONS[tomorrow]
+	return ""
 
 func _memory(id: String) -> String:
 	if affinity.level(id) < 3 or not _ready("memory/" + id, 2):

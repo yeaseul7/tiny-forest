@@ -293,7 +293,10 @@ func _guide() -> void:
 
 func _list() -> void:
 	var f := _frame(568,300)
-	_text(f,tr("게시판"),Rect2(19,13,240,22),LIGHT,2)
+	_text(f,tr("게시판"),Rect2(19,13,90,22),LIGHT,2)
+	var festival_notice := preload("res://features/festivals/spring_festivals.gd").board_text(model.calendar)
+	if not festival_notice.is_empty():
+		_text(f,festival_notice,Rect2(115,14,265,20),LIGHT,0)
 	_text(f,tr("진행 중")+"  %d / %d" % [model.active_count(),Board.LIMIT],Rect2(300,14,209,20),LIGHT,0,HORIZONTAL_ALIGNMENT_RIGHT)
 	_button(f,"×",Rect2(528,14,20,20),&"ShopClose",close)
 	for i in model.cards.size():

@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/festivals/spring_panel.gd" id="script"]
+[ext_resource type="PackedScene" path="res://features/ui/wood_frame.tscn" id="frame"]
+[ext_resource type="PackedScene" path="res://features/ui/catalog_header.tscn" id="header"]
+
+[node name="SpringPanel" type="CanvasLayer"]
+layer = 7
+visible = false
+process_mode = 3
+script = ExtResource("script")
+
+[node name="Shade" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.08, 0.04, 0.02, 0.22)
+texture_filter = 1
+
+[node name="Frame" parent="Shade" instance=ExtResource("frame")]
+offset_right = 496.0
+offset_bottom = 212.0
+
+[node name="Backing" type="Panel" parent="Shade/Frame"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 7
+offset_right = -7
+offset_top = 7
+offset_bottom = -7
+theme_type_variation = &"WalnutBacking"
+
+[node name="Body" type="VBoxContainer" parent="Shade/Frame"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16
+offset_right = -16
+offset_top = 12
+offset_bottom = -16
+theme_override_constants/separation = 6
+
+[node name="Header" parent="Shade/Frame/Body" instance=ExtResource("header")]
+unique_name_in_owner = true
+texture = null
+
+[node name="Paper" type="PanelContainer" parent="Shade/Frame/Body"]
+theme_type_variation = &"RecipeDetail"
+size_flags_vertical = 3
+
+[node name="Row" type="HBoxContainer" parent="Shade/Frame/Body/Paper"]
+theme_override_constants/separation = 10
+
+[node name="Portrait" type="TextureRect" parent="Shade/Frame/Body/Paper/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(62,62)
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Words" type="VBoxContainer" parent="Shade/Frame/Body/Paper/Row"]
+size_flags_horizontal = 3
+alignment = 1
+
+[node name="Speaker" type="Label" parent="Shade/Frame/Body/Paper/Row/Words"]
+unique_name_in_owner = true
+theme_type_variation = &"PageTitle"
+
+[node name="Line" type="Label" parent="Shade/Frame/Body/Paper/Row/Words"]
+unique_name_in_owner = true
+autowrap_mode = 3
+
+[node name="Detail" type="HBoxContainer" parent="Shade/Frame/Body/Paper/Row"]
+unique_name_in_owner = true
+alignment = 1
+theme_override_constants/separation = 1
+
+[node name="Actions" type="HBoxContainer" parent="Shade/Frame/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,62)
+theme_override_constants/separation = 6

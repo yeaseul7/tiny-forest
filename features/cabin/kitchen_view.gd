@@ -1,18 +1,33 @@
-extends Sprite2D
+extends Node2D
 
 const Home := preload("res://features/cabin/home_build.gd")
 const Meal := preload("res://features/cooking/camp_meal.gd")
+# 504px 실내 원화에서 아궁이 외곽을 맞추고, 조리 중인 솥과 불도 같은 축으로 반전한다.
+const SOURCE := Rect2(0, -91, 121, 91)
+const WIDTH := 504.0
+const RIGHT := Rect2(331, 71, 137, 103)
+
+static func footprint(side: int) -> Rect2:
+	var x := RIGHT.position.x if side > 0 else WIDTH - RIGHT.end.x
+	return Rect2(x, RIGHT.end.y - 32, RIGHT.size.x, 32)
+
 var home: Home
 @onready var fire: Sprite2D = $Fire
 @onready var pot: Sprite2D = $Pot
 @onready var stew: Sprite2D = $Stew
 
+func get_rect() -> Rect2:
+	return SOURCE
+
 func place(side: int) -> void:
 	visible = side != 0
 	set_process(visible)
 	if visible:
-		# 배경 원본의 중앙선을 기준으로 아궁이와 조리 도구까지 함께 반전한다.
-		transform = Transform2D(Vector2(side, 0), Vector2.DOWN, Vector2.ZERO if side > 0 else Vector2(384, 0))
+		var ratio := RIGHT.size / SOURCE.size
+		var origin := Vector2(RIGHT.position.x, RIGHT.end.y)
+		if side < 0:
+			origin.x = WIDTH - origin.x
+		transform = Transform2D(Vector2(side * ratio.x, 0), Vector2(0, ratio.y), origin)
 		_refresh()
 
 func _process(_delta: float) -> void:

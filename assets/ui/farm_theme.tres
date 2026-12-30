@@ -969,6 +969,79 @@ anti_aliasing = false
 color = Color(0.63, 0.40, 0.24, 1)
 vertical = true
 
+[sub_resource type="StyleBoxTexture" id="move_play_normal"]
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 0.0
+content_margin_bottom = 3.0
+texture = ExtResource("play_plank")
+texture_margin_left = 16.0
+texture_margin_top = 14.0
+texture_margin_right = 15.0
+texture_margin_bottom = 9.0
+expand_margin_top = 7.0
+
+[sub_resource type="StyleBoxTexture" id="move_play_hover"]
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 0.0
+content_margin_bottom = 3.0
+texture = ExtResource("play_plank")
+texture_margin_left = 16.0
+texture_margin_top = 14.0
+texture_margin_right = 15.0
+texture_margin_bottom = 9.0
+expand_margin_top = 7.0
+modulate_color = Color(1.18, 1.2, 1.12, 1)
+
+[sub_resource type="StyleBoxTexture" id="move_play_pressed"]
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 0.0
+content_margin_bottom = 3.0
+texture = ExtResource("play_plank")
+texture_margin_left = 16.0
+texture_margin_top = 14.0
+texture_margin_right = 15.0
+texture_margin_bottom = 9.0
+expand_margin_top = 7.0
+modulate_color = Color(0.82, 0.8, 0.76, 1)
+
+[sub_resource type="StyleBoxTexture" id="move_menu_normal"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 0.0
+content_margin_bottom = 3.0
+texture = ExtResource("menu_plank")
+texture_margin_left = 16.0
+texture_margin_top = 8.0
+texture_margin_right = 15.0
+texture_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxTexture" id="move_menu_hover"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 0.0
+content_margin_bottom = 3.0
+texture = ExtResource("menu_plank")
+texture_margin_left = 16.0
+texture_margin_top = 8.0
+texture_margin_right = 15.0
+texture_margin_bottom = 9.0
+modulate_color = Color(1.18, 1.2, 1.12, 1)
+
+[sub_resource type="StyleBoxTexture" id="move_menu_pressed"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 0.0
+content_margin_bottom = 3.0
+texture = ExtResource("menu_plank")
+texture_margin_left = 16.0
+texture_margin_top = 8.0
+texture_margin_right = 15.0
+texture_margin_bottom = 9.0
+modulate_color = Color(0.82, 0.8, 0.76, 1)
+
 [resource]
 StaminaPanel/base_type = &"Panel"
 StaminaPanel/styles/panel = SubResource("stamina_panel")
@@ -1016,6 +1089,11 @@ CalendarClock/colors/sunset = Color(0.45, 0.19, 0.20, 1)
 CalendarClock/colors/night = Color(0.15, 0.17, 0.33, 1)
 CalendarDate/base_type = &"Label"
 CalendarDate/fonts/font = ExtResource("bold")
+SeasonNotice/base_type = &"HudText"
+SeasonNotice/fonts/font = ExtResource("bold")
+SeasonNotice/font_sizes/font_size = 24
+SeasonNotice/colors/font_color = Color(1, 0.933, 0.73, 1)
+SeasonNotice/constants/outline_size = 5
 CalendarMoon/base_type = &"Label"
 CalendarMoon/fonts/font = ExtResource("clock_symbols")
 CalendarMoon/colors/font_color = Color(1, 0.85, 0.44, 1)
@@ -1341,3 +1419,21 @@ WorkTarget/colors/preview = Color(0.98, 0.96, 0.88, 0.12)
 WorkTarget/colors/till_row = Color(1, 0.88, 0.57, 0.36)
 WorkTarget/colors/tree_blocked = Color(1.1, 0.75, 0.69, 1)
 WorkTarget/colors/tree_preview = Color(1.13, 1.13, 1.1, 1)
+MovePlay/base_type = &"TitlePlay"
+MovePlay/styles/focus = SubResource("keyboard_focus")
+MovePlay/styles/normal = SubResource("move_play_normal")
+MovePlay/styles/hover = SubResource("move_play_hover")
+MovePlay/styles/pressed = SubResource("move_play_pressed")
+MovePlay/styles/hover_pressed = SubResource("move_play_pressed")
+MovePlay/styles/disabled = SubResource("move_play_pressed")
+MoveTab/base_type = &"TitleTab"
+MoveTab/styles/focus = SubResource("keyboard_focus")
+MoveTab/styles/normal = SubResource("move_menu_normal")
+MoveTab/styles/hover = SubResource("move_menu_hover")
+MoveTab/styles/pressed = SubResource("move_menu_pressed")
+MoveTab/styles/hover_pressed = SubResource("move_menu_pressed")
+MoveTab/styles/disabled = SubResource("move_menu_pressed")
+MoveRow/base_type = &"PanelContainer"
+MoveRow/styles/panel = SubResource("empty")
+MoveHint/base_type = &"WoodTitle"
+MoveHint/styles/normal = SubResource("placement_plaque")

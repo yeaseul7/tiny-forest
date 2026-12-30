@@ -42,7 +42,7 @@ func run() -> void:
 	check(home.dog_in_kennel and kennel_dog.visible and not view._grandmother_dog.visible, "비가 오면 뽀삐는 개집에만 표시")
 	check(room.host.visible and not grandma.visible and not room.has_node("Layout/Actors/Dog"), "실내에는 할머니만 표시")
 	check(kennel_dog.texture == view._grandmother_dog.texture and not kennel_dog.has_node("SunShadow"), "개집 안은 뽀삐의 원화만 사용하고 별도 그림자 없음")
-	check(room._can_stand(room.entry_position) and not room._can_stand(Vector2(239, 154)), "현관과 강아지 방석의 이동 범위 구분")
+	check(room._can_stand(room.entry_position) and not room._can_stand(Vector2(239, 154)), "현관과 꽃이불의 이동 범위 구분")
 	await capture("room")
 	check(not player.residents.blocking_feet(player).has(grandma.position), "빈 평상에 할머니 충돌이 남지 않음")
 	room.guest.position = room.host.position + Vector2(14, 20)

@@ -6,6 +6,8 @@
 [ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Regular.ttf" id="pixel"]
 [ext_resource type="FontVariation" path="res://assets/fonts/locale_emphasis.tres" id="bold"]
 
+[ext_resource type="AudioStream" path="res://assets/audio/ui-click.wav" id="preview"]
+
 [sub_resource type="ButtonGroup" id="pages"]
 
 [node name="Controls" type="Control"]
@@ -15,6 +17,11 @@ anchor_bottom = 1.0
 texture_filter = 1
 mouse_filter = 2
 script = ExtResource("help")
+
+[node name="EffectPreview" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("preview")
+volume_db = -13.0
+bus = &"Effects"
 
 [node name="HelpButton" type="Button" parent="."]
 anchor_left = 1.0

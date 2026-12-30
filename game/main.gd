@@ -33,6 +33,8 @@ const WOODY_MUSIC := preload("res://assets/audio/the_carpenter_s_bench.mp3")
 const WEATHER_FORECAST := preload("res://config/weather/forecast.tres")
 
 @export var settings: Resource = preload("res://config/default_settings.tres")
+var festivals := preload("res://features/festivals/spring_festivals.gd").new()
+var spring_sites := preload("res://features/festivals/spring_sites.gd").new()
 var calendar := preload("res://game/game_calendar.gd").new()
 # 출력 장치가 없는 실행에서는 배경음악처럼 반복 환경음도 시작하지 않는다.
 var outdoor_audio_enabled := AudioServer.get_driver_name() != "Dummy"
@@ -119,6 +121,7 @@ func _ready() -> void:
 	grid.season_id = calendar.season_id
 	inventory.season_id = calendar.season_id
 	$HUD/Calendar.present(calendar)
+	calendar.season_changed.connect($HUD/SeasonNotice.present)
 	calendar.season_changed.connect(_update_season_music)
 	# 식사처럼 시간 진행이 멈추는 장면에서도 입장과 퇴장 즉시 소리를 갱신한다.
 	for room in _indoor_rooms:
@@ -138,12 +141,14 @@ func _ready() -> void:
 	$Farm/PlacementGround/Grid.tile_size = grid.tile_size
 	var placement_ground: Node2D = $Farm/PlacementGround
 	$Farm/FarmView.configure(grid, placement_ground)
+	$Farm/FarmView.set_term(calendar.TERMS[calendar.term_index])
+	calendar.term_changed.connect($Farm/FarmView.set_term)
 	$Farm.add_child(field_view)
 	field_view.configure(self)
 	$Farm/Weather.bind(grid)
 	grid.couple_home.expecting_guest = saved.get("dinner_pending") == true
 	$FirstGreeting.dinner_gift_planned = grid.couple_home.expecting_guest and saved.get("dinner_gift_planned") == true and not affinity.answered("couple_gift")
-	$HUD/CoupleRoom/Layout/TableVase.visible = affinity.answer_for("couple_gift") == "wildflower"
+	$HUD/CoupleRoom.table_vase.visible = affinity.answer_for("couple_gift") == "wildflower"
 	_update_weather(not saved.get("farm", {}).has("couple_porch_time"))
 	_update_daylight()
 	var visit_time = saved.get("couple_visit", 0.0)
@@ -160,6 +165,7 @@ func _ready() -> void:
 	$Farm/Player/CropInHand.lift_changed.connect($Farm/FarmView.pose_harvest)
 	$Farm/Player/HeldItem/WaterSplash.crop_bend.connect($Farm/FarmView.pose_watered_crop)
 	$Farm/Player.weed_grip_changed.connect($Farm/FarmView.pose_weed)
+	$Farm/Player.door_entered.connect(_enter_door)
 	$Farm/Player/Tilling.weed_collected.connect($Farm/FarmView.show_weed_pickup)
 	grid.forage_gathered.connect($Farm/FarmView.show_forage_pickup)
 	var play_pickup: Callable = $GatherPickup.play.bind(0.0)
@@ -262,6 +268,11 @@ func _ready() -> void:
 	$HUD/WoodyRoom.visibility_changed.connect(_update_farm_hud)
 	$HUD/ShopRoom.talk_requested.connect(_meet_shopkeeper)
 	$HUD/ShopRoom.inventory_requested.connect(_open_shop_inventory)
+	festivals.setup(calendar, inventory)
+	add_child(spring_sites)
+	spring_sites.setup(self, festivals)
+	$SpringPanel.setup(self, festivals, spring_sites)
+	$HUD/ShopRoom.festival_use = _use_shop_festival
 	$HUD/ShopRoom.board_requested.connect(_open_request_board)
 	$HUD/ShopRoom/Layout/BoardSign.pressed.connect(_open_request_board)
 	life.setup(affinity, calendar, inventory, saved.get("resident_life", {}))
@@ -844,6 +855,7 @@ func _load_game() -> Dictionary:
 		tent.upgraded = grid.house.finished
 		if not tent.restore(data.get("tent_furniture", []), inventory, settings.inventory_settings.chest_slots) \
 				or not ResidentLife.valid(data.get("resident_life", {}), saved_day) \
+				or not festivals.restore(data.get("spring_festivals", {}), saved_day) \
 				or not affinity.restore(data.get("affinity", {}), saved_day):
 			if path == save_path:
 				damaged_primary = true
@@ -906,6 +918,7 @@ func _save_game() -> bool:
 		data["shop_order_declined"] = true
 	data["affinity"] = affinity.snapshot()
 	data["resident_life"] = life.snapshot()
+	data["spring_festivals"] = festivals.snapshot()
 	if poppy.last_day >= 0:
 		data["poppy"] = poppy.snapshot()
 	if $FirstGreeting.met_at_tent or $FirstGreeting.woody >= Greeting.Woody.MET:
@@ -990,7 +1003,8 @@ func _update_placement_overlay(first_bench := false) -> void:
 	var moving: bool = editor.is_visible_in_tree() and editor.step == editor.Step.MOVE
 	var active: bool = _world_feedback_visible() and (moving or $HUD/Inventory/%PlacementPanel.is_visible_in_tree())
 	$Farm/PlacementGround/Grid.visible = active
-	$HUD/Inventory/%PlacementOverlay.visible = active
+	$Farm/PlacementGround/Grid.modulate.a = 0.22 if moving else 1.0
+	$HUD/Inventory/%PlacementOverlay.visible = active and not moving
 	var hint: Label = $HUD/Inventory/%PlacementOverlay/WorkbenchHint
 	hint.visible = active and first_bench
 	if hint.visible:
@@ -1050,9 +1064,21 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 
+func _use_shop_festival(event: InputEvent) -> bool:
+	if $HouseEntry.mask.visible or $HUD/SeedShop.visible or $RequestBoard.visible or get_tree().paused:
+		return false
+	if not spring_sites.shop_hit(event, $HUD/ShopRoom.guest.position):
+		return false
+	$SpringPanel.open("shop")
+	return true
+
 func _unhandled_input(event: InputEvent) -> void:
 	var player = $Farm/Player
 	if not _world_feedback_visible() or player.menu_or_dialogue_open or event.is_echo():
+		return
+	if editor.visible and editor.step == editor.Step.MOVE and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		editor.rotate()
+		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey and event.pressed and (event.keycode == KEY_E or event.physical_keycode == KEY_E) and field_view.use(event.shift_pressed):
 		get_viewport().set_input_as_handled()
@@ -1097,9 +1123,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		if confirm_placement and editor.step == editor.Step.SELECTED:
 			editor.close()
 		else:
-			editor.field_use()
+			editor.field_use(clicked)
 		get_viewport().set_input_as_handled()
 		return
+	if not player.is_moving and not player.interaction_blocked and not player.placement.active() and not $HouseEntry.mask.visible:
+		var festival_target := spring_sites.field_target(event, player.position, talk_to)
+		if not festival_target.is_empty():
+			$SpringPanel.open(festival_target)
+			get_viewport().set_input_as_handled()
+			return
 	if not clicked and not confirm_placement and not talk and (field_view.collect_kiln() or work.try_pull_weed()):
 		get_viewport().set_input_as_handled()
 		return
@@ -1115,23 +1147,30 @@ func _unhandled_input(event: InputEvent) -> void:
 			else:
 				$Farm/Chests.interact(cell)
 		&"bench": $HUD/Workbench.open()
-		&"cabin", &"woody_home", &"couple_home", &"grandmother_home":
-			var room = {&"cabin": $HUD/CabinRoom, &"woody_home": $HUD/WoodyRoom, &"couple_home": $HUD/CoupleRoom, &"grandmother_home": $HUD/GrandmotherRoom}[work.field_action]
-			player.greeting_open = true
-			if work.field_action == &"couple_home" and _can_start_dinner():
-				_begin_dinner_visit()
-			else:
-				$HouseEntry.play(room.enter, room.explore, _uses_resident_door(room))
-		&"shop": _enter_shop()
+		&"cabin", &"woody_home", &"couple_home", &"grandmother_home", &"shop", &"headman_home":
+			_enter_door(work.field_action)
 		&"headman": _meet_headman(false)
 		&"woody": _meet_woody()
 		&"couple": _meet_couple()
 		&"sundeok": _meet_sundeok()
-		&"headman_home":
-			player.greeting_open = true
-			$HouseEntry.play(_open_headman_conversation.bind(true), Callable(), true)
-		&"work": work.try_start(clicked)
+		&"work": work.try_start()
 	get_viewport().set_input_as_handled()
+
+func _enter_door(door: StringName) -> void:
+	var player = $Farm/Player
+	if not _world_feedback_visible() or player.interaction_blocked or editor.visible or $HouseEntry.mask.visible:
+		return
+	if door == &"shop":
+		_enter_shop()
+		return
+	player.greeting_open = true
+	if door == &"headman_home":
+		$HouseEntry.play(_open_headman_conversation.bind(true), Callable(), true)
+	elif door == &"couple_home" and _can_start_dinner():
+		_begin_dinner_visit()
+	else:
+		var room = {&"cabin": $HUD/CabinRoom, &"woody_home": $HUD/WoodyRoom, &"couple_home": $HUD/CoupleRoom, &"grandmother_home": $HUD/GrandmotherRoom}[door]
+		$HouseEntry.play(room.enter, room.explore, _uses_resident_door(room))
 
 func _uses_resident_door(room: Control) -> bool:
 	return room == $HUD/WoodyRoom or room == $HUD/CoupleRoom
@@ -1581,7 +1620,7 @@ func _give_dinner_gift(id: String) -> void:
 
 func _react_to_gift() -> void:
 	var gift := affinity.answer_for("couple_gift")
-	$HUD/CoupleRoom/Layout/TableVase.visible = gift == "wildflower"
+	$HUD/CoupleRoom.table_vase.visible = gift == "wildflower"
 	$FirstGreeting.guest_dialogue(CoupleDialogue.EUNJU, CoupleDialogue.PORTRAIT,
 		PackedStringArray(CoupleDialogue.GIFT_REPLIES.get(gift, CoupleDialogue.GIFT_REPLIES.none)), _share_dinner, CoupleDialogue.SEONGHO, true)
 
@@ -1679,7 +1718,9 @@ func _update_couple_ambient(delta: float) -> void:
 				_couple_ambient_story = life.couple_story()
 				if _couple_ambient_story.is_empty():
 					for id in ["eunju", "seongho"]:
-						var hello := life.greet(id)
+						var hello := festivals.announcement(id, festivals.indoors(weather))
+						if hello.is_empty():
+							hello = life.greet(id)
 						if not hello.is_empty():
 							_couple_ambient_story = [CoupleDialogue.EUNJU if id == "eunju" else CoupleDialogue.SEONGHO, [hello]]
 							break
@@ -1778,7 +1819,11 @@ func _advance_resident_line(delta: float, speaker: StringName, bubble: Control, 
 			choices.append(seasons[calendar.season_id])
 		choices.erase(_resident_last_lines.get(speaker, ""))
 		var id := "sundeok" if String(speaker).begins_with("sundeok") else ("shopkeeper" if speaker == &"shop" else String(speaker))
-		var line := life.greet(id)
+		var line := festivals.announcement(id, festivals.indoors(weather))
+		if line.is_empty():
+			line = life.greet(id)
+		if line.is_empty():
+			line = life.seasonal_remark(id)
 		if line.is_empty():
 			line = choices.pick_random()
 		_resident_last_lines[speaker] = line
@@ -2107,7 +2152,7 @@ func _process(delta: float) -> void:
 	elif not _near_fire and not $HUD/Notice.visible and _world_feedback_visible():
 		_show_notice(tr("F · 모닥불 옆에 앉기"))
 		_near_fire = true
-	$HUD/WorkStatus.text = prompt
+	$HUD/WorkStatus.text = "" if spring_sites.field_focus(player.position, nearby) != null and not guiding and not player.is_seated else prompt
 	if previous_checkpoint != floori(calendar.played_seconds / Save.INTERVAL):
 		_save_game()
 

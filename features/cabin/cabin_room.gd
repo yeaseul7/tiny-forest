@@ -4,9 +4,12 @@ signal furniture_changed
 signal kitchen_requested
 const Home = preload("res://features/cabin/home_build.gd")
 const KitchenView := preload("res://features/cabin/kitchen_view.gd")
+const KitchenScene := preload("res://features/cabin/kitchen_view.tscn")
+const PlacementGuide := preload("res://features/world/placement_guide.gd")
 const KITCHEN := "kitchen"
 var home: Home
 var kitchen_sprite: KitchenView
+var _kitchen_origin: KitchenView
 var preview_side := 1
 var shift := Vector2.ZERO
 const Tent = preload("res://features/cabin/tent_furniture.gd")
@@ -63,32 +66,40 @@ func _prepare_house() -> void:
 	# 출입구와 기존 가구를 함께 옮겨 저장 좌표와 상자 번호를 그대로 유지한다.
 	shift = Vector2(144, 168)
 	background.texture = preload("res://assets/structures/starter_cabin/interior.png")
-	background.material = null
-	background.scale = Vector2.ONE * 1.5
-	$Layout/Vignette.hide()
-	screen_fraction = 0.90
+	background.scale = Vector2.ONE * (576.0 / background.texture.get_width())
+	_place_furnishings(preload("res://features/interiors/cabin.tscn"))
+	screen_fraction = 0.75
 	guest.scale *= 1.25
 	resting_guest.scale = guest.scale
 	entry_position += shift
 	doorway = Rect2(253, 343, 70, 41)
 	walkable_floor = Rect2(32, 182, 510, 166)
-	kitchen_sprite = preload("res://features/cabin/kitchen_view.tscn").instantiate()
+	kitchen_sprite = KitchenScene.instantiate()
 	kitchen_sprite.home = home
-	background.add_child(kitchen_sprite)
+	furnishings.add_child(kitchen_sprite)
+	_kitchen_origin = KitchenScene.instantiate()
+	_kitchen_origin.home = home
+	_kitchen_origin.modulate.a = PlacementGuide.SOURCE_ALPHA
+	furnishings.add_child(_kitchen_origin)
+	_kitchen_origin.place(0)
 	_redraw_items()
 
 func _kitchen_bounds(side: int) -> Rect2:
-	return Rect2(353 if side > 0 else 37, 104, 186, 82)
+	var bounds := KitchenView.footprint(side)
+	return Rect2(bounds.position * background.scale, bounds.size * background.scale)
 
 func _kitchen_hit(point: Vector2) -> bool:
 	return kitchen_sprite != null and kitchen_sprite.visible and kitchen_sprite.get_rect().has_point(kitchen_sprite.to_local(layout.to_global(point)))
 
 func _show_kitchen(side: int, ghost := false) -> void:
+	_kitchen_origin.place(home.kitchen_side if ghost and side != home.kitchen_side else 0)
 	kitchen_sprite.place(side)
 	kitchen_sprite.modulate = Color.WHITE
 	if ghost:
 		var blocked := _kitchen_bounds(side).has_point(guest.position)
 		kitchen_sprite.modulate = Color(1, 0.3, 0.3, 0.8) if blocked else Color(1, 1, 1, 0.75)
+		if side == home.kitchen_side:
+			kitchen_sprite.modulate.a = PlacementGuide.SOURCE_ALPHA
 		$PlacementHint.text = tr("클릭 · 배치   R · 회수   Esc · 취소") if home.kitchen_side else tr("클릭 · 배치   Esc · 취소")
 
 func _choose_kitchen() -> void:
@@ -269,6 +280,10 @@ func _set_sprite(sprite: Sprite2D, cell: Vector2i, item: String) -> void:
 		sprite.region_rect = Rect2(7, 18, 26, 20)
 		sprite.offset = Vector2(0, -10)
 		sprite.scale *= Tent.ART[item].get_size() / sprite.region_rect.size
+	elif item == Tent.BOX and tent.upgraded:
+		sprite.texture = preload("res://assets/structures/interiors/box43.png")
+		sprite.offset = Vector2(0, -sprite.texture.get_height() / 2.0)
+		sprite.scale *= Tent.ART[item].get_size() / sprite.texture.get_size()
 
 func _refresh_toolbar() -> void:
 	if inventory == null:
@@ -310,7 +325,7 @@ func _cancel_pick() -> void:
 	if selected == KITCHEN:
 		_show_kitchen(home.kitchen_side)
 	if sprites.has(moving):
-		sprites[moving].show()
+		sprites[moving].modulate.a = 1.0
 	moving = Tent.NONE
 	selected = ""
 	preview.hide()
@@ -319,7 +334,7 @@ func _preview() -> void:
 	if selected.is_empty():
 		return
 	_set_sprite(preview, cursor, selected)
-	preview.show()
+	preview.visible = cursor != moving
 	var ok := tent.allowed(cursor, selected, moving, guest.position - shift)
 	preview.modulate = Color(1, 1, 1, 0.75) if ok else Color(1, 0.3, 0.3, 0.8)
 	$PlacementHint.text = tr("클릭 · 배치   R · 회수   Esc · 취소") if moving != Tent.NONE else tr("클릭 · 배치   Esc · 취소")
@@ -344,7 +359,7 @@ func _place_or_move() -> void:
 		if moving != Tent.NONE:
 			selected = tent.items[moving]
 			cursor = moving
-			sprites[moving].hide()
+			sprites[moving].modulate.a = PlacementGuide.SOURCE_ALPHA
 			_preview()
 	elif tent.place(inventory, cursor, selected, moving, guest.position - shift):
 		_placed()

@@ -170,12 +170,13 @@ func check_editor_move() -> void:
 	editor.open()
 	click(screen_at(lot.position + Vector2i.ONE))
 	await process_frame
-	check(editor.item_id == grid.CABIN_ID and editor.step == editor.Step.SELECTED and editor.get_node("%Store").disabled and editor.get_node("%Discard").disabled, "편집기에서 집 선택, 보관·폐기 비활성")
-	editor._start_move()
+	check(editor.item_id == grid.CABIN_ID and editor.step == editor.Step.MOVE and editor.get_node("%Store").disabled and editor.get_node("%Discard").disabled, "집 클릭으로 즉시 이동, 보관·폐기 비활성")
+	check(is_equal_approx(view.get_node("StarterCabin").modulate.a, 0.35), "집터의 원래 텐트는 반투명")
 	var bad := Vector2i(grid.cabin_range().position.x - 1, lot.position.y) + Vector2i.ONE
 	hover(screen_at(bad))
 	editor._process(0)
-	check(not editor.guide.allowed and editor.ghost.visible and not editor.get_node("%Title").text.is_empty(), "범위 밖 미리보기 불가 표시")
+	check(not editor.guide.allowed and editor.ghost.visible and editor.warning.visible and not editor.warning.text.is_empty(), "범위 밖 미리보기 불가 표시")
+	check(not editor.get_node("%Rotate").visible, "집을 옮길 때 회전 안내 생략")
 	await capture("cabin_blocked")
 	click(screen_at(bad))
 	await process_frame
@@ -199,6 +200,7 @@ func check_editor_move() -> void:
 	click(screen_at(target))
 	await process_frame
 	var cabin: Sprite2D = view.get_node("StarterCabin")
+	check(cabin.modulate.a == 1.0, "옮긴 텐트는 다시 불투명")
 	check(grid.cabin_lot.position == destination and cabin.position == Vector2(grid.cabin_lot.position + Vector2i(1, 2)) * grid.tile_size, "편집기로 집 이동과 원화 위치 갱신")
 	var shift := destination - lot.position
 	var moved_yard: Vector4 = ground.get_shader_parameter("tent_yard")
@@ -333,8 +335,10 @@ func check_room(mouse_entry: bool) -> void:
 	Input.action_press("move_down")
 	for i in 65:
 		room._physics_process(1.0 / 60)
+		if room.doorway.has_point(room.guest.position):
+			break
 	Input.action_release("move_down")
-	check(room.get_node("DoorHint").is_visible_in_tree() and not iris.mask.visible, "남쪽 문턱에서 퇴장 안내 표시")
+	check(room.get_node("DoorHint").is_visible_in_tree() and not iris.mask.visible, "문턱 초입에서 멈추면 수동 퇴장 안내 표시")
 	if mouse_entry:
 		key(KEY_SPACE)
 	else:

@@ -30,6 +30,22 @@ func tap(key: Key, reverse := false) -> void:
 		event.pressed = down
 		root.push_input(event, true)
 
+func check_cursors(game: Node) -> void:
+	var cursors = root.get_node("GameCursors")
+	for pair in [[cursors.ARROW, cursors.ARROW_TIP], [cursors.HAND, cursors.FINGERTIP]]:
+		var texture := load(pair[0]) as Texture2D
+		check(texture.get_size() == Vector2(32, 32), "마우스 커서 32px · " + pair[0])
+		if DisplayServer.get_name() != "headless":
+			check(texture.get_image().get_pixelv(Vector2i(pair[1])).a == 1.0, "커서 클릭 지점은 불투명한 픽셀")
+	var bag = game.get_node("HUD/Inventory")
+	for button in [bag.quick_slots[0], bag.get_node("%BagHeader").get_node("%Close")]:
+		check(button.mouse_default_cursor_shape == Control.CURSOR_POINTING_HAND, "슬롯과 닫기 버튼은 장갑 커서")
+	var custom := Button.new()
+	custom.mouse_default_cursor_shape = Control.CURSOR_DRAG
+	root.add_child(custom)
+	check(custom.mouse_default_cursor_shape == Control.CURSOR_DRAG, "별도로 지정한 드래그 커서 유지")
+	custom.free()
+
 func check_help(game: Node) -> void:
 	var button: Button = game.get_node("HUD/Controls/HelpButton")
 	var popup: Control = game.get_node("HUD/Controls/Popup")
@@ -265,6 +281,7 @@ func run() -> void:
 	var tail: TextureRect = game.get_node("HUD/ResidentAmbient/Tail")
 	check(tail.texture.region == Rect2(0, 0, 14, 8) and tail.size == tail.texture.get_size()
 			and tail.flip_v, "주민 말풍선 꼬리에 두 번째 돌출부가 생기지 않도록 원본 꼬리만 표시")
+	check_cursors(game)
 	check_help(game)
 	check_workbench_focus(game)
 	await check_world_notices(game)

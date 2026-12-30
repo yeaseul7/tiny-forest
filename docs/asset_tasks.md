@@ -5,7 +5,7 @@
 | 범위 | 상태 | 다음 작업 |
 |---|---|---|
 | 주택·주방·목공소, 생활 품목 40종과 별도 숯·숯가마 | 적용 완료 | 기존 원화와 적용 화면은 아래 1~3절에 보관 |
-| 타이틀 화면 | 게임 연결 완료 | [햇살 시안](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/tomato-break/tiny-forest-main-sun-1232x706.png) · [토마토를 먹는 동작과 날씨 전환](../game/title_farm.tscn) · [동작 시트](../assets/ui/title/tomato_arms.tres) |
+| 타이틀 화면 | 게임 연결 완료 | [햇살 시안](https://github.com/yeaseul7/tiny-forest/blob/c984770a5cbebc37910c4a968668fa7b3a176d52/assets/concepts/steam/hero/tomato-break/tiny-forest-main-sun-1232x706.png) · [타이틀 장면](../game/title_farm.tscn) · [발 구르기·참새 비행·날씨 전환](../game/title_farm.gd) |
 | 농사·채집 Lv.10 성장 기준 | 적용 완료 | [누적 경험치·가방·기존 저장 이관](growth_missions.md) 유지. 아직 없는 품목은 점수만 설정된 경우가 있다. |
 | 농사·채집 Lv.6~10 신규 콘텐츠 | **F6·G6·F7·G7·F8·G8·F9·G9·F10·G10 적용 완료** | [품목별 제작 목록과 적용 조건](mastery_content_tasks.md) · 과수 5종·과수 도구 2종·산과일 5종·채집 바구니·산과일 요리 5종 적용 |
 

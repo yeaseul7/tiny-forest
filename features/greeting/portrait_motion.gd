@@ -4,13 +4,13 @@ const PORTRAIT_SHADER := preload("res://features/greeting/portrait_motion.gdshad
 
 # 높이 100 기준의 눈 영역. 같은 시트에서 웃을 때 감은 눈만 가져온다.
 const EYES := {
-	"seongho": Vector4(32, 38, 70, 49),
-	"eunju": Vector4(33, 40, 70, 51),
-	"village_headman": Vector4(34, 37, 67, 44),
-	"woody": Vector4(37, 33, 68, 39),
-	"shopkeeper": Vector4(32, 30, 69, 38),
-	"sundeok_portrait": Vector4(33, 36, 71, 44),
-	"farmer_thought": Vector4(35, 33, 68, 44),
+	"seongho": Vector4(36, 44, 64, 56),
+	"eunju": Vector4(35, 45, 67, 56),
+	"village_headman": Vector4(31, 41, 69, 56),
+	"woody": Vector4(35, 41, 65, 52),
+	"shopkeeper": Vector4(35, 40, 66, 52),
+	"sundeok_portrait": Vector4(34, 41, 68, 53),
+	"farmer_thought": Vector4(35, 41, 66, 53),
 }
 
 static func face(sheet: Texture2D, index := 0) -> AtlasTexture:

@@ -9,6 +9,7 @@ var _clear := false
 var _clock_face: StyleBoxFlat
 
 func _ready() -> void:
+	resized.connect(func(): pivot_offset.x = size.x)
 	_clock_face = %Clock.get_theme_stylebox("panel").duplicate()
 	%Clock.add_theme_stylebox_override("panel", _clock_face)
 
@@ -16,7 +17,8 @@ func present(calendar: Calendar) -> void:
 	_calendar = calendar
 	%SeasonIcon.texture = Icons.TEXTURES[calendar.season_id]
 	%Date.text = tr("%s %d일차") % [calendar.season, calendar.day]
-	accessibility_name = %Date.text
+	%Term.text = "· " + calendar.term
+	accessibility_name = %Date.text + " " + %Term.text
 	# 시간대가 바뀌어도 날짜와 날씨 위치를 유지한다.
 	var font: Font = %Time.get_theme_font("font")
 	var size_px: int = %Time.get_theme_font_size("font_size")

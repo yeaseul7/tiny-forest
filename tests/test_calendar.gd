@@ -30,6 +30,49 @@ func click(point: Vector2) -> void:
 		event.pressed = pressed
 		root.push_input(event, true)
 
+func press_key(key: Key) -> void:
+	for pressed in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = key
+		event.physical_keycode = key
+		event.pressed = pressed
+		root.push_input(event, true)
+
+func check_terms() -> void:
+	var clock := Calendar.new()
+	var terms := "입춘 우수 경칩 춘분 청명 곡우 입하 소만 망종 하지 소서 대서 입추 처서 백로 추분 한로 상강 입동 소설 대설 동지 소한 대한".split(" ")
+	var events := [16, 21, 26, 36, 46, 56, 66, 76, 86, 96, 106, 116, 136]
+	var next := 0
+	var notices: Array[String] = []
+	clock.term_changed.connect(func(term: String): notices.append(term))
+	for day in range(1, 121):
+		var index := (day - 1) / 5
+		check(clock.term == terms[index] and clock.term_index == index, "연중 %d일 시작 절기" % day)
+		if day > events[next] + 2:
+			next += 1
+		var window := clock.festival_window()
+		var start: int = (events[next] - 1) % 30 + 1
+		check(window.season_id == Calendar.SeasonCatalog.id_at((events[next] - 1) / 30) and window.start == start and window.end == start + 2, "연중 %d일 행사 기간" % day)
+		clock.advance(899.75)
+		check(clock.term == terms[index], "연중 %d일 종료 직전 절기" % day)
+		clock.advance(0.25)
+		check(notices.size() == day / 5 and (notices.is_empty() or notices.back() == clock.term), "닷새마다 한 번만 새 절기 알림 · %d일" % day)
+	check(clock.year == 2 and clock.term == "입춘" and clock.day == 1, "대한 다음 해 입춘")
+
+func check_term_display(game: Node) -> void:
+	var hud := game.get_node("HUD/Calendar")
+	var notice: HBoxContainer = game.get_node("HUD/SeasonNotice")
+	check(not notice.visible and hud.get_node("%Term").text == "· 입춘", "첫날에는 우측 상단에만 절기 표시")
+	click(hud.get_node("%Date").get_global_rect().get_center())
+	press_key(KEY_C)
+	check(not paused and hud.visible and not game.get_node("HUD/Controls/Popup").visible, "날짜 클릭과 C로 창이 열리지 않는다")
+	check(not game.get_node("Farm/Player/Tilling").is_working(), "날짜 클릭은 밭 작업으로 전달되지 않는다")
+	var dates := {"ko": "입춘", "en": "Start of Spring", "ja": "立春", "zh_CN": "立春"}
+	for locale in dates:
+		TranslationServer.set_locale(locale)
+		check(not notice.visible and hud.get_node("%Term").text == "· " + dates[locale], locale + " 언어 변경으로 절기 알림을 띄우지 않음")
+	TranslationServer.set_locale("ko")
+
 func check_clock_input(game: Node) -> void:
 	var hud := game.get_node("HUD/Calendar")
 	var face: Control = hud.get_node("%Clock")
@@ -85,6 +128,7 @@ func check_room_ambience(game, sound: AudioStreamPlayer) -> void:
 		check(sound.playing, "%s 퇴장 후 %s 재개" % [path, sound.name])
 
 func run() -> void:
+	check_terms()
 	var sky := preload("res://features/world/weather_view.gd")
 	var dawn := sky.sun_at(6, 0)
 	var noon := sky.sun_at(13, 0)
@@ -149,6 +193,7 @@ func run() -> void:
 	var spring: AudioStreamMP3 = game.get_node("SeasonMusic").stream
 	check(spring.resource_path == "res://assets/audio/sunlit_furrows.mp3" and spring.loop and spring.loop_offset == 0.0, "봄에는 Sunlit Furrows를 처음부터 반복 재생")
 	await check_clock_input(game)
+	check_term_display(game)
 	game._process(7.375)
 	check(time.text == "아침" and field.material.get_shader_parameter("hour") > 6.0, "시계에 커서를 둔 채 시간대 유지와 햇빛 갱신")
 	game._process(0.125)
@@ -227,6 +272,7 @@ func run() -> void:
 	var next_birds: AudioStreamPlayer = next.get_node("MorningBirds")
 	check(next.weather.id == &"rain" and not next_birds.playing, "비 오는 둘째 날 아침에는 첫 프레임부터 새소리가 없다")
 	check(not moon.visible and weather_icon.visible and not glow.visible, "다음 날 아침 달과 텐트 불빛 해제")
+	check(not next.get_node("HUD/SeasonNotice").visible, "같은 절기의 일반 날짜 전환은 조용히 처리")
 	check(next.calendar.day == 2 and next.calendar.played_seconds == 900 and not next.get_node("HUD/Calendar").visible, "가방에서 남은 시간 경과")
 	check(jingle.playing, "가방이 열린 상태에서도 다음 날 효과음을 재생한다")
 	jingle.stop()
@@ -234,6 +280,8 @@ func run() -> void:
 	check(not jingle.playing, "날짜가 바뀐 다음 프레임에는 효과음을 다시 재생하지 않는다")
 	bag.set_inventory_open(false)
 
+	next._process(15 * Calendar.DAY_SECONDS - next.calendar.played_seconds)
+	check(next.get_node("HUD/Calendar/%Term").text == "· 춘분" and not next.get_node("HUD/SeasonNotice").visible, "계절 안의 절기 전환은 오른쪽 위만 갱신")
 	next._process(SEASON_SECONDS - 21 - next.calendar.played_seconds)
 	var grid = next.grid
 	var cell: Vector2i = grid.bed_rect.get_center()
@@ -246,6 +294,13 @@ func run() -> void:
 	next._process(1)
 	check(next.get_node("HUD/Calendar/%Date").text == "여름 1일차", "계절 경계에서 달력 표시 갱신")
 	check(jingle.playing, "계절 첫날에도 날짜 전환 효과음을 재생한다")
+	var notice: HBoxContainer = next.get_node("HUD/SeasonNotice")
+	check(notice.visible and notice.get_node("Name").text == "여름" and notice.get_node("Icon").texture == preload("res://features/ui/season_icons.gd").TEXTURES.summer and next.get_node("HUD/Calendar/%Term").text == "· 입하", "여름에는 계절 아이콘과 이름, 날짜 옆에는 입하 표시")
+	check(not paused and notice.mouse_filter == Control.MOUSE_FILTER_IGNORE, "알림은 시간을 멈추거나 입력을 막지 않는다")
+	await create_timer(0.4).timeout
+	check(notice.visible and is_equal_approx(notice.modulate.a, 1.0) and notice.get_global_rect().end.y < root.get_visible_rect().size.y * 0.35, "화면 상단에만 계절 표시")
+	await create_timer(1.8).timeout
+	check(not notice.visible and next.get_node("HUD/Calendar/%Term").text == "· 입하", "2초 뒤 계절 연출만 사라짐")
 	var summer_player: AudioStreamPlayer = next.get_node("SeasonMusic")
 	var summer: AudioStreamMP3 = summer_player.stream
 	check(summer.resource_path == "res://assets/audio/morning_on_the_porch.mp3" and summer.loop, "여름 첫날 여름 곡으로 전환하고 반복 재생")
@@ -336,6 +391,8 @@ func run() -> void:
 	await scene_changed
 	existing.set_process(false)
 	check(existing.calendar.played_seconds == restored.played and existing.calendar.year == 1 and existing.get_node("HUD/Calendar/%Date").text == "가을 21일차", "기존 저장의 누적 시간을 30일제 달력으로 환산")
+	check(not existing.get_node("HUD/SeasonNotice").visible, "저장 복원 시 계절 연출 생략")
+	check(existing.calendar.term == "한로" and existing.get_node("HUD/Calendar/%Term").text == "· 한로", "기존 저장에서 절기와 필드 표시 복원")
 	check(existing.grid.season_id == "autumn" and existing.grid.can_harvest(cell), "변경된 계절로 복원하고 익은 작물 보존")
 	var exit_birds: AudioStreamPlayer = existing.get_node("MorningBirds")
 	existing.weather = forecast.by_id(&"clear")

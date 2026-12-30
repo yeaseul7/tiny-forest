@@ -4,6 +4,7 @@ signal weed_grip_changed(cell: Vector2i, standing: Vector2i)
 signal tree_grip_changed(cell: Vector2i, lean: float)
 
 signal tile_changed(cell: Vector2i)
+signal door_entered(door: StringName)
 
 const MOVE_ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down"]
 const Stamina := preload("res://features/player/stamina.gd")
@@ -320,6 +321,11 @@ func _physics_process(delta: float) -> void:
 	is_moving = not position.is_equal_approx(before)
 	if occupied_cell() != previous_cell:
 		tile_changed.emit(occupied_cell())
+	# 벽에 닿아 실제 이동량이 0이어도 문 안쪽을 향해 걸었다면 진입한다.
+	if direction.y < 0 and placement != null and not interaction_blocked:
+		var door: StringName = placement.walk_in_door()
+		if door != &"":
+			door_entered.emit(door)
 	if $Tilling.is_working():
 		$Tilling.advance(delta)
 	refresh_visual()

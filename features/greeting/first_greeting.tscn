@@ -19,7 +19,6 @@ visible = false
 script = ExtResource("script")
 
 [node name="Interior" parent="." instance=ExtResource("room")]
-furniture = Array[Rect2]([Rect2(12, 94, 49, 66), Rect2(162, 73, 37, 15), Rect2(198, 117, 50, 27)])
 
 [node name="AmbientBubble" parent="." instance=ExtResource("ambient")]
 

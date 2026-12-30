@@ -14,662 +14,832 @@
 [sub_resource type="AtlasTexture" id="hands_down_0"]
 atlas = ExtResource("3")
 region = Rect2(0, 0, 72, 96)
+metadata/face_anchor = Vector2(36.5, 38)
 
 [sub_resource type="AtlasTexture" id="hands_down_1"]
 atlas = ExtResource("3")
 region = Rect2(72, 0, 72, 96)
+metadata/face_anchor = Vector2(36.5, 47)
 
 [sub_resource type="AtlasTexture" id="hands_down_2"]
 atlas = ExtResource("3")
 region = Rect2(144, 0, 72, 96)
+metadata/face_anchor = Vector2(36.5, 55)
 
 [sub_resource type="AtlasTexture" id="hands_down_3"]
 atlas = ExtResource("3")
 region = Rect2(216, 0, 72, 96)
+metadata/face_anchor = Vector2(36.5, 55)
 
 [sub_resource type="AtlasTexture" id="hands_down_4"]
 atlas = ExtResource("3")
 region = Rect2(288, 0, 72, 96)
+metadata/face_anchor = Vector2(36.5, 46)
 
 [sub_resource type="AtlasTexture" id="hands_down_5"]
 atlas = ExtResource("3")
 region = Rect2(360, 0, 72, 96)
+metadata/face_anchor = Vector2(36.5, 38)
 
 [sub_resource type="AtlasTexture" id="hands_left_0"]
 atlas = ExtResource("3")
 region = Rect2(0, 96, 72, 96)
+metadata/face_anchor = Vector2(36, 39)
 
 [sub_resource type="AtlasTexture" id="hands_left_1"]
 atlas = ExtResource("3")
 region = Rect2(72, 96, 72, 96)
+metadata/face_anchor = Vector2(30, 47)
 
 [sub_resource type="AtlasTexture" id="hands_left_2"]
 atlas = ExtResource("3")
 region = Rect2(144, 96, 72, 96)
+metadata/face_anchor = Vector2(29, 55)
 
 [sub_resource type="AtlasTexture" id="hands_left_3"]
 atlas = ExtResource("3")
 region = Rect2(216, 96, 72, 96)
+metadata/face_anchor = Vector2(29, 55)
 
 [sub_resource type="AtlasTexture" id="hands_left_4"]
 atlas = ExtResource("3")
 region = Rect2(288, 96, 72, 96)
+metadata/face_anchor = Vector2(29, 46)
 
 [sub_resource type="AtlasTexture" id="hands_left_5"]
 atlas = ExtResource("3")
 region = Rect2(360, 96, 72, 96)
+metadata/face_anchor = Vector2(36, 39)
 
 [sub_resource type="AtlasTexture" id="hands_right_0"]
 atlas = ExtResource("3")
 region = Rect2(0, 192, 72, 96)
+metadata/face_anchor = Vector2(36, 39)
 
 [sub_resource type="AtlasTexture" id="hands_right_1"]
 atlas = ExtResource("3")
 region = Rect2(72, 192, 72, 96)
+metadata/face_anchor = Vector2(43, 47)
 
 [sub_resource type="AtlasTexture" id="hands_right_2"]
 atlas = ExtResource("3")
 region = Rect2(144, 192, 72, 96)
+metadata/face_anchor = Vector2(44, 55)
 
 [sub_resource type="AtlasTexture" id="hands_right_3"]
 atlas = ExtResource("3")
 region = Rect2(216, 192, 72, 96)
+metadata/face_anchor = Vector2(44, 55)
 
 [sub_resource type="AtlasTexture" id="hands_right_4"]
 atlas = ExtResource("3")
 region = Rect2(288, 192, 72, 96)
+metadata/face_anchor = Vector2(43, 46)
 
 [sub_resource type="AtlasTexture" id="hands_right_5"]
 atlas = ExtResource("3")
 region = Rect2(360, 192, 72, 96)
+metadata/face_anchor = Vector2(36, 39)
 
 [sub_resource type="AtlasTexture" id="hands_up_0"]
 atlas = ExtResource("3")
 region = Rect2(0, 288, 72, 96)
+metadata/face_anchor = Vector2(36, 39)
 
 [sub_resource type="AtlasTexture" id="hands_up_1"]
 atlas = ExtResource("3")
 region = Rect2(72, 288, 72, 96)
+metadata/face_anchor = Vector2(36, 47)
 
 [sub_resource type="AtlasTexture" id="hands_up_2"]
 atlas = ExtResource("3")
 region = Rect2(144, 288, 72, 96)
+metadata/face_anchor = Vector2(36, 53)
 
 [sub_resource type="AtlasTexture" id="hands_up_3"]
 atlas = ExtResource("3")
 region = Rect2(216, 288, 72, 96)
+metadata/face_anchor = Vector2(36, 53)
 
 [sub_resource type="AtlasTexture" id="hands_up_4"]
 atlas = ExtResource("3")
 region = Rect2(288, 288, 72, 96)
+metadata/face_anchor = Vector2(36, 46)
 
 [sub_resource type="AtlasTexture" id="hands_up_5"]
 atlas = ExtResource("3")
 region = Rect2(360, 288, 72, 96)
+metadata/face_anchor = Vector2(36, 39)
 
 [sub_resource type="AtlasTexture" id="hoe_down_0"]
 atlas = ExtResource("2")
 region = Rect2(0, 0, 72, 96)
+metadata/face_anchor = Vector2(36.5, 38)
 
 [sub_resource type="AtlasTexture" id="hoe_down_1"]
 atlas = ExtResource("2")
 region = Rect2(72, 0, 72, 96)
+metadata/face_anchor = Vector2(36.5, 38)
 
 [sub_resource type="AtlasTexture" id="hoe_down_2"]
 atlas = ExtResource("2")
 region = Rect2(144, 0, 72, 96)
+metadata/face_anchor = Vector2(36.5, 36)
 
 [sub_resource type="AtlasTexture" id="hoe_down_3"]
 atlas = ExtResource("2")
 region = Rect2(216, 0, 72, 96)
+metadata/face_anchor = Vector2(36.5, 51)
 
 [sub_resource type="AtlasTexture" id="hoe_down_4"]
 atlas = ExtResource("2")
 region = Rect2(288, 0, 72, 96)
+metadata/face_anchor = Vector2(36.5, 51)
 
 [sub_resource type="AtlasTexture" id="hoe_down_5"]
 atlas = ExtResource("2")
 region = Rect2(360, 0, 72, 96)
+metadata/face_anchor = Vector2(36.5, 38)
 
 [sub_resource type="AtlasTexture" id="hoe_left_0"]
 atlas = ExtResource("2")
 region = Rect2(0, 96, 72, 96)
+metadata/face_anchor = Vector2(36, 39)
 
 [sub_resource type="AtlasTexture" id="hoe_left_1"]
 atlas = ExtResource("2")
 region = Rect2(72, 96, 72, 96)
+metadata/face_anchor = Vector2(36, 39)
 
 [sub_resource type="AtlasTexture" id="hoe_left_2"]
 atlas = ExtResource("2")
 region = Rect2(144, 96, 72, 96)
+metadata/face_anchor = Vector2(36, 36)
 
 [sub_resource type="AtlasTexture" id="hoe_left_3"]
 atlas = ExtResource("2")
 region = Rect2(216, 96, 72, 96)
+metadata/face_anchor = Vector2(31, 51)
 
 [sub_resource type="AtlasTexture" id="hoe_left_4"]
 atlas = ExtResource("2")
 region = Rect2(288, 96, 72, 96)
+metadata/face_anchor = Vector2(31, 51)
 
 [sub_resource type="AtlasTexture" id="hoe_left_5"]
 atlas = ExtResource("2")
 region = Rect2(360, 96, 72, 96)
+metadata/face_anchor = Vector2(36, 39)
 
 [sub_resource type="AtlasTexture" id="hoe_right_0"]
 atlas = ExtResource("2")
 region = Rect2(0, 192, 72, 96)
+metadata/face_anchor = Vector2(36, 39)
 
 [sub_resource type="AtlasTexture" id="hoe_right_1"]
 atlas = ExtResource("2")
 region = Rect2(72, 192, 72, 96)
+metadata/face_anchor = Vector2(36, 39)
 
 [sub_resource type="AtlasTexture" id="hoe_right_2"]
 atlas = ExtResource("2")
 region = Rect2(144, 192, 72, 96)
+metadata/face_anchor = Vector2(36, 36)
 
 [sub_resource type="AtlasTexture" id="hoe_right_3"]
 atlas = ExtResource("2")
 region = Rect2(216, 192, 72, 96)
+metadata/face_anchor = Vector2(41, 51)
 
 [sub_resource type="AtlasTexture" id="hoe_right_4"]
 atlas = ExtResource("2")
 region = Rect2(288, 192, 72, 96)
+metadata/face_anchor = Vector2(41, 51)
 
 [sub_resource type="AtlasTexture" id="hoe_right_5"]
 atlas = ExtResource("2")
 region = Rect2(360, 192, 72, 96)
+metadata/face_anchor = Vector2(36, 39)
 
 [sub_resource type="AtlasTexture" id="hoe_up_0"]
 atlas = ExtResource("2")
 region = Rect2(0, 288, 72, 96)
+metadata/face_anchor = Vector2(36, 39)
 
 [sub_resource type="AtlasTexture" id="hoe_up_1"]
 atlas = ExtResource("2")
 region = Rect2(72, 288, 72, 96)
+metadata/face_anchor = Vector2(36, 39)
 
 [sub_resource type="AtlasTexture" id="hoe_up_2"]
 atlas = ExtResource("2")
 region = Rect2(144, 288, 72, 96)
+metadata/face_anchor = Vector2(36, 36)
 
 [sub_resource type="AtlasTexture" id="hoe_up_3"]
 atlas = ExtResource("2")
 region = Rect2(216, 288, 72, 96)
+metadata/face_anchor = Vector2(36, 49)
 
 [sub_resource type="AtlasTexture" id="hoe_up_4"]
 atlas = ExtResource("2")
 region = Rect2(288, 288, 72, 96)
+metadata/face_anchor = Vector2(36, 49)
 
 [sub_resource type="AtlasTexture" id="hoe_up_5"]
 atlas = ExtResource("2")
 region = Rect2(360, 288, 72, 96)
+metadata/face_anchor = Vector2(36, 39)
 
 [sub_resource type="AtlasTexture" id="idle_down_0"]
 atlas = ExtResource("1")
 region = Rect2(0, 0, 48, 72)
+metadata/face_anchor = Vector2(24.5, 26)
 
 [sub_resource type="AtlasTexture" id="idle_down_1"]
 atlas = ExtResource("1")
 region = Rect2(48, 0, 48, 72)
+metadata/face_anchor = Vector2(24.5, 26)
 
 [sub_resource type="AtlasTexture" id="idle_down_2"]
 atlas = ExtResource("1")
 region = Rect2(96, 0, 48, 72)
+metadata/face_anchor = Vector2(24.5, 26)
 
 [sub_resource type="AtlasTexture" id="idle_down_3"]
 atlas = ExtResource("1")
 region = Rect2(144, 0, 48, 72)
+metadata/face_anchor = Vector2(24.5, 26)
 
 [sub_resource type="AtlasTexture" id="idle_left_0"]
 atlas = ExtResource("1")
 region = Rect2(0, 72, 48, 72)
+metadata/face_anchor = Vector2(24, 27)
 
 [sub_resource type="AtlasTexture" id="idle_left_1"]
 atlas = ExtResource("1")
 region = Rect2(48, 72, 48, 72)
+metadata/face_anchor = Vector2(24, 27)
 
 [sub_resource type="AtlasTexture" id="idle_left_2"]
 atlas = ExtResource("1")
 region = Rect2(96, 72, 48, 72)
+metadata/face_anchor = Vector2(24, 27)
 
 [sub_resource type="AtlasTexture" id="idle_left_3"]
 atlas = ExtResource("1")
 region = Rect2(144, 72, 48, 72)
+metadata/face_anchor = Vector2(24, 27)
 
 [sub_resource type="AtlasTexture" id="idle_right_0"]
 atlas = ExtResource("1")
 region = Rect2(0, 144, 48, 72)
+metadata/face_anchor = Vector2(24, 27)
 
 [sub_resource type="AtlasTexture" id="idle_right_1"]
 atlas = ExtResource("1")
 region = Rect2(48, 144, 48, 72)
+metadata/face_anchor = Vector2(24, 27)
 
 [sub_resource type="AtlasTexture" id="idle_right_2"]
 atlas = ExtResource("1")
 region = Rect2(96, 144, 48, 72)
+metadata/face_anchor = Vector2(24, 27)
 
 [sub_resource type="AtlasTexture" id="idle_right_3"]
 atlas = ExtResource("1")
 region = Rect2(144, 144, 48, 72)
+metadata/face_anchor = Vector2(24, 27)
 
 [sub_resource type="AtlasTexture" id="idle_up_0"]
 atlas = ExtResource("1")
 region = Rect2(0, 216, 48, 72)
+metadata/face_anchor = Vector2(24, 27)
 
 [sub_resource type="AtlasTexture" id="idle_up_1"]
 atlas = ExtResource("1")
 region = Rect2(48, 216, 48, 72)
+metadata/face_anchor = Vector2(24, 27)
 
 [sub_resource type="AtlasTexture" id="idle_up_2"]
 atlas = ExtResource("1")
 region = Rect2(96, 216, 48, 72)
+metadata/face_anchor = Vector2(24, 27)
 
 [sub_resource type="AtlasTexture" id="idle_up_3"]
 atlas = ExtResource("1")
 region = Rect2(144, 216, 48, 72)
+metadata/face_anchor = Vector2(24, 27)
 
 [sub_resource type="AtlasTexture" id="plant_down_0"]
 atlas = ExtResource("5")
 region = Rect2(0, 0, 72, 96)
+metadata/face_anchor = Vector2(36.5, 38)
 
 [sub_resource type="AtlasTexture" id="plant_down_1"]
 atlas = ExtResource("5")
 region = Rect2(72, 0, 72, 96)
+metadata/face_anchor = Vector2(36.5, 41)
 
 [sub_resource type="AtlasTexture" id="plant_down_2"]
 atlas = ExtResource("5")
 region = Rect2(144, 0, 72, 96)
+metadata/face_anchor = Vector2(36.5, 41)
 
 [sub_resource type="AtlasTexture" id="plant_down_3"]
 atlas = ExtResource("5")
 region = Rect2(216, 0, 72, 96)
+metadata/face_anchor = Vector2(36.5, 46)
 
 [sub_resource type="AtlasTexture" id="plant_down_4"]
 atlas = ExtResource("5")
 region = Rect2(288, 0, 72, 96)
+metadata/face_anchor = Vector2(36.5, 42)
 
 [sub_resource type="AtlasTexture" id="plant_down_5"]
 atlas = ExtResource("5")
 region = Rect2(360, 0, 72, 96)
+metadata/face_anchor = Vector2(36.5, 38)
 
 [sub_resource type="AtlasTexture" id="plant_left_0"]
 atlas = ExtResource("5")
 region = Rect2(0, 96, 72, 96)
+metadata/face_anchor = Vector2(36, 39)
 
 [sub_resource type="AtlasTexture" id="plant_left_1"]
 atlas = ExtResource("5")
 region = Rect2(72, 96, 72, 96)
+metadata/face_anchor = Vector2(33, 41)
 
 [sub_resource type="AtlasTexture" id="plant_left_2"]
 atlas = ExtResource("5")
 region = Rect2(144, 96, 72, 96)
+metadata/face_anchor = Vector2(33, 41)
 
 [sub_resource type="AtlasTexture" id="plant_left_3"]
 atlas = ExtResource("5")
 region = Rect2(216, 96, 72, 96)
+metadata/face_anchor = Vector2(34, 46)
 
 [sub_resource type="AtlasTexture" id="plant_left_4"]
 atlas = ExtResource("5")
 region = Rect2(288, 96, 72, 96)
+metadata/face_anchor = Vector2(33, 42)
 
 [sub_resource type="AtlasTexture" id="plant_left_5"]
 atlas = ExtResource("5")
 region = Rect2(360, 96, 72, 96)
+metadata/face_anchor = Vector2(36, 39)
 
 [sub_resource type="AtlasTexture" id="plant_right_0"]
 atlas = ExtResource("5")
 region = Rect2(0, 192, 72, 96)
+metadata/face_anchor = Vector2(36, 39)
 
 [sub_resource type="AtlasTexture" id="plant_right_1"]
 atlas = ExtResource("5")
 region = Rect2(72, 192, 72, 96)
+metadata/face_anchor = Vector2(40, 41)
 
 [sub_resource type="AtlasTexture" id="plant_right_2"]
 atlas = ExtResource("5")
 region = Rect2(144, 192, 72, 96)
+metadata/face_anchor = Vector2(40, 41)
 
 [sub_resource type="AtlasTexture" id="plant_right_3"]
 atlas = ExtResource("5")
 region = Rect2(216, 192, 72, 96)
+metadata/face_anchor = Vector2(40, 46)
 
 [sub_resource type="AtlasTexture" id="plant_right_4"]
 atlas = ExtResource("5")
 region = Rect2(288, 192, 72, 96)
+metadata/face_anchor = Vector2(38, 42)
 
 [sub_resource type="AtlasTexture" id="plant_right_5"]
 atlas = ExtResource("5")
 region = Rect2(360, 192, 72, 96)
+metadata/face_anchor = Vector2(36, 39)
 
 [sub_resource type="AtlasTexture" id="plant_up_0"]
 atlas = ExtResource("5")
 region = Rect2(0, 288, 72, 96)
+metadata/face_anchor = Vector2(36, 39)
 
 [sub_resource type="AtlasTexture" id="plant_up_1"]
 atlas = ExtResource("5")
 region = Rect2(72, 288, 72, 96)
+metadata/face_anchor = Vector2(36, 41)
 
 [sub_resource type="AtlasTexture" id="plant_up_2"]
 atlas = ExtResource("5")
 region = Rect2(144, 288, 72, 96)
+metadata/face_anchor = Vector2(36, 41)
 
 [sub_resource type="AtlasTexture" id="plant_up_3"]
 atlas = ExtResource("5")
 region = Rect2(216, 288, 72, 96)
+metadata/face_anchor = Vector2(36, 45)
 
 [sub_resource type="AtlasTexture" id="plant_up_4"]
 atlas = ExtResource("5")
 region = Rect2(288, 288, 72, 96)
+metadata/face_anchor = Vector2(36, 42)
 
 [sub_resource type="AtlasTexture" id="plant_up_5"]
 atlas = ExtResource("5")
 region = Rect2(360, 288, 72, 96)
+metadata/face_anchor = Vector2(36, 39)
 
 [sub_resource type="AtlasTexture" id="shake_down_0"]
 atlas = ExtResource("6")
 region = Rect2(0, 0, 72, 96)
+metadata/face_anchor = Vector2(36.5, 39)
 
 [sub_resource type="AtlasTexture" id="shake_down_1"]
 atlas = ExtResource("6")
 region = Rect2(72, 0, 72, 96)
+metadata/face_anchor = Vector2(36.5, 42)
 
 [sub_resource type="AtlasTexture" id="shake_left_0"]
 atlas = ExtResource("6")
 region = Rect2(0, 96, 72, 96)
+metadata/face_anchor = Vector2(33, 39)
 
 [sub_resource type="AtlasTexture" id="shake_left_1"]
 atlas = ExtResource("6")
 region = Rect2(72, 96, 72, 96)
+metadata/face_anchor = Vector2(28, 42)
 
 [sub_resource type="AtlasTexture" id="shake_right_0"]
 atlas = ExtResource("6")
 region = Rect2(0, 192, 72, 96)
+metadata/face_anchor = Vector2(40, 39)
 
 [sub_resource type="AtlasTexture" id="shake_right_1"]
 atlas = ExtResource("6")
 region = Rect2(72, 192, 72, 96)
+metadata/face_anchor = Vector2(44, 42)
 
 [sub_resource type="AtlasTexture" id="shake_up_0"]
 atlas = ExtResource("6")
 region = Rect2(0, 288, 72, 96)
+metadata/face_anchor = Vector2(36, 39)
 
 [sub_resource type="AtlasTexture" id="shake_up_1"]
 atlas = ExtResource("6")
 region = Rect2(72, 288, 72, 96)
+metadata/face_anchor = Vector2(36, 42)
 
 [sub_resource type="AtlasTexture" id="walk_down_0"]
 atlas = ExtResource("1")
 region = Rect2(192, 0, 48, 72)
+metadata/face_anchor = Vector2(24.5, 26)
 
 [sub_resource type="AtlasTexture" id="walk_down_1"]
 atlas = ExtResource("1")
 region = Rect2(240, 0, 48, 72)
+metadata/face_anchor = Vector2(24.5, 27)
 
 [sub_resource type="AtlasTexture" id="walk_down_2"]
 atlas = ExtResource("1")
 region = Rect2(288, 0, 48, 72)
+metadata/face_anchor = Vector2(24.5, 26)
 
 [sub_resource type="AtlasTexture" id="walk_down_3"]
 atlas = ExtResource("1")
 region = Rect2(336, 0, 48, 72)
+metadata/face_anchor = Vector2(24.5, 27)
 
 [sub_resource type="AtlasTexture" id="walk_left_0"]
 atlas = ExtResource("1")
 region = Rect2(192, 72, 48, 72)
+metadata/face_anchor = Vector2(24, 26)
 
 [sub_resource type="AtlasTexture" id="walk_left_1"]
 atlas = ExtResource("1")
 region = Rect2(240, 72, 48, 72)
+metadata/face_anchor = Vector2(24, 27)
 
 [sub_resource type="AtlasTexture" id="walk_left_2"]
 atlas = ExtResource("1")
 region = Rect2(288, 72, 48, 72)
+metadata/face_anchor = Vector2(24, 26)
 
 [sub_resource type="AtlasTexture" id="walk_left_3"]
 atlas = ExtResource("1")
 region = Rect2(336, 72, 48, 72)
+metadata/face_anchor = Vector2(24, 27)
 
 [sub_resource type="AtlasTexture" id="walk_right_0"]
 atlas = ExtResource("1")
 region = Rect2(192, 144, 48, 72)
+metadata/face_anchor = Vector2(24, 26)
 
 [sub_resource type="AtlasTexture" id="walk_right_1"]
 atlas = ExtResource("1")
 region = Rect2(240, 144, 48, 72)
+metadata/face_anchor = Vector2(24, 27)
 
 [sub_resource type="AtlasTexture" id="walk_right_2"]
 atlas = ExtResource("1")
 region = Rect2(288, 144, 48, 72)
+metadata/face_anchor = Vector2(24, 26)
 
 [sub_resource type="AtlasTexture" id="walk_right_3"]
 atlas = ExtResource("1")
 region = Rect2(336, 144, 48, 72)
+metadata/face_anchor = Vector2(24, 27)
 
 [sub_resource type="AtlasTexture" id="walk_up_0"]
 atlas = ExtResource("1")
 region = Rect2(192, 216, 48, 72)
+metadata/face_anchor = Vector2(24, 26)
 
 [sub_resource type="AtlasTexture" id="walk_up_1"]
 atlas = ExtResource("1")
 region = Rect2(240, 216, 48, 72)
+metadata/face_anchor = Vector2(24, 27)
 
 [sub_resource type="AtlasTexture" id="walk_up_2"]
 atlas = ExtResource("1")
 region = Rect2(288, 216, 48, 72)
+metadata/face_anchor = Vector2(24, 26)
 
 [sub_resource type="AtlasTexture" id="walk_up_3"]
 atlas = ExtResource("1")
 region = Rect2(336, 216, 48, 72)
+metadata/face_anchor = Vector2(24, 27)
 
 [sub_resource type="AtlasTexture" id="water_down_0"]
 atlas = ExtResource("4")
 region = Rect2(0, 0, 72, 96)
+metadata/face_anchor = Vector2(36.5, 38)
 
 [sub_resource type="AtlasTexture" id="water_down_1"]
 atlas = ExtResource("4")
 region = Rect2(72, 0, 72, 96)
+metadata/face_anchor = Vector2(36.5, 39)
 
 [sub_resource type="AtlasTexture" id="water_down_2"]
 atlas = ExtResource("4")
 region = Rect2(144, 0, 72, 96)
+metadata/face_anchor = Vector2(36.5, 42)
 
 [sub_resource type="AtlasTexture" id="water_down_3"]
 atlas = ExtResource("4")
 region = Rect2(216, 0, 72, 96)
+metadata/face_anchor = Vector2(36.5, 42)
 
 [sub_resource type="AtlasTexture" id="water_down_4"]
 atlas = ExtResource("4")
 region = Rect2(288, 0, 72, 96)
+metadata/face_anchor = Vector2(36.5, 39)
 
 [sub_resource type="AtlasTexture" id="water_down_5"]
 atlas = ExtResource("4")
 region = Rect2(360, 0, 72, 96)
+metadata/face_anchor = Vector2(36.5, 38)
 
 [sub_resource type="AtlasTexture" id="water_left_0"]
 atlas = ExtResource("4")
 region = Rect2(0, 96, 72, 96)
+metadata/face_anchor = Vector2(35, 39)
 
 [sub_resource type="AtlasTexture" id="water_left_1"]
 atlas = ExtResource("4")
 region = Rect2(72, 96, 72, 96)
+metadata/face_anchor = Vector2(33, 39)
 
 [sub_resource type="AtlasTexture" id="water_left_2"]
 atlas = ExtResource("4")
 region = Rect2(144, 96, 72, 96)
+metadata/face_anchor = Vector2(28, 42)
 
 [sub_resource type="AtlasTexture" id="water_left_3"]
 atlas = ExtResource("4")
 region = Rect2(216, 96, 72, 96)
+metadata/face_anchor = Vector2(28, 42)
 
 [sub_resource type="AtlasTexture" id="water_left_4"]
 atlas = ExtResource("4")
 region = Rect2(288, 96, 72, 96)
+metadata/face_anchor = Vector2(33, 39)
 
 [sub_resource type="AtlasTexture" id="water_left_5"]
 atlas = ExtResource("4")
 region = Rect2(360, 96, 72, 96)
+metadata/face_anchor = Vector2(35, 39)
 
 [sub_resource type="AtlasTexture" id="water_right_0"]
 atlas = ExtResource("4")
 region = Rect2(0, 192, 72, 96)
+metadata/face_anchor = Vector2(37, 39)
 
 [sub_resource type="AtlasTexture" id="water_right_1"]
 atlas = ExtResource("4")
 region = Rect2(72, 192, 72, 96)
+metadata/face_anchor = Vector2(40, 39)
 
 [sub_resource type="AtlasTexture" id="water_right_2"]
 atlas = ExtResource("4")
 region = Rect2(144, 192, 72, 96)
+metadata/face_anchor = Vector2(44, 42)
 
 [sub_resource type="AtlasTexture" id="water_right_3"]
 atlas = ExtResource("4")
 region = Rect2(216, 192, 72, 96)
+metadata/face_anchor = Vector2(44, 42)
 
 [sub_resource type="AtlasTexture" id="water_right_4"]
 atlas = ExtResource("4")
 region = Rect2(288, 192, 72, 96)
+metadata/face_anchor = Vector2(40, 39)
 
 [sub_resource type="AtlasTexture" id="water_right_5"]
 atlas = ExtResource("4")
 region = Rect2(360, 192, 72, 96)
+metadata/face_anchor = Vector2(37, 39)
 
 [sub_resource type="AtlasTexture" id="water_up_0"]
 atlas = ExtResource("4")
 region = Rect2(0, 288, 72, 96)
+metadata/face_anchor = Vector2(36, 39)
 
 [sub_resource type="AtlasTexture" id="water_up_1"]
 atlas = ExtResource("4")
 region = Rect2(72, 288, 72, 96)
+metadata/face_anchor = Vector2(36, 39)
 
 [sub_resource type="AtlasTexture" id="water_up_2"]
 atlas = ExtResource("4")
 region = Rect2(144, 288, 72, 96)
+metadata/face_anchor = Vector2(36, 42)
 
 [sub_resource type="AtlasTexture" id="water_up_3"]
 atlas = ExtResource("4")
 region = Rect2(216, 288, 72, 96)
+metadata/face_anchor = Vector2(36, 42)
 
 [sub_resource type="AtlasTexture" id="water_up_4"]
 atlas = ExtResource("4")
 region = Rect2(288, 288, 72, 96)
+metadata/face_anchor = Vector2(36, 39)
 
 [sub_resource type="AtlasTexture" id="water_up_5"]
 atlas = ExtResource("4")
 region = Rect2(360, 288, 72, 96)
+metadata/face_anchor = Vector2(36, 39)
 
 [sub_resource type="AtlasTexture" id="weed_pull_down_0"]
 atlas = ExtResource("weed_pull")
 region = Rect2(0, 0, 72, 96)
+metadata/face_anchor = Vector2(36.5, 38)
 
 [sub_resource type="AtlasTexture" id="weed_pull_down_1"]
 atlas = ExtResource("weed_pull")
 region = Rect2(72, 0, 72, 96)
+metadata/face_anchor = Vector2(36.5, 48)
 
 [sub_resource type="AtlasTexture" id="weed_pull_down_2"]
 atlas = ExtResource("weed_pull")
 region = Rect2(144, 0, 72, 96)
+metadata/face_anchor = Vector2(36.5, 54)
 
 [sub_resource type="AtlasTexture" id="weed_pull_down_3"]
 atlas = ExtResource("weed_pull")
 region = Rect2(216, 0, 72, 96)
+metadata/face_anchor = Vector2(36.5, 54)
 
 [sub_resource type="AtlasTexture" id="weed_pull_down_4"]
 atlas = ExtResource("weed_pull")
 region = Rect2(288, 0, 72, 96)
+metadata/face_anchor = Vector2(36.5, 40)
 
 [sub_resource type="AtlasTexture" id="weed_pull_down_5"]
 atlas = ExtResource("weed_pull")
 region = Rect2(360, 0, 72, 96)
+metadata/face_anchor = Vector2(36.5, 38)
 
 [sub_resource type="AtlasTexture" id="weed_pull_left_0"]
 atlas = ExtResource("weed_pull")
 region = Rect2(0, 96, 72, 96)
+metadata/face_anchor = Vector2(36, 39)
 
 [sub_resource type="AtlasTexture" id="weed_pull_left_1"]
 atlas = ExtResource("weed_pull")
 region = Rect2(72, 96, 72, 96)
+metadata/face_anchor = Vector2(29, 48)
 
 [sub_resource type="AtlasTexture" id="weed_pull_left_2"]
 atlas = ExtResource("weed_pull")
 region = Rect2(144, 96, 72, 96)
+metadata/face_anchor = Vector2(31, 54)
 
 [sub_resource type="AtlasTexture" id="weed_pull_left_3"]
 atlas = ExtResource("weed_pull")
 region = Rect2(216, 96, 72, 96)
+metadata/face_anchor = Vector2(31, 54)
 
 [sub_resource type="AtlasTexture" id="weed_pull_left_4"]
 atlas = ExtResource("weed_pull")
 region = Rect2(288, 96, 72, 96)
+metadata/face_anchor = Vector2(31, 40)
 
 [sub_resource type="AtlasTexture" id="weed_pull_left_5"]
 atlas = ExtResource("weed_pull")
 region = Rect2(360, 96, 72, 96)
+metadata/face_anchor = Vector2(36, 39)
 
 [sub_resource type="AtlasTexture" id="weed_pull_right_0"]
 atlas = ExtResource("weed_pull")
 region = Rect2(0, 192, 72, 96)
+metadata/face_anchor = Vector2(36, 39)
 
 [sub_resource type="AtlasTexture" id="weed_pull_right_1"]
 atlas = ExtResource("weed_pull")
 region = Rect2(72, 192, 72, 96)
+metadata/face_anchor = Vector2(46, 48)
 
 [sub_resource type="AtlasTexture" id="weed_pull_right_2"]
 atlas = ExtResource("weed_pull")
 region = Rect2(144, 192, 72, 96)
+metadata/face_anchor = Vector2(41, 54)
 
 [sub_resource type="AtlasTexture" id="weed_pull_right_3"]
 atlas = ExtResource("weed_pull")
 region = Rect2(216, 192, 72, 96)
+metadata/face_anchor = Vector2(41, 54)
 
 [sub_resource type="AtlasTexture" id="weed_pull_right_4"]
 atlas = ExtResource("weed_pull")
 region = Rect2(288, 192, 72, 96)
+metadata/face_anchor = Vector2(41, 40)
 
 [sub_resource type="AtlasTexture" id="weed_pull_right_5"]
 atlas = ExtResource("weed_pull")
 region = Rect2(360, 192, 72, 96)
+metadata/face_anchor = Vector2(36, 39)
 
 [sub_resource type="AtlasTexture" id="weed_pull_up_0"]
 atlas = ExtResource("weed_pull")
 region = Rect2(0, 288, 72, 96)
+metadata/face_anchor = Vector2(36, 39)
 
 [sub_resource type="AtlasTexture" id="weed_pull_up_1"]
 atlas = ExtResource("weed_pull")
 region = Rect2(72, 288, 72, 96)
+metadata/face_anchor = Vector2(36, 48)
 
 [sub_resource type="AtlasTexture" id="weed_pull_up_2"]
 atlas = ExtResource("weed_pull")
 region = Rect2(144, 288, 72, 96)
+metadata/face_anchor = Vector2(36, 52)
 
 [sub_resource type="AtlasTexture" id="weed_pull_up_3"]
 atlas = ExtResource("weed_pull")
 region = Rect2(216, 288, 72, 96)
+metadata/face_anchor = Vector2(36, 52)
 
 [sub_resource type="AtlasTexture" id="weed_pull_up_4"]
 atlas = ExtResource("weed_pull")
 region = Rect2(288, 288, 72, 96)
+metadata/face_anchor = Vector2(36, 40)
 
 [sub_resource type="AtlasTexture" id="weed_pull_up_5"]
 atlas = ExtResource("weed_pull")
 region = Rect2(360, 288, 72, 96)
+metadata/face_anchor = Vector2(36, 39)
+
+[sub_resource type="AtlasTexture" id="bench"]
+atlas = ExtResource("seated")
+region = Rect2(0, 0, 48, 72)
+metadata/face_anchor = Vector2(24.5, 31)
 
 [sub_resource type="AtlasTexture" id="fireside"]
 atlas = ExtResource("rest")
 region = Rect2(96, 0, 48, 72)
+metadata/face_anchor = Vector2(24.5, 32)
 
 [sub_resource type="AtlasTexture" id="ground_bend"]
 atlas = ExtResource("ground_rest")
 region = Rect2(0, 0, 48, 72)
+metadata/face_anchor = Vector2(24.5, 30)
 
 [sub_resource type="AtlasTexture" id="ground_lower"]
 atlas = ExtResource("ground_rest")
 region = Rect2(48, 0, 48, 72)
+metadata/face_anchor = Vector2(24.5, 36)
 
 [sub_resource type="AtlasTexture" id="ground_brace"]
 atlas = ExtResource("ground_rest")
 region = Rect2(96, 0, 48, 72)
+metadata/face_anchor = Vector2(24.5, 39)
 
 [sub_resource type="AtlasTexture" id="ground_settle"]
 atlas = ExtResource("ground_rest")
 region = Rect2(144, 0, 48, 72)
+metadata/face_anchor = Vector2(24.5, 39)
 
 [resource]
 animations = [{
@@ -1388,7 +1558,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("seated")
+"texture": SubResource("bench")
 }],
 "loop": 0,
 "name": &"sit_down",

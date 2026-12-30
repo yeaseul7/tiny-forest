@@ -73,6 +73,30 @@ func run() -> void:
 			check(grid.can_till(Vector2i(x, y)), "초기 농사 상태를 바꾸지 않는다")
 	var stream = scene.get_node("Farm/WorldStream")
 	check(stream._tiles.get_source(2).texture == view.art.spring_flowers, "스트리밍 숲의 야생화가 마을과 같은 계절 원화를 사용한다")
+	var camera := scene.get_node("Farm/Camera2D") as Camera2D
+	for tree: Sprite2D in view._trees.values():
+		if tree.texture == view.art.cherry_trees:
+			camera.position = tree.global_position + Vector2.UP * 64
+			camera.force_update_scroll()
+			break
+	scene.calendar.advance(10 * scene.calendar.DAY_SECONDS)
+	check(view._drift_clock.is_stopped(), "경칩에는 꽃비가 내리지 않는다")
+	scene.calendar.advance(5 * scene.calendar.DAY_SECONDS)
+	check(not view._drift_clock.is_stopped() and view._petals, "춘분부터 꽃잎이 날린다")
+	view._drift_from_tree()
+	var petals := false
+	for tree in view._trees.values() + view.forest_trees.values():
+		for child in tree.get_children():
+			if child is CPUParticles2D and child.texture == view.art.cherry_leaf:
+				petals = true
+				check(tree.texture == view.art.cherry_trees and child.one_shot, "벚꽃나무에서만 잠시 날리는 꽃잎")
+	check(petals and grid.tree_feet == before, "꽃잎은 나무 위치를 바꾸지 않는다")
+	scene.calendar.advance(10 * scene.calendar.DAY_SECONDS)
+	check(view._drift_clock.is_stopped(), "곡우부터 꽃비 종료")
+	scene.calendar.advance(50 * scene.calendar.DAY_SECONDS)
+	check(not view._drift_clock.is_stopped() and not view._petals, "추분부터 낙엽이 날린다")
+	scene.calendar.advance(15 * scene.calendar.DAY_SECONDS)
+	check(view._drift_clock.is_stopped(), "입동부터 낙엽 종료")
 	scene.free()
 	print("봄 장식 검증: %d개, 실패: %d" % [checks, failures])
 	quit(1 if failures else 0)

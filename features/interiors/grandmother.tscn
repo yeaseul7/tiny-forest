@@ -1,0 +1,117 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/lacquer75.png" id="lacquer"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/sewing78.png" id="sewing"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/thread30.png" id="thread"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/straw34.png" id="straw"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/photo33.png" id="photo"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/table67.png" id="table"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/kettle24.png" id="kettle"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/cup14.png" id="cup"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/red36.png" id="red"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/blue36.png" id="blue"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/pink90.png" id="pink"]
+[ext_resource type="Texture2D" path="res://assets/structures/interiors/geranium34.png" id="geranium"]
+
+[node name="Furnishings" type="Node2D"]
+y_sort_enabled = true
+texture_filter = 1
+
+[node name="Lacquer" type="Sprite2D" parent="."]
+position = Vector2(97, 169)
+texture = ExtResource("lacquer")
+centered = false
+offset = Vector2(-37, -100)
+metadata/footprint = Vector2(69, 32)
+metadata/shadow_size = Vector2(75, 14)
+
+[node name="Sewing" type="Sprite2D" parent="."]
+position = Vector2(409, 169)
+texture = ExtResource("sewing")
+centered = false
+offset = Vector2(-39, -76)
+metadata/footprint = Vector2(72, 28)
+metadata/shadow_size = Vector2(78, 15)
+
+[node name="Thread" type="Sprite2D" parent="."]
+position = Vector2(457, 199)
+texture = ExtResource("thread")
+centered = false
+offset = Vector2(-15, -37)
+metadata/footprint = Vector2(24, 16)
+metadata/shadow_size = Vector2(30, 6)
+
+[node name="Straw" type="Sprite2D" parent="."]
+position = Vector2(399, 198)
+texture = ExtResource("straw")
+centered = false
+offset = Vector2(-17, -32)
+metadata/footprint = Vector2(28, 26)
+metadata/shadow_size = Vector2(34, 6)
+
+[node name="Photo" type="Sprite2D" parent="."]
+position = Vector2(408, 73)
+texture = ExtResource("photo")
+centered = false
+offset = Vector2(-16, -36)
+
+[node name="Table" type="Sprite2D" parent="."]
+position = Vector2(106, 257)
+texture = ExtResource("table")
+centered = false
+offset = Vector2(-33, -56)
+metadata/footprint = Vector2(61, 37)
+metadata/shadow_size = Vector2(67, 13)
+
+[node name="Kettle" type="Sprite2D" parent="Table"]
+position = Vector2(-12, -31)
+texture = ExtResource("kettle")
+centered = false
+offset = Vector2(-12, -25)
+metadata/shadow_size = Vector2(24, 5)
+
+[node name="Cup" type="Sprite2D" parent="Table"]
+position = Vector2(13, -35)
+texture = ExtResource("cup")
+centered = false
+offset = Vector2(-7, -13)
+metadata/shadow_size = Vector2(14, 4)
+
+[node name="Guestcup" type="Sprite2D" parent="Table"]
+position = Vector2(4, -22)
+texture = ExtResource("cup")
+centered = false
+offset = Vector2(-7, -13)
+metadata/shadow_size = Vector2(14, 4)
+
+[node name="Red" type="Sprite2D" parent="."]
+position = Vector2(47, 248)
+texture = ExtResource("red")
+centered = false
+offset = Vector2(-18, -33)
+metadata/footprint = Vector2(30, 30)
+metadata/shadow_size = Vector2(36, 7)
+
+[node name="Blue" type="Sprite2D" parent="."]
+position = Vector2(162, 248)
+texture = ExtResource("blue")
+centered = false
+offset = Vector2(-18, -33)
+metadata/footprint = Vector2(30, 30)
+metadata/shadow_size = Vector2(36, 7)
+
+[node name="Pink" type="Sprite2D" parent="."]
+position = Vector2(404, 284)
+texture = ExtResource("pink")
+centered = false
+offset = Vector2(-45, -83)
+metadata/footprint = Vector2(84, 69)
+metadata/shadow_size = Vector2(90, 17)
+
+[node name="Geranium" type="Sprite2D" parent="."]
+position = Vector2(315, 170)
+texture = ExtResource("geranium")
+centered = false
+offset = Vector2(-17, -42)
+metadata/footprint = Vector2(28, 17)
+metadata/shadow_size = Vector2(34, 6)
