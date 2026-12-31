@@ -6174,3 +6174,72 @@ msgstr "Shall we fold the cloth for them? Take the two corners."
 
 msgid "왼쪽을 누가 맡을까? 다른 사람이 오른쪽을 잡으마."
 msgstr "Who should take the left? The other person can hold the right."
+
+msgid "공동밭 갈고리"
+msgstr "Community field rake"
+
+msgid "저 두 양반이 먼 데서 왔다네. 자네도 한 줄 거들어 보겠나?"
+msgstr "Those two came a long way. Could you lend a hand with a row?"
+
+msgid "요 흙은 딱딱하지? 갈고리로 살살 당겨 봐."
+msgstr "Hard soil, huh? Pull the rake gently toward you."
+
+msgid "아이고, 손이 하나 더 생겼네. 저기 상자에 갈고리 하나 남았어."
+msgstr "Hey, another pair of hands! There's a spare rake by that box."
+
+msgid "이제 흙이 잘 부서지네."
+msgstr "The soil's breaking up nicely now."
+
+msgid "내년에 뿌리 내린 거 보러 와야겠어."
+msgstr "I'll come back next year to see how the roots have taken."
+
+msgid "두 아저씨와 조금 더 가까워졌어요."
+msgstr "You grew closer to both visitors."
+
+msgid "갈고리도 챙겼고, 이제 우리만 타면 되겠네."
+msgstr "The rake's packed. Time to hop in!"
+
+msgid "남서쪽 공동밭에 파란 트럭이 왔어요."
+msgstr "A blue truck arrived at the southwest field."
+
+msgid "지금은 쉬는 시간이에요."
+msgstr "The crew is resting."
+
+msgid "Space · 갈고리 집기"
+msgstr "Space · Take rake"
+
+msgid "Space · 밭 갈기"
+msgstr "Space · Rake soil"
+
+msgid "남은 흙 %d칸"
+msgstr "Patches left: %d"
+
+msgid "밭 오른쪽 상자에서 갈고리를 집으세요."
+msgstr "Take the rake by the box on the right."
+
+msgid "흙 가까이 다가가세요."
+msgstr "Move closer to the patch."
+
+msgid "달래"
+msgstr "Korean wild chive"
+
+msgid "쑥"
+msgstr "Mugwort"
+
+msgid "인동꽃"
+msgstr "Honeysuckle"
+
+msgid "쇠비름"
+msgstr "Purslane"
+
+msgid "칡꽃"
+msgstr "Kudzu flower"
+
+msgid "산국"
+msgstr "Wild chrysanthemum"
+
+msgid "도꼬마리 열매"
+msgstr "Cocklebur"
+
+msgid "팽나무버섯"
+msgstr "Wild enoki"

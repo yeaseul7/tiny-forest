@@ -19,7 +19,7 @@ func run() -> void:
 	var pebble: Resource = inv.catalog.pebble
 	var common: Array = inv.catalog.values().filter(func(i): return i is ForageItem and i.season.is_empty() and i.habitat != &"dinner")
 	var seasonal: Array = inv.catalog.values().filter(func(i): return i is ForageItem and not i.season.is_empty())
-	check(common.size() == 3 and seasonal.size() == 4, "공통 3종·제철 4종")
+	check(common.size() == 3 and seasonal.size() == 12, "공통 3종·제철 12종")
 	var stones: Array = grid.forage.keys().filter(func(c): return grid.forage[c] == pebble)
 	var near_stones := stones.filter(func(c): return grid.home.has_point(c))
 	var forest_stones := stones.filter(func(c): return not grid.home.has_point(c))
@@ -82,7 +82,7 @@ func run() -> void:
 	forage._process(9.0)
 	check(grid.forage.values().count(pebble) == stones.size() - 2 and not grid.forage.has(first), "계절 전환·청크 재방문 후 대기 보존")
 	forage._process(1.0)
-	check(grid.forage.values().count(pebble) == stones.size() and grid.forage.size() == grid.layout.forage_limit + grid.layout.seasonal_forage_count, "10초 재생성 후 공통 상한 보존")
+	check(grid.forage.values().count(pebble) == stones.size() and grid.forage.size() == grid.layout.forage_limit + inv.catalog.shepherds_purse.count_for_term(0), "10초 재생성 후 공통 상한 보존")
 	check(inv.transfer(store, false, 0, 1) and inv.quantity("pebble") == 2, "상자에서 가방으로 회수")
 	await preload("res://tests/work_fixture.gd").visit_shop(game)
 	shop.get_node("%SellMenu").pressed.emit()

@@ -37,6 +37,8 @@ const BARGAIN_REPLIES := {
 }
 
 const DELIVERY_REWARDS := {
+	"field_first": {"field_plaid": 1, "field_hat": 1},
+	"field_last": {"field_plaid": 1, "field_hat": 1},
 	"poppy": {"sundeok": 1},
 	"first_order": {"shopkeeper": 2},
 	"kimjang": {"headman": 2},
@@ -89,9 +91,12 @@ func choose(event: String, answer: String) -> Dictionary:
 	_answers[event] = answer
 	return _apply(CHOICES[event][answer])
 
+func rewarded(event: String) -> bool:
+	return _deliveries.has(event)
+
 # 첫 답변이 거절이었어도 실제 전달은 별도로 한 번 기록한다.
 func complete_delivery(event: String) -> Dictionary:
-	if _deliveries.has(event) or not DELIVERY_REWARDS.has(event):
+	if rewarded(event) or not DELIVERY_REWARDS.has(event):
 		return {}
 	_deliveries[event] = true
 	return _apply(DELIVERY_REWARDS[event])

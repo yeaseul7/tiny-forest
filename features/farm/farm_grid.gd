@@ -18,6 +18,7 @@ const BLOCK_ITEM := "chopping_block"
 const SPLIT_YIELD := 4
 var blocks: Dictionary[Vector2i, bool] = {}
 var _next_chest_id := 1
+var common_field := preload("res://features/festivals/common_field.gd").new()
 var field_life := preload("res://features/progression/life_field.gd").new()
 var _chest_slots: int
 var _stack_limit: int
@@ -203,6 +204,7 @@ func _init(dimensions: Vector2i, cell_size: int, bed_size: Vector2i = Vector2i(3
 	layout = world_layout
 	var home_size := size.min(layout.home_size)
 	home = Rect2i(center - home_size / 2, home_size)
+	common_field.enabled = tile_size == 32 and Rect2i(Vector2i.ZERO, size).encloses(common_field.SITE) and not home.intersects(common_field.SITE)
 	boundary = Boundary.new(bed_rect, home, uses_east_lane())
 	_update_boundary()
 	world_seed = seed_value
@@ -749,7 +751,7 @@ func _trunk_overlaps_tile(cell: Vector2i) -> bool:
 	return false
 
 func _cell_obstacle_reason(cell: Vector2i, vacated := Rect2i()) -> String:
-	if field_life.sites.has(cell):
+	if common_field.reserved(cell) or field_life.sites.has(cell):
 		return tr("시설과 겹칩니다.")
 	if wild_weeds.has(cell):
 		return tr("채집물이 있습니다 · %s") % tr("잡초")
@@ -777,7 +779,7 @@ func _cell_obstacle_reason(cell: Vector2i, vacated := Rect2i()) -> String:
 	return ""
 
 func has_ground_object(cell: Vector2i) -> bool:
-	return field_life.sites.has(cell) or grandmother_home.contains(cell) or village_hall.lot.has_point(cell) or yard_props.has(cell) or wild_weeds.has(cell) or has_storage_at(cell) or boundary.posts.has(cell) or boundary.drops.has(cell)
+	return common_field.reserved(cell) or field_life.sites.has(cell) or grandmother_home.contains(cell) or village_hall.lot.has_point(cell) or yard_props.has(cell) or wild_weeds.has(cell) or has_storage_at(cell) or boundary.posts.has(cell) or boundary.drops.has(cell)
 
 func installation_at(foot: Vector2) -> bool:
 	var cell := cell_at(foot)
@@ -2408,6 +2410,16 @@ func _walk_step(start: Vector2, end: Vector2, vacated: Rect2i, other_feet: Packe
 	if village_hall.world_bounds.intersects(near):
 		for outline in village_hall.outlines:
 			contact.sweep(start, motion, outline)
+	if common_field.started and near.intersects(common_field.BOUNDS):
+		var origin := common_field.ORIGIN
+		for rail: Rect2 in common_field.RAILS:
+			_add_structure_walls(Rect2(origin + rail.position, rail.size).grow(3), walls)
+		if not common_field.complete and common_field.arrival_left <= 0:
+			if not common_field.resting:
+				for i in range(0 if common_field.headman_present else 1, common_field.FEET.size()):
+					contact.sweep(start - origin - common_field.FEET[i], motion, _actor_outline)
+			_add_structure_walls(Rect2(origin + common_field.TRUCK - Vector2(47, 18), Vector2(94, 18)), walls)
+			_add_structure_walls(Rect2(origin + common_field.CHEST - Vector2(12, 12), Vector2(24, 12)), walls)
 	if near.intersects(headman_base, true):
 		contact.sweep(start, motion, _house_outline)
 	if near.intersects(shop_bounds, true):

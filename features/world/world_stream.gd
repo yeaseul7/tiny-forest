@@ -302,7 +302,7 @@ func _tree_bounds(foot: Vector2) -> Rect2:
 
 # 처음 방문하지 않은 청크도 실제 생성 때와 같은 위치를 돌려준다.
 func _native_foot(cell: Vector2i, bits: int) -> Vector2:
-	if _reserved_cells.has(cell) or _grid.regrown_trees.has(cell) or _grid.grandmother_home.blocks_tree(cell) or _couple_tree_clearance.has_point(cell) or _grid.village_paths.hall_cells.has(cell) or _grid.village_hall.lot.has_point(cell) or _grid.village_hall.canopy_covers_yard(_tree_foot(cell, bits), _grid.tile_size / 32.0):
+	if _grid.common_field.reserved(cell) or _reserved_cells.has(cell) or _grid.regrown_trees.has(cell) or _grid.grandmother_home.blocks_tree(cell) or _couple_tree_clearance.has_point(cell) or _grid.village_paths.hall_cells.has(cell) or _grid.village_hall.lot.has_point(cell) or _grid.village_hall.canopy_covers_yard(_tree_foot(cell, bits), _grid.tile_size / 32.0):
 		return Vector2.INF
 	if _east_groves.has(cell):
 		return _tree_foot(cell, bits)

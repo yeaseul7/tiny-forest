@@ -70,7 +70,7 @@ func check_gathering(game: Node) -> void:
 	var forage = game.get_node("Farm/Forage")
 	var grid = game.grid
 	var season: String = grid.season_id
-	for item: Resource in [game.inventory.catalog.twig, game.inventory.catalog.vine, forage._season_items[season]]:
+	for item: Resource in [game.inventory.catalog.twig, game.inventory.catalog.vine, grid.forage.values().filter(func(it): return it.season == season).front()]:
 		var candidate: Sprite2D
 		var site: Vector2i
 		for sprite: Sprite2D in view.ground_details.get_children():

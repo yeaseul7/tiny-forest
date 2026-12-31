@@ -407,6 +407,8 @@ func _sync_held_item() -> void:
 	var item: Resource = inventory.selected_item() if inventory != null else null
 	if $Tilling.is_working() and ($Tilling.active_tool == bare_hands_tool or $CropInHand.visible):
 		item = null
+	if grid.common_field.borrowed and (not $Tilling.is_working() or $Tilling.active_action == "common_rake"):
+		item = inventory.catalog["rake"]
 	$HeldItem.sync_visual(item, facing, is_moving, $Tilling.is_working(), $Visual)
 
 func occupied_cell() -> Vector2i:

@@ -125,7 +125,7 @@ func run() -> void:
 	var shop = game.get_node("HUD/SeedShop")
 	player.set_physics_process(false)
 	var count: int = grid.forage.size()
-	check(count == grid.layout.forage_limit + grid.layout.seasonal_forage_count, "월드 전체 초기 생성 상한")
+	check(count == grid.layout.forage_limit + inv.catalog.shepherds_purse.count_for_term(0), "월드 전체 초기 생성 상한")
 	var vines: int = grid.forage.values().count(inv.catalog.vine)
 	check(vines == 12 and grid.forage.values().count(inv.catalog.twig) == 4 and grid.forage.values().count(inv.catalog.pebble) == 16, "공통 자연 생성 32자리에는 덩굴 12개·가지 4개·돌멩이 16개")
 	var start_field: Rect2i = grid.bed_rect.grow(grid.layout.start_field_clearance)

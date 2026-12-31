@@ -14,7 +14,7 @@ func _ready() -> void:
 	clear()
 
 func _on_hoe_frame_changed() -> void:
-	if _visual.frame != 3 or not _work.is_working() or _work.active_action not in ["till", "expand"]:
+	if _visual.frame != 3 or not _work.is_working() or _work.active_action not in ["till", "expand", "common_rake"]:
 		return
 	var animation_name := String(_visual.animation)
 	var hands := animation_name.begins_with("hands_")

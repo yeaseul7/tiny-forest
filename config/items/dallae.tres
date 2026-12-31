@@ -1,0 +1,17 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/forage_item.gd" id="item"]
+[ext_resource type="Texture2D" path="res://assets/items/forage/dallae.png" id="icon"]
+[ext_resource type="Texture2D" path="res://assets/terrain/forage/dallae.png" id="world"]
+
+[resource]
+script = ExtResource("item")
+id = "dallae"
+display_name = "달래"
+season = "spring"
+term_counts = PackedInt32Array(0, 3, 4, 4, 4, 2)
+habitat = &"field_edge"
+kind = 5
+icon = ExtResource("icon")
+world_texture = ExtResource("world")
+sell_price = 6

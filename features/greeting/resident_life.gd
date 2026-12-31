@@ -2,6 +2,7 @@ extends RefCounted
 
 signal affection(changes: Dictionary)
 
+const ForageItem := preload("res://config/forage_item.gd")
 const Dialogue := preload("res://features/greeting/resident_lines.gd")
 const Lines := Dialogue.TEXT
 const Affinity := preload("res://features/greeting/affinity.gd")
@@ -143,7 +144,8 @@ func _action(action: String, item: String, detail: String, amount: int) -> void:
 			if item == "campfire":
 				_first("pair.fire")
 		"gather":
-			if item in ["shepherds_purse", "wild_raspberry", "acorn", "silvergrass"]:
+			var plant: Resource = bag.catalog.get(item)
+			if plant is ForageItem and not plant.season.is_empty():
 				_first("sundeok.gather/" + str(today / calendar.DAYS_PER_SEASON % 4))
 		"sell", "buy":
 			if not bag.catalog.has(item):

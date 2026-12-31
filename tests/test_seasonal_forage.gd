@@ -48,12 +48,13 @@ func run() -> void:
 		grid.plant(plot, CROPS[i] + "_seed")
 		grid.water(plot)
 	grid.advance_growth(120)
+	game.calendar.advance(15 * game.calendar.DAY_SECONDS)
 	for index in ITEMS.size():
 		var id: String = ITEMS[index]
 		var item: Resource = inv.catalog[id]
 		var label: String = item.display_name + " · "
 		var cells: Array = grid.forage.keys().filter(func(c): return grid.forage[c] == item)
-		check(cells.size() == grid.layout.seasonal_forage_count and cells.size() >= 2, label + "제철 배치")
+		check(cells.size() == item.count_for_term(game.calendar.term_index) and cells.size() >= 2, label + "제철 배치")
 		check(grid.forage.values().all(func(other): return other.season in ["", grid.season_id]), label + "이전 계절 품목 제거")
 		for common in ["twig", "vine"]:
 			check(grid.forage.keys().any(func(c): return grid.home.has_point(c) and grid.forage[c].id == common), label + "농장 주변 공통 채집물 " + common)
@@ -159,19 +160,19 @@ func run() -> void:
 			check(not forage._bushes[cell].has_node("GatherGlint"), "열매가 없을 때는 반짝임 없음")
 		var cash: int = inv.money
 		check(inv.sell({id: 2}) and inv.money == cash + 2 * PRICES[index] and inv.purchase("spinach_seed") and inv.money == cash + 2 * PRICES[index] - inv.catalog.spinach_seed.buy_price, label + "두 개 판매 후 시금치 씨앗 구매")
-		forage._process(grid.layout.forage_respawn_seconds)
+		forage._process(grid.layout.seasonal_respawn_seconds)
 		check(grid.forage.values().count(item) == cells.size(), label + "제철 재생성")
 		for site: Vector2i in grid.forage:
 			if grid.forage[site] == item:
 				check(forage._sprites[site].has_node("GatherGlint"), label + "재생성 후 반짝임 복원")
 		if id == "wild_raspberry":
-			check(grid.forage.get(cell) == item and not forage._bushes.has(cell), label + "같은 덤불에 열매 복원")
+			check(not grid.forage.has(cell) and not forage._bushes.has(cell), label + "새 자리에 열매 복원 후 빈 덤불 정리")
 		var pending_cell: Vector2i = grid.forage.find_key(item)
 		check(grid.gather(pending_cell, inv), label + "계절 경계 재생성 예약")
 		game.calendar.advance(game.calendar.DAY_SECONDS * game.calendar.DAYS_PER_SEASON)
 		stream.update_focus(grid.cell_center(Vector2i.ZERO), Vector2.ZERO)
 		stream.update_focus(grid.cell_center(pending_cell), Vector2.ZERO)
-		forage._process(grid.layout.forage_respawn_seconds)
+		forage._process(grid.layout.seasonal_respawn_seconds)
 		check(not grid.forage.values().has(item) and forage._pending.all(func(r): return r.item != item), label + "계절 경계·청크 왕복 후 지난 품목 없음")
 		cash = inv.money
 		check(inv.sell({id: 1}) and inv.money == cash + PRICES[index], label + "다음 계절에도 같은 가격에 판매")

@@ -32,6 +32,7 @@ func run() -> void:
 	var grid = game.grid
 	game.grid.events.draw = func(): return 100
 	var center: Vector2i = grid.bed_rect.get_center()
+	game.calendar.advance(15 * game.calendar.DAY_SECONDS)
 	for i in SEASONS.size():
 		if i > 0:
 			game.calendar.advance(game.calendar.DAY_SECONDS * game.calendar.DAYS_PER_SEASON)

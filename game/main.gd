@@ -1,5 +1,6 @@
 extends Node2D
 
+const ForageItem := preload("res://config/forage_item.gd")
 const Stamina := preload("res://features/player/stamina.gd")
 const FarmGrid = preload("res://features/farm/farm_grid.gd")
 const GroundShadow := preload("res://features/farm/ground_shadow.gd")
@@ -34,6 +35,7 @@ const WEATHER_FORECAST := preload("res://config/weather/forecast.tres")
 
 @export var settings: Resource = preload("res://config/default_settings.tres")
 var festivals := preload("res://features/festivals/spring_festivals.gd").new()
+var common_site := preload("res://features/festivals/common_field_site.gd").new()
 var spring_sites := preload("res://features/festivals/spring_sites.gd").new()
 var calendar := preload("res://game/game_calendar.gd").new()
 # 출력 장치가 없는 실행에서는 배경음악처럼 반복 환경음도 시작하지 않는다.
@@ -135,7 +137,6 @@ func _ready() -> void:
 	)
 	calendar.season_changed.connect(func(id: String): inventory.season_id = id)
 	calendar.season_changed.connect($Farm/FarmView.set_season)
-	calendar.season_changed.connect(Callable($Farm/Forage, "set_season"))
 	calendar.season_changed.connect($HUD/SeedShop.refresh_seed_order)
 	$Farm/FarmView.set_season(calendar.season_id)
 	$Farm/PlacementGround/Grid.tile_size = grid.tile_size
@@ -143,6 +144,8 @@ func _ready() -> void:
 	$Farm/FarmView.configure(grid, placement_ground)
 	$Farm/FarmView.set_term(calendar.TERMS[calendar.term_index])
 	calendar.term_changed.connect($Farm/FarmView.set_term)
+	calendar.term_changed.connect(func(_term: String): _sync_forage_term())
+	inventory.term_index = calendar.term_index
 	$Farm.add_child(field_view)
 	field_view.configure(self)
 	$Farm/Weather.bind(grid)
@@ -438,7 +441,11 @@ func _ready() -> void:
 			for entry in saved.forage.active:
 				reserved[Vector2i(entry.cell[0], entry.cell[1])] = true
 		$Farm/WorldStream.configure(grid, $Farm/FarmView, reserved)
+	_sync_forage_term()
+	requests.changed.connect(_sync_forage_term)
 	$Farm/Forage.configure(grid, $Farm/FarmView, $Farm/WorldStream, $Farm/Player, inventory.catalog, saved.get("forage", {}))
+	$Farm.add_child(common_site)
+	common_site.setup(self)
 	$Farm/FarmView.refresh_cover_obstacles()
 	# 먼 곳에서 재개해도 농장 장식을 읽은 뒤에 첫 청크를 전환한다.
 	if grid.size != grid.home.size:
@@ -856,7 +863,8 @@ func _load_game() -> Dictionary:
 		if not tent.restore(data.get("tent_furniture", []), inventory, settings.inventory_settings.chest_slots) \
 				or not ResidentLife.valid(data.get("resident_life", {}), saved_day) \
 				or not festivals.restore(data.get("spring_festivals", {}), saved_day) \
-				or not affinity.restore(data.get("affinity", {}), saved_day):
+				or not affinity.restore(data.get("affinity", {}), saved_day) \
+				or not grid.common_field.restore(data.get("common_field", {}), saved_day, affinity):
 			if path == save_path:
 				damaged_primary = true
 			continue
@@ -916,6 +924,8 @@ func _save_game() -> bool:
 		data["request_board"] = requests.snapshot()
 	if $FirstGreeting.shop_order.declined:
 		data["shop_order_declined"] = true
+	if grid.common_field.started:
+		data["common_field"] = grid.common_field.snapshot()
 	data["affinity"] = affinity.snapshot()
 	data["resident_life"] = life.snapshot()
 	data["spring_festivals"] = festivals.snapshot()
@@ -1127,6 +1137,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if not player.is_moving and not player.interaction_blocked and not player.placement.active() and not $HouseEntry.mask.visible:
+		if not confirm_placement and common_site.interact(event):
+			get_viewport().set_input_as_handled()
+			return
 		var festival_target := spring_sites.field_target(event, player.position, talk_to)
 		if not festival_target.is_empty():
 			$SpringPanel.open(festival_target)
@@ -1202,6 +1215,18 @@ func _arrive_inside_shop() -> void:
 func _finish_entering_shop() -> void:
 	$Farm/FarmView.set_shop_door_open(0.0)
 	$HUD/ShopRoom.explore()
+
+func _sync_forage_term() -> void:
+	inventory.term_index = calendar.term_index
+	# 개편 전 수락한 의뢰에 한해 기한까지 부족한 품목 한 자리를 보장한다.
+	var orders: Array[String] = []
+	for card in requests.cards:
+		if card.get("until", 0) <= calendar.elapsed_days:
+			continue
+		var item: Resource = inventory.catalog[card.id]
+		if item is ForageItem and not item.season.is_empty() and item.count_for_term(calendar.term_index) == 0 and requests.available(card) < card.qty:
+			orders.append(card.id)
+	$Farm/Forage.set_term(calendar.term_index, orders)
 
 func _refresh_board() -> void:
 	$HUD/ShopRoom/Layout/BoardSign.visible = requests.unlocked()
@@ -2064,6 +2089,7 @@ func _process(delta: float) -> void:
 		_update_weather()
 	elif grid.grandmother_home.dog_in_kennel and not (weather != null and weather.shelters_residents):
 		_update_dog_location()
+	common_site.advance(delta)
 	# 날짜가 바뀐 첫 프레임부터 새 날씨로 아침 환경음을 결정한다.
 	_update_daylight(delta)
 	if not _couple_chat_open:

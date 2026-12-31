@@ -41,6 +41,7 @@ var money: int = 0
 var sale_income := 0
 # 제철 씨앗 판매 판정에 쓰는 현재 계절. 비어 있으면 계절 제한을 두지 않는다.
 var season_id := ""
+var term_index := 0
 
 func _init(settings: Resource) -> void:
 	_crops_by_produce = settings.crops_by_produce()

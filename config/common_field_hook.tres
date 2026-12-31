@@ -1,0 +1,11 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://config/tool_settings.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+tool_name = "공동밭 갈고리"
+work_duration = 1.0
+till_stamina = 0
+animation_prefix = &"hoe"
+supported_actions = PackedStringArray("common_rake")

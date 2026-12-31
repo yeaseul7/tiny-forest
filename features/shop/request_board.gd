@@ -4,6 +4,7 @@ extends RefCounted
 signal changed
 signal delivered(host: String, item: String)
 
+const ForageItem := preload("res://config/forage_item.gd")
 const Inventory := preload("res://features/inventory/inventory.gd")
 const Grid := preload("res://features/farm/farm_grid.gd")
 const Calendar := preload("res://game/game_calendar.gd")
@@ -49,8 +50,10 @@ func setup(bag: Inventory, farm: Grid, clock: Calendar) -> void:
 			var crop: Resource = item.crop
 			_pool[String(crop.id)] = {"skill":"farming", "source":crop, "bonus":Orders.CROP_BONUS, "amounts":
 				[1,2,4,6,8] if crop.planting_level >= 2 else [2,4,6,8,10]}
-	for id in ["twig","vine","pebble","shepherds_purse","wild_raspberry","acorn","silvergrass"]:
-		var item: Resource = bag.catalog[id]
+	for item: Resource in bag.catalog.values():
+		if not item is ForageItem or item.habitat == &"dinner":
+			continue
+		var id: String = item.id
 		var seasonal: bool = not item.season.is_empty()
 		_pool[id] = {"skill":"foraging", "source":item,
 			"bonus":Orders.SEASONAL_BONUS if seasonal else Orders.GATHER_BONUS,
@@ -104,7 +107,11 @@ func _eligible(id: String) -> bool:
 				return false
 		"foraging":
 			var item: Resource = spec.source
-			return item.can_gather(inventory.progression) and (item.season.is_empty() or item.season == calendar.season_id)
+			if not item.can_gather(inventory.progression):
+				return false
+			if not item.season.is_empty():
+				var last_term := (calendar.elapsed_days + DAYS - 1) / Calendar.DAYS_PER_TERM
+				return item.count_for_term(calendar.term_index) > 0 and item.count_for_term(last_term) > 0
 		"logging":
 			return id != Grid.SPLIT_PRODUCT or not grid.blocks.is_empty()
 		"craft":
@@ -141,9 +148,9 @@ func _draw(choices: Array, missing: Array, previous: Dictionary, used: Dictionar
 	best = -INF
 	for host: String in HOSTS[skill]:
 		var score := _rng.randf() - 3.0 * int(used.get(host,0))
-		if host == "sundeok" and skill == "foraging" and selected not in ["shepherds_purse", "wild_raspberry", "acorn"]:
+		if host == "sundeok" and skill == "foraging" and selected not in ["shepherds_purse", "dallae", "mugwort", "wild_raspberry", "acorn"]:
 			continue
-		if host == "sundeok" and selected in ["spinach", "shepherds_purse", "wild_raspberry"]:
+		if host == "sundeok" and selected in ["spinach", "shepherds_purse", "dallae", "mugwort", "wild_raspberry"]:
 			score += 0.25
 		if previous.get(selected) == host:
 			score -= 1.5

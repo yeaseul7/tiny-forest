@@ -583,6 +583,18 @@
       "approval": "사용자 요청 · 주인공 뒷머리의 꼬인 음영 수정",
       "status": "위쪽을 보는 주인공의 공통 뒷머리",
       "sha256": "8922faaef6c966a8a164217eef38a9a097248f80d5c07f10e6f93218e5308e68"
+    },
+    {
+      "path": "assets/concepts/seasonal-forage/approved.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "source": "내장 ImageGen · exec-5b2c65b8-5929-42cb-ac98-708e3849f468.png",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "사계절 신규 채집물 8종 필드·가방 시안 사용자 승인",
+      "status": "사계절 채집물 8종 승인 원화",
+      "sha256": "a2d2f0d7a8e0655322d1ba0822c04a7e0989fdac0dbbe99bf1a04791c0378e11"
     }
   ],
   "archived_titles": [
@@ -5447,6 +5459,51 @@
     }
   ],
   "assets": [
+    {
+      "path": "assets/npcs/field_plaid.png",
+      "category": "npcs",
+      "size": [
+        35,
+        86
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · exec-1c292997-1fa9-4a79-a623-e8d6d3ff4365.png · 분리 및 최근접 축소",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "두 아저씨와 공동밭 이벤트 시안 적용 승인",
+      "status": "회색 체크 셔츠 방문객",
+      "sha256": "740434817248cd1d1b783d12d3418d7a6b880b182b7e2a530c4ac11624a78a71"
+    },
+    {
+      "path": "assets/npcs/field_hat.png",
+      "category": "npcs",
+      "size": [
+        42,
+        88
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · exec-1c292997-1fa9-4a79-a623-e8d6d3ff4365.png · 분리 및 최근접 축소",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "두 아저씨와 공동밭 이벤트 시안 적용 승인",
+      "status": "검은 챙모자 방문객",
+      "sha256": "a2865b77a5137db5fd064a3abf4dd23071a913d9e9aa6de7f2c9846a6ccdad12"
+    },
+    {
+      "path": "assets/structures/field_truck.png",
+      "category": "structures",
+      "size": [
+        104,
+        60
+      ],
+      "mode": "RGBA",
+      "alpha": "hard",
+      "source": "ImageGen · exec-b0980534-c975-402a-aa55-6f59b81f1b86.png · 분리 및 최근접 축소",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "두 아저씨와 공동밭 이벤트 시안 적용 승인",
+      "status": "공동밭 파란 트럭",
+      "sha256": "105f403289034480f20ab5a0af245e6a0d178043aac6db80384e5baef85dec37"
+    },
     {
       "path": "assets/ui/title/menu_plank.png",
       "size": [
@@ -19217,6 +19274,246 @@
       "approval": "실내 6곳 픽셀 시안 및 가구·소품별 분리 배치 승인",
       "status": "주방 · 아궁이",
       "sha256": "c729fe15068a90bac336f7de9570cc6e30ccc61f29e75b343ada21ac1e0988ca"
+    },
+    {
+      "path": "assets/terrain/forage/dallae.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/seasonal-forage/approved.png",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "사계절 신규 채집물 8종 필드·가방 시안 사용자 승인",
+      "status": "채집물 현장 표시",
+      "sha256": "2f725fb9a30424f89915eb93580f3c7c30f0e91bbdee9487bab46c2f74e8e8ef",
+      "category": "terrain",
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/forage/dallae.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/seasonal-forage/approved.png",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "사계절 신규 채집물 8종 필드·가방 시안 사용자 승인",
+      "status": "가방 채집물",
+      "sha256": "e952e0ec792461edaa7dcdd50f9aa0ce4ea03740f82471eb44e69ae1fcbdbef6",
+      "category": "items",
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/terrain/forage/mugwort.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/seasonal-forage/approved.png",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "사계절 신규 채집물 8종 필드·가방 시안 사용자 승인",
+      "status": "채집물 현장 표시",
+      "sha256": "b31f1758c5eef34b31d903380182f5bce154d8754aac86db9e6887c58c4235a9",
+      "category": "terrain",
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/forage/mugwort.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/seasonal-forage/approved.png",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "사계절 신규 채집물 8종 필드·가방 시안 사용자 승인",
+      "status": "가방 채집물",
+      "sha256": "36f9078a90fe06ef407756a0f713f11617c0121799e5190f142103d42d204a93",
+      "category": "items",
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/terrain/forage/honeysuckle.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/seasonal-forage/approved.png",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "사계절 신규 채집물 8종 필드·가방 시안 사용자 승인",
+      "status": "채집물 현장 표시",
+      "sha256": "9dd81e422d6c33c1643fe855c806b3eba4afdb2f8878dea2d2658adf527d234b",
+      "category": "terrain",
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/forage/honeysuckle.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/seasonal-forage/approved.png",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "사계절 신규 채집물 8종 필드·가방 시안 사용자 승인",
+      "status": "가방 채집물",
+      "sha256": "3dcb0daf4ae8ac9f2df76232d2a01da370b666c2465533418e287a79d79ba30d",
+      "category": "items",
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/terrain/forage/purslane.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/seasonal-forage/approved.png",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "사계절 신규 채집물 8종 필드·가방 시안 사용자 승인",
+      "status": "채집물 현장 표시",
+      "sha256": "3882095b934213d3c8b26b184b371a9c20b3be6233544028cdcb0adab6716860",
+      "category": "terrain",
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/forage/purslane.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/seasonal-forage/approved.png",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "사계절 신규 채집물 8종 필드·가방 시안 사용자 승인",
+      "status": "가방 채집물",
+      "sha256": "cb608702964938ce40749d33cacd78a6dfa2f93a1f7434140f4f61d014bfa5f3",
+      "category": "items",
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/terrain/forage/kudzu_flower.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/seasonal-forage/approved.png",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "사계절 신규 채집물 8종 필드·가방 시안 사용자 승인",
+      "status": "채집물 현장 표시",
+      "sha256": "4872ad8ffc08644bc5f124567cfe9f893d27e35395883715f5a40a3f277b91de",
+      "category": "terrain",
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/forage/kudzu_flower.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/seasonal-forage/approved.png",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "사계절 신규 채집물 8종 필드·가방 시안 사용자 승인",
+      "status": "가방 채집물",
+      "sha256": "b99b71e28bd8a61d38c9f031d4c0becfbfe07391a7f07dc304723714f339f1f6",
+      "category": "items",
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/terrain/forage/wild_chrysanthemum.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/seasonal-forage/approved.png",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "사계절 신규 채집물 8종 필드·가방 시안 사용자 승인",
+      "status": "채집물 현장 표시",
+      "sha256": "bb79f3feefca8fe6d6b02a52f78e9c211dac862aff0329d21b432e0e9649f18a",
+      "category": "terrain",
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/forage/wild_chrysanthemum.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/seasonal-forage/approved.png",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "사계절 신규 채집물 8종 필드·가방 시안 사용자 승인",
+      "status": "가방 채집물",
+      "sha256": "80531816cd8b308634d770a05b4465156a8f0e261650b628849ed5ffe6a2cf99",
+      "category": "items",
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/terrain/forage/cocklebur.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/seasonal-forage/approved.png",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "사계절 신규 채집물 8종 필드·가방 시안 사용자 승인",
+      "status": "채집물 현장 표시",
+      "sha256": "71d7497219cac4bd5e725d5a905e27a331ec3920484b53c1e667c300daba681d",
+      "category": "terrain",
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/forage/cocklebur.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/seasonal-forage/approved.png",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "사계절 신규 채집물 8종 필드·가방 시안 사용자 승인",
+      "status": "가방 채집물",
+      "sha256": "538896fcd5bb204d314a15d7a58ee51fa65748c1ebdb97e889b022cf2d5fbfb7",
+      "category": "items",
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/terrain/forage/winter_mushroom.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/seasonal-forage/approved.png",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "사계절 신규 채집물 8종 필드·가방 시안 사용자 승인",
+      "status": "채집물 현장 표시",
+      "sha256": "bfd42ee6cd0814843a04c53802196df80ff1f4c98e02366bb3abf15b17d65229",
+      "category": "terrain",
+      "mode": "RGBA",
+      "alpha": "hard"
+    },
+    {
+      "path": "assets/items/forage/winter_mushroom.png",
+      "size": [
+        32,
+        32
+      ],
+      "source": "assets/concepts/seasonal-forage/approved.png",
+      "license": "Tiny Forest용 ImageGen 생성 원화",
+      "approval": "사계절 신규 채집물 8종 필드·가방 시안 사용자 승인",
+      "status": "가방 채집물",
+      "sha256": "fa7db45c5b1037113c9a0f50494c4faa62739c76c7640270b894888bd22e0369",
+      "category": "items",
+      "mode": "RGBA",
+      "alpha": "hard"
     }
   ]
 }

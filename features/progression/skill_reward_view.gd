@@ -57,19 +57,28 @@ func present(inventory: RefCounted, skill: Resource, level: int, id: String) -> 
 		title = tr("기본 채집 %d종") % items.size() if id == "basic_gather" else tr("제철 채집")
 		icon.texture = items[0].icon
 		var entries := PackedStringArray()
-		for item: Resource in items:
-			var text: String = tr(item.display_name)
-			if not item.season.is_empty():
-				text = preload("res://config/season_catalog.gd").label_for(item.season) + " · " + text
-				if item.season == inventory.season_id:
-					icon.texture = item.world_texture
-			entries.append(text)
 		if id == "seasonal_gather":
+			var by_season := {}
+			var current := PackedStringArray()
+			var highest := 0
+			for item: Resource in items:
+				if not by_season.has(item.season):
+					by_season[item.season] = PackedStringArray()
+				by_season[item.season].append(tr(item.display_name))
+				var count: int = item.count_for_term(inventory.term_index)
+				if count > 0:
+					current.append(tr(item.display_name))
+				if count > highest:
+					highest = count
+					icon.texture = item.world_texture
+			const Calendar := preload("res://game/game_calendar.gd")
+			for season: String in by_season:
+				entries.append(Calendar.SeasonCatalog.label_for(season) + " · " + " / ".join(by_season[season]))
 			description = tr("숲에서 금빛이 보이면 가까이서 클릭 또는 Space")
-			route = description
-			for i in range(0, entries.size(), 2):
-				route += "\n" + " / ".join(entries.slice(i, i + 2))
+			route = description + "\n" + tr(Calendar.TERMS[inventory.term_index]) + " · " + " / ".join(current)
 		else:
+			for item: Resource in items:
+				entries.append(tr(item.display_name))
 			description = tr("맨손으로 주울 수 있는 재료입니다.")
 			route = tr("채집") + " · " + tr("재료") + "\n" + " / ".join(entries)
 		description += "\n" + "\n".join(entries)

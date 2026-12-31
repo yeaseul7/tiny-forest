@@ -94,7 +94,11 @@ func sync_visual(item: Resource, direction: Vector2i, moving: bool, working: boo
 		hide()
 		return
 	if item.id in [Orchard.BASKET, Orchard.POLE, Orchard.FORAGE_BASKET, Autumn.RAKE, Forest.SPADE]:
-		if working:
+		if working and item.id == Autumn.RAKE and get_parent().grid.common_field.borrowed:
+			_pick_direction = direction
+			_pick_left = PICK_SECONDS * (1.0 - get_parent().get_node("Tilling").progress)
+			_orchard_pose(direction, false, body)
+		elif working:
 			hide()
 		else:
 			_orchard_pose(direction, moving, body)

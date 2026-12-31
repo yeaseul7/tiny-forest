@@ -414,6 +414,11 @@ func tutorial_action() -> String:
 	var cost: float = _work_cost(resolved, cells)
 	return resolved.action if _player.stamina.can_afford(cost) else ""
 
+func try_common_rake(cell: Vector2i) -> bool:
+	if is_working() or _player.is_moving or _player.interaction_blocked or not _grid.common_field.can_rake(cell, _player.position):
+		return false
+	return _start_resolved(cell, {"action": "common_rake", "equipment": preload("res://config/common_field_hook.tres")})
+
 func try_start() -> bool:
 	if is_working() or _player == null:
 		return false
@@ -487,7 +492,12 @@ func _start_resolved(cell: Vector2i, resolved: Dictionary) -> bool:
 func advance(delta: float) -> void:
 	if not is_working():
 		return
-	if _player.is_moving or not _player.position.is_equal_approx(_work_origin) or not _in_reach(work_cell) or not _can_apply(active_action, work_cell, active_tool) or not _equipment_valid():
+	var valid: bool
+	if active_action == "common_rake":
+		valid = _grid.common_field.can_rake(work_cell, _player.position)
+	else:
+		valid = _in_reach(work_cell) and _can_apply(active_action, work_cell, active_tool)
+	if _player.is_moving or not _player.position.is_equal_approx(_work_origin) or not valid or not _equipment_valid():
 		cancel()
 		return
 	_elapsed = minf(_elapsed + maxf(delta, 0.0), _duration)
@@ -508,6 +518,8 @@ func advance(delta: float) -> void:
 		subject = _grid.planted_crop(work_cell).id
 		detail = "planted"
 	match active_action:
+		"common_rake":
+			applied = _grid.common_field.rake(work_cell, _player.position)
 		"weed_pull":
 			applied = _grid.collect_weed(work_cell, _player.inventory)
 			if applied:
@@ -564,9 +576,9 @@ func advance(delta: float) -> void:
 			_player.inventory.consume(_active_item_id)
 		if active_action == "plant":
 			seed_planted.emit()
-		if _player.inventory != null and active_action not in ["gather", "harvest", "weed_pull"]:
+		if _player.inventory != null and active_action not in ["gather", "harvest", "weed_pull", "common_rake"]:
 			_player.inventory.progression.record_action(active_action, subject, detail, _work_till_cells.size() if active_action == "till" else 1)
-		message = {"weed_pull": tr("잡초 뽑기 완료"), "expand": tr("한 칸 개간 완료"), "place_fence": tr("울타리 설치 완료"), "collect_fence": tr("울타리 회수 완료"), "shake": tr("나무 흔들기 완료"), "gather": tr("채집 완료"), "chop": tr("벌목 완료 · 목재 획득"), "split": tr("장작 쪼개기 완료 · 장작 획득"), "uproot": tr("그루터기 제거 완료"), "till": tr("경작 완료"), "water": tr("물 주기 완료"), "fertilize": tr("비료 주기 완료"), "plant": tr("씨앗 심기 완료"), "harvest": tr("수확 완료")}[active_action]
+		message = {"common_rake": tr("경작 완료"), "weed_pull": tr("잡초 뽑기 완료"), "expand": tr("한 칸 개간 완료"), "place_fence": tr("울타리 설치 완료"), "collect_fence": tr("울타리 회수 완료"), "shake": tr("나무 흔들기 완료"), "gather": tr("채집 완료"), "chop": tr("벌목 완료 · 목재 획득"), "split": tr("장작 쪼개기 완료 · 장작 획득"), "uproot": tr("그루터기 제거 완료"), "till": tr("경작 완료"), "water": tr("물 주기 완료"), "fertilize": tr("비료 주기 완료"), "plant": tr("씨앗 심기 완료"), "harvest": tr("수확 완료")}[active_action]
 		if active_action in ["till", "plant", "water", "harvest"]:
 			field_work_completed.emit(active_action, work_cell)
 		_player.refresh_visual()

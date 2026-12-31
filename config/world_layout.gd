@@ -6,7 +6,7 @@ extends Resource
 @export_range(0, 16) var extra_pebble_slots: int = 12
 @export_range(1, 3600) var vine_respawn_seconds: int = 30
 @export_range(1, 3600) var pebble_respawn_seconds: int = 10
-@export_range(0, 12) var seasonal_forage_count: int = 3
+@export_range(1, 3600) var seasonal_respawn_seconds: int = 120
 @export_range(1, 3600) var forage_respawn_seconds: int = 60
 # 시작 밭 둘레 몇 칸에는 채집물이 저절로 생기지 않는다. 첫 제작대·울타리 자리를 비워 둔다.
 @export_range(0, 8) var start_field_clearance: int = 2
